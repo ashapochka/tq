@@ -1,0 +1,69 @@
+[project]
+name = "tq"
+version = "0.1.0"
+description = "A minimalist command-line task tracker."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+tq = "tq.cli:run"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.10",
+    "pytest>=8",
+    "pytest-bdd>=7",
+    "pytest-cov>=5",
+    "ruff>=0.6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tq"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "C4", "PT", "N", "RUF", "C901", "D"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 8
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+# Docstring rules apply to the package only, not to tests or scripts.
+"tests/**" = ["D"]
+"scripts/**" = ["D"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+markers = [
+    "unit: fast tests of one piece in isolation (tests/unit)",
+    "behavior: Gherkin scenarios run in-process (tests/features)",
+    "e2e: the installed command run as a real subprocess (tests/e2e)",
+]
+bdd_features_base_dir = "tests/features"
+# Any warning fails the run, so leaks such as an unclosed database are caught.
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["tq"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_empty = true

@@ -1,0 +1,109 @@
+"""Tests of the corruption guarantees, using real processes.
+
+These are the tests that matter most for "protected from easy corruption":
+two programs writing at once, and a program killed in the middle of a write.
+"""
+
+import sqlite3
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+from support import crash_writer
+from tq.storage.paths import database_path
+from tq.storage.task_store import TaskStore
+
+TASKS_PER_WRITER = 10
+NOW = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)
+
+WRITER_SCRIPT = """
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from tq.storage.task_store import TaskStore
+
+store = TaskStore(Path(sys.argv[1]))
+for number in range(int(sys.argv[3])):
+    store.add(f"{sys.argv[2]}-{number}", None, datetime.now(timezone.utc))
+store.close()
+"""
+
+
+def _start_writer(db_path: Path, tag: str) -> subprocess.Popen[str]:
+    return subprocess.Popen(
+        [sys.executable, "-I", "-c", WRITER_SCRIPT, str(db_path), tag, str(TASKS_PER_WRITER)],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+
+
+def _read_all(db_path: Path) -> list[sqlite3.Row]:
+    connection = sqlite3.connect(db_path)
+    connection.row_factory = sqlite3.Row
+    try:
+        return connection.execute("SELECT * FROM tasks ORDER BY id").fetchall()
+    finally:
+        connection.close()
+
+
+def test_several_processes_creating_and_writing_at_once_all_succeed_with_distinct_ids(
+    tmp_path: Path,
+) -> None:
+    # Many rounds on a database that does not exist yet: the first-run race
+    # (creating the file, switching to WAL, creating the table) only shows up
+    # some of the time, so one round is not enough to trust.
+    for round_number in range(6):
+        db_path = tmp_path / f"round-{round_number}.db"
+        writers = [_start_writer(db_path, tag) for tag in "abcde"]
+        results = [(*writer.communicate(timeout=60), writer.returncode) for writer in writers]
+
+        for _, errors, code in results:
+            assert code == 0, f"round {round_number}: {errors}"
+        rows = _read_all(db_path)
+        assert len(rows) == 5 * TASKS_PER_WRITER
+        assert len({row["id"] for row in rows}) == 5 * TASKS_PER_WRITER
+
+
+def test_a_writer_killed_between_insert_and_commit_leaves_no_partial_row() -> None:
+    path = database_path()
+    TaskStore(path).close()  # an existing database with the schema in place
+
+    crash_writer.kill_writer_mid_transaction()
+
+    assert _read_all(path) == []
+    connection = sqlite3.connect(path)
+    try:
+        assert connection.execute("PRAGMA integrity_check").fetchone() == ("ok",)
+    finally:
+        connection.close()
+
+
+def test_the_database_keeps_working_after_a_writer_was_killed() -> None:
+    path = database_path()
+    survivor = TaskStore(path)
+    survivor.add("before the crash", None, NOW)
+    survivor.close()
+
+    crash_writer.kill_writer_mid_transaction()
+
+    after = TaskStore(path)
+    try:
+        task = after.add("after the crash", None, NOW)
+    finally:
+        after.close()
+    assert [row["title"] for row in _read_all(path)] == ["before the crash", "after the crash"]
+    assert task.id == _read_all(path)[-1]["id"]
+
+
+def test_a_writer_killed_while_the_database_is_being_created_leaves_a_usable_file() -> None:
+    crash_writer.kill_writer_mid_transaction()  # first run: the child creates the database
+
+    path = database_path()
+    store = TaskStore(path)
+    try:
+        store.add("fresh start", None, NOW)
+    finally:
+        store.close()
+    assert [row["title"] for row in _read_all(path)] == ["fresh start"]
