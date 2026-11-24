@@ -113,8 +113,11 @@ def test_impossible_time_of_day_is_rejected(text: str) -> None:
 ACCEPTED_FORMS = ["YYYY-MM-DD HH:MM", "+30m", "+2h", "+1d", "HH:MM"]
 
 
+# "9:00" and a bare date such as "2026-11-25" were unrecognized in the first version;
+# flexible-due-input made them valid. "tomorrow at 9" stays an error: a bare hour is
+# not a time.
 @pytest.mark.parametrize(
-    "text", ["tomorrow at 9", "next friday", "", "   ", "9", "9:00", "2026-11-25", "soon"]
+    "text", ["tomorrow at 9", "next friday", "", "   ", "9", "soon", "blah blah"]
 )
 def test_unrecognized_text_is_rejected_with_every_accepted_form_listed(text: str) -> None:
     with pytest.raises(DueTimeError) as caught:

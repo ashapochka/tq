@@ -3,12 +3,10 @@
 import re
 import sqlite3
 import threading
-from datetime import date, datetime, time, timedelta
 
 from pytest_bdd import parsers, then, when
 
 from support import crash_writer
-from support.steps_common import local_epoch
 from support.world import World
 
 # --- When ------------------------------------------------------------------
@@ -65,37 +63,6 @@ def _then_no_due(world: World) -> None:
     assert task["due_utc"] is None
 
 
-@then(
-    parsers.re(
-        r"the task is created with a due time of "
-        r"(?P<day>\d{4}-\d{2}-\d{2}) (?P<hour>\d{2}):(?P<minute>\d{2}) local time$"
-    )
-)
-def _then_due_absolute(world: World, day: str, hour: str, minute: str) -> None:
-    expected = datetime.fromisoformat(day).replace(hour=int(hour), minute=int(minute))
-    (task,) = world.tasks()
-    assert task["due_utc"] == local_epoch(expected)
-
-
-@then(parsers.re(r"the task is created with a due time two hours after the current time$"))
-def _then_due_in_two_hours(world: World) -> None:
-    (task,) = world.tasks()
-    assert task["due_utc"] == int((world.now + timedelta(hours=2)).timestamp())
-
-
-@then(
-    parsers.re(
-        r"the task is created with a due time of (?P<day>today|tomorrow) at "
-        r"(?P<hour>\d{2}):(?P<minute>\d{2})$"
-    )
-)
-def _then_due_named_day(world: World, day: str, hour: str, minute: str) -> None:
-    base: date = world.wall_clock.date() + timedelta(days=1 if day == "tomorrow" else 0)
-    expected = datetime.combine(base, time(int(hour), int(minute)))
-    (task,) = world.tasks()
-    assert task["due_utc"] == local_epoch(expected)
-
-
 # --- Then: what was printed ------------------------------------------------
 
 
@@ -113,13 +80,13 @@ def _then_confirmation_no_due(world: World) -> None:
 
 @then(parsers.re(r"the confirmation shows that due time in local time$"))
 def _then_confirmation_shows_due(world: World) -> None:
-    assert "2026-11-25 09:00" in world.stdout, world.stdout
+    assert "Wed 25 Nov 09:00" in world.stdout, world.stdout
 
 
 @then(parsers.re(r"the confirmation shows the due time in the local time zone$"))
 def _then_confirmation_local_zone(world: World) -> None:
     # The scenario sets the zone to UTC+03:00; 09:00 local is 06:00 UTC.
-    assert "2026-11-25 09:00" in world.stdout, world.stdout
+    assert "Wed 25 Nov 09:00" in world.stdout, world.stdout
     assert "06:00" not in world.stdout
 
 

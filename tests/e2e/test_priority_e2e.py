@@ -53,7 +53,7 @@ def test_every_way_of_giving_a_priority(
 
 def test_priority_before_the_title_and_with_a_due_time(tq, data_home: Path) -> None:
     result = tq("add", "-p", "h", "call", "dentist", "--due", "2099-01-01 09:00")
-    assert result.stdout == "added #1  call dentist  [high]  (due 2099-01-01 09:00)\n"
+    assert result.stdout == "added #1  call dentist  [high]  (due Thu 1 Jan 2099 09:00)\n"
     (row,) = stored(data_home)
     assert (row["priority"], row["title"]) == (1, "call dentist")
 

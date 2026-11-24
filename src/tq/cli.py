@@ -20,14 +20,12 @@ from tq.domain.due import ACCEPTED_FORMS_HELP
 from tq.domain.errors import TqError
 from tq.domain.priority import DEFAULT_PRIORITY
 from tq.domain.task import Task
-from tq.service import open_task_service
+from tq.service import check_due_text, open_task_service
 
 EXIT_OK = 0
 EXIT_REFUSED = 1
 EXIT_USAGE = 2
 EXIT_INTERRUPTED = 130
-
-_DISPLAY_TIME_FORMAT = "%Y-%m-%d %H:%M"
 
 
 def run() -> None:
@@ -78,6 +76,8 @@ def _dispatch(argv: list[str], stdin: TextIO, now: datetime) -> int:
         return EXIT_OK
     if argv[0] == "add":
         return _add(argv[1:], stdin, now)
+    if argv[0] == "when":
+        return _when(argv[1:], now)
     print(
         f"{COMMAND_NAME}: unknown command {argv[0]!r}. Try '{COMMAND_NAME} --help'.",
         file=sys.stderr,
@@ -87,15 +87,38 @@ def _dispatch(argv: list[str], stdin: TextIO, now: datetime) -> int:
 
 def _add(argv: list[str], stdin: TextIO, now: datetime) -> int:
     """Run ``add``: read the title (asking if needed), store the task, confirm."""
-    args = _add_parser().parse_intermixed_args(argv)
-    title = " ".join(args.title) if args.title else _ask_for_title(stdin)
+    before, after = _split_at_double_dash(argv)
+    args = _add_parser().parse_intermixed_args(before)
+    due_text = " ".join(args.due) if args.due else None
+    words = [*args.title, *after]
+    if not words and due_text is not None:
+        check_due_text(due_text, now)  # a mistake in the due time comes before asking for a title
+    title = " ".join(words) if words else _ask_for_title(stdin)
     service = open_task_service()
     try:
-        task = service.add_task(title, args.due, now, args.priority)
+        task = service.add_task(title, due_text, now, args.priority)
     finally:
         service.close()
-    print(_confirmation(task))
+    print(_confirmation(task, now))
     return EXIT_OK
+
+
+def _when(argv: list[str], now: datetime) -> int:
+    """Run ``when``: say how the words would be read as a due time, storing nothing."""
+    args = _when_parser().parse_args(argv)
+    print(_format_due(check_due_text(" ".join(args.words), now), now))
+    return EXIT_OK
+
+
+def _split_at_double_dash(argv: list[str]) -> tuple[list[str], list[str]]:
+    """Split the arguments at the first ``--``: what is before it, and what is after it.
+
+    Everything after ``--`` is title words, even if it looks like an option.
+    """
+    if "--" not in argv:
+        return argv, []
+    index = argv.index("--")
+    return argv[:index], argv[index + 1 :]
 
 
 def _ask_for_title(stdin: TextIO) -> str:
@@ -104,7 +127,7 @@ def _ask_for_title(stdin: TextIO) -> str:
     return stdin.readline()
 
 
-def _confirmation(task: Task) -> str:
+def _confirmation(task: Task, now: datetime) -> str:
     """Describe a stored task in one line.
 
     The line has the ID and title, then the priority if it is not the default,
@@ -114,8 +137,18 @@ def _confirmation(task: Task) -> str:
     if task.priority != DEFAULT_PRIORITY:
         line += f"  [{task.priority.label}]"
     if task.due is not None:
-        line += f"  (due {task.due.astimezone().strftime(_DISPLAY_TIME_FORMAT)})"
+        line += f"  (due {_format_due(task.due, now)})"
     return line
+
+
+def _format_due(due: datetime, now: datetime) -> str:
+    """Write a moment in local time as weekday, day, month, [year,] time: ``Fri 27 Nov 17:00``.
+
+    The year is shown only when it is not the current year.
+    """
+    local = due.astimezone()
+    year = f" {local.year}" if local.year != now.astimezone().year else ""
+    return f"{local:%a} {local.day} {local:%b}{year} {local:%H:%M}"
 
 
 def _top_parser() -> argparse.ArgumentParser:
@@ -124,7 +157,11 @@ def _top_parser() -> argparse.ArgumentParser:
         prog=COMMAND_NAME,
         usage=f"{COMMAND_NAME} <command> [options]",
         description="A minimalist task tracker.",
-        epilog=f"commands:\n  add    add a task (see '{COMMAND_NAME} add --help')",
+        epilog=(
+            "commands:\n"
+            f"  add    add a task (see '{COMMAND_NAME} add --help')\n"
+            f"  when   show how a due time would be read, without adding a task"
+        ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
 
@@ -138,12 +175,30 @@ def _add_parser() -> argparse.ArgumentParser:
         help="the words of the title; no quotes needed. If left out, you are asked for it",
     )
     parser.add_argument(
-        "--due", metavar="WHEN", help=f"when the task is due: {ACCEPTED_FORMS_HELP}"
+        "--due",
+        nargs="+",
+        metavar="WORD",
+        help=(
+            f"when the task is due; all following words up to the next option are read: "
+            f"{ACCEPTED_FORMS_HELP}. Put the title first, or end the due words with --"
+        ),
     )
     parser.add_argument(
         "-p",
         "--priority",
         metavar="LEVEL",
         help="how important: high, medium or low (or h, m, l, or 1, 2, 3); default medium",
+    )
+    return parser
+
+
+def _when_parser() -> argparse.ArgumentParser:
+    """Build the parser for ``when``."""
+    parser = argparse.ArgumentParser(
+        prog=f"{COMMAND_NAME} when",
+        description="Show how a due time would be read, without adding a task.",
+    )
+    parser.add_argument(
+        "words", nargs="+", help=f"the due time, as for --due: {ACCEPTED_FORMS_HELP}"
     )
     return parser

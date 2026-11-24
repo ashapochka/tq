@@ -1,0 +1,153 @@
+"""Tests of resolution: turning a date part and a time part into one moment."""
+
+import time as clock
+from datetime import date, datetime, time, timezone
+from pathlib import Path
+
+import pytest
+
+from tq.domain.due.dates import FixedDate, WeekdayDate, YearlessDate
+from tq.domain.due.resolve import DEFAULT_DUE_TIME, resolve
+from tq.domain.errors import DueTimeError
+
+
+def local(*args: int) -> datetime:
+    """A moment in the test's local time zone (UTC; see conftest.py)."""
+    return datetime(*args, tzinfo=timezone.utc)
+
+
+TUESDAY_8AM = local(2026, 11, 24, 8, 0)
+MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY = range(7)
+
+
+def test_the_default_time_is_nine_in_the_morning() -> None:
+    assert time(9, 0) == DEFAULT_DUE_TIME
+
+
+# --- a time of day alone ---------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("now", "wanted", "expected"),
+    [
+        (TUESDAY_8AM, time(9, 0), local(2026, 11, 24, 9, 0)),  # later today
+        (TUESDAY_8AM, time(8, 1), local(2026, 11, 24, 8, 1)),  # one minute ahead
+        (TUESDAY_8AM, time(8, 0), local(2026, 11, 25, 8, 0)),  # exactly now: tomorrow
+        (TUESDAY_8AM, time(7, 0), local(2026, 11, 25, 7, 0)),  # already passed: tomorrow
+        (local(2026, 11, 30, 22, 0), time(7, 30), local(2026, 12, 1, 7, 30)),  # month end
+        (local(2026, 12, 31, 22, 0), time(0, 0), local(2027, 1, 1, 0, 0)),  # year end
+    ],
+)
+def test_a_time_of_day_alone_means_its_next_occurrence(
+    now: datetime, wanted: time, expected: datetime
+) -> None:
+    assert resolve(None, wanted, now) == expected
+
+
+def test_neither_a_date_nor_a_time_is_a_programming_error() -> None:
+    with pytest.raises(ValueError, match="date or a time"):
+        resolve(None, None, TUESDAY_8AM)
+
+
+# --- a fixed date ----------------------------------------------------------
+
+
+def test_a_fixed_date_with_a_time() -> None:
+    assert resolve(FixedDate(date(2026, 11, 25)), time(14, 30), TUESDAY_8AM) == local(
+        2026, 11, 25, 14, 30
+    )
+
+
+def test_a_fixed_date_without_a_time_gets_the_default_time() -> None:
+    assert resolve(FixedDate(date(2026, 11, 25)), None, TUESDAY_8AM) == local(2026, 11, 25, 9, 0)
+
+
+def test_a_fixed_date_and_time_in_the_past_is_refused() -> None:
+    with pytest.raises(DueTimeError, match="past"):
+        resolve(FixedDate(date(2020, 1, 1)), time(9, 0), TUESDAY_8AM)
+
+
+def test_today_with_a_time_that_has_passed_is_refused() -> None:
+    with pytest.raises(DueTimeError, match="past"):
+        resolve(FixedDate(date(2026, 11, 24)), time(7, 0), TUESDAY_8AM)
+
+
+def test_today_without_a_time_works_while_the_default_time_is_ahead() -> None:
+    assert resolve(FixedDate(date(2026, 11, 24)), None, TUESDAY_8AM) == local(2026, 11, 24, 9, 0)
+
+
+def test_today_without_a_time_after_the_default_time_says_a_time_is_needed() -> None:
+    ten_am = local(2026, 11, 24, 10, 0)
+    with pytest.raises(DueTimeError) as caught:
+        resolve(FixedDate(date(2026, 11, 24)), None, ten_am)
+    message = str(caught.value)
+    assert "09:00" in message
+    assert "passed" in message
+    assert "time" in message
+
+
+def test_a_past_date_without_a_time_gets_the_ordinary_past_error() -> None:
+    with pytest.raises(DueTimeError, match="past"):
+        resolve(FixedDate(date(2026, 11, 20)), None, TUESDAY_8AM)
+
+
+# --- a weekday -------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("now", "weekday", "wanted", "expected"),
+    [
+        (TUESDAY_8AM, FRIDAY, time(17, 30), local(2026, 11, 27, 17, 30)),  # later this week
+        (TUESDAY_8AM, FRIDAY, None, local(2026, 11, 27, 9, 0)),  # default time
+        (TUESDAY_8AM, TUESDAY, time(17, 0), local(2026, 11, 24, 17, 0)),  # today, still ahead
+        (TUESDAY_8AM, TUESDAY, time(7, 0), local(2026, 12, 1, 7, 0)),  # today, passed: next week
+        (TUESDAY_8AM, TUESDAY, time(8, 0), local(2026, 12, 1, 8, 0)),  # exactly now: next week
+        (TUESDAY_8AM, MONDAY, time(9, 0), local(2026, 11, 30, 9, 0)),  # next Monday
+        (local(2026, 11, 24, 10, 0), TUESDAY, None, local(2026, 12, 1, 9, 0)),  # default passed
+        (local(2026, 11, 23, 18, 0), MONDAY, time(17, 0), local(2026, 11, 30, 17, 0)),
+        (local(2026, 11, 28, 8, 0), WEDNESDAY, time(9, 0), local(2026, 12, 2, 9, 0)),  # month end
+    ],
+)
+def test_a_weekday_means_the_first_such_day_whose_moment_is_still_ahead(
+    now: datetime, weekday: int, wanted: time | None, expected: datetime
+) -> None:
+    assert resolve(WeekdayDate(weekday), wanted, now) == expected
+
+
+# --- a month and day with no year ------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("now", "month", "day", "wanted", "expected"),
+    [
+        (TUESDAY_8AM, 12, 15, time(10, 0), local(2026, 12, 15, 10, 0)),  # later this year
+        (TUESDAY_8AM, 1, 5, None, local(2027, 1, 5, 9, 0)),  # already passed: next year
+        (TUESDAY_8AM, 11, 24, time(17, 0), local(2026, 11, 24, 17, 0)),  # today, still ahead
+        (TUESDAY_8AM, 11, 24, time(7, 0), local(2027, 11, 24, 7, 0)),  # today, passed: next year
+        (TUESDAY_8AM, 2, 29, time(9, 0), local(2028, 2, 29, 9, 0)),  # next leap year
+        (local(2097, 3, 1, 8, 0), 2, 29, None, local(2104, 2, 29, 9, 0)),  # 2100 is not a leap year
+    ],
+)
+def test_a_month_and_day_without_a_year_means_the_next_time_it_comes_round(
+    now: datetime, month: int, day: int, wanted: time | None, expected: datetime
+) -> None:
+    assert resolve(YearlessDate(month, day), wanted, now) == expected
+
+
+# --- daylight-saving time --------------------------------------------------
+
+
+@pytest.mark.skipif(
+    not Path("/usr/share/zoneinfo/America/New_York").exists(), reason="no tz database"
+)
+def test_the_wall_clock_time_is_kept_across_a_daylight_saving_change(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("TZ", "America/New_York")
+    clock.tzset()
+    saturday_8am = datetime(2026, 3, 7, 8, 0).astimezone()  # DST starts that night
+
+    sunday = resolve(FixedDate(date(2026, 3, 8)), time(8, 0), saturday_8am)
+
+    assert sunday.strftime("%Y-%m-%d %H:%M") == "2026-03-08 08:00"
+    assert sunday.utcoffset() != saturday_8am.utcoffset()

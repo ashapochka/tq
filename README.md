@@ -10,11 +10,14 @@ and `tq` refuses to use it.
 ```
 tq add write report                      # no quotes needed around the title
 tq add call dentist --due +2h            # due in two hours
-tq add stand-up --due 09:00              # due at the next 09:00
-tq add review --due "2026-12-01 14:30"   # due at an exact date and time
+tq add stand-up --due tomorrow 9am       # words after --due need no quotes either
+tq add review --due fri 5pm              # the next Friday, 17:00
+tq add taxes --due dec 15 10:00          # a date by month name
 tq add call dentist -p high              # a high priority task
-tq add -p h call dentist --due +2h       # options may come before or between the title words
+tq add -p h call dentist --due +2h       # -p may come before or between the title words
+tq add --due friday 5pm -- call dentist  # due words first: end them with --
 tq add                                   # asks "Title:" and reads the line as typed
+tq when fri 5pm                          # shows how a due time is read; adds nothing
 ```
 
 **Title.** All words that are not options are joined with single spaces. The
@@ -23,15 +26,42 @@ and, in an interactive bash, `!`), so a title that contains them needs quotes,
 or use plain `tq add` and type the title at the prompt. A title that starts with
 a dash goes after `--`: `tq add -- -5 degrees`.
 
-**Due time (`--due`).** One of:
+**Due time (`--due`).** Say it the way you would say it; case, extra spaces and
+the word `at` do not matter. `--due` reads **all the words after it, up to the
+next option**, so no quotes are needed. This means the title goes first
+(`tq add call dentist --due tomorrow 9am`); to put the due words first, end
+them with `--` (`tq add --due tomorrow 9am -- call dentist`). If you forget,
+the error says which words were understood as the due time.
 
-| Form | Meaning |
+| You write | Meaning |
 |---|---|
-| `YYYY-MM-DD HH:MM` | that local date and time |
-| `+30m`, `+2h`, `+1d` | that long from now (`+1d` keeps the clock time across daylight-saving changes) |
-| `HH:MM` | the next time the clock shows it: today if still ahead, otherwise tomorrow |
+| `tomorrow`, `today`, `fri`, `friday` | that day; a weekday means the next such day (today if the time is still ahead) |
+| `nov 25`, `25 nov`, `nov 25 2027` | that date; without a year, the next time it comes round |
+| `2026-11-25`, `2026/11/25` | that date, year first |
+| `9am`, `5:30pm`, `17:30`, `9:30`, `noon`, `midnight` | that time of day (`12am` is midnight, `12pm` is noon) |
+| a date and a time together | `tomorrow 9am`, `fri 17:30`, `dec 15 10:00`, `fri@5pm`, `2026-11-25 09:00`, `2026-11-25T09:00` |
+| `+30m`, `+2h`, `+1d`, `+1w`, `+1h30m`, `in 2 hours` | that long from now (days and weeks keep the clock time across daylight-saving changes) |
+| a time alone, such as `17:30` | the next time the clock shows it: today if still ahead, otherwise tomorrow |
 
-A time that is not in the future is refused, and so is anything not in this table.
+- A date with **no time** gets **09:00**. `--due today` after 09:00 is refused
+  with a request to give a time.
+- A time that is **not in the future** is refused.
+- **Ambiguous numeric dates are refused, not guessed:** `3/4`, `03.04.2026` and
+  `11-25` could be day-month or month-day. Write `2026-04-03` or `apr 3`.
+- A **bare hour** such as `9` is not a time. Write `9am` or `9:00`.
+- Only English day and month names are understood.
+
+`tq when` takes the same words and prints how they would be read, without
+adding anything, so you can check before you rely on it:
+
+```
+$ tq when fri 5pm
+Fri 27 Nov 17:00
+```
+
+The confirmation after `add` shows the same form, so a wrong reading is
+visible at once: `added #3  review  (due Fri 27 Nov 17:00)`. The year appears
+only when it is not the current year.
 
 **Priority (`-p` / `--priority`).** One value: `high`, `medium` or `low`, or the
 first letter (`h`, `m`, `l`), or a number (`1`, `2`, `3`, where 1 is the most
@@ -88,12 +118,19 @@ The code is split by concern into four layers. Dependencies point inward only:
 src/tq/
   __init__.py          COMMAND_NAME, the one place the name "tq" lives
   cli.py               PRESENTATION: arguments, the "Title:" prompt, printing, exit codes
-  service.py           APPLICATION: TaskService (one method per user action), open_task_service()
+  service.py           APPLICATION: TaskService (one method per user action), open_task_service(),
+                       check_due_text()
   domain/              DOMAIN: rules that stay true whatever the storage or screen
     __init__.py          package marker
     task.py              Task (frozen value object) and validate_title()
     priority.py          Priority (high=1, medium=2, low=3) and parse_priority()
-    due.py               parse_due(): pure function from text and "now" to a UTC moment
+    due/                 parse_due(): pure function from text and "now" to a UTC moment
+      __init__.py          parse_due(), longest_valid_prefix(), the accepted-forms help text
+      normalize.py         lowercase, spaces, "@", the filler word "at"
+      offsets.py           +30m, +1h30m, +1w, in 2 hours
+      dates.py             today/tomorrow, weekdays, month names, year-first dates, ambiguity check
+      times.py             17:30, 9:30, 9am, 5:30pm, noon, midnight
+      resolve.py           combines date and time against "now"; the 09:00 default; "must be in the future"
     errors.py            TqError and its subclasses; every user-facing error derives from it
   storage/             PERSISTENCE: everything that touches the disk
     __init__.py          package marker

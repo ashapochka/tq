@@ -9,6 +9,7 @@ pytest_plugins = [
     "support.steps_common",
     "support.steps_capture",
     "support.steps_priority",
+    "support.steps_due",
 ]
 
 # Folder name -> marker, so tests need no per-test decorators.

@@ -84,7 +84,7 @@ Feature: Task capture
   # Requirement: Reject unrecognized due formats
 
   Scenario: Free-text due time
-    When the user runs `tq add write report --due "tomorrow at 9"`
+    When the user runs `tq add write report --due blah blah`
     Then no task is created
     And the command prints an error listing the accepted due formats
     And the command exits with a non-zero status

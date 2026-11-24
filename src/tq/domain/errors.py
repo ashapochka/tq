@@ -21,5 +21,13 @@ class DueTimeError(TqError):
     """The due time is not in an accepted form, does not exist, or is not in the future."""
 
 
+class UnrecognizedDueError(DueTimeError):
+    """Some or all of the due text is not in any accepted form."""
+
+
+class AmbiguousDueError(DueTimeError):
+    """A numeric date whose day and month order cannot be known, such as ``3/4``."""
+
+
 class InvalidPriorityError(TqError):
     """The priority is not one of the accepted names, letters or numbers."""

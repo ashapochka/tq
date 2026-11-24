@@ -26,6 +26,13 @@ def utc_now() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def _shown_date(iso_day: str) -> str:
+    """How the confirmation writes a date: weekday, day, month, and the year if not this year."""
+    day = datetime.fromisoformat(iso_day)
+    year = f" {day.year}" if day.year != utc_now().year else ""
+    return f"{day:%a} {day.day} {day:%b}{year}"
+
+
 # --- titles ----------------------------------------------------------------
 
 
@@ -76,7 +83,8 @@ def test_absolute_due_time_tomorrow_at_nine(tq, data_home: Path) -> None:
     tomorrow = (utc_now() + timedelta(days=1)).strftime("%Y-%m-%d")
     result = tq("add", "report", "--due", f"{tomorrow} 09:00")
     assert result.returncode == 0
-    assert result.stdout == f"added #1  report  (due {tomorrow} 09:00)\n"
+    shown = _shown_date(tomorrow)
+    assert result.stdout == f"added #1  report  (due {shown} 09:00)\n"
     (row,) = stored(data_home)
     assert row["due_utc"] == int(datetime.fromisoformat(f"{tomorrow}T09:00:00+00:00").timestamp())
 
@@ -100,7 +108,7 @@ def test_time_of_day_a_few_minutes_ago_means_tomorrow(tq, data_home: Path) -> No
 
 def test_due_time_is_shown_in_the_local_time_zone(tq, tq_env: dict[str, str]) -> None:
     result = tq("add", "x", "--due", "2099-01-01 09:00", env={**tq_env, "TZ": "Etc/GMT-3"})
-    assert result.stdout == "added #1  x  (due 2099-01-01 09:00)\n"
+    assert result.stdout == "added #1  x  (due Thu 1 Jan 2099 09:00)\n"
 
 
 # --- refusals --------------------------------------------------------------

@@ -1,0 +1,135 @@
+"""Gherkin steps for due times: setting the date, and checking what was understood."""
+
+import re
+from datetime import date, timedelta
+
+from pytest_bdd import given, parsers, then
+
+from support.expectations import MONTHS, WEEKDAYS, expected_due
+from support.world import World
+
+_WEEKDAY_PATTERN = "|".join(WEEKDAYS)
+_MONTH_PATTERN = "|".join(MONTHS)
+
+OFFSETS = {
+    "two hours": timedelta(hours=2),
+    "ninety minutes": timedelta(minutes=90),
+    "seven days": timedelta(days=7),
+}
+
+
+def _single_task(world: World) -> dict[str, object]:
+    (task,) = world.tasks()
+    return task
+
+
+# --- Given: the clock ------------------------------------------------------
+
+
+@given(
+    parsers.re(
+        r"the local time is (?P<hour>\d{2}):(?P<minute>\d{2}) "
+        rf"on a (?P<weekday>{_WEEKDAY_PATTERN})$"
+    )
+)
+def _given_time_on_a_weekday(world: World, hour: str, minute: str, weekday: str) -> None:
+    # The scenario week is the one holding the default date, Tuesday 2026-11-24.
+    monday = world.wall_clock.date() - timedelta(days=world.wall_clock.weekday())
+    day = monday + timedelta(days=WEEKDAYS.index(weekday))
+    world.wall_clock = world.wall_clock.replace(
+        year=day.year, month=day.month, day=day.day, hour=int(hour), minute=int(minute)
+    )
+
+
+@given(
+    parsers.re(
+        rf"the local date is (?:(?P<weekday>{_WEEKDAY_PATTERN}) )?(?P<day>\d{{1,2}}) "
+        rf"(?P<month>{_MONTH_PATTERN}) (?P<year>\d{{4}})"
+        r"(?: and the time is (?P<hour>\d{2}):(?P<minute>\d{2}))?$"
+    )
+)
+def _given_date(
+    world: World,
+    weekday: str | None,
+    day: str,
+    month: str,
+    year: str,
+    hour: str | None,
+    minute: str | None,
+) -> None:
+    chosen = date(int(year), MONTHS.index(month) + 1, int(day))
+    if weekday is not None:
+        assert WEEKDAYS[chosen.weekday()] == weekday, f"{chosen} is not a {weekday}"
+    world.wall_clock = world.wall_clock.replace(
+        year=chosen.year, month=chosen.month, day=chosen.day
+    )
+    if hour is not None and minute is not None:
+        world.wall_clock = world.wall_clock.replace(hour=int(hour), minute=int(minute))
+
+
+# --- Then: the stored due time ---------------------------------------------
+
+
+@then(parsers.re(r"the task is created with a due time of (?P<phrase>.+)$"))
+def _then_due_time_of(world: World, phrase: str) -> None:
+    expected = expected_due(phrase, world.wall_clock.date())
+    assert _single_task(world)["due_utc"] == int(expected.timestamp())
+
+
+@then(parsers.re(r'a task titled "(?P<title>[^"]+)" is created with a due time of (?P<phrase>.+)$'))
+def _then_titled_task_due_time_of(world: World, title: str, phrase: str) -> None:
+    expected = expected_due(phrase, world.wall_clock.date())
+    task = _single_task(world)
+    assert task["title"] == title
+    assert task["due_utc"] == int(expected.timestamp())
+
+
+@then(
+    parsers.re(
+        r"the task is created with a due time (?P<amount>two hours|ninety minutes|seven days) "
+        r"after the current time$"
+    )
+)
+def _then_due_offset_after_now(world: World, amount: str) -> None:
+    assert _single_task(world)["due_utc"] == int((world.now + OFFSETS[amount]).timestamp())
+
+
+# --- Then: messages ---------------------------------------------------------
+
+
+@then(parsers.re(r"the command prints an error saying 09:00 has passed and a time is needed$"))
+def _then_default_time_passed(world: World) -> None:
+    for fragment in ("09:00", "passed", "time"):
+        assert fragment in world.stderr, f"{fragment!r} missing from: {world.stderr!r}"
+
+
+@then(parsers.re(r"the command prints an error suggesting YYYY-MM-DD or a month name$"))
+def _then_suggests_unambiguous_forms(world: World) -> None:
+    assert "YYYY-MM-DD" in world.stderr
+    assert "month name" in world.stderr
+
+
+@then(parsers.re(r"the command prints an error mentioning the -- separator$"))
+def _then_mentions_separator(world: World) -> None:
+    assert re.search(r"(?<![\w-])--(?![\w-])", world.stderr), world.stderr
+
+
+@then(parsers.re(r"the confirmation line shows the due time as `(?P<shown>[^`]+)`$"))
+def _then_confirmation_shows(world: World, shown: str) -> None:
+    assert shown in world.stdout, world.stdout
+
+
+@then(parsers.re(r"the command prints `(?P<shown>[^`]+)` and exits with status 0$"))
+def _then_prints_and_succeeds(world: World, shown: str) -> None:
+    assert world.exit_code == 0, world.stderr
+    assert world.stdout.strip() == shown
+
+
+@then(parsers.re(r"the command prints the same ambiguity error that `(?P<command>[^`]+)` prints$"))
+def _then_same_error_as(world: World, command: str) -> None:
+    mine = (world.exit_code, world.stdout, world.stderr)
+    world.run_command_line(command)
+    theirs = (world.exit_code, world.stdout, world.stderr)
+    world.exit_code, world.stdout, world.stderr = mine  # later steps judge the first command
+    assert theirs[2] == mine[2]
+    assert "month name" in mine[2]

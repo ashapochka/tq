@@ -63,10 +63,10 @@ Each module is a handful of small pure functions called in a fixed order by `par
 - Errors: `DueTimeError` for everything, with the subclass `AmbiguousDueError` for ambiguous numeric dates, so the message can suggest `YYYY-MM-DD` or a month name. The "unrecognized" message lists the accepted forms with an example of each.
 
 ### Several words after `--due`, and the `--` separator
-The CLI defines `--due` with one or more words, so `tq add call dentist --due tomorrow 9am` needs no quotes; the words are joined with single spaces and passed to `TaskService.add_task` as `due_text`. If the title words come after the due words, they would be swallowed, so `--` ends the option: `tq add --due tomorrow 9am -- call dentist`. When the joined text does not parse but a leading part of it does, the error says so and mentions `--` and putting the title first. That check is a small pure function in the domain, `longest_valid_prefix(words, now)`. Considered and rejected: taking only words that "look like" date vocabulary (a title word such as `sat` or `may` would be eaten silently).
+The CLI defines `--due` with one or more words, so `tq add call dentist --due tomorrow 9am` needs no quotes; the words are joined with single spaces and passed to `TaskService.add_task` as `due_text`. If the title words come after the due words, they would be swallowed, so `--` ends the option: `tq add --due tomorrow 9am -- call dentist`. When the joined text is *unrecognized* but a leading part of it does parse, `check_due_text` says so and mentions `--` and putting the title first. The pure helper is `longest_valid_prefix(words, now)` in the domain, and the hint is attached only to the new `UnrecognizedDueError` (not to "in the past" or "not a real date" errors, where a valid prefix would make the hint misleading, for example `today 8am` at 09:30). When no title words were given at all, `add` checks the due text *before* prompting for a title, so the mistake is reported instead of an unrelated "title is required". Considered and rejected: taking only words that "look like" date vocabulary (a title word such as `sat` or `may` would be eaten silently).
 
 ### `tq when`
-A second subcommand, `tq when <words>`, calls a new `TaskService.preview_due(text, now)` which calls `parse_due` and returns the moment; the CLI prints it in the same `Fri 27 Nov 17:00` format. It shares all parsing and error handling with `add`, so the two cannot disagree.
+A second subcommand, `tq when <words>`, calls `service.check_due_text(text, now)`, a plain function that needs no store (so `when` never opens the database), and prints the moment in the same `Fri 27 Nov 17:00` format. `TaskService.add_task` calls the same function, so the two share all parsing and error handling and cannot disagree. (The earlier plan was a `TaskService.preview_due` method; a method that needs no store was an awkward fit, so it became a function.)
 
 ### Confirmation format
 The due part of the confirmation changes to weekday, day, month and time (`Fri 27 Nov 17:00`, with the year shown only when it is not the current year). One formatting function in `cli.py` serves both `add` and `when`.
@@ -77,10 +77,24 @@ The due part of the confirmation changes to weekday, day, month and time (`Fri 2
 - **End-to-end:** the installed `tq` with several of the new forms built relative to the real clock (for example `+1h30m`, `in 2 hours`, a weekday for the next day, `tq when`), the `--` separator, and an ambiguous date error with its exit status and stderr. Real-clock tests avoid forms whose result depends on the minute of the day.
 - Lint, typing, docstring, architecture and coverage gates from `add-task-command` apply unchanged. The architecture test must pass with `domain/due/` as a package (standard library only).
 
+### Measured startup after this change
+Measured on 2026-11-24 under WSL, through the command installed with `uv tool install` (not `uv run`), Python 3.13, 60 runs each, milliseconds as median / best / 90th percentile. The machine was noisier than for the first measurement (the bare-Python baseline came out 30% slower), so compare the *overhead over baseline*, not the raw numbers:
+
+| What | first version (add-task-command) | this change |
+|---|---|---|
+| `python -c pass` (baseline) | 7.6 / 7.3 / 9.0 | 9.9 / 8.4 / 11.7 |
+| `tq --help` | 28.0 / 26.6 / 29.4 | 43.3 / 35.9 / 51.6 |
+| `tq add x --due +1h` | 27.6 / 26.4 / 29.6 | 40.0 / 34.8 / 44.1 |
+| `tq add x --due tomorrow 9am` | n/a | 37.5 / 34.3 / 40.0 |
+| `tq when fri 5pm` | n/a | 36.2 / 34.0 / 40.5 |
+| overhead of `tq add` over baseline (median) | about 20 ms | about 28 ms |
+
+Importing `tq` now costs about 21 ms (it was 14 ms): the larger `domain/due/` package, `calendar` (for month lengths) and the new dataclasses and enum add a few milliseconds each. `python -X importtime` still shows no module outside the standard library (the one third-party name, `sitecustomize`, belongs to this machine's Python installation) and nothing heavy: no `asyncio`, `json`, `logging`, `zoneinfo` or similar. About 28 ms of overhead is still acceptable for the later prompt hook; if it ever is not, the cheapest savings are replacing `argparse` on the hook's path (about 5 ms) and importing `calendar` lazily.
+
 ## Risks / Trade-offs
 
 - [A forgiving parser reads an input differently from what the user meant] → The confirmation and `tq when` show weekday and date; ambiguous numeric forms are refused; no silent fallbacks to a different date.
-- [`--due` with several words and `--` depends on `argparse` behavior, which has changed across Python versions] → Tests cover the three title/due orderings on the supported Python versions; if `argparse` misbehaves, split `argv` at `--` ourselves before parsing.
+- [`--due` with several words and `--` depends on `argparse` behavior, which has changed across Python versions] → `cli` splits `argv` at the first `--` itself before `argparse` sees it, so the behavior does not depend on the version; tests cover the title/due orderings.
 - [A title word shaped like a date word (for example "may" or "sat") after `--due`] → Only the words after `--due` are read as the due value, so the title is safe if it comes first; the prefix hint in the error helps when it does not.
 - [Daylight-saving gaps and overlaps] → Same known edge as the first version; the stored UTC value is unambiguous.
 - [The date-only default of 09:00 is arbitrary] → Shown in the confirmation; a setting can come in a later change.

@@ -7,10 +7,15 @@ from pathlib import Path
 
 import pytest
 
-from tq.domain.errors import DueTimeError, InvalidPriorityError, InvalidTitleError
+from tq.domain.errors import (
+    AmbiguousDueError,
+    DueTimeError,
+    InvalidPriorityError,
+    InvalidTitleError,
+)
 from tq.domain.priority import Priority
 from tq.domain.task import Task
-from tq.service import TaskService, open_task_service
+from tq.service import TaskService, check_due_text, open_task_service
 from tq.storage.paths import database_path
 from tq.storage.task_store import TaskStore
 
@@ -163,3 +168,68 @@ def test_the_title_is_checked_before_the_priority_and_the_priority_before_the_du
         service.add_task("", "nonsense", NOW, priority_text="urgent")
     with pytest.raises(InvalidPriorityError):
         service.add_task("x", "nonsense", NOW, priority_text="urgent")
+
+
+# --- flexible due text, the hint about swallowed title words, previews -------
+
+
+def test_a_due_text_that_swallowed_the_title_words_gets_a_hint_about_the_separator(
+    service: TaskService, db_path: Path
+) -> None:
+    with pytest.raises(DueTimeError) as caught:
+        service.add_task("x", "tomorrow 9am call dentist", NOW)
+    message = str(caught.value)
+    assert "--" in message
+    assert "tomorrow 9am" in message  # the part that was understood
+    assert "title" in message
+    assert stored_titles(db_path) == []
+
+
+def test_no_hint_when_no_part_of_the_due_text_is_understood(service: TaskService) -> None:
+    with pytest.raises(DueTimeError) as caught:
+        service.add_task("x", "blah blah", NOW)
+    assert "--" not in str(caught.value)
+
+
+def test_no_hint_for_a_single_word(service: TaskService) -> None:
+    with pytest.raises(DueTimeError) as caught:
+        service.add_task("x", "blah", NOW)
+    assert "--" not in str(caught.value)
+
+
+def test_no_hint_when_the_whole_text_is_understood_but_wrong(service: TaskService) -> None:
+    with pytest.raises(DueTimeError) as caught:
+        service.add_task("x", "2020-01-01 09:00", NOW)
+    assert "--" not in str(caught.value)
+
+
+def test_no_hint_when_a_valid_prefix_is_followed_by_a_different_kind_of_error(
+    service: TaskService,
+) -> None:
+    # "today" alone is a valid due time (09:00), but the real problem is that 08:00 has passed.
+    at_nine_thirty = datetime(2026, 11, 24, 9, 30, tzinfo=timezone.utc)
+    with pytest.raises(DueTimeError) as caught:
+        service.add_task("x", "today 8am", at_nine_thirty)
+    assert "past" in str(caught.value)
+    assert "--" not in str(caught.value)
+
+
+def test_an_ambiguous_date_keeps_its_own_message(service: TaskService) -> None:
+    with pytest.raises(AmbiguousDueError, match="month name"):
+        service.add_task("x", "3/4 10:00", NOW)
+
+
+def test_check_due_text_gives_the_same_error_without_needing_a_store() -> None:
+    with pytest.raises(DueTimeError, match="--"):
+        check_due_text("tomorrow 9am call dentist", NOW)
+    assert check_due_text("fri 5pm", NOW) == datetime(2026, 11, 27, 17, 0, tzinfo=timezone.utc)
+
+
+def test_check_due_text_reports_the_same_errors_as_add(service: TaskService) -> None:
+    for text in ("3/4 10:00", "blah blah", "+0m", "tomorrow 9am call dentist"):
+        with pytest.raises(DueTimeError) as check_error:
+            check_due_text(text, NOW)
+        with pytest.raises(DueTimeError) as add_error:
+            service.add_task("x", text, NOW)
+        assert str(check_error.value) == str(add_error.value)
+        assert type(check_error.value) is type(add_error.value)

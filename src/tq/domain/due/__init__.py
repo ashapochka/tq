@@ -1,0 +1,100 @@
+"""Domain layer: parsing of due-time text into a moment in time.
+
+The accepted forms are listed in ``ACCEPTED_FORMS_HELP``. A due text is read in
+this order:
+
+1. ``normalize`` cleans it up (case, spaces, ``@``, the filler word ``at``);
+2. ``offsets`` takes the whole text if it is an offset from now (``+1h30m``);
+3. otherwise ``dates`` reads a date from the front and ``times`` a time of day
+   after it, and anything left over is an error;
+4. ``resolve`` combines them against the current time.
+
+This package is pure: it reads no clock and does no I/O. The current time is
+always passed in.
+"""
+
+from datetime import datetime, timezone
+
+from tq.domain.due.dates import parse_date_part
+from tq.domain.due.normalize import normalize
+from tq.domain.due.offsets import parse_offset
+from tq.domain.due.resolve import require_future, resolve
+from tq.domain.due.times import parse_time_part
+from tq.domain.errors import DueTimeError, UnrecognizedDueError
+
+ACCEPTED_FORMS_HELP = (
+    "YYYY-MM-DD HH:MM (for example 2026-11-25 09:00), a day or date with an optional time "
+    "(tomorrow 9am, fri 17:30, nov 25, 25 nov 10:00), +30m, +2h, +1d, +1h30m, in 2 hours, "
+    "or HH:MM"
+)
+"""The accepted forms in words, used in error messages and help."""
+
+
+def parse_due(text: str, now: datetime) -> datetime:
+    """Turn the text of a ``--due`` option into the moment it means.
+
+    "Local" means the system time zone. See ``ACCEPTED_FORMS_HELP`` for the
+    forms, and the ``dates``, ``times``, ``offsets`` and ``resolve`` modules for
+    the rules behind them.
+
+    Args:
+        text: What the user typed after ``--due``, with the words joined by
+            spaces.
+        now: The current time. Must be timezone-aware.
+
+    Returns:
+        The due moment as a timezone-aware datetime in UTC, strictly after
+        ``now``.
+
+    Raises:
+        ValueError: If ``now`` is not timezone-aware (a programming error).
+        AmbiguousDueError: If the text has a numeric date whose day and month
+            order cannot be known, such as ``3/4``.
+        UnrecognizedDueError: If some or all of the text is not in any accepted form.
+        DueTimeError: If the text is not an accepted form, is not a real date
+            or time, is too far away to represent, or is not after ``now``.
+    """
+    if now.tzinfo is None:
+        raise ValueError("now must be timezone-aware")
+    shown = text.strip()
+    try:
+        due = _read(shown, normalize(text), now.astimezone())
+    except (OverflowError, ValueError) as error:
+        raise DueTimeError(f"{shown!r} is not a real date and time.") from error
+    require_future(due, now)
+    return due.astimezone(timezone.utc)
+
+
+def longest_valid_prefix(words: list[str], now: datetime) -> int:
+    """Count how many leading words, short of all of them, are a valid due time.
+
+    This lets the caller notice a due text that swallowed title words, as in
+    ``--due tomorrow 9am call dentist``, where the first two words are a due
+    time and the rest are not.
+
+    Args:
+        words: The words of a due text.
+        now: The current time. Must be timezone-aware.
+
+    Returns:
+        The length of the longest proper prefix of ``words`` that parses as a due
+        time, or 0 if there is none.
+    """
+    for length in range(len(words) - 1, 0, -1):
+        try:
+            parse_due(" ".join(words[:length]), now)
+        except DueTimeError:
+            continue
+        return length
+    return 0
+
+
+def _read(shown: str, text: str, local_now: datetime) -> datetime:
+    """Read normalized text as an offset, or as a date part and a time part, then resolve it."""
+    if (due := parse_offset(text, local_now)) is not None:
+        return due
+    date_part, words = parse_date_part(text.split(), local_now.date())
+    time_part, words = parse_time_part(words)
+    if words or (date_part is None and time_part is None):
+        raise UnrecognizedDueError(f"Unrecognized due time {shown!r}. Use {ACCEPTED_FORMS_HELP}.")
+    return resolve(date_part, time_part, local_now)
