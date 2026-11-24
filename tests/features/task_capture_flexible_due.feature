@@ -182,9 +182,14 @@ Feature: Flexible due input
     And the command prints an error mentioning the -- separator
     And the command exits with a non-zero status
 
-  # Requirement: Confirmation names the interpreted due date
+  # Requirement: Confirmation names the interpreted due time
 
   Scenario: Weekday and date shown
     Given the local date is Tuesday 24 November 2026
     When the user runs `tq add review --due fri 5pm`
     Then the confirmation line shows the due time as `Fri 27 Nov 17:00`
+
+  Scenario: Confirmation shows the year when it is not the current year
+    Given the local date is Tuesday 24 November 2026
+    When the user runs `tq add visa --due "2027-03-05 14:00"`
+    Then the confirmation line shows the due time as `Fri 5 Mar 2027 14:00`

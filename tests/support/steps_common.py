@@ -11,6 +11,9 @@ from pytest_bdd import given, parsers, then, when
 
 from support.world import World, set_time_zone
 
+# A throwaway name under the Windows mount. A correct tq refuses it before creating anything.
+WINDOWS_MOUNT_LOCATION = "/mnt/c/tq-test-data-must-never-be-created"
+
 
 @pytest.fixture
 def world(data_home: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[World]:
@@ -35,12 +38,25 @@ def _given_time_zone(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
     set_time_zone(monkeypatch, "Etc/GMT-3")
 
 
+@given(parsers.re(r"the data location is under `/mnt/c`$"))
+def _given_data_location_on_windows_mount(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Point the data home under ``/mnt/c``; a correct ``tq`` refuses it before any disk access."""
+    location = Path(WINDOWS_MOUNT_LOCATION)
+    assert not location.exists(), f"{location} exists; the scenario needs it to be absent"
+    monkeypatch.setenv("XDG_DATA_HOME", str(location))
+
+
 @given(parsers.re(r"the data location does not exist yet$"))
 def _given_no_data_location(world: World) -> None:
     assert not (world.data_home / "tq").exists()
 
 
 # --- When ------------------------------------------------------------------
+
+
+@when(parsers.re(r"the local time zone changes to UTC\+01:00$"))
+def _when_time_zone_changes(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    set_time_zone(monkeypatch, "Etc/GMT-1")  # POSIX sign inversion: Etc/GMT-1 is UTC+01:00
 
 
 @when(parsers.re(r"the user runs `(?P<command>[^`]+)`$"))
@@ -70,6 +86,23 @@ def _when_user_submits_empty_title(world: World, command: str) -> None:
 @then(parsers.re(r"the command exits with status 0$"))
 def _then_exit_zero(world: World) -> None:
     assert world.exit_code == 0, world.stderr
+
+
+@then(
+    parsers.re(
+        r"the command prints an error telling the user to set `XDG_DATA_HOME` to a folder on "
+        r"the Linux filesystem and exits with a non-zero status$"
+    )
+)
+def _then_asks_for_linux_location(world: World) -> None:
+    assert world.exit_code not in (None, 0)
+    assert "XDG_DATA_HOME" in world.stderr, world.stderr
+    assert "Linux filesystem" in world.stderr, world.stderr
+
+
+@then(parsers.re(r"nothing is created at that location$"))
+def _then_nothing_created_at_location(world: World) -> None:
+    assert not Path(WINDOWS_MOUNT_LOCATION).exists()
 
 
 @then(parsers.re(r"the command exits with a non-zero status$"))

@@ -10,6 +10,11 @@ Feature: Due preview
     Then the command prints `Fri 27 Nov 17:00` and exits with status 0
     And no task is created
 
+  Scenario: Preview shows the year when it is not the current year
+    Given the local date is Tuesday 24 November 2026 and the time is 08:00
+    When the user runs `tq when 2027-03-05 14:00`
+    Then the command prints `Fri 5 Mar 2027 14:00` and exits with status 0
+
   # Requirement: Preview reports the same errors as add
 
   Scenario: Preview of an invalid expression
