@@ -18,6 +18,7 @@ from typing import TextIO
 from tq import COMMAND_NAME
 from tq.domain.due import ACCEPTED_FORMS_HELP
 from tq.domain.errors import TqError
+from tq.domain.priority import DEFAULT_PRIORITY
 from tq.domain.task import Task
 from tq.service import open_task_service
 
@@ -90,7 +91,7 @@ def _add(argv: list[str], stdin: TextIO, now: datetime) -> int:
     title = " ".join(args.title) if args.title else _ask_for_title(stdin)
     service = open_task_service()
     try:
-        task = service.add_task(title, args.due, now)
+        task = service.add_task(title, args.due, now, args.priority)
     finally:
         service.close()
     print(_confirmation(task))
@@ -104,8 +105,14 @@ def _ask_for_title(stdin: TextIO) -> str:
 
 
 def _confirmation(task: Task) -> str:
-    """Describe a stored task in one line: ID, title and, if set, the local due time."""
+    """Describe a stored task in one line.
+
+    The line has the ID and title, then the priority if it is not the default,
+    then the local due time if there is one.
+    """
     line = f"added #{task.id}  {task.title}"
+    if task.priority != DEFAULT_PRIORITY:
+        line += f"  [{task.priority.label}]"
     if task.due is not None:
         line += f"  (due {task.due.astimezone().strftime(_DISPLAY_TIME_FORMAT)})"
     return line
@@ -132,5 +139,11 @@ def _add_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--due", metavar="WHEN", help=f"when the task is due: {ACCEPTED_FORMS_HELP}"
+    )
+    parser.add_argument(
+        "-p",
+        "--priority",
+        metavar="LEVEL",
+        help="how important: high, medium or low (or h, m, l, or 1, 2, 3); default medium",
     )
     return parser

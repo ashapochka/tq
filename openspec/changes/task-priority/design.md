@@ -24,7 +24,7 @@ Builds on `add-task-command` (package tree, layers and dependency rules as defin
 - `domain/priority.py` (new): an `IntEnum` `Priority` (`HIGH=1, MEDIUM=2, LOW=3`) and the pure function `parse_priority(text) -> Priority` raising `InvalidPriorityError` (a `TqError`) whose message lists the accepted values. An enum is justified because the three values are a closed set used by input, storage and display.
 - `domain/task.py`: `Task` gains `priority: Priority`.
 - `storage/task_store.py`: `add()` takes the priority and stores its number; a `_migrate()` step runs when the database is opened.
-- `service.py`: `add_task(title, due_text, priority_text, now)`: parses the priority with the domain function and passes it on.
+- `service.py`: `add_task(title, due_text, now, priority_text=None)`: parses the priority with the domain function and passes it on. The new parameter is last and optional so that existing callers are unaffected. Checks run in the order title, priority, due time.
 - `cli.py`: adds `-p/--priority` taking exactly one value, and extends the confirmation line (`[high]` / `[low]`, nothing for medium).
 
 No new abstraction beyond the enum. The accepted input table is a plain dictionary inside `parse_priority`.

@@ -19,3 +19,7 @@ class InvalidTitleError(TqError):
 
 class DueTimeError(TqError):
     """The due time is not in an accepted form, does not exist, or is not in the future."""
+
+
+class InvalidPriorityError(TqError):
+    """The priority is not one of the accepted names, letters or numbers."""

@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 import pytest
 
 from tq.domain.errors import InvalidTitleError, TqError
+from tq.domain.priority import Priority
 from tq.domain.task import Task, validate_title
 
 
@@ -55,3 +56,15 @@ def test_task_cannot_be_changed_after_creation() -> None:
     task = Task(id=1, title="x", due=None, created=datetime(2026, 1, 1, tzinfo=timezone.utc))
     with pytest.raises(FrozenInstanceError):
         task.title = "y"
+
+
+def test_task_priority_defaults_to_medium() -> None:
+    task = Task(id=1, title="x", due=None, created=datetime(2026, 1, 1, tzinfo=timezone.utc))
+    assert task.priority is Priority.MEDIUM
+
+
+def test_task_holds_a_given_priority() -> None:
+    created = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    assert Task(id=1, title="x", due=None, created=created, priority=Priority.HIGH).priority is (
+        Priority.HIGH
+    )

@@ -5,6 +5,50 @@ under `~/.local/share/tq/` (or `$XDG_DATA_HOME/tq/`). Keep that location on the
 Linux filesystem, not under `/mnt/c`: the Windows mount has weaker file locking
 and `tq` refuses to use it.
 
+## Usage
+
+```
+tq add write report                      # no quotes needed around the title
+tq add call dentist --due +2h            # due in two hours
+tq add stand-up --due 09:00              # due at the next 09:00
+tq add review --due "2026-12-01 14:30"   # due at an exact date and time
+tq add call dentist -p high              # a high priority task
+tq add -p h call dentist --due +2h       # options may come before or between the title words
+tq add                                   # asks "Title:" and reads the line as typed
+```
+
+**Title.** All words that are not options are joined with single spaces. The
+shell still interprets some characters before `tq` sees them (`' " ; & | ( ) * ? < > $ #`
+and, in an interactive bash, `!`), so a title that contains them needs quotes,
+or use plain `tq add` and type the title at the prompt. A title that starts with
+a dash goes after `--`: `tq add -- -5 degrees`.
+
+**Due time (`--due`).** One of:
+
+| Form | Meaning |
+|---|---|
+| `YYYY-MM-DD HH:MM` | that local date and time |
+| `+30m`, `+2h`, `+1d` | that long from now (`+1d` keeps the clock time across daylight-saving changes) |
+| `HH:MM` | the next time the clock shows it: today if still ahead, otherwise tomorrow |
+
+A time that is not in the future is refused, and so is anything not in this table.
+
+**Priority (`-p` / `--priority`).** One value: `high`, `medium` or `low`, or the
+first letter (`h`, `m`, `l`), or a number (`1`, `2`, `3`, where 1 is the most
+urgent), in any letter case. The default is medium. The confirmation shows the
+priority only when it is not medium: `added #4  call dentist  [high]`.
+
+Priority is not written inline in the title (such as `!!` or `#1`) because an
+interactive shell would act on those characters first: `!` triggers history
+expansion and `#` starts a comment, so `tq` would never see them. Counted
+flags such as `-pp` are not supported either.
+
+**Data.** Tasks are kept in `tq.db` inside the data directory. The database
+carries a schema version; an older database is upgraded in place the first time
+the new `tq` opens it (version 2 added the priority column, and earlier tasks
+become medium priority). A database made by a newer `tq` is refused, never
+modified.
+
 ## Development
 
 The project uses [uv](https://docs.astral.sh/uv/). Every check below is a hard
@@ -48,6 +92,7 @@ src/tq/
   domain/              DOMAIN: rules that stay true whatever the storage or screen
     __init__.py          package marker
     task.py              Task (frozen value object) and validate_title()
+    priority.py          Priority (high=1, medium=2, low=3) and parse_priority()
     due.py               parse_due(): pure function from text and "now" to a UTC moment
     errors.py            TqError and its subclasses; every user-facing error derives from it
   storage/             PERSISTENCE: everything that touches the disk

@@ -234,3 +234,84 @@ def test_confirmation_follows_the_time_zone_while_the_stored_moment_does_not(
     ]
     first, second = stored()
     assert first["due_utc"] == second["due_utc"] == int(NOW.timestamp()) + 2 * 3600
+
+
+# --- priority ---------------------------------------------------------------
+
+
+def priorities() -> list[int]:
+    return [row["priority"] for row in stored()]
+
+
+@pytest.mark.parametrize(
+    ("argv", "expected"),
+    [
+        (["add", "call", "dentist", "--priority", "high"], 1),
+        (["add", "call", "dentist", "-p", "L"], 3),
+        (["add", "call", "dentist", "-p", "1"], 1),
+        (["add", "call", "dentist", "-p", "Medium"], 2),
+        (["add", "-p", "h", "call", "dentist"], 1),
+        (["add", "call", "-p", "h", "dentist"], 1),
+        (["add", "call", "dentist"], 2),
+    ],
+)
+def test_the_priority_option_sets_the_priority_wherever_it_is_placed(
+    argv: list[str], expected: int, run
+) -> None:
+    result = run(*argv)
+    assert result.code == 0, result.err
+    assert priorities() == [expected]
+    assert [row["title"] for row in stored()] == ["call dentist"]
+
+
+def test_priority_and_due_time_together(run) -> None:
+    run("add", "call", "dentist", "-p", "high", "--due", "+2h")
+    (row,) = stored()
+    assert row["priority"] == 1
+    assert row["due_utc"] == int(NOW.timestamp()) + 2 * 3600
+
+
+def test_priority_works_with_the_title_prompt(run) -> None:
+    run("add", "-p", "low", stdin="from the prompt\n")
+    (row,) = stored()
+    assert (row["title"], row["priority"]) == ("from the prompt", 3)
+
+
+@pytest.mark.parametrize("value", ["urgent", "4", "0", "-1", "", "hh"])
+def test_an_invalid_priority_is_one_error_line_and_nothing_is_stored(value: str, run) -> None:
+    result = run("add", "x", "-p", value)
+    assert result.code == 1
+    assert len(result.err.splitlines()) == 1
+    assert result.err.startswith("tq: ")
+    for accepted in ("high", "medium", "low"):
+        assert accepted in result.err
+    assert stored() == []
+
+
+def test_a_priority_option_without_a_value_is_a_usage_error(run) -> None:
+    result = run("add", "x", "-p")
+    assert result.code == 2
+    assert stored() == []
+
+
+@pytest.mark.parametrize(
+    ("level", "tag"), [("high", "[high]"), ("l", "[low]"), ("1", "[high]"), ("3", "[low]")]
+)
+def test_the_confirmation_shows_a_non_default_priority(level: str, tag: str, run) -> None:
+    assert run("add", "x", "-p", level).out == f"added #1  x  {tag}\n"
+
+
+def test_the_confirmation_leaves_out_a_medium_priority(run) -> None:
+    assert run("add", "x", "-p", "medium").out == "added #1  x\n"
+    assert "[" not in run("add", "y").out
+
+
+def test_the_confirmation_puts_the_priority_before_the_due_time(run) -> None:
+    out = run("add", "x", "-p", "high", "--due", "2026-11-25 09:00").out
+    assert out == "added #1  x  [high]  (due 2026-11-25 09:00)\n"
+
+
+def test_add_help_describes_the_priority_option(run) -> None:
+    result = run("add", "--help")
+    assert "--priority" in result.out
+    assert "high" in result.out

@@ -1,12 +1,17 @@
-"""Test helper: crash a writer after its INSERT but before its COMMIT.
+"""Test helpers: kill a program at an awkward moment inside a database transaction.
 
-``kill_writer_mid_transaction`` starts a child process that opens the real
-store, arranges to pause *inside* the ``add`` transaction (a temporary trigger
-on the child's own connection calls a Python function that signals and sleeps),
-and is then killed with SIGKILL. The result is exactly the situation the
-storage layer must survive: a process dying between BEGIN and COMMIT.
+Each helper starts a child process that opens the real store and arranges to
+pause *inside* a transaction, prints ``ready``, and sleeps. The parent then
+kills it with SIGKILL: no cleanup, no commit. That is exactly what the storage
+layer must survive.
 
-This is white-box on purpose: it uses ``TaskStore._connection``.
+* ``kill_writer_mid_transaction``: pause between INSERT and COMMIT of ``add``
+  (a temporary trigger on the child's own connection does the pausing).
+* ``kill_migration_midway``: pause inside the schema upgrade, after the new
+  column exists but before the schema version is bumped.
+
+These are white-box on purpose: they use ``TaskStore._connection`` and the text
+of the SQL the store runs.
 """
 
 import os
@@ -27,8 +32,26 @@ def kill_writer_mid_transaction() -> None:
     Raises:
         RuntimeError: If the child dies or hangs before reaching the pause.
     """
+    _run_child_and_kill("--writer-child")
+
+
+def kill_migration_midway() -> None:
+    """Open the store in a child process and SIGKILL it in the middle of an upgrade.
+
+    The data directory is taken from ``XDG_DATA_HOME`` and must already hold a
+    database that needs upgrading.
+
+    Raises:
+        RuntimeError: If the child finishes, dies or hangs without reaching the
+            pause (for example because there was nothing to upgrade).
+    """
+    _run_child_and_kill("--migration-child")
+
+
+def _run_child_and_kill(flag: str) -> None:
+    """Start this file as a child with ``flag``, wait for ``ready``, then SIGKILL it."""
     child = subprocess.Popen(
-        [sys.executable, "-I", __file__, "--child"],
+        [sys.executable, "-I", __file__, flag],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
@@ -41,7 +64,7 @@ def kill_writer_mid_transaction() -> None:
         if not ready or child.stdout.readline().strip() != "ready":
             child.kill()
             _, errors = child.communicate()
-            raise RuntimeError(f"writer never reached its transaction pause: {errors}")
+            raise RuntimeError(f"child never reached its transaction pause: {errors}")
         child.kill()  # SIGKILL: no cleanup, no commit
     finally:
         child.wait()
@@ -49,19 +72,20 @@ def kill_writer_mid_transaction() -> None:
         child.stderr.close()
 
 
-def _child() -> None:
-    """Child side: add a task and pause inside the transaction."""
+def _pause() -> None:
+    """Tell the parent we are inside the transaction, then wait to be killed."""
+    print("ready", flush=True)
+    time.sleep(120)
+
+
+def _writer_child() -> None:
+    """Child side of ``kill_writer_mid_transaction``."""
     from tq.storage.paths import database_path
     from tq.storage.task_store import TaskStore
 
     store = TaskStore(database_path())
-
-    def pause_here() -> None:
-        print("ready", flush=True)
-        time.sleep(120)
-
     connection = store._connection
-    connection.create_function("pause_here", 0, pause_here)
+    connection.create_function("pause_here", 0, _pause)
     connection.execute(
         "CREATE TEMP TRIGGER pause_after_insert AFTER INSERT ON tasks "
         "BEGIN SELECT pause_here(); END"
@@ -69,6 +93,35 @@ def _child() -> None:
     store.add("interrupted task", None, datetime.now(timezone.utc))
 
 
+def _migration_child() -> None:
+    """Child side of ``kill_migration_midway``."""
+    import sqlite3
+
+    from tq.storage import task_store
+    from tq.storage.paths import database_path
+
+    real_connect = sqlite3.connect
+
+    class PausingConnection:
+        """Passes everything through, but pauses when the version bump is attempted."""
+
+        def __init__(self, real: sqlite3.Connection) -> None:
+            self._real = real
+
+        def execute(self, sql: str, *args: object) -> sqlite3.Cursor:
+            if "user_version = 2" in sql:
+                _pause()
+            return self._real.execute(sql, *args)
+
+        def __getattr__(self, name: str) -> object:
+            return getattr(self._real, name)
+
+    task_store.sqlite3.connect = lambda *a, **k: PausingConnection(real_connect(*a, **k))
+    task_store.TaskStore(database_path()).close()
+
+
 if __name__ == "__main__":
-    if "--child" in sys.argv:
-        _child()
+    if "--writer-child" in sys.argv:
+        _writer_child()
+    elif "--migration-child" in sys.argv:
+        _migration_child()

@@ -5,7 +5,11 @@ from pathlib import Path
 import pytest
 
 # Gherkin step definitions shared by every feature file live in tests/support/.
-pytest_plugins = ["support.steps_common", "support.steps_capture"]
+pytest_plugins = [
+    "support.steps_common",
+    "support.steps_capture",
+    "support.steps_priority",
+]
 
 # Folder name -> marker, so tests need no per-test decorators.
 _LAYER_MARKERS = {"unit": "unit", "features": "behavior", "e2e": "e2e"}

@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from tq.domain.errors import InvalidTitleError
+from tq.domain.priority import DEFAULT_PRIORITY, Priority
 
 
 @dataclass(frozen=True)
@@ -18,12 +19,14 @@ class Task:
         due: When the task is due, as a timezone-aware moment, or ``None`` for a
             task with no due time.
         created: When the task was created, as a timezone-aware moment.
+        priority: How important the task is. ``MEDIUM`` unless chosen otherwise.
     """
 
     id: int
     title: str
     due: datetime | None
     created: datetime
+    priority: Priority = DEFAULT_PRIORITY
 
 
 def validate_title(raw: str) -> str:

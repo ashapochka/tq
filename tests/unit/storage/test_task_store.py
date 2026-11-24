@@ -67,8 +67,8 @@ def test_connection_waits_for_a_busy_database(store: TaskStore) -> None:
     assert store._connection.execute("PRAGMA busy_timeout").fetchone()[0] >= 1000
 
 
-def test_schema_version_is_one(store: TaskStore, db_path: Path) -> None:
-    assert pragma(db_path, "user_version") == 1
+def test_schema_version_is_two(store: TaskStore, db_path: Path) -> None:
+    assert pragma(db_path, "user_version") == 2
 
 
 def test_reopening_keeps_data_and_version(db_path: Path) -> None:
@@ -79,7 +79,7 @@ def test_reopening_keeps_data_and_version(db_path: Path) -> None:
     second = TaskStore(db_path)
     second.close()
     assert [row["title"] for row in rows(db_path)] == ["kept"]
-    assert pragma(db_path, "user_version") == 1
+    assert pragma(db_path, "user_version") == 2
 
 
 # --- adding tasks ----------------------------------------------------------

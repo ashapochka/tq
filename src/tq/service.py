@@ -7,6 +7,7 @@ store) but nothing about how the command line looks or how the database works.
 from datetime import datetime
 
 from tq.domain.due import parse_due
+from tq.domain.priority import DEFAULT_PRIORITY, parse_priority
 from tq.domain.task import Task, validate_title
 from tq.storage.paths import database_path
 from tq.storage.task_store import TaskStore
@@ -27,11 +28,17 @@ class TaskService:
         """
         self._store = store
 
-    def add_task(self, title: str, due_text: str | None, now: datetime) -> Task:
-        """Create a task, checking the title and the due text first.
+    def add_task(
+        self,
+        title: str,
+        due_text: str | None,
+        now: datetime,
+        priority_text: str | None = None,
+    ) -> Task:
+        """Create a task, checking the title, priority and due text first.
 
-        Nothing is stored unless both are valid. The title is checked before the
-        due text, so a request with both wrong reports the title.
+        Nothing is stored unless all three are valid. They are checked in that
+        order, so a request with several things wrong reports the first one.
 
         Args:
             title: The title as typed. Surrounding whitespace is removed.
@@ -39,18 +46,22 @@ class TaskService:
                 with no due time.
             now: The current time. Must be timezone-aware. It is also the task's
                 creation time and the reference for relative due times.
+            priority_text: The text of the ``--priority`` option, or ``None`` for
+                the default (medium).
 
         Returns:
             The stored task, with its newly assigned ID.
 
         Raises:
             InvalidTitleError: If the title is empty.
+            InvalidPriorityError: If the priority text is not accepted.
             DueTimeError: If the due text is not accepted or not in the future.
             ValueError: If ``now`` is not timezone-aware.
         """
         clean_title = validate_title(title)
+        priority = DEFAULT_PRIORITY if priority_text is None else parse_priority(priority_text)
         due = None if due_text is None else parse_due(due_text, now)
-        return self._store.add(clean_title, due, now)
+        return self._store.add(clean_title, due, now, priority)
 
     def close(self) -> None:
         """Release the store. The service cannot be used afterwards."""

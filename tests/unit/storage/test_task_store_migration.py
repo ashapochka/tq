@@ -1,0 +1,244 @@
+"""Tests of the priority column and of upgrading a database made by the first version."""
+
+import sqlite3
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pytest
+
+from support.old_database import EARLIER_TITLES, build_version_1_database
+from tq.domain.errors import TqError
+from tq.domain.priority import Priority
+from tq.storage.task_store import DatabaseVersionError, TaskStore
+
+NOW = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)
+
+
+@pytest.fixture
+def db_path(tmp_path: Path) -> Path:
+    return tmp_path / "data" / "tq.db"
+
+
+def rows(db_path: Path) -> list[sqlite3.Row]:
+    connection = sqlite3.connect(db_path)
+    connection.row_factory = sqlite3.Row
+    try:
+        return connection.execute("SELECT * FROM tasks ORDER BY id").fetchall()
+    finally:
+        connection.close()
+
+
+def columns(db_path: Path) -> list[str]:
+    connection = sqlite3.connect(db_path)
+    try:
+        return [row[1] for row in connection.execute("PRAGMA table_info(tasks)")]
+    finally:
+        connection.close()
+
+
+def version(db_path: Path) -> int:
+    connection = sqlite3.connect(db_path)
+    try:
+        return int(connection.execute("PRAGMA user_version").fetchone()[0])
+    finally:
+        connection.close()
+
+
+# --- a new database --------------------------------------------------------
+
+
+def test_a_new_database_has_the_priority_column(db_path: Path) -> None:
+    db_path.parent.mkdir(parents=True)
+    TaskStore(db_path).close()
+    assert "priority" in columns(db_path)
+    assert version(db_path) == 2
+
+
+def test_priority_defaults_to_medium_in_the_database_itself(db_path: Path) -> None:
+    db_path.parent.mkdir(parents=True)
+    TaskStore(db_path).close()
+    connection = sqlite3.connect(db_path)
+    connection.execute("INSERT INTO tasks (title, created_utc) VALUES ('x', 0)")
+    connection.commit()
+    connection.close()
+    assert rows(db_path)[0]["priority"] == 2
+
+
+@pytest.mark.parametrize("bad", [0, 4, -1, 99])
+def test_the_database_rejects_a_priority_outside_one_to_three(db_path: Path, bad: int) -> None:
+    db_path.parent.mkdir(parents=True)
+    TaskStore(db_path).close()
+    connection = sqlite3.connect(db_path)
+    try:
+        with pytest.raises(sqlite3.IntegrityError):
+            connection.execute(
+                "INSERT INTO tasks (title, created_utc, priority) VALUES ('x', 0, ?)", (bad,)
+            )
+    finally:
+        connection.close()
+
+
+# --- adding with a priority ------------------------------------------------
+
+
+@pytest.mark.parametrize("priority", list(Priority))
+def test_add_stores_and_returns_the_priority(db_path: Path, priority: Priority) -> None:
+    db_path.parent.mkdir(parents=True)
+    store = TaskStore(db_path)
+    try:
+        task = store.add("x", None, NOW, priority)
+    finally:
+        store.close()
+    assert task.priority is priority
+    assert rows(db_path)[0]["priority"] == int(priority)
+
+
+def test_add_without_a_priority_means_medium(db_path: Path) -> None:
+    db_path.parent.mkdir(parents=True)
+    store = TaskStore(db_path)
+    try:
+        assert store.add("x", None, NOW).priority is Priority.MEDIUM
+    finally:
+        store.close()
+    assert rows(db_path)[0]["priority"] == 2
+
+
+# --- upgrading a version 1 database ----------------------------------------
+
+
+def test_a_version_1_database_is_upgraded_keeping_every_task(db_path: Path) -> None:
+    build_version_1_database(db_path)
+    before = [dict(row) for row in rows(db_path)]
+    assert "priority" not in columns(db_path)
+
+    TaskStore(db_path).close()
+
+    after = [dict(row) for row in rows(db_path)]
+    assert version(db_path) == 2
+    assert [row["title"] for row in after] == list(EARLIER_TITLES)
+    assert [row["priority"] for row in after] == [2, 2]
+    for old, new in zip(before, after, strict=True):
+        assert {key: new[key] for key in old} == old  # nothing else about them changed
+
+
+def test_new_tasks_can_be_added_after_the_upgrade(db_path: Path) -> None:
+    build_version_1_database(db_path)
+    store = TaskStore(db_path)
+    try:
+        task = store.add("new", None, NOW, Priority.HIGH)
+    finally:
+        store.close()
+    assert task.id == 3  # the numbering continues
+    assert [row["priority"] for row in rows(db_path)] == [2, 2, 1]
+
+
+def test_opening_an_upgraded_database_again_changes_nothing(db_path: Path) -> None:
+    build_version_1_database(db_path)
+    TaskStore(db_path).close()
+    first = [dict(row) for row in rows(db_path)]
+    TaskStore(db_path).close()
+    assert [dict(row) for row in rows(db_path)] == first
+    assert columns(db_path).count("priority") == 1
+
+
+class FailsWhenVersionIsBumped:
+    """A connection that breaks at the last step of the upgrade."""
+
+    def __init__(self, real: sqlite3.Connection) -> None:
+        self._real = real
+
+    def execute(self, sql: str, *args: object) -> sqlite3.Cursor:
+        if "user_version = 2" in sql:
+            raise RuntimeError("power cut")
+        return self._real.execute(sql, *args)
+
+    def __getattr__(self, name: str) -> object:
+        return getattr(self._real, name)
+
+
+def test_an_upgrade_that_fails_partway_leaves_the_database_as_it_was(
+    db_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    build_version_1_database(db_path)
+    real_connect = sqlite3.connect
+    opened: list[FailsWhenVersionIsBumped] = []
+
+    def connect(*args: object, **kwargs: object) -> FailsWhenVersionIsBumped:
+        opened.append(FailsWhenVersionIsBumped(real_connect(*args, **kwargs)))
+        return opened[-1]
+
+    from tq.storage import task_store
+
+    with monkeypatch.context() as patch:
+        patch.setattr(task_store.sqlite3, "connect", connect)
+        with pytest.raises(RuntimeError, match="power cut"):
+            TaskStore(db_path)
+
+    with pytest.raises(sqlite3.ProgrammingError):
+        opened[0].execute("SELECT 1")  # the failed store closed its connection
+    assert version(db_path) == 1
+    assert "priority" not in columns(db_path)  # the ALTER TABLE was rolled back
+    assert [row["title"] for row in rows(db_path)] == list(EARLIER_TITLES)
+
+    TaskStore(db_path).close()  # the next open finishes the job
+    assert version(db_path) == 2
+    assert "priority" in columns(db_path)
+
+
+# --- a database from a newer tq --------------------------------------------
+
+
+def test_a_database_made_by_a_newer_version_is_refused_untouched(db_path: Path) -> None:
+    build_version_1_database(db_path)
+    connection = sqlite3.connect(db_path)
+    connection.execute("PRAGMA user_version = 99")
+    connection.close()
+
+    with pytest.raises(DatabaseVersionError) as caught:
+        TaskStore(db_path)
+
+    assert "newer" in str(caught.value)
+    assert "99" in str(caught.value)
+    assert version(db_path) == 99
+    assert "priority" not in columns(db_path)
+    assert [row["title"] for row in rows(db_path)] == list(EARLIER_TITLES)
+
+
+def test_the_refusal_is_a_tq_error() -> None:
+    assert issubclass(DatabaseVersionError, TqError)
+
+
+# --- several programs upgrading at once ------------------------------------
+
+UPGRADER = """
+import sys
+from pathlib import Path
+from tq.storage.task_store import TaskStore
+
+TaskStore(Path(sys.argv[1])).close()
+"""
+
+
+def test_several_programs_upgrading_the_same_database_at_once_all_succeed(
+    tmp_path: Path,
+) -> None:
+    for round_number in range(4):
+        path = tmp_path / f"round-{round_number}" / "tq.db"
+        build_version_1_database(path)
+        processes = [
+            subprocess.Popen(
+                [sys.executable, "-I", "-c", UPGRADER, str(path)],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+            )
+            for _ in range(5)
+        ]
+        results = [(*process.communicate(timeout=60), process.returncode) for process in processes]
+        for _, errors, code in results:
+            assert code == 0, f"round {round_number}: {errors}"
+        assert version(path) == 2
+        assert columns(path).count("priority") == 1
+        assert [row["priority"] for row in rows(path)] == [2, 2]

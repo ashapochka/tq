@@ -1,0 +1,83 @@
+Feature: Task priority
+  A user says how important a task is at the moment they add it, with one
+  short option, and the priority stays with the task.
+
+  Unless a scenario says otherwise, the local time is 08:00 on Tuesday
+  2026-11-24 and the local time zone is UTC.
+
+  # Requirement: Set a priority when adding a task
+
+  Scenario: Priority given by name
+    When the user runs `tq add call dentist --priority high`
+    Then a task titled "call dentist" is created with high priority
+
+  Scenario: Priority given by letter
+    When the user runs `tq add call dentist -p L`
+    Then the task is created with low priority
+
+  Scenario: Priority given by number
+    When the user runs `tq add call dentist -p 1`
+    Then the task is created with high priority
+
+  Scenario: Priority name in mixed case
+    When the user runs `tq add call dentist -p Medium`
+    Then the task is created with medium priority
+
+  # Requirement: Default priority is medium
+
+  Scenario: No priority option
+    When the user runs `tq add buy milk`
+    Then the task is created with medium priority
+
+  # Requirement: Reject an invalid priority
+
+  Scenario: Unknown priority name
+    When the user runs `tq add call dentist -p urgent`
+    Then no task is created
+    And the command prints an error listing the accepted priority values
+    And the command exits with a non-zero status
+
+  Scenario: Priority number out of range
+    When the user runs `tq add call dentist -p 4`
+    Then no task is created
+    And the command prints an error listing the accepted priority values
+    And the command exits with a non-zero status
+
+  Scenario: Priority option without a value
+    When the user runs `tq add call dentist -p`
+    Then no task is created
+    And the command exits with a non-zero status
+
+  # Requirement: Priority may be combined with other options in any order
+
+  Scenario: Priority before the title
+    When the user runs `tq add -p h call dentist`
+    Then a task titled "call dentist" is created with high priority
+
+  Scenario: Priority and due time together
+    When the user runs `tq add call dentist -p high --due +2h`
+    Then the task is created with high priority and a due time two hours from now
+
+  # Requirement: Confirmation shows a non-default priority
+
+  Scenario: High priority shown
+    When the user runs `tq add call dentist -p high`
+    Then the confirmation line contains `[high]`
+
+  Scenario: Medium priority not shown
+    When the user runs `tq add buy milk`
+    Then the confirmation line does not contain a priority tag
+
+  # Requirement: Existing data survives the upgrade
+
+  Scenario: Database from before priorities
+    Given a task database created before priorities existed that contains two tasks
+    When the user runs `tq add call dentist -p high`
+    Then the two earlier tasks are still stored, each with medium priority
+    And the new task is stored with high priority
+
+  Scenario: Upgrade interrupted
+    Given a task database created before priorities existed that contains two tasks
+    When the upgrade is interrupted before it finishes
+    Then the database is still usable
+    And a later `tq add` completes the upgrade
