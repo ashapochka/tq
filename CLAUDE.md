@@ -31,6 +31,9 @@ failed on a fresh checkout. Report test results with exact counts.
   contract looks wrong, stop and ask.
 - Three test layers: unit, behavior (Gherkin), end-to-end. See
   `.claude/rules/testing.md`.
+- Spec quality: run `/spec-review <change-name>` on a change's delta before writing its
+  tests, and `/spec-review` (all specs) when the report's "archives since the last
+  review" reaches 4, or before modifying a large spec. Findings are proposals only.
 - Commit or push only when asked. Use the scratchpad for temporary files.
 - Do not change settings, hooks or permissions unless asked.
 

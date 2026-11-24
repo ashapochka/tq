@@ -1,0 +1,24 @@
+---
+description: Review spec quality with the spec-reviewer agent (one change's delta, or all specs)
+argument-hint: [change-name | all]
+allowed-tools: Bash(openspec validate *) Bash(uv run python scripts/check_traceability.py) Bash(uv run python scripts/spec_review_candidates.py *) Read Grep Glob
+---
+
+Review the quality of the OpenSpec specs. Scope: `$ARGUMENTS` (empty or `all` means every
+spec under `openspec/specs/`; any other word is the name of an in-progress change).
+
+1. Run the gates and stop, reporting the output, if either fails:
+   - `openspec validate --all --strict`
+   - `uv run python scripts/check_traceability.py`
+2. Run the candidate script and keep its output:
+   - all specs: `uv run python scripts/spec_review_candidates.py`
+   - one change: `uv run python scripts/spec_review_candidates.py --change <name>`
+3. Start the `spec-reviewer` agent. Give it the list of spec files in scope (for one
+   change: that change's `specs/**/spec.md` files plus the main spec of every capability
+   they modify, `openspec/specs/<capability>/spec.md`), and the candidate output from
+   step 2. Do not give it your own opinions of the specs or this conversation.
+4. Show the agent's report to the user as it is, then add one line saying how many
+   findings there are. Apply nothing: accepted findings become an OpenSpec change.
+5. For a full review only, mention the "archives since the last review" line from step 2.
+   After the user accepts the review as done, `uv run python scripts/spec_review_candidates.py --mark`
+   records the current archives as reviewed.
