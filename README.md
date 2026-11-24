@@ -114,6 +114,9 @@ gate: all of them must pass before a change is considered done.
 | Spec-to-test traceability | `uv run python scripts/check_traceability.py` |
 | Install the command on your PATH | `uv tool install .` |
 
+Conventions for contributors and for Claude Code are in `CLAUDE.md` and
+`.claude/rules/`; this README stays the single copy of the package tree.
+
 Tests come in three layers, chosen by folder:
 
 - `tests/unit/` (marker `unit`): one piece in isolation.
@@ -178,11 +181,5 @@ Where state lives: objects hold state (`TaskStore` owns the connection,
 `TaskService` holds its store, `Task` is a frozen value). Transformations are
 plain functions (`parse_due`, `validate_title`).
 
-Guardrails against over-abstraction: no abstract base class, `Protocol`,
-factory or registry until two concrete uses exist; no single-method stateless
-classes; no inheritance to share code; modules stay under about 200 lines and
-functions under about 25.
-
-Every public module, class, function and method has a Google-style docstring
-stating its purpose, arguments, return value, errors raised and anything the
-caller must guarantee.
+Design guardrails (no premature abstraction, size limits, docstring format) are
+in `.claude/rules/architecture.md`.

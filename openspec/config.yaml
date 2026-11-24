@@ -1,46 +1,13 @@
 schema: spec-driven
 
-# Project context: constraints an agent cannot infer from the code.
+# Project context: kept short on purpose. The project conventions live in
+# CLAUDE.md (every session) and .claude/rules/ (path-scoped), one home per fact.
 context: |
-  Minimalist CLI task tracker, run mainly under WSL. Python, managed with uv.
-  Runtime code uses the standard library only; development tools (pytest, ruff,
-  mypy, and similar) live in the uv `dev` dependency group.
-  Data is stored in SQLite (WAL mode) on the Linux filesystem, never under /mnt.
-  The user is not a Rust or low-level specialist and reviews the Python code, so
-  prefer plain, readable code over clever code.
-
-  Development is contract-first and test-first:
-  - The spec scenarios are the contract. Every `#### Scenario:` in a spec has an
-    executable Gherkin scenario with the same name, in tests/features/.
-  - Tests are written, and seen failing, before the code that makes them pass.
-  - Three test layers are required: unit (pytest), behavior (Gherkin through
-    pytest-bdd, running the CLI in-process with a controlled clock), and
-    end-to-end (the installed `tq` command run as a real subprocess).
-  - Linting is a hard gate: ruff check, ruff format --check, and mypy --strict
-    on src/ must all pass with no suppressions that lack a written reason.
-
-  Code structure rules:
-  - Separate concerns into layers: presentation (cli), application (service),
-    domain (pure rules), persistence (storage). Dependencies point inward only.
-    The domain imports only the standard library and does no I/O. Only the cli
-    reads arguments or stdin, prints, or exits. Only storage touches the disk
-    or sqlite3. An automated architecture test enforces this.
-  - Decompose by function: small pure functions for transformations (parsing,
-    validation); objects where there is state to protect (a database
-    connection, a service holding its store). Value objects are frozen.
-  - Follow SOLID in a small way: one reason to change per module, dependencies
-    passed in through constructors, no inheritance for code reuse.
-  - Do not over-abstract: no abstract base class, Protocol, factory, registry
-    or plugin mechanism until two concrete uses exist; no single-method
-    stateless classes; keep modules under about 200 lines and functions under
-    about 25. Code must be understandable by a reviewer who is not a
-    specialist.
-  - Document every public module, class, function and method with a
-    Google-style docstring (purpose, arguments, returns, raises, caller
-    obligations). Inline comments explain why, never what.
-  - Keep the package tree easy to follow: each module's name says its layer
-    and job, and the README "Architecture" section lists the tree and the
-    dependency rules. Update both together with the code.
+  Minimalist CLI task tracker (Python, stdlib-only runtime, SQLite, uv), run
+  mainly under WSL. Read CLAUDE.md for the workflow, quality gates and safety
+  rules, and .claude/rules/ for layering, testing and storage conventions.
+  Development is contract-first and test-first: every spec scenario has a
+  Gherkin scenario of the same name.
 
 # Per-artifact rules
 rules:
@@ -65,7 +32,7 @@ operations:
       - "Put each piece of code in the layer its job belongs to. If a change needs a forbidden import, stop and raise it instead of adding the import."
       - "Write the docstring for each public item when you create it, not afterwards. Do not add an abstraction that has only one use."
       - "Never edit a spec scenario or a Gherkin feature to make a failing test pass. If the contract looks wrong, stop and raise it with the user."
-      - "Before marking a task done, run `uv run ruff check`, `uv run ruff format --check`, `uv run mypy` and `uv run pytest`, and report any that fail."
+      - "Before marking a task done, run every gate listed in CLAUDE.md (ruff with --no-cache, mypy, pytest with coverage, the traceability check, openspec validate) and report any that fail."
       - "Report test results with exact counts. Do not describe skipped, xfailed or deselected tests as passing."
   archive:
     guidance:

@@ -1,0 +1,50 @@
+# tq: minimalist CLI task tracker
+
+Python (stdlib-only at runtime), SQLite in WAL mode, managed with uv, run
+mainly under WSL. The user reviews the Python code and is not a low-level
+specialist: prefer plain, readable code over clever code.
+
+User docs and the package tree live in `README.md`. Behavior lives in the
+OpenSpec specs under `openspec/specs/`. Detailed conventions are in
+`.claude/rules/` and load when you touch the matching files.
+
+## Gates (all must pass before a change is done)
+
+```
+uv sync
+uv run ruff check --no-cache
+uv run ruff format --check --no-cache
+uv run mypy
+uv run pytest --cov            # fails under 90% branch coverage
+uv run python scripts/check_traceability.py
+openspec validate --all --strict
+```
+
+Always use `--no-cache` for ruff: a stale cache once reported clean code that
+failed on a fresh checkout. Report test results with exact counts.
+
+## Workflow
+
+- Specs are the contract; changes go through OpenSpec (propose, apply, archive).
+- Contract-first and test-first: see the tests fail for the right reason
+  before writing the code. Never edit a scenario to make a test pass; if the
+  contract looks wrong, stop and ask.
+- Three test layers: unit, behavior (Gherkin), end-to-end. See
+  `.claude/rules/testing.md`.
+- Commit or push only when asked. Use the scratchpad for temporary files.
+- Do not change settings, hooks or permissions unless asked.
+
+## Safety: the real database
+
+`~/.local/share/tq/tq.db` holds the user's real tasks. Never run `tq add` or
+write there unless asked. For experiments use a throwaway data directory:
+`XDG_DATA_HOME=$(mktemp -d) tq ...`.
+
+## Lessons learned
+
+- Tests must not depend on the machine's time zone or data directory;
+  fixtures pin `TZ` and `XDG_DATA_HOME`.
+- A scenario whose THEN only says something is absent passes before the code
+  exists. Make it red for the right reason by adding a positive expectation.
+- No `# type: ignore` or lint suppression without a written reason.
+- Do not narrow, drop or defer specified behavior to make a task fit; raise it.

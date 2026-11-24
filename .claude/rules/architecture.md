@@ -1,0 +1,37 @@
+---
+paths:
+  - "src/tq/**"
+---
+
+# Code structure
+
+Layers, dependencies pointing inward only:
+`cli` -> `render`, `service`, `domain`; `service` -> `storage`, `domain`;
+`storage` -> `domain`. The package tree and each module's job are in the
+README "Architecture" section: update it together with the code (a unit test
+checks the files match).
+
+- `domain`: stdlib only, pure, no I/O (no `print`, `input`, `sys`, `os`, `sqlite3`).
+- `storage`: the only layer that touches the disk or `sqlite3`.
+- `service`: one method per user action; never imports `cli`, `argparse`, `sys`.
+- `render`: pure text builders; returns strings, never prints.
+- `cli`: the only module that reads arguments or stdin, prints, or exits.
+  It never imports `sqlite3` or `tq.storage`.
+- If a change needs a forbidden import, stop and raise it. Do not add it.
+  `tests/unit/test_architecture.py` enforces these rules.
+
+## Design judgment (no tool checks these)
+
+- Plain functions for transformations (parsing, validation); objects where
+  state needs protecting (a connection, a service holding its store). Value
+  objects are frozen.
+- SOLID in a small way: one reason to change per module, dependencies passed
+  in through constructors, no inheritance for code reuse.
+- Do not over-abstract: no ABC, `Protocol`, factory, registry or plugin
+  mechanism until two concrete uses exist; no single-method stateless classes.
+- Modules about 200 lines or less, functions about 25 or less. Split by job,
+  not by size alone.
+- Every public module, class, function and method has a Google-style
+  docstring (purpose, arguments, returns, raises, caller obligations). Ruff
+  checks its presence on `src/`. Comments explain why, never what.
+- Name each module after its layer and job so the tree reads on its own.
