@@ -4,9 +4,9 @@ Prerequisite: `add-task-command` is applied and archived, so `openspec/specs/tas
 
 ## 1. Executable contract (written before any implementation)
 
-- [ ] 1.1 Update `tests/features/task_capture.feature`: replace the scenario "Free-text due time" with "Unintelligible due text" exactly as in this change's delta (this is the one deliberate contract change). Verify the traceability check passes and no other earlier scenario was edited (`git diff` shows only that scenario).
+- [ ] 1.1 Update `tests/features/task_capture.feature`: rewrite the steps of the scenario "Free-text due time" in place, keeping its name, so that its WHEN line is `tq add write report --due blah blah` exactly as in this change's MODIFIED delta (this is the one deliberate contract change: `tomorrow at 9` used to be rejected and is now valid). Verify the traceability check passes and no other earlier scenario was edited (`git diff` shows only that scenario's steps).
 - [ ] 1.2 Write `tests/features/task_capture_flexible_due.feature` with one scenario per ADDED scenario in `specs/task-capture/spec.md` (32 scenarios) and `tests/features/due_preview.feature` with the 2 scenarios in `specs/due-preview/spec.md`, using the exact names. Verify the scenario counts with `grep -c`, and that the traceability check passes.
-- [ ] 1.3 Add the step definitions (in-process `cli.main(argv, stdin, now)` with an injected `now`, including GIVEN steps that set the local date and time). Verify `uv run pytest -m behavior` shows the 34 new scenarios and "Unintelligible due text" failing for the expected reason, and all earlier scenarios still passing; record the counts.
+- [ ] 1.3 Add the step definitions (in-process `cli.main(argv, stdin, now)` with an injected `now`, including GIVEN steps that set the local date and time). Verify `uv run pytest -m behavior` shows the 34 new scenarios and the rewritten "Free-text due time" failing for the expected reason, and all earlier scenarios still passing; record the counts.
 
 ## 2. Domain: package split with no behavior change
 

@@ -5,7 +5,7 @@
 ### Requirement: Reject unrecognized due formats
 The system SHALL reject a `--due` value that matches none of the accepted forms, with an error that lists the accepted forms, and SHALL NOT write anything to storage.
 
-#### Scenario: Unintelligible due text
+#### Scenario: Free-text due time
 - **WHEN** the user runs `tq add write report --due blah blah`
 - **THEN** no task is created
 - **AND** the command prints an error listing the accepted due formats and exits with a non-zero status

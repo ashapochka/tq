@@ -84,4 +84,4 @@ The due part of the confirmation changes to weekday, day, month and time (`Fri 2
 - [A title word shaped like a date word (for example "may" or "sat") after `--due`] → Only the words after `--due` are read as the due value, so the title is safe if it comes first; the prefix hint in the error helps when it does not.
 - [Daylight-saving gaps and overlaps] → Same known edge as the first version; the stored UTC value is unambiguous.
 - [The date-only default of 09:00 is arbitrary] → Shown in the confirmation; a setting can come in a later change.
-- [This change makes input that used to be an error valid] → Intended and listed as a breaking behavior in the proposal; the one affected spec scenario is replaced in the delta.
+- [This change makes input that used to be an error valid] → Intended and listed as a breaking behavior in the proposal; the one affected scenario, "Free-text due time", is rewritten in place in the delta (same name, a still-invalid example), because OpenSpec does not allow a MODIFIED requirement to drop or rename a scenario.
