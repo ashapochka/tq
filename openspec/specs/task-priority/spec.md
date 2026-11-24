@@ -62,7 +62,7 @@ The system SHALL accept the priority option before or after the title words and 
 - **THEN** the task is created with high priority and a due time two hours from now
 
 ### Requirement: Confirmation shows a non-default priority
-The system SHALL include the priority name in the confirmation line when it is not medium, and SHALL leave it out when it is medium.
+The system SHALL include the priority name in square brackets, such as `[high]`, in the confirmation line when it is not medium, and SHALL leave it out when it is medium.
 
 #### Scenario: High priority shown
 - **WHEN** the user runs `tq add call dentist -p high`
@@ -70,7 +70,8 @@ The system SHALL include the priority name in the confirmation line when it is n
 
 #### Scenario: Medium priority not shown
 - **WHEN** the user runs `tq add buy milk`
-- **THEN** the confirmation line does not contain a priority tag
+- **THEN** the confirmation line shows the new task's ID and the title `buy milk`
+- **AND** the confirmation line contains none of `[high]`, `[medium]` and `[low]`
 
 ### Requirement: Existing data survives the upgrade
 The system SHALL open a task database created before priorities existed without losing any task, SHALL treat each of its tasks as medium priority, and SHALL keep accepting new tasks.
@@ -82,6 +83,7 @@ The system SHALL open a task database created before priorities existed without 
 - **AND** the new task is stored with high priority
 
 #### Scenario: Upgrade interrupted
-- **GIVEN** a task database created before priorities existed
-- **WHEN** the upgrade is interrupted before it finishes
-- **THEN** the database is still usable and a later `tq add` completes the upgrade
+- **GIVEN** a task database created before priorities existed that contains two tasks
+- **WHEN** `tq add call dentist -p high` is interrupted while it opens that database for the first time
+- **AND** the user then runs `tq add buy milk`
+- **THEN** `tq list` shows the two earlier tasks and `buy milk`, each with priority `-`

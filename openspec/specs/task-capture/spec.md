@@ -52,7 +52,7 @@ The system SHALL accept `--due "YYYY-MM-DD HH:MM"` as a local date and time and 
 - **AND** the confirmation shows that due time in local time
 
 ### Requirement: Schedule a task with a relative offset
-The system SHALL accept `--due +<n>m`, `+<n>h` and `+<n>d`, where `<n>` is a positive integer, as an offset from the current time in minutes, hours and days.
+The system SHALL accept `--due +<n>m`, `+<n>h` and `+<n>d`, where `<n>` is a whole number, as an offset from the current time in minutes, hours and days. An offset of zero is read like any other time that is not in the future and is refused.
 
 #### Scenario: Offset in hours
 - **WHEN** the user runs `tq add call dentist --due +2h`
@@ -112,8 +112,16 @@ The system SHALL show due times to the user in the user's local time zone, and S
 - **WHEN** a task is added with a due time
 - **THEN** the confirmation shows the due time in the local time zone
 
+#### Scenario: Due time keeps its meaning when the time zone changes
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time zone is UTC+03:00
+- **AND** the user has added `tq add review --due "2026-11-25 09:00"`
+- **WHEN** the local time zone changes to UTC+01:00
+- **AND** the user runs `tq list`
+- **THEN** the due column of the task reads `Wed 25 Nov 07:00`
+
 ### Requirement: Durable and atomic storage
-The system SHALL persist each task so that an interrupted or crashing command leaves either the complete task or no trace of it, never a partial record, and SHALL keep the data on the Linux filesystem rather than a Windows-mounted path.
+The system SHALL persist each task so that an interrupted or crashing command leaves either the complete task or no trace of it, never a partial record, and SHALL refuse to use a data location under `/mnt`, where WSL mounts Windows drives and file locking is unreliable.
 
 #### Scenario: Command interrupted during add
 - **WHEN** `tq add` is interrupted at any point before it prints its confirmation
@@ -129,6 +137,13 @@ The system SHALL persist each task so that an interrupted or crashing command le
 - **GIVEN** the data location does not exist yet
 - **WHEN** the user runs `tq add first task`
 - **THEN** the data location is created and the task is stored
+
+#### Scenario: Data location on a Windows mount refused
+- **GIVEN** the data location is under `/mnt/c`
+- **WHEN** the user runs `tq add first task`
+- **THEN** the command prints an error telling the user to set `XDG_DATA_HOME` to a folder on the Linux filesystem and exits with a non-zero status
+- **AND** no task is created
+- **AND** nothing is created at that location
 
 ### Requirement: Named days as dates
 The system SHALL accept `today`, `tomorrow` and weekday names (full or three-letter, such as `friday` or `fri`) as the date part of a due time, optionally followed by a time of day.
@@ -311,10 +326,15 @@ The system SHALL read all words after `--due`, up to the next option or a `--` s
 - **THEN** no task is created
 - **AND** the command prints an error mentioning the `--` separator and exits with a non-zero status
 
-### Requirement: Confirmation names the interpreted due date
-The system SHALL show the weekday and calendar date of the interpreted due time, together with the time of day, in the confirmation line.
+### Requirement: Confirmation names the interpreted due time
+The system SHALL show the weekday and calendar date of the interpreted due time, together with the time of day, in the confirmation line, adding the year only when it is not the current year.
 
 #### Scenario: Weekday and date shown
 - **GIVEN** the local date is Tuesday 24 November 2026
 - **WHEN** the user runs `tq add review --due fri 5pm`
 - **THEN** the confirmation line shows the due time as `Fri 27 Nov 17:00`
+
+#### Scenario: Confirmation shows the year when it is not the current year
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **WHEN** the user runs `tq add visa --due "2027-03-05 14:00"`
+- **THEN** the confirmation line shows the due time as `Fri 5 Mar 2027 14:00`
