@@ -8,7 +8,8 @@ Feature: Task list
   # Requirement: List the stored tasks
 
   Scenario: Task with every field
-    Given the user has added `tq add call dentist -p high --due tomorrow 9am`
+    Given the local date is Tuesday 24 November 2026
+    And the user has added `tq add call dentist -p high --due tomorrow 9am`
     When the user runs `tq list`
     Then the command prints the line `#1  high  Wed 25 Nov 09:00  call dentist`
     And the command exits with status 0
@@ -66,20 +67,23 @@ Feature: Task list
   # Requirement: Show due times in local time
 
   Scenario: Due time in the local time zone
-    Given the local time zone is UTC+03:00
+    Given the local date is Tuesday 24 November 2026
+    And the local time zone is UTC+03:00
     And the user has added `tq add review --due "2026-11-25 09:00"`
     When the user runs `tq list`
     Then the due column of the task reads `Wed 25 Nov 09:00`
 
   Scenario: Year shown when it is not the current year
-    Given the user has added `tq add visa --due "2027-03-05 14:00"`
+    Given the local date is Tuesday 24 November 2026
+    And the user has added `tq add visa --due "2027-03-05 14:00"`
     When the user runs `tq list`
     Then the due column of the task reads `Fri 5 Mar 2027 14:00`
 
   # Requirement: Mark overdue tasks
 
   Scenario: Past due time marked overdue
-    Given the user has added `tq add stand-up --due 09:00`
+    Given the local date is Tuesday 24 November 2026
+    And the user has added `tq add stand-up --due 09:00`
     And the local time is now 10:00
     When the user runs `tq list`
     Then the command prints the line `#1  -  Tue 24 Nov 09:00 (overdue)  stand-up`
@@ -91,7 +95,8 @@ Feature: Task list
     Then the due column of the task ends with `(overdue)`
 
   Scenario: Future due time not marked
-    Given the user has added `tq add review --due tomorrow 9am`
+    Given the local date is Tuesday 24 November 2026
+    And the user has added `tq add review --due tomorrow 9am`
     When the user runs `tq list`
     Then the command prints the line `#1  -  Wed 25 Nov 09:00  review`
     And the output does not contain `overdue`

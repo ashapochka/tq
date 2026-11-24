@@ -1,5 +1,6 @@
 """Gherkin steps specific to the task-priority feature."""
 
+import re
 import sqlite3
 from datetime import timedelta
 
@@ -33,7 +34,12 @@ def _given_old_database(world: World) -> None:
     build_version_1_database(world.db_path)
 
 
-@when(parsers.re(r"the upgrade is interrupted before it finishes$"))
+@when(
+    parsers.re(
+        r"`tq add call dentist -p high` is interrupted while it opens that database "
+        r"for the first time$"
+    )
+)
 def _when_upgrade_interrupted(world: World) -> None:
     crash_writer.kill_migration_midway()
 
@@ -78,12 +84,38 @@ def _then_shows_high(world: World) -> None:
     assert "[high]" in world.stdout
 
 
-@then(parsers.re(r"the confirmation line does not contain a priority tag$"))
-def _then_no_tag(world: World) -> None:
-    assert "[" not in world.stdout
+@then(
+    parsers.re(r"the confirmation line shows the new task's ID and the title `(?P<title>[^`]+)`$")
+)
+def _then_shows_id_and_title(world: World, title: str) -> None:
+    task = _only_task(world)
+    assert task["title"] == title
+    assert re.search(rf"#{task['id']}\b.*{re.escape(title)}", world.stdout), world.stdout
+
+
+@then(parsers.re(r"the confirmation line contains none of `\[high\]`, `\[medium\]` and `\[low\]`$"))
+def _then_no_priority_tag(world: World) -> None:
+    for tag in ("[high]", "[medium]", "[low]"):
+        assert tag not in world.stdout, world.stdout
 
 
 # --- Then: the upgrade -----------------------------------------------------
+
+
+@then(
+    parsers.re(
+        r"`tq list` shows the two earlier tasks and `(?P<title>[^`]+)`, each with priority `-`$"
+    )
+)
+def _then_list_shows_tasks_with_medium_priority(world: World, title: str) -> None:
+    assert world.run(["list"]) == 0, world.stderr
+    shown = {}
+    for line in world.stdout.splitlines():
+        match = re.match(r"#\d+\s{2,}(?P<priority>\S+)\s{2,}.+?\s{2,}(?P<title>.+)$", line)
+        assert match, f"not a task line: {line!r}"
+        shown[match["title"]] = match["priority"]
+    for expected in (*EARLIER_TITLES, title):
+        assert shown.get(expected) == "-", f"{expected!r} not shown with priority -: {shown!r}"
 
 
 @then(parsers.re(r"the two earlier tasks are still stored, each with medium priority$"))

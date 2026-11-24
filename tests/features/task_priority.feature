@@ -66,7 +66,8 @@ Feature: Task priority
 
   Scenario: Medium priority not shown
     When the user runs `tq add buy milk`
-    Then the confirmation line does not contain a priority tag
+    Then the confirmation line shows the new task's ID and the title `buy milk`
+    And the confirmation line contains none of `[high]`, `[medium]` and `[low]`
 
   # Requirement: Existing data survives the upgrade
 
@@ -78,6 +79,6 @@ Feature: Task priority
 
   Scenario: Upgrade interrupted
     Given a task database created before priorities existed that contains two tasks
-    When the upgrade is interrupted before it finishes
-    Then the database is still usable
-    And a later `tq add` completes the upgrade
+    When `tq add call dentist -p high` is interrupted while it opens that database for the first time
+    And the user runs `tq add buy milk`
+    Then `tq list` shows the two earlier tasks and `buy milk`, each with priority `-`
