@@ -105,4 +105,11 @@ not work in progress (that is an OpenSpec change).
 - why: reports are returned in chat only; three reviews have now run
 - added: 2026-11-24
 
+### B-14 A listing script for the backlog
+- kind: tooling
+- trigger: when open items pass 20
+- origin: add-backlog design
+- why: the format already parses, so a script could group items by trigger; until the list is long, reading the file is enough
+- added: 2026-11-24
+
 ## Done
