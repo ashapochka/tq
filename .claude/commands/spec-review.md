@@ -19,6 +19,9 @@ spec under `openspec/specs/`; any other word is the name of an in-progress chang
    step 2. Do not give it your own opinions of the specs or this conversation.
 4. Show the agent's report to the user as it is, then add one line saying how many
    findings there are. Apply nothing: accepted findings become an OpenSpec change.
+   For each finding the user declines or defers, add an item to `BACKLOG.md` (kind
+   `spec`, origin this review's date, and a trigger) and report its ID. The agent stays
+   read-only; you write the item after the user decides.
 5. For a full review only, mention the "archives since the last review" line from step 2.
    After the user accepts the review as done, `uv run python scripts/spec_review_candidates.py --mark`
    records the current archives as reviewed.

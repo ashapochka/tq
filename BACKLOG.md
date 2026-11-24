@@ -1,0 +1,108 @@
+# Backlog
+
+Everything deferred lives here, so nothing exists only in a conversation. This is
+work to do later, not rules (those are in `CLAUDE.md` and `.claude/rules/`) and
+not work in progress (that is an OpenSpec change).
+
+- Every open item has a **trigger**: the moment it should be picked up, never
+  "someday". An item whose trigger never fires is dropped, with one line saying why.
+- Kinds: `spec`, `code`, `tooling`, `decision`, `feature`, `data`.
+- IDs are never reused. Closing an item moves its block to Done with
+  `closed: change <archived-change-name>` or `closed: dropped: <reason>`.
+- Code comments that defer work are written `TODO(B-nn)` and name an open item.
+- `tests/unit/test_backlog.py` checks this format.
+
+## Open
+
+### B-01 Split task-capture into capture and a due-expression capability
+- kind: spec
+- trigger: before adding or changing any due-time form
+- origin: spec-review 2026-11-24 (cohesion)
+- why: 14 of its 22 requirements are due-expression grammar, shared with `tq when`; a grammar change edits the 320-line add spec
+- added: 2026-11-24
+
+### B-02 Settle store and due-input wording across the specs
+- kind: spec
+- trigger: fold into the next change that edits those requirements
+- origin: spec-review 2026-11-24 (terminology)
+- why: the store is called storage, task database and data location; the typed due text is called due value and due expression
+- added: 2026-11-24
+
+### B-03 Decide what `--due today 8am` does after 8am, then add a scenario
+- kind: spec
+- trigger: before the next change touching named-day dates
+- origin: spec-review 2026-11-24 (coverage gap)
+- why: the spec does not say whether it is refused like an explicit past time or rolls forward like a bare weekday or a bare time
+- added: 2026-11-24
+
+### B-04 Permission rule for `tq add` and a formatter hook
+- kind: decision
+- trigger: when you want any session unable to write the real database unasked
+- origin: housekeeping exploration 2026-11-24
+- why: the CLAUDE.md safety rule is advisory; only a permission rule enforces it, and a hook would keep formatting from drifting
+- added: 2026-11-24
+
+### B-05 Real task #1 is stored at 09:00 UTC, which shows 11:00 Kyiv
+- kind: data
+- trigger: before Wednesday 2026-11-25 09:00 Kyiv time
+- origin: first real task added 2026-11-24, after the time zone change to Kyiv
+- why: if 09:00 Kyiv was meant, the task is two hours early; this is your decision and nothing writes to the real database unasked
+- added: 2026-11-24
+
+### B-06 `done` and `rm` commands
+- kind: feature
+- trigger: when you want to finish or remove tasks
+- origin: add-task-list, which listed them as out of scope
+- why: `tq list` shows every task forever; the first change that modifies `task-list`, and it needs schema version 3
+- added: 2026-11-24
+
+### B-07 Terminal notifications: prompt hook and `tq watch`
+- kind: feature
+- trigger: after B-06
+- origin: first exploration of the stack, deferred
+- why: the original requirement was notifications on the terminal; the `announced_utc` column is already reserved for it
+- added: 2026-11-24
+
+### B-08 A "known and accepted" list for the spec reviewer
+- kind: tooling
+- trigger: when a finding you declined comes back in a later review
+- origin: add-spec-review-agent design
+- why: without it a declined finding is re-reported every review
+- added: 2026-11-24
+
+### B-09 Decide the pass bar for the clean calibration fixture
+- kind: tooling
+- trigger: next edit to `.claude/agents/spec-reviewer.md`
+- origin: spec-reviewer smoke test 2026-11-24
+- why: the real agent gave three low-confidence findings on the clean fixture; the working bar is "no high or medium findings"
+- added: 2026-11-24
+
+### B-10 Run `/doctor prompt-audit` on the spec-review agent, its command and the CLAUDE.md edits
+- kind: tooling
+- trigger: next edit to those files
+- origin: add-spec-review-agent tasks
+- why: it is a slash command only you can run; a grep for emphasis words was the stand-in
+- added: 2026-11-24
+
+### B-11 The "no failure scenario" heuristic is noisy
+- kind: tooling
+- trigger: after two more spec reviews, if it still lists most requirements
+- origin: first real run of the candidate script 2026-11-24
+- why: it listed 23 of 38 requirements and the reviewer dismissed nearly all of them
+- added: 2026-11-24
+
+### B-12 `cli.py` is at the module size limit
+- kind: code
+- trigger: before adding another command to `cli.py`
+- origin: architecture rules, checked 2026-11-24
+- why: it is 203 lines against a limit of about 200; a new command would need the parsers split out
+- added: 2026-11-24
+
+### B-13 Save spec-review reports in the repository
+- kind: decision
+- trigger: when you want to compare reviews over time
+- origin: add-spec-review-agent design (open question)
+- why: reports are returned in chat only; three reviews have now run
+- added: 2026-11-24
+
+## Done

@@ -11,6 +11,8 @@ context: |
 
 # Per-artifact rules
 rules:
+  proposal:
+    - Check BACKLOG.md for open items whose trigger matches this change; fold them in or mention them under Impact, and name any item this change completes.
   specs:
     - Write every scenario so it can become one Gherkin scenario (Given/When/Then) with the same name.
     - Keep scenario names unique within the whole project, because they are used as the traceability key.
@@ -37,3 +39,4 @@ operations:
   archive:
     guidance:
       - "Before archiving, confirm the traceability check, the lint gates, the coverage threshold and the end-to-end tests all pass, and say so with the results."
+      - "Before archiving, add to BACKLOG.md any debt or deferral this change created, each with a trigger, and move the items it completed to Done with `closed: change <name>`."

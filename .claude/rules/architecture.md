@@ -35,3 +35,5 @@ checks the files match).
   docstring (purpose, arguments, returns, raises, caller obligations). Ruff
   checks its presence on `src/`. Comments explain why, never what.
 - Name each module after its layer and job so the tree reads on its own.
+- A comment that defers work is written `TODO(B-nn)` and names an open item in
+  `BACKLOG.md`; `tests/unit/test_backlog.py` rejects any other TODO.
