@@ -1,0 +1,130 @@
+Feature: Task list
+  A user reads back the stored tasks, most urgent first, with due times in
+  their own time zone and overdue tasks marked, without changing anything.
+
+  Unless a scenario says otherwise, the local time is 08:00 on Tuesday
+  2026-11-24 and the local time zone is UTC.
+
+  # Requirement: List the stored tasks
+
+  Scenario: Task with every field
+    Given the user has added `tq add call dentist -p high --due tomorrow 9am`
+    When the user runs `tq list`
+    Then the command prints the line `#1  high  Wed 25 Nov 09:00  call dentist`
+    And the command exits with status 0
+
+  Scenario: Task with medium priority and no due time
+    Given the user has added `tq add buy milk`
+    When the user runs `tq list`
+    Then the command prints the line `#1  -  -  buy milk`
+
+  Scenario: Title with punctuation printed in full
+    Given the user has added the task titled "call mom & dad (urgent!)"
+    When the user runs `tq list`
+    Then the command prints the line `#1  -  -  call mom & dad (urgent!)`
+
+  # Requirement: Say so when there are no tasks
+
+  Scenario: No tasks stored
+    When the user runs `tq list`
+    Then the command prints `No tasks.`
+    And the command exits with status 0
+
+  # Requirement: Most urgent tasks first
+
+  Scenario: Higher priority first
+    Given the user has added `tq add errand -p low`
+    And the user has added `tq add report -p high`
+    And the user has added `tq add chores`
+    When the user runs `tq list`
+    Then the tasks are listed in the order "report", "chores", "errand"
+
+  Scenario: Soonest due time first within a priority
+    Given the user has added `tq add later --due fri 5pm`
+    And the user has added `tq add sooner --due tomorrow 9am`
+    When the user runs `tq list`
+    Then the tasks are listed in the order "sooner", "later"
+
+  Scenario: Task without a due time after dated tasks of the same priority
+    Given the user has added `tq add whenever`
+    And the user has added `tq add dated --due fri 5pm`
+    When the user runs `tq list`
+    Then the tasks are listed in the order "dated", "whenever"
+
+  Scenario: Same priority and due time ordered by ID
+    Given the user has added `tq add first --due fri 5pm`
+    And the user has added `tq add second --due fri 5pm`
+    When the user runs `tq list`
+    Then the tasks are listed in the order "first", "second"
+
+  Scenario: Priority outranks due time
+    Given the user has added `tq add urgent-later -p high --due fri 5pm`
+    And the user has added `tq add soon-medium --due tomorrow 9am`
+    When the user runs `tq list`
+    Then the tasks are listed in the order "urgent-later", "soon-medium"
+
+  # Requirement: Show due times in local time
+
+  Scenario: Due time in the local time zone
+    Given the local time zone is UTC+03:00
+    And the user has added `tq add review --due "2026-11-25 09:00"`
+    When the user runs `tq list`
+    Then the due column of the task reads `Wed 25 Nov 09:00`
+
+  Scenario: Year shown when it is not the current year
+    Given the user has added `tq add visa --due "2027-03-05 14:00"`
+    When the user runs `tq list`
+    Then the due column of the task reads `Fri 5 Mar 2027 14:00`
+
+  # Requirement: Mark overdue tasks
+
+  Scenario: Past due time marked overdue
+    Given the user has added `tq add stand-up --due 09:00`
+    And the local time is now 10:00
+    When the user runs `tq list`
+    Then the command prints the line `#1  -  Tue 24 Nov 09:00 (overdue)  stand-up`
+
+  Scenario: Due time exactly now marked overdue
+    Given the user has added `tq add call --due +1h`
+    And the local time is now 09:00
+    When the user runs `tq list`
+    Then the due column of the task ends with `(overdue)`
+
+  Scenario: Future due time not marked
+    Given the user has added `tq add review --due tomorrow 9am`
+    When the user runs `tq list`
+    Then the command prints the line `#1  -  Wed 25 Nov 09:00  review`
+    And the output does not contain `overdue`
+
+  Scenario: Task without a due time never overdue
+    Given the user has added `tq add buy milk`
+    And the local time is now a week later
+    When the user runs `tq list`
+    Then the command prints the line `#1  -  -  buy milk`
+    And the output does not contain `overdue`
+
+  # Requirement: Align the columns
+
+  Scenario: Titles line up
+    Given the user has added `tq add a -p high --due fri 5pm`
+    And the user has added `tq add b`
+    And the user has added `tq add c -p low --due "2027-03-05 14:00"`
+    When the user runs `tq list`
+    Then every title starts in the same column
+    And no line ends with a space
+
+  # Requirement: Listing changes nothing
+
+  Scenario: Listing twice
+    Given the user has added `tq add buy milk`
+    When the user runs `tq list` twice
+    Then both runs print the same output
+    And the stored task is unchanged
+
+  # Requirement: List takes no arguments
+
+  Scenario: Extra argument rejected
+    Given the user has added `tq add buy milk`
+    When the user runs `tq list soon`
+    Then the command prints a usage error and exits with a non-zero status
+    And the command does not print the task list

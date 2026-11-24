@@ -28,6 +28,8 @@ class World:
     stdout: str = ""
     stderr: str = ""
     exit_codes: list[int] = field(default_factory=list)
+    outputs: list[str] = field(default_factory=list)  # stdout of every command run, in order
+    tasks_before: list[dict[str, object]] = field(default_factory=list)  # snapshot for 'unchanged'
 
     @property
     def now(self) -> datetime:
@@ -48,6 +50,7 @@ class World:
             code = cli.main(argv, io.StringIO(stdin_text), self.now)
         self.exit_code, self.stdout, self.stderr = code, out.getvalue(), err.getvalue()
         self.exit_codes.append(code)
+        self.outputs.append(self.stdout)
         return code
 
     def run_command_line(self, command_line: str, stdin_text: str = "") -> int:

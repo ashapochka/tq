@@ -18,8 +18,7 @@ from typing import TextIO
 from tq import COMMAND_NAME
 from tq.domain.due import ACCEPTED_FORMS_HELP
 from tq.domain.errors import TqError
-from tq.domain.priority import DEFAULT_PRIORITY
-from tq.domain.task import Task
+from tq.render import format_confirmation, format_due, format_task_table
 from tq.service import check_due_text, open_task_service
 
 EXIT_OK = 0
@@ -78,6 +77,8 @@ def _dispatch(argv: list[str], stdin: TextIO, now: datetime) -> int:
         return _add(argv[1:], stdin, now)
     if argv[0] == "when":
         return _when(argv[1:], now)
+    if argv[0] == "list":
+        return _list(argv[1:], now)
     print(
         f"{COMMAND_NAME}: unknown command {argv[0]!r}. Try '{COMMAND_NAME} --help'.",
         file=sys.stderr,
@@ -99,14 +100,27 @@ def _add(argv: list[str], stdin: TextIO, now: datetime) -> int:
         task = service.add_task(title, due_text, now, args.priority)
     finally:
         service.close()
-    print(_confirmation(task, now))
+    print(format_confirmation(task, now))
     return EXIT_OK
 
 
 def _when(argv: list[str], now: datetime) -> int:
     """Run ``when``: say how the words would be read as a due time, storing nothing."""
     args = _when_parser().parse_args(argv)
-    print(_format_due(check_due_text(" ".join(args.words), now), now))
+    print(format_due(check_due_text(" ".join(args.words), now), now))
+    return EXIT_OK
+
+
+def _list(argv: list[str], now: datetime) -> int:
+    """Run ``list``: print every stored task, most urgent first. Nothing is changed."""
+    _list_parser().parse_args(argv)  # takes no arguments, so any extra word is a usage error
+    service = open_task_service()
+    try:
+        tasks = service.list_tasks()
+    finally:
+        service.close()
+    for line in format_task_table(tasks, now):
+        print(line)
     return EXIT_OK
 
 
@@ -127,30 +141,6 @@ def _ask_for_title(stdin: TextIO) -> str:
     return stdin.readline()
 
 
-def _confirmation(task: Task, now: datetime) -> str:
-    """Describe a stored task in one line.
-
-    The line has the ID and title, then the priority if it is not the default,
-    then the local due time if there is one.
-    """
-    line = f"added #{task.id}  {task.title}"
-    if task.priority != DEFAULT_PRIORITY:
-        line += f"  [{task.priority.label}]"
-    if task.due is not None:
-        line += f"  (due {_format_due(task.due, now)})"
-    return line
-
-
-def _format_due(due: datetime, now: datetime) -> str:
-    """Write a moment in local time as weekday, day, month, [year,] time: ``Fri 27 Nov 17:00``.
-
-    The year is shown only when it is not the current year.
-    """
-    local = due.astimezone()
-    year = f" {local.year}" if local.year != now.astimezone().year else ""
-    return f"{local:%a} {local.day} {local:%b}{year} {local:%H:%M}"
-
-
 def _top_parser() -> argparse.ArgumentParser:
     """Build the parser that only describes the available commands (for help text)."""
     return argparse.ArgumentParser(
@@ -160,6 +150,7 @@ def _top_parser() -> argparse.ArgumentParser:
         epilog=(
             "commands:\n"
             f"  add    add a task (see '{COMMAND_NAME} add --help')\n"
+            f"  list   show the stored tasks, most urgent first\n"
             f"  when   show how a due time would be read, without adding a task"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -202,3 +193,11 @@ def _when_parser() -> argparse.ArgumentParser:
         "words", nargs="+", help=f"the due time, as for --due: {ACCEPTED_FORMS_HELP}"
     )
     return parser
+
+
+def _list_parser() -> argparse.ArgumentParser:
+    """Build the parser for ``list``, which takes no arguments."""
+    return argparse.ArgumentParser(
+        prog=f"{COMMAND_NAME} list",
+        description="Show the stored tasks, most urgent first: priority, then soonest due time.",
+    )

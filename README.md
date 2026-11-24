@@ -18,6 +18,7 @@ tq add -p h call dentist --due +2h       # -p may come before or between the tit
 tq add --due friday 5pm -- call dentist  # due words first: end them with --
 tq add                                   # asks "Title:" and reads the line as typed
 tq when fri 5pm                          # shows how a due time is read; adds nothing
+tq list                                  # shows the stored tasks, most urgent first
 ```
 
 **Title.** All words that are not options are joined with single spaces. The
@@ -62,6 +63,24 @@ Fri 27 Nov 17:00
 The confirmation after `add` shows the same form, so a wrong reading is
 visible at once: `added #3  review  (due Fri 27 Nov 17:00)`. The year appears
 only when it is not the current year.
+
+**Listing (`tq list`).** One line per task: `#id`, priority, due time, title.
+
+```
+$ tq list
+#1  high  Wed 25 Nov 09:00            call dentist
+#3  -     Tue 24 Nov 09:00 (overdue)  review taxes
+#2  -     -                           buy milk
+```
+
+- The order is most urgent first: **priority** (high, medium, low), then the
+  **soonest due time** (tasks with no due time last), then the lowest ID.
+- Medium priority and a missing due time are shown as `-`. Due times are in your
+  local time zone, written as in the `add` confirmation. A task whose due time is
+  now or earlier gets `(overdue)` after it.
+- With nothing stored it prints `No tasks.`. `list` takes no arguments and
+  changes nothing. It shows every task for now: there is no way yet to mark one
+  finished.
 
 **Priority (`-p` / `--priority`).** One value: `high`, `medium` or `low`, or the
 first letter (`h`, `m`, `l`), or a number (`1`, `2`, `3`, where 1 is the most
@@ -118,12 +137,15 @@ The code is split by concern into four layers. Dependencies point inward only:
 src/tq/
   __init__.py          COMMAND_NAME, the one place the name "tq" lives
   cli.py               PRESENTATION: arguments, the "Title:" prompt, printing, exit codes
+  render.py            PRESENTATION helpers: pure text builders (format_due, format_confirmation,
+                       format_task_table); no printing
   service.py           APPLICATION: TaskService (one method per user action), open_task_service(),
                        check_due_text()
   domain/              DOMAIN: rules that stay true whatever the storage or screen
     __init__.py          package marker
-    task.py              Task (frozen value object) and validate_title()
+    task.py              Task (frozen value object, is_overdue()) and validate_title()
     priority.py          Priority (high=1, medium=2, low=3) and parse_priority()
+    ordering.py          sort_by_urgency(): the order tasks are listed in
     due/                 parse_due(): pure function from text and "now" to a UTC moment
       __init__.py          parse_due(), longest_valid_prefix(), the accepted-forms help text
       normalize.py         lowercase, spaces, "@", the filler word "at"
@@ -135,7 +157,7 @@ src/tq/
   storage/             PERSISTENCE: everything that touches the disk
     __init__.py          package marker
     paths.py             data_directory(), database_path(); refuses /mnt/ locations
-    task_store.py        TaskStore: owns the SQLite connection; add() writes one task
+    task_store.py        TaskStore: owns the SQLite connection; add() writes one task, all_tasks() reads them
 ```
 
 Dependency rules (checked by `tests/unit/test_architecture.py`):
@@ -146,8 +168,10 @@ Dependency rules (checked by `tests/unit/test_architecture.py`):
   never imports `service` or `cli`.
 - `service` imports `domain` and `storage`. It does not import `cli`,
   `argparse` or `sys`.
+- `render` is pure text formatting for the screen: it imports `domain` and the
+  standard library only, returns strings, and never prints or reads input.
 - `cli` is the only place that reads arguments or stdin, prints, or exits. It
-  imports `service` and `domain` (for the `Task` type, the error classes and the
+  imports `service`, `render` and `domain` (for the error classes and the
   accepted-forms help text), never `sqlite3` or `tq.storage`.
 
 Where state lives: objects hold state (`TaskStore` owns the connection,

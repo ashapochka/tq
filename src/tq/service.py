@@ -8,6 +8,7 @@ from datetime import datetime
 
 from tq.domain.due import longest_valid_prefix, parse_due
 from tq.domain.errors import UnrecognizedDueError
+from tq.domain.ordering import sort_by_urgency
 from tq.domain.priority import DEFAULT_PRIORITY, parse_priority
 from tq.domain.task import Task, validate_title
 from tq.storage.paths import database_path
@@ -63,6 +64,17 @@ class TaskService:
         priority = DEFAULT_PRIORITY if priority_text is None else parse_priority(priority_text)
         due = None if due_text is None else check_due_text(due_text, now)
         return self._store.add(clean_title, due, now, priority)
+
+    def list_tasks(self) -> list[Task]:
+        """Return every stored task, most urgent first.
+
+        The order is the one ``sort_by_urgency`` defines: priority, then soonest
+        due time (tasks without one last), then ID. Nothing is changed.
+
+        Returns:
+            The tasks in that order; an empty list if nothing is stored.
+        """
+        return sort_by_urgency(self._store.all_tasks())
 
     def close(self) -> None:
         """Release the store. The service cannot be used afterwards."""

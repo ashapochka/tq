@@ -7,6 +7,8 @@ The rules (see the README "Architecture" section):
 * ``storage`` does not import ``service`` or ``cli``.
 * ``service`` does not import ``cli``, ``argparse`` or ``sys``.
 * ``cli`` does not import ``sqlite3`` or ``tq.storage``.
+* ``render`` (pure text formatting for the screen) uses the standard library and
+  ``tq.domain`` only, does no I/O, and never calls ``print`` or ``input``.
 """
 
 import ast
@@ -100,7 +102,29 @@ def test_cli_does_not_import_sqlite_or_storage() -> None:
     assert _violations("cli", ["sqlite3", "tq.storage"]) == []
 
 
-@pytest.mark.parametrize("layer", ["domain", "storage", "service", "cli"])
+def test_render_uses_only_the_standard_library_and_the_domain() -> None:
+    problems = []
+    for path in _modules("render"):
+        for name in sorted(_imports(path)):
+            if _is(name, "tq.domain") or name == "tq":
+                continue
+            if name.split(".")[0] not in sys.stdlib_module_names:
+                problems.append(f"{path.relative_to(SRC)}: imports {name}")
+    assert problems == []
+
+
+def test_render_does_no_input_or_output() -> None:
+    forbidden = ["argparse", "sys", "os", "sqlite3", "tq.storage", "tq.service", "tq.cli"]
+    assert _violations("render", forbidden) == []
+    problems = [
+        f"{path.relative_to(SRC)}: calls {name}"
+        for path in _modules("render")
+        for name in sorted(_called_names(path) & {"print", "input"})
+    ]
+    assert problems == []
+
+
+@pytest.mark.parametrize("layer", ["domain", "storage", "service", "cli", "render"])
 def test_every_layer_has_source_files(layer: str) -> None:
     """Guard against a typo in a layer name making a rule check nothing."""
     assert _modules(layer)

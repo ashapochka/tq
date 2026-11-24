@@ -133,6 +133,34 @@ class TaskStore:
             priority=priority,
         )
 
+    def all_tasks(self) -> list[Task]:
+        """Read every stored task, oldest first (lowest ID first).
+
+        This is a single read, so the result is a consistent snapshot even while
+        another program is adding tasks. Nothing is changed.
+
+        Returns:
+            Every task, as ``add`` would have returned it: times are
+            timezone-aware UTC datetimes. An empty list if nothing is stored.
+
+        Raises:
+            sqlite3.OperationalError: If the database stayed locked by another
+                program for longer than ``BUSY_TIMEOUT_SECONDS``.
+        """
+        rows = self._connection.execute(
+            "SELECT id, title, due_utc, created_utc, priority FROM tasks ORDER BY id"
+        ).fetchall()
+        return [
+            Task(
+                id=task_id,
+                title=title,
+                due=None if due_epoch is None else _from_epoch(due_epoch),
+                created=_from_epoch(created_epoch),
+                priority=Priority(priority),
+            )
+            for task_id, title, due_epoch, created_epoch, priority in rows
+        ]
+
     def close(self) -> None:
         """Close the database connection. The store cannot be used afterwards."""
         self._connection.close()

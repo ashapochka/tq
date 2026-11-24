@@ -443,3 +443,85 @@ def test_when_help_exits_zero(run) -> None:
     result = run("when", "--help")
     assert result.code == 0
     assert "when" in result.out
+
+
+# --- tq list -----------------------------------------------------------------
+
+
+def test_list_with_no_tasks_says_so(run) -> None:
+    result = run("list")
+    assert (result.code, result.out, result.err) == (0, "No tasks.\n", "")
+
+
+def test_list_prints_one_line_per_task_most_urgent_first(run) -> None:
+    run("add", "errand", "-p", "low")
+    run("add", "report", "-p", "high")
+    run("add", "chores")
+    run("add", "dated", "--due", "fri", "5pm")
+    result = run("list")
+    assert result.code == 0
+    assert result.err == ""
+    assert result.out.splitlines() == [
+        "#2  high  -                 report",
+        "#4  -     Fri 27 Nov 17:00  dated",
+        "#3  -     -                 chores",
+        "#1  low   -                 errand",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("add_args", "line"),
+    [
+        (
+            ["call dentist", "-p", "high", "--due", "tomorrow", "9am"],
+            "#1  high  Wed 25 Nov 09:00  call dentist",
+        ),
+        (["buy milk"], "#1  -  -  buy milk"),
+        (["call mom & dad (urgent!)"], "#1  -  -  call mom & dad (urgent!)"),
+        (["visa", "--due", "2027-03-05 14:00"], "#1  -  Fri 5 Mar 2027 14:00  visa"),
+    ],
+)
+def test_list_line_for_each_shape_of_task(add_args: list[str], line: str, run) -> None:
+    run("add", *add_args)
+    assert run("list").out == line + "\n"
+
+
+def test_list_marks_a_task_overdue_once_its_time_has_come(
+    run, capsys: pytest.CaptureFixture[str]
+) -> None:
+    run("add", "stand-up", "--due", "09:00")  # at 08:00: due today at 09:00
+    capsys.readouterr()
+    for hour, marked in ((8, False), (9, True), (10, True)):
+        later = datetime(2026, 11, 24, hour, 0, tzinfo=timezone.utc)
+        assert cli.main(["list"], io.StringIO(), later) == 0
+        out = capsys.readouterr().out
+        assert out.endswith("(overdue)  stand-up\n") is marked, (hour, out)
+
+
+def test_list_changes_nothing(run) -> None:
+    run("add", "a", "-p", "high", "--due", "+2h")
+    run("add", "b")
+    before = [dict(row) for row in stored()]
+    first = run("list").out
+    second = run("list").out
+    assert first == second
+    assert [dict(row) for row in stored()] == before
+
+
+@pytest.mark.parametrize("extra", [["soon"], ["--all"], ["-p", "high"], ["1", "2"]])
+def test_list_takes_no_arguments(extra: list[str], run) -> None:
+    run("add", "buy milk")
+    result = run("list", *extra)
+    assert result.code == 2
+    assert "usage" in result.err.lower()
+    assert result.out == ""
+
+
+def test_top_level_help_lists_the_list_command(run) -> None:
+    assert "list" in run("--help").out
+
+
+def test_list_help_exits_zero(run) -> None:
+    result = run("list", "--help")
+    assert result.code == 0
+    assert "list" in result.out

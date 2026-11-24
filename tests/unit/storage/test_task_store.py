@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pytest
 
+from support.old_database import EARLIER_TITLES, build_version_1_database
+from tq.domain.priority import Priority
 from tq.domain.task import Task
 from tq.storage.task_store import TaskStore
 
@@ -164,3 +166,69 @@ def test_a_closed_store_cannot_be_used(db_path: Path) -> None:
     closed.close()
     with pytest.raises(sqlite3.ProgrammingError):
         closed.add("x", None, NOW)
+
+
+# --- reading the tasks back ---------------------------------------------------
+
+
+def test_an_empty_database_has_no_tasks(store: TaskStore) -> None:
+    assert store.all_tasks() == []
+
+
+def test_tasks_come_back_in_id_order(store: TaskStore) -> None:
+    for number in range(5):
+        store.add(f"task {number}", None, NOW)
+    tasks = store.all_tasks()
+    assert [task.id for task in tasks] == sorted(task.id for task in tasks)
+    assert [task.title for task in tasks] == [f"task {number}" for number in range(5)]
+
+
+def test_every_field_round_trips(store: TaskStore) -> None:
+    added = [
+        store.add("plain", None, NOW),
+        store.add("dated", DUE, NOW),
+        store.add("urgent", DUE, NOW, Priority.HIGH),
+        store.add("whenever", None, NOW, Priority.LOW),
+        store.add("call mom & dad (urgent!)", None, NOW),
+        store.add("naïve ünïcode — title ✓", None, NOW),
+    ]
+    assert store.all_tasks() == added
+
+
+def test_times_come_back_timezone_aware_in_utc(store: TaskStore) -> None:
+    store.add("dated", DUE, NOW)
+    (task,) = store.all_tasks()
+    assert task.due is not None
+    assert task.due.utcoffset() == timedelta(0)
+    assert task.created.utcoffset() == timedelta(0)
+    assert (task.due, task.created) == (DUE, NOW)
+
+
+def test_a_task_written_by_the_first_version_reads_as_medium_priority(db_path: Path) -> None:
+    build_version_1_database(db_path)
+    store = TaskStore(db_path)
+    try:
+        tasks = store.all_tasks()
+    finally:
+        store.close()
+    assert [task.title for task in tasks] == list(EARLIER_TITLES)
+    assert [task.priority for task in tasks] == [Priority.MEDIUM, Priority.MEDIUM]
+    assert tasks[0].due is None
+    assert tasks[1].due is not None
+
+
+def test_reading_does_not_change_the_stored_data(store: TaskStore, db_path: Path) -> None:
+    store.add("a", DUE, NOW, Priority.HIGH)
+    store.add("b", None, NOW)
+    before = [dict(row) for row in rows(db_path)]
+    for _ in range(3):
+        store.all_tasks()
+    assert [dict(row) for row in rows(db_path)] == before
+
+
+def test_a_closed_store_cannot_be_read(db_path: Path) -> None:
+    db_path.parent.mkdir(parents=True)
+    closed = TaskStore(db_path)
+    closed.close()
+    with pytest.raises(sqlite3.ProgrammingError):
+        closed.all_tasks()

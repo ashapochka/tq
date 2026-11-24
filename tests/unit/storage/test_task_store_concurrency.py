@@ -107,3 +107,25 @@ def test_a_writer_killed_while_the_database_is_being_created_leaves_a_usable_fil
     finally:
         store.close()
     assert [row["title"] for row in _read_all(path)] == ["fresh start"]
+
+
+def test_listing_while_another_process_keeps_adding_always_works_and_sees_whole_tasks(
+    tmp_path: Path,
+) -> None:
+    db_path = tmp_path / "tq.db"
+    TaskStore(db_path).close()
+    writer = _start_writer(db_path, "w")  # adds TASKS_PER_WRITER tasks while we read
+    reader = TaskStore(db_path)
+    counts = []
+    try:
+        while writer.poll() is None:
+            tasks = reader.all_tasks()
+            assert [task.id for task in tasks] == list(range(1, len(tasks) + 1))  # no gaps
+            counts.append(len(tasks))
+        final = reader.all_tasks()
+    finally:
+        reader.close()
+    _, errors = writer.communicate(timeout=60)
+    assert writer.returncode == 0, errors
+    assert counts == sorted(counts)  # tasks only ever appear, never vanish
+    assert len(final) == TASKS_PER_WRITER

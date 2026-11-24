@@ -1,0 +1,210 @@
+"""Tests of render: the pure text builders for the screen."""
+
+import time
+from dataclasses import replace
+from datetime import datetime, timezone
+
+import pytest
+
+from tq.domain.priority import Priority
+from tq.domain.task import Task
+from tq.render import format_confirmation, format_due, format_task_table
+
+NOW = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)  # a Tuesday; unit tests run in UTC
+
+
+def utc(*args: int) -> datetime:
+    return datetime(*args, tzinfo=timezone.utc)
+
+
+# --- format_due ------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("due", "expected"),
+    [
+        (utc(2026, 11, 27, 17, 0), "Fri 27 Nov 17:00"),
+        (utc(2026, 11, 24, 8, 0), "Tue 24 Nov 08:00"),
+        (utc(2026, 12, 5, 9, 5), "Sat 5 Dec 09:05"),  # no zero padding on the day, but on the time
+        (utc(2026, 1, 1, 0, 0), "Thu 1 Jan 00:00"),
+        (utc(2027, 3, 5, 14, 0), "Fri 5 Mar 2027 14:00"),  # the year only when it is not this year
+        (utc(2099, 1, 1, 9, 0), "Thu 1 Jan 2099 09:00"),
+        (utc(2025, 12, 31, 23, 59), "Wed 31 Dec 2025 23:59"),
+    ],
+)
+def test_format_due(due: datetime, expected: str) -> None:
+    assert format_due(due, NOW) == expected
+
+
+def test_format_due_uses_the_local_time_zone(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("TZ", "Etc/GMT-3")  # UTC+03:00
+    time.tzset()
+    assert format_due(utc(2026, 11, 25, 6, 0), NOW) == "Wed 25 Nov 09:00"
+
+
+def test_the_current_year_is_judged_in_the_local_time_zone(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("TZ", "Etc/GMT-3")
+    time.tzset()
+    late_new_years_eve_utc = utc(2026, 12, 31, 22, 30)  # already 2027 at UTC+03:00
+    assert format_due(utc(2027, 1, 5, 9, 0), late_new_years_eve_utc) == "Tue 5 Jan 12:00"
+    assert format_due(utc(2026, 12, 31, 22, 0), late_new_years_eve_utc) == "Fri 1 Jan 01:00"
+
+
+# --- format_confirmation ---------------------------------------------------
+
+
+def task(**changes: object) -> Task:
+    base = Task(id=1, title="buy milk", due=None, created=NOW, priority=Priority.MEDIUM)
+    return replace(base, **changes)
+
+
+@pytest.mark.parametrize(
+    ("changes", "expected"),
+    [
+        ({}, "added #1  buy milk"),
+        ({"id": 12, "title": "call dentist"}, "added #12  call dentist"),
+        ({"priority": Priority.HIGH}, "added #1  buy milk  [high]"),
+        ({"priority": Priority.LOW}, "added #1  buy milk  [low]"),
+        ({"priority": Priority.MEDIUM}, "added #1  buy milk"),
+        ({"due": utc(2026, 11, 27, 17, 0)}, "added #1  buy milk  (due Fri 27 Nov 17:00)"),
+        (
+            {"priority": Priority.HIGH, "due": utc(2027, 3, 5, 14, 0)},
+            "added #1  buy milk  [high]  (due Fri 5 Mar 2027 14:00)",
+        ),
+        ({"title": "call mom & dad (urgent!)"}, "added #1  call mom & dad (urgent!)"),
+    ],
+)
+def test_format_confirmation(changes: dict[str, object], expected: str) -> None:
+    assert format_confirmation(task(**changes), NOW) == expected
+
+
+# --- format_task_table -----------------------------------------------------
+
+TEN_AM = datetime(2026, 11, 24, 10, 0, tzinfo=timezone.utc)
+
+
+def listed(*tasks: Task, now: datetime = NOW) -> list[str]:
+    return format_task_table(list(tasks), now)
+
+
+def test_an_empty_list_says_so() -> None:
+    assert format_task_table([], NOW) == ["No tasks."]
+
+
+def test_a_task_with_every_field() -> None:
+    line = task(id=1, title="call dentist", priority=Priority.HIGH, due=utc(2026, 11, 25, 9, 0))
+    assert listed(line) == ["#1  high  Wed 25 Nov 09:00  call dentist"]
+
+
+def test_medium_priority_and_no_due_time_show_as_dashes() -> None:
+    assert listed(task(title="buy milk")) == ["#1  -  -  buy milk"]
+
+
+def test_low_priority() -> None:
+    assert listed(task(priority=Priority.LOW)) == ["#1  low  -  buy milk"]
+
+
+def test_a_title_with_punctuation_is_kept_whole() -> None:
+    assert listed(task(title="call mom & dad (urgent!)")) == ["#1  -  -  call mom & dad (urgent!)"]
+
+
+def test_a_title_with_inner_spaces_and_unicode_is_not_altered() -> None:
+    assert listed(task(title="two  spaces ✓ naïve")) == ["#1  -  -  two  spaces ✓ naïve"]
+
+
+def test_a_very_long_title_is_not_cut() -> None:
+    title = "word " * 100 + "end"
+    assert listed(task(title=title)) == [f"#1  -  -  {title}"]
+
+
+def test_columns_are_as_wide_as_their_widest_entry() -> None:
+    lines = listed(
+        task(id=1, title="a", priority=Priority.HIGH, due=utc(2026, 11, 27, 17, 0)),
+        task(id=2, title="b"),
+        task(id=3, title="c", priority=Priority.LOW, due=utc(2027, 3, 5, 14, 0)),
+    )
+    assert lines == [
+        "#1  high  Fri 27 Nov 17:00      a",
+        "#2  -     -                     b",
+        "#3  low   Fri 5 Mar 2027 14:00  c",
+    ]
+
+
+def test_the_id_column_widens_for_two_digit_ids() -> None:
+    assert listed(task(id=9, title="nine"), task(id=10, title="ten")) == [
+        "#9   -  -  nine",
+        "#10  -  -  ten",
+    ]
+
+
+def test_every_title_starts_in_the_same_column_and_no_line_ends_with_a_space() -> None:
+    tasks = [
+        task(id=n, title=f"title {n}", priority=priority, due=due)
+        for n, (priority, due) in enumerate(
+            [
+                (Priority.HIGH, utc(2026, 11, 25, 9, 0)),
+                (Priority.MEDIUM, None),
+                (Priority.LOW, utc(2031, 1, 1, 0, 0)),
+                (Priority.MEDIUM, utc(2026, 11, 20, 9, 0)),
+            ],
+            start=1,
+        )
+    ]
+    lines = listed(*tasks)
+    starts = {len(line) - len(f"title {n}") for n, line in enumerate(lines, start=1)}
+    assert len(starts) == 1
+    assert not any(line != line.rstrip() for line in lines)
+
+
+def test_the_order_given_is_kept() -> None:
+    lines = listed(task(id=3, title="c"), task(id=1, title="a"), task(id=2, title="b"))
+    assert [line.split("  ")[-1] for line in lines] == ["c", "a", "b"]
+
+
+# --- the overdue marker ----------------------------------------------------
+
+
+def test_a_past_due_time_is_marked_overdue() -> None:
+    line = task(title="stand-up", due=utc(2026, 11, 24, 9, 0))
+    assert listed(line, now=TEN_AM) == ["#1  -  Tue 24 Nov 09:00 (overdue)  stand-up"]
+
+
+@pytest.mark.parametrize(
+    ("due", "marked"),
+    [
+        (utc(2026, 11, 24, 10, 0, 1), False),  # one second ahead
+        (utc(2026, 11, 24, 10, 0, 0), True),  # exactly now
+        (utc(2026, 11, 24, 9, 59, 59), True),  # one second ago
+        (None, False),  # no due time is never overdue
+    ],
+)
+def test_the_overdue_boundary(due: datetime | None, marked: bool) -> None:
+    (line,) = listed(task(due=due), now=TEN_AM)
+    assert line.endswith("(overdue)  buy milk") is marked
+
+
+def test_the_marker_counts_towards_the_width_of_the_due_column() -> None:
+    lines = listed(
+        task(id=1, title="a", due=utc(2026, 11, 24, 9, 0)),  # overdue at ten o'clock
+        task(id=2, title="b", due=utc(2026, 11, 25, 9, 0)),
+        now=TEN_AM,
+    )
+    assert lines == [
+        "#1  -  Tue 24 Nov 09:00 (overdue)  a",
+        "#2  -  Wed 25 Nov 09:00            b",
+    ]
+
+
+def test_the_year_appears_only_when_it_is_not_the_current_year() -> None:
+    lines = listed(
+        task(id=1, title="a", due=utc(2026, 12, 1, 9, 0)),
+        task(id=2, title="b", due=utc(2027, 1, 1, 9, 0)),
+    )
+    assert lines[0].split("  ")[2].strip() == "Tue 1 Dec 09:00"
+    assert "Fri 1 Jan 2027 09:00" in lines[1]
+
+
+def test_due_times_are_shown_in_the_local_time_zone(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("TZ", "Etc/GMT-3")
+    time.tzset()
+    assert listed(task(due=utc(2026, 11, 25, 6, 0))) == ["#1  -  Wed 25 Nov 09:00  buy milk"]

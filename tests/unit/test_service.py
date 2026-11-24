@@ -233,3 +233,47 @@ def test_check_due_text_reports_the_same_errors_as_add(service: TaskService) -> 
             service.add_task("x", text, NOW)
         assert str(check_error.value) == str(add_error.value)
         assert type(check_error.value) is type(add_error.value)
+
+
+# --- listing -----------------------------------------------------------------
+
+
+def test_listing_an_empty_service(service: TaskService) -> None:
+    assert service.list_tasks() == []
+
+
+def test_tasks_are_listed_most_urgent_first_whatever_the_order_they_were_added_in(
+    service: TaskService,
+) -> None:
+    service.add_task("low and dated", "tomorrow 9am", NOW, priority_text="low")
+    service.add_task("medium, no due time", None, NOW)
+    service.add_task("high, later", "fri 5pm", NOW, priority_text="high")
+    service.add_task("medium, soon", "tomorrow 9am", NOW)
+    service.add_task("high, sooner", "tomorrow 9am", NOW, priority_text="high")
+
+    assert [task.title for task in service.list_tasks()] == [
+        "high, sooner",
+        "high, later",
+        "medium, soon",
+        "medium, no due time",
+        "low and dated",
+    ]
+
+
+def test_listed_tasks_carry_every_field(service: TaskService) -> None:
+    added = service.add_task("call dentist", "tomorrow 9am", NOW, priority_text="high")
+    assert service.list_tasks() == [added]
+
+
+def test_listing_does_not_change_what_is_stored(service: TaskService, db_path: Path) -> None:
+    service.add_task("x", "+2h", NOW)
+    service.list_tasks()
+    service.list_tasks()
+    assert stored_titles(db_path) == ["x"]
+
+
+def test_a_closed_service_cannot_list(db_path: Path) -> None:
+    closed = TaskService(TaskStore(db_path))
+    closed.close()
+    with pytest.raises(sqlite3.ProgrammingError):
+        closed.list_tasks()

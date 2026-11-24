@@ -1,7 +1,7 @@
 """Tests of the Task value object and the title rules."""
 
 from dataclasses import FrozenInstanceError
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -68,3 +68,34 @@ def test_task_holds_a_given_priority() -> None:
     assert Task(id=1, title="x", due=None, created=created, priority=Priority.HIGH).priority is (
         Priority.HIGH
     )
+
+
+# --- is_overdue ---------------------------------------------------------------
+
+NOW = datetime(2026, 11, 24, 8, 0, 0, tzinfo=timezone.utc)
+
+
+def task_due(due: datetime | None) -> Task:
+    return Task(id=1, title="x", due=due, created=datetime(2026, 1, 1, tzinfo=timezone.utc))
+
+
+@pytest.mark.parametrize(
+    ("due", "expected"),
+    [
+        (None, False),  # no due time: never overdue
+        (NOW + timedelta(seconds=1), False),
+        (NOW + timedelta(days=400), False),
+        (NOW, True),  # due exactly now counts as overdue
+        (NOW - timedelta(seconds=1), True),
+        (NOW - timedelta(days=400), True),
+    ],
+)
+def test_is_overdue(due: datetime | None, expected: bool) -> None:
+    assert task_due(due).is_overdue(NOW) is expected
+
+
+def test_is_overdue_compares_moments_not_clock_readings() -> None:
+    plus_three = timezone(timedelta(hours=3))
+    same_moment_elsewhere = NOW.astimezone(plus_three)
+    assert task_due(NOW).is_overdue(same_moment_elsewhere) is True
+    assert task_due(NOW + timedelta(seconds=1)).is_overdue(same_moment_elsewhere) is False
