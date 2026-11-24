@@ -1,0 +1,87 @@
+# task-priority Specification
+
+## Purpose
+
+Lets a user say how important a task is at the moment they add it, with a single short option, and keeps that priority with the task so later views and reminders can use it.
+
+## Requirements
+
+### Requirement: Set a priority when adding a task
+The system SHALL accept `-p` or `--priority` on `add` with one value, given as a name (`high`, `medium`, `low`), a one-letter alias (`h`, `m`, `l`) or a number (`1`, `2`, `3`, where 1 is the most urgent), ignoring letter case.
+
+#### Scenario: Priority given by name
+- **WHEN** the user runs `tq add call dentist --priority high`
+- **THEN** a task titled "call dentist" is created with high priority
+
+#### Scenario: Priority given by letter
+- **WHEN** the user runs `tq add call dentist -p L`
+- **THEN** the task is created with low priority
+
+#### Scenario: Priority given by number
+- **WHEN** the user runs `tq add call dentist -p 1`
+- **THEN** the task is created with high priority
+
+#### Scenario: Priority name in mixed case
+- **WHEN** the user runs `tq add call dentist -p Medium`
+- **THEN** the task is created with medium priority
+
+### Requirement: Default priority is medium
+The system SHALL give a task medium priority when no priority option is provided.
+
+#### Scenario: No priority option
+- **WHEN** the user runs `tq add buy milk`
+- **THEN** the task is created with medium priority
+
+### Requirement: Reject an invalid priority
+The system SHALL reject a priority value that is not one of the accepted names, aliases or numbers, with an error that lists the accepted values, and SHALL NOT write anything to storage.
+
+#### Scenario: Unknown priority name
+- **WHEN** the user runs `tq add call dentist -p urgent`
+- **THEN** no task is created
+- **AND** the command prints an error listing the accepted priority values and exits with a non-zero status
+
+#### Scenario: Priority number out of range
+- **WHEN** the user runs `tq add call dentist -p 4`
+- **THEN** no task is created
+- **AND** the command exits with a non-zero status
+
+#### Scenario: Priority option without a value
+- **WHEN** the user runs `tq add call dentist -p`
+- **THEN** no task is created
+- **AND** the command exits with a non-zero status
+
+### Requirement: Priority may be combined with other options in any order
+The system SHALL accept the priority option before or after the title words and together with `--due`, without changing the title.
+
+#### Scenario: Priority before the title
+- **WHEN** the user runs `tq add -p h call dentist`
+- **THEN** a task titled "call dentist" is created with high priority
+
+#### Scenario: Priority and due time together
+- **WHEN** the user runs `tq add call dentist -p high --due +2h`
+- **THEN** the task is created with high priority and a due time two hours from now
+
+### Requirement: Confirmation shows a non-default priority
+The system SHALL include the priority name in the confirmation line when it is not medium, and SHALL leave it out when it is medium.
+
+#### Scenario: High priority shown
+- **WHEN** the user runs `tq add call dentist -p high`
+- **THEN** the confirmation line contains `[high]`
+
+#### Scenario: Medium priority not shown
+- **WHEN** the user runs `tq add buy milk`
+- **THEN** the confirmation line does not contain a priority tag
+
+### Requirement: Existing data survives the upgrade
+The system SHALL open a task database created before priorities existed without losing any task, SHALL treat each of its tasks as medium priority, and SHALL keep accepting new tasks.
+
+#### Scenario: Database from before priorities
+- **GIVEN** a task database created before priorities existed that contains two tasks
+- **WHEN** the user runs `tq add call dentist -p high`
+- **THEN** the two earlier tasks are still stored, each with medium priority
+- **AND** the new task is stored with high priority
+
+#### Scenario: Upgrade interrupted
+- **GIVEN** a task database created before priorities existed
+- **WHEN** the upgrade is interrupted before it finishes
+- **THEN** the database is still usable and a later `tq add` completes the upgrade
