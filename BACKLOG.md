@@ -84,13 +84,6 @@ not work in progress (that is an OpenSpec change).
 - why: it listed 23 of 38 requirements and the reviewer dismissed nearly all of them
 - added: 2026-11-24
 
-### B-12 `cli.py` and `task_store.py` are over the module size limit
-- kind: code
-- trigger: before adding another command to `cli.py` (now: split-oversized-modules is proposed)
-- origin: architecture rules, checked 2026-11-24
-- why: `cli.py` is 203 lines and `task_store.py` is 242, against a limit of about 200 that no test enforced; the next commands would take them to roughly 280 and 300
-- added: 2026-11-24
-
 ### B-13 Save spec-review reports in the repository
 - kind: decision
 - trigger: when you want to compare reviews over time
@@ -110,4 +103,9 @@ not work in progress (that is an OpenSpec change).
 ### B-05 Real task #1 is stored at 09:00 UTC, which shows 11:00 Kyiv
 - kind: data
 - closed: dropped: re-added as #2 for Thu 26 Nov 09:00 Kyiv on 2026-11-25, after the 25 Nov time had passed; #1 stays until B-06
+- date: 2026-11-25
+
+### B-12 `cli.py` and `task_store.py` are over the module size limit
+- kind: code
+- closed: change split-oversized-modules
 - date: 2026-11-25
