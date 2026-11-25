@@ -29,8 +29,8 @@ checks the files match).
   in through constructors, no inheritance for code reuse.
 - Do not over-abstract: no ABC, `Protocol`, factory, registry or plugin
   mechanism until two concrete uses exist; no single-method stateless classes.
-- Modules about 200 lines or less, functions about 25 or less. Split by job,
-  not by size alone.
+- Modules 200 lines or less (`tests/unit/test_architecture.py` enforces it),
+  functions about 25 or less. Split by job, not by size alone.
 - Every public module, class, function and method has a Google-style
   docstring (purpose, arguments, returns, raises, caller obligations). Ruff
   checks its presence on `src/`. Comments explain why, never what.

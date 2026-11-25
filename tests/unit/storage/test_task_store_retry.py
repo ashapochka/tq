@@ -11,7 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from tq.storage import task_store
+from tq.storage import connection as storage_connection
+from tq.storage.connection import transaction
 from tq.storage.task_store import TaskStore
 
 
@@ -44,7 +45,7 @@ def _make_connect_refuse(
         created.append(wrapper)
         return wrapper
 
-    monkeypatch.setattr(task_store.sqlite3, "connect", connect)
+    monkeypatch.setattr(storage_connection.sqlite3, "connect", connect)
     return created
 
 
@@ -69,7 +70,7 @@ def test_a_refused_switch_to_wal_is_retried_until_it_works(
 def test_the_retry_gives_up_when_the_busy_timeout_has_passed(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(task_store, "BUSY_TIMEOUT_SECONDS", 0.1)
+    monkeypatch.setattr(storage_connection, "BUSY_TIMEOUT_SECONDS", 0.1)
     created = _make_connect_refuse(monkeypatch, failures=10**6)
     with pytest.raises(sqlite3.OperationalError, match="locked"):
         TaskStore(tmp_path / "tq.db")
@@ -92,7 +93,7 @@ def test_a_failure_after_sqlite_already_ended_the_transaction_is_still_reported(
     store = TaskStore(tmp_path / "tq.db")
 
     def fail_after_sqlite_ended_the_transaction() -> None:
-        with store._transaction():
+        with transaction(store._connection):
             store._connection.execute("ROLLBACK")  # SQLite ended it, as it can on some errors
             raise RuntimeError("boom")
 

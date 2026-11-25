@@ -124,6 +124,19 @@ def test_render_does_no_input_or_output() -> None:
     assert problems == []
 
 
+MAX_MODULE_LINES = 200
+
+
+def test_modules_stay_within_the_size_limit() -> None:
+    """Every module under ``src/tq`` has at most ``MAX_MODULE_LINES`` lines."""
+    too_long = []
+    for path in sorted(SRC.rglob("*.py")):
+        lines = len(path.read_text(encoding="utf-8").splitlines())
+        if lines > MAX_MODULE_LINES:
+            too_long.append(f"{path.relative_to(SRC)}: {lines} lines")
+    assert too_long == [], f"modules over {MAX_MODULE_LINES} lines: split them by job"
+
+
 @pytest.mark.parametrize("layer", ["domain", "storage", "service", "cli", "render"])
 def test_every_layer_has_source_files(layer: str) -> None:
     """Guard against a typo in a layer name making a rule check nothing."""

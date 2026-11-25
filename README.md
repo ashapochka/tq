@@ -139,7 +139,9 @@ The code is split by concern into four layers. Dependencies point inward only:
 ```
 src/tq/
   __init__.py          COMMAND_NAME, the one place the name "tq" lives
-  cli.py               PRESENTATION: arguments, the "Title:" prompt, printing, exit codes
+  cli/                 PRESENTATION: arguments, the "Title:" prompt, printing, exit codes
+    __init__.py          run(), main(), one handler per command
+    parsers.py           the argument parsers and the splitting of the command line at "--"
   render.py            PRESENTATION helpers: pure text builders (format_due, format_confirmation,
                        format_task_table); no printing
   service.py           APPLICATION: TaskService (one method per user action), open_task_service(),
@@ -160,6 +162,8 @@ src/tq/
   storage/             PERSISTENCE: everything that touches the disk
     __init__.py          package marker
     paths.py             data_directory(), database_path(); refuses /mnt/ locations
+    connection.py        open_connection(): write-ahead log, full synchronization; transaction(): all or nothing
+    schema.py            schema version, table creation, migrations, refusing a newer database
     task_store.py        TaskStore: owns the SQLite connection; add() writes one task, all_tasks() reads them
 ```
 

@@ -1,0 +1,91 @@
+"""Opening a safe SQLite connection and running all-or-nothing write transactions.
+
+Safety rests on SQLite's own guarantees: every change is one transaction, so a
+crash or interrupt leaves either the whole change or none of it, and the
+database runs in write-ahead-log mode with full synchronization so that a
+committed change survives a power cut.
+"""
+
+import sqlite3
+import time
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
+
+BUSY_TIMEOUT_SECONDS = 5.0
+"""How long a write waits for another program's write to finish before failing."""
+
+_RETRY_PAUSE_SECONDS = 0.02
+
+
+def open_connection(db_path: Path) -> sqlite3.Connection:
+    """Open the database file in write-ahead-log mode with full synchronization.
+
+    Args:
+        db_path: The database file. Its folder must already exist. The file is
+            created if it is missing.
+
+    Returns:
+        An open connection with no implicit transactions: use ``transaction``
+        for every change. The caller closes it.
+
+    Raises:
+        sqlite3.OperationalError: If the file cannot be opened, for example
+            because another program holds the database locked for longer
+            than ``BUSY_TIMEOUT_SECONDS``.
+    """
+    # isolation_level=None turns off Python's implicit transactions, so the
+    # BEGIN and COMMIT in ``transaction`` are the only ones that happen.
+    connection = sqlite3.connect(db_path, timeout=BUSY_TIMEOUT_SECONDS, isolation_level=None)
+    try:
+        _enable_write_ahead_log(connection)
+        connection.execute("PRAGMA synchronous = FULL")
+    except BaseException:
+        # A connection that failed to open is never returned, so nobody could
+        # close it: close it here before the error moves on.
+        connection.close()
+        raise
+    return connection
+
+
+def _enable_write_ahead_log(connection: sqlite3.Connection) -> None:
+    """Switch the database file to write-ahead-log mode, waiting if it is busy.
+
+    The mode is stored in the file, so only the first program to open a new
+    database really switches it. While it does, SQLite may refuse the same
+    switch from another program at once with "database is locked", without
+    waiting for the busy timeout. So retry here, for as long as a write is
+    allowed to wait.
+    """
+    if connection.execute("PRAGMA journal_mode").fetchone()[0] == "wal":
+        return
+    give_up_at = time.monotonic() + BUSY_TIMEOUT_SECONDS
+    while True:
+        try:
+            connection.execute("PRAGMA journal_mode = WAL")
+            return
+        except sqlite3.OperationalError as error:
+            if "locked" not in str(error) or time.monotonic() >= give_up_at:
+                raise
+            time.sleep(_RETRY_PAUSE_SECONDS)
+
+
+@contextmanager
+def transaction(connection: sqlite3.Connection) -> Iterator[None]:
+    """Run the body as one write transaction: all of it is kept, or none of it.
+
+    The write lock is taken at the start (``BEGIN IMMEDIATE``), so a program
+    that has to wait does so before it does any work.
+
+    Args:
+        connection: A connection from ``open_connection``.
+    """
+    connection.execute("BEGIN IMMEDIATE")
+    try:
+        yield
+        connection.execute("COMMIT")
+    except BaseException:
+        # BaseException on purpose: a Ctrl-C must roll back too.
+        if connection.in_transaction:
+            connection.execute("ROLLBACK")
+        raise

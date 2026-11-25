@@ -97,8 +97,9 @@ def _migration_child() -> None:
     """Child side of ``kill_migration_midway``."""
     import sqlite3
 
-    from tq.storage import task_store
+    from tq.storage import connection as storage_connection
     from tq.storage.paths import database_path
+    from tq.storage.task_store import TaskStore
 
     real_connect = sqlite3.connect
 
@@ -116,8 +117,8 @@ def _migration_child() -> None:
         def __getattr__(self, name: str) -> object:
             return getattr(self._real, name)
 
-    task_store.sqlite3.connect = lambda *a, **k: PausingConnection(real_connect(*a, **k))
-    task_store.TaskStore(database_path()).close()
+    storage_connection.sqlite3.connect = lambda *a, **k: PausingConnection(real_connect(*a, **k))
+    TaskStore(database_path()).close()
 
 
 if __name__ == "__main__":

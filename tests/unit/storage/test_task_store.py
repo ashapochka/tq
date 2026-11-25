@@ -29,6 +29,13 @@ def store(db_path: Path) -> Iterator[TaskStore]:
     opened.close()
 
 
+def test_every_commit_is_synchronized_to_disk_in_write_ahead_log_mode(store: TaskStore) -> None:
+    """A committed task must survive a power cut: full synchronization, write-ahead log."""
+    connection = store._connection
+    assert connection.execute("PRAGMA synchronous").fetchone()[0] == 2  # 2 is FULL
+    assert connection.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
+
+
 def rows(db_path: Path) -> list[sqlite3.Row]:
     """Read every stored task with a separate connection, as another program would."""
     connection = sqlite3.connect(db_path)

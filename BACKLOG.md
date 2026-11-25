@@ -84,11 +84,11 @@ not work in progress (that is an OpenSpec change).
 - why: it listed 23 of 38 requirements and the reviewer dismissed nearly all of them
 - added: 2026-11-24
 
-### B-12 `cli.py` is at the module size limit
+### B-12 `cli.py` and `task_store.py` are over the module size limit
 - kind: code
-- trigger: before adding another command to `cli.py`
+- trigger: before adding another command to `cli.py` (now: split-oversized-modules is proposed)
 - origin: architecture rules, checked 2026-11-24
-- why: it is 203 lines against a limit of about 200; a new command would need the parsers split out
+- why: `cli.py` is 203 lines and `task_store.py` is 242, against a limit of about 200 that no test enforced; the next commands would take them to roughly 280 and 300
 - added: 2026-11-24
 
 ### B-13 Save spec-review reports in the repository

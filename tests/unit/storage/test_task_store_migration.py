@@ -11,7 +11,8 @@ import pytest
 from support.old_database import EARLIER_TITLES, build_version_1_database
 from tq.domain.errors import TqError
 from tq.domain.priority import Priority
-from tq.storage.task_store import DatabaseVersionError, TaskStore
+from tq.storage.schema import DatabaseVersionError
+from tq.storage.task_store import TaskStore
 
 NOW = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)
 
@@ -169,10 +170,10 @@ def test_an_upgrade_that_fails_partway_leaves_the_database_as_it_was(
         opened.append(FailsWhenVersionIsBumped(real_connect(*args, **kwargs)))
         return opened[-1]
 
-    from tq.storage import task_store
+    from tq.storage import connection as storage_connection
 
     with monkeypatch.context() as patch:
-        patch.setattr(task_store.sqlite3, "connect", connect)
+        patch.setattr(storage_connection.sqlite3, "connect", connect)
         with pytest.raises(RuntimeError, match="power cut"):
             TaskStore(db_path)
 
