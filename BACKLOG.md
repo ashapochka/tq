@@ -42,13 +42,6 @@ not work in progress (that is an OpenSpec change).
 - why: the CLAUDE.md safety rule is advisory; only a permission rule enforces it, and a hook would keep formatting from drifting
 - added: 2026-11-24
 
-### B-06 `done`, `rm` (to a bin) and `restore`
-- kind: feature
-- trigger: when you want to finish or remove tasks (proposed as add-done-and-rm)
-- origin: add-task-list, which listed them as out of scope; widened 2026-11-25
-- why: `tq list` shows every task forever; done keeps a record, rm moves a task to a bin it can be restored from; needs schema version 3; task #1 (a stale duplicate of #2, "call dentist") is waiting to be removed with it
-- added: 2026-11-24
-
 ### B-07 Terminal notifications: prompt hook and `tq watch`
 - kind: feature
 - trigger: after B-06
@@ -112,6 +105,13 @@ not work in progress (that is an OpenSpec change).
 - why: `restore` only takes a task out of the bin and does not undo `done`, so a task marked done by mistake cannot be put back on the active list
 - added: 2026-11-25
 
+### B-17 `cli/__init__.py` is at the module size limit again
+- kind: code
+- trigger: before adding another command to the CLI
+- origin: add-done-and-rm, which took it to 197 lines of the 200 allowed
+- why: the handlers for done, rm and restore share one helper but the file holds every command; the next command needs the handlers split into their own module (exit codes would move out first to avoid a circular import)
+- added: 2026-11-25
+
 ## Done
 
 ### B-05 Real task #1 is stored at 09:00 UTC, which shows 11:00 Kyiv
@@ -122,4 +122,9 @@ not work in progress (that is an OpenSpec change).
 ### B-12 `cli.py` and `task_store.py` are over the module size limit
 - kind: code
 - closed: change split-oversized-modules
+- date: 2026-11-25
+
+### B-06 `done`, `rm` (to a bin) and `restore`
+- kind: feature
+- closed: change add-done-and-rm
 - date: 2026-11-25

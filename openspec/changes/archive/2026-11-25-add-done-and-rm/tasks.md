@@ -29,7 +29,7 @@
 
 - [x] 6.1 Add `tests/e2e/test_done_rm_e2e.py`: the installed `tq` through add, done, rm, restore and the three views in a temporary data directory. Run `uv run pytest -m e2e -q`.
 - [x] 6.2 Update the README usage (`done`, `rm`, `restore`, `list --done`, `list --bin`, the `#3` quoting note, "rm moves to a bin; nothing is erased") and the architecture tree. Verify `uv run pytest tests/unit/test_readme_tree.py -q`.
-- [ ] 6.3 With the user's go-ahead, copy the real `tq.db` (and WAL files) to a backup before the first run of the new `tq` on it; then check the upgrade on a copy first (`XDG_DATA_HOME=<tmp> uv run tq list`), and report. Never run `tq add`, `rm` or `done` on the real database without being asked.
+- [x] 6.3 With the user's go-ahead, copy the real `tq.db` (and WAL files) to a backup before the first run of the new `tq` on it; then check the upgrade on a copy first (`XDG_DATA_HOME=<tmp> uv run tq list`), and report. Never run `tq add`, `rm` or `done` on the real database without being asked.
 
 ## 7. Integration
 
