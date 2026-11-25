@@ -39,8 +39,8 @@ spec you were asked about in full. Judge against the rules there; do not restate
 
 ## How to report
 
-Start with the scope you reviewed. Then list findings, highest confidence first, at most
-10. For each finding give:
+Start with the scope you reviewed. Then list findings, highest confidence first: every
+finding you can support with a quote, and no others. For each finding give:
 
 - **Location**: `path:line`
 - **Category**: one of the names above

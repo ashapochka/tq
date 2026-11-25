@@ -6,13 +6,18 @@ allowed-tools: Bash(uv run python scripts/qa_run.py *) Bash(git status *) Bash(g
 
 Run a QA pass on `tq`. Scope: `$ARGUMENTS` (empty means the files changed since the last
 commit; `all` means every scenario; `since <rev>` means what changed since that commit; any
-other word is the name of a change whose proposal and specs the QA engineer should read).
+other word is the name of a change: the QA engineer reads its proposal and specs, and the
+scripted pass covers what the change touched since the commit before its first commit).
 
 1. Record the baseline: `git status --short -- . ':!qa'` (what is changed outside `qa/`).
 2. Run the scripted pass and keep its output:
    - `all`: `uv run python scripts/qa_run.py --all`
    - `since <rev>`: `uv run python scripts/qa_run.py --since <rev>`
-   - otherwise: `uv run python scripts/qa_run.py --since HEAD`
+   - empty: `uv run python scripts/qa_run.py --since HEAD`
+   - a change name: find its first commit with
+     `git log --reverse --format=%h -- openspec/changes/<name> 'openspec/changes/archive/*-<name>'`
+     and run `uv run python scripts/qa_run.py --since <that commit>~1`; if the change has no
+     commit yet, use `--since HEAD`
    It prints which scenarios it selected and why, then the results.
 3. Start the `qa-engineer` agent. Give it: the scope, the change name if there is one (its
    `openspec/changes/<name>/` or the archived folder holds the intent), the full output of step 2,

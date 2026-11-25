@@ -44,9 +44,10 @@ failed on a fresh checkout. Report test results with exact counts.
 
 ## Safety: the real database
 
-`~/.local/share/tq/tq.db` holds the user's real tasks. Never run `tq add` or
-write there unless asked. For experiments use a throwaway data directory:
-`XDG_DATA_HOME=$(mktemp -d) tq ...`.
+`~/.local/share/tq/tq.db` holds the user's real tasks. Do not run `tq` against it
+unless asked: every command opens the file, and the first run after an upgrade
+changes its schema, even `tq list`. For experiments use a throwaway data
+directory: `XDG_DATA_HOME=$(mktemp -d) tq ...`.
 
 ## Lessons learned
 
