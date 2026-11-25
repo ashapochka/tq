@@ -42,18 +42,11 @@ not work in progress (that is an OpenSpec change).
 - why: the CLAUDE.md safety rule is advisory; only a permission rule enforces it, and a hook would keep formatting from drifting
 - added: 2026-11-24
 
-### B-05 Real task #1 is stored at 09:00 UTC, which shows 11:00 Kyiv
-- kind: data
-- trigger: before Wednesday 2026-11-25 09:00 Kyiv time
-- origin: first real task added 2026-11-24, after the time zone change to Kyiv
-- why: if 09:00 Kyiv was meant, the task is two hours early; this is your decision and nothing writes to the real database unasked
-- added: 2026-11-24
-
 ### B-06 `done` and `rm` commands
 - kind: feature
 - trigger: when you want to finish or remove tasks
 - origin: add-task-list, which listed them as out of scope
-- why: `tq list` shows every task forever; the first change that modifies `task-list`, and it needs schema version 3
+- why: `tq list` shows every task forever; the first change that modifies `task-list`, and it needs schema version 3; task #1 (a stale duplicate of #2, "call dentist") is waiting to be removed with it
 - added: 2026-11-24
 
 ### B-07 Terminal notifications: prompt hook and `tq watch`
@@ -113,3 +106,8 @@ not work in progress (that is an OpenSpec change).
 - added: 2026-11-24
 
 ## Done
+
+### B-05 Real task #1 is stored at 09:00 UTC, which shows 11:00 Kyiv
+- kind: data
+- closed: dropped: re-added as #2 for Thu 26 Nov 09:00 Kyiv on 2026-11-25, after the 25 Nov time had passed; #1 stays until B-06
+- date: 2026-11-25
