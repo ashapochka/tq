@@ -63,13 +63,6 @@ not work in progress (that is an OpenSpec change).
 - why: the real agent gave three low-confidence findings on the clean fixture; the working bar is "no high or medium findings"
 - added: 2026-11-24
 
-### B-10 Run `/doctor prompt-audit` on the spec-review agent, its command and the CLAUDE.md edits
-- kind: tooling
-- trigger: next edit to those files
-- origin: add-spec-review-agent tasks
-- why: it is a slash command only you can run; a grep for emphasis words was the stand-in
-- added: 2026-11-24
-
 ### B-11 The "no failure scenario" heuristic is noisy
 - kind: tooling
 - trigger: after two more spec reviews, if it still lists most requirements
@@ -155,4 +148,9 @@ not work in progress (that is an OpenSpec change).
 ### B-06 `done`, `rm` (to a bin) and `restore`
 - kind: feature
 - closed: change add-done-and-rm
+- date: 2026-11-25
+
+### B-10 Run `/doctor prompt-audit` on the spec-review agent, its command and the CLAUDE.md edits
+- kind: tooling
+- closed: dropped: done directly, not through a change; the audit ran on 2026-11-25 and its fixes are commit 19ba6fd
 - date: 2026-11-25
