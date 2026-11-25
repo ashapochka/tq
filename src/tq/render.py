@@ -8,11 +8,21 @@ the domain but nothing else of ours (an architecture test checks that).
 from collections.abc import Sequence
 from datetime import datetime
 
+from tq import COMMAND_NAME
 from tq.domain.priority import DEFAULT_PRIORITY
-from tq.domain.task import Task
+from tq.domain.task import Outcome, Task
+from tq.domain.views import View
 
 NO_TASKS = "No tasks."
-"""What the list says when nothing is stored."""
+"""What the active list says when there is no active task."""
+
+NO_DONE_TASKS = "No done tasks."
+"""What the done view says when there are none."""
+
+NOTHING_IN_BIN = "Nothing in the bin."
+"""What the bin view says when it is empty."""
+
+_EMPTY = {View.ACTIVE: NO_TASKS, View.DONE: NO_DONE_TASKS, View.BIN: NOTHING_IN_BIN}
 
 _COLUMN_GAP = "  "
 _NOTHING = "-"  # shown for medium priority and for a missing due time
@@ -57,28 +67,54 @@ def format_confirmation(task: Task, now: datetime) -> str:
     return line
 
 
-def format_task_table(tasks: Sequence[Task], now: datetime) -> list[str]:
-    """Lay tasks out as aligned lines: ID, priority, due time, title.
+def format_done(outcome: Outcome) -> str:
+    """Describe the result of marking one task done, or that it already was."""
+    task = outcome.task
+    return f"done #{task.id}  {task.title}" if outcome.changed else f"#{task.id} is already done"
 
-    Columns are separated by two spaces. The ID, priority and due columns are
+
+def format_removed(outcome: Outcome) -> str:
+    """Describe the result of moving one task to the bin, with how to undo it."""
+    task = outcome.task
+    if not outcome.changed:
+        return f"#{task.id} is already in the bin"
+    return f"removed #{task.id}  {task.title}  (restore with: {COMMAND_NAME} restore {task.id})"
+
+
+def format_restored(outcome: Outcome) -> str:
+    """Describe the result of taking one task out of the bin, or that it was not there."""
+    task = outcome.task
+    return (
+        f"restored #{task.id}  {task.title}" if outcome.changed else f"#{task.id} is not in the bin"
+    )
+
+
+def format_task_table(tasks: Sequence[Task], now: datetime, view: View = View.ACTIVE) -> list[str]:
+    """Lay tasks out as aligned lines: ID, priority, time, title.
+
+    Columns are separated by two spaces. The ID, priority and time columns are
     padded to the width of their widest entry so that every title starts in the
     same place; the title comes last and is never padded or cut, so no line ends
     with a space. Priority shows as ``high`` or ``low`` (``-`` for medium). The
-    due time shows as in ``format_due`` (``-`` when there is none), followed by
-    ``(overdue)`` if the task's due time has come.
+    time column depends on the view: the due time for the active list (``-``
+    when there is none, followed by ``(overdue)`` once it has come), the
+    completion time for the done view, and the removal time for the bin (followed
+    by ``(done)`` for a task that was also done). Times are written as in
+    ``format_due``.
 
     The tasks are shown in the order given; sorting is the caller's job.
 
     Args:
         tasks: The tasks to show.
         now: The current time, used for the overdue marker and the year rule.
+        view: Which view the tasks belong to.
 
     Returns:
-        One line per task, or ``["No tasks."]`` if there are none.
+        One line per task, or the view's single empty message if there are none.
     """
     if not tasks:
-        return [NO_TASKS]
-    rows = [(f"#{task.id}", _priority_cell(task), _due_cell(task, now)) for task in tasks]
+        return [_EMPTY[view]]
+    rows = [(f"#{task.id}", _priority_cell(task), _time_cell(task, now, view)) for task in tasks]
     widths = [max(len(row[column]) for row in rows) for column in range(3)]
     return [
         _COLUMN_GAP.join(cell.ljust(width) for cell, width in zip(row, widths, strict=True))
@@ -91,6 +127,16 @@ def format_task_table(tasks: Sequence[Task], now: datetime) -> list[str]:
 def _priority_cell(task: Task) -> str:
     """``high`` or ``low``, or a dash for the default (medium) priority."""
     return _NOTHING if task.priority == DEFAULT_PRIORITY else task.priority.label
+
+
+def _time_cell(task: Task, now: datetime, view: View) -> str:
+    """The time shown for a task in a view: due, completed or removed."""
+    if view is View.DONE and task.completed is not None:
+        return format_due(task.completed, now)
+    if view is View.BIN and task.removed is not None:
+        done = " (done)" if task.is_done else ""
+        return f"{format_due(task.removed, now)}{done}"
+    return _due_cell(task, now)
 
 
 def _due_cell(task: Task, now: datetime) -> str:

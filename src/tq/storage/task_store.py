@@ -6,12 +6,16 @@ Linux filesystem (see ``tq.storage.paths``); the schema and its upgrades are in
 ``tq.storage.schema``.
 """
 
-from datetime import datetime, timezone
+from collections.abc import Sequence
+from datetime import datetime
 from pathlib import Path
 
 from tq.domain.priority import DEFAULT_PRIORITY, Priority
-from tq.domain.task import Task
+from tq.domain.task import Outcome, Task
+from tq.storage import transitions
 from tq.storage.connection import open_connection, transaction
+from tq.storage.epoch import from_epoch, to_epoch
+from tq.storage.rows import COLUMNS, task_from_row
 from tq.storage.schema import ensure_schema
 
 
@@ -73,8 +77,8 @@ class TaskStore:
             sqlite3.OperationalError: If the database stayed locked by another
                 program for longer than ``connection.BUSY_TIMEOUT_SECONDS``.
         """
-        due_epoch = None if due is None else _to_epoch(due, "due")
-        created_epoch = _to_epoch(now, "now")
+        due_epoch = None if due is None else to_epoch(due, "due")
+        created_epoch = to_epoch(now, "now")
         with transaction(self._connection):
             cursor = self._connection.execute(
                 "INSERT INTO tasks (title, due_utc, created_utc, priority) VALUES (?, ?, ?, ?)",
@@ -84,13 +88,13 @@ class TaskStore:
         return Task(
             id=cursor.lastrowid,
             title=title,
-            due=None if due_epoch is None else _from_epoch(due_epoch),
-            created=_from_epoch(created_epoch),
+            due=None if due_epoch is None else from_epoch(due_epoch),
+            created=from_epoch(created_epoch),
             priority=priority,
         )
 
     def all_tasks(self) -> list[Task]:
-        """Read every stored task, oldest first (lowest ID first).
+        """Read every stored task, whether active, done or in the bin, lowest ID first.
 
         This is a single read, so the result is a consistent snapshot even while
         another program is adding tasks. Nothing is changed.
@@ -103,32 +107,65 @@ class TaskStore:
             sqlite3.OperationalError: If the database stayed locked by another
                 program for longer than ``connection.BUSY_TIMEOUT_SECONDS``.
         """
-        rows = self._connection.execute(
-            "SELECT id, title, due_utc, created_utc, priority FROM tasks ORDER BY id"
-        ).fetchall()
-        return [
-            Task(
-                id=task_id,
-                title=title,
-                due=None if due_epoch is None else _from_epoch(due_epoch),
-                created=_from_epoch(created_epoch),
-                priority=Priority(priority),
-            )
-            for task_id, title, due_epoch, created_epoch, priority in rows
-        ]
+        rows = self._connection.execute(f"SELECT {COLUMNS} FROM tasks ORDER BY id").fetchall()
+        return [task_from_row(row) for row in rows]
+
+    def complete(self, ids: Sequence[int], now: datetime) -> list[Outcome]:
+        """Mark tasks done, all or none.
+
+        A task that is already done is left alone, keeping its first completion
+        time. An ID given twice counts once.
+
+        Args:
+            ids: The IDs of the tasks to mark.
+            now: The completion time. Must be timezone-aware.
+
+        Returns:
+            One outcome per distinct ID, in the order first given.
+
+        Raises:
+            ValueError: If ``now`` is not timezone-aware.
+            UnknownTaskError: If any ID has no task. Nothing is changed.
+            TaskInBinError: If any task is in the bin. Nothing is changed.
+        """
+        return transitions.complete(self._connection, ids, now)
+
+    def remove(self, ids: Sequence[int], now: datetime) -> list[Outcome]:
+        """Move tasks to the bin, all or none. Nothing is erased.
+
+        A task already in the bin is left alone, keeping its first removal time.
+        A done task stays done. An ID given twice counts once.
+
+        Args:
+            ids: The IDs of the tasks to move.
+            now: The removal time. Must be timezone-aware.
+
+        Returns:
+            One outcome per distinct ID, in the order first given.
+
+        Raises:
+            ValueError: If ``now`` is not timezone-aware.
+            UnknownTaskError: If any ID has no task. Nothing is changed.
+        """
+        return transitions.remove(self._connection, ids, now)
+
+    def restore(self, ids: Sequence[int]) -> list[Outcome]:
+        """Take tasks out of the bin, all or none.
+
+        Only the removal is undone: a task that was done stays done. A task that
+        is not in the bin is left alone. An ID given twice counts once.
+
+        Args:
+            ids: The IDs of the tasks to take out.
+
+        Returns:
+            One outcome per distinct ID, in the order first given.
+
+        Raises:
+            UnknownTaskError: If any ID has no task. Nothing is changed.
+        """
+        return transitions.restore(self._connection, ids)
 
     def close(self) -> None:
         """Close the database connection. The store cannot be used afterwards."""
         self._connection.close()
-
-
-def _to_epoch(moment: datetime, name: str) -> int:
-    """Convert a timezone-aware datetime to whole seconds since 1970 UTC."""
-    if moment.tzinfo is None:
-        raise ValueError(f"{name} must be timezone-aware")
-    return int(moment.timestamp())
-
-
-def _from_epoch(seconds: int) -> datetime:
-    """Convert whole seconds since 1970 UTC to a timezone-aware UTC datetime."""
-    return datetime.fromtimestamp(seconds, tz=timezone.utc)

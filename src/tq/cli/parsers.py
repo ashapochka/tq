@@ -8,6 +8,8 @@ import argparse
 
 from tq import COMMAND_NAME
 from tq.domain.due import ACCEPTED_FORMS_HELP
+from tq.domain.errors import InvalidTaskIdError
+from tq.domain.task_ids import parse_task_id
 
 
 def split_at_double_dash(argv: list[str]) -> tuple[list[str], list[str]]:
@@ -29,9 +31,12 @@ def top_parser() -> argparse.ArgumentParser:
         description="A minimalist task tracker.",
         epilog=(
             "commands:\n"
-            f"  add    add a task (see '{COMMAND_NAME} add --help')\n"
-            f"  list   show the stored tasks, most urgent first\n"
-            f"  when   show how a due time would be read, without adding a task"
+            f"  add      add a task (see '{COMMAND_NAME} add --help')\n"
+            f"  list     show the active tasks, most urgent first (--done, --bin for the others)\n"
+            f"  done     mark tasks done; they leave the list and are kept\n"
+            f"  rm       move tasks to the bin; nothing is erased\n"
+            f"  restore  take tasks out of the bin\n"
+            f"  when     show how a due time would be read, without adding a task"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -76,8 +81,57 @@ def when_parser() -> argparse.ArgumentParser:
 
 
 def list_parser() -> argparse.ArgumentParser:
-    """Build the parser for ``list``, which takes no arguments."""
-    return argparse.ArgumentParser(
+    """Build the parser for ``list``: the active tasks, or one other view."""
+    parser = argparse.ArgumentParser(
         prog=f"{COMMAND_NAME} list",
-        description="Show the stored tasks, most urgent first: priority, then soonest due time.",
+        description="Show the active tasks, most urgent first: priority, then soonest due time.",
     )
+    views = parser.add_mutually_exclusive_group()
+    views.add_argument(
+        "--done", action="store_true", help="show the done tasks instead, latest first"
+    )
+    views.add_argument(
+        "--bin", action="store_true", help="show the tasks in the bin instead, latest first"
+    )
+    return parser
+
+
+def done_parser() -> argparse.ArgumentParser:
+    """Build the parser for ``done``."""
+    return _ids_parser(
+        "done", "Mark tasks done. They leave the list and are kept: see 'list --done'."
+    )
+
+
+def rm_parser() -> argparse.ArgumentParser:
+    """Build the parser for ``rm``."""
+    return _ids_parser(
+        "rm",
+        "Move tasks to the bin. Nothing is erased: see 'list --bin', and 'restore' to undo.",
+    )
+
+
+def restore_parser() -> argparse.ArgumentParser:
+    """Build the parser for ``restore``."""
+    return _ids_parser("restore", "Take tasks out of the bin. A task that was done stays done.")
+
+
+def _ids_parser(command: str, description: str) -> argparse.ArgumentParser:
+    """Build a parser for a command that takes one or more task IDs."""
+    parser = argparse.ArgumentParser(prog=f"{COMMAND_NAME} {command}", description=description)
+    parser.add_argument(
+        "ids",
+        nargs="+",
+        type=_task_id,
+        metavar="ID",
+        help="the task IDs, as '3' or '#3' (the second needs quotes in most shells)",
+    )
+    return parser
+
+
+def _task_id(text: str) -> int:
+    """Read one task ID for argparse, turning a bad one into a usage error."""
+    try:
+        return parse_task_id(text)
+    except InvalidTaskIdError as error:
+        raise argparse.ArgumentTypeError(str(error)) from error

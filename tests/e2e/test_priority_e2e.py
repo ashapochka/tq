@@ -89,7 +89,7 @@ def test_a_database_from_the_previous_version_is_upgraded_on_the_first_add(
 
     assert result.returncode == 0, result.stderr
     assert result.stdout == "added #3  call dentist  [high]\n"  # numbering continues
-    assert schema_version(data_home) == 2
+    assert schema_version(data_home) == 3
     rows = stored(data_home)
     assert [row["title"] for row in rows] == [*EARLIER_TITLES, "call dentist"]
     assert [row["priority"] for row in rows] == [2, 2, 1]
@@ -111,7 +111,7 @@ def test_several_commands_upgrading_the_same_old_database_at_once(
     ]
     outputs = [process.communicate(timeout=60) for process in processes]
     assert [process.returncode for process in processes] == [0] * 6, outputs
-    assert schema_version(data_home) == 2
+    assert schema_version(data_home) == 3
     rows = stored(data_home)
     assert len(rows) == 2 + 6
     assert len({row["id"] for row in rows}) == 8

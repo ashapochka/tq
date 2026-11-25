@@ -7,8 +7,18 @@ from datetime import datetime, timezone
 import pytest
 
 from tq.domain.priority import Priority
-from tq.domain.task import Task
-from tq.render import format_confirmation, format_due, format_task_table
+from tq.domain.task import Outcome, Task
+from tq.domain.views import View
+from tq.render import (
+    NO_DONE_TASKS,
+    NOTHING_IN_BIN,
+    format_confirmation,
+    format_done,
+    format_due,
+    format_removed,
+    format_restored,
+    format_task_table,
+)
 
 NOW = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)  # a Tuesday; unit tests run in UTC
 
@@ -208,3 +218,101 @@ def test_due_times_are_shown_in_the_local_time_zone(monkeypatch: pytest.MonkeyPa
     monkeypatch.setenv("TZ", "Etc/GMT-3")
     time.tzset()
     assert listed(task(due=utc(2026, 11, 25, 6, 0))) == ["#1  -  Wed 25 Nov 09:00  buy milk"]
+
+
+# --- done, removed and restored lines ---------------------------------------------
+
+
+def stamped(completed: datetime | None = None, removed: datetime | None = None) -> Task:
+    return Task(id=3, title="buy milk", due=None, created=NOW, completed=completed, removed=removed)
+
+
+def test_format_done_says_what_was_done() -> None:
+    assert format_done(Outcome(stamped(completed=NOW), True)) == "done #3  buy milk"
+
+
+def test_format_done_says_so_when_it_was_already_done() -> None:
+    assert format_done(Outcome(stamped(completed=NOW), False)) == "#3 is already done"
+
+
+def test_format_removed_tells_how_to_undo_it() -> None:
+    line = format_removed(Outcome(stamped(removed=NOW), True))
+    assert line == "removed #3  buy milk  (restore with: tq restore 3)"
+
+
+def test_format_removed_says_so_when_it_was_already_in_the_bin() -> None:
+    assert format_removed(Outcome(stamped(removed=NOW), False)) == "#3 is already in the bin"
+
+
+def test_format_restored_says_what_was_restored() -> None:
+    assert format_restored(Outcome(stamped(), True)) == "restored #3  buy milk"
+
+
+def test_format_restored_says_so_when_it_was_not_in_the_bin() -> None:
+    assert format_restored(Outcome(stamped(), False)) == "#3 is not in the bin"
+
+
+# --- the done and bin views ------------------------------------------------------
+
+
+def lifecycle_task(
+    id: int,
+    title: str,
+    priority: Priority = Priority.MEDIUM,
+    due: datetime | None = None,
+    completed: datetime | None = None,
+    removed: datetime | None = None,
+) -> Task:
+    return Task(
+        id=id,
+        title=title,
+        due=due,
+        created=NOW,
+        priority=priority,
+        completed=completed,
+        removed=removed,
+    )
+
+
+def test_the_done_view_shows_the_completion_time_in_place_of_the_due_time() -> None:
+    task = lifecycle_task(
+        1, "call dentist", due=utc(2026, 11, 30, 9, 0), completed=utc(2026, 11, 24, 10, 0)
+    )
+    assert format_task_table([task], NOW, View.DONE) == ["#1  -  Tue 24 Nov 10:00  call dentist"]
+
+
+def test_the_done_view_never_marks_a_task_overdue() -> None:
+    task = lifecycle_task(1, "late", due=utc(2026, 11, 1, 9, 0), completed=utc(2026, 11, 24, 10, 0))
+    (line,) = format_task_table([task], NOW, View.DONE)
+    assert "overdue" not in line
+
+
+def test_the_bin_view_shows_the_removal_time() -> None:
+    task = lifecycle_task(1, "call dentist", removed=utc(2026, 11, 24, 10, 0))
+    assert format_task_table([task], NOW, View.BIN) == ["#1  -  Tue 24 Nov 10:00  call dentist"]
+
+
+def test_the_bin_view_marks_a_task_that_was_also_done() -> None:
+    task = lifecycle_task(
+        1, "call dentist", completed=utc(2026, 11, 24, 9, 0), removed=utc(2026, 11, 24, 10, 0)
+    )
+    line = format_task_table([task], NOW, View.BIN)[0]
+    assert line == "#1  -  Tue 24 Nov 10:00 (done)  call dentist"
+
+
+def test_the_views_align_the_titles_like_the_active_list() -> None:
+    tasks = [
+        lifecycle_task(1, "a", Priority.HIGH, completed=utc(2026, 11, 24, 10, 0)),
+        lifecycle_task(10, "b", completed=utc(2026, 11, 24, 9, 0)),
+    ]
+    lines = format_task_table(tasks, NOW, View.DONE)
+    title_starts = {len(line) - 1 for line in lines}  # each title is one character long
+    assert len(lines) == 2
+    assert len(title_starts) == 1
+    assert not any(line.endswith(" ") for line in lines)
+
+
+def test_each_view_has_its_own_empty_message() -> None:
+    assert format_task_table([], NOW, View.ACTIVE) == ["No tasks."]
+    assert format_task_table([], NOW, View.DONE) == [NO_DONE_TASKS] == ["No done tasks."]
+    assert format_task_table([], NOW, View.BIN) == [NOTHING_IN_BIN] == ["Nothing in the bin."]

@@ -1,0 +1,126 @@
+## Purpose
+
+Lets a user take tasks off the active list without losing them: a removed task goes to a bin where it can be reviewed or restored, so removing needs no confirmation and the active list stays uncluttered.
+
+## ADDED Requirements
+
+### Requirement: Remove tasks to the bin
+The system SHALL provide an `rm` command that takes one or more task IDs, written `3` or `#3`, moves each of those tasks to the bin without asking for confirmation, prints one line `removed #<id>  <title>  (restore with: tq restore <id>)` per task, and exits with status 0.
+
+#### Scenario: Remove by ID
+- **GIVEN** the user has added `tq add call dentist`
+- **WHEN** the user runs `tq rm 1`
+- **THEN** the command prints the line `removed #1  call dentist  (restore with: tq restore 1)`
+- **AND** the command exits with status 0
+- **AND** `tq list` prints `No tasks.`
+
+#### Scenario: Remove with the hash form
+- **GIVEN** the user has added `tq add buy milk`
+- **WHEN** the user runs `tq rm "#1"`
+- **THEN** the command prints the line `removed #1  buy milk  (restore with: tq restore 1)`
+
+#### Scenario: Several tasks removed at once
+- **GIVEN** the user has added `tq add first`, then `tq add second`, then `tq add third`
+- **WHEN** the user runs `tq rm 1 3`
+- **THEN** the command prints the lines `removed #1  first  (restore with: tq restore 1)` and `removed #3  third  (restore with: tq restore 3)`
+- **AND** `tq list` prints the line `#2  -  -  second`
+
+#### Scenario: Removing a done task
+- **GIVEN** the user has added `tq add buy milk`
+- **AND** the user has run `tq done 1`
+- **WHEN** the user runs `tq rm 1`
+- **THEN** the command prints the line `removed #1  buy milk  (restore with: tq restore 1)`
+
+### Requirement: Removed tasks stay recorded
+The system SHALL keep each removed task, with its ID, priority and due time and the time it was removed, which `list --bin` shows, and SHALL NOT give its ID to a task added later.
+
+#### Scenario: A removed task keeps its ID
+- **GIVEN** the user has added `tq add first`
+- **AND** the user has run `tq rm 1`
+- **WHEN** the user runs `tq add second`
+- **THEN** the command prints a line starting `added #2  second`
+
+### Requirement: Restore tasks from the bin
+The system SHALL provide a `restore` command that takes one or more task IDs, written `3` or `#3`, takes each of those tasks out of the bin, prints one line `restored #<id>  <title>` per task, and exits with status 0; a restored task is as active or as done as it was before it was removed.
+
+#### Scenario: Restore a task
+- **GIVEN** the user has added `tq add buy milk`
+- **AND** the user has run `tq rm 1`
+- **WHEN** the user runs `tq restore 1`
+- **THEN** the command prints the line `restored #1  buy milk`
+- **AND** `tq list` prints the line `#1  -  -  buy milk`
+
+#### Scenario: Restoring does not undo done
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 08:00
+- **AND** the user has added `tq add buy milk`
+- **AND** the user has run `tq done 1`
+- **AND** the user has run `tq rm 1`
+- **WHEN** the user runs `tq restore 1`
+- **THEN** `tq list` prints `No tasks.`
+- **AND** `tq list --done` prints the line `#1  -  Tue 24 Nov 08:00  buy milk`
+
+#### Scenario: Restore keeps the task's own details
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the user has added `tq add call dentist -p high --due tomorrow 9am`
+- **AND** the user has run `tq rm 1`
+- **WHEN** the user runs `tq restore 1`
+- **THEN** `tq list` prints the line `#1  high  Wed 25 Nov 09:00  call dentist`
+
+#### Scenario: Restore with the hash form
+- **GIVEN** the user has added `tq add buy milk`
+- **AND** the user has run `tq rm 1`
+- **WHEN** the user runs `tq restore "#1"`
+- **THEN** the command prints the line `restored #1  buy milk`
+
+### Requirement: Removing or restoring twice is harmless
+The system SHALL treat `rm` for a task already in the bin, and `restore` for a task not in the bin, as a success that changes nothing: it says so and exits with status 0.
+
+#### Scenario: Remove twice
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the user has added `tq add buy milk`
+- **AND** the local time is now 09:00
+- **AND** the user has run `tq rm 1`
+- **AND** the local time is now 10:00
+- **WHEN** the user runs `tq rm 1`
+- **THEN** the command prints the line `#1 is already in the bin` and exits with status 0
+- **AND** `tq list --bin` prints the line `#1  -  Tue 24 Nov 09:00  buy milk`
+
+#### Scenario: Restore a task that is not in the bin
+- **GIVEN** the user has added `tq add buy milk`
+- **WHEN** the user runs `tq restore 1`
+- **THEN** the command prints the line `#1 is not in the bin` and exits with status 0
+- **AND** `tq list` prints the line `#1  -  -  buy milk`
+
+### Requirement: Refuse unknown task IDs for rm and restore
+The system SHALL refuse an `rm` or `restore` command that names a task that does not exist, with an error naming the missing ID and a non-zero exit status, and SHALL NOT change any task when any named task is missing.
+
+#### Scenario: Unknown ID refused by rm
+- **WHEN** the user runs `tq rm 7`
+- **THEN** the command prints an error saying there is no task #7 and exits with a non-zero status
+
+#### Scenario: One unknown ID changes nothing for rm
+- **GIVEN** the user has added `tq add first`, then `tq add second`
+- **WHEN** the user runs `tq rm 1 7`
+- **THEN** the command prints an error saying there is no task #7 and exits with a non-zero status
+- **AND** `tq list` prints the lines `#1  -  -  first` and `#2  -  -  second`
+
+#### Scenario: Unknown ID refused by restore
+- **WHEN** the user runs `tq restore 7`
+- **THEN** the command prints an error saying there is no task #7 and exits with a non-zero status
+
+#### Scenario: No ID given to rm
+- **WHEN** the user runs `tq rm`
+- **THEN** the command prints a usage error and exits with a non-zero status
+
+#### Scenario: One unknown ID changes nothing for restore
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the user has added `tq add first`
+- **AND** the user has run `tq rm 1`
+- **WHEN** the user runs `tq restore 1 7`
+- **THEN** the command prints an error saying there is no task #7 and exits with a non-zero status
+- **AND** `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  first`
+
+#### Scenario: No ID given to restore
+- **WHEN** the user runs `tq restore`
+- **THEN** the command prints a usage error and exits with a non-zero status

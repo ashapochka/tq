@@ -12,9 +12,12 @@ from tq.domain.errors import (
     DueTimeError,
     InvalidPriorityError,
     InvalidTitleError,
+    TaskInBinError,
+    UnknownTaskError,
 )
 from tq.domain.priority import Priority
 from tq.domain.task import Task
+from tq.domain.views import View
 from tq.service import TaskService, check_due_text, open_task_service
 from tq.storage.paths import database_path
 from tq.storage.task_store import TaskStore
@@ -277,3 +280,59 @@ def test_a_closed_service_cannot_list(db_path: Path) -> None:
     closed.close()
     with pytest.raises(sqlite3.ProgrammingError):
         closed.list_tasks()
+
+
+# --- done, remove, restore and the views -----------------------------------------
+
+
+@pytest.fixture
+def three(service: TaskService) -> TaskService:
+    for title in ("first", "second", "third"):
+        service.add_task(title, None, NOW)
+    return service
+
+
+def titles(tasks: list[Task]) -> list[str]:
+    return [task.title for task in tasks]
+
+
+def test_complete_tasks_marks_them_done_and_they_leave_the_active_list(three: TaskService) -> None:
+    outcomes = three.complete_tasks([1, 3], NOW)
+    assert [(o.task.title, o.changed) for o in outcomes] == [("first", True), ("third", True)]
+    assert titles(three.list_tasks()) == ["second"]
+    assert titles(three.list_tasks(View.DONE)) == ["third", "first"]
+
+
+def test_remove_tasks_moves_them_to_the_bin(three: TaskService) -> None:
+    three.remove_tasks([2], NOW)
+    assert titles(three.list_tasks()) == ["first", "third"]
+    assert titles(three.list_tasks(View.BIN)) == ["second"]
+
+
+def test_restore_tasks_puts_them_back(three: TaskService) -> None:
+    three.remove_tasks([2], NOW)
+    outcomes = three.restore_tasks([2])
+    assert [o.changed for o in outcomes] == [True]
+    assert titles(three.list_tasks()) == ["first", "second", "third"]
+
+
+def test_a_restored_done_task_stays_done(three: TaskService) -> None:
+    three.complete_tasks([1], NOW)
+    three.remove_tasks([1], NOW)
+    three.restore_tasks([1])
+    assert titles(three.list_tasks(View.DONE)) == ["first"]
+    assert "first" not in titles(three.list_tasks())
+
+
+def test_the_service_passes_the_store_refusals_on(three: TaskService) -> None:
+    three.remove_tasks([3], NOW)
+    with pytest.raises(UnknownTaskError):
+        three.complete_tasks([1, 9], NOW)
+    with pytest.raises(TaskInBinError):
+        three.complete_tasks([1, 3], NOW)
+    assert titles(three.list_tasks()) == ["first", "second"]
+
+
+def test_list_tasks_defaults_to_the_active_view(three: TaskService) -> None:
+    three.complete_tasks([1], NOW)
+    assert three.list_tasks() == three.list_tasks(View.ACTIVE)

@@ -11,6 +11,7 @@ pytest_plugins = [
     "support.steps_priority",
     "support.steps_due",
     "support.steps_list",
+    "support.steps_lifecycle",
 ]
 
 # Folder name -> marker, so tests need no per-test decorators.

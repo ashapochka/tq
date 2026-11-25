@@ -99,6 +99,7 @@ def _migration_child() -> None:
 
     from tq.storage import connection as storage_connection
     from tq.storage.paths import database_path
+    from tq.storage.schema import SCHEMA_VERSION
     from tq.storage.task_store import TaskStore
 
     real_connect = sqlite3.connect
@@ -110,7 +111,7 @@ def _migration_child() -> None:
             self._real = real
 
         def execute(self, sql: str, *args: object) -> sqlite3.Cursor:
-            if "user_version = 2" in sql:
+            if f"user_version = {SCHEMA_VERSION}" in sql:
                 _pause()
             return self._real.execute(sql, *args)
 

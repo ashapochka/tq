@@ -6,7 +6,7 @@ from functools import cmp_to_key
 
 import pytest
 
-from tq.domain.ordering import sort_by_urgency
+from tq.domain.ordering import sort_by_completion, sort_by_removal, sort_by_urgency
 from tq.domain.priority import Priority
 from tq.domain.task import Task
 
@@ -132,3 +132,35 @@ def test_random_lists_agree_with_the_rules_written_out_plainly(seed: int) -> Non
     generator.shuffle(tasks)
     expected = sorted(tasks, key=cmp_to_key(_reference_compare))
     assert sort_by_urgency(tasks) == expected
+
+
+def at(hours: int) -> datetime:
+    """A moment ``hours`` after BASE."""
+    return BASE + timedelta(hours=hours)
+
+
+def done(id: int, hours: int) -> Task:
+    return Task(id=id, title=f"t{id}", due=None, created=CREATED, completed=at(hours))
+
+
+def removed(id: int, hours: int) -> Task:
+    return Task(id=id, title=f"t{id}", due=None, created=CREATED, removed=at(hours))
+
+
+def test_completion_order_is_latest_first() -> None:
+    assert ids(sort_by_completion([done(1, 1), done(2, 3), done(3, 2)])) == [2, 3, 1]
+
+
+def test_completion_ties_go_to_the_highest_id_first() -> None:
+    assert ids(sort_by_completion([done(1, 1), done(3, 1), done(2, 1)])) == [3, 2, 1]
+
+
+def test_removal_order_is_latest_first_then_highest_id() -> None:
+    tasks = [removed(1, 1), removed(2, 3), removed(4, 3), removed(3, 2)]
+    assert ids(sort_by_removal(tasks)) == [4, 2, 3, 1]
+
+
+def test_the_lifecycle_orders_leave_the_input_unchanged() -> None:
+    tasks = [done(1, 1), done(2, 2)]
+    sort_by_completion(tasks)
+    assert ids(tasks) == [1, 2]

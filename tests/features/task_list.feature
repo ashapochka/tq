@@ -126,10 +126,129 @@ Feature: Task list
     Then both runs print the same output
     And the stored task is unchanged
 
-  # Requirement: List takes no arguments
+  # Requirement: List accepts only a view option
 
   Scenario: Extra argument rejected
     Given the user has added `tq add buy milk`
     When the user runs `tq list soon`
     Then the command prints a usage error and exits with a non-zero status
     And the command does not print the task list
+
+  Scenario: Both views at once rejected
+    Given the user has added `tq add buy milk`
+    When the user runs `tq list --done --bin`
+    Then the command prints a usage error and exits with a non-zero status
+    And the command does not print the task list
+
+  # Requirement: Done and removed tasks are not listed
+
+  Scenario: Done task hidden from the list
+    Given the user has added `tq add buy milk`
+    And the user has added `tq add call dentist`
+    And the user has run `tq done 1`
+    When the user runs `tq list`
+    Then the command prints the line `#2  -  -  call dentist`
+    And the output does not contain `buy milk`
+
+  Scenario: Removed task hidden from the list
+    Given the user has added `tq add buy milk`
+    And the user has added `tq add call dentist`
+    And the user has run `tq rm 1`
+    When the user runs `tq list`
+    Then the command prints the line `#2  -  -  call dentist`
+    And the output does not contain `buy milk`
+
+  Scenario: Every task done or removed
+    Given the user has added `tq add buy milk`
+    And the user has added `tq add call dentist`
+    And the user has run `tq done 1`
+    And the user has run `tq rm 2`
+    When the user runs `tq list`
+    Then the command prints `No tasks.`
+
+  # Requirement: Show the done tasks
+
+  Scenario: Done view shows the completion time
+    Given the local date is Tuesday 24 November 2026
+    And the user has added `tq add call dentist -p high`
+    And the local time is now 10:00
+    And the user has run `tq done 1`
+    When the user runs `tq list --done`
+    Then the command prints the line `#1  high  Tue 24 Nov 10:00  call dentist`
+
+  Scenario: Done view lists the latest first
+    Given the user has added `tq add first`
+    And the user has added `tq add second`
+    And the local time is now 09:00
+    And the user has run `tq done 1`
+    And the local time is now 10:00
+    And the user has run `tq done 2`
+    When the user runs `tq list --done`
+    Then the tasks are listed in the order "second", "first"
+
+  Scenario: Done view titles line up
+    Given the user has added `tq add a -p high`
+    And the user has added `tq add b`
+    And the user has added `tq add c -p low`
+    And the user has run `tq done 1 2 3`
+    When the user runs `tq list --done`
+    Then every title starts in the same column
+    And no line ends with a space
+
+  Scenario: Done view is never marked overdue
+    Given the local date is Tuesday 24 November 2026
+    And the local time is now 08:00
+    And the user has added `tq add stand-up --due 09:00`
+    And the local time is now 10:00
+    And the user has run `tq done 1`
+    When the user runs `tq list --done`
+    Then the command prints the line `#1  -  Tue 24 Nov 10:00  stand-up`
+    And the output does not contain `overdue`
+
+  Scenario: Nothing done yet
+    Given the user has added `tq add buy milk`
+    When the user runs `tq list --done`
+    Then the command prints `No done tasks.`
+    And the command exits with status 0
+
+  Scenario: Removed done task not in the done view
+    Given the user has added `tq add buy milk`
+    And the user has run `tq done 1`
+    And the user has run `tq rm 1`
+    When the user runs `tq list --done`
+    Then the command prints `No done tasks.`
+
+  # Requirement: Show the bin
+
+  Scenario: Bin view shows the removal time
+    Given the local date is Tuesday 24 November 2026
+    And the user has added `tq add buy milk`
+    And the local time is now 10:00
+    And the user has run `tq rm 1`
+    When the user runs `tq list --bin`
+    Then the command prints the line `#1  -  Tue 24 Nov 10:00  buy milk`
+
+  Scenario: Bin view marks a done task
+    Given the local date is Tuesday 24 November 2026
+    And the user has added `tq add buy milk`
+    And the user has run `tq done 1`
+    And the local time is now 10:00
+    And the user has run `tq rm 1`
+    When the user runs `tq list --bin`
+    Then the command prints the line `#1  -  Tue 24 Nov 10:00 (done)  buy milk`
+
+  Scenario: Bin view lists the latest removal first
+    Given the user has added `tq add first`
+    And the user has added `tq add second`
+    And the local time is now 09:00
+    And the user has run `tq rm 1`
+    And the local time is now 10:00
+    And the user has run `tq rm 2`
+    When the user runs `tq list --bin`
+    Then the tasks are listed in the order "second", "first"
+
+  Scenario: Empty bin
+    Given the user has added `tq add buy milk`
+    When the user runs `tq list --bin`
+    Then the command prints `Nothing in the bin.`
+    And the command exits with status 0

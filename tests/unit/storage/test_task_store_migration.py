@@ -54,7 +54,7 @@ def test_a_new_database_has_the_priority_column(db_path: Path) -> None:
     db_path.parent.mkdir(parents=True)
     TaskStore(db_path).close()
     assert "priority" in columns(db_path)
-    assert version(db_path) == 2
+    assert version(db_path) == 3
 
 
 def test_priority_defaults_to_medium_in_the_database_itself(db_path: Path) -> None:
@@ -117,7 +117,7 @@ def test_a_version_1_database_is_upgraded_keeping_every_task(db_path: Path) -> N
     TaskStore(db_path).close()
 
     after = [dict(row) for row in rows(db_path)]
-    assert version(db_path) == 2
+    assert version(db_path) == 3
     assert [row["title"] for row in after] == list(EARLIER_TITLES)
     assert [row["priority"] for row in after] == [2, 2]
     for old, new in zip(before, after, strict=True):
@@ -151,7 +151,7 @@ class FailsWhenVersionIsBumped:
         self._real = real
 
     def execute(self, sql: str, *args: object) -> sqlite3.Cursor:
-        if "user_version = 2" in sql:
+        if "user_version = 3" in sql:
             raise RuntimeError("power cut")
         return self._real.execute(sql, *args)
 
@@ -184,7 +184,7 @@ def test_an_upgrade_that_fails_partway_leaves_the_database_as_it_was(
     assert [row["title"] for row in rows(db_path)] == list(EARLIER_TITLES)
 
     TaskStore(db_path).close()  # the next open finishes the job
-    assert version(db_path) == 2
+    assert version(db_path) == 3
     assert "priority" in columns(db_path)
 
 
@@ -240,6 +240,6 @@ def test_several_programs_upgrading_the_same_database_at_once_all_succeed(
         results = [(*process.communicate(timeout=60), process.returncode) for process in processes]
         for _, errors, code in results:
             assert code == 0, f"round {round_number}: {errors}"
-        assert version(path) == 2
+        assert version(path) == 3
         assert columns(path).count("priority") == 1
         assert [row["priority"] for row in rows(path)] == [2, 2]

@@ -42,11 +42,11 @@ not work in progress (that is an OpenSpec change).
 - why: the CLAUDE.md safety rule is advisory; only a permission rule enforces it, and a hook would keep formatting from drifting
 - added: 2026-11-24
 
-### B-06 `done` and `rm` commands
+### B-06 `done`, `rm` (to a bin) and `restore`
 - kind: feature
-- trigger: when you want to finish or remove tasks
-- origin: add-task-list, which listed them as out of scope
-- why: `tq list` shows every task forever; the first change that modifies `task-list`, and it needs schema version 3; task #1 (a stale duplicate of #2, "call dentist") is waiting to be removed with it
+- trigger: when you want to finish or remove tasks (proposed as add-done-and-rm)
+- origin: add-task-list, which listed them as out of scope; widened 2026-11-25
+- why: `tq list` shows every task forever; done keeps a record, rm moves a task to a bin it can be restored from; needs schema version 3; task #1 (a stale duplicate of #2, "call dentist") is waiting to be removed with it
 - added: 2026-11-24
 
 ### B-07 Terminal notifications: prompt hook and `tq watch`
@@ -97,6 +97,20 @@ not work in progress (that is an OpenSpec change).
 - origin: add-backlog design
 - why: the format already parses, so a script could group items by trigger; until the list is long, reading the file is enough
 - added: 2026-11-24
+
+### B-15 `purge`: delete from the bin for good
+- kind: feature
+- trigger: when you want a task gone for good, or the bin passes about 100 items
+- origin: add-done-and-rm exploration 2026-11-25
+- why: `rm` only moves a task to the bin, so nothing can be erased, including a task with something private in it; purge is the one irreversible command, so it needs a confirmation or `--yes`
+- added: 2026-11-25
+
+### B-16 Reopen a done task
+- kind: feature
+- trigger: when you mark something done by mistake
+- origin: add-done-and-rm exploration 2026-11-25
+- why: `restore` only takes a task out of the bin and does not undo `done`, so a task marked done by mistake cannot be put back on the active list
+- added: 2026-11-25
 
 ## Done
 

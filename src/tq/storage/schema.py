@@ -6,13 +6,14 @@ from tq import COMMAND_NAME
 from tq.domain.errors import TqError
 from tq.storage.connection import transaction
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 """Value of ``PRAGMA user_version`` for the schema this code creates and understands."""
 
 # AUTOINCREMENT matters: without it SQLite may reuse the ID of the most recently
 # deleted row. The title check trims all ASCII whitespace, not only spaces.
 # announced_utc is unused for now; it is reserved for terminal notifications.
 # priority is 1 (high), 2 (medium) or 3 (low), so ascending order is most urgent first.
+# completed_utc and removed_utc are independent: a task can be done, in the bin, or both.
 _PRIORITY_COLUMN = "priority INTEGER NOT NULL DEFAULT 2 CHECK (priority BETWEEN 1 AND 3)"
 _CREATE_TASKS_TABLE = f"""
 CREATE TABLE tasks (
@@ -21,14 +22,23 @@ CREATE TABLE tasks (
     due_utc       INTEGER,
     created_utc   INTEGER NOT NULL,
     announced_utc INTEGER,
-    {_PRIORITY_COLUMN}
+    {_PRIORITY_COLUMN},
+    completed_utc INTEGER,
+    removed_utc   INTEGER
 )
 """
 
 # Upgrade steps in order: _MIGRATIONS[0] takes a version 1 database to version 2,
-# _MIGRATIONS[1] would take version 2 to 3, and so on. A step may only add to the
-# schema; it runs inside the same transaction as the version bump.
-_MIGRATIONS = (f"ALTER TABLE tasks ADD COLUMN {_PRIORITY_COLUMN}",)
+# _MIGRATIONS[1] takes version 2 to 3, and so on. A step is a tuple of statements.
+# A step may only add to the schema; it runs inside the same transaction as the
+# version bump.
+_MIGRATIONS = (
+    (f"ALTER TABLE tasks ADD COLUMN {_PRIORITY_COLUMN}",),
+    (
+        "ALTER TABLE tasks ADD COLUMN completed_utc INTEGER",
+        "ALTER TABLE tasks ADD COLUMN removed_utc INTEGER",
+    ),
+)
 
 
 class DatabaseVersionError(TqError):
@@ -60,6 +70,7 @@ def ensure_schema(connection: sqlite3.Connection) -> None:
             connection.execute(_CREATE_TASKS_TABLE)
         else:
             for step in _MIGRATIONS[version - 1 :]:
-                connection.execute(step)
+                for statement in step:
+                    connection.execute(statement)
         if version != SCHEMA_VERSION:
             connection.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")

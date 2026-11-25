@@ -18,7 +18,12 @@ tq add -p h call dentist --due +2h       # -p may come before or between the tit
 tq add --due friday 5pm -- call dentist  # due words first: end them with --
 tq add                                   # asks "Title:" and reads the line as typed
 tq when fri 5pm                          # shows how a due time is read; adds nothing
-tq list                                  # shows the stored tasks, most urgent first
+tq list                                  # shows the active tasks, most urgent first
+tq done 3                                # marks task 3 done; it leaves the list
+tq rm 2 4                                # moves tasks 2 and 4 to the bin; nothing is erased
+tq restore 2                             # takes task 2 out of the bin
+tq list --done                           # the done tasks, latest first
+tq list --bin                            # the tasks in the bin, latest first
 ```
 
 **Title.** All words that are not options are joined with single spaces. The
@@ -64,7 +69,7 @@ The confirmation after `add` shows the same form, so a wrong reading is
 visible at once: `added #3  review  (due Fri 27 Nov 17:00)`. The year appears
 only when it is not the current year.
 
-**Listing (`tq list`).** One line per task: `#id`, priority, due time, title.
+**Listing (`tq list`).** One line per active task: `#id`, priority, due time, title.
 
 ```
 $ tq list
@@ -78,9 +83,25 @@ $ tq list
 - Medium priority and a missing due time are shown as `-`. Due times are in your
   local time zone, written as in the `add` confirmation. A task whose due time is
   now or earlier gets `(overdue)` after it.
-- With nothing stored it prints `No tasks.`. `list` takes no arguments and
-  changes nothing. It shows every task for now: there is no way yet to mark one
-  finished.
+- With no active task it prints `No tasks.`. `list` changes nothing. It accepts
+  only `--done` or `--bin`, one at a time.
+
+**Finishing and removing (`done`, `rm`, `restore`).** Each takes one or more task
+IDs, written `3` or `#3` (the second needs quotes in most shells, because `#`
+starts a comment). A command that names an unknown ID changes nothing and says
+which one; repeating a command is harmless and says so.
+
+- `tq done 1 3` marks tasks done. They leave `tq list` and are kept, with the
+  time they were finished: `tq list --done` shows them, latest first, with that
+  time in place of the due time.
+- `tq rm 2` moves a task to the **bin**. It asks nothing, because nothing is
+  erased: the answer says how to undo it (`restore with: tq restore 2`), and
+  `tq list --bin` shows what is there, latest first, with the time it was removed
+  (and `(done)` for a task that was also done). There is no command yet to erase
+  a task for good.
+- `tq restore 2` takes a task out of the bin. It does not change whether the task
+  was done: a task that was done stays done. There is no command yet to undo `done`.
+- A task in the bin cannot be marked done until it is restored.
 
 **Priority (`-p` / `--priority`).** One value: `high`, `medium` or `low`, or the
 first letter (`h`, `m`, `l`), or a number (`1`, `2`, `3`, where 1 is the most
@@ -95,8 +116,8 @@ flags such as `-pp` are not supported either.
 **Data.** Tasks are kept in `tq.db` inside the data directory. The database
 carries a schema version; an older database is upgraded in place the first time
 the new `tq` opens it (version 2 added the priority column, and earlier tasks
-become medium priority). A database made by a newer `tq` is refused, never
-modified.
+become medium priority; version 3 added the done and removed times, and earlier
+tasks stay active). A database made by a newer `tq` is refused, never modified.
 
 ## Development
 
@@ -140,17 +161,20 @@ The code is split by concern into four layers. Dependencies point inward only:
 src/tq/
   __init__.py          COMMAND_NAME, the one place the name "tq" lives
   cli/                 PRESENTATION: arguments, the "Title:" prompt, printing, exit codes
-    __init__.py          run(), main(), one handler per command
+    __init__.py          run(), main(), one handler per command (add, when, list, done, rm, restore)
     parsers.py           the argument parsers and the splitting of the command line at "--"
   render.py            PRESENTATION helpers: pure text builders (format_due, format_confirmation,
-                       format_task_table); no printing
+                       format_task_table, format_done, format_removed, format_restored); no printing
   service.py           APPLICATION: TaskService (one method per user action), open_task_service(),
                        check_due_text()
   domain/              DOMAIN: rules that stay true whatever the storage or screen
     __init__.py          package marker
-    task.py              Task (frozen value object, is_overdue()) and validate_title()
+    task.py              Task (frozen value object: is_overdue(), is_done, is_removed, is_active),
+                         Outcome, and validate_title()
+    task_ids.py          parse_task_id(): "3" or "#3" to a number
+    views.py             View (active, done, bin) and select(): which tasks a view shows
     priority.py          Priority (high=1, medium=2, low=3) and parse_priority()
-    ordering.py          sort_by_urgency(): the order tasks are listed in
+    ordering.py          sort_by_urgency(), sort_by_completion(), sort_by_removal(): list orders
     due/                 parse_due(): pure function from text and "now" to a UTC moment
       __init__.py          parse_due(), longest_valid_prefix(), the accepted-forms help text
       normalize.py         lowercase, spaces, "@", the filler word "at"
@@ -164,7 +188,10 @@ src/tq/
     paths.py             data_directory(), database_path(); refuses /mnt/ locations
     connection.py        open_connection(): write-ahead log, full synchronization; transaction(): all or nothing
     schema.py            schema version, table creation, migrations, refusing a newer database
-    task_store.py        TaskStore: owns the SQLite connection; add() writes one task, all_tasks() reads them
+    epoch.py             to_epoch(), from_epoch(): moments to and from the stored whole seconds
+    rows.py              task_from_row(), load_tasks(): reading tasks, refusing unknown IDs
+    transitions.py       complete(), remove(), restore(): changing the state of tasks, all or none
+    task_store.py        TaskStore: owns the SQLite connection; add(), all_tasks(), and the three state changes
 ```
 
 Dependency rules (checked by `tests/unit/test_architecture.py`):

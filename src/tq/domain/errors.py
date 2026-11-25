@@ -4,6 +4,10 @@ The command line layer catches ``TqError`` and turns it into a single line on
 standard error, so any error meant for the user must derive from it.
 """
 
+from collections.abc import Sequence
+
+from tq import COMMAND_NAME
+
 
 class TqError(Exception):
     """Base class for every error that is reported to the user as a message.
@@ -31,3 +35,57 @@ class AmbiguousDueError(DueTimeError):
 
 class InvalidPriorityError(TqError):
     """The priority is not one of the accepted names, letters or numbers."""
+
+
+class InvalidTaskIdError(TqError):
+    """Some text is not a task ID: it is not a whole number, with or without a leading ``#``."""
+
+
+class UnknownTaskError(TqError):
+    """A command named tasks that do not exist.
+
+    Attributes:
+        ids: The IDs that do not exist, in the order they were given.
+    """
+
+    def __init__(self, ids: Sequence[int]) -> None:
+        """Build the message from the missing IDs.
+
+        Args:
+            ids: The IDs that do not exist. Must not be empty.
+
+        Raises:
+            ValueError: If ``ids`` is empty.
+        """
+        if not ids:
+            raise ValueError("an UnknownTaskError needs at least one ID")
+        self.ids = list(ids)
+        super().__init__(" ".join(f"There is no task #{task_id}." for task_id in self.ids))
+
+
+class TaskInBinError(TqError):
+    """A command needs tasks that are in the bin to be restored first.
+
+    Attributes:
+        ids: The IDs of the tasks that are in the bin, in the order they were given.
+    """
+
+    def __init__(self, ids: Sequence[int]) -> None:
+        """Build the message from the IDs of the tasks in the bin.
+
+        Args:
+            ids: The IDs of tasks in the bin. Must not be empty.
+
+        Raises:
+            ValueError: If ``ids`` is empty.
+        """
+        if not ids:
+            raise ValueError("a TaskInBinError needs at least one ID")
+        self.ids = list(ids)
+        super().__init__(
+            ". ".join(
+                f"Task #{task_id} is in the bin; restore it first with: "
+                f"{COMMAND_NAME} restore {task_id}"
+                for task_id in self.ids
+            )
+        )
