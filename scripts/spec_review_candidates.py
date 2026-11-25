@@ -16,8 +16,6 @@ Usage:
 specs. ``--mark`` records every archived change in ``openspec/.spec-review``.
 """
 
-from __future__ import annotations
-
 import argparse
 import re
 import sys

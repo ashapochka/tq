@@ -35,11 +35,11 @@ not work in progress (that is an OpenSpec change).
 - why: the spec does not say whether it is refused like an explicit past time or rolls forward like a bare weekday or a bare time
 - added: 2026-11-24
 
-### B-04 Permission rule for `tq add` and a formatter hook
+### B-04 A formatter hook
 - kind: decision
-- trigger: when you want any session unable to write the real database unasked
-- origin: housekeeping exploration 2026-11-24
-- why: the CLAUDE.md safety rule is advisory; only a permission rule enforces it, and a hook would keep formatting from drifting
+- trigger: when formatting drift becomes a problem
+- origin: housekeeping exploration 2026-11-24; narrowed 2026-11-26
+- why: a hook that formats files after an edit would keep ruff format from drifting; the other half of this item, asking before any session runs tq on the real database, is done by add-qa-engineer
 - added: 2026-11-24
 
 ### B-07 Terminal notifications: prompt hook and `tq watch`
@@ -111,6 +111,34 @@ not work in progress (that is an OpenSpec change).
 - origin: add-done-and-rm, which took it to 197 lines of the 200 allowed
 - why: the handlers for done, rm and restore share one helper but the file holds every command; the next command needs the handlers split into their own module (exit codes would move out first to avoid a circular import)
 - added: 2026-11-25
+
+### B-18 Fix the traceback family found by the QA runs
+- kind: code
+- trigger: next change (add-qa-engineer defers D-01, D-02, D-03 and D-07 to it)
+- origin: QA exploration 2026-11-25, logged by the first QA run
+- why: a task ID beyond 64 bits, more than about 32000 IDs, a read-only data directory and a corrupt database file each end in a Python traceback instead of a one-line message (D-01, D-02, D-03, D-07); a handler for database errors that are not TqError, and a check on ID size, would cover them; D-08 (closed output pipe) fits the same change
+- added: 2026-11-25
+
+### B-19 Fix the smaller QA findings D-04 to D-06
+- kind: code
+- trigger: with or right after B-18
+- origin: first QA run, 2026-11-26
+- why: the last day of year 9999 is called "not a real date" (D-04); a due value starting with a dash is reported as missing (D-05); `list --don` and `add --pri` are accepted as abbreviations although the specs list only the full options (D-06)
+- added: 2026-11-26
+
+### B-20 Close the QA runner's gaps
+- kind: tooling
+- trigger: when a QA run needs one of them
+- origin: first QA run, 2026-11-26
+- why: the runner cannot yet set up an empty database file, a database from a newer version, left-over WAL files, a directory where the file should be, or a data path under /mnt; cannot change the time zone partway through a scenario; cannot interrupt or kill a command; and `@stdin` cannot carry a tab, a control character or a whitespace-only line
+- added: 2026-11-26
+
+### B-21 Decide on the QA observations
+- kind: decision
+- trigger: before the next change that touches add, due or the specs of task-capture
+- origin: first QA run, 2026-11-26
+- why: seven behaviors that are not defects but are undocumented or surprising: a time inside a daylight-saving gap silently moves forward; an unknown TZ silently means UTC; a repeated -p or --due keeps the last value; `5 pm` and `5:30 pm` (with a space) are refused, and the `5:30 pm` error talks about putting the title first even for `when`; a title starting with a dash works without `--`; tabs in titles are stored raw; `tq` alone prints only a usage line and there is no --version
+- added: 2026-11-26
 
 ## Done
 

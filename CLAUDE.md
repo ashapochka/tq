@@ -37,6 +37,8 @@ failed on a fresh checkout. Report test results with exact counts.
 - Backlog: when the user postpones something ("later", "not now"), add it to
   `BACKLOG.md` with a trigger before the turn ends and report its ID. Check it when
   proposing a change.
+- QA: run `/qa` after each feature, defect fix or refactoring and before archive. Fix open
+  crash defects (`qa/DEFECTS.md`) first: failing automated test, then the fix, then QA verifies.
 - Commit or push only when asked. Use the scratchpad for temporary files.
 - Do not change settings, hooks or permissions unless asked.
 

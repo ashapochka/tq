@@ -137,6 +137,17 @@ def test_modules_stay_within_the_size_limit() -> None:
     assert too_long == [], f"modules over {MAX_MODULE_LINES} lines: split them by job"
 
 
+def test_scripts_stay_within_the_size_limit() -> None:
+    """Every script and every module of the QA tooling has at most ``MAX_MODULE_LINES`` lines."""
+    scripts = SRC.parents[1] / "scripts"
+    too_long = []
+    for path in sorted(scripts.rglob("*.py")):
+        lines = len(path.read_text(encoding="utf-8").splitlines())
+        if lines > MAX_MODULE_LINES:
+            too_long.append(f"{path.relative_to(scripts)}: {lines} lines")
+    assert too_long == [], f"scripts over {MAX_MODULE_LINES} lines: split them by job"
+
+
 @pytest.mark.parametrize("layer", ["domain", "storage", "service", "cli", "render"])
 def test_every_layer_has_source_files(layer: str) -> None:
     """Guard against a typo in a layer name making a rule check nothing."""

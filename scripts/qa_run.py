@@ -1,0 +1,107 @@
+"""Run the QA scenarios against the installed ``tq``, each in its own sandbox.
+
+Usage:
+    uv run python scripts/qa_run.py [--all | --since REV | --ids QA-001,QA-002]
+    uv run python scripts/qa_run.py --explore qa/scratch/try.md
+    uv run python scripts/qa_run.py --check-defects
+
+``--since REV`` (the default, with ``HEAD``) runs the scenarios that cover the files
+changed since REV, plus the smoke set; it prints what it chose and why. The exit
+status is 1 if a scenario fails or a known defect turns out to be fixed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+import tempfile
+from pathlib import Path
+
+from qa_lib.defects import blocking, parse_defects
+from qa_lib.explore import explore
+from qa_lib.files import install_tq, load_scenarios
+from qa_lib.runner import run_scenarios, summarize
+from qa_lib.sandbox import SandboxError
+from qa_lib.selection import Areas, git_changed_paths, select
+from qa_lib.transcript import Scenario, ScenarioError, parse_scenarios
+
+REPO = Path(__file__).resolve().parents[1]
+TIMEOUT = 60.0
+
+
+def main(argv: list[str]) -> int:
+    """Parse the arguments and run the requested mode; return the exit status."""
+    parser = argparse.ArgumentParser(description="Run the QA scenarios in sandboxes.")
+    parser.add_argument("--qa-dir", type=Path, default=REPO / "qa")
+    parser.add_argument("--repo", type=Path, default=REPO)
+    parser.add_argument("--tq", type=Path, help="test this executable instead of installing one")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--all", action="store_true", help="run every scenario")
+    modes.add_argument("--since", default=None, help="run what covers files changed since REV")
+    modes.add_argument("--ids", help="comma-separated scenario IDs")
+    modes.add_argument("--explore", type=Path, help="run a scratch scenario and show the results")
+    modes.add_argument("--check-defects", action="store_true", help="fail on open crash defects")
+    args = parser.parse_args(argv)
+    try:
+        if args.check_defects:
+            return _check_defects(args.qa_dir)
+        return _run(args)
+    except (ScenarioError, SandboxError) as error:
+        print(f"qa_run: {error}", file=sys.stderr)
+        return 2
+
+
+def _check_defects(qa_dir: Path) -> int:
+    """List open defects and fail if a crash defect is open and not deferred."""
+    defects = [
+        d for d in parse_defects((qa_dir / "DEFECTS.md").read_text("utf-8")) if d.status == "open"
+    ]
+    stop = {d.id for d in blocking(defects)}
+    for defect in defects:
+        note = "BLOCKS" if defect.id in stop else f"deferred: {defect.fields.get('deferred', '-')}"
+        print(f"{defect.id} [{defect.severity or '?'}] {defect.title} ({note})")
+    print(f"{len(defects)} open, {len(stop)} blocking")
+    return 1 if stop else 0
+
+
+def _run(args: argparse.Namespace) -> int:
+    scenarios = load_scenarios(args.qa_dir)
+    with tempfile.TemporaryDirectory(prefix="qa-run-") as temp:
+        work = Path(temp)
+        tq = args.tq or install_tq(args.repo, work / "install")
+        if args.explore:
+            explored = parse_scenarios(args.explore.read_text("utf-8"), args.explore.name)
+            for scenario in explored:
+                print("\n".join(explore(scenario, tq, work / "sandboxes", TIMEOUT)))
+            return 0
+        chosen = _choose(args, scenarios)
+        if chosen is None:
+            return 2
+        results = run_scenarios(chosen, tq, work / "sandboxes", TIMEOUT)
+    text, code = summarize(results)
+    print(text)
+    return code
+
+
+def _choose(args: argparse.Namespace, scenarios: list[Scenario]) -> list[Scenario] | None:
+    """The scenarios to run for the chosen mode, or ``None`` after a usage error."""
+    if args.all:
+        return scenarios
+    if args.ids:
+        wanted = [name.strip() for name in args.ids.split(",") if name.strip()]
+        known = {s.id for s in scenarios}
+        missing = [name for name in wanted if name not in known]
+        if missing:
+            print(f"qa_run: unknown scenario ID(s): {', '.join(missing)}", file=sys.stderr)
+            return None
+        return [s for s in scenarios if s.id in wanted]
+    since = args.since or "HEAD"
+    paths = git_changed_paths(args.repo, since)
+    selection = select(paths, scenarios, Areas.load(args.qa_dir / "areas.json"))
+    print(f"selected {len(selection.ids)} of {len(scenarios)} scenarios since {since}:")
+    print("\n".join(f"  {reason}" for reason in selection.reasons))
+    return [s for s in scenarios if s.id in selection.ids]
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

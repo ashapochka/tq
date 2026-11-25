@@ -22,6 +22,7 @@ rules:
     - Show the package tree, name the layer of each module, state the dependency rules, and explain why any new abstraction is justified by two concrete uses.
     - Keep interface contracts (docstrings) part of the design, not an afterthought.
   tasks:
+    - The final integration group includes a `/qa` pass for the change and an exact report of its results.
     - Order work contract-first. Gherkin features for a capability come before its implementation tasks, and each implementation task writes its failing tests first.
     - Each implementation task must say which tests it makes pass and how to run them.
     - Never leave tests, lint fixes or documentation for a final group. The final group is for integration checks only.
@@ -39,4 +40,5 @@ operations:
   archive:
     guidance:
       - "Before archiving, confirm the traceability check, the lint gates, the coverage threshold and the end-to-end tests all pass, and say so with the results."
+      - "Before archiving, run `uv run python scripts/qa_run.py --check-defects`: an open crash defect that is not deferred blocks archive. Record verified fixes in qa/DEFECTS.md."
       - "Before archiving, add to BACKLOG.md any debt or deferral this change created, each with a trigger, and move the items it completed to Done with `closed: change <name>`."

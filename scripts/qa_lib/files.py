@@ -1,0 +1,50 @@
+"""Finding and loading the QA files, and installing the command under test."""
+
+from __future__ import annotations
+
+import os
+import subprocess
+from pathlib import Path
+
+from qa_lib.transcript import Scenario, ScenarioError, parse_scenarios
+
+
+def load_scenarios(qa_dir: Path) -> list[Scenario]:
+    """Read every scenario file under ``qa_dir/scenarios``, in file-name order.
+
+    Raises:
+        ScenarioError: If a file is malformed, or an ID appears in two files.
+    """
+    scenarios: list[Scenario] = []
+    seen: dict[str, str] = {}
+    for path in sorted((qa_dir / "scenarios").glob("*.md")):
+        for scenario in parse_scenarios(path.read_text(encoding="utf-8"), path.name):
+            if scenario.id in seen:
+                raise ScenarioError(
+                    f"{path.name}:{scenario.line}: duplicate scenario ID {scenario.id} "
+                    f"(also in {seen[scenario.id]})"
+                )
+            seen[scenario.id] = path.name
+            scenarios.append(scenario)
+    return scenarios
+
+
+def install_tq(repo: Path, root: Path) -> Path:
+    """Install the working tree as a tool in a throwaway directory, as a user would.
+
+    Args:
+        repo: The project directory.
+        root: A new empty directory to hold the tool.
+
+    Returns:
+        The path of the installed ``tq`` executable.
+    """
+    env = {**os.environ, "UV_TOOL_DIR": str(root / "tools"), "UV_TOOL_BIN_DIR": str(root / "bin")}
+    subprocess.run(
+        ["uv", "tool", "install", "--quiet", "--force", "."],
+        cwd=repo,
+        env=env,
+        check=True,
+        capture_output=True,
+    )
+    return root / "bin" / "tq"

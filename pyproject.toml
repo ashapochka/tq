@@ -27,7 +27,7 @@ packages = ["src/tq"]
 
 [tool.ruff]
 line-length = 100
-src = ["src", "tests"]
+src = ["src", "tests", "scripts"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "C4", "PT", "N", "RUF", "C901", "D"]
@@ -49,7 +49,7 @@ files = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["tests"]
+pythonpath = ["tests", "scripts"]
 markers = [
     "unit: fast tests of one piece in isolation (tests/unit)",
     "behavior: Gherkin scenarios run in-process (tests/features)",
