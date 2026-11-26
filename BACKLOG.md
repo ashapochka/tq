@@ -105,13 +105,6 @@ not work in progress (that is an OpenSpec change).
 - why: the handlers for done, rm and restore share one helper but the file holds every command; the next command needs the handlers split into their own module (exit codes would move out first to avoid a circular import)
 - added: 2026-11-25
 
-### B-18 Fix the traceback family found by the QA runs
-- kind: code
-- trigger: next change (add-qa-engineer defers D-01, D-02, D-03 and D-07 to it)
-- origin: QA exploration 2026-11-25, logged by the first QA run
-- why: a task ID beyond 64 bits, more than about 32000 IDs, a read-only data directory and a corrupt database file each end in a Python traceback instead of a one-line message (D-01, D-02, D-03, D-07); a handler for database errors that are not TqError, and a check on ID size, would cover them; D-08 (closed output pipe) fits the same change; the first architecture audit (H-01) adds that a write lock held past the 5-second timeout also ends in a traceback (reproduced in a throwaway data directory, not yet in `qa/DEFECTS.md`) and that creating the data directory can raise `OSError`; the audit traces all of it to storage documenting `sqlite3` exceptions that `cli` may not catch, so decide first, with `/architect decide`, that storage translates its failures into a `TqError` subclass; the ID-size problem (D-01) is a separate check in the domain
-- added: 2026-11-25
-
 ### B-19 Fix the smaller QA findings D-04 to D-06
 - kind: code
 - trigger: with B-21, in the next change that touches add or due (moved out of fix-database-errors, 2026-11-26)
@@ -133,32 +126,11 @@ not work in progress (that is an OpenSpec change).
 - why: seven behaviors that are not defects but are undocumented or surprising: a time inside a daylight-saving gap silently moves forward; an unknown TZ silently means UTC; a repeated -p or --due keeps the last value; `5 pm` and `5:30 pm` (with a space) are refused, and the `5:30 pm` error talks about putting the title first even for `when`; a title starting with a dash works without `--`; tabs in titles are stored raw; `tq` alone prints only a usage line and there is no --version; ADR-16 (accepted with fix-database-errors) also moves the existing `restore`, `--due today 17:00` and title-first hints out of `domain` and `service` into `cli` in this change, with the fitness tests that no module outside `cli` imports `COMMAND_NAME` and that no raised string names an option
 - added: 2026-11-26
 
-### B-22 Turn the remaining design rules into fitness tests
-- kind: tooling
-- trigger: with B-18, which touches the same boundary
-- origin: architecture audit H-01 (fitness-gap)
-- why: rules that no test checks: the service imports no `sqlite3` or `os`; no module outside `cli` prints, reads input or exits; the clock is read only in `cli`; every migration step only adds and `len(_MIGRATIONS) == SCHEMA_VERSION - 1`; every domain dataclass is frozen; no abstract base or `Protocol`; all of these pass today
-- added: 2026-11-26
-
 ### B-23 Plan one split for `cli`, `service` and `task_store`
 - kind: code
 - trigger: before adding another user action (B-15, B-16 or B-07 would each add a handler, a service method and a store method), or as the first task of the B-21 change, whichever comes first: `cli/__init__.py` is at 200 of 200 lines and ADR-16 sends the command hints there (architect review of fix-database-errors)
 - origin: architecture audit H-01 (structural-risk, cohesion); extends B-17
 - why: `cli/__init__.py` is at 98% of the size limit, `service.py` at 91% and `task_store.py` at 85%; `service.py` also holds `check_due_text` (pure due-text logic that only uses the domain) and `open_task_service` (the composition root); split by job in one change, not one file at a time under pressure
-- added: 2026-11-26
-
-### B-24 Decide where user-facing error wording lives
-- kind: decision
-- trigger: with B-21 or B-18, whichever comes first
-- origin: architecture audit H-01 (undocumented decision)
-- why: domain errors carry the full sentence, including command-line wording such as `--due today 17:00` and `tq restore N`, written where the error is raised, which cannot know the command; this is why the `5:30 pm` hint is wrong for `tq when` (B-21); the choice is between keeping that and having errors carry data with the wording added in `cli` or `render`, and it needs an ADR
-- added: 2026-11-26
-
-### B-25 Correct the README Architecture prose
-- kind: code
-- trigger: the next change that edits the README Architecture section, or the next audit
-- origin: architecture audit H-01 (stale documentation)
-- why: the sentence on dependencies leaves out `render` (it should read `cli` -> `render`, `service`, `domain`; `service` -> `storage`, `domain`; `storage` -> `domain`), and the `errors.py` line says it holds every `TqError` subclass although `DataDirectoryError` and `DatabaseVersionError` live in storage
 - added: 2026-11-26
 
 ### B-26 Put `scripts/` under the coverage gate
@@ -183,6 +155,26 @@ not work in progress (that is an OpenSpec change).
 - added: 2026-11-26
 
 ## Done
+
+### B-18 Fix the traceback family found by the QA runs
+- kind: code
+- closed: change 2026-11-26-fix-database-errors
+- date: 2026-11-26
+
+### B-22 Turn the remaining design rules into fitness tests
+- kind: tooling
+- closed: change 2026-11-26-fix-database-errors
+- date: 2026-11-26
+
+### B-24 Decide where user-facing error wording lives
+- kind: decision
+- closed: change 2026-11-26-fix-database-errors
+- date: 2026-11-26
+
+### B-25 Correct the README Architecture prose
+- kind: code
+- closed: change 2026-11-26-fix-database-errors
+- date: 2026-11-26
 
 ### B-05 Real task #1 is stored at 09:00 UTC, which shows 11:00 Kyiv
 - kind: data
