@@ -25,12 +25,13 @@ failed on a fresh checkout. Report test results with exact counts.
 
 ## Workflow
 
-- Specs are the contract; changes go through OpenSpec (propose, apply, archive).
-- Contract-first and test-first: see the tests fail for the right reason
-  before writing the code. Never edit a scenario to make a test pass; if the
-  contract looks wrong, stop and ask.
-- Three test layers: unit, behavior (Gherkin), end-to-end. See
-  `.claude/rules/testing.md`.
+- Specs are the contract. Changes go through OpenSpec and the `change-lifecycle` skill: ask the
+  user only at G1 (approve a proposal) and G2 (accept). After "accept", commit, archive and
+  commit; fix in-scope findings yourself, escalate the rest. Otherwise commit or push only on
+  request.
+- Contract-first and test-first: see each test fail for the right reason before the code. Never
+  edit a scenario to make a test pass; if the contract looks wrong, stop and ask.
+- Three test layers: unit, behavior (Gherkin), end-to-end. See `.claude/rules/testing.md`.
 - Spec quality: run `/spec-review <change-name>` on a change's delta before writing its
   tests, and `/spec-review` (all specs) when the report's "archives since the last
   review" reaches 4, or before modifying a large spec. Findings are proposals only.
@@ -41,8 +42,7 @@ failed on a fresh checkout. Report test results with exact counts.
   crash defects (`qa/DEFECTS.md`) first: failing automated test, then the fix, then QA verifies.
 - Architecture: decisions are ADRs in `docs/architecture/`. Before archive run `/architect review`
   when `scripts/architecture_candidates.py` prints `TRIGGER`; findings are proposals only.
-- Commit or push only when asked. Use the scratchpad for temporary files.
-- Do not change settings, hooks or permissions unless asked.
+- Do not change settings, hooks or permissions unless asked. Temporary files go in the scratchpad.
 
 ## Safety: the real database
 

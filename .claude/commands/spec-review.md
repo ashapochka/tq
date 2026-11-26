@@ -13,12 +13,15 @@ spec under `openspec/specs/`; any other word is the name of an in-progress chang
 2. Run the candidate script and keep its output:
    - all specs: `uv run python scripts/spec_review_candidates.py`
    - one change: `uv run python scripts/spec_review_candidates.py --change <name>`
-3. Start the `spec-reviewer` agent. Give it the list of spec files in scope (for one
+3. Start the `spec-reviewer` agent, with the run description `[<change-name>] spec review`
+   (`[adhoc]` without a change). Give it the list of spec files in scope (for one
    change: that change's `specs/**/spec.md` files plus the main spec of every capability
    they modify, `openspec/specs/<capability>/spec.md`), and the candidate output from
    step 2. Do not give it your own opinions of the specs or this conversation.
 4. Show the agent's report to the user as it is, then add one line saying how many
-   findings there are. Apply nothing: accepted findings become an OpenSpec change.
+   findings there are. Outside a change, apply nothing: accepted
+   findings become an OpenSpec change. Inside one, the Lead triages by the `change-lifecycle`
+   skill (ADR-15).
    For each finding the user declines or defers, add an item to `BACKLOG.md` (kind
    `spec`, origin this review's date, and a trigger) and report its ID. The agent stays
    read-only; you write the item after the user decides.

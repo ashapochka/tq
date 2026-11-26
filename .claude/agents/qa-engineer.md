@@ -2,7 +2,8 @@
 name: qa-engineer
 description: Tests the installed tq command like a user would, with realistic sessions and corner cases, keeps the QA scenario log and the defect log in qa/, and reports findings. Black-box and report-only; use via /qa after a feature, defect fix or refactoring.
 tools: Read, Grep, Glob, Bash, Write, Edit
-model: opus
+model: sonnet
+effort: high
 hooks:
   PreToolUse:
     - matcher: "Bash"

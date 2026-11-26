@@ -18,12 +18,18 @@ Run the solution architect. Scope: `$ARGUMENTS`. The first word is the mode: `re
    For a review, say at the top whether it printed any `TRIGGER` line. If it printed none, show
    the output and stop: nothing structural changed, so no review is needed; the user can ask for
    one anyway. An audit and a decision draft always continue.
-3. Start the `solution-architect` agent. Give it the mode, the scope (the change name or
-   revision range, or the question for `decide`), and the full output of step 2. Do not give it
+3. Start the `solution-architect` agent, with the run description `[<change-name>] architect`
+   (`[adhoc]` without a change). Give it the mode, the scope (the change name or
+   revision range, or the question for `decide`), and the full output of step 2. For `decide`,
+   also give it the reading list: the files the question names, the ADRs it extends, and
+   `docs/architecture/drivers.md`; tell it to read other files only where one of those cites
+   them (an unbounded `decide` once cost 66 tool calls). Do not give it
    your opinions of the code or this conversation.
 4. Show the agent's report as it is, then add one line saying how many findings there are (or
    that it drafted a record).
-5. Apply nothing. List what needs the user's decision, and do each part only after they decide:
+5. Outside a change, apply nothing: list what needs the user's decision, and do each part only
+   after they decide. Inside a change, the Lead triages by the `change-lifecycle` skill (ADR-15)
+   and a record it drafts stays `proposed` until the user's answer at a gate:
    - an ADR draft they accept: write `docs/architecture/decisions/NN-slug.md` and add its row to
      the index in `docs/architecture/README.md`; `uv run pytest tests/unit/test_arch_docs.py`
      checks both;

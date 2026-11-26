@@ -26,6 +26,7 @@ rules:
   tasks:
     - The final integration group includes a `/qa` pass for the change and an exact report of its results.
     - The final integration group includes `/architect review <change-name>`, which stops by itself when nothing structural changed, and its report if it ran.
+    - The final integration group includes a `code-reviewer` agent pass on the change's diff (the change-lifecycle skill builds its input), and the triaged findings.
     - Order work contract-first. Gherkin features for a capability come before its implementation tasks, and each implementation task writes its failing tests first.
     - Each implementation task must say which tests it makes pass and how to run them.
     - Never leave tests, lint fixes or documentation for a final group. The final group is for integration checks only.
@@ -46,3 +47,4 @@ operations:
       - "Before archiving, run `uv run python scripts/qa_run.py --check-defects`: an open crash defect that is not deferred blocks archive. Record verified fixes in qa/DEFECTS.md."
       - "Before archiving, run `/architect review <change-name>` (it stops by itself when nothing structural changed) and promote this change's lasting design decisions to ADRs in docs/architecture/decisions/."
       - "Before archiving, add to BACKLOG.md any debt or deferral this change created, each with a trigger, and move the items it completed to Done with `closed: change <name>`."
+      - "Before archiving, the change has an `acceptance.md` (the change-lifecycle skill's G2 report) that the user accepted; after archiving, run `uv run python scripts/agent_costs.py harvest` and commit the archive and the ledger together."

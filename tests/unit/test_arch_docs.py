@@ -423,6 +423,7 @@ def _reference_files() -> dict[str, str]:
     paths = [ROOT / "CLAUDE.md", ROOT / "openspec" / "config.yaml", ROOT / "README.md"]
     paths += sorted((ROOT / ".claude").rglob("*.md"))
     paths += sorted(DOCS.rglob("*.md"))
+    paths += sorted((ROOT / "docs" / "team").rglob("*.md"))
     for folder in ("src", "tests", "scripts"):
         paths += [p for p in sorted((ROOT / folder).rglob("*.py")) if p.name not in skip]
     return {

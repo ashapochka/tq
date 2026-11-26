@@ -161,6 +161,27 @@ not work in progress (that is an OpenSpec change).
 - why: the sentence on dependencies leaves out `render` (it should read `cli` -> `render`, `service`, `domain`; `service` -> `storage`, `domain`; `storage` -> `domain`), and the `errors.py` line says it holds every `TqError` subclass although `DataDirectoryError` and `DatabaseVersionError` live in storage
 - added: 2026-11-26
 
+### B-26 Put `scripts/` under the coverage gate
+- kind: tooling
+- trigger: the next change that edits `pyproject.toml`'s coverage settings, or Stage 2 (B-27), whichever comes first
+- origin: code review of add-team-lifecycle (seen in passing)
+- why: `[tool.coverage.run]` measures only `tq`, so the helper scripts (`agent_costs.py`, `qa_run.py`, `architecture_candidates.py` and their libraries) can lose tests without any gate failing; the review found two untested paths in new script code that way
+- added: 2026-11-26
+
+### B-27 Stage 2 of the agent team: a project profile and reusable skills
+- kind: tooling
+- trigger: after add-team-lifecycle is archived and one change has gone through `/deliver`
+- origin: add-team-lifecycle (staged plan approved on 2026-11-26)
+- why: the agents and commands still name `tq`, its paths and scripts; moving those facts into one project profile file makes the team reusable on another project; the skills to write are spec-writing, tdd-red-green, mutation-spot-check, review-checklist, cli-ux-heuristics, exploratory-charters and defect-writing, adr-writing and fitness-tests, docs-sync, retro-escapes; existing agents move onto the shared findings format
+- added: 2026-11-26
+
+### B-28 Stage 3 of the agent team: engineer, test engineer and UX reviewer agents
+- kind: tooling
+- trigger: after Stage 2 (B-27) is archived
+- origin: add-team-lifecycle (staged plan approved on 2026-11-26)
+- why: the Lead still builds; a test engineer that sees only the spec and an engineer that cannot edit tests make "never edit a scenario to make a test pass" structural, keep the Lead's context small and move the high-volume work to sonnet / medium; a UX reviewer runs when user-visible text changes (B-21, B-24 show the need); builder escalation after two red loops starts here
+- added: 2026-11-26
+
 ## Done
 
 ### B-05 Real task #1 is stored at 09:00 UTC, which shows 11:00 Kyiv

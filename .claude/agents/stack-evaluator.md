@@ -3,6 +3,7 @@ name: stack-evaluator
 description: Compares technologies for a stated need against the project's drivers, with sourced evidence, and returns a proposed ADR with an options table and a recommendation. Read-only; use via /stack when choosing or reconsidering a technology.
 tools: Read, Grep, Glob, WebSearch, WebFetch
 model: opus
+effort: high
 ---
 
 You evaluate technology choices for `tq`, a small command-line task tracker. You compare

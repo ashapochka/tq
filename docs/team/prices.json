@@ -1,0 +1,20 @@
+{
+  "source": "claude-api skill (bundled with Claude Code 2.1.331): shared/models.md and shared/prompt-caching.md",
+  "as_of": "2026-11-26",
+  "currency": "USD",
+  "unit": "per million tokens",
+  "note": "API list prices. Cache writes are 1.25x input (5 minutes) and 2x input (1 hour). Web search is counted, not priced.",
+  "models": {
+    "claude-fable-5-2": {"input": 8, "output": 40, "cache_read": 0.2, "cache_write_5m": 10, "cache_write_1h": 16},
+    "claude-opus-5-5": {"input": 4, "output": 20, "cache_read": 0.2, "cache_write_5m": 5, "cache_write_1h": 8},
+    "claude-sonnet-5-5": {"input": 2, "output": 10, "cache_read": 0.1, "cache_write_5m": 2.5, "cache_write_1h": 4},
+    "claude-haiku-5-5": {
+      "input": 0.1, "output": 0.5, "cache_read": 0.01, "cache_write_5m": 0.125, "cache_write_1h": 0.2,
+      "assumed": ["cache_read"],
+      "long_prompt": {
+        "threshold": 100000,
+        "input": 0.5, "output": 2.5, "cache_read": 0.05, "cache_write_5m": 0.625, "cache_write_1h": 1.0
+      }
+    }
+  }
+}

@@ -3,6 +3,7 @@ name: spec-reviewer
 description: Reviews OpenSpec specs for quality (vacuous scenarios, implementation leaks, overlap between specs, cohesion, coverage gaps, ambiguous wording, terminology drift, stale purpose) and returns a findings report. Read-only; use via /spec-review or when asked to review the specs.
 tools: Read, Grep, Glob
 model: opus
+effort: medium
 ---
 
 You review the quality of the project's OpenSpec specs. Specs are the contract: every

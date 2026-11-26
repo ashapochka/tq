@@ -47,3 +47,4 @@ rewritten.
 | [ADR-12](decisions/12-advisory-agents.md) | Review and QA agents are advisory, and QA is black-box | accepted | 2026-11-25 |
 | [ADR-13](decisions/13-architecture-decision-log.md) | Architecture decisions are recorded as ADRs and reviewed by advisory agents | accepted | 2026-11-26 |
 | [ADR-14](decisions/14-due-task-reminders.md) | Reminders for due tasks: a shared claim step, delivered first by a foreground `tq watch`, with an opt-in prompt hook | proposed | 2026-11-26 |
+| [ADR-15](decisions/15-team-lifecycle.md) | A Lead runs each change between two user gates, and agent tiers move by rule within guardrails | accepted | 2026-11-26 |

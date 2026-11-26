@@ -21,6 +21,7 @@ def _mention_files(root: Path) -> list[Path]:
     paths = [root / "CLAUDE.md", root / "openspec" / "config.yaml"]
     paths += sorted((root / ".claude").rglob("*.md"))
     paths += sorted((root / DOCS).rglob("*.md"))
+    paths += sorted((root / "docs" / "team").rglob("*.md"))
     paths += sorted((root / "src").rglob("*.py"))
     return [p for p in paths if p.is_file()]
 

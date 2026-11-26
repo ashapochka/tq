@@ -1,0 +1,95 @@
+# Agent team roster
+
+Who does what in a change, which model and effort each agent runs on, and the
+rules for changing that. The procedure itself is the `change-lifecycle` skill
+(`.claude/skills/change-lifecycle/SKILL.md`); the reasons are ADR-15.
+
+## Roles
+
+| Role | Responsibility | Form |
+|---|---|---|
+| Product owner | Intent, priority, scope cuts, acceptance | The user; the Lead prepares each decision |
+| Lead | Sequencing, handoffs, backlog, triage, status, escalation, building until Stage 3 | The main session |
+| Analyst | Turns intent into observable scenarios | A Lead hat |
+| Spec reviewer | Vacuous scenarios, leaks, overlap, wording | `spec-reviewer` agent |
+| Solution architect | Conformance to ADRs and rules, audits, ADR drafts | `solution-architect` agent |
+| Stack evaluator | Technology comparison with sourced evidence | `stack-evaluator` agent |
+| Code reviewer | Correctness, error paths, contract drift, weak tests, readability | `code-reviewer` agent |
+| QA engineer | Black-box scripted and exploratory testing, defect log | `qa-engineer` agent |
+| Test engineer, software engineer | Red tests from scenarios; smallest code to green | Planned (Stage 3); the Lead until then |
+| UX and CLI writer | Wording, help, errors, exit codes | Planned (Stage 3) |
+| Tech writer | Docs in sync with the code | Definition-of-done item |
+| Process coach | Retro on cost, value and escaped defects | The retro procedure in the skill |
+
+## RASI
+
+R does it, A is accountable (one per row), S supports, I is informed.
+
+| Activity | User | Lead | SpecRev | Arch | CodeRev | QA |
+|---|---|---|---|---|---|---|
+| Intent, priority, scope | A | R | – | S | – | – |
+| Backlog hygiene | I | A/R | – | S | – | S |
+| Proposal and spec delta | I | A/R | – | S | – | – |
+| Spec quality review | I | A | R | – | – | – |
+| Technology or ADR decision | A | S | – | R | – | – |
+| Approve the proposal (G1) | A/R | S | I | I | – | – |
+| Tests first and implementation | I | A/R | – | S | – | – |
+| Code review | I | A | – | – | R | – |
+| Structural check | I | A | – | R | – | – |
+| Exploratory QA and defects | I | A | – | – | – | R |
+| Triage of findings | S | A/R | S | S | S | S |
+| Accept the result (G2) | A/R | S | – | – | – | S |
+| Commit and archive | A | R | – | I | – | I |
+| Retro and tier changes | I | A/R | S | S | S | S |
+
+## Tiers
+
+Tier order: haiku < sonnet < opus < fable. A *checker* judges work; a *maker*
+produces it. The Lead (main session) is set by the user; today opus / high.
+
+| Agent | Kind | Model | Effort | Raised by the Lead |
+|---|---|---|---|---|
+| `spec-reviewer` | checker | opus | medium | – |
+| `code-reviewer` | checker | opus | high | fable on error-handling or cross-layer changes; first candidate for a medium trial |
+| `solution-architect` | checker | opus | medium | fable / xhigh for `audit` only; `decide` stays at the default with a reading list |
+| `stack-evaluator` | checker | opus | high | – (stays high: its one medium run mis-added its score totals) |
+| `qa-engineer` | checker | sonnet | high | opus for a pre-release audit (trial since 2026-11-26) |
+
+## Guardrails
+
+- A checker's default tier is never below a maker's. Until maker agents exist the Lead
+  is the maker; a move that puts a checker below the Lead's tier is escalated. The QA
+  move to sonnet is a user-approved exception (G1 of add-team-lifecycle), run as a trial.
+- No agent defaults to fable; fable is a per-spawn raise for the cases above.
+- Raise effort before the model; lower the model only after effort.
+- A builder that stays red after two gate loops is rerun one step up (Stage 3).
+- `tests/unit/test_team_docs.py` keeps this table equal to the agent files and
+  checks the first two rules.
+
+## Retro rules
+
+Every 4th change archived under the lifecycle (not listed in `.retro`) the Lead runs the retro (see the skill) over the cost
+ledger `agent-runs.csv` and the changes' `acceptance.md` files:
+
+- **Down one step on trial** for 2 changes when the agent ran in at least 2 changes of
+  the window, had at least 1 accepted finding, every accepted finding was rated minor,
+  and nothing escaped it. A window with no evidence moves nothing.
+- **Up one step** when a blocker or major defect escaped an agent: found later by
+  QA, the user or another reviewer in its lane.
+- **Revert a trial** when an escape is attributed to it during the trial.
+- **One step** is one effort level (low, medium, high, xhigh, max); when effort would go
+  below medium or above xhigh, the model moves one tier instead and effort returns to high.
+- Changes inside the guardrails are made and reported in the next G2; anything
+  outside them is escalated to the user.
+
+Costs are API list-price equivalents from `prices.json`, not a bill.
+
+## Standing authorizations
+
+Approved by the user on 2026-11-26:
+
+- After the user accepts a change (G2), commit, archive and commit without a further request.
+- Fix in-scope review findings without asking; escalate the rest.
+- Change agent tiers within the guardrails by the retro rules.
+
+Push stays on request only.

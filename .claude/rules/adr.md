@@ -22,5 +22,6 @@ paths:
 - Keep the index table in `docs/architecture/README.md` equal to the files; the
   unit test `tests/unit/test_arch_docs.py` fails when it drifts or when an
   `ADR-nn` mention names no record.
-- Only the main session writes these files, after the user decides. The agents
-  propose.
+- Only the main session writes these files. The agents propose. A record drafted
+  inside a change is written `proposed` and becomes `accepted` only by the user's
+  answer at a gate (ADR-15).
