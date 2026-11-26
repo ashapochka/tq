@@ -34,3 +34,13 @@ One entry per QA run, oldest first. Heading shape:
   write outside qa/ were blocked, a write inside qa/ was allowed
 - final `--all`: 47 scenarios, 38 passed, 9 known (QA-031, QA-033 to QA-035, QA-043 to QA-047), 0 failed, 0 fixed?
 
+## R-03 2026-11-26 | trigger: fix-database-errors (not yet committed) | commit: working-tree
+- scope: storage, errors, done, rm, restore, args (the touched areas); scripted pass before exploring: 47 scenarios, 38 passed, 3 known (QA-033 to QA-035), 0 failed, 6 fixed?
+- verified on the installed command (status left `open` in DEFECTS.md until the change is archived): D-01 (QA-031), D-02 (QA-043, QA-044), D-03 (QA-045), D-07 (QA-046), D-08 (QA-047). Their `@known` tags are removed and the scenarios tightened to the specs' wording (one `tq:` line naming the folder or file, the 1000-ID limit message, exit status 141 for a closed pipe). Not verified: D-09, because the runner cannot hold a write lock past the 5-second timeout (B-20); it is logged with the closest scenario, QA-052.
+- explored (qa/scratch): every command in a read-only data directory and where the data folder cannot be created; corrupt file across done/rm/list and in parallel; IDs of 20, 44 and about 4400 digits, unicode digits, `#`, `+1`, `0x1`, `1_0`, leading zeros, duplicates; 1000, 1001 and 40000 IDs for done, rm and restore; a closed output pipe for list, add, done, rm, restore, when, `--help`, and an error command; LANG=C with non-ASCII titles; check order (limit versus corrupt file versus read-only)
+- defects: D-09 (crash, lock past the timeout; deferred B-18, not reproduced by QA), D-10 (wrong, an ID of several thousand digits gets `invalid _task_id value: '<the digits>'` and exit 2)
+- observations: (1) the 1000-ID limit is checked after the database is opened, so with a corrupt or read-only database `tq done` with 1001 IDs reports the database error, not the limit; (2) 1000 unknown IDs give one error line of about 20 000 characters, listing "There is no task #N." for each; (3) ADR-16 wording is brittle to match: scenarios match the start of each message only
+- added: QA-048 (closed pipe still applies done, rm, restore), QA-049 (closed pipe does not hide an error), QA-050 (exactly 1000 IDs pass the limit), QA-051 (known D-10), QA-052 (16 commands at once, closest to D-09); extended QA-043, QA-044, QA-045, QA-046
+- note for the main session: a unit test over `qa/` may require every `open` defect's scenario to carry `@known`; D-01, D-02, D-03, D-07, D-08 are `open` but their scenarios no longer do, and D-09's scenario cannot
+- final `--all`: 52 scenarios, 48 passed, 4 known (QA-033, QA-034, QA-035, QA-051), 0 failed, 0 fixed?; QA-052 passed on five further runs
+

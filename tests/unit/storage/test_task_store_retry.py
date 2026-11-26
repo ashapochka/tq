@@ -13,6 +13,7 @@ import pytest
 
 from tq.storage import connection as storage_connection
 from tq.storage.connection import transaction
+from tq.storage.failures import DatabaseBusyError, DatabaseFailedError
 from tq.storage.task_store import TaskStore
 
 
@@ -72,8 +73,9 @@ def test_the_retry_gives_up_when_the_busy_timeout_has_passed(
 ) -> None:
     monkeypatch.setattr(storage_connection, "BUSY_TIMEOUT_SECONDS", 0.1)
     created = _make_connect_refuse(monkeypatch, failures=10**6)
-    with pytest.raises(sqlite3.OperationalError, match="locked"):
+    with pytest.raises(DatabaseBusyError) as raised:
         TaskStore(tmp_path / "tq.db")
+    assert "locked" in str(raised.value.__cause__)
     assert_connection_closed(created[0])
 
 
@@ -81,7 +83,7 @@ def test_an_error_other_than_a_lock_is_not_retried(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     created = _make_connect_refuse(monkeypatch, failures=1, message="disk I/O error")
-    with pytest.raises(sqlite3.OperationalError, match="disk I/O"):
+    with pytest.raises(DatabaseFailedError, match="disk I/O"):
         TaskStore(tmp_path / "tq.db")
     assert created[0].failures == 0  # exactly one attempt, no retry
     assert_connection_closed(created[0])

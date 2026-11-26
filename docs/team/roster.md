@@ -50,7 +50,7 @@ produces it. The Lead (main session) is set by the user; today opus / high.
 | Agent | Kind | Model | Effort | Raised by the Lead |
 |---|---|---|---|---|
 | `spec-reviewer` | checker | opus | medium | – |
-| `code-reviewer` | checker | opus | high | fable on error-handling or cross-layer changes; first candidate for a medium trial |
+| `code-reviewer` | checker | opus | high | – (no fable raise: the user's decision of 2026-11-26); first candidate for a medium trial |
 | `solution-architect` | checker | opus | medium | fable / xhigh for `audit` only; `decide` stays at the default with a reading list |
 | `stack-evaluator` | checker | opus | high | – (stays high: its one medium run mis-added its score totals) |
 | `qa-engineer` | checker | sonnet | high | opus for a pre-release audit (trial since 2026-11-26) |

@@ -41,6 +41,21 @@ class InvalidTaskIdError(TqError):
     """Some text is not a task ID: it is not a whole number, with or without a leading ``#``."""
 
 
+class TooManyTaskIdsError(TqError):
+    """A command named more task IDs than one command may.
+
+    Attributes:
+        limit: The largest number of IDs allowed.
+        given: How many were given.
+    """
+
+    def __init__(self, limit: int, given: int) -> None:
+        """Build the message from the limit and the number given."""
+        self.limit = limit
+        self.given = given
+        super().__init__(f"At most {limit} task IDs can be given at once; {given} were given.")
+
+
 class UnknownTaskError(TqError):
     """A command named tasks that do not exist.
 

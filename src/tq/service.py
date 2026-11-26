@@ -11,6 +11,7 @@ from tq.domain.due import longest_valid_prefix, parse_due
 from tq.domain.errors import UnrecognizedDueError
 from tq.domain.priority import DEFAULT_PRIORITY, parse_priority
 from tq.domain.task import Outcome, Task, validate_title
+from tq.domain.task_ids import check_id_count
 from tq.domain.views import View, select
 from tq.storage.paths import database_path
 from tq.storage.task_store import TaskStore
@@ -90,9 +91,11 @@ class TaskService:
             ``False`` for a task that was already done.
 
         Raises:
+            TooManyTaskIdsError: If more than 1000 IDs are given. Nothing is read.
             UnknownTaskError: If a task does not exist. Nothing is changed.
             TaskInBinError: If a task is in the bin. Nothing is changed.
         """
+        check_id_count(ids)
         return self._store.complete(ids, now)
 
     def remove_tasks(self, ids: Sequence[int], now: datetime) -> list[Outcome]:
@@ -107,8 +110,10 @@ class TaskService:
             ``False`` for a task that was already in the bin.
 
         Raises:
+            TooManyTaskIdsError: If more than 1000 IDs are given. Nothing is read.
             UnknownTaskError: If a task does not exist. Nothing is changed.
         """
+        check_id_count(ids)
         return self._store.remove(ids, now)
 
     def restore_tasks(self, ids: Sequence[int]) -> list[Outcome]:
@@ -122,8 +127,10 @@ class TaskService:
             ``False`` for a task that was not in the bin.
 
         Raises:
+            TooManyTaskIdsError: If more than 1000 IDs are given. Nothing is read.
             UnknownTaskError: If a task does not exist. Nothing is changed.
         """
+        check_id_count(ids)
         return self._store.restore(ids)
 
     def close(self) -> None:
@@ -179,5 +186,11 @@ def open_task_service() -> TaskService:
 
     Raises:
         DataDirectoryError: If the data directory is in a refused location.
+        DataFolderNotCreatedError: If the data directory cannot be created.
+        DataNotWritableError: If this user may not write the data.
+        NotADatabaseError: If the file is not a tq database.
+        DatabaseBusyError: If another program keeps the database locked.
+        DatabaseFailedError: If the file cannot be read or written.
+        DatabaseVersionError: If the database was written by a newer ``tq``.
     """
     return TaskService(TaskStore(database_path()))

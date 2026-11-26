@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 
 from tq.domain.errors import TqError
+from tq.storage.failures import DataFolderNotCreatedError
 
 DATA_DIRECTORY_NAME = "tq"
 """Name of the folder inside the XDG data home. Kept apart from the command name
@@ -33,6 +34,8 @@ def data_directory() -> Path:
     Raises:
         DataDirectoryError: If the directory is, or leads through a symbolic
             link to, a location under ``/mnt``. Nothing is created in that case.
+        DataFolderNotCreatedError: If the directory does not exist and cannot be
+            created, for example because its parent may not be written.
     """
     directory = _base_directory() / DATA_DIRECTORY_NAME
     if _is_under_windows_mounts(directory) or _is_under_windows_mounts(directory.resolve()):
@@ -41,7 +44,13 @@ def data_directory() -> Path:
             "mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a "
             "folder on the Linux filesystem, such as ~/.local/share."
         )
-    directory.mkdir(parents=True, exist_ok=True)
+    try:
+        directory.mkdir(parents=True, exist_ok=True)
+    except PermissionError as error:
+        reason = "you may not write to the folder that would contain it"
+        raise DataFolderNotCreatedError(directory, reason) from error
+    except OSError as error:  # a file in the way, a full disk: say what the system said
+        raise DataFolderNotCreatedError(directory, error.strerror or str(error)) from error
     return directory
 
 
@@ -54,6 +63,7 @@ def database_path() -> Path:
 
     Raises:
         DataDirectoryError: Under the same conditions as ``data_directory``.
+        DataFolderNotCreatedError: Under the same conditions as ``data_directory``.
     """
     return data_directory() / DATABASE_FILE_NAME
 

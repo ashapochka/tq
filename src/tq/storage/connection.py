@@ -29,10 +29,9 @@ def open_connection(db_path: Path) -> sqlite3.Connection:
         An open connection with no implicit transactions: use ``transaction``
         for every change. The caller closes it.
 
-    Raises:
-        sqlite3.OperationalError: If the file cannot be opened, for example
-            because another program holds the database locked for longer
-            than ``BUSY_TIMEOUT_SECONDS``.
+    SQLite's own errors (a locked, read-only or damaged file) pass through
+    unchanged; ``TaskStore`` turns them into user errors with
+    ``failures.reported_as_tq_errors``.
     """
     # isolation_level=None turns off Python's implicit transactions, so the
     # BEGIN and COMMIT in ``transaction`` are the only ones that happen.

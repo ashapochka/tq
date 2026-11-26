@@ -233,8 +233,12 @@ def test_run_log_headings_must_have_the_agreed_shape_and_increase() -> None:
 
 
 def archived_changes() -> list[str]:
-    folder = ROOT / "openspec" / "changes" / "archive"
-    return [p.name for p in folder.iterdir() if p.is_dir()] if folder.is_dir() else []
+    """Archived changes, plus the changes in progress: a fix is recorded before its archive."""
+    changes = ROOT / "openspec" / "changes"
+    archive = changes / "archive"
+    archived = [p.name for p in archive.iterdir() if p.is_dir()] if archive.is_dir() else []
+    active = [p.name for p in changes.iterdir() if p.is_dir() and p.name != "archive"]
+    return archived + active
 
 
 def open_backlog_items() -> set[str]:

@@ -154,8 +154,8 @@ Tests are written, and seen failing, before the code that makes them pass.
 ## Architecture
 
 The code is split by concern into four layers. Dependencies point inward only:
-`cli` -> `service` -> `domain`, with `service` also using `storage`, and
-`storage` using `domain`.
+`cli` -> `render`, `service`, `domain`; `service` -> `storage`, `domain`;
+`storage` -> `domain`.
 
 ```
 src/tq/
@@ -163,6 +163,7 @@ src/tq/
   cli/                 PRESENTATION: arguments, the "Title:" prompt, printing, exit codes
     __init__.py          run(), main(), one handler per command (add, when, list, done, rm, restore)
     parsers.py           the argument parsers and the splitting of the command line at "--"
+    exits.py             finish(): flushes output; a closed output pipe ends silently with status 141
   render.py            PRESENTATION helpers: pure text builders (format_due, format_confirmation,
                        format_task_table, format_done, format_removed, format_restored); no printing
   service.py           APPLICATION: TaskService (one method per user action), open_task_service(),
@@ -182,14 +183,15 @@ src/tq/
       dates.py             today/tomorrow, weekdays, month names, year-first dates, ambiguity check
       times.py             17:30, 9:30, 9am, 5:30pm, noon, midnight
       resolve.py           combines date and time against "now"; the 09:00 default; "must be in the future"
-    errors.py            TqError and its subclasses; every user-facing error derives from it
+    errors.py            TqError and the input and task errors (storage errors live in storage, ADR-16)
   storage/             PERSISTENCE: everything that touches the disk
     __init__.py          package marker
     paths.py             data_directory(), database_path(); refuses /mnt/ locations
+    failures.py          storage failures as TqError: not writable, not creatable, not a database, busy
     connection.py        open_connection(): write-ahead log, full synchronization; transaction(): all or nothing
     schema.py            schema version, table creation, migrations, refusing a newer database
     epoch.py             to_epoch(), from_epoch(): moments to and from the stored whole seconds
-    rows.py              task_from_row(), load_tasks(): reading tasks, refusing unknown IDs
+    rows.py              task_from_row(), load_tasks(): reading tasks, refusing unknown IDs (in chunks)
     transitions.py       complete(), remove(), restore(): changing the state of tasks, all or none
     task_store.py        TaskStore: owns the SQLite connection; add(), all_tasks(), and the three state changes
 ```

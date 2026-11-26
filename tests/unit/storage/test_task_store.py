@@ -154,6 +154,9 @@ def test_the_database_itself_rejects_an_empty_title(store: TaskStore, db_path: P
 def test_a_failed_add_leaves_nothing_behind_and_the_store_still_works(
     store: TaskStore, db_path: Path
 ) -> None:
+    # The database's own check refuses the title. That is a broken caller contract (the
+    # service validates titles first), not a failure the user can fix, so storage leaves
+    # it alone (ADR-16 rule 3).
     with pytest.raises(sqlite3.IntegrityError):
         store.add("   ", None, NOW)
     assert rows(db_path) == []

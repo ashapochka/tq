@@ -6,7 +6,8 @@ turns what the user typed into calls on ``TaskService`` and turns the results
 and any ``TqError`` into text.
 
 Exit codes: 0 success, 1 the request was refused (a ``TqError``), 2 the command
-line itself was wrong, 130 interrupted with Ctrl-C.
+line itself was wrong, 130 interrupted with Ctrl-C, 141 the reader of the output
+went away (see ``exits``).
 """
 
 import argparse
@@ -16,6 +17,7 @@ from datetime import datetime, timezone
 from typing import TextIO
 
 from tq import COMMAND_NAME
+from tq.cli import exits
 from tq.cli.parsers import (
     add_parser,
     done_parser,
@@ -49,9 +51,10 @@ def run() -> None:
     """Run the command line interface: the entry point of the installed command.
 
     Reads the real arguments, standard input and clock, and exits the process
-    with the status ``main`` returns.
+    with the status ``main`` returns, or 141 if the reader of the output left.
     """
-    sys.exit(main(sys.argv[1:], sys.stdin, datetime.now(timezone.utc)))
+    now = datetime.now(timezone.utc)
+    sys.exit(exits.finish(lambda: main(sys.argv[1:], sys.stdin, now), sys.stdout))
 
 
 def main(argv: Sequence[str], stdin: TextIO, now: datetime) -> int:

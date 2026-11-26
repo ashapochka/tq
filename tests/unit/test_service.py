@@ -336,3 +336,24 @@ def test_the_service_passes_the_store_refusals_on(three: TaskService) -> None:
 def test_list_tasks_defaults_to_the_active_view(three: TaskService) -> None:
     three.complete_tasks([1], NOW)
     assert three.list_tasks() == three.list_tasks(View.ACTIVE)
+
+
+@pytest.mark.parametrize("action", ["complete", "remove", "restore"])
+def test_more_than_a_thousand_ids_are_refused_before_any_read(
+    service: TaskService, action: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tq.domain.errors import TooManyTaskIdsError
+
+    reads: list[object] = []
+    # Patch the name where the store's transitions look it up, and record rather than
+    # raise, so a later exception cannot hide that a read happened.
+    monkeypatch.setattr("tq.storage.transitions.load_tasks", lambda *a: reads.append(a) or [])
+    ids = list(range(1, 1002))
+    calls = {
+        "complete": lambda: service.complete_tasks(ids, NOW),
+        "remove": lambda: service.remove_tasks(ids, NOW),
+        "restore": lambda: service.restore_tasks(ids),
+    }
+    with pytest.raises(TooManyTaskIdsError):
+        calls[action]()
+    assert reads == []

@@ -12,6 +12,7 @@ pytest_plugins = [
     "support.steps_due",
     "support.steps_list",
     "support.steps_lifecycle",
+    "support.steps_failures",
 ]
 
 # Folder name -> marker, so tests need no per-test decorators.

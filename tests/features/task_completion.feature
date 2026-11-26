@@ -92,3 +92,21 @@ Feature: Task completion
     When `tq list` is interrupted while it opens that database for the first time
     And the user then runs `tq list`
     Then the command prints a line for each of the two earlier tasks
+
+  Scenario: A very long ID is an unknown ID for done
+    Given the user has added `tq add first`
+    When the user runs `tq done 1 99999999999999999999`
+    Then the command prints an error saying there is no task #99999999999999999999 and exits with a non-zero status
+    And `tq list` prints the line `#1  -  -  first`
+
+  Scenario: More than 1000 IDs refused by done
+    Given the user has added `tq add first`
+    When the user runs `tq done` with the 1001 IDs 1 to 1001
+    Then the command prints an error saying at most 1000 task IDs can be given at once and exits with a non-zero status
+    And `tq list` prints the line `#1  -  -  first`
+
+  Scenario: Exactly 1000 IDs accepted by done
+    Given 1000 active tasks with IDs 1 to 1000
+    When the user runs `tq done` with the 1000 IDs 1 to 1000
+    Then the command exits with status 0
+    And `tq list --done` lists 1000 tasks

@@ -212,8 +212,7 @@ $ tq restore 7
 [exit 1]
 
 ## QA-031 A task ID beyond 64 bits is refused with one line [args, errors, done, rm, restore]
-- origin: R-01, corner-case class "IDs" (huge); defect D-01
-@known D-01
+- origin: R-01, corner-case class "IDs" (huge); defect D-01, verified in R-03
 $ tq add first
 added #1  first
 $ tq done 99999999999999999999

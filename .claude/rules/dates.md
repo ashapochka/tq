@@ -12,7 +12,8 @@ paths:
 - Ambiguous numeric dates (`3/4`, `11-25`) are refused, never guessed.
 - A bare hour such as `9` is not a time. Only English day and month names.
 - Days and weeks keep the clock time across daylight-saving changes.
-- Errors carry user-facing hints, for example the words swallowed into the due
-  text when the title was put after `--due`.
+- Errors carry the data for hints, for example the words swallowed into the due
+  text when the title was put after `--due`. Command-specific hint text belongs in
+  `cli` (ADR-16); the existing due hints move there in the change that settles B-21.
 - The accepted forms are specified in `openspec/specs/task-capture` and
   explained for users in the README: change them together.

@@ -133,35 +133,84 @@ $ tq list
 #3  -  -<ANY>  <ANY>
 #4  -  -<ANY>  <ANY>
 
+## QA-052 Sixteen mixed commands at once all succeed, none ends in a busy error [concurrency, storage, add, done, rm, list]
+- origin: R-03, defect D-09 (database busy past the timeout). The runner cannot hold a write lock for more than 5 seconds (BACKLOG B-20), so this is the closest runnable scenario: it only shows that ordinary contention does not reach the busy error. It does not test the 5-second timeout itself.
+@db v2
+@parallel 16
+$ tq add a long title long title long title long title long title long title long title long title
+$ tq add b
+$ tq add c
+$ tq add d
+$ tq add e
+$ tq add f
+$ tq add g
+$ tq add h
+$ tq done 1
+$ tq rm 2
+$ tq list
+$ tq list --done
+$ tq list --bin
+$ tq list
+$ tq list
+$ tq list
+$ tq list
+#3   -  -  <ANY>
+#4   -  -  <ANY>
+#5   -  -  <ANY>
+#6   -  -  <ANY>
+#7   -  -  <ANY>
+#8   -  -  <ANY>
+#9   -  -  <ANY>
+#10  -  -  <ANY>
+$ tq list --done
+#1  -  <TIME>  earlier task one
+$ tq list --bin
+#2  -  <TIME>  earlier task two
+
 ## QA-043 A read-only data directory gives a one-line error, not a traceback [storage, errors]
-- origin: R-01, corner-case class "Storage" (read-only directory); defect D-02
-@known D-02
+- origin: R-01, corner-case class "Storage" (read-only directory); defect D-02, verified in R-03; specs failure-reporting (data location cannot be written)
 @db v2
 @readonly
 $ tq list
-! tq: <ANY>
+! tq: Cannot write the task data in <ANY>
 [exit 1]
 $ tq add buy milk
-! tq: <ANY>
+! tq: Cannot write the task data in <ANY>
+[exit 1]
+$ tq done 1
+! tq: Cannot write the task data in <ANY>
+[exit 1]
+$ tq rm 1
+! tq: Cannot write the task data in <ANY>
+[exit 1]
+$ tq restore 1
+! tq: Cannot write the task data in <ANY>
 [exit 1]
 $ tq when +1h
 <TIME>
 
 ## QA-044 A data directory that cannot be created gives a one-line error [storage, errors]
-- origin: R-01, corner-case class "Storage" (no data directory, read-only parent); defect D-02
-@known D-02
+- origin: R-01, corner-case class "Storage" (no data directory, read-only parent); defect D-02, verified in R-03; specs failure-reporting (data location cannot be created)
 @readonly
 $ tq add buy milk
-! tq: <ANY>
+! tq: Cannot create the data folder <ANY>XDG_DATA_HOME<ANY>
+[exit 1]
+$ tq list
+! tq: Cannot create the data folder <ANY>XDG_DATA_HOME<ANY>
 [exit 1]
 
 ## QA-045 A corrupt database file gives a one-line error, not a traceback [storage, errors]
-- origin: R-01, corner-case class "Storage" (corrupt file); defect D-03
-@known D-03
+- origin: R-01, corner-case class "Storage" (corrupt file); defect D-03, verified in R-03; specs failure-reporting (file is not a task database)
 @db corrupt
 $ tq list
-! tq: <ANY>
+! tq: <ANY>tq.db is not a tq task database.<ANY>
 [exit 1]
 $ tq add x
-! tq: <ANY>
+! tq: <ANY>tq.db is not a tq task database.<ANY>
+[exit 1]
+$ tq done 1
+! tq: <ANY>tq.db is not a tq task database.<ANY>
+[exit 1]
+$ tq list --bin
+! tq: <ANY>tq.db is not a tq task database.<ANY>
 [exit 1]

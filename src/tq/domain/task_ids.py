@@ -1,10 +1,14 @@
 """Domain layer: reading a task ID the way a person writes it."""
 
 import re
+from collections.abc import Sequence
 
-from tq.domain.errors import InvalidTaskIdError
+from tq.domain.errors import InvalidTaskIdError, TooManyTaskIdsError
 
 _TASK_ID = re.compile(r"#?([0-9]+)")
+
+MAX_IDS_PER_COMMAND = 1000
+"""How many task IDs one command may name; more is refused before anything is read."""
 
 
 def parse_task_id(text: str) -> int:
@@ -25,3 +29,16 @@ def parse_task_id(text: str) -> int:
     if match is None:
         raise InvalidTaskIdError(f"{text!r} is not a task ID. Write the number, like 3 or #3.")
     return int(match.group(1))
+
+
+def check_id_count(ids: Sequence[int]) -> None:
+    """Refuse a command that names more task IDs than ``MAX_IDS_PER_COMMAND``.
+
+    Args:
+        ids: The IDs a command names, repeats included.
+
+    Raises:
+        TooManyTaskIdsError: If there are more than ``MAX_IDS_PER_COMMAND``.
+    """
+    if len(ids) > MAX_IDS_PER_COMMAND:
+        raise TooManyTaskIdsError(MAX_IDS_PER_COMMAND, len(ids))

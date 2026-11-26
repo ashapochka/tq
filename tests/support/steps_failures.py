@@ -1,0 +1,320 @@
+"""Step definitions for failure reporting and the task-ID limits.
+
+The surroundings are broken for real where that is cheap and safe: folder
+permissions with ``chmod``, a text file in place of the database, a write lock
+held by a second SQLite connection, and a real pipe whose reader has gone away.
+Only the busy timeout is shortened, so the "busy" scenario takes 0.2 s instead of
+5 s; the end-to-end test keeps the real timeout.
+"""
+
+import contextlib
+import io
+import os
+import re
+import sqlite3
+import stat
+import threading
+from collections.abc import Iterator
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import pytest
+from pytest_bdd import given, parsers, then, when
+
+from support.world import World
+
+SHORT_BUSY_TIMEOUT = 0.2
+NOT_A_DATABASE = b"These are my notes, not a database.\n"
+
+
+@dataclass
+class Surroundings:
+    """What a scenario broke, so it can be checked and put right afterwards."""
+
+    lock: sqlite3.Connection | None = None
+    read_only: list[Path] = field(default_factory=list)
+
+
+@pytest.fixture
+def surroundings() -> Iterator[Surroundings]:
+    """Break things for one scenario; always release the lock and restore permissions."""
+    state = Surroundings()
+    yield state
+    if state.lock is not None:
+        state.lock.close()
+    for folder in state.read_only:
+        folder.chmod(stat.S_IRWXU)
+
+
+def _skip_if_root() -> None:
+    if os.geteuid() == 0:
+        pytest.skip("root ignores folder permissions, so the failure cannot be produced")
+
+
+def _make_read_only(folder: Path, surroundings: Surroundings) -> None:
+    _skip_if_root()
+    folder.chmod(stat.S_IRUSR | stat.S_IXUSR)
+    surroundings.read_only.append(folder)
+
+
+def seed_active_tasks(db_path: Path, count: int) -> None:
+    """Store ``count`` active tasks with IDs 1 to ``count`` in one transaction."""
+    from tq.storage.task_store import TaskStore  # creates the file and the schema
+
+    TaskStore(db_path).close()
+    connection = sqlite3.connect(db_path)
+    try:
+        with connection:
+            connection.executemany(
+                "INSERT INTO tasks (title, created_utc) VALUES (?, ?)",
+                # Long titles: 200 tasks print about 12 KB, three times the smallest pipe,
+                # so a reader that leaves early always finds tq still writing.
+                [(f"task {number} " + "." * 40, 1_795_000_000) for number in range(1, count + 1)],
+            )
+    finally:
+        connection.close()
+
+
+# --- Given -------------------------------------------------------------------
+
+
+@given(
+    parsers.re(
+        r"the data location exists and holds a task database, but the user may not write to it$"
+    )
+)
+def _given_location_not_writable(world: World, surroundings: Surroundings) -> None:
+    assert world.run(["add", "existing task"]) == 0, world.stderr
+    _make_read_only(world.db_path.parent, surroundings)
+
+
+@given(
+    parsers.re(
+        r"the data location does not exist and the folder that would contain it may not be "
+        r"written$"
+    )
+)
+def _given_parent_not_writable(world: World, surroundings: Surroundings) -> None:
+    world.data_home.mkdir(parents=True)
+    _make_read_only(world.data_home, surroundings)
+
+
+@given(parsers.re(r"the task database file holds text that is not a database$"))
+def _given_not_a_database(world: World) -> None:
+    world.db_path.parent.mkdir(parents=True)
+    world.db_path.write_bytes(NOT_A_DATABASE)
+
+
+@given(
+    parsers.re(
+        r"another program holds a write lock on the task database and keeps it for longer "
+        r"than five seconds$"
+    )
+)
+def _given_lock_held(
+    world: World, surroundings: Surroundings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tq.storage import connection
+
+    assert world.run(["list"]) == 0, world.stderr
+    monkeypatch.setattr(connection, "BUSY_TIMEOUT_SECONDS", SHORT_BUSY_TIMEOUT)
+    lock = sqlite3.connect(world.db_path, isolation_level=None)
+    lock.execute("BEGIN IMMEDIATE")
+    surroundings.lock = lock
+
+
+@given(parsers.re(r"20 000 active tasks, more than a pipe can hold$"))
+def _given_more_than_a_pipe(world: World) -> None:
+    world.db_path.parent.mkdir(parents=True, exist_ok=True)
+    seed_active_tasks(world.db_path, 20_000)
+
+
+@given(parsers.re(r"(?P<count>\d+) active tasks(?: with IDs 1 to (?P=count))?$"))
+def _given_active_tasks(world: World, count: str) -> None:
+    world.db_path.parent.mkdir(parents=True, exist_ok=True)
+    seed_active_tasks(world.db_path, int(count))
+
+
+# --- When --------------------------------------------------------------------
+
+
+@when(
+    parsers.re(
+        r"the user runs `tq (?P<command>done|rm|restore)` with the (?P<count>\d+) IDs "
+        r"(?P<first>\d+) to (?P<last>\d+)$"
+    )
+)
+def _when_many_ids(world: World, command: str, count: str, first: str, last: str) -> None:
+    ids = [str(number) for number in range(int(first), int(last) + 1)]
+    assert len(ids) == int(count)
+    world.run([command, *ids])
+
+
+def _run_into_pipe(world: World, argv: list[str], read_first_line: bool) -> None:
+    """Run a command whose standard output is a pipe, as ``cli.run`` would.
+
+    With ``read_first_line`` the reader reads exactly the first line, byte by byte,
+    then closes; otherwise it has closed before the command starts. The scenario's
+    output is larger than any pipe holds, so a write is bound to find the reader gone.
+    """
+    from tq.cli import exits, main
+
+    read_end, write_end = os.pipe()
+    reader = threading.Thread(target=_read_one_line_then_close, args=(read_end,))
+    if read_first_line:
+        reader.start()
+    else:
+        os.close(read_end)
+    stdout = io.TextIOWrapper(io.FileIO(write_end, "w"), encoding="utf-8", line_buffering=True)
+    err = io.StringIO()
+    with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(err):
+        code = exits.finish(lambda: main(argv, io.StringIO(""), world.now), stdout)
+    if read_first_line:
+        reader.join(timeout=10)
+    with contextlib.suppress(OSError):  # the stream's buffer may still hold text for the pipe
+        stdout.close()
+    world.exit_code, world.stdout, world.stderr = code, "", err.getvalue()
+
+
+def _read_one_line_then_close(read_end: int) -> None:
+    while os.read(read_end, 1) not in (b"\n", b""):
+        pass
+    os.close(read_end)
+
+
+@when(
+    parsers.re(
+        r"the user runs `tq list` and the program reading its output closes the pipe after "
+        r"the first line$"
+    )
+)
+def _when_list_reader_goes_away(world: World) -> None:
+    _run_into_pipe(world, ["list"], read_first_line=True)
+
+
+@when(
+    parsers.re(
+        r"the user runs `tq (?P<words>done [\d ]+)` and the program reading its output has "
+        r"already closed the pipe$"
+    )
+)
+def _when_done_reader_gone(world: World, words: str) -> None:
+    _run_into_pipe(world, words.split(), read_first_line=False)
+
+
+# --- Then --------------------------------------------------------------------
+
+
+def _one_tq_line(world: World) -> str:
+    lines = world.stderr.splitlines()
+    assert len(lines) == 1, world.stderr
+    assert lines[0].startswith("tq: "), world.stderr
+    assert "Traceback" not in world.stderr
+    return lines[0]
+
+
+def _says(line: str, *phrases: str) -> None:
+    for phrase in phrases:
+        assert re.search(phrase, line, re.IGNORECASE), f"{phrase!r} not in {line!r}"
+
+
+@then(
+    parsers.re(
+        r"the command prints one line starting `tq: ` that names the data location, says the "
+        r"task data there cannot be written, and asks the user to check that they may write "
+        r"to it$"
+    )
+)
+def _then_not_writable(world: World) -> None:
+    line = _one_tq_line(world)
+    assert str(world.db_path.parent) in line, line
+    _says(line, r"cannot (?:be )?writ", r"check that you may write")
+
+
+@then(
+    parsers.re(
+        r"the command prints one line starting `tq: ` that names the data location, says it "
+        r"cannot be created, and suggests creating it or setting `XDG_DATA_HOME` to a folder "
+        r"the user owns$"
+    )
+)
+def _then_not_created(world: World) -> None:
+    line = _one_tq_line(world)
+    assert str(world.db_path.parent) in line, line
+    _says(line, r"cannot (?:be )?creat", r"create it yourself", r"XDG_DATA_HOME", r"you own")
+
+
+@then(
+    parsers.re(
+        r"the command prints one line starting `tq: ` that names the file, says it is not a "
+        r"tq task database, and suggests moving it aside to start a new one$"
+    )
+)
+def _then_not_a_database(world: World) -> None:
+    line = _one_tq_line(world)
+    assert str(world.db_path) in line, line
+    _says(line, r"not a tq task database", r"move it aside")
+
+
+@then(parsers.re(r"the file's content is unchanged$"))
+def _then_file_unchanged(world: World) -> None:
+    assert world.db_path.read_bytes() == NOT_A_DATABASE
+
+
+@then(
+    parsers.re(
+        r"the command prints one line starting `tq: ` that names the file, says the task "
+        r"database is busy, and asks the user to try again$"
+    )
+)
+def _then_busy(world: World) -> None:
+    line = _one_tq_line(world)
+    assert str(world.db_path) in line, line
+    _says(line, r"\bbusy\b", r"try again")
+
+
+@then(parsers.re(r'after the lock is released, `tq list` shows no task "(?P<title>[^"]+)"$'))
+def _then_after_release(world: World, surroundings: Surroundings, title: str) -> None:
+    lock = surroundings.lock
+    assert lock is not None
+    lock.execute("ROLLBACK")
+    lock.close()
+    surroundings.lock = None
+    assert world.run(["list"]) == 0, world.stderr
+    assert title not in world.stdout
+    assert world.stdout.strip(), "the list should still show the earlier state"
+
+
+@then(
+    parsers.re(
+        r"the command prints an error saying at most 1000 task IDs can be given at once and "
+        r"exits with a non-zero status$"
+    )
+)
+def _then_too_many_ids(world: World) -> None:
+    assert world.exit_code not in (None, 0)
+    _says(_one_tq_line(world), r"at most 1000 task IDs")
+
+
+@then(parsers.re(r"nothing is written to standard error$"))
+def _then_stderr_empty(world: World) -> None:
+    assert world.exit_code is not None
+    assert world.stderr == ""
+
+
+@then(parsers.re(r"the command exits with status (?P<code>141)$"))
+def _then_exit_141(world: World, code: str) -> None:
+    assert world.exit_code == int(code)
+
+
+@then(parsers.re(r"`tq list --done` lists (?P<count>\d+) tasks$"))
+def _then_done_count(world: World, count: str) -> None:
+    assert world.run(["list", "--done"]) == 0, world.stderr
+    assert len(world.stdout.splitlines()) == int(count)
+
+
+@then(parsers.re(r'`tq list --done` lists the tasks "(?P<one>[^"]+)" and "(?P<two>[^"]+)"$'))
+def _then_done_titles(world: World, one: str, two: str) -> None:
+    assert world.run(["list", "--done"]) == 0, world.stderr
+    titles = [line.rsplit("  ", 1)[-1] for line in world.stdout.splitlines()]
+    assert sorted(titles) == sorted([one, two]), world.stdout

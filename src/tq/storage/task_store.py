@@ -15,6 +15,7 @@ from tq.domain.task import Outcome, Task
 from tq.storage import transitions
 from tq.storage.connection import open_connection, transaction
 from tq.storage.epoch import from_epoch, to_epoch
+from tq.storage.failures import reported_as_tq_errors
 from tq.storage.rows import COLUMNS, task_from_row
 from tq.storage.schema import ensure_schema
 
@@ -37,18 +38,22 @@ class TaskStore:
             db_path: The database file. Its folder must already exist.
 
         Raises:
-            sqlite3.OperationalError: If the file cannot be opened, for example
-                because another program holds the database locked for longer
-                than ``connection.BUSY_TIMEOUT_SECONDS``.
+            DataNotWritableError: If this user may not write the data. Nothing is changed.
+            NotADatabaseError: If the file is not a tq database. Nothing is changed.
+            DatabaseBusyError: If another program keeps it locked. Nothing is changed.
+            DatabaseFailedError: If the file cannot be read or written. Nothing is changed.
+            DatabaseVersionError: If the file was written by a newer tq. Nothing is changed.
         """
-        self._connection = open_connection(db_path)
-        try:
-            ensure_schema(self._connection)
-        except BaseException:
-            # A store that failed to open is never returned, so nobody could
-            # close its connection: close it here before the error moves on.
-            self._connection.close()
-            raise
+        self._db_path = db_path
+        with reported_as_tq_errors(db_path):
+            self._connection = open_connection(db_path)
+            try:
+                ensure_schema(self._connection)
+            except BaseException:
+                # A store that failed to open is never returned, so nobody could
+                # close its connection: close it here before the error moves on.
+                self._connection.close()
+                raise
 
     def add(
         self,
@@ -73,25 +78,27 @@ class TaskStore:
 
         Raises:
             ValueError: If ``due`` or ``now`` is not timezone-aware.
-            sqlite3.IntegrityError: If the database refuses the title (empty).
-            sqlite3.OperationalError: If the database stayed locked by another
-                program for longer than ``connection.BUSY_TIMEOUT_SECONDS``.
+            DataNotWritableError: If this user may not write the data. Nothing is changed.
+            NotADatabaseError: If the file is not a tq database. Nothing is changed.
+            DatabaseBusyError: If another program keeps it locked. Nothing is changed.
+            DatabaseFailedError: If the file cannot be read or written. Nothing is changed.
         """
-        due_epoch = None if due is None else to_epoch(due, "due")
-        created_epoch = to_epoch(now, "now")
-        with transaction(self._connection):
-            cursor = self._connection.execute(
-                "INSERT INTO tasks (title, due_utc, created_utc, priority) VALUES (?, ?, ?, ?)",
-                (title, due_epoch, created_epoch, int(priority)),
+        with reported_as_tq_errors(self._db_path):
+            due_epoch = None if due is None else to_epoch(due, "due")
+            created_epoch = to_epoch(now, "now")
+            with transaction(self._connection):
+                cursor = self._connection.execute(
+                    "INSERT INTO tasks (title, due_utc, created_utc, priority) VALUES (?, ?, ?, ?)",
+                    (title, due_epoch, created_epoch, int(priority)),
+                )
+            assert cursor.lastrowid is not None
+            return Task(
+                id=cursor.lastrowid,
+                title=title,
+                due=None if due_epoch is None else from_epoch(due_epoch),
+                created=from_epoch(created_epoch),
+                priority=priority,
             )
-        assert cursor.lastrowid is not None
-        return Task(
-            id=cursor.lastrowid,
-            title=title,
-            due=None if due_epoch is None else from_epoch(due_epoch),
-            created=from_epoch(created_epoch),
-            priority=priority,
-        )
 
     def all_tasks(self) -> list[Task]:
         """Read every stored task, whether active, done or in the bin, lowest ID first.
@@ -104,11 +111,14 @@ class TaskStore:
             timezone-aware UTC datetimes. An empty list if nothing is stored.
 
         Raises:
-            sqlite3.OperationalError: If the database stayed locked by another
-                program for longer than ``connection.BUSY_TIMEOUT_SECONDS``.
+            DataNotWritableError: If this user may not write the data. Nothing is changed.
+            NotADatabaseError: If the file is not a tq database. Nothing is changed.
+            DatabaseBusyError: If another program keeps it locked. Nothing is changed.
+            DatabaseFailedError: If the file cannot be read or written. Nothing is changed.
         """
-        rows = self._connection.execute(f"SELECT {COLUMNS} FROM tasks ORDER BY id").fetchall()
-        return [task_from_row(row) for row in rows]
+        with reported_as_tq_errors(self._db_path):
+            rows = self._connection.execute(f"SELECT {COLUMNS} FROM tasks ORDER BY id").fetchall()
+            return [task_from_row(row) for row in rows]
 
     def complete(self, ids: Sequence[int], now: datetime) -> list[Outcome]:
         """Mark tasks done, all or none.
@@ -127,8 +137,13 @@ class TaskStore:
             ValueError: If ``now`` is not timezone-aware.
             UnknownTaskError: If any ID has no task. Nothing is changed.
             TaskInBinError: If any task is in the bin. Nothing is changed.
+            DataNotWritableError: If this user may not write the data. Nothing is changed.
+            NotADatabaseError: If the file is not a tq database. Nothing is changed.
+            DatabaseBusyError: If another program keeps it locked. Nothing is changed.
+            DatabaseFailedError: If the file cannot be read or written. Nothing is changed.
         """
-        return transitions.complete(self._connection, ids, now)
+        with reported_as_tq_errors(self._db_path):
+            return transitions.complete(self._connection, ids, now)
 
     def remove(self, ids: Sequence[int], now: datetime) -> list[Outcome]:
         """Move tasks to the bin, all or none. Nothing is erased.
@@ -146,8 +161,13 @@ class TaskStore:
         Raises:
             ValueError: If ``now`` is not timezone-aware.
             UnknownTaskError: If any ID has no task. Nothing is changed.
+            DataNotWritableError: If this user may not write the data. Nothing is changed.
+            NotADatabaseError: If the file is not a tq database. Nothing is changed.
+            DatabaseBusyError: If another program keeps it locked. Nothing is changed.
+            DatabaseFailedError: If the file cannot be read or written. Nothing is changed.
         """
-        return transitions.remove(self._connection, ids, now)
+        with reported_as_tq_errors(self._db_path):
+            return transitions.remove(self._connection, ids, now)
 
     def restore(self, ids: Sequence[int]) -> list[Outcome]:
         """Take tasks out of the bin, all or none.
@@ -163,8 +183,13 @@ class TaskStore:
 
         Raises:
             UnknownTaskError: If any ID has no task. Nothing is changed.
+            DataNotWritableError: If this user may not write the data. Nothing is changed.
+            NotADatabaseError: If the file is not a tq database. Nothing is changed.
+            DatabaseBusyError: If another program keeps it locked. Nothing is changed.
+            DatabaseFailedError: If the file cannot be read or written. Nothing is changed.
         """
-        return transitions.restore(self._connection, ids)
+        with reported_as_tq_errors(self._db_path):
+            return transitions.restore(self._connection, ids)
 
     def close(self) -> None:
         """Close the database connection. The store cannot be used afterwards."""

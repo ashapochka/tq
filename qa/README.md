@@ -66,7 +66,7 @@ or FIXED?.
 - expected: what should happen
 - actual: what happens
 - scenario: QA-031
-- fixed-in: <archived change name>     (fixed or verified)
+- fixed-in: <change name>              (fixed or verified; archived, or in progress)
 - deferred: B-18                       (an open defect knowingly postponed: needs a backlog item)
 - reason: why                          (wontfix)
 ```

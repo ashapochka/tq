@@ -13,10 +13,16 @@ a6d21b8eaf603f7e9,2026-11-25,adhoc,claude-code-guide,claude-haiku-5-5,medium,3,6
 ae6efe79318aa7af8,2026-11-25,adhoc,spec-reviewer,claude-opus-5-5,medium,2,4,41944,0,6853,6288,0,0.336867
 a0b728ea2b57202c6,2026-11-26,add-team-lifecycle,general-purpose,claude-opus-5-5,high,9,18,159720,0,1045090,18719,0,1.382070
 a3e3a5884a71682dd,2026-11-26,adhoc,solution-architect,claude-opus-5-5,medium,13,28,86490,0,633547,15092,0,0.861111
+a5c8f261fc8b9433e,2026-11-26,fix-database-errors,solution-architect,claude-opus-5-5,medium,9,22,70312,0,385841,10063,0,0.630076
+a64214e005e94d07d,2026-11-26,fix-database-errors,solution-architect,claude-opus-5-5,medium,7,16,47473,0,206292,8736,0,0.453407
+a8341661b86035021,2026-11-26,fix-database-errors,qa-engineer,claude-sonnet-5-5,high,38,78,127483,0,2925282,33913,0,0.950522
 a9e69bc8997468188,2026-11-26,add-team-lifecycle,code-reviewer,claude-opus-5-5,high,7,16,87759,0,348882,17556,0,0.859755
+aa60b163e0740f879,2026-11-26,fix-database-errors,spec-reviewer,claude-opus-5-5,medium,3,6,27978,0,39908,7051,0,0.288916
+aa761e59d48bcc33b,2026-11-26,add-team-profile,solution-architect,claude-opus-5-5,medium,4,8,47015,0,92679,9710,0,0.447843
+abfef9c7c45c61559,2026-11-26,fix-database-errors,code-reviewer,claude-fable-5-2,high,7,16,149483,0,462827,50708,0,3.615843
 ac52a6e8164879959,2026-11-26,adhoc,general-purpose,claude-sonnet-5-5,medium,8,20,132530,0,724031,8258,0,0.486348
 ad76ca960c4402a71,2026-11-26,adhoc,claude-code-guide,claude-haiku-5-5,medium,2,4,291808,0,272579,2567,0,0.202428
 ad986f71105ea5bc7,2026-11-26,adhoc,stack-evaluator,claude-opus-5-5,medium,8,18,51913,0,229791,10299,0,0.511575
 aeca2318ca6843678,2026-11-26,add-team-lifecycle,solution-architect,claude-fable-5-2,xhigh,9,20,137786,0,571012,66791,0,4.163862
-d59c384f-421b-4a3a-bf3e-b74eda4dead7,2026-11-26,session,lead,claude-opus-5-5,high,93,204,0,365578,26161788,124415,0,10.646098
+d59c384f-421b-4a3a-bf3e-b74eda4dead7,2026-11-26,session,lead,claude-opus-5-5,high,230,500,0,615316,95388050,271805,0,29.438238
 d59c384f-421b-4a3a-bf3e-b74eda4dead7,2026-11-26,session,lead,claude-sonnet-5-5,medium,662,1484,0,3159622,295274025,1107933,0,53.248189

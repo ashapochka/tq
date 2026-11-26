@@ -25,3 +25,19 @@ def test_the_refusal_is_a_user_facing_error() -> None:
 def test_the_refusal_explains_the_accepted_forms() -> None:
     with pytest.raises(InvalidTaskIdError, match=r"3 or #3"):
         parse_task_id("milk")
+
+
+def test_up_to_the_limit_of_ids_is_accepted() -> None:
+    from tq.domain.task_ids import MAX_IDS_PER_COMMAND, check_id_count
+
+    assert MAX_IDS_PER_COMMAND == 1000
+    check_id_count(list(range(1000)))
+
+
+def test_more_ids_than_the_limit_are_refused() -> None:
+    from tq.domain.errors import TooManyTaskIdsError
+    from tq.domain.task_ids import check_id_count
+
+    with pytest.raises(TooManyTaskIdsError) as raised:
+        check_id_count(list(range(1001)))
+    assert str(raised.value) == "At most 1000 task IDs can be given at once; 1001 were given."

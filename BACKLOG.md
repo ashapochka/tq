@@ -114,9 +114,9 @@ not work in progress (that is an OpenSpec change).
 
 ### B-19 Fix the smaller QA findings D-04 to D-06
 - kind: code
-- trigger: with or right after B-18
+- trigger: with B-21, in the next change that touches add or due (moved out of fix-database-errors, 2026-11-26)
 - origin: first QA run, 2026-11-26
-- why: the last day of year 9999 is called "not a real date" (D-04); a due value starting with a dash is reported as missing (D-05); `list --don` and `add --pri` are accepted as abbreviations although the specs list only the full options (D-06)
+- why: the last day of year 9999 is called "not a real date" (D-04); a due value starting with a dash is reported as missing (D-05); `list --don` and `add --pri` are accepted as abbreviations although the specs list only the full options (D-06); also D-10: an ID longer than 4300 digits gets an unclear usage error (Python's digit limit on reading numbers), deferred here at the G2 of fix-database-errors
 - added: 2026-11-26
 
 ### B-20 Close the QA runner's gaps
@@ -130,7 +130,7 @@ not work in progress (that is an OpenSpec change).
 - kind: decision
 - trigger: before the next change that touches add, due or the specs of task-capture
 - origin: first QA run, 2026-11-26
-- why: seven behaviors that are not defects but are undocumented or surprising: a time inside a daylight-saving gap silently moves forward; an unknown TZ silently means UTC; a repeated -p or --due keeps the last value; `5 pm` and `5:30 pm` (with a space) are refused, and the `5:30 pm` error talks about putting the title first even for `when`; a title starting with a dash works without `--`; tabs in titles are stored raw; `tq` alone prints only a usage line and there is no --version
+- why: seven behaviors that are not defects but are undocumented or surprising: a time inside a daylight-saving gap silently moves forward; an unknown TZ silently means UTC; a repeated -p or --due keeps the last value; `5 pm` and `5:30 pm` (with a space) are refused, and the `5:30 pm` error talks about putting the title first even for `when`; a title starting with a dash works without `--`; tabs in titles are stored raw; `tq` alone prints only a usage line and there is no --version; ADR-16 (accepted with fix-database-errors) also moves the existing `restore`, `--due today 17:00` and title-first hints out of `domain` and `service` into `cli` in this change, with the fitness tests that no module outside `cli` imports `COMMAND_NAME` and that no raised string names an option
 - added: 2026-11-26
 
 ### B-22 Turn the remaining design rules into fitness tests
@@ -142,7 +142,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-23 Plan one split for `cli`, `service` and `task_store`
 - kind: code
-- trigger: before adding another user action (B-15, B-16 or B-07 would each add a handler, a service method and a store method)
+- trigger: before adding another user action (B-15, B-16 or B-07 would each add a handler, a service method and a store method), or as the first task of the B-21 change, whichever comes first: `cli/__init__.py` is at 200 of 200 lines and ADR-16 sends the command hints there (architect review of fix-database-errors)
 - origin: architecture audit H-01 (structural-risk, cohesion); extends B-17
 - why: `cli/__init__.py` is at 98% of the size limit, `service.py` at 91% and `task_store.py` at 85%; `service.py` also holds `check_due_text` (pure due-text logic that only uses the domain) and `open_task_service` (the composition root); split by job in one change, not one file at a time under pressure
 - added: 2026-11-26
