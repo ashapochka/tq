@@ -1,0 +1,36 @@
+---
+description: Architecture review of a change, an audit of the whole application, or an ADR draft, with the solution-architect agent
+argument-hint: [review [<change-name> | since <rev>] | audit | decide <question>]
+allowed-tools: Bash(uv run python scripts/architecture_candidates.py *) Bash(git log *) Bash(uv run pytest tests/unit/test_arch_docs.py) Read Grep Glob
+---
+
+Run the solution architect. Scope: `$ARGUMENTS`. The first word is the mode: `review`
+(the default when empty), `audit` or `decide`.
+
+1. Choose what to compare with, for the structural trigger:
+   - `review` with no more words: `--since HEAD` (the working tree and untracked files);
+   - `review since <rev>`: `--since <rev>`;
+   - `review <change-name>`: find its first commit with
+     `git log --reverse --format=%h -- openspec/changes/<name> 'openspec/changes/archive/*-<name>'`
+     and use `--since <that commit>~1`; if the change has no commit yet, use `--since HEAD`;
+   - `audit` and `decide`: add `--no-git`.
+2. Run `uv run python scripts/architecture_candidates.py` with those flags and keep its output.
+   For a review, say at the top whether it printed any `TRIGGER` line. If it printed none, show
+   the output and stop: nothing structural changed, so no review is needed; the user can ask for
+   one anyway. An audit and a decision draft always continue.
+3. Start the `solution-architect` agent. Give it the mode, the scope (the change name or
+   revision range, or the question for `decide`), and the full output of step 2. Do not give it
+   your opinions of the code or this conversation.
+4. Show the agent's report as it is, then add one line saying how many findings there are (or
+   that it drafted a record).
+5. Apply nothing. List what needs the user's decision, and do each part only after they decide:
+   - an ADR draft they accept: write `docs/architecture/decisions/NN-slug.md` and add its row to
+     the index in `docs/architecture/README.md`; `uv run pytest tests/unit/test_arch_docs.py`
+     checks both;
+   - a finding they accept: it becomes an OpenSpec change that starts with a failing test (a
+     fitness test where the report proposes one);
+   - a finding they decline or defer: add an item to `BACKLOG.md` (kind `code` or `decision`,
+     origin this review's date, and a trigger) and report its ID;
+   - after an accepted audit: append the next `## H-nn` entry to `docs/architecture/health-log.md`
+     with the candidate counts and what came of each finding, then run
+     `uv run python scripts/architecture_candidates.py --mark`.

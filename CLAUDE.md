@@ -39,6 +39,8 @@ failed on a fresh checkout. Report test results with exact counts.
   proposing a change.
 - QA: run `/qa` after each feature, defect fix or refactoring and before archive. Fix open
   crash defects (`qa/DEFECTS.md`) first: failing automated test, then the fix, then QA verifies.
+- Architecture: decisions are ADRs in `docs/architecture/`. Before archive run `/architect review`
+  when `scripts/architecture_candidates.py` prints `TRIGGER`; findings are proposals only.
 - Commit or push only when asked. Use the scratchpad for temporary files.
 - Do not change settings, hooks or permissions unless asked.
 

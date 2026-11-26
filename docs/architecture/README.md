@@ -1,0 +1,49 @@
+# Architecture
+
+How the project's architecture is recorded and checked. The package tree and each
+module's job are in the `README.md` at the repository root ("Architecture"); this
+folder holds the *why*.
+
+- `decisions/`: one record per decision that outlives a single change (an ADR). The
+  index below lists them. Fields and sections are described in
+  `.claude/rules/adr.md`; a unit test keeps the index equal to the files.
+- `drivers.md`: the needs every decision and technology comparison is judged by.
+- `health-log.md`: one entry per architecture audit.
+- `.audited`: the archived changes covered by the last audit.
+
+Dates are when a decision was recorded. The first twelve records were written
+afterwards from the archived designs, the rule files and the README, so they carry
+the date of the change that recorded them, and list only the alternatives that were
+actually recorded.
+
+## Working with it
+
+- `/architect review [<change-name> | since <rev>]`: conformance of a change or a
+  range of revisions against the accepted decisions and the rules. Worth running
+  when `scripts/architecture_candidates.py` prints a `TRIGGER` line.
+- `/architect audit`: the health of the whole application, on request.
+- `/architect decide <question>`: an ADR draft for a question or a finding.
+- `/stack <question>`: compare technologies against `drivers.md`, with sources.
+
+The agents only propose. After you decide, the main session writes the record and
+updates the index; a decision that changes is superseded by a new record, never
+rewritten.
+
+## Decisions
+
+| ID | Title | Status | Date |
+|---|---|---|---|
+| [ADR-01](decisions/01-python-stdlib-only.md) | Python with no runtime dependencies, managed with uv | accepted | 2026-11-24 |
+| [ADR-02](decisions/02-sqlite-wal.md) | SQLite in WAL mode, one explicit transaction per change | accepted | 2026-11-24 |
+| [ADR-03](decisions/03-utc-epoch-times.md) | Times are stored as UTC seconds and shown in local time | accepted | 2026-11-24 |
+| [ADR-04](decisions/04-layered-package.md) | A layered package with dependencies pointing inward only | accepted | 2026-11-24 |
+| [ADR-05](decisions/05-spec-first.md) | Specs are the contract; tests come first, in three layers | accepted | 2026-11-24 |
+| [ADR-06](decisions/06-schema-versioning.md) | The schema version lives in the database; migrations only add | accepted | 2026-11-24 |
+| [ADR-07](decisions/07-ids-and-bin.md) | IDs are never reused and removing a task moves it to a bin | accepted | 2026-11-25 |
+| [ADR-08](decisions/08-independent-timestamps.md) | Done and removed are independent timestamps | accepted | 2026-11-25 |
+| [ADR-09](decisions/09-pure-due-parser.md) | Due-time parsing is a pure function with an injected clock | accepted | 2026-11-24 |
+| [ADR-10](decisions/10-data-directory.md) | The data directory follows XDG and refuses /mnt | accepted | 2026-11-24 |
+| [ADR-11](decisions/11-guidance-split.md) | Project guidance is split between CLAUDE.md and path-scoped rules | accepted | 2026-11-24 |
+| [ADR-12](decisions/12-advisory-agents.md) | Review and QA agents are advisory, and QA is black-box | accepted | 2026-11-25 |
+| [ADR-13](decisions/13-architecture-decision-log.md) | Architecture decisions are recorded as ADRs and reviewed by advisory agents | accepted | 2026-11-26 |
+| [ADR-14](decisions/14-due-task-reminders.md) | Reminders for due tasks: a shared claim step, delivered first by a foreground `tq watch`, with an opt-in prompt hook | proposed | 2026-11-26 |

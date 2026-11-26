@@ -11,7 +11,7 @@ Layers are chosen by folder and marked automatically: `tests/unit` (unit),
 installed `tq` run as a subprocess). Shared steps and helpers are in
 `tests/support/`, registered in `tests/conftest.py`.
 
-- Every spec `#### Scenario:` has a Gherkin `Scenario:` of the same name.
+- Every spec `#### Scenario:` (ADR-05) has a Gherkin `Scenario:` of the same name.
   `scripts/check_traceability.py` fails otherwise. Names are unique project-wide.
 - Write the test first and see it fail for the right reason. A scenario whose
   THEN is only a negative passes before the code exists: add a positive line.

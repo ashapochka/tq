@@ -13,6 +13,7 @@ context: |
 rules:
   proposal:
     - Check BACKLOG.md for open items whose trigger matches this change; fold them in or mention them under Impact, and name any item this change completes.
+    - Say whether the change needs an ADR (a decision that outlives it), and check `docs/architecture/decisions/` for accepted decisions it would contradict.
   specs:
     - Write every scenario so it can become one Gherkin scenario (Given/When/Then) with the same name.
     - Keep scenario names unique within the whole project, because they are used as the traceability key.
@@ -21,8 +22,10 @@ rules:
     - Name the lint and type-check tools and the coverage threshold, with the reason for each.
     - Show the package tree, name the layer of each module, state the dependency rules, and explain why any new abstraction is justified by two concrete uses.
     - Keep interface contracts (docstrings) part of the design, not an afterthought.
+    - Mark each decision that outlives this change as an ADR candidate; a draft comes from `/architect decide`.
   tasks:
     - The final integration group includes a `/qa` pass for the change and an exact report of its results.
+    - The final integration group includes `/architect review <change-name>`, which stops by itself when nothing structural changed, and its report if it ran.
     - Order work contract-first. Gherkin features for a capability come before its implementation tasks, and each implementation task writes its failing tests first.
     - Each implementation task must say which tests it makes pass and how to run them.
     - Never leave tests, lint fixes or documentation for a final group. The final group is for integration checks only.
@@ -41,4 +44,5 @@ operations:
     guidance:
       - "Before archiving, confirm the traceability check, the lint gates, the coverage threshold and the end-to-end tests all pass, and say so with the results."
       - "Before archiving, run `uv run python scripts/qa_run.py --check-defects`: an open crash defect that is not deferred blocks archive. Record verified fixes in qa/DEFECTS.md."
+      - "Before archiving, run `/architect review <change-name>` (it stops by itself when nothing structural changed) and promote this change's lasting design decisions to ADRs in docs/architecture/decisions/."
       - "Before archiving, add to BACKLOG.md any debt or deferral this change created, each with a trigger, and move the items it completed to Done with `closed: change <name>`."

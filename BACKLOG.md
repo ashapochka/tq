@@ -46,7 +46,7 @@ not work in progress (that is an OpenSpec change).
 - kind: feature
 - trigger: after B-06
 - origin: first exploration of the stack, deferred
-- why: the original requirement was notifications on the terminal; the `announced_utc` column is already reserved for it
+- why: the original requirement was notifications on the terminal; the `announced_utc` column is already reserved for it; the stack evaluator's first run proposed an approach (ADR-14, status proposed): a shared claim step, a foreground `tq watch` first and an opt-in prompt hook, after a 2-hour spike
 - added: 2026-11-24
 
 ### B-08 A "known and accepted" list for the spec reviewer
@@ -109,7 +109,7 @@ not work in progress (that is an OpenSpec change).
 - kind: code
 - trigger: next change (add-qa-engineer defers D-01, D-02, D-03 and D-07 to it)
 - origin: QA exploration 2026-11-25, logged by the first QA run
-- why: a task ID beyond 64 bits, more than about 32000 IDs, a read-only data directory and a corrupt database file each end in a Python traceback instead of a one-line message (D-01, D-02, D-03, D-07); a handler for database errors that are not TqError, and a check on ID size, would cover them; D-08 (closed output pipe) fits the same change
+- why: a task ID beyond 64 bits, more than about 32000 IDs, a read-only data directory and a corrupt database file each end in a Python traceback instead of a one-line message (D-01, D-02, D-03, D-07); a handler for database errors that are not TqError, and a check on ID size, would cover them; D-08 (closed output pipe) fits the same change; the first architecture audit (H-01) adds that a write lock held past the 5-second timeout also ends in a traceback (reproduced in a throwaway data directory, not yet in `qa/DEFECTS.md`) and that creating the data directory can raise `OSError`; the audit traces all of it to storage documenting `sqlite3` exceptions that `cli` may not catch, so decide first, with `/architect decide`, that storage translates its failures into a `TqError` subclass; the ID-size problem (D-01) is a separate check in the domain
 - added: 2026-11-25
 
 ### B-19 Fix the smaller QA findings D-04 to D-06
@@ -131,6 +131,34 @@ not work in progress (that is an OpenSpec change).
 - trigger: before the next change that touches add, due or the specs of task-capture
 - origin: first QA run, 2026-11-26
 - why: seven behaviors that are not defects but are undocumented or surprising: a time inside a daylight-saving gap silently moves forward; an unknown TZ silently means UTC; a repeated -p or --due keeps the last value; `5 pm` and `5:30 pm` (with a space) are refused, and the `5:30 pm` error talks about putting the title first even for `when`; a title starting with a dash works without `--`; tabs in titles are stored raw; `tq` alone prints only a usage line and there is no --version
+- added: 2026-11-26
+
+### B-22 Turn the remaining design rules into fitness tests
+- kind: tooling
+- trigger: with B-18, which touches the same boundary
+- origin: architecture audit H-01 (fitness-gap)
+- why: rules that no test checks: the service imports no `sqlite3` or `os`; no module outside `cli` prints, reads input or exits; the clock is read only in `cli`; every migration step only adds and `len(_MIGRATIONS) == SCHEMA_VERSION - 1`; every domain dataclass is frozen; no abstract base or `Protocol`; all of these pass today
+- added: 2026-11-26
+
+### B-23 Plan one split for `cli`, `service` and `task_store`
+- kind: code
+- trigger: before adding another user action (B-15, B-16 or B-07 would each add a handler, a service method and a store method)
+- origin: architecture audit H-01 (structural-risk, cohesion); extends B-17
+- why: `cli/__init__.py` is at 98% of the size limit, `service.py` at 91% and `task_store.py` at 85%; `service.py` also holds `check_due_text` (pure due-text logic that only uses the domain) and `open_task_service` (the composition root); split by job in one change, not one file at a time under pressure
+- added: 2026-11-26
+
+### B-24 Decide where user-facing error wording lives
+- kind: decision
+- trigger: with B-21 or B-18, whichever comes first
+- origin: architecture audit H-01 (undocumented decision)
+- why: domain errors carry the full sentence, including command-line wording such as `--due today 17:00` and `tq restore N`, written where the error is raised, which cannot know the command; this is why the `5:30 pm` hint is wrong for `tq when` (B-21); the choice is between keeping that and having errors carry data with the wording added in `cli` or `render`, and it needs an ADR
+- added: 2026-11-26
+
+### B-25 Correct the README Architecture prose
+- kind: code
+- trigger: the next change that edits the README Architecture section, or the next audit
+- origin: architecture audit H-01 (stale documentation)
+- why: the sentence on dependencies leaves out `render` (it should read `cli` -> `render`, `service`, `domain`; `service` -> `storage`, `domain`; `storage` -> `domain`), and the `errors.py` line says it holds every `TqError` subclass although `DataDirectoryError` and `DatabaseVersionError` live in storage
 - added: 2026-11-26
 
 ## Done

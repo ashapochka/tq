@@ -5,7 +5,7 @@ paths:
 
 # Code structure
 
-Layers, dependencies pointing inward only:
+Layers, dependencies pointing inward only (ADR-04):
 `cli` -> `render`, `service`, `domain`; `service` -> `storage`, `domain`;
 `storage` -> `domain`. The package tree and each module's job are in the
 README "Architecture" section: update it together with the code (a unit test
@@ -19,6 +19,9 @@ checks the files match).
   It never imports `sqlite3` or `tq.storage`.
 - If a change needs a forbidden import, stop and raise it. Do not add it.
   `tests/unit/test_architecture.py` enforces these rules.
+- The reasons behind these rules are the accepted decisions in
+  `docs/architecture/decisions/`. A change that contradicts one stops and raises
+  it: a decision is superseded by a new record, never edited into its opposite.
 
 ## Design judgment (no tool checks these)
 

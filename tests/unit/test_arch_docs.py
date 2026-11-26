@@ -1,0 +1,458 @@
+"""Checks the architecture documentation: the decision log, drivers and health log.
+
+The ADR log only helps if it stays true: every record has the same fields, a
+superseded decision points at its replacement, the index lists exactly the
+files, and nothing refers to a decision that does not exist. This file holds
+the checker (like ``test_backlog.py``), tests of the checker on small samples,
+and one test of the real repository.
+"""
+
+import re
+from dataclasses import dataclass, field
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[2]
+DOCS = ROOT / "docs" / "architecture"
+DECISIONS = DOCS / "decisions"
+CHANGES = ROOT / "openspec" / "changes"
+THIS_FILE = Path(__file__).resolve()
+
+STATUSES = {"proposed", "accepted", "superseded", "rejected"}
+REQUIRED_FIELDS = ("status", "date", "origin")
+KNOWN_FIELDS = {*REQUIRED_FIELDS, "supersedes", "superseded-by"}
+REQUIRED_SECTIONS = ("Context", "Decision", "Options considered", "Consequences")
+NO_ALTERNATIVES = "No alternatives were recorded."
+DRIVER_SECTIONS = ("Quality attributes", "Constraints", "Out of scope")
+INITIAL_ORIGIN = "initial exploration"
+
+HEALTH_FORMAT = "'## H-nn YYYY-MM-DD | scope: full | commit: <sha>'"
+HEADING = re.compile(r"^# ADR-(?P<num>\d{2}) (?P<title>.+)$")
+FIELD = re.compile(r"^- (?P<key>[a-z-]+): ?(?P<value>.*)$")
+SECTION = re.compile(r"^## (?P<name>.+)$")
+FILE_NAME = re.compile(r"^(?P<num>\d{2})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
+INDEX_ROW = re.compile(
+    r"^\| \[ADR-(?P<num>\d{2})\]\((?P<path>[^)]+)\) \| (?P<title>.+?)"
+    r" \| (?P<status>\w+) \| (?P<date>[\d-]+) \|$"
+)
+REFERENCE = re.compile(r"\bADR-(\d{2})\b")
+HEALTH_HEADING = re.compile(
+    r"^## H-(?P<num>\d{2,}) (?P<date>\d{4}-\d{2}-\d{2}) \| scope: (?P<scope>full|review)"
+    r" \| commit: (?P<commit>[0-9a-f]{7,40}|working-tree)$"
+)
+
+
+@dataclass
+class Adr:
+    """One decision record: its file name, number, title, fields and sections."""
+
+    file: str
+    num: str = ""
+    title: str = ""
+    fields: dict[str, str] = field(default_factory=dict)
+    sections: dict[str, str] = field(default_factory=dict)
+    problems: list[str] = field(default_factory=list)
+
+
+def parse_adr(file: str, text: str) -> Adr:
+    """Read one ADR file into its heading, fields and sections.
+
+    Args:
+        file: The file name, used in problem messages and to check the number.
+        text: The whole file text.
+
+    Returns:
+        The record, with ``problems`` listing what could not be read.
+    """
+    adr = Adr(file)
+    lines = text.splitlines()
+    match = HEADING.match(lines[0]) if lines else None
+    if match is None:
+        adr.problems.append(f"{file}: the first line must be '# ADR-NN Title'")
+    else:
+        adr.num, adr.title = match["num"], match["title"]
+    current: str | None = None
+    for line in lines[1:]:
+        section = SECTION.match(line)
+        if section:
+            current = section["name"]
+            adr.sections[current] = ""
+        elif current is not None:
+            adr.sections[current] += line + "\n"
+        elif FIELD.match(line):
+            found = FIELD.match(line)
+            assert found is not None
+            adr.fields[found["key"]] = found["value"].strip()
+    return adr
+
+
+def _iso_date(value: str) -> bool:
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
+
+
+def _origin_problem(value: str, changes: set[str]) -> str | None:
+    """Say what is wrong with an ``origin`` value, or ``None`` if it is fine."""
+    for name in (part.strip() for part in value.split(",")):
+        if name == INITIAL_ORIGIN:
+            continue
+        if not any(known == name or known.endswith("-" + name) for known in changes):
+            return f"origin '{name}' is neither '{INITIAL_ORIGIN}' nor a change name"
+    return None
+
+
+def _field_problems(adr: Adr, changes: set[str]) -> list[str]:
+    """List the problems with a record's fields: required, known, valid values."""
+    where = adr.file
+    problems = [f"{where}: missing '{key}'" for key in REQUIRED_FIELDS if not adr.fields.get(key)]
+    problems += [f"{where}: unknown field '{key}'" for key in adr.fields if key not in KNOWN_FIELDS]
+    status = adr.fields.get("status")
+    if status and status not in STATUSES:
+        problems.append(f"{where}: status '{status}' is not one of {sorted(STATUSES)}")
+    if adr.fields.get("date") and not _iso_date(adr.fields["date"]):
+        problems.append(f"{where}: 'date' must be a date like 2026-11-26")
+    origin = adr.fields.get("origin")
+    if origin and (problem := _origin_problem(origin, changes)):
+        problems.append(f"{where}: {problem}")
+    return problems
+
+
+def check_adr(adr: Adr, changes: set[str]) -> list[str]:
+    """List the problems with one record's file name, fields and sections."""
+    where = adr.file
+    problems = list(adr.problems)
+    name = FILE_NAME.match(adr.file)
+    if name is None:
+        problems.append(f"{where}: file name must look like 01-short-slug.md")
+    elif adr.num and name["num"] != adr.num:
+        problems.append(f"{where}: file number {name['num']} does not match heading ADR-{adr.num}")
+    problems += _field_problems(adr, changes)
+    problems += [
+        f"{where}: missing section '## {s}'" for s in REQUIRED_SECTIONS if s not in adr.sections
+    ]
+    options = adr.sections.get("Options considered", "")
+    if (
+        "Options considered" in adr.sections
+        and "|" not in options
+        and NO_ALTERNATIVES not in options
+    ):
+        problems.append(f"{where}: options need a table or the line '{NO_ALTERNATIVES}'")
+    return problems
+
+
+def check_supersession(adrs: list[Adr]) -> list[str]:
+    """Check that supersession links resolve, agree both ways, and match the status."""
+    by_id = {f"ADR-{a.num}": a for a in adrs}
+    problems = []
+    for adr in adrs:
+        me = f"ADR-{adr.num}"
+        for key, back in (("supersedes", "superseded-by"), ("superseded-by", "supersedes")):
+            target = adr.fields.get(key)
+            if not target:
+                continue
+            other = by_id.get(target)
+            if other is None:
+                problems.append(f"{adr.file}: {key} {target} does not exist")
+            elif other.fields.get(back) != me:
+                problems.append(
+                    f"{adr.file}: {key} {target}, but {target} does not say '{back}: {me}'"
+                )
+        if adr.fields.get("status") == "superseded" and not adr.fields.get("superseded-by"):
+            problems.append(f"{adr.file}: a superseded decision must name 'superseded-by'")
+        if adr.fields.get("superseded-by") and adr.fields.get("status") != "superseded":
+            problems.append(f"{adr.file}: has 'superseded-by' but its status is not 'superseded'")
+    return problems
+
+
+def check_ids(adrs: list[Adr]) -> list[str]:
+    """Report decision numbers used by more than one file."""
+    nums = [a.num for a in adrs if a.num]
+    return [f"duplicate ADR-{n}" for n in sorted({n for n in nums if nums.count(n) > 1})]
+
+
+def check_index(text: str, adrs: list[Adr]) -> list[str]:
+    """Check that the index table in the README lists exactly the decision files."""
+    rows = {m["num"]: m for line in text.splitlines() if (m := INDEX_ROW.match(line))}
+    problems = []
+    for adr in adrs:
+        row = rows.get(adr.num)
+        if row is None:
+            problems.append(f"the index has no row for ADR-{adr.num}")
+            continue
+        expected = {
+            "path": f"decisions/{adr.file}",
+            "title": adr.title,
+            "status": adr.fields.get("status", ""),
+            "date": adr.fields.get("date", ""),
+        }
+        problems += [
+            f"the index row for ADR-{adr.num} has {key} '{row[key]}', the file has '{value}'"
+            for key, value in expected.items()
+            if row[key] != value
+        ]
+    known = {a.num for a in adrs}
+    return problems + [
+        f"the index lists ADR-{n}, which has no file" for n in sorted(set(rows) - known)
+    ]
+
+
+def check_drivers(text: str) -> list[str]:
+    """Check that the drivers file has its sections, each with some content."""
+    problems = []
+    for name in DRIVER_SECTIONS:
+        match = re.search(rf"^## {re.escape(name)}\n(?P<body>.*?)(?=^## |\Z)", text, re.M | re.S)
+        if match is None:
+            problems.append(f"drivers.md: missing section '## {name}'")
+        elif not match["body"].strip():
+            problems.append(f"drivers.md: section '## {name}' is empty")
+    return problems
+
+
+def check_references(files: dict[str, str], known: set[str]) -> list[str]:
+    """List ``ADR-nn`` mentions that name no existing decision."""
+    return [
+        f"{name}:{number}: ADR-{num} does not exist"
+        for name, text in files.items()
+        for number, line in enumerate(text.splitlines(), 1)
+        for num in REFERENCE.findall(line)
+        if num not in known
+    ]
+
+
+def check_health_log(text: str) -> list[str]:
+    """Check the health-log headings: format, valid dates, unique numbers."""
+    problems = []
+    nums = []
+    for number, line in enumerate(text.splitlines(), 1):
+        if not line.startswith("## "):
+            continue
+        match = HEALTH_HEADING.match(line)
+        if match is None:
+            problems.append(f"health-log.md:{number}: heading must be {HEALTH_FORMAT}")
+            continue
+        nums.append(match["num"])
+        if not _iso_date(match["date"]):
+            problems.append(f"health-log.md:{number}: '{match['date']}' is not a date")
+    return problems + [
+        f"health-log.md: duplicate H-{n}" for n in sorted({n for n in nums if nums.count(n) > 1})
+    ]
+
+
+def check_marker(text: str, archived: set[str]) -> list[str]:
+    """Check that every name in the audit marker is an archived change."""
+    return [f".audited: '{n}' is not an archived change" for n in text.split() if n not in archived]
+
+
+# --- Tests of the checker itself, on small samples --------------------------
+
+CHANGES_SAMPLE = {"2026-11-24-add-task-command", "2026-11-25-add-done-and-rm"}
+
+
+def _adr_text(
+    num: str = "01",
+    *,
+    drop: tuple[str, ...] = (),
+    options: str = "| Option | Why not |\n|---|---|\n| A | slower |\n",
+    **overrides: str,
+) -> str:
+    """One well-formed record; ``drop`` removes fields or sections by name."""
+    fields = {"status": "accepted", "date": "2026-11-26", "origin": "add-task-command"}
+    fields.update({k.replace("_", "-"): v for k, v in overrides.items()})
+    head = [f"# ADR-{num} A decision"] + [f"- {k}: {v}" for k, v in fields.items() if k not in drop]
+    sections = {
+        "Context": "Why.\n",
+        "Decision": "What.\n",
+        "Options considered": options,
+        "Consequences": "So.\n",
+    }
+    body = [f"\n## {name}\n\n{text}" for name, text in sections.items() if name not in drop]
+    return "\n".join(head) + "\n" + "".join(body)
+
+
+def _parse(num: str = "01", slug: str = "short-slug", **kwargs: Any) -> Adr:
+    return parse_adr(f"{num}-{slug}.md", _adr_text(num, **kwargs))
+
+
+def test_a_well_formed_record_has_no_problems() -> None:
+    assert check_adr(_parse(), CHANGES_SAMPLE) == []
+
+
+def test_the_first_line_must_be_the_heading() -> None:
+    adr = parse_adr("01-x.md", "Not a heading\n- status: accepted\n")
+    assert any("first line must be" in p for p in check_adr(adr, CHANGES_SAMPLE))
+
+
+def test_file_name_and_heading_number_must_agree() -> None:
+    adr = parse_adr("02-short-slug.md", _adr_text("01"))
+    assert any("does not match heading ADR-01" in p for p in check_adr(adr, CHANGES_SAMPLE))
+    bad = parse_adr("one-short.md", _adr_text("01"))
+    assert any("file name must look like" in p for p in check_adr(bad, CHANGES_SAMPLE))
+
+
+def test_missing_fields_sections_and_typos_are_reported() -> None:
+    for name in ("status", "date", "origin"):
+        adr = _parse(drop=(name,))
+        assert any(f"missing '{name}'" in p for p in check_adr(adr, CHANGES_SAMPLE))
+    for name in REQUIRED_SECTIONS:
+        adr = _parse(drop=(name,))
+        assert any(f"missing section '## {name}'" in p for p in check_adr(adr, CHANGES_SAMPLE))
+    typo = parse_adr("01-short-slug.md", _adr_text().replace("- status:", "- statuss:"))
+    problems = check_adr(typo, CHANGES_SAMPLE)
+    assert any("unknown field 'statuss'" in p for p in problems)
+    assert any("missing 'status'" in p for p in problems)
+
+
+def test_bad_status_and_bad_date_are_reported() -> None:
+    problems = check_adr(_parse(status="decided", date="2026-13-01"), CHANGES_SAMPLE)
+    assert any("status 'decided'" in p for p in problems)
+    assert any("'date' must be a date" in p for p in problems)
+
+
+def test_origin_must_be_the_initial_exploration_or_known_changes() -> None:
+    assert check_adr(_parse(origin="initial exploration"), CHANGES_SAMPLE) == []
+    assert check_adr(_parse(origin="add-task-command, add-done-and-rm"), CHANGES_SAMPLE) == []
+    problems = check_adr(_parse(origin="add-task-command, no-such-change"), CHANGES_SAMPLE)
+    assert any("'no-such-change'" in p for p in problems)
+
+
+def test_options_need_a_table_or_the_no_alternatives_line() -> None:
+    assert check_adr(_parse(options=NO_ALTERNATIVES + "\n"), CHANGES_SAMPLE) == []
+    problems = check_adr(_parse(options="We thought about it.\n"), CHANGES_SAMPLE)
+    assert any("options need a table" in p for p in problems)
+
+
+def test_duplicate_numbers_are_reported() -> None:
+    adrs = [_parse("01", "a"), _parse("01", "b")]
+    assert check_ids(adrs) == ["duplicate ADR-01"]
+    assert check_ids([_parse("01", "a"), _parse("02", "b")]) == []
+
+
+def test_supersession_must_agree_both_ways_and_match_the_status() -> None:
+    old = _parse("01", "old", status="superseded", superseded_by="ADR-02")
+    new = _parse("02", "new", supersedes="ADR-01")
+    assert check_supersession([old, new]) == []
+    lonely = _parse("02", "new", supersedes="ADR-01")
+    problems = check_supersession([_parse("01", "old"), lonely])
+    assert any("does not say 'superseded-by: ADR-02'" in p for p in problems)
+    assert any(
+        "must name 'superseded-by'" in p
+        for p in check_supersession([_parse("01", status="superseded")])
+    )
+    wrong_status = _parse("01", "old", superseded_by="ADR-02")
+    problems = check_supersession([wrong_status, new])
+    assert any("status is not 'superseded'" in p for p in problems)
+    assert any(
+        "ADR-09 does not exist" in p
+        for p in check_supersession([_parse("01", supersedes="ADR-09")])
+    )
+
+
+def test_the_index_must_equal_the_files() -> None:
+    adrs = [_parse("01", "a"), _parse("02", "b", status="proposed")]
+    rows = [
+        "| ID | Title | Status | Date |",
+        "|---|---|---|---|",
+        "| [ADR-01](decisions/01-a.md) | A decision | accepted | 2026-11-26 |",
+        "| [ADR-02](decisions/02-b.md) | A decision | proposed | 2026-11-26 |",
+    ]
+    assert check_index("\n".join(rows), adrs) == []
+    problems = check_index("\n".join(rows[:3]), adrs)
+    assert problems == ["the index has no row for ADR-02"]
+    stale = "\n".join(rows).replace("| proposed |", "| accepted |")
+    assert any("status 'accepted', the file has 'proposed'" in p for p in check_index(stale, adrs))
+    extra = "\n".join([*rows, "| [ADR-07](decisions/07-x.md) | X | accepted | 2026-11-26 |"])
+    assert any("ADR-07, which has no file" in p for p in check_index(extra, adrs))
+    wrong_path = "\n".join(rows).replace("decisions/01-a.md", "decisions/01-z.md")
+    assert any("path 'decisions/01-z.md'" in p for p in check_index(wrong_path, adrs))
+
+
+def test_the_drivers_file_needs_each_section_with_content() -> None:
+    good = "".join(f"## {name}\n\n- something\n\n" for name in DRIVER_SECTIONS)
+    assert check_drivers(good) == []
+    assert check_drivers(good.replace("## Constraints", "## Limits")) == [
+        "drivers.md: missing section '## Constraints'"
+    ]
+    empty = good.replace("- something\n\n## Constraints", "\n## Constraints")
+    assert "drivers.md: section '## Quality attributes' is empty" in check_drivers(empty)
+
+
+def test_references_to_missing_decisions_are_reported() -> None:
+    files = {"a.md": "see ADR-01 and ADR-02\nnext ADR-nn ADR-1\n", "b.py": "# ADR-03\n"}
+    problems = check_references(files, {"01"})
+    assert problems == ["a.md:1: ADR-02 does not exist", "b.py:1: ADR-03 does not exist"]
+
+
+def test_health_log_headings_are_checked() -> None:
+    ok = "# Health log\n\n## H-01 2026-11-26 | scope: full | commit: abc1234\n\nnotes\n"
+    assert check_health_log(ok) == []
+    assert check_health_log("# Health log\n") == []
+    assert any("heading must be" in p for p in check_health_log("## Audit one\n"))
+    bad_date = "## H-01 2026-13-40 | scope: full | commit: abc1234\n"
+    assert any("not a date" in p for p in check_health_log(bad_date))
+    twice = ok + "\n## H-01 2026-11-27 | scope: review | commit: working-tree\n"
+    assert check_health_log(twice) == ["health-log.md: duplicate H-01"]
+
+
+def test_the_marker_may_only_name_archived_changes() -> None:
+    assert check_marker("a\nb\n", {"a", "b", "c"}) == []
+    assert check_marker("a\nz\n", {"a"}) == [".audited: 'z' is not an archived change"]
+
+
+# --- The real repository ----------------------------------------------------
+
+
+def _change_names() -> set[str]:
+    archive = CHANGES / "archive"
+    names = {p.name for p in archive.iterdir() if p.is_dir()} if archive.is_dir() else set()
+    return names | {p.name for p in CHANGES.iterdir() if p.is_dir() and p.name != "archive"}
+
+
+def _adrs() -> list[Adr]:
+    return [
+        parse_adr(p.name, p.read_text(encoding="utf-8")) for p in sorted(DECISIONS.glob("*.md"))
+    ]
+
+
+def _reference_files() -> dict[str, str]:
+    """Every file that may mention a decision, except this test and the script test."""
+    skip = {THIS_FILE.name, "test_architecture_candidates.py"}
+    paths = [ROOT / "CLAUDE.md", ROOT / "openspec" / "config.yaml", ROOT / "README.md"]
+    paths += sorted((ROOT / ".claude").rglob("*.md"))
+    paths += sorted(DOCS.rglob("*.md"))
+    for folder in ("src", "tests", "scripts"):
+        paths += [p for p in sorted((ROOT / folder).rglob("*.py")) if p.name not in skip]
+    return {
+        p.relative_to(ROOT).as_posix(): p.read_text(encoding="utf-8") for p in paths if p.is_file()
+    }
+
+
+def test_the_decision_log_exists_and_every_record_is_well_formed() -> None:
+    assert DECISIONS.is_dir(), "docs/architecture/decisions is missing"
+    adrs = _adrs()
+    assert adrs, "the decision log is empty"
+    problems = check_ids(adrs) + check_supersession(adrs)
+    for adr in adrs:
+        problems += check_adr(adr, _change_names())
+    assert problems == []
+
+
+def test_the_index_drivers_and_health_log_are_in_order() -> None:
+    problems = check_index((DOCS / "README.md").read_text(encoding="utf-8"), _adrs())
+    problems += check_drivers((DOCS / "drivers.md").read_text(encoding="utf-8"))
+    problems += check_health_log((DOCS / "health-log.md").read_text(encoding="utf-8"))
+    marker = DOCS / ".audited"
+    if marker.is_file():
+        archive = CHANGES / "archive"
+        problems += check_marker(
+            marker.read_text(encoding="utf-8"), {p.name for p in archive.iterdir() if p.is_dir()}
+        )
+    assert problems == []
+
+
+def test_every_mentioned_decision_exists() -> None:
+    known = {a.num for a in _adrs()}
+    assert check_references(_reference_files(), known) == []

@@ -5,7 +5,7 @@ paths:
 
 # Due-time parsing
 
-- `parse_due(text, now)` is a pure function returning a UTC moment; the clock
+- `parse_due(text, now)` (ADR-09) is a pure function returning a UTC moment; the clock
   is always passed in, never read.
 - Pipeline: normalize, offsets, dates, times, resolve (one module each).
 - A date with no time defaults to 09:00. A time not in the future is refused.
