@@ -148,3 +148,9 @@ None in this change. The QA engineer's haiku / high trial was set at the groomin
 this is its first run.
 
 Reply "accept", or say what to change.
+
+- Final cost after the F-04 fix and CLOSE harvest: agents 2.27 USD over 11 runs, Lead
+  4.85 USD (whole session): 7.12 USD, inside the 7–13 estimate.
+
+Accepted by the user, with the Lead's recommendations (F-04 fixed before the commit; the
+damaged-database fix kept under the existing requirement, B-68; RK-02 closed).

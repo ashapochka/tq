@@ -5,7 +5,7 @@ backlog (`BACKLOG.md`) says what is open and why; this file says what comes next
 Lead takes the next change from here at INTAKE and updates this file at every CLOSE and
 after every grooming (L-32).
 
-Last updated: 2026-11-27, at the grooming after retro R-03.
+Last updated: 2026-11-27, at the CLOSE of use-sqlite-error-codes.
 
 ## How the plan is kept
 
@@ -32,8 +32,8 @@ Last updated: 2026-11-27, at the grooming after retro R-03.
 | # | Change | Items | Status | What it gives |
 |---|---|---|---|---|
 | 1 | route-external-reads-through-storage | B-64 (with B-59) | done (2026-11-27, 2698bda) | Environment, zone database and a new configuration file (version, names, tuning values) are read only through storage classes; Python 3.11 becomes the floor; an ADR extends ADR-04's wording; a fitness test keeps it so |
-| 2 | use-sqlite-error-codes | B-65 | in progress (2026-11-27) | Storage failures recognized by SQLite's error codes instead of message text; RK-02 closed |
-| 3 | fix-lead-commands | B-46, B-36 | planned | The review-diff path filter; small fixes to the gate, fingerprint and move-guard scripts; the half-done harvest; the estimates test; a backlog listing; the real-data guard reads quoted text as data; every outstanding defect names its backlog item |
+| 2 | use-sqlite-error-codes | B-65 | done (2026-11-27, 271ad18) | Storage failures recognized by SQLite's error codes instead of message text; RK-02 closed |
+| 3 | fix-lead-commands | B-46, B-36 | next | The review-diff path filter; small fixes to the gate, fingerprint and move-guard scripts; the half-done harvest; the estimates test; a backlog listing; the real-data guard reads quoted text as data; every outstanding defect names its backlog item |
 | 4 | improve-review-tooling | B-11, B-60 | planned | Spec-review noise, a known-and-accepted list, the calibration bar, saved reports; a decision on a dedicated prompt-audit agent; the L-31 brief wording in the lifecycle |
 | 5 | close-qa-runner-gaps | B-20 | planned | The QA runner can hold a write lock (QA verifies D-09), test the data path and `/mnt`, and stop importing test helpers |
 
@@ -89,6 +89,10 @@ No defect is open: D-09 is fixed and waits only for QA's verification, in change
   the team's at R-03) and the wave 1 script fixes are needed whatever engine is chosen;
   B-60, whose R-03 condition fired, stays in improve-review-tooling; the QA engineer moves
   to haiku / high as an experiment, by the user's choice (roster).
+- 2026-11-27, CLOSE of use-sqlite-error-codes: B-68 (a damaged database's scenario and
+  advice, from its reviews) joins close-spec-gaps; B-67 (the user's request to review the
+  tests and the test engineer's work) waits under "Not yet placed" for the next grooming
+  or retro R-04; QA R-14's runner notes went into B-20.
 
 ## Done
 
@@ -96,3 +100,4 @@ No defect is open: D-09 is fixed and waits only for QA's verification, in change
 |---|---|---|---|
 | settle-add-and-due-behavior | 2026-11-27 | 369e591 | B-21, B-19, B-31, B-03 |
 | route-external-reads-through-storage | 2026-11-27 | 2698bda | B-64 |
+| use-sqlite-error-codes | 2026-11-27 | 271ad18 | B-65 |

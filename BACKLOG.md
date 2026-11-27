@@ -172,13 +172,6 @@ not work in progress (that is an OpenSpec change).
 
 
 
-### B-65 Recognize storage failures by SQLite's error codes once Python 3.11 is the floor
-- kind: code
-- trigger: the change use-sqlite-error-codes (wave 1 of the grooming plan of 2026-11-27, right after route-external-reads-through-storage, which raises the floor to 3.11)
-- origin: the PROPOSE interview of route-external-reads-through-storage, 2026-11-27 (the user chose to include it, then to split it into its own change)
-- why: Python 3.11 puts `sqlite_errorcode` and `sqlite_errorname` on `sqlite3.Error`, but `storage/failures.py` recognizes the lock, read-only, not-a-database and input-output conditions from the message text because 3.10 had no codes (ADR-16, RK-02); switch to the codes test-first, record the change against ADR-16, close RK-02 with the commits (L-30), and check whether the 3.10 remark in `domain/digits.py` and any other 3.10 workaround can go
-- added: 2026-11-27
-
 ### B-66 Choose a lightweight CI/CD engine that runs the team's workflow instead of the Lead
 - kind: decision
 - trigger: the change choose-workflow-engine (wave 2 of the grooming plan of 2026-11-27, placed at the grooming after retro R-03), or when the user asks for the stack evaluation, whichever comes first; the change ends with a proposed ADR, and adopting the engine becomes a new backlog item
@@ -201,6 +194,12 @@ not work in progress (that is an OpenSpec change).
 - added: 2026-11-27
 
 ## Done
+
+### B-65 Recognize storage failures by SQLite's error codes once Python 3.11 is the floor
+- kind: code
+- closed: change 2026-11-27-use-sqlite-error-codes
+- commits: 271ad18841ce478bd86db511757cd80b78d19ff1
+- date: 2026-11-27
 
 ### B-64 Route every read of external persistent data through storage, and keep the version in one configuration file
 - kind: decision

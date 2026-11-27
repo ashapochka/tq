@@ -26,3 +26,4 @@ estimate either.
 | 2026-11-27-add-architecture-method-skills | 2026-11-27 | medium | 2 | 30 | 12-20 | 15.49 | 45-90 | 21 |
 | 2026-11-27-settle-add-and-due-behavior | 2026-11-27 | large | 5 | 75 | 16-27 | 33.92 | 60-120 | 67 |
 | 2026-11-27-route-external-reads-through-storage | 2026-11-27 | large | 6 | 116 | 25-50 | 32.98 | 70-160 | 57 |
+| 2026-11-27-use-sqlite-error-codes | 2026-11-27 | small | 1 | 17 | 7-13 | 7.12 | 25-60 | 14 |

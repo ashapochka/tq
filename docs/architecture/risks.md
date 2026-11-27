@@ -27,15 +27,16 @@ says `without a commit` in its mitigation and needs no commits line.
 - links: QS-06, ADR-01, ADR-14, ADR-22, B-07
 
 ## RK-02 Storage failures are recognized from SQLite's message text
-- status: accepted
+- status: closed
 - likelihood: low
 - impact: medium
 - since: 2026-11-27, H-02
 - statement: If a Python or SQLite upgrade changes the wording of a lock, read-only or not-a-database error, then the user gets a traceback instead of QS-02's one-line refusal.
-- mitigation: accept: the real-lock and read-only tests fail on the new version before release; switch to error codes when the Python floor allows
+- mitigation: accept: the real-lock and read-only tests fail on the new version before release; switch to error codes when the Python floor allows; closed by use-sqlite-error-codes, which recognizes the conditions by SQLite's primary result code
 - owner: solution architect
 - review: when `requires-python` rises to 3.11 or later, or a failure test breaks after an upgrade
 - links: QS-02, ADR-16, ADR-02, B-65
+- commits: 271ad18841ce478bd86db511757cd80b78d19ff1
 
 ## RK-03 The unknown-time-zone check may warn about a valid TZ
 - status: open
