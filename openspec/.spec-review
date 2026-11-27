@@ -1,3 +1,4 @@
+2026-11-24-add-backlog
 2026-11-24-add-claude-project-guidance
 2026-11-24-add-spec-review-agent
 2026-11-24-add-task-command
@@ -6,3 +7,18 @@
 2026-11-24-flexible-due-input
 2026-11-24-task-priority
 2026-11-24-tighten-spec-contract
+2026-11-25-add-done-and-rm
+2026-11-25-add-qa-engineer
+2026-11-25-split-oversized-modules
+2026-11-26-add-architect-agents
+2026-11-26-add-team-lifecycle
+2026-11-26-fix-database-errors
+2026-11-27-add-architecture-method-skills
+2026-11-27-add-builder-agents
+2026-11-27-add-repository-map
+2026-11-27-add-team-profile
+2026-11-27-add-work-records
+2026-11-27-gate-script-coverage
+2026-11-27-settle-add-and-due-behavior
+2026-11-27-speed-up-change-turnaround
+2026-11-27-split-cli-service-store
