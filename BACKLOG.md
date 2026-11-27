@@ -119,13 +119,6 @@ not work in progress (that is an OpenSpec change).
 - why: seven behaviors that are not defects but are undocumented or surprising: a time inside a daylight-saving gap silently moves forward; an unknown TZ silently means UTC; a repeated -p or --due keeps the last value; `5 pm` and `5:30 pm` (with a space) are refused, and the `5:30 pm` error talks about putting the title first even for `when`; a title starting with a dash works without `--`; tabs in titles are stored raw; `tq` alone prints only a usage line and there is no --version; ADR-16 (accepted with fix-database-errors) also moves the existing `restore`, `--due today 17:00` and title-first hints out of `domain` and `service` into `cli` in this change, with a fitness test that no string raised under `tq.domain`, `tq.service` or `tq.storage` names a subcommand or an option (no `{COMMAND_NAME}` followed by a word, no `--<letter>`), tried first on a sample built from today's `TaskInBinError` text; `COMMAND_NAME` imports stay free, because ADR-16 rule 1 lets a storage message name the program (`storage/schema.py`) and rule 2 puts command hints in `render` (trial audit H-02, 2026-11-27: the earlier wording "no module outside `cli` imports `COMMAND_NAME`" would fail on code the decision allows); QA R-09 (split-cli-service-store) also saw that with a corrupt database `tq add --due blah` reports the due error (the database is never opened) while `tq add x` reports the database error, an order no spec states
 - added: 2026-11-26
 
-### B-29 Architecture skills for the solution architect: ATAM, ADD, C4, Views and Beyond, effort estimation, risk assessment
-- kind: tooling
-- trigger: the change after the turn-around change for B-39 (reordered by the user on 2026-11-27 after retro R-02: the turn-around work goes first; B-41 moved into that change, which has its own prompt audit)
-- origin: user request, 2026-11-27
-- why: the architect reviews conformance and drafts ADRs but has no written method for evaluating trade-offs against quality drivers (ATAM), designing from drivers (ADD), describing structure at fixed zoom levels (C4) or by views with their rationale (Views and Beyond), estimating a change's effort (the G1 brief's Size is a guess today) or keeping a risk register with likelihood, impact and mitigation; each becomes a core skill under ADR-17 (no project facts, no tools), loaded through the architect's `skills:` list and, for estimation and risk, by the Lead at PROPOSE; check first whether the user-level `arch-docs` skill and `architecture-writer` agent already cover part of it, and reuse rather than copy; the prompt audit applies (a skill edit counts as an agent edit); decided at retro R-02: load the method skills only for `audit` and `decide`, not for `review`, so a routine review does not grow
-- added: 2026-11-27
-
 ### B-31 Say what `tq add` does when its output is closed
 - kind: spec
 - trigger: the next change that edits the `failure-reporting` spec, or with B-19, whichever comes first
@@ -218,6 +211,11 @@ not work in progress (that is an OpenSpec change).
 - added: 2026-11-27
 
 ## Done
+
+### B-29 Architecture skills for the solution architect: ATAM, ADD, C4, Views and Beyond, effort estimation, risk assessment
+- kind: tooling
+- closed: change add-architecture-method-skills
+- date: 2026-11-27
 
 ### B-37 Keep the gate and fitness tests out of the test engineer's reach, or make their changes visible
 - kind: decision

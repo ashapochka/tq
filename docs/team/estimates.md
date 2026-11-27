@@ -23,3 +23,4 @@ estimate either.
 | 2026-11-27-add-work-records | 2026-11-27 | – | 4 | 33 | – | 16.46 | – | – |
 | 2026-11-27-split-cli-service-store | 2026-11-27 | – | 2 | 23 | – | 14.11 | – | 27 |
 | 2026-11-27-speed-up-change-turnaround | 2026-11-27 | – | 5 | 39 | – | 19.52 | – | – |
+| 2026-11-27-add-architecture-method-skills | 2026-11-27 | medium | 2 | 30 | 12-20 | 15.49 | 45-90 | 21 |
