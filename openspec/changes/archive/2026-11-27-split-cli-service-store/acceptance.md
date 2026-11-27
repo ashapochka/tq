@@ -159,6 +159,10 @@ missing or malformed). Each run served B-23 and B-17:
 | test-engineer | 2 | 0.46 | 1, 1.2 | - | 5 |
 | ux-reviewer | 1 | 0.35 | - | 1 (1 minor) | 0 |
 
+After G2 (the four fixes, then CLOSE), harvested again: agents $5.17 over 12 runs (a
+test-engineer and a software-engineer run added, both with work records); Lead session
+$8.94. Change total $14.11, the Lead 63%.
+
 ## Tier changes
 
 None.

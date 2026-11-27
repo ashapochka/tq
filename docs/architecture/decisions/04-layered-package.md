@@ -1,7 +1,7 @@
 # ADR-04 A layered package with dependencies pointing inward only
 - status: accepted
 - date: 2026-11-24
-- origin: add-task-command, add-task-list, split-oversized-modules
+- origin: add-task-command, add-task-list, split-oversized-modules, split-cli-service-store
 
 ## Context
 
@@ -32,5 +32,11 @@ files.
   (add-task-list). `cli` became a package and `storage` was split into connection,
   schema and store modules when `cli.py` and `task_store.py` passed 200 lines
   (split-oversized-modules).
+- `service` became a package with one module per job, and `cli` and `storage` were split by
+  job when all three crowded modules neared 200 lines (split-cli-service-store):
+  `cli/__init__.py` only dispatches and the handlers are grouped by job; the state changes
+  are `TaskChanges`, which the service reaches only as `store.changes`, so it still receives
+  one store; layer markers (`domain`, `storage`, `service`) re-export nothing, which a
+  fitness test checks.
 - The tests check imports only. They do not check what crosses a boundary, such as
   exception types or data shapes.

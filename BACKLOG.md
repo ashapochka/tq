@@ -98,13 +98,6 @@ not work in progress (that is an OpenSpec change).
 - why: `restore` only takes a task out of the bin and does not undo `done`, so a task marked done by mistake cannot be put back on the active list
 - added: 2026-11-25
 
-### B-17 `cli/__init__.py` is at the module size limit again
-- kind: code
-- trigger: before adding another command to the CLI
-- origin: add-done-and-rm, which took it to 197 lines of the 200 allowed
-- why: the handlers for done, rm and restore share one helper but the file holds every command; the next command needs the handlers split into their own module (exit codes would move out first to avoid a circular import)
-- added: 2026-11-25
-
 ### B-19 Fix the open QA defects D-04, D-05, D-06 and D-10
 - kind: code
 - trigger: with B-21, in the next change that touches add or due (moved out of fix-database-errors, 2026-11-26)
@@ -124,13 +117,6 @@ not work in progress (that is an OpenSpec change).
 - trigger: before the next change that touches add, due or the specs of task-capture
 - origin: first QA run, 2026-11-26
 - why: seven behaviors that are not defects but are undocumented or surprising: a time inside a daylight-saving gap silently moves forward; an unknown TZ silently means UTC; a repeated -p or --due keeps the last value; `5 pm` and `5:30 pm` (with a space) are refused, and the `5:30 pm` error talks about putting the title first even for `when`; a title starting with a dash works without `--`; tabs in titles are stored raw; `tq` alone prints only a usage line and there is no --version; ADR-16 (accepted with fix-database-errors) also moves the existing `restore`, `--due today 17:00` and title-first hints out of `domain` and `service` into `cli` in this change, with the fitness tests that no module outside `cli` imports `COMMAND_NAME` and that no raised string names an option; QA R-09 (split-cli-service-store) also saw that with a corrupt database `tq add --due blah` reports the due error (the database is never opened) while `tq add x` reports the database error, an order no spec states
-- added: 2026-11-26
-
-### B-23 Plan one split for `cli`, `service` and `task_store`
-- kind: code
-- trigger: before adding another user action (B-15, B-16 or B-07 would each add a handler, a service method and a store method), or as the first task of the B-21 change, whichever comes first: `cli/__init__.py` is at 200 of 200 lines and ADR-16 sends the command hints there (architect review of fix-database-errors)
-- origin: architecture audit H-01 (structural-risk, cohesion); extends B-17
-- why: `cli/__init__.py` is at 98% of the size limit, `service.py` at 91% and `task_store.py` at 85%; `service.py` also holds `check_due_text` (pure due-text logic that only uses the domain) and `open_task_service` (the composition root); split by job in one change, not one file at a time under pressure
 - added: 2026-11-26
 
 ### B-29 Architecture skills for the solution architect: ATAM, ADD, C4, Views and Beyond, effort estimation, risk assessment
@@ -218,6 +204,16 @@ not work in progress (that is an OpenSpec change).
 - added: 2026-11-27
 
 ## Done
+
+### B-23 Plan one split for `cli`, `service` and `task_store`
+- kind: code
+- closed: change 2026-11-27-split-cli-service-store
+- date: 2026-11-27
+
+### B-17 `cli/__init__.py` is at the module size limit again
+- kind: code
+- closed: change 2026-11-27-split-cli-service-store
+- date: 2026-11-27
 
 ### B-30 Agents report the work they did per backlog item
 - kind: tooling

@@ -42,8 +42,8 @@ mutation checks.
 - [x] 2.2 `/architect review split-cli-service-store`, which stops by itself when nothing
   structural changed, and its report if it ran.
 - [x] 2.3 `/qa split-cli-service-store`: scripted pass and an exact report.
-- [ ] 2.4 Move B-23 and B-17 to Done in `BACKLOG.md`; write `acceptance.md`.
-- [ ] 2.5 At archive (Lead): append `split-cli-service-store` to ADR-04's origin and add a
+- [x] 2.4 Move B-23 and B-17 to Done in `BACKLOG.md`; write `acceptance.md`.
+- [x] 2.5 At archive (Lead): append `split-cli-service-store` to ADR-04's origin and add a
   Consequences bullet: `service` became a package with one module per job; `cli/__init__.py`
   only dispatches; layer markers re-export nothing (fitness test); the state changes are
   `TaskChanges`, reached only as `store.changes`.
