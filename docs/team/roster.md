@@ -64,16 +64,16 @@ produces it. The Lead (main session) is set by the user; today opus / high.
 | Agent | Kind | Model | Effort | Raised by the Lead |
 |---|---|---|---|---|
 | `spec-reviewer` | checker | opus | medium | – |
-| `code-reviewer` | checker | opus | high | – (no fable raise: the user's decision of 2026-11-26); first candidate for a medium trial |
+| `code-reviewer` | checker | opus | high | – (no fable raise: the user's decision of 2026-11-26); not eligible for a medium trial at R-01 (accepted majors) |
 | `solution-architect` | checker | opus | medium | fable / xhigh for `audit` only; `decide` stays at the default with a reading list |
 | `stack-evaluator` | checker | opus | high | – (stays high: its one medium run mis-added its score totals) |
-| `qa-engineer` | checker | sonnet | high | opus for a pre-release audit (trial since 2026-11-26) |
+| `qa-engineer` | checker | sonnet | high | opus for a pre-release audit (sonnet confirmed at retro R-01, 2026-11-27) |
 
 ## Guardrails
 
 - A checker's default tier is never below a maker's. Until maker agents exist the Lead
   is the maker; a move that puts a checker below the Lead's tier is escalated. The QA
-  move to sonnet is a user-approved exception (G1 of add-team-lifecycle), run as a trial.
+  move to sonnet was a user-approved exception (G1 of add-team-lifecycle), confirmed at R-01.
 - No agent defaults to fable; fable is a per-spawn raise for the cases above.
 - Raise effort before the model; lower the model only after effort.
 - A builder that stays red after two gate loops is rerun one step up (Stage 3).
