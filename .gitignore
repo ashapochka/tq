@@ -33,4 +33,5 @@ Thumbs.db
 .claude/settings.local.json
 
 # QA engineer trials
-qa/scratch/
+qa/scratch/*
+!qa/scratch/.gitkeep

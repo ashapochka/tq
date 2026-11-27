@@ -10,12 +10,11 @@ checkers, tests of the checkers on small samples, and tests of the repository.
 
 import json
 import re
-from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[2]
-AGENTS = ROOT / ".claude" / "agents"
+from support.team_files import AGENTS, ROOT, frontmatter
+
 COMMANDS = ROOT / ".claude" / "commands"
 SKILL = ROOT / ".claude" / "skills" / "change-lifecycle" / "SKILL.md"
 TEAM = ROOT / "docs" / "team"
@@ -36,26 +35,11 @@ LEDGER_HEADER = (
     "cache_write_1h,cache_read,output,web_searches,cost_usd"
 )
 PREFIX = "[<change-name>]"
-TOP_KEY = re.compile(r"^([A-Za-z][A-Za-z0-9_]*):(.*)$")
 ROSTER_ROW = re.compile(
     r"^\| `(?P<agent>[a-z-]+)` \| (?P<kind>\w+) \| (?P<model>\w+) \| (?P<effort>\w+) \| .+ \|$"
 )
 RETRO_HEADING = re.compile(r"^## R-\d{2} \d{4}-\d{2}-\d{2} \| changes: .+ \| rows: \d+$")
 AGENT_MENTION = re.compile(r"`([a-z][a-z-]+)` (?:agent|subagent)")
-
-
-def frontmatter(text: str) -> dict[str, str]:
-    """Return the top-level keys of a Markdown file's YAML frontmatter."""
-    lines = text.splitlines()
-    if not lines or lines[0] != "---" or "---" not in lines[1:]:
-        return {}
-    end = lines.index("---", 1)
-    keys: dict[str, str] = {}
-    for line in lines[1:end]:
-        match = TOP_KEY.match(line)
-        if match:
-            keys[match.group(1)] = match.group(2).strip()
-    return keys
 
 
 def agent_problems(name: str, text: str) -> list[str]:

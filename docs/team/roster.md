@@ -2,7 +2,7 @@
 
 Who does what in a change, which model and effort each agent runs on, and the
 rules for changing that. The procedure itself is the `change-lifecycle` skill
-(`.claude/skills/change-lifecycle/SKILL.md`); the reasons are ADR-15.
+(`.claude/skills/change-lifecycle/SKILL.md`); the reasons are ADR-15 and ADR-17.
 
 ## Roles
 
@@ -20,6 +20,20 @@ rules for changing that. The procedure itself is the `change-lifecycle` skill
 | UX and CLI writer | Wording, help, errors, exit codes | Planned (Stage 3) |
 | Tech writer | Docs in sync with the code | Definition-of-done item |
 | Process coach | Retro on cost, value and escaped defects | The retro procedure in the skill |
+
+## Skills
+
+Procedures live in skills (`.claude/skills/`), project facts in the profile
+(`profile.md`); agents name their skills in frontmatter (ADR-17).
+
+| Role | Skills |
+|---|---|
+| Lead | `change-lifecycle`, `spec-writing`, `tdd-red-green`, `review-checklist`, `mutation-spot-check`, `findings-format`, `docs-sync` |
+| `code-reviewer` | `findings-format`, `review-checklist`, `mutation-spot-check`, `docs-sync` |
+| `spec-reviewer` | `findings-format`, `spec-writing` |
+| `solution-architect` | `findings-format`, `architecture-decisions` |
+| `stack-evaluator` | `architecture-decisions` |
+| `qa-engineer` | `findings-format`, `exploratory-testing` |
 
 ## RASI
 

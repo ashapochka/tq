@@ -1,0 +1,75 @@
+# Project profile
+
+The facts the agent team needs about this project, in one place (ADR-17). The agents and
+skills are generic and read this file for them. It holds facts only: it grants no tool,
+no tier and no authorization. When the project changes, this file changes with it; a
+test (`tests/unit/test_team_profile.py`) checks that every path in Paths and every
+script in Scripts exists. Detailed conventions stay in `CLAUDE.md` and `.claude/rules/`.
+
+## Product
+
+- name: `tq`
+- command: `tq`
+- description: a minimalist command-line task tracker (Python, standard library only at run time, SQLite in write-ahead-log mode, managed with uv, run mainly under WSL)
+- reviewer: the user reviews the code and is not a low-level specialist; prefer plain, readable code over clever code
+
+## Running safely
+
+- The user's real data is `~/.local/share/tq/tq.db`. Never run the product against it unless the user asks: every command opens the file, and the first run after an upgrade changes its schema.
+- For any experiment, use a throwaway data directory: `XDG_DATA_HOME=$(mktemp -d) tq ...`.
+- The QA engineer runs the product only through the QA runner (Scripts), which gives every scenario its own throwaway data directory; a hook enforces it.
+
+## Gates
+
+- `uv sync`
+- `uv run ruff check --no-cache`
+- `uv run ruff format --check --no-cache`
+- `uv run mypy`
+- `uv run pytest --cov` (fails under 90% branch coverage)
+- `uv run python scripts/check_traceability.py`
+- `openspec validate --all --strict`
+
+## Paths
+
+- source: `src/tq/`
+- tests: `tests/`
+- architecture tests: `tests/unit/test_architecture.py`
+- user docs and package tree: `README.md`
+- project instructions: `CLAUDE.md`
+- conventions: `.claude/rules/`
+- spec-authoring rules: `.claude/rules/openspec.md`
+- decision format: `.claude/rules/adr.md`
+- specs: `openspec/specs/`
+- changes in progress: `openspec/changes/`
+- archived changes: `openspec/changes/archive/`
+- backlog: `BACKLOG.md`
+- decisions: `docs/architecture/decisions/`
+- decision index: `docs/architecture/README.md`
+- quality drivers: `docs/architecture/drivers.md`
+- architecture health log: `docs/architecture/health-log.md`
+- QA folder: `qa/`
+- QA scenarios: `qa/scenarios/`
+- defect log: `qa/DEFECTS.md`
+- QA run log: `qa/LOG.md`
+- QA format: `qa/README.md`
+- QA charters and corner-case classes: `qa/charters.md`
+- QA areas (scenario tags): `qa/areas.json`
+- QA scratch space: `qa/scratch/`
+- team folder: `docs/team/`
+
+The QA engineer is black-box: it must not read the source or the tests above (ADR-12).
+
+## Scripts
+
+- QA runner: `uv run python scripts/qa_run.py` (`--all`, `--since REV`, `--ids QA-001,…`, `--explore FILE`, `--check-defects`)
+- spec-review candidates: `uv run python scripts/spec_review_candidates.py` (`--change NAME` for one change)
+- architecture candidates: `uv run python scripts/architecture_candidates.py` (`--since REV`, `--no-git`, `--mark`; prints `TRIGGER` lines when a change is structural)
+- traceability check: `uv run python scripts/check_traceability.py`
+- QA guard (a hook, not run by hand): `scripts/claude_guard.py`
+
+## Test layers
+
+- unit: `tests/unit/`, plain pytest
+- behavior: `tests/features/`, Gherkin through pytest-bdd, in-process with an injected clock; every spec scenario has a Gherkin scenario of the same name
+- end-to-end: `tests/e2e/`, the installed command run as a subprocess
+- shared steps and helpers: `tests/support/`

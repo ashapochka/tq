@@ -214,3 +214,27 @@ $ tq done 1
 $ tq list --bin
 ! tq: <ANY>tq.db is not a tq task database.<ANY>
 [exit 1]
+
+## QA-053 An old database in a read-only data directory gives the one-line write error [storage, errors, upgrade]
+- origin: R-04, charter "storage failures after fix-database-errors" (an upgrade needs a write, so reading an old database from a read-only folder must not end in a traceback); specs failure-reporting (data location cannot be written)
+@db v1
+@readonly
+$ tq list
+! tq: Cannot write the task data in <ANY>
+[exit 1]
+$ tq list --done
+! tq: Cannot write the task data in <ANY>
+[exit 1]
+$ tq when fri 5pm
+<TIME>
+
+## QA-054 A corrupt database in a read-only data directory is still called not a database [storage, errors]
+- origin: R-04, charter "storage failures after fix-database-errors" (two failures at once: the message should name the file, not the folder permission); specs failure-reporting (file is not a task database)
+@db corrupt
+@readonly
+$ tq list
+! tq: <ANY>tq.db is not a tq task database.<ANY>
+[exit 1]
+$ tq add x
+! tq: <ANY>tq.db is not a tq task database.<ANY>
+[exit 1]

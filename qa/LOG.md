@@ -44,3 +44,13 @@ One entry per QA run, oldest first. Heading shape:
 - note for the main session: a unit test over `qa/` may require every `open` defect's scenario to carry `@known`; D-01, D-02, D-03, D-07, D-08 are `open` but their scenarios no longer do, and D-09's scenario cannot
 - final `--all`: 52 scenarios, 48 passed, 4 known (QA-033, QA-034, QA-035, QA-051), 0 failed, 0 fixed?; QA-052 passed on five further runs
 
+## R-04 2026-11-26 | trigger: add-team-profile (agent definitions and docs/team/profile.md; no product change) | commit: working-tree
+- scope: smoke test of the rewritten qa-engineer from the profile alone; scripted pass before exploring: `--since HEAD`, 3 scenarios, 3 passed, 0 known, 0 failed
+- full pack at the start: 52 scenarios, 48 passed, 4 known (QA-033, QA-034, QA-035, QA-051), 0 failed, 0 fixed?
+- charter: explore storage failures (after fix-database-errors) with combined conditions to discover wrong or doubled messages. Explored (qa/scratch/r04-storage.md): read-only with a new, a v1 and a corrupt database; corrupt database in parallel for add, list, rm, restore; corrupt database with 1001 IDs, with `0` and with a non-ID; closed output pipe with an error; unknown ID with a closed pipe
+- results: no defect. Every case gave one `tq: ` line and exit 1 (or the usual usage error, exit 2, for a non-ID). The corrupt-file message wins over the read-only message; the 1000-ID limit still comes after the database check (observation 1 of R-03, unchanged)
+- defects: none new; D-04, D-05, D-06, D-10 still open and known
+- added: QA-053 (old database in a read-only folder), QA-054 (corrupt database in a read-only folder)
+- not tried: a write lock past the timeout (runner cannot hold one, B-20); `@env`-only variations of the data location (XDG_* variables cannot be set in a scenario)
+- final `--all`: 54 scenarios, 50 passed, 4 known (QA-033, QA-034, QA-035, QA-051), 0 failed, 0 fixed?
+

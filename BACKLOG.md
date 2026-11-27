@@ -116,7 +116,7 @@ not work in progress (that is an OpenSpec change).
 - kind: tooling
 - trigger: when a QA run needs one of them
 - origin: first QA run, 2026-11-26
-- why: the runner cannot yet set up an empty database file, a database from a newer version, left-over WAL files, a directory where the file should be, or a data path under /mnt; cannot change the time zone partway through a scenario; cannot interrupt or kill a command; and `@stdin` cannot carry a tab, a control character or a whitespace-only line
+- why: the runner cannot yet set up an empty database file, a database from a newer version, left-over WAL files, a directory where the file should be, or a data path under /mnt; cannot change the time zone partway through a scenario; cannot interrupt or kill a command; and `@stdin` cannot carry a tab, a control character or a whitespace-only line; also, from the QA smoke run of add-team-profile: `--explore` prints nothing (exit 0) when a scratch heading is not `## QA-nnn title [tags]` (say "no scenarios found"), and the QA engineer cannot list the scenario files (name them in `qa/README.md` or let the runner print them)
 - added: 2026-11-26
 
 ### B-21 Decide on the QA observations
@@ -135,7 +135,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-26 Put `scripts/` under the coverage gate
 - kind: tooling
-- trigger: the next change that edits `pyproject.toml`'s coverage settings, or Stage 2 (B-27), whichever comes first
+- trigger: the next change that edits `pyproject.toml`'s coverage settings, or after Stage 2 (B-27) is archived, whichever comes first (moved out of Stage 2: scripts measured at 78% branch coverage on 2026-11-26, a testing job of its own)
 - origin: code review of add-team-lifecycle (seen in passing)
 - why: `[tool.coverage.run]` measures only `tq`, so the helper scripts (`agent_costs.py`, `qa_run.py`, `architecture_candidates.py` and their libraries) can lose tests without any gate failing; the review found two untested paths in new script code that way
 - added: 2026-11-26

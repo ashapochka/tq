@@ -53,6 +53,13 @@ Results: PASS, FAIL, KNOWN (fails, as its `@known` defect says it should) and FI
 (a known scenario passes: remove `@known` and mark the defect fixed). Exit status 1 for FAIL
 or FIXED?.
 
+## Run log
+
+`LOG.md` has one entry per QA run, newest last, headed
+`## R-nn YYYY-MM-DD | trigger: <what changed> | commit: <short sha or working-tree>`,
+then what ran, the results and what was added. `tests/unit/test_qa_files.py` checks the
+heading.
+
 ## Defects
 
 `DEFECTS.md` has one block per defect:
