@@ -203,14 +203,12 @@ not work in progress (that is an OpenSpec change).
 - why: the maker guard refuses `git mv` and `rm` for both makers, so the software engineer could write `src/tq/service/tasks.py` but not remove `src/tq/service.py`; the Lead may not write the source lane and must not do what a hook refused, so the user removed it by hand; allow `git mv` and `git rm` (or `rm`) when every path named is inside the running maker's lane, with tests in `tests/unit/test_guard_makers.py`, and say in the lifecycle how a move is fingerprinted (a removed file shows in the fresh list)
 - added: 2026-11-27
 
+## Done
+
 ### B-44 Trim the Lead's fixed context: turn off plugins and connectors this project does not use
 - kind: tooling
-- trigger: now (the user asked for it at retro R-02); close when the user has run the trimming script and the first call of a fresh session is measured
-- origin: retro R-02, 2026-11-27
-- why: the Lead's first call reads about 106,000 tokens before any work, against about 11,000 for a subagent, and the Lead re-reads that prefix on each of its ~116 calls per change; most of it is user-level plugin, MCP connector and skill listings unrelated to `tq`; turning them off for this project only (in the personal `.claude/settings.local.json`, so other projects keep them) should save roughly $1.6 per change, 15-20% of the Lead's cost, and make replies faster, with no effect on quality
-- added: 2026-11-27
-
-## Done
+- closed: dropped: done directly, not through a change; the user applied the trim to the personal `.claude/settings.local.json` (claude.ai plugins, skills and connectors off; 9 unused user skills off; 16 bundled skills user-invocable only), and the first call of fresh session 086fcbe2 measured 42,363 tokens against about 106,000 before (-60%)
+- date: 2026-11-27
 
 ### B-23 Plan one split for `cli`, `service` and `task_store`
 - kind: code
