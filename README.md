@@ -129,8 +129,8 @@ gate: all of them must pass before a change is considered done.
 | Install dependencies | `uv sync` |
 | Lint | `uv run ruff check` |
 | Formatting | `uv run ruff format --check` |
-| Types | `uv run mypy` |
-| All tests, with coverage (fails under 90%) | `uv run pytest --cov` |
+| Types (strict, `src/` and `scripts/`) | `uv run mypy` |
+| All tests, with coverage (fails under 100% of `src/` and `scripts/`) | `uv run pytest --cov` |
 | One layer of tests | `uv run pytest -m unit`, `-m behavior` or `-m e2e` |
 | Spec-to-test traceability | `uv run python scripts/check_traceability.py` |
 | Install the command on your PATH | `uv tool install .` |

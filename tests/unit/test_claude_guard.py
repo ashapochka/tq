@@ -1,6 +1,7 @@
 """Tests of the guard behind the Claude Code hooks: what asks, what is allowed, what is denied."""
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -200,6 +201,10 @@ def test_a_symlink_inside_qa_that_points_outside_is_denied(tmp_path: Path) -> No
     assert decision.kind == "deny"
 
 
+def test_a_command_that_cannot_be_split_is_denied_for_the_qa_agent() -> None:
+    assert decide("qa-bash", bash("git log 'unclosed"), PROJECT).kind == "deny"
+
+
 def test_a_missing_or_relative_path_is_denied() -> None:
     assert decide("qa-write", {"tool_name": "Write", "tool_input": {}}, PROJECT).kind == "deny"
     assert decide("qa-write", write("qa/DEFECTS.md"), PROJECT).kind == "deny"
@@ -215,7 +220,8 @@ def run_script(mode: str, stdin: str) -> subprocess.CompletedProcess[str]:
         capture_output=True,
         text=True,
         check=False,
-        env={"CLAUDE_PROJECT_DIR": str(PROJECT), "PATH": "/usr/bin:/bin"},
+        # The rest of the environment is kept so that coverage can follow the run (ADR-18).
+        env={**os.environ, "CLAUDE_PROJECT_DIR": str(PROJECT), "PATH": "/usr/bin:/bin"},
     )
 
 

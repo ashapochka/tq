@@ -1,5 +1,8 @@
 """Tests of choosing which scenarios to run for a set of changed files."""
 
+import json
+from pathlib import Path
+
 import pytest
 
 from qa_lib.selection import Areas, SelectionError, select
@@ -102,3 +105,30 @@ def test_areas_load_from_json_and_reject_a_malformed_file(tmp_path) -> None:
     bad.write_text('{"paths": []}')
     with pytest.raises(SelectionError, match="paths"):
         Areas.load(bad)
+
+
+GOOD_AREAS = {"paths": {"a/**": ["a"]}, "capabilities": {"cap": ["a"]}, "widen": {}, "always": []}
+
+
+def write_areas(tmp_path: Path, data: object) -> Path:
+    path = tmp_path / "areas.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    return path
+
+
+def test_areas_load_from_a_well_formed_file(tmp_path: Path) -> None:
+    areas = Areas.load(write_areas(tmp_path, {**GOOD_AREAS, "always": ["smoke"]}))
+    assert areas.always == ["smoke"]
+    assert areas.paths == {"a/**": ["a"]}
+
+
+def test_an_areas_file_that_is_not_an_object_is_refused(tmp_path: Path) -> None:
+    path = write_areas(tmp_path, ["paths"])
+    with pytest.raises(SelectionError, match=r"areas\.json: must be a JSON object"):
+        Areas.load(path)
+
+
+def test_an_always_section_that_is_not_a_list_is_refused(tmp_path: Path) -> None:
+    path = write_areas(tmp_path, {**GOOD_AREAS, "always": "smoke"})
+    with pytest.raises(SelectionError, match=r"areas\.json: 'always' must be a list"):
+        Areas.load(path)

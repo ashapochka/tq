@@ -9,8 +9,9 @@ from pathlib import Path
 
 import pytest
 
+from qa_lib.explore import explore
 from qa_lib.runner import Result, run_scenarios, summarize
-from qa_lib.sandbox import SandboxError, check_location, prepare
+from qa_lib.sandbox import SandboxError, check_location, make_writable, prepare
 from qa_lib.transcript import Scenario, parse_scenarios
 
 FAKE_TQ = """\
@@ -310,3 +311,38 @@ def test_only_failures_and_unexpected_fixes_make_the_run_fail(
     statuses: tuple[str, ...], code: int
 ) -> None:
     assert summarize(results(*statuses))[1] == code
+
+
+def test_a_parallel_group_that_times_out_fails_the_scenario(tq: Path, tmp_path: Path) -> None:
+    result = run_one("@parallel 2\n$ tq hang\n$ tq hang\n$ tq echo x\nx\n", tq, tmp_path, 0.5)
+    assert result.status == "FAIL"
+    assert "a parallel command timed out after 0.5s" in result.message
+
+
+def test_make_writable_leaves_symlinks_alone(tmp_path: Path) -> None:
+    outside = tmp_path / "outside.txt"
+    outside.write_text("x")
+    outside.chmod(0o400)
+    root = tmp_path / "root"
+    root.mkdir()
+    (root / "link").symlink_to(outside)
+    (root / "dangling").symlink_to(tmp_path / "missing")
+    (root / "file").write_text("y")
+    (root / "file").chmod(0o400)
+    make_writable(root)
+    assert stat.S_IMODE(outside.stat().st_mode) == 0o400  # the link's target is untouched
+    assert stat.S_IMODE((root / "file").stat().st_mode) & 0o200  # a real file is writable again
+    outside.chmod(0o600)
+
+
+def test_explore_reports_a_command_that_times_out_and_goes_on(tq: Path, tmp_path: Path) -> None:
+    scenario_ = scenario("$ tq hang\n$ tq echo after\n")
+    lines = explore(scenario_, tq, tmp_path / "work", 2)
+    assert lines == [
+        "## QA-001 T",
+        "$ tq hang",
+        "[timed out after 2s]",
+        "$ tq echo after",
+        "after",
+        "[exit 0]",
+    ]

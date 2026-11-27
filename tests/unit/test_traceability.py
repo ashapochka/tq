@@ -81,3 +81,17 @@ def test_archived_changes_are_never_checked(tmp_path: Path) -> None:
 @pytest.mark.parametrize("flag", [["--all", "--change", "x"]])
 def test_all_and_change_cannot_be_combined(flag: list[str]) -> None:
     assert _run(*flag).returncode == 2
+
+
+def test_change_option_checks_only_that_change(tmp_path: Path) -> None:
+    _spec(tmp_path, "specs/cap", "Main one")
+    _spec(tmp_path, "changes/mine/specs/cap", "Mine one")
+    _spec(tmp_path, "changes/other/specs/cap", "Other one")
+    _feature(tmp_path, "Scenario: Unrelated")
+    result = _run("--root", str(tmp_path), "--change", "mine")
+    assert result.returncode == 1
+    assert "Mine one" in result.stderr
+    assert "Main one" not in result.stderr
+    assert "Other one" not in result.stderr
+    _feature(tmp_path, "Scenario: Mine one")
+    assert _run("--root", str(tmp_path), "--change", "mine").returncode == 0

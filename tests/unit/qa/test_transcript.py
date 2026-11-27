@@ -188,3 +188,18 @@ def test_stdout_closed_applies_to_the_next_command_only() -> None:
 def test_exit_any_accepts_every_status() -> None:
     (scenario,) = parse_scenarios("## QA-031 Any [x]\n$ tq list\n[exit any]\n", "x.md")
     assert scenario.commands[0].exit_code is None
+
+
+def test_a_stray_line_before_the_first_command_is_ignored() -> None:
+    text = (
+        "## QA-001 T [x]\n- origin: somewhere\nnot metadata and not a command\n$ tq echo hi\nhi\n"
+    )
+    (scenario,) = parse_scenarios(text, "x.md")
+    assert scenario.meta == {"origin": "somewhere"}
+    assert [command.text for command in scenario.commands] == ["tq echo hi"]
+    assert scenario.commands[0].expected_out == ["hi"]
+
+
+def test_a_command_that_shlex_cannot_split_is_refused_with_its_place() -> None:
+    with pytest.raises(ScenarioError, match=r"x\.md:2: cannot read the command"):
+        parse_scenarios("## QA-001 T [x]\n$ tq add 'unclosed\n", "x.md")

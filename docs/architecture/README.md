@@ -37,7 +37,7 @@ rewritten.
 | [ADR-02](decisions/02-sqlite-wal.md) | SQLite in WAL mode, one explicit transaction per change | accepted | 2026-11-24 |
 | [ADR-03](decisions/03-utc-epoch-times.md) | Times are stored as UTC seconds and shown in local time | accepted | 2026-11-24 |
 | [ADR-04](decisions/04-layered-package.md) | A layered package with dependencies pointing inward only | accepted | 2026-11-24 |
-| [ADR-05](decisions/05-spec-first.md) | Specs are the contract; tests come first, in three layers | accepted | 2026-11-24 |
+| [ADR-05](decisions/05-spec-first.md) | Specs are the contract; tests come first, in three layers | superseded | 2026-11-24 |
 | [ADR-06](decisions/06-schema-versioning.md) | The schema version lives in the database; migrations only add | accepted | 2026-11-24 |
 | [ADR-07](decisions/07-ids-and-bin.md) | IDs are never reused and removing a task moves it to a bin | accepted | 2026-11-25 |
 | [ADR-08](decisions/08-independent-timestamps.md) | Done and removed are independent timestamps | accepted | 2026-11-25 |
@@ -50,3 +50,4 @@ rewritten.
 | [ADR-15](decisions/15-team-lifecycle.md) | A Lead runs each change between two user gates, and agent tiers move by rule within guardrails | accepted | 2026-11-26 |
 | [ADR-16](decisions/16-error-wording.md) | Error messages do not depend on the command; command-line hints are added in `cli` | accepted | 2026-11-26 |
 | [ADR-17](decisions/17-reusable-team.md) | The agent team is a reusable core plus a project adapter | accepted | 2026-11-26 |
+| [ADR-18](decisions/18-full-branch-coverage.md) | Specs are the contract; tests come first, in three layers; the product and its scripts are fully branch-covered and type-checked | accepted | 2026-11-27 |

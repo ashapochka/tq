@@ -451,3 +451,81 @@ def test_the_real_tree_has_no_forbidden_edges_and_every_section() -> None:
     assert not [line for line in lines if line.startswith("FORBIDDEN")]
     assert "## backend-errors-in-contracts" in lines
     assert any(line.startswith("cli -> ") for line in lines)
+
+
+# --- gaps: subscripted bases, other decorators, section ends, skipped files ---
+
+
+def test_a_subscripted_protocol_base_is_still_abstract(tmp_path: Path) -> None:
+    text = (
+        "from typing import Generic, Protocol, TypeVar\nT = TypeVar('T')\n"
+        "class Reader(Protocol[T]):\n    x = 1\n"
+        "class Box(Generic[T]):\n    x = 1\n"
+    )
+    out = checks.abstractions(modules(tmp_path, {"m.py": text}))
+    assert out == ["src/tq/m.py:3  Reader  an abstract base or protocol"]
+
+
+def test_a_decorator_that_is_not_dataclass_does_not_hide_a_mutable_dataclass(
+    tmp_path: Path,
+) -> None:
+    text = (
+        "import functools\nfrom dataclasses import dataclass\n"
+        "@functools.total_ordering\nclass Ordered:\n    x = 1\n"
+        "@functools.total_ordering\n@dataclass\nclass Both:\n    x: int\n"
+    )
+    out = checks.mutable_values(modules(tmp_path, {"domain/v.py": text}))
+    assert out == ["src/tq/domain/v.py:8  Both  a dataclass that is not frozen"]
+
+
+def test_a_raises_section_ends_at_the_next_unindented_line(tmp_path: Path) -> None:
+    text = '''
+def f() -> None:
+    """Do it.
+
+    Raises:
+        sqlite3.OperationalError: If locked.
+
+    Returns:
+        A value made with sqlite3.Row.
+    """
+'''
+    out = checks.backend_errors(modules(tmp_path, {"storage/s.py": text}))
+    assert out == ["src/tq/storage/s.py:2  f  sqlite3.OperationalError"]
+
+
+def test_files_in_pycache_are_not_loaded(tmp_path: Path) -> None:
+    found = modules(tmp_path, {"a.py": "x = 1\n", "__pycache__/stale.py": "y = 2\n"})
+    assert [m.name for m in found] == ["tq.a"]
+
+
+def test_untracked_files_outside_src_or_not_python_are_changes_without_lines(
+    tmp_path: Path,
+) -> None:
+    write_tree(tmp_path, {"src/tq/a.py": "x = 1\n"})
+    _git(tmp_path, "init", "-q")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-q", "-m", "first")
+    write_tree(
+        tmp_path,
+        {"notes.py": "z = 1\n", "src/tq/data.txt": "text\n", "src/tq/new.py": "w = 1\n"},
+    )
+    changes, diff = script.git_changes(tmp_path, "HEAD")
+    assert changes == [
+        ("A", "notes.py"),
+        ("A", "src/tq/data.txt"),
+        ("A", "src/tq/new.py"),
+    ]
+    assert diff == {"src/tq/new.py": ["+w = 1"]}
+
+
+def test_main_without_a_git_repository_reports_it_and_still_prints_the_report(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
+    write_tree(tmp_path, {"src/tq/a.py": "x = 1\n"})
+    assert script.main(["--root", str(tmp_path)]) == 0
+    captured = capsys.readouterr()
+    assert "git could not be read" in captured.err
+    assert "no structural trigger" in captured.err
+    assert "## structural-trigger" in captured.out

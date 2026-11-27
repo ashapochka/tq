@@ -1,7 +1,8 @@
 # ADR-05 Specs are the contract; tests come first, in three layers
-- status: accepted
+- status: superseded
 - date: 2026-11-24
 - origin: add-task-command
+- superseded-by: ADR-18
 
 ## Context
 

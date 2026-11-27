@@ -124,10 +124,17 @@ def run_command(
         subprocess.TimeoutExpired: If it does not finish in ``timeout`` seconds.
     """
     words = [str(tq), *shlex.split(expand_ranges(text))[1:]]
-    options = {"input": stdin if stdin is not None else "", "text": True, "env": env}
+    given = stdin if stdin is not None else ""
     if not stdout_closed:
         done = subprocess.run(
-            words, **options, capture_output=True, cwd=cwd, timeout=timeout, check=False
+            words,
+            input=given,
+            text=True,
+            env=env,
+            capture_output=True,
+            cwd=cwd,
+            timeout=timeout,
+            check=False,
         )
         return done.returncode, done.stdout.splitlines(), done.stderr.splitlines()
     reader, writer = os.pipe()
@@ -135,7 +142,9 @@ def run_command(
     try:
         done = subprocess.run(
             words,
-            **options,
+            input=given,
+            text=True,
+            env=env,
             stdout=writer,
             stderr=subprocess.PIPE,
             cwd=cwd,

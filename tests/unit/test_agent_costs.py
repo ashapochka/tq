@@ -577,3 +577,26 @@ def test_report_run_shows_one_session(tmp_path: Path, capsys: pytest.CaptureFixt
     out = capsys.readouterr().out
     assert "run s2" in out
     assert "Total 4.00 over 1 runs" in out
+
+
+def test_harvest_with_every_model_priced_prints_no_missing_price_line(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    add_session(tmp_path, "s1", [response("m1", inp=1_000_000)])
+    args = [
+        "--repo", str(REPO), "--home", str(tmp_path),
+        "--ledger", str(tmp_path / "runs.csv"), "--prices", str(prices_file(tmp_path)),
+    ]  # fmt: skip
+    assert script.main(["harvest", *args]) == 0
+    out = capsys.readouterr().out
+    assert "harvested 1 runs into 1 rows" in out
+    assert "no price for" not in out
+
+
+def test_a_ledger_that_csv_cannot_read_is_refused(tmp_path: Path) -> None:
+    path = tmp_path / "runs.csv"
+    ledger.write_ledger(path, [row("a1")])
+    huge = "x" * 200_000  # above the csv module's field size limit
+    path.write_text(path.read_text(encoding="utf-8") + huge + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match=r"runs\.csv: not a readable CSV file"):
+        ledger.read_ledger(path)

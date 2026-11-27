@@ -116,7 +116,7 @@ not work in progress (that is an OpenSpec change).
 - kind: tooling
 - trigger: when a QA run needs one of them
 - origin: first QA run, 2026-11-26
-- why: the runner cannot yet set up an empty database file, a database from a newer version, left-over WAL files, a directory where the file should be, or a data path under /mnt; cannot change the time zone partway through a scenario; cannot interrupt or kill a command; and `@stdin` cannot carry a tab, a control character or a whitespace-only line; also, from the QA smoke run of add-team-profile: `--explore` prints nothing (exit 0) when a scratch heading is not `## QA-nnn title [tags]` (say "no scenarios found"), and the QA engineer cannot list the scenario files (name them in `qa/README.md` or let the runner print them)
+- why: the runner cannot yet set up an empty database file, a database from a newer version, left-over WAL files, a directory where the file should be, or a data path under /mnt; cannot change the time zone partway through a scenario; cannot interrupt or kill a command; and `@stdin` cannot carry a tab, a control character or a whitespace-only line; also, from the QA smoke run of add-team-profile: `--explore` prints nothing (exit 0) when a scratch heading is not `## QA-nnn title [tags]` (say "no scenarios found"), and the QA engineer cannot list the scenario files (name them in `qa/README.md` or let the runner print them); from R-05 (gate-script-coverage): `@env` applies to the whole scenario, commands before its line included, and the last line for a name wins, which `qa/README.md` does not say; so the charter's "Travel" session and the spec scenario "Due time keeps its meaning when the time zone changes" cannot be scripted (document the scope, or add a per-command form)
 - added: 2026-11-26
 
 ### B-21 Decide on the QA observations
@@ -146,6 +146,41 @@ not work in progress (that is an OpenSpec change).
 - origin: add-team-lifecycle (staged plan approved on 2026-11-26)
 - why: the Lead still builds; a test engineer that sees only the spec and an engineer that cannot edit tests make "never edit a scenario to make a test pass" structural, keep the Lead's context small and move the high-volume work to sonnet / medium; a UX reviewer runs when user-visible text changes (B-21, B-24 show the need); builder escalation after two red loops starts here
 - added: 2026-11-26
+
+### B-29 Architecture skills for the solution architect: ATAM, ADD, C4, Views and Beyond, effort estimation, risk assessment
+- kind: tooling
+- trigger: before the next `/architect audit`, or after Stage 3 (B-28) is archived, whichever comes first
+- origin: user request, 2026-11-27
+- why: the architect reviews conformance and drafts ADRs but has no written method for evaluating trade-offs against quality drivers (ATAM), designing from drivers (ADD), describing structure at fixed zoom levels (C4) or by views with their rationale (Views and Beyond), estimating a change's effort (the G1 brief's Size is a guess today) or keeping a risk register with likelihood, impact and mitigation; each becomes a core skill under ADR-17 (no project facts, no tools), loaded through the architect's `skills:` list and, for estimation and risk, by the Lead at PROPOSE; check first whether the user-level `arch-docs` skill and `architecture-writer` agent already cover part of it, and reuse rather than copy; the prompt audit applies (a skill edit counts as an agent edit)
+- added: 2026-11-27
+
+### B-30 Agents report the work they did per backlog item
+- kind: tooling
+- trigger: with Stage 3 (B-28), when builder agents start doing most of the work, or at the first retro, whichever comes first
+- origin: user request, 2026-11-27
+- why: the cost ledger attributes runs to a change by the `[<change-name>]` prefix, but not to the backlog items a change closes, and it records cost, not what was done; each agent run should end with a short structured work record (backlog IDs, tasks done, findings raised and accepted, files touched), kept beside the ledger, so the retro and G2 can show each agent's contribution per backlog item and not only its spend
+- added: 2026-11-27
+
+### B-31 Say what `tq add` does when its output is closed
+- kind: spec
+- trigger: the next change that edits the `failure-reporting` spec, or with B-19, whichever comes first
+- origin: QA run R-05 (gate-script-coverage), 2026-11-27
+- why: the `failure-reporting` spec promises that a change is applied when the output is closed only for `done`, `rm` and `restore`; QA saw `tq add some title` with a closed output store the task and exit 141, and `tq add` with no title stop at the `Title:` prompt, exit 141 and store nothing; this is unspecified, so neither case has a scenario yet
+- added: 2026-11-27
+
+### B-32 The QA sandbox imports test helpers from `tests/support`
+- kind: code
+- trigger: the next change that edits `scripts/qa_lib/sandbox.py` or `tests/support/old_database.py`
+- origin: code review of gate-script-coverage (seen in passing), 2026-11-27
+- why: `scripts/qa_lib/sandbox.py` puts `tests/` on `sys.path` to import the old-database builders, so a script depends on test code; `mypy_path = "tests"` in `pyproject.toml` now makes that dependency part of the type-check gate; move the builders to a place both can import (for example `scripts/qa_lib`), or say why test code is the right home
+- added: 2026-11-27
+
+### B-33 A map of the repository: what lives where
+- kind: tooling
+- trigger: the first change after Stage 3 (B-28) is archived, or the next change that adds a top-level folder or a new kind of record, whichever comes first
+- origin: user request, 2026-11-27
+- why: where things are stored is spread over `README.md` (the package tree of `src/tq` only), `docs/team/profile.md` (the paths the agents need), `CLAUDE.md`, `.claude/rules/` and the folders themselves; one file in the repository root (for example `STRUCTURE.md`) should describe every top-level folder and file and each kind of record (specs, changes and archives, ADRs, backlog, QA scenarios and defects, cost ledger, retro log, agents, skills, commands, rules, scripts, tests), what it holds and which file is the source of truth for it, so a person or an agent can find anything without searching; a test like `test_readme_tree.py` keeps it complete (every tracked top-level entry is described and every described path exists), and the profile and README point at it instead of repeating it
+- added: 2026-11-27
 
 ## Done
 

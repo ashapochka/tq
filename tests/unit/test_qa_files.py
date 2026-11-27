@@ -4,15 +4,20 @@ The checkers are tested on small samples first, so that a checker that checks no
 would fail here, and then run on the real ``qa/`` folder.
 """
 
+import json
+import os
 import re
+import stat
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
 from qa_lib.defects import Defect, parse_defects
-from qa_lib.files import load_scenarios
+from qa_lib.files import install_tq, load_scenarios
 from qa_lib.selection import Areas
-from qa_lib.transcript import Scenario
+from qa_lib.transcript import Scenario, ScenarioError
 
 ROOT = Path(__file__).resolve().parents[2]
 QA = ROOT / "qa"
@@ -266,3 +271,72 @@ def test_the_real_defect_log_is_consistent() -> None:
 
 def test_the_real_run_log_is_consistent() -> None:
     assert check_log((QA / "LOG.md").read_text(encoding="utf-8")) == []
+
+
+FILE_SCENARIO = "## {id} Title [x]\n$ tq list\n"
+
+
+def test_a_scenario_id_in_two_files_is_refused_naming_both(tmp_path: Path) -> None:
+    folder = tmp_path / "scenarios"
+    folder.mkdir()
+    (folder / "a.md").write_text(FILE_SCENARIO.format(id="QA-001"), encoding="utf-8")
+    (folder / "b.md").write_text(FILE_SCENARIO.format(id="QA-001"), encoding="utf-8")
+    with pytest.raises(ScenarioError, match=r"b\.md:1: duplicate scenario ID QA-001 .*a\.md"):
+        load_scenarios(tmp_path)
+
+
+def test_scenarios_of_several_files_load_in_file_name_order(tmp_path: Path) -> None:
+    folder = tmp_path / "scenarios"
+    folder.mkdir()
+    # Written in reverse, and enough of them that directory order is unlikely to be sorted.
+    for number in range(9, 0, -1):
+        (folder / f"{number}.md").write_text(
+            FILE_SCENARIO.format(id=f"QA-00{number}"), encoding="utf-8"
+        )
+    assert [scenario.id for scenario in load_scenarios(tmp_path)] == [
+        f"QA-00{n}" for n in range(1, 10)
+    ]
+
+
+def test_install_tq_runs_uv_tool_install_in_the_repo_with_private_tool_folders(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bin_dir = tmp_path / "fakebin"
+    bin_dir.mkdir()
+    record = tmp_path / "record.json"
+    fake = bin_dir / "uv"
+    fake.write_text(
+        f"#!{sys.executable}\n"
+        "import json, os, sys\n"
+        f"json.dump({{'args': sys.argv[1:], 'cwd': os.getcwd(),\n"
+        "  'tool_dir': os.environ.get('UV_TOOL_DIR'),\n"
+        "  'bin_dir': os.environ.get('UV_TOOL_BIN_DIR')},\n"
+        f"  open({str(record)!r}, 'w'))\n",
+        encoding="utf-8",
+    )
+    fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
+    monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    root = tmp_path / "root"
+    result = install_tq(repo, root)
+    assert result == root / "bin" / "tq"
+    seen = json.loads(record.read_text(encoding="utf-8"))
+    assert seen == {
+        "args": ["tool", "install", "--quiet", "--force", "."],
+        "cwd": str(repo),
+        "tool_dir": str(root / "tools"),
+        "bin_dir": str(root / "bin"),
+    }
+
+
+def test_install_tq_fails_when_uv_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    bin_dir = tmp_path / "fakebin"
+    bin_dir.mkdir()
+    fake = bin_dir / "uv"
+    fake.write_text(f"#!{sys.executable}\nimport sys\nsys.exit(5)\n", encoding="utf-8")
+    fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
+    monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
+    with pytest.raises(subprocess.CalledProcessError) as caught:
+        install_tq(tmp_path, tmp_path / "root")
+    assert caught.value.returncode == 5

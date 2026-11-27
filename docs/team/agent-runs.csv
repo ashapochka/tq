@@ -27,5 +27,11 @@ accccf9876c2e174b,2026-11-26,add-team-profile,qa-engineer,claude-sonnet-5-5,high
 ad76ca960c4402a71,2026-11-26,adhoc,claude-code-guide,claude-haiku-5-5,medium,2,4,291808,0,272579,2567,0,0.202428
 ad986f71105ea5bc7,2026-11-26,adhoc,stack-evaluator,claude-opus-5-5,medium,8,18,51913,0,229791,10299,0,0.511575
 aeca2318ca6843678,2026-11-26,add-team-lifecycle,solution-architect,claude-fable-5-2,xhigh,9,20,137786,0,571012,66791,0,4.163862
-d59c384f-421b-4a3a-bf3e-b74eda4dead7,2026-11-27,session,lead,claude-opus-5-5,high,288,624,0,871026,128874748,330294,0,39.351534
+a419ffdb1b76fb999,2026-11-27,gate-script-coverage,qa-engineer,claude-sonnet-5-5,high,42,86,90601,0,2596400,16562,0,0.651934
+a521291f9351f6577,2026-11-27,add-builder-agents,solution-architect,claude-opus-5-5,medium,7,16,50411,0,244488,14235,0,0.585717
+ac27127a2f4cffe98,2026-11-27,gate-script-coverage,code-reviewer,claude-opus-5-5,high,7,16,43448,0,224918,10931,0,0.480908
+ad0542e52af8c1e18,2026-11-27,gate-script-coverage,solution-architect,claude-opus-5-5,medium,7,14,38621,0,179447,10346,0,0.435970
+aedb8ef5f34c979ed,2026-11-27,gate-script-coverage,general-purpose,claude-sonnet-5-5,medium,13,26,137830,0,1402660,11588,0,0.600773
+afd3d34d3fcd4b9d9,2026-11-27,gate-script-coverage,code-reviewer,claude-opus-5-5,high,13,28,71761,0,710490,19906,0,0.899135
+d59c384f-421b-4a3a-bf3e-b74eda4dead7,2026-11-27,session,lead,claude-opus-5-5,high,366,802,0,1018845,147008084,413770,0,45.830985
 d59c384f-421b-4a3a-bf3e-b74eda4dead7,2026-11-27,session,lead,claude-sonnet-5-5,medium,662,1484,0,3159622,295274025,1107933,0,53.248189

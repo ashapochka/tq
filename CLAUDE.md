@@ -14,8 +14,8 @@ OpenSpec specs under `openspec/specs/`. Detailed conventions are in
 uv sync
 uv run ruff check --no-cache
 uv run ruff format --check --no-cache
-uv run mypy
-uv run pytest --cov            # fails under 90% branch coverage
+uv run mypy                    # src/ and scripts/, strict
+uv run pytest --cov            # fails under 100% branch coverage of src/ and scripts/
 uv run python scripts/check_traceability.py
 openspec validate --all --strict
 ```
