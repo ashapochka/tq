@@ -48,6 +48,7 @@ script in Scripts exists. Detailed conventions stay in `CLAUDE.md` and
 - changes in progress: `openspec/changes/`
 - archived changes: `openspec/changes/archive/`
 - backlog: `BACKLOG.md`
+- work plan: `PLAN.md`
 - decisions: `docs/architecture/decisions/`
 - decision index: `docs/architecture/README.md`
 - quality drivers: `docs/architecture/drivers.md`

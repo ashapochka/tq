@@ -21,6 +21,7 @@ roles are agents listed in `docs/team/roster.md`.
 | Quality scenarios | `docs/architecture/drivers.md` (`QS-nn`, ADR-21) | the Lead, in the change that needs one |
 | Risks that outlive a change | `docs/architecture/risks.md` (`RK-nn`, ADR-21) | the Lead, at PROPOSE and from accepted architecture reviews and audits |
 | Work to do later | `BACKLOG.md` | the Lead (open items have a trigger) |
+| The order of work: which change comes next | `PLAN.md` | the Lead (at every CLOSE and grooming, L-32) |
 | Defects | `qa/DEFECTS.md` | the QA engineer; a deferred defect names its backlog item (`deferred: B-nn`) |
 | QA scenarios | `qa/scenarios/*.md` | the QA engineer |
 | QA runs | `qa/LOG.md` | the QA engineer |
@@ -59,7 +60,8 @@ roles are agents listed in `docs/team/roster.md`.
 
 ## Planning
 
-- `BACKLOG.md`: everything deferred, one item per ID with a kind and a trigger; Done items name the change that closed them. Checked by `tests/unit/test_backlog.py`.
+- `BACKLOG.md`: everything deferred, one item per ID with a kind and a trigger; Done items name the change that closed them and its commits. Checked by `tests/unit/test_backlog.py`.
+- `PLAN.md`: the working plan: the backlog's open items grouped into planned changes, in the order the team works on them (four waves: tooling, optimization, spec gaps, features), with each change's status; the Lead takes the next change from here and updates it at every CLOSE and grooming (L-32).
 
 ## Quality
 

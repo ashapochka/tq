@@ -37,6 +37,8 @@ failed on a fresh checkout. Report test results with exact counts.
 - Spec quality: run `/spec-review <change-name>` on a change's delta before writing its
   tests, and `/spec-review` (all specs) when the report's "archives since the last
   review" reaches 4, or before modifying a large spec. Findings are proposals only.
+- Plan: `PLAN.md` is the working plan. Take the next change from it, and keep it current
+  at every CLOSE and grooming.
 - Backlog: when the user postpones something ("later", "not now"), add it to
   `BACKLOG.md` with a trigger before the turn ends and report its ID. Check it when
   proposing a change.

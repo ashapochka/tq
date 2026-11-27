@@ -294,3 +294,14 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - applied in:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting agents; the wording lands with the review-tooling change, B-11; until then the Lead applies it in its briefs)
   - adapter: `docs/team/profile.md` (Paths, which the briefs name); on a new project: the brief names the relevant and the irrelevant folders, and for a test-writing agent the feature file and step module of each capability; measure: tool calls per run before and after
+
+## L-32 Keep an explicit work plan and take the next change from it
+- kind: user-correction
+- status: applied
+- since: 2026-11-27, after the grooming at the close of settle-add-and-due-behavior
+- evidence: the user: "make your suggested plan for work on backlog explicit and keep it up to date afterwards, it will be our working plan for the project"; before this, the order of work lived only in the Lead's memory notes and in a conversation, so a fresh session had to reconstruct it, and the backlog's triggers said when an item applies but not which change comes next
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (INTAKE and PROPOSE, step 1: the next change; CLOSE, step 5: update the plan)
+  - adapter: `PLAN.md` (the plan and how it is kept); on a new project: a plan file of waves and planned changes, each naming its backlog items, with a status per change; measure: at each CLOSE every open backlog item appears exactly once in the plan
+  - adapter: `CLAUDE.md` (Workflow, the plan line); on a new project: the project instructions point to the plan
+  - adapter: `docs/team/profile.md` (Paths, work plan); on a new project: the profile names the plan's path so the core skill can find it

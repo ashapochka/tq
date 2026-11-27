@@ -56,7 +56,8 @@ test engineer writes a test that reproduces the defect, the software engineer fi
 
 ## 1. INTAKE and PROPOSE
 
-1. Restate the intent in one sentence. Check the backlog (profile: Paths) for items whose trigger matches,
+1. Restate the intent in one sentence. Unless the user names other work, the change is the
+   one the work plan (profile: Paths) marks `next`; set it `in progress`. Check the backlog (profile: Paths) for items whose trigger matches,
    the accepted ADRs it could contradict, and the lessons record.
    Read in full only the files the change will edit. For a wider question (where a name
    is used, how a module works), use a read-only search agent and keep its conclusion,
@@ -280,8 +281,12 @@ a further request:
    the estimates record (profile: Paths).
 4. Record in the lessons record every workflow correction the user gave during this change
    that is not there yet (ADR-20).
-5. Commit the archive, the ledger, the work records, the estimates record, the lessons
-   record and the `commits` lines of step 2 (backlog, defect log, risk register) together.
+5. Update the work plan (profile: Paths; L-32): mark this change done with its commit,
+   mark the following one `next`, and place every backlog item the change added in the
+   row it belongs to, or under "Not yet placed".
+6. Commit the archive, the ledger, the work records, the estimates record, the lessons
+   record, the work plan and the `commits` lines of step 2 (backlog, defect log, risk
+   register) together.
 
 Push only when asked. Then check whether the retro is due.
 

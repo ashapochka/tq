@@ -1,0 +1,80 @@
+# Work plan
+
+The order in which the team works through the backlog: the project's working plan. The
+backlog (`BACKLOG.md`) says what is open and why; this file says what comes next. The
+Lead takes the next change from here at INTAKE and updates this file at every CLOSE and
+after every grooming (L-32).
+
+Last updated: 2026-11-27, after the grooming at the close of settle-add-and-due-behavior.
+
+## How the plan is kept
+
+- The plan has four waves, worked in order: tooling, optimization, spec gaps, features.
+  The order was the user's, at the grooming of 2026-11-27: clear the outstanding tooling
+  and optimization work, then the defects and spec gaps, so the team can concentrate on
+  new features.
+- Each row is one planned OpenSpec change. Its items are backlog IDs, and each of those
+  items' trigger names the change.
+- Status is `next`, `planned`, `in progress (<date>)` or `done (<date>, <archive commit>)`.
+- At CLOSE, the Lead marks the change done, sets the next row to `next`, and adds any new
+  backlog item to the row it belongs to. A new item that fits no row goes under
+  "Not yet placed" until a grooming places it.
+- A user's request can reorder the rows. The Lead records the reason under "Changes to
+  this plan".
+- Every open backlog item appears exactly once, in a row, under "Parked" or under
+  "Not yet placed".
+
+## Wave 1: tooling
+
+| # | Change | Items | Status | What it gives |
+|---|---|---|---|---|
+| 1 | route-external-reads-through-storage | B-64 (with B-59) | next | Environment, zone database, package metadata and a new configuration file for the version are read only through storage classes; an ADR replaces ADR-04's wording; a fitness test keeps it so |
+| 2 | fix-lead-commands | B-46, B-36 | planned | The review-diff path filter; small fixes to the gate, fingerprint and move-guard scripts; the half-done harvest; the estimates test; a backlog listing; the real-data guard reads quoted text as data; every outstanding defect names its backlog item |
+| 3 | improve-review-tooling | B-11, B-60 | planned | Spec-review noise, a known-and-accepted list, the calibration bar, saved reports; a decision on a dedicated prompt-audit agent; the L-31 brief wording in the lifecycle |
+| 4 | close-qa-runner-gaps | B-20 | planned | The QA runner can hold a write lock (QA verifies D-09), test the data path and `/mnt`, and stop importing test helpers |
+
+## Wave 2: optimization
+
+| # | Change | Items | Status | What it gives |
+|---|---|---|---|---|
+| 5 | retro R-03 | none (the LEARN phase) | planned | Due after one more archive: tier and cost changes from evidence, the six trials due at R-03 |
+| 6 | tidy-structure-and-tests | B-40, B-48, B-62 | planned | One description of the repository's structure; layer tests by allowed edges; one way to add a task in the service |
+
+## Wave 3: spec gaps and defects
+
+No defect is open: D-09 is fixed and waits only for QA's verification, in change 4.
+
+| # | Change | Items | Status | What it gives |
+|---|---|---|---|---|
+| 7 | split-due-expressions | B-01 | planned | The due-expression grammar becomes its own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
+| 8 | close-spec-gaps | B-52, B-61, B-63 | planned | The rm/restore boundaries, multi-ID cases, ID non-reuse and priority Purpose; the command-line wording polish; five minor code points |
+
+## Wave 4: features
+
+| # | Change | Items | Status | What it gives |
+|---|---|---|---|---|
+| 9 | reopen-and-purge | B-16, B-15, B-49 | planned | Undo a mistaken `done`; erase from the bin for good (with a confirmation); task-state rules in the domain. First feature, by the user's choice |
+| 10 | add-task-notifications | B-07 | planned | Terminal notifications for due tasks: a decision on ADR-14 and a start-up spike (RK-01), then `tq watch` and the prompt hook |
+
+## Parked
+
+| Item | Why parked | Comes back when |
+|---|---|---|
+| B-45 | Separating the team core from this project's records matters only when the core is copied | the first copy of the team core to another project, or packaging it as a plugin |
+
+## Not yet placed
+
+None.
+
+## Changes to this plan
+
+- 2026-11-27: plan written from the grooming at the close of settle-add-and-due-behavior.
+  - The user put B-64 first and folded B-59 into it.
+  - B-61 and B-63 move to close-spec-gaps, so that B-64 stays focused.
+  - reopen-and-purge comes before notifications.
+
+## Done
+
+| Change | Closed | Commit | Items |
+|---|---|---|---|
+| settle-add-and-due-behavior | 2026-11-27 | 369e591 | B-21, B-19, B-31, B-03 |
