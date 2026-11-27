@@ -32,7 +32,7 @@ Last updated: 2026-11-27, at the close of route-external-reads-through-storage.
 | # | Change | Items | Status | What it gives |
 |---|---|---|---|---|
 | 1 | route-external-reads-through-storage | B-64 (with B-59) | done (2026-11-27, 2698bda) | Environment, zone database and a new configuration file (version, names, tuning values) are read only through storage classes; Python 3.11 becomes the floor; an ADR extends ADR-04's wording; a fitness test keeps it so |
-| 2 | use-sqlite-error-codes | B-65 | next | Storage failures recognized by SQLite's error codes instead of message text; RK-02 closed |
+| 2 | use-sqlite-error-codes | B-65 | planned | Storage failures recognized by SQLite's error codes instead of message text; RK-02 closed |
 | 3 | fix-lead-commands | B-46, B-36 | planned | The review-diff path filter; small fixes to the gate, fingerprint and move-guard scripts; the half-done harvest; the estimates test; a backlog listing; the real-data guard reads quoted text as data; every outstanding defect names its backlog item |
 | 4 | improve-review-tooling | B-11, B-60 | planned | Spec-review noise, a known-and-accepted list, the calibration bar, saved reports; a decision on a dedicated prompt-audit agent; the L-31 brief wording in the lifecycle |
 | 5 | close-qa-runner-gaps | B-20 | planned | The QA runner can hold a write lock (QA verifies D-09), test the data path and `/mnt`, and stop importing test helpers |
@@ -41,7 +41,7 @@ Last updated: 2026-11-27, at the close of route-external-reads-through-storage.
 
 | # | Change | Items | Status | What it gives |
 |---|---|---|---|---|
-| 6 | retro R-03 | none (the LEARN phase) | planned | Due after one more archive: tier and cost changes from evidence, the six trials due at R-03 |
+| 6 | retro R-03 | none (the LEARN phase) | next (before change 2; a grooming follows it) | Due after one more archive: tier and cost changes from evidence, the six trials due at R-03 |
 | 7 | tidy-structure-and-tests | B-40, B-48, B-62 | planned | One description of the repository's structure; layer tests by allowed edges; one way to add a task in the service |
 
 ## Wave 3: spec gaps and defects
@@ -81,6 +81,9 @@ No defect is open: D-09 is fixed and waits only for QA's verification, in change
 - 2026-11-27, PROPOSE of route-external-reads-through-storage: the user raised the Python
   floor to 3.11 for the configuration file and added the switch to SQLite error codes,
   then split it into its own change, use-sqlite-error-codes (B-65), right after.
+- 2026-11-27, CLOSE of route-external-reads-through-storage: the retro R-03 is due (4
+  archives not in `docs/team/.retro`), and the lifecycle's Rituals run it, then a grooming,
+  before the next INTAKE (L-33); it goes ahead of use-sqlite-error-codes.
 
 ## Done
 
