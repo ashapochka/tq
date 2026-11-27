@@ -161,13 +161,6 @@ not work in progress (that is an OpenSpec change).
 - why: `scripts/qa_lib/sandbox.py` puts `tests/` on `sys.path` to import the old-database builders, so a script depends on test code; `mypy_path = "tests"` in `pyproject.toml` now makes that dependency part of the type-check gate; move the builders to a place both can import (for example `scripts/qa_lib`), or say why test code is the right home
 - added: 2026-11-27
 
-### B-33 A map of the repository: what lives where
-- kind: tooling
-- trigger: the first change after Stage 3 (B-28) is archived, or the next change that adds a top-level folder or a new kind of record, whichever comes first
-- origin: user request, 2026-11-27
-- why: where things are stored is spread over `README.md` (the package tree of `src/tq` only), `docs/team/profile.md` (the paths the agents need), `CLAUDE.md`, `.claude/rules/` and the folders themselves; one file in the repository root (for example `STRUCTURE.md`) should describe every top-level folder and file and each kind of record (specs, changes and archives, ADRs, backlog, QA scenarios and defects, cost ledger, retro log, agents, skills, commands, rules, scripts, tests), what it holds and which file is the source of truth for it, so a person or an agent can find anything without searching; a test like `test_readme_tree.py` keeps it complete (every tracked top-level entry is described and every described path exists), and the profile and README point at it instead of repeating it
-- added: 2026-11-27
-
 ### B-35 QA-verify the fix of D-09 (a write lock held past the busy timeout)
 - kind: tooling
 - trigger: with B-20, when the QA runner gains a way to hold a database write lock, or the next change that touches the database connection or busy handling, whichever comes first
@@ -197,6 +190,11 @@ not work in progress (that is an OpenSpec change).
 - added: 2026-11-27
 
 ## Done
+
+### B-33 A map of the repository: what lives where
+- kind: tooling
+- closed: change 2026-11-27-add-repository-map
+- date: 2026-11-27
 
 ### B-28 Stage 3 of the agent team: engineer, test engineer and UX reviewer agents
 - kind: tooling
