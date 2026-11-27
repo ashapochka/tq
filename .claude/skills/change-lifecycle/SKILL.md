@@ -17,8 +17,9 @@ paths; read it at the start of every change.
 INTAKE/PROPOSE --> [G1 approve] --> BUILD --> VERIFY --> [G2 accept] --> CLOSE --> (LEARN every 4th)
 ```
 
-**Fast lane:** a defect fix under an existing spec (no scenario changes) skips G1: write a
-failing test, fix, verify, G2.
+**Fast lane:** a defect fix under an existing spec (no scenario changes) skips G1: the
+test engineer writes a test that reproduces the defect, the software engineer fixes it
+(the BUILD loop below), then VERIFY and G2.
 
 ## Starting agents
 
@@ -26,7 +27,7 @@ failing test, fix, verify, G2.
   outside a change. The cost ledger attributes runs by this prefix.
 - Use the agent's default model and effort (its frontmatter, equal to the roster). Raise per
   spawn only as the roster's "Raised by the Lead" column says, effort before model.
-- Give an agent the inputs its command names, never your opinion of the work: a reviewer
+- Give an agent the inputs its command or this skill names, never your opinion of the work: a reviewer
   handed a conclusion tends to confirm it.
 
 ## 1. INTAKE and PROPOSE
@@ -53,11 +54,62 @@ Reply "apply" to approve, or say what to change.
 
 ## 2. BUILD (`/deliver <change-name>` or "apply")
 
-Work through the tasks test-first (`tdd-red-green`), as the project instructions and the
-OpenSpec configuration require. Run every gate (profile: Gates). Loop until green, then
-review your own diff once with `review-checklist` and check what the change must update
-besides code (`docs-sync`). Do not stop to ask; stop
-only for an escalation (below).
+Two maker agents build, each in its own write lane, enforced by hooks: the
+`test-engineer` writes only tests, the `software-engineer` only source and scripts. You
+write neither lane; a mutation you apply and restore (`mutation-spot-check`) is a check,
+not a write. You keep what neither may write (docs, configuration, agent and skill
+files, the guard and gate scripts) and build those yourself with `tdd-red-green`; the
+test engineer still writes their tests. Do not stop to ask; stop only for an escalation.
+
+Per task group, in order:
+
+1. **Guard everything the next maker must not touch**: every file outside its own lane,
+   including configuration, docs and the guard and gate scripts (profile: Paths). For the
+   test engineer that is everything except the tests; for the software engineer,
+   everything except the source and scripts, plus the guard and gate scripts. List them
+   once into `<scratchpad>/<group>-<maker>.list` with
+   `git ls-files -coz --exclude-standard -- . ':!<lane>'...` (appending
+   `git ls-files -coz -- <guard and gate scripts>` for the software engineer), then
+   fingerprint with `xargs -0 sha256sum < <list> | sha256sum` and snapshot with
+   `tar --null -T <list> -cf <scratchpad>/<group>-<maker>.tar`. To check the fingerprint
+   after the run, list the same set again into a fresh file and hash that the same way:
+   rehashing the saved list would miss a file the run created.
+2. **Red.** Start the `test-engineer` with the change name, the task group and the paths
+   of the proposal, delta specs, tasks and design. It returns test ids with the failure
+   each expects. Check the fingerprint. Then run those ids yourself and compare each
+   failure with the stated reason: a test that passes, or fails for another reason, goes
+   back with the output. Two kinds pass on the current code by design: a boundary guard,
+   and a test that closes a coverage gap or fixes a weak test. For the second kind, red
+   means it fails under a mutation of the line it covers, which you run
+   (`mutation-spot-check`). Do not go on until every test is red for the right reason or
+   accepted as one of these.
+3. **Green.** Guard again (step 1), then start the `software-engineer` with the change
+   name, the task group, the red test ids with their failures, and the paths of the
+   proposal, delta specs, design and tasks. Check the fingerprint when it returns, then
+   run every gate yourself (profile: Gates).
+4. **A changed fingerprint voids the run.** Restore those paths from the snapshot taken
+   before that run (delete the files in the fresh list that are not in the saved one,
+   then extract the snapshot),
+   check that the fingerprint matches again, and rerun the maker. Do not restore with
+   `git checkout` or `git clean`: earlier task groups' work is uncommitted until CLOSE
+   and would be lost.
+5. **What a maker reports back.** You edit neither the test nor the code.
+   - A `test-dispute`, or a red test the software engineer found not failing as stated,
+     goes back to the test engineer when the test departs from its scenario (then step 2
+     again), to the user when the scenario itself looks wrong, and back to the software
+     engineer with your reason when the test matches its scenario.
+   - A `spec-doubt` is triaged by the findings policy. While it is escalated, that
+     scenario has no test and its task stays unticked.
+   - Lines the software engineer reports as needing a test go to the test engineer (step
+     2), then back to the software engineer.
+6. **Loops.** A gate loop is one maker run ending in your check (step 2 or 3). After two
+   red loops on one task group, rerun that maker one step up, as far as the roster's
+   "Raised by the Lead" column allows. Still red: escalate. Start a maker one step up
+   from the first run when the task group is evidently complex and the roster allows it.
+
+After the last group: review the whole diff once with `review-checklist`, and do the
+docs and configuration the change needs (`docs-sync`). Tick each task as its group
+passes.
 
 ## 3. VERIFY
 
@@ -74,6 +126,9 @@ Run these, in parallel where they do not depend on each other:
 - **Architecture.** Run the architecture candidates script (profile: Scripts); if it
   prints a TRIGGER, run `/architect review <change-name>`.
 - **QA.** `/qa <change-name>`.
+- **UX.** When the diff touches the user-visible text paths (profile: Paths), start the
+  `ux-reviewer` with the change name, the diff file written for the code review, and the
+  paths of the change's proposal, delta specs and tasks.
 - **Mutations.** Run each mutation the code reviewer proposed, as `mutation-spot-check`
   describes. A surviving mutation is a `test-weakness` finding confirmed.
 
@@ -90,7 +145,7 @@ Every reviewer reports in `findings-format`. The Lead records each finding in
 
 | Class | When | Action |
 |---|---|---|
-| auto-fix | Mechanical, reversible, inside the change's scope: a weak test, an unhandled error the spec already covers, a rule violation, readability | Fix it (test first when it is behavior), rerun the gates, list it in G2 |
+| auto-fix | Mechanical, reversible, inside the change's scope: a weak test, an unhandled error the spec already covers, a rule violation, readability | Fix it by lane: a test or behavior fix goes to the test engineer, then the software engineer; a pure code fix to the software engineer; docs and configuration you fix yourself. Rerun the gates, list it in G2 |
 | backlog | Real but outside the scope: another module, a later stage, a nice-to-have | Add a backlog item with a trigger, list its ID in G2 |
 | escalate | Needs a scenario or spec changed, contradicts an ADR or the user's stated intent, is irreversible or outward-facing, or the agents disagree on something that matters. Always: deferring a crash defect, and dismissing a finding rated blocker or major | Do not act; put it under "Decisions for you" with a recommendation |
 

@@ -9,9 +9,12 @@ BUILD, VERIFY and G2 for this change. The user approved the proposal by running 
 command (G1); do not ask them anything until the acceptance report, except for an
 escalation as the skill defines it.
 
-1. Run `openspec instructions apply --change "$ARGUMENTS" --json` and work through the
-   tasks test-first, ticking each when done. Run every gate in `CLAUDE.md`.
-2. VERIFY as the skill says: the `code-reviewer` agent on the diff, the architecture
+1. Run `openspec instructions apply --change "$ARGUMENTS" --json` and build the tasks by
+   the skill's BUILD loop: the `test-engineer` agent writes the red tests, you confirm
+   them, the `software-engineer` agent turns them green, and you check the other lane and
+   run every gate in `CLAUDE.md`. Tick each task when its group passes.
+2. VERIFY as the skill says: the `code-reviewer` agent on the diff, the `ux-reviewer` agent
+   when user-visible text changed, the architecture
    trigger check and `/architect review` if it fires, `/qa $ARGUMENTS`, and the proposed
    mutations. Name every agent run `[<change-name>] <role>`, with the change name filled
    in. Triage every finding by the findings policy and fix the auto-fix ones.

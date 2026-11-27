@@ -51,3 +51,4 @@ rewritten.
 | [ADR-16](decisions/16-error-wording.md) | Error messages do not depend on the command; command-line hints are added in `cli` | accepted | 2026-11-26 |
 | [ADR-17](decisions/17-reusable-team.md) | The agent team is a reusable core plus a project adapter | accepted | 2026-11-26 |
 | [ADR-18](decisions/18-full-branch-coverage.md) | Specs are the contract; tests come first, in three layers; the product and its scripts are fully branch-covered and type-checked | accepted | 2026-11-27 |
+| [ADR-19](decisions/19-maker-lanes.md) | Two maker agents build in separate write lanes, and the Lead confirms red and checks the other lane between them | accepted | 2026-11-27 |

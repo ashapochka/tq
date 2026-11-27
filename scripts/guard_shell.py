@@ -1,4 +1,4 @@
-"""Reading a shell command well enough to tell whether it runs ``tq``."""
+"""Reading a shell command: whether it runs ``tq``, and the rules the agent guards share."""
 
 from __future__ import annotations
 
@@ -9,6 +9,15 @@ import shlex
 _PUNCTUATION = set("();<>|&")
 _WRAPPERS = {"env", "sudo", "time", "nice", "nohup", "command", "exec", "builtin"}
 _ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=")
+# Characters that would make a command more than one plain program call.
+SHELL_OPERATORS = set(";&|<>`$\n\r(){}")
+_GIT_READ_ONLY = {"diff", "log", "show", "status"}
+
+
+def is_read_only_git(words: list[str]) -> bool:
+    """Whether split command words are a ``git`` command that only reads (no output file)."""
+    reads = len(words) > 1 and words[0] == "git" and words[1] in _GIT_READ_ONLY
+    return reads and not any(word.startswith("--output") for word in words)
 
 
 def runs_tq_without_sandbox(command: str) -> bool:

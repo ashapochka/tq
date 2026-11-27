@@ -1,0 +1,138 @@
+"""The maker agents' lanes (ADR-19): where each may write and which commands it may run.
+
+Three modes, routed here by ``claude_guard.decide``:
+
+* ``test-write``: the test engineer's Write and Edit. Only files under ``tests/``.
+* ``code-write``: the software engineer's Write and Edit. Only files under ``src/tq/``
+  and ``scripts/``, except the guard and gate scripts.
+* ``maker-bash``: both makers' Bash. Only the gates, each with an allow-list of reading
+  options (selection, verbosity, reporting to the terminal), and read-only ``git``,
+  without shell operators. Any other option is denied, whatever its spelling.
+
+The roots are written here, not read from the project profile: the profile grants no
+write path (ADR-17). A unit test checks that they equal the profile's source and test
+paths. These hooks catch accidents; pytest runs the makers' code, so the Lead's
+fingerprint of the other lane is the real check.
+"""
+
+from __future__ import annotations
+
+import shlex
+from pathlib import Path
+
+from guard_shell import SHELL_OPERATORS, is_read_only_git
+
+MAKER_MODES = ("test-write", "code-write", "maker-bash")
+TEST_ROOTS = ("tests",)
+CODE_ROOTS = ("src/tq", "scripts")
+PROTECTED_SCRIPTS = (
+    "scripts/claude_guard.py",
+    "scripts/guard_makers.py",
+    "scripts/guard_shell.py",
+    "scripts/check_traceability.py",
+)
+REASONS = {
+    "test-write": "The test engineer may only write files under tests/ in the project.",
+    "code-write": (
+        "The software engineer may only write files under src/tq/ and scripts/, never tests, "
+        "specs, configuration, or the guard and gate scripts."
+    ),
+    "maker-bash": (
+        "A maker may only run the gates with their reading options (uv run pytest with "
+        "-q, -v, -x, -s, -l, -k, -m, -r..., --tb=, --maxfail=, --durations=, --cov, --no-cov, "
+        "--lf, --ff; uv run ruff check --no-cache; uv run ruff format --check or --diff; "
+        "uv run mypy; uv run python scripts/check_traceability.py --all or --change) and "
+        "read-only git, as one plain command without shell operators."
+    ),
+}
+
+# Each gate a maker may run, with the only options it may pass. Every other word that
+# starts with "-" is denied, so an option that writes files, changes configuration,
+# fixes code or installs packages cannot slip through under another spelling.
+# Words that do not start with "-" (paths, test ids, option values) are allowed.
+_FORMAT = ("uv", "run", "ruff", "format")
+_GATES: dict[tuple[str, ...], tuple[frozenset[str], tuple[str, ...]]] = {
+    ("uv", "run", "pytest"): (
+        frozenset(
+            {
+                "-q",
+                "-qq",
+                "-v",
+                "-vv",
+                "-x",
+                "-s",
+                "-l",
+                "-k",
+                "-m",
+                "--cov",
+                "--no-cov",
+                "--lf",
+                "--ff",
+            }
+        ),
+        ("-r", "--tb=", "--maxfail=", "--durations="),
+    ),
+    ("uv", "run", "ruff", "check"): (
+        frozenset({"--no-cache", "--statistics", "--show-fixes"}),
+        ("--output-format=",),
+    ),
+    _FORMAT: (frozenset({"--check", "--diff", "--no-cache"}), ()),
+    ("uv", "run", "mypy"): (frozenset(), ()),
+    ("uv", "run", "python", "scripts/check_traceability.py"): (
+        frozenset({"--all", "--change"}),
+        (),
+    ),
+}
+
+
+def maker_allows(mode: str, tool_input: dict[str, object], project: Path) -> bool:
+    """Say whether a maker hook allows this tool call.
+
+    Args:
+        mode: One of ``MAKER_MODES``.
+        tool_input: The hook input's ``tool_input``.
+        project: The project directory.
+    """
+    if mode == "maker-bash":
+        return _command_allowed(tool_input.get("command"))
+    if mode == "test-write":
+        return _inside(tool_input.get("file_path"), project, TEST_ROOTS, ())
+    return _inside(tool_input.get("file_path"), project, CODE_ROOTS, PROTECTED_SCRIPTS)
+
+
+def _inside(
+    file_path: object, project: Path, roots: tuple[str, ...], protected: tuple[str, ...]
+) -> bool:
+    """True if the real path is a file inside one of ``roots`` and is not ``protected``."""
+    if not isinstance(file_path, str) or not Path(file_path).is_absolute():
+        return False
+    target = Path(file_path).resolve()
+    if any(target == (project / name).resolve() for name in protected):
+        return False
+    for root in roots:
+        allowed = (project / root).resolve()
+        if target.is_relative_to(allowed) and target != allowed:
+            return True
+    return False
+
+
+def _command_allowed(command: object) -> bool:
+    """True for a gate with only its allowed options, or a read-only git command."""
+    if not isinstance(command, str) or SHELL_OPERATORS & set(command):
+        return False
+    try:
+        words = shlex.split(command)
+    except ValueError:
+        return False
+    for gate, (flags, prefixes) in _GATES.items():
+        if tuple(words[: len(gate)]) != gate:
+            continue
+        if gate == _FORMAT and "--check" not in words and "--diff" not in words:
+            return False  # without one of these, the formatter rewrites files
+        return _options_allowed(words[len(gate) :], flags, prefixes)
+    return is_read_only_git(words)
+
+
+def _options_allowed(words: list[str], flags: frozenset[str], prefixes: tuple[str, ...]) -> bool:
+    """True if every option among ``words`` is one of ``flags`` or starts with a prefix."""
+    return all(word in flags or word.startswith(prefixes) for word in words if word.startswith("-"))

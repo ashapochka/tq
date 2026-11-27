@@ -62,3 +62,10 @@ One entry per QA run, oldest first. Heading shape:
 - added: QA-055 (stdin goes to the next command only), QA-056 (closed output applies to the next command only), in 50-runner.md
 - final `--all`: 56 scenarios, 52 passed, 4 known (QA-033, QA-034, QA-035, QA-051), 0 failed, 0 fixed?
 
+## R-06 2026-11-27 | trigger: add-builder-agents (agent definitions, guard hook mode, lifecycle and roster docs; no product change) | commit: working-tree
+- scope: confirmation only. `git status` shows no change under `src/`, `tests/e2e/`, the QA runner or its library; the scripted pass mapped every changed file to "no area (smoke only)": `--since HEAD`, 3 scenarios, 3 passed, 0 known, 0 failed, 0 fixed?
+- explored: nothing; no product area is plausibly affected
+- defects: none new; D-04, D-05, D-06, D-10 still open and known
+- added: none
+- final `--all`: 56 scenarios, 52 passed, 4 known (QA-033, QA-034, QA-035, QA-051), 0 failed, 0 fixed?
+

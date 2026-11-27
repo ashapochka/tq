@@ -9,15 +9,16 @@ rules for changing that. The procedure itself is the `change-lifecycle` skill
 | Role | Responsibility | Form |
 |---|---|---|
 | Product owner | Intent, priority, scope cuts, acceptance | The user; the Lead prepares each decision |
-| Lead | Sequencing, handoffs, backlog, triage, status, escalation, building until Stage 3 | The main session |
+| Lead | Sequencing, handoffs, backlog, triage, status, escalation; confirms red and checks the other lane between makers; docs and configuration | The main session |
 | Analyst | Turns intent into observable scenarios | A Lead hat |
 | Spec reviewer | Vacuous scenarios, leaks, overlap, wording | `spec-reviewer` agent |
 | Solution architect | Conformance to ADRs and rules, audits, ADR drafts | `solution-architect` agent |
 | Stack evaluator | Technology comparison with sourced evidence | `stack-evaluator` agent |
 | Code reviewer | Correctness, error paths, contract drift, weak tests, readability | `code-reviewer` agent |
 | QA engineer | Black-box scripted and exploratory testing, defect log | `qa-engineer` agent |
-| Test engineer, software engineer | Red tests from scenarios; smallest code to green | Planned (Stage 3); the Lead until then |
-| UX and CLI writer | Wording, help, errors, exit codes | Planned (Stage 3) |
+| Test engineer | Red tests from scenarios and tasks, in the test lane only | `test-engineer` agent (maker) |
+| Software engineer | Smallest code to green, in the source lane only | `software-engineer` agent (maker) |
+| UX reviewer | Wording, help, errors, prompts, exit codes | `ux-reviewer` agent |
 | Tech writer | Docs in sync with the code | Definition-of-done item |
 | Process coach | Retro on cost, value and escaped defects | The retro procedure in the skill |
 
@@ -29,6 +30,9 @@ Procedures live in skills (`.claude/skills/`), project facts in the profile
 | Role | Skills |
 |---|---|
 | Lead | `change-lifecycle`, `spec-writing`, `tdd-red-green`, `review-checklist`, `mutation-spot-check`, `findings-format`, `docs-sync` |
+| `test-engineer` | `tdd-red-green`, `findings-format` |
+| `software-engineer` | `tdd-red-green`, `review-checklist`, `findings-format` |
+| `ux-reviewer` | `findings-format`, `cli-ux-heuristics` |
 | `code-reviewer` | `findings-format`, `review-checklist`, `mutation-spot-check`, `docs-sync` |
 | `spec-reviewer` | `findings-format`, `spec-writing` |
 | `solution-architect` | `findings-format`, `architecture-decisions` |
@@ -39,22 +43,24 @@ Procedures live in skills (`.claude/skills/`), project facts in the profile
 
 R does it, A is accountable (one per row), S supports, I is informed.
 
-| Activity | User | Lead | SpecRev | Arch | CodeRev | QA |
-|---|---|---|---|---|---|---|
-| Intent, priority, scope | A | R | – | S | – | – |
-| Backlog hygiene | I | A/R | – | S | – | S |
-| Proposal and spec delta | I | A/R | – | S | – | – |
-| Spec quality review | I | A | R | – | – | – |
-| Technology or ADR decision | A | S | – | R | – | – |
-| Approve the proposal (G1) | A/R | S | I | I | – | – |
-| Tests first and implementation | I | A/R | – | S | – | – |
-| Code review | I | A | – | – | R | – |
-| Structural check | I | A | – | R | – | – |
-| Exploratory QA and defects | I | A | – | – | – | R |
-| Triage of findings | S | A/R | S | S | S | S |
-| Accept the result (G2) | A/R | S | – | – | – | S |
-| Commit and archive | A | R | – | I | – | I |
-| Retro and tier changes | I | A/R | S | S | S | S |
+| Activity | User | Lead | SpecRev | Arch | CodeRev | QA | TestEng | SwEng | UX |
+|---|---|---|---|---|---|---|---|---|---|
+| Intent, priority, scope | A | R | – | S | – | – | – | – | – |
+| Backlog hygiene | I | A/R | – | S | – | S | – | – | – |
+| Proposal and spec delta | I | A/R | – | S | – | – | – | – | – |
+| Spec quality review | I | A | R | – | – | – | – | – | – |
+| Technology or ADR decision | A | S | – | R | – | – | – | – | – |
+| Approve the proposal (G1) | A/R | S | I | I | – | – | – | – | – |
+| Red tests (scenarios, coverage gaps, review fixes) | I | A | – | – | – | – | R | I | – |
+| Code to green | I | A | – | S | – | – | S | R | – |
+| Code review | I | A | – | – | R | – | – | – | – |
+| Wording and CLI review | I | A | – | – | – | – | – | – | R |
+| Structural check | I | A | – | R | – | – | – | – | – |
+| Exploratory QA and defects | I | A | – | – | – | R | – | – | – |
+| Triage of findings | S | A/R | S | S | S | S | S | S | S |
+| Accept the result (G2) | A/R | S | – | – | – | S | – | – | – |
+| Commit and archive | A | R | – | I | – | I | – | – | – |
+| Retro and tier changes | I | A/R | S | S | S | S | S | S | S |
 
 ## Tiers
 
@@ -68,15 +74,20 @@ produces it. The Lead (main session) is set by the user; today opus / high.
 | `solution-architect` | checker | opus | medium | fable / xhigh for `audit` only; `decide` stays at the default with a reading list |
 | `stack-evaluator` | checker | opus | high | – (stays high: its one medium run mis-added its score totals) |
 | `qa-engineer` | checker | sonnet | high | opus for a pre-release audit (sonnet confirmed at retro R-01, 2026-11-27) |
+| `test-engineer` | maker | sonnet | medium | high for a complex task group or after a red loop; never above sonnet (the user's decision of 2026-11-27) |
+| `software-engineer` | maker | sonnet | medium | high for a complex task group or after a red loop; never above sonnet (the user's decision of 2026-11-27) |
+| `ux-reviewer` | checker | opus | medium | – |
 
 ## Guardrails
 
-- A checker's default tier is never below a maker's. Until maker agents exist the Lead
-  is the maker; a move that puts a checker below the Lead's tier is escalated. The QA
-  move to sonnet was a user-approved exception (G1 of add-team-lifecycle), confirmed at R-01.
+- A checker's default tier is never below a maker's. The makers stay on sonnet (never
+  above, by the user's decision of 2026-11-27); a move that puts a checker below a maker
+  is escalated. The QA move to sonnet was a user-approved exception (G1 of
+  add-team-lifecycle), confirmed at R-01.
 - No agent defaults to fable; fable is a per-spawn raise for the cases above.
 - Raise effort before the model; lower the model only after effort.
-- A builder that stays red after two gate loops is rerun one step up (Stage 3).
+- A maker still red after two gate loops on one task group is rerun one step up (effort,
+  to high); still red after that, the Lead escalates (ADR-19).
 - `tests/unit/test_team_docs.py` keeps this table equal to the agent files and
   checks the first two rules.
 

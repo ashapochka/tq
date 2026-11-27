@@ -9,6 +9,8 @@ opinion"):
 * ``qa-bash``: for the QA agent's Bash tool. Only the QA runner and read-only
   ``git`` commands are allowed; everything else is denied.
 * ``qa-write``: for the QA agent's Write and Edit tools. Only files under ``qa/``.
+* ``test-write``, ``code-write`` and ``maker-bash``: the maker agents' lanes, decided
+  in ``guard_makers`` (ADR-19).
 
 Any failure inside the guard fails safe: ``ask`` for the project hook, ``deny`` for
 the agent hooks. Standard library only, so it starts in milliseconds.
@@ -23,7 +25,8 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from guard_shell import runs_tq_without_sandbox
+from guard_makers import MAKER_MODES, REASONS, maker_allows
+from guard_shell import SHELL_OPERATORS, is_read_only_git, runs_tq_without_sandbox
 
 REAL_DATA = "~/.local/share/tq/tq.db"
 ASK_REASON = (
@@ -37,8 +40,6 @@ QA_BASH_REASON = (
 )
 QA_WRITE_REASON = "The QA engineer may only write files under qa/ in the project."
 
-_QA_FORBIDDEN = set(";&|<>`$\n\r(){}")
-_GIT_READ_ONLY = {"diff", "log", "show", "status"}
 _RUNNER = ["uv", "run", "python", "scripts/qa_run.py"]
 
 
@@ -54,7 +55,7 @@ def decide(mode: str, payload: object, project: Path) -> Decision:
     """Decide for one hook call.
 
     Args:
-        mode: ``real-database``, ``qa-bash`` or ``qa-write``.
+        mode: ``real-database``, ``qa-bash``, ``qa-write``, or a maker mode.
         payload: The decoded hook input.
         project: The project directory.
 
@@ -65,6 +66,12 @@ def decide(mode: str, payload: object, project: Path) -> Decision:
     if not isinstance(payload, dict) or not isinstance(payload.get("tool_input"), dict):
         return fail_safe
     tool_input = payload["tool_input"]
+    if mode in MAKER_MODES:
+        return (
+            Decision("allow", "inside the lane")
+            if maker_allows(mode, tool_input, project)
+            else fail_safe
+        )
     if mode == "real-database":
         command = tool_input.get("command")
         return _check_real_database(command) if isinstance(command, str) else Decision("none")
@@ -76,6 +83,8 @@ def decide(mode: str, payload: object, project: Path) -> Decision:
 
 
 def _deny(mode: str) -> Decision:
+    if mode in MAKER_MODES:
+        return Decision("deny", REASONS[mode])
     return Decision("deny", QA_WRITE_REASON if mode == "qa-write" else QA_BASH_REASON)
 
 
@@ -92,7 +101,7 @@ def _check_real_database(command: str) -> Decision:
 
 def _check_qa_bash(command: object) -> Decision:
     """Allow only the QA runner (without ``--tq``, explore files under qa/) and read-only git."""
-    if not isinstance(command, str) or _QA_FORBIDDEN & set(command):
+    if not isinstance(command, str) or SHELL_OPERATORS & set(command):
         return Decision("deny", QA_BASH_REASON)
     try:
         words = shlex.split(command)
@@ -100,8 +109,7 @@ def _check_qa_bash(command: object) -> Decision:
         return Decision("deny", QA_BASH_REASON)
     if words[:4] == _RUNNER and _runner_args_are_safe(words[4:]):
         return Decision("allow", "the QA runner")
-    read_only_git = len(words) > 1 and words[0] == "git" and words[1] in _GIT_READ_ONLY
-    if read_only_git and not any(word.startswith("--output") for word in words):
+    if is_read_only_git(words):
         return Decision("allow", "read-only git")
     return Decision("deny", QA_BASH_REASON)
 

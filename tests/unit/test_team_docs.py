@@ -56,9 +56,14 @@ def agent_problems(name: str, text: str) -> list[str]:
 
 
 def roster_rows(text: str) -> dict[str, dict[str, str]]:
-    """Return the tier table of the roster: agent name to kind, model and effort."""
+    """Return the tier table of the roster: agent name to kind, model and effort.
+
+    Only rows under the ``## Tiers`` heading count, so a row pasted into another table
+    is not read as a tier.
+    """
     rows: dict[str, dict[str, str]] = {}
-    for line in text.splitlines():
+    section = text.split("## Tiers", 1)[-1].split("\n## ", 1)[0] if "## Tiers" in text else ""
+    for line in section.splitlines():
         match = ROSTER_ROW.match(line)
         if match:
             rows[match["agent"]] = {k: match[k] for k in ("kind", "model", "effort")}
@@ -163,8 +168,18 @@ def test_a_file_without_frontmatter_is_reported() -> None:
 
 def roster(*rows: str) -> dict[str, dict[str, str]]:
     return roster_rows(
-        "\n".join(f"| `{r.split()[0]}` | {' | '.join(r.split()[1:])} | - |" for r in rows)
+        "## Tiers\n"
+        + "\n".join(f"| `{r.split()[0]}` | {' | '.join(r.split()[1:])} | - |" for r in rows)
     )
+
+
+def test_only_rows_under_the_tiers_heading_are_tiers() -> None:
+    row = "| `a` | maker | sonnet | medium | - |"
+    assert roster_rows(f"## Skills\n{row}\n\n## Tiers\n\n## Guardrails\n") == {}
+    assert roster_rows(f"## Tiers\n{row}\n\n## Guardrails\n{row.replace('`a`', '`b`')}\n") == {
+        "a": {"kind": "maker", "model": "sonnet", "effort": "medium"}
+    }
+    assert roster_rows(row) == {}
 
 
 def test_a_matching_roster_has_no_problems() -> None:

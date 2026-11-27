@@ -23,6 +23,16 @@ description: The test-first loop - write the test, see it fail for the right rea
 - An assertion must be able to fail: no `or True`, no expectation computed from the
   constant under test, no patch of a name the code does not look up.
 - A test that passes before the code exists is acceptable only as a boundary guard,
-  such as "exactly the limit is accepted"; say so in the report.
+  such as "exactly the limit is accepted", or as a test that closes a coverage gap or
+  fixes a weak test, shown red by a mutation of the line it covers; say so in the report.
 - Check a doubtful test with a mutation (`mutation-spot-check`).
 - Report test results with exact counts; skipped or deselected tests are not passes.
+
+## Who does which step
+
+With maker agents, the steps are split by lane: the test engineer does steps 1 to 3 and
+reports each test with its expected failure; the Lead confirms red; the software
+engineer does steps 4 to 6. After each maker run the Lead checks that the other lane is
+untouched, and after the software engineer it reruns the gates. For code in neither
+maker's lane, the test engineer still does steps 1 to 3 and the Lead does 4 to 6.
+Without maker agents, one agent does all six.

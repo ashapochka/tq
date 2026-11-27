@@ -105,7 +105,7 @@ not work in progress (that is an OpenSpec change).
 - why: the handlers for done, rm and restore share one helper but the file holds every command; the next command needs the handlers split into their own module (exit codes would move out first to avoid a circular import)
 - added: 2026-11-25
 
-### B-19 Fix the smaller QA findings D-04 to D-06
+### B-19 Fix the open QA defects D-04, D-05, D-06 and D-10
 - kind: code
 - trigger: with B-21, in the next change that touches add or due (moved out of fix-database-errors, 2026-11-26)
 - origin: first QA run, 2026-11-26
@@ -149,7 +149,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-30 Agents report the work they did per backlog item
 - kind: tooling
-- trigger: with Stage 3 (B-28), when builder agents start doing most of the work, or at the first retro, whichever comes first
+- trigger: the change right after Stage 3 (B-28) is archived (the user's G1 answer for add-builder-agents, 2026-11-27)
 - origin: user request, 2026-11-27
 - why: the cost ledger attributes runs to a change by the `[<change-name>]` prefix, but not to the backlog items a change closes, and it records cost, not what was done; each agent run should end with a short structured work record (backlog IDs, tasks done, findings raised and accepted, files touched), kept beside the ledger, so the retro and G2 can show each agent's contribution per backlog item and not only its spend
 - added: 2026-11-27
@@ -175,7 +175,40 @@ not work in progress (that is an OpenSpec change).
 - why: where things are stored is spread over `README.md` (the package tree of `src/tq` only), `docs/team/profile.md` (the paths the agents need), `CLAUDE.md`, `.claude/rules/` and the folders themselves; one file in the repository root (for example `STRUCTURE.md`) should describe every top-level folder and file and each kind of record (specs, changes and archives, ADRs, backlog, QA scenarios and defects, cost ledger, retro log, agents, skills, commands, rules, scripts, tests), what it holds and which file is the source of truth for it, so a person or an agent can find anything without searching; a test like `test_readme_tree.py` keeps it complete (every tracked top-level entry is described and every described path exists), and the profile and README point at it instead of repeating it
 - added: 2026-11-27
 
+### B-35 QA-verify the fix of D-09 (a write lock held past the busy timeout)
+- kind: tooling
+- trigger: with B-20, when the QA runner gains a way to hold a database write lock, or the next change that touches the database connection or busy handling, whichever comes first
+- origin: defect log review, 2026-11-27 (user request: all outstanding work in the backlog)
+- why: D-09 is `fixed` (fix-database-errors) but not `verified`: the QA runner cannot hold a write lock, so QA could not reproduce it before or after the fix (QA-052 covers only ordinary contention); an end-to-end test with a real 6-second lock passes, but the defect log's rule is that QA verifies each fix; add a runner directive that holds a lock for a set time, a scenario for D-09, and mark it verified
+- added: 2026-11-27
+
+### B-36 Every outstanding defect names its backlog item
+- kind: tooling
+- trigger: the next change that edits `qa/README.md`'s defect format or `tests/unit/test_qa_files.py`, or with B-33 (the repository map), whichever comes first
+- origin: defect log review, 2026-11-27 (user request: all outstanding work in the backlog)
+- why: open and fixed-but-unverified defects should never exist only in `qa/DEFECTS.md`; the link is now written by hand (`deferred: B-nn` on D-04, D-05, D-06, D-09 and D-10); make `deferred: B-nn` required on every defect whose status is `open` or `fixed`, naming an open backlog item that mentions the defect ID, check it in `test_qa_files.py`, and have the QA engineer fill it in when it logs a defect
+- added: 2026-11-27
+
+### B-37 Keep the gate and fitness tests out of the test engineer's reach, or make their changes visible
+- kind: decision
+- trigger: the first change in which a test engineer run edits a gate or fitness test (`test_architecture*.py`, `test_coverage_gate.py`, `test_maker_lanes.py`, `test_guard_makers.py`, `test_team_docs.py`, `test_team_profile.py`), or the next retro, whichever comes first
+- origin: code review of add-builder-agents (seen in passing), 2026-11-27
+- why: ADR-19 reserves the guard and gate scripts to the Lead, but the tests that police the lanes, the coverage floor and the size limits sit in the test engineer's lane; a maker could loosen them within its own lane, and the fingerprint would not notice; choose between protecting them in `test-write` (the Lead then writes fitness tests itself) and listing every maker change to them in G2; decide the same for lifecycle tooling inside the software engineer's lane (`scripts/architecture_candidates.py`, `scripts/qa_lib/`), which decides whether a review or QA runs (second code review, seen in passing)
+- added: 2026-11-27
+
+### B-38 The maker fingerprint does not cover ignored paths such as the virtual environment
+- kind: tooling
+- trigger: the first fingerprint mismatch or unexplained gate result in a BUILD with maker agents, or the next retro, whichever comes first
+- origin: code review of add-builder-agents (second pass, hypothesis), 2026-11-27
+- why: the Lead's fingerprint lists files with `git ls-files -co --exclude-standard`, so ignored paths are not seen; maker code run by the tests could drop a `.pth` file or `sitecustomize.py` into `.venv/` and change the Lead's own gate runs unseen; options: hash the installed packages' file list (`uv pip freeze` plus the `.pth` files), or rebuild the environment with `uv sync` before the Lead's gate run
+- added: 2026-11-27
+
 ## Done
+
+### B-34 Confirm the maker hooks fire in a real maker run
+- kind: tooling
+- closed: dropped: verified in the add-builder-agents smoke run once the new agents registered mid-session (test-write, code-write and maker-bash each denied a real agent's out-of-lane attempt)
+- date: 2026-11-27
 
 ### B-26 Put `scripts/` under the coverage gate
 - kind: tooling

@@ -32,6 +32,9 @@ script in Scripts exists. Detailed conventions stay in `CLAUDE.md` and `.claude/
 ## Paths
 
 - source: `src/tq/`
+- scripts: `scripts/`
+- guard and gate scripts (outside the software engineer's lane): `scripts/claude_guard.py`, `scripts/guard_makers.py`, `scripts/guard_shell.py`, `scripts/check_traceability.py`
+- user-visible text (what the UX reviewer checks): `src/tq/cli/`, `src/tq/render.py`, `src/tq/domain/errors.py`, `src/tq/domain/due/`, `src/tq/storage/failures.py`, `README.md`
 - tests: `tests/`
 - architecture tests: `tests/unit/test_architecture.py`
 - user docs and package tree: `README.md`
@@ -58,6 +61,8 @@ script in Scripts exists. Detailed conventions stay in `CLAUDE.md` and `.claude/
 - team folder: `docs/team/`
 
 The QA engineer is black-box: it must not read the source or the tests above (ADR-12).
+The maker agents' write lanes (tests for the test engineer; source and scripts for the
+software engineer) are set by the guard script, not by this file (ADR-19).
 
 ## Scripts
 

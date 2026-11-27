@@ -44,6 +44,7 @@ rules are in `qa/README.md`; `tests/unit/test_qa_files.py` checks them.
 - expected: `Fri 31 Dec 9999 23:59`, or, if the date is out of range, a message that says so; 9999-12-30 09:00 is accepted
 - actual: `tq: '9999-12-31 23:59' is not a real date and time.`, exit 1 (also `9999-12-31 00:00` and `dec 31 9999`, in TZ=UTC and TZ=Europe/Berlin). Low impact: no real user needs this date, but the message is untrue. A huge offset such as `+99999999d` gets the same message. Hypothesis: a calculation one day past the date overflows the largest representable year.
 - scenario: QA-033
+- deferred: B-19
 
 ### D-05 A due value that starts with a dash is reported as missing
 - severity: wrong
@@ -53,6 +54,7 @@ rules are in `qa/README.md`; `tests/unit/test_qa_files.py` checks them.
 - expected: the unrecognized-due-time error that lists the accepted forms (task-capture: reject unrecognized due formats; due-preview: same errors as add), exit 1
 - actual: `usage: tq when [-h] words [words ...]` and `tq when: error: the following arguments are required: words`, exit 2, although a word was given. `tq add call --due -1h` says `argument --due: expected at least one argument`. Both read as if nothing was typed. Hypothesis: the argument parser takes `-1h` for an option.
 - scenario: QA-034
+- deferred: B-19
 
 ### D-06 list accepts abbreviated view options
 - severity: rough
@@ -62,6 +64,7 @@ rules are in `qa/README.md`; `tests/unit/test_qa_files.py` checks them.
 - expected: a usage error, as for any argument other than `--done` or `--bin` (task-list: list accepts only a view option)
 - actual: shows the done view, exit 0 (`--bi` shows the bin). `tq add` also accepts abbreviations such as `--pri high`. Harmless in practice, but it differs from the spec and would make a future option starting with the same letters ambiguous.
 - scenario: QA-035
+- deferred: B-19
 
 ### D-07 A very long list of IDs ends in a traceback
 - severity: crash
@@ -95,7 +98,7 @@ rules are in `qa/README.md`; `tests/unit/test_qa_files.py` checks them.
 - scenario: QA-052
 - note: QA-052 is the closest the runner allows: ordinary contention from 16 commands at once, which never reaches the timeout; it is not tagged `@known` because it passes before and after the fix. The fix is verified by tests/e2e/test_failures_e2e.py with a real 6-second lock.
 - fixed-in: fix-database-errors
-
+- deferred: B-35
 
 ### D-10 An ID of several thousand digits gets an internal-sounding usage error, not "no such task"
 - severity: wrong
