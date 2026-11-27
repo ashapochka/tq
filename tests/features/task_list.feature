@@ -41,7 +41,8 @@ Feature: Task list
     Then the tasks are listed in the order "report", "chores", "errand"
 
   Scenario: Soonest due time first within a priority
-    Given the user has added `tq add later --due fri 5pm`
+    Given the local date is Tuesday 24 November 2026
+    And the user has added `tq add later --due fri 5pm`
     And the user has added `tq add sooner --due tomorrow 9am`
     When the user runs `tq list`
     Then the tasks are listed in the order "sooner", "later"
@@ -59,7 +60,8 @@ Feature: Task list
     Then the tasks are listed in the order "first", "second"
 
   Scenario: Priority outranks due time
-    Given the user has added `tq add urgent-later -p high --due fri 5pm`
+    Given the local date is Tuesday 24 November 2026
+    And the user has added `tq add urgent-later -p high --due fri 5pm`
     And the user has added `tq add soon-medium --due tomorrow 9am`
     When the user runs `tq list`
     Then the tasks are listed in the order "urgent-later", "soon-medium"
@@ -124,6 +126,7 @@ Feature: Task list
     Given the user has added `tq add buy milk`
     When the user runs `tq list` twice
     Then both runs print the same output
+    And each run prints the line `#1  -  -  buy milk`
     And the stored task is unchanged
 
   # Requirement: List accepts only a view option
@@ -138,6 +141,12 @@ Feature: Task list
     Given the user has added `tq add buy milk`
     When the user runs `tq list --done --bin`
     Then the command prints a usage error and exits with a non-zero status
+    And the command does not print the task list
+
+  Scenario: Abbreviated view option rejected
+    Given the user has added `tq add buy milk`
+    When the user runs `tq list --don`
+    Then the command prints a usage error naming `--don` and exits with status 2
     And the command does not print the task list
 
   # Requirement: Done and removed tasks are not listed

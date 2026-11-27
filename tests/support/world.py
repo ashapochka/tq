@@ -30,10 +30,16 @@ class World:
     exit_codes: list[int] = field(default_factory=list)
     outputs: list[str] = field(default_factory=list)  # stdout of every command run, in order
     tasks_before: list[dict[str, object]] = field(default_factory=list)  # snapshot for 'unchanged'
+    waiting_input: str = ""  # what standard input holds for a command that reads a line
+    long_id: str = ""  # the task ID of thousands of digits that the last command was given
+
+    fixed_now: datetime | None = None  # a moment given in UTC, whatever the local time zone is
 
     @property
     def now(self) -> datetime:
-        """The injected current time: the wall clock read in the local time zone."""
+        """The injected current time: a fixed moment, or the wall clock in the local time zone."""
+        if self.fixed_now is not None:
+            return self.fixed_now
         return self.wall_clock.astimezone()
 
     @property

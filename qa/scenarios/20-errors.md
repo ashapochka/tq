@@ -127,6 +127,20 @@ $ tq ADD x
 [exit 2]
 $ tq
 ! usage: tq <command> [options]
+! 
+! A minimalist task tracker.
+! 
+! options:
+!   -h, --help  show this help message and exit
+!   --version   show the installed version and exit
+! 
+! commands:
+!   add      add a task (see 'tq add --help')
+!   list     show the active tasks, most urgent first (--done, --bin for the others)
+!   done     mark tasks done; they leave the list and are kept
+!   rm       move tasks to the bin; nothing is erased
+!   restore  take tasks out of the bin
+!   when     show how a due time would be read, without adding a task
 [exit 2]
 $ tq list soon
 ! usage: tq list [-h] [--done | --bin]
@@ -233,17 +247,16 @@ $ tq done 9223372036854775807
 ! tq: There is no task #9223372036854775807.
 [exit 1]
 
-## QA-033 The last day of year 9999 can be previewed [due, when]
-- origin: R-01, corner-case class "Due times" (far future); defect D-04
-@known D-04
+## QA-033 The day before 31 Dec 9999 can be previewed, and that day is too far [due, when, errors]
+- origin: R-01, corner-case class "Due times" (far future); defect D-04; expectation changed by settle-add-and-due-behavior (the user chose an honest message over accepting the last day)
 $ tq when 9999-12-30 09:00
 Thu 30 Dec 9999 09:00
 $ tq when 9999-12-31 23:59
-Fri 31 Dec 9999 23:59
+! tq: '9999-12-31 23:59' is too far in the future; tq accepts due times before 31 Dec 9999.
+[exit 1]
 
 ## QA-034 A due value that starts with a dash is reported as an unrecognized due time [due, when, errors]
 - origin: R-01, corner-case class "Due times" (negative offset); defect D-05
-@known D-05
 $ tq when -1h
 ! tq: Unrecognized due time '-1h'. Use <ANY>
 [exit 1]
@@ -255,7 +268,6 @@ No tasks.
 
 ## QA-035 list refuses an abbreviated view option [list, args, errors]
 - origin: R-01, specs task-list (accepts only --done or --bin); defect D-06
-@known D-06
 $ tq add buy milk
 added #1  buy milk
 $ tq list --don

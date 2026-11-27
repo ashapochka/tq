@@ -5,6 +5,7 @@ and read arguments; running a command is done in ``tq.cli``.
 """
 
 import argparse
+import re
 
 from tq import COMMAND_NAME
 from tq.domain.due import ACCEPTED_FORMS_HELP
@@ -25,8 +26,9 @@ def split_at_double_dash(argv: list[str]) -> tuple[list[str], list[str]]:
 
 def top_parser() -> argparse.ArgumentParser:
     """Build the parser that only describes the available commands (for help text)."""
-    return argparse.ArgumentParser(
+    parser = argparse.ArgumentParser(
         prog=COMMAND_NAME,
+        allow_abbrev=False,
         usage=f"{COMMAND_NAME} <command> [options]",
         description="A minimalist task tracker.",
         epilog=(
@@ -40,11 +42,40 @@ def top_parser() -> argparse.ArgumentParser:
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
+    parser.add_argument(
+        "--version",
+        action="store_true",  # only listed in the help; ``_dispatch`` answers it
+        help="show the installed version and exit",
+    )
+    return parser
+
+
+def installed_version() -> str:
+    """The version of the installed ``tq`` package, from its metadata."""
+    # Imported here, not at the top: reading the metadata is slow, and only --version needs it.
+    import importlib.metadata
+
+    return importlib.metadata.version(COMMAND_NAME)
+
+
+def _dash_digit_words_are_values(parser: argparse.ArgumentParser) -> None:
+    """Make a word that starts with a dash and a digit (``-1h``, ``-5``) a value, never an option.
+
+    argparse already does this for words that are whole negative numbers. It decides with a
+    private pattern, ``_negative_number_matcher``, which has no public setting; widening it to
+    a dash and a digit is the smallest way to cover ``-1h`` too. The test
+    ``tests/unit/test_cli_dash_words.py`` runs the real command line, so it fails if a later
+    Python stops using the pattern.
+    """
+    parser._negative_number_matcher = re.compile(r"^-\d")
 
 
 def add_parser() -> argparse.ArgumentParser:
     """Build the parser for the options of ``add``."""
-    parser = argparse.ArgumentParser(prog=f"{COMMAND_NAME} add", description="Add a task.")
+    parser = argparse.ArgumentParser(
+        prog=f"{COMMAND_NAME} add", description="Add a task.", allow_abbrev=False
+    )
+    _dash_digit_words_are_values(parser)
     parser.add_argument(
         "title",
         nargs="*",
@@ -72,12 +103,29 @@ def when_parser() -> argparse.ArgumentParser:
     """Build the parser for ``when``."""
     parser = argparse.ArgumentParser(
         prog=f"{COMMAND_NAME} when",
+        usage=f"{COMMAND_NAME} when [-h] words [words ...]",
         description="Show how a due time would be read, without adding a task.",
+        allow_abbrev=False,
     )
+    _dash_digit_words_are_values(parser)
+    # nargs="*", not "+": argparse reports a missing word before an unknown option, and
+    # `when` must name the unknown option (see ``read_when_words``).
     parser.add_argument(
-        "words", nargs="+", help=f"the due time, as for --due: {ACCEPTED_FORMS_HELP}"
+        "words", nargs="*", help=f"the due time, as for --due: {ACCEPTED_FORMS_HELP}"
     )
     return parser
+
+
+def read_when_words(argv: list[str]) -> list[str]:
+    """Read the words of ``when``: a usage error names an unknown option, or a missing word."""
+    parser = when_parser()
+    args, extras = parser.parse_known_args(argv)
+    if extras:
+        parser.error(f"unrecognized arguments: {' '.join(extras)}")
+    if not args.words:
+        parser.error("the following arguments are required: words")
+    words: list[str] = args.words
+    return words
 
 
 def list_parser() -> argparse.ArgumentParser:
@@ -85,6 +133,7 @@ def list_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog=f"{COMMAND_NAME} list",
         description="Show the active tasks, most urgent first: priority, then soonest due time.",
+        allow_abbrev=False,
     )
     views = parser.add_mutually_exclusive_group()
     views.add_argument(
@@ -118,7 +167,9 @@ def restore_parser() -> argparse.ArgumentParser:
 
 def _ids_parser(command: str, description: str) -> argparse.ArgumentParser:
     """Build a parser for a command that takes one or more task IDs."""
-    parser = argparse.ArgumentParser(prog=f"{COMMAND_NAME} {command}", description=description)
+    parser = argparse.ArgumentParser(
+        prog=f"{COMMAND_NAME} {command}", description=description, allow_abbrev=False
+    )
     parser.add_argument(
         "ids",
         nargs="+",

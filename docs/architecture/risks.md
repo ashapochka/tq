@@ -10,6 +10,9 @@ closed, realized), likelihood and impact (low, medium, high), since (`YYYY-MM-DD
 statement (`If <condition>, then <consequence> for <driver or user>.`), mitigation
 (`avoid`, `reduce`, `transfer` or `accept`, a colon, the action), owner (a role), review
 (the trigger to look again) and links (`QS-nn`, `ADR-nn`, `B-nn`, `H-nn`, or `none`).
+A closed entry adds commits (`<hash>[, <hash>]`, full 40-character hashes), the commits
+that closed it (L-30). An entry closed without a commit of work, by an audit or a retro,
+says `without a commit` in its mitigation and needs no commits line.
 `tests/unit/test_arch_docs.py` checks the format.
 
 ## RK-01 Start-up time is unmeasured while a prompt hook is planned
@@ -18,9 +21,9 @@ statement (`If <condition>, then <consequence> for <driver or user>.`), mitigati
 - impact: medium
 - since: 2026-11-27, H-02
 - statement: If modules are added to the start-up path while no one re-measures start-up, then a prompt hook built for B-07 misses QS-06's 50 ms for the user at every prompt.
-- mitigation: reduce: run ADR-14's spike step 1 (installed command, 50 runs, median and p95) before deciding ADR-14, and record the figure in QS-06's measure
+- mitigation: reduce: a start-up import test in `tests/unit/test_architecture_rules.py` keeps `importlib.metadata` off ordinary commands (settle-add-and-due-behavior); run ADR-14's spike step 1 (installed command, 50 runs, median and p95) before deciding ADR-14, and record the figure in QS-06's measure
 - owner: solution architect
-- review: when B-07 or ADR-14 is taken up
+- review: when B-07 or ADR-14 is taken up, or a change adds work before command dispatch
 - links: QS-06, ADR-01, ADR-14, B-07
 
 ## RK-02 Storage failures are recognized from SQLite's message text
@@ -33,3 +36,25 @@ statement (`If <condition>, then <consequence> for <driver or user>.`), mitigati
 - owner: solution architect
 - review: when `requires-python` rises to 3.11 or later, or a failure test breaks after an upgrade
 - links: QS-02, ADR-16, ADR-02
+
+## RK-03 The unknown-time-zone check may warn about a valid TZ
+- status: open
+- likelihood: low
+- impact: medium
+- since: 2026-11-27, settle-add-and-due-behavior
+- statement: If `TZ` holds a form the C library accepts but the check does not recognize, or Python cannot read the system's zone files, then the user gets a false warning line on every command.
+- mitigation: reduce: accept zone names, a leading `:`, absolute paths and POSIX offset rules; stay silent when no zone database is found; one unit test per accepted form
+- owner: Lead
+- review: when a user or QA reports a warning for a TZ that works, or after a Python or WSL distribution upgrade
+- links: QS-04, B-21
+
+## RK-04 Dash-digit due values rely on a private argparse attribute
+- status: accepted
+- likelihood: low
+- impact: medium
+- since: 2026-11-27, settle-add-and-due-behavior
+- statement: If a Python upgrade renames or changes argparse's private `_negative_number_matcher`, then `--due -1h` and `tq when -1h` are read as options again and the user gets a misleading usage error, against QS-04.
+- mitigation: accept: `tests/unit/test_cli_dash_words.py` runs the real command line and fails on the new version before release; replace with a pre-pass in `cli/parsers.py` if it does
+- owner: solution architect
+- review: when `requires-python` rises, or `tests/unit/test_cli_dash_words.py` fails after a Python upgrade
+- links: QS-04, ADR-01

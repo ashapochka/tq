@@ -14,6 +14,9 @@ paths:
 - Days and weeks keep the clock time across daylight-saving changes.
 - Errors carry the data for hints, for example the words swallowed into the due
   text when the title was put after `--due`. Command-specific hint text belongs in
-  `cli` (ADR-16); the existing due hints move there in the change that settles B-21.
+  `cli`, built by `render` (ADR-16); a fitness test keeps commands and options out of
+  the strings of `domain`, `service` and `storage`.
+- Spaced am/pm (`5 pm`) is joined in `normalize`. Due times must be before 31 Dec 9999
+  local time (`DueTooFarError`); a date that does not exist is a different error.
 - The accepted forms are specified in `openspec/specs/task-capture` and
   explained for users in the README: change them together.

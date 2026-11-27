@@ -23,16 +23,13 @@ def test_the_ids_are_kept_on_the_error() -> None:
     assert TaskInBinError([2]).ids == [2]
 
 
-def test_a_task_in_the_bin_says_how_to_restore_it() -> None:
-    assert str(TaskInBinError([2])) == "Task #2 is in the bin; restore it first with: tq restore 2"
+def test_a_task_in_the_bin_is_named_without_a_command_line_hint() -> None:
+    # ADR-16 rule 2: the advice to run `tq restore` belongs to the command line layer.
+    assert str(TaskInBinError([2])) == "Task #2 is in the bin."
 
 
 def test_several_tasks_in_the_bin_are_all_named() -> None:
-    message = str(TaskInBinError([2, 5]))
-    assert message == (
-        "Task #2 is in the bin; restore it first with: tq restore 2. "
-        "Task #5 is in the bin; restore it first with: tq restore 5"
-    )
+    assert str(TaskInBinError([2, 5])) == "Task #2 is in the bin. Task #5 is in the bin."
 
 
 @pytest.mark.parametrize("error", [UnknownTaskError, TaskInBinError])

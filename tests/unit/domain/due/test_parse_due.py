@@ -1,12 +1,19 @@
 """Tests of parse_due as a whole: the forms, how they combine, and robustness."""
 
 import random
+import time
 from datetime import datetime, timedelta, timezone
 
 import pytest
 
 from tq.domain.due import ACCEPTED_FORMS_HELP, longest_valid_prefix, parse_due
-from tq.domain.errors import AmbiguousDueError, DueTimeError, UnrecognizedDueError
+from tq.domain.errors import (
+    AmbiguousDueError,
+    DefaultTimePassedError,
+    DueTimeError,
+    DueTooFarError,
+    UnrecognizedDueError,
+)
 
 TUESDAY_8AM = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)
 
@@ -90,9 +97,96 @@ def test_dates_and_times_that_do_not_exist_are_refused(text: str) -> None:
         parse_due(text, TUESDAY_8AM)
 
 
-def test_today_without_a_time_after_nine_asks_for_a_time() -> None:
-    with pytest.raises(DueTimeError, match="Give a time"):
+def test_today_without_a_time_after_nine_says_nine_has_passed() -> None:
+    with pytest.raises(DefaultTimePassedError) as caught:
         parse_due("today", utc(2026, 11, 24, 10, 0))
+    assert str(caught.value) == "Today at 09:00 has already passed."
+
+
+# --- am and pm as a separate word (D: spaced am/pm) --------------------------
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("5 pm", utc(2026, 11, 24, 17, 0)),
+        ("5:30 pm", utc(2026, 11, 24, 17, 30)),
+        ("fri 5:30 pm", utc(2026, 11, 27, 17, 30)),
+        ("12 am", utc(2026, 11, 25, 0, 0)),
+        ("12 PM", utc(2026, 11, 24, 12, 0)),
+        ("tomorrow at 9 am", utc(2026, 11, 25, 9, 0)),
+    ],
+)
+def test_am_and_pm_may_be_a_separate_word(text: str, expected: datetime) -> None:
+    assert parse_due(text, TUESDAY_8AM) == expected
+
+
+def test_a_month_day_followed_by_pm_is_not_read_as_a_time() -> None:
+    with pytest.raises(UnrecognizedDueError):
+        parse_due("dec 5 pm", TUESDAY_8AM)
+
+
+# --- the end of the calendar (D-04) ------------------------------------------
+
+TOO_FAR = "is too far in the future; tq accepts due times before 31 Dec 9999."
+
+
+@pytest.mark.parametrize("text", ["9999-12-31 23:59", "9999-12-31 00:00", "+99999999d"])
+def test_a_due_time_on_or_after_31_december_9999_is_too_far(text: str) -> None:
+    with pytest.raises(DueTooFarError) as caught:
+        parse_due(text, TUESDAY_8AM)
+    assert str(caught.value) == f"{text!r} {TOO_FAR}"
+
+
+def test_the_too_far_message_quotes_the_value_without_surrounding_spaces() -> None:
+    with pytest.raises(DueTooFarError, match=r"^'\+99999999d' is too far"):
+        parse_due("  +99999999d ", TUESDAY_8AM)
+
+
+def test_an_offset_too_large_to_compute_is_too_far_not_unreal() -> None:
+    with pytest.raises(DueTooFarError):
+        parse_due("+999999999999999999d", TUESDAY_8AM)
+
+
+def test_the_last_minute_before_31_december_9999_is_accepted() -> None:
+    assert parse_due("9999-12-30 23:59", TUESDAY_8AM) == utc(9999, 12, 30, 23, 59)
+
+
+def test_the_limit_is_judged_on_the_local_date(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("TZ", "Etc/GMT-3")  # UTC+03:00: 23:30 UTC on 30 Dec is 02:30 on 31 Dec
+    time.tzset()
+    try:
+        with pytest.raises(DueTooFarError):
+            parse_due("+2h", utc(9999, 12, 30, 21, 30))
+    finally:
+        monkeypatch.undo()
+        time.tzset()
+
+
+@pytest.mark.parametrize("zone", ["UTC", "Europe/Berlin", "Etc/GMT+12"])
+def test_a_date_in_year_1_is_in_the_past_not_too_far(
+    zone: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    text = shown = "0001-01-01 00:30"  # the message shows the date as typed
+    monkeypatch.setenv("TZ", zone)
+    time.tzset()
+    try:
+        with pytest.raises(DueTimeError) as caught:
+            parse_due(text, TUESDAY_8AM)
+    finally:
+        monkeypatch.undo()
+        time.tzset()
+    assert not isinstance(caught.value, DueTooFarError)
+    assert str(caught.value) == (
+        f"The due time {shown} is in the past or now. It must be in the future."
+    )
+
+
+@pytest.mark.parametrize("text", ["2026-02-30", "2026-13-45 25:99", "feb 30"])
+def test_a_date_that_does_not_exist_is_still_not_a_real_date(text: str) -> None:
+    with pytest.raises(DueTimeError, match="is not a real date and time") as caught:
+        parse_due(text, TUESDAY_8AM)
+    assert not isinstance(caught.value, DueTooFarError)
 
 
 @pytest.mark.parametrize("text", ["+0m", "in 0 hours", "2020-01-01 09:00", "2020-01-01"])

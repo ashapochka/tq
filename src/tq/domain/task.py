@@ -1,5 +1,6 @@
 """Domain layer: the task value object, its state, and the rules for task titles."""
 
+import unicodedata
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -84,19 +85,20 @@ class Outcome:
 def validate_title(raw: str) -> str:
     """Check a title entered by the user and return it cleaned up.
 
-    Leading and trailing whitespace is removed. Whitespace inside the title is
-    kept exactly as typed.
+    Each control character (U+0000-U+001F and U+007F-U+009F: tab, line break, Ctrl-A,
+    DEL and the rest) becomes one space. Then leading and trailing whitespace is
+    removed. Other whitespace inside the title is kept exactly as typed.
 
     Args:
         raw: The title as the user typed it.
 
     Returns:
-        The trimmed title.
+        The cleaned title.
 
     Raises:
         InvalidTitleError: If nothing is left after trimming.
     """
-    title = raw.strip()
+    title = "".join(" " if unicodedata.category(char) == "Cc" else char for char in raw).strip()
     if not title:
         raise InvalidTitleError("A title is required.")
     return title

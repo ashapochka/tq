@@ -12,11 +12,14 @@ from tq.domain.views import View
 from tq.render import (
     NO_DONE_TASKS,
     NOTHING_IN_BIN,
+    TITLE_FIRST_HINT,
     format_confirmation,
     format_done,
     format_due,
+    format_give_a_time,
     format_removed,
     format_restored,
+    format_task_in_bin,
     format_task_table,
 )
 
@@ -250,6 +253,37 @@ def test_format_restored_says_what_was_restored() -> None:
 
 def test_format_restored_says_so_when_it_was_not_in_the_bin() -> None:
     assert format_restored(Outcome(stamped(), False)) == "#3 is not in the bin"
+
+
+# --- hints about the command line (ADR-16 rules 1 and 2) --------------------------
+
+
+def test_the_title_first_hint() -> None:
+    assert TITLE_FIRST_HINT == (
+        "If the rest is your title, put the title first, or write -- after the due time."
+    )
+
+
+@pytest.mark.parametrize(
+    ("example", "expected"),
+    [
+        ("--due today 17:00", "Give a time, for example: --due today 17:00."),
+        ("tq when today 17:00", "Give a time, for example: tq when today 17:00."),
+    ],
+)
+def test_format_give_a_time(example: str, expected: str) -> None:
+    assert format_give_a_time(example) == expected
+
+
+def test_format_task_in_bin_names_the_command_that_restores_the_task() -> None:
+    assert format_task_in_bin([5]) == "Task #5 is in the bin; restore it first with: tq restore 5"
+
+
+def test_format_task_in_bin_joins_several_tasks_with_a_full_stop_and_a_space() -> None:
+    assert format_task_in_bin([2, 5]) == (
+        "Task #2 is in the bin; restore it first with: tq restore 2. "
+        "Task #5 is in the bin; restore it first with: tq restore 5"
+    )
 
 
 # --- the done and bin views ------------------------------------------------------

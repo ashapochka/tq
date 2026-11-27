@@ -74,6 +74,7 @@ heading.
 - actual: what happens
 - scenario: QA-031
 - fixed-in: <change name>              (fixed or verified; archived, or in progress)
+- commits: <hash>[, <hash>]            (fixed or verified: the full 40-character hashes of the commits with the fix, added at the change's CLOSE; required once that change is archived)
 - deferred: B-18                       (an open defect knowingly postponed: needs a backlog item)
 - reason: why                          (wontfix)
 ```

@@ -5,14 +5,49 @@ store) but nothing about how the command line looks or how the database works.
 """
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import datetime
 
-from tq.domain.priority import DEFAULT_PRIORITY, parse_priority
+from tq.domain.priority import DEFAULT_PRIORITY, Priority, parse_priority
 from tq.domain.task import Outcome, Task, validate_title
 from tq.domain.task_ids import check_id_count
 from tq.domain.views import View, select
 from tq.service.due_text import check_due_text
 from tq.storage.task_store import TaskStore
+
+
+@dataclass(frozen=True)
+class NewTask:
+    """A task checked and ready to store: clean title, due moment in UTC or None, priority."""
+
+    title: str
+    due: datetime | None
+    priority: Priority
+
+
+def check_new_task(
+    title: str, due_text: str | None, now: datetime, priority_text: str | None = None
+) -> NewTask:
+    """Check the title, priority and due text in that order; raise the first error.
+
+    Args:
+        title: The title as typed.
+        due_text: The text of the ``--due`` option, or ``None`` for no due time.
+        now: The current time. Must be timezone-aware.
+        priority_text: The text of the ``--priority`` option, or ``None`` for medium.
+
+    Returns:
+        The task, ready for ``TaskService.store_new_task``.
+
+    Raises:
+        InvalidTitleError: If the title is empty.
+        InvalidPriorityError: If the priority text is not accepted.
+        DueTimeError: If the due text is not accepted or not in the future.
+    """
+    clean_title = validate_title(title)
+    priority = DEFAULT_PRIORITY if priority_text is None else parse_priority(priority_text)
+    due = None if due_text is None else check_due_text(due_text, now)
+    return NewTask(clean_title, due, priority)
 
 
 class TaskService:
@@ -60,10 +95,19 @@ class TaskService:
             DueTimeError: If the due text is not accepted or not in the future.
             ValueError: If ``now`` is not timezone-aware.
         """
-        clean_title = validate_title(title)
-        priority = DEFAULT_PRIORITY if priority_text is None else parse_priority(priority_text)
-        due = None if due_text is None else check_due_text(due_text, now)
-        return self._store.add(clean_title, due, now, priority)
+        return self.store_new_task(check_new_task(title, due_text, now, priority_text), now)
+
+    def store_new_task(self, new: NewTask, now: datetime) -> Task:
+        """Store a task that ``check_new_task`` has accepted.
+
+        Args:
+            new: The checked task.
+            now: The creation time. Must be timezone-aware.
+
+        Returns:
+            The stored task, with its newly assigned ID.
+        """
+        return self._store.add(new.title, new.due, now, new.priority)
 
     def list_tasks(self, view: View = View.ACTIVE) -> list[Task]:
         """Return the tasks of one view of the list. Nothing is changed.

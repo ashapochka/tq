@@ -42,7 +42,8 @@ def expected_due(phrase: str, today: date) -> datetime:
     * ``Friday at HH:MM`` (the first such weekday from today on, today included),
       optionally followed by ``of the same week``
     * ``next Monday at HH:MM`` (the first such weekday after today)
-    * ``15 December 2026 at HH:MM``
+    * ``15 December 2026 at HH:MM``, with an optional weekday before the day
+      (``Monday 30 November 2026 at 09:00``) and an optional ``local time`` at the end
 
     Args:
         phrase: The wording used in the scenario.
@@ -65,7 +66,10 @@ def expected_due(phrase: str, today: date) -> datetime:
         start = today + timedelta(days=1 if match.group(1) else 0)
         ahead = (WEEKDAYS.index(match.group(2)) - start.weekday()) % 7
         return at(start + timedelta(days=ahead), int(match.group(3)), int(match.group(4)))
-    pattern = rf"(\d{{1,2}}) ({_MONTH_PATTERN}) (\d{{4}}) at (\d{{2}}):(\d{{2}})"
+    pattern = (
+        rf"(?:(?:{_WEEKDAY_PATTERN}) )?(\d{{1,2}}) ({_MONTH_PATTERN}) (\d{{4}}) "
+        r"at (\d{2}):(\d{2})(?: local time)?"
+    )
     if match := re.fullmatch(pattern, phrase):
         day = date(int(match.group(3)), MONTHS.index(match.group(2)) + 1, int(match.group(1)))
         return at(day, int(match.group(4)), int(match.group(5)))

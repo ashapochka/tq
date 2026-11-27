@@ -8,7 +8,12 @@ not work in progress (that is an OpenSpec change).
   "someday". An item whose trigger never fires is dropped, with one line saying why.
 - Kinds: `spec`, `code`, `tooling`, `decision`, `feature`, `data`.
 - IDs are never reused. Closing an item moves its block to Done with
-  `closed: change <archived-change-name>` or `closed: dropped: <reason>`.
+  `closed: change <archived-change-name>` or `closed: dropped: <reason>`, and
+  `commits: <hash>[, <hash>]` with the full 40-character hashes of the commits that did
+  the work (L-30): a change's commits, or the commit of work done directly. Work done
+  outside a change is committed first; the item moves to Done, with that hash, in a
+  second commit. A dropped item needs one too, unless its reason says `no work in this repository`. Items closed before the rule are listed as exempt in
+  `tests/unit/test_backlog.py`.
 - Code comments that defer work are written `TODO(B-nn)` and name an open item.
 - `tests/unit/test_backlog.py` checks this format.
 
@@ -16,9 +21,9 @@ not work in progress (that is an OpenSpec change).
 
 ### B-01 Split task-capture into capture and a due-expression capability
 - kind: spec
-- trigger: before adding or changing any due-time form
+- trigger: before adding or changing any due-time form after settle-add-and-due-behavior (which added `5 pm` without the split, by the user's choice at its PROPOSE)
 - origin: spec-review 2026-11-24 (cohesion)
-- why: 14 of its 22 requirements are due-expression grammar, shared with `tq when`; a grammar change edits the 320-line add spec
+- why: 14 of its 22 requirements are due-expression grammar, shared with `tq when`; a grammar change edits the 320-line add spec; the whole-spec review of 2026-11-27 (F-05) found it again at 340 lines and also proposed moving "Durable and atomic storage" next to failure-reporting; the user chose to keep it in the backlog rather than split during the B-21 + B-19 + B-31 change
 - added: 2026-11-24
 
 ### B-02 Settle store and due-input wording across the specs
@@ -109,7 +114,7 @@ not work in progress (that is an OpenSpec change).
 - kind: tooling
 - trigger: when a QA run needs one of them
 - origin: first QA run, 2026-11-26
-- why: the runner cannot yet set up an empty database file, a database from a newer version, left-over WAL files, a directory where the file should be, or a data path under /mnt; cannot change the time zone partway through a scenario; cannot interrupt or kill a command; and `@stdin` cannot carry a tab, a control character or a whitespace-only line; also, from the QA smoke run of add-team-profile: `--explore` prints nothing (exit 0) when a scratch heading is not `## QA-nnn title [tags]` (say "no scenarios found"), and the QA engineer cannot list the scenario files (name them in `qa/README.md` or let the runner print them); from R-05 (gate-script-coverage): `@env` applies to the whole scenario, commands before its line included, and the last line for a name wins, which `qa/README.md` does not say; so the charter's "Travel" session and the spec scenario "Due time keeps its meaning when the time zone changes" cannot be scripted (document the scope, or add a per-command form)
+- why: the runner cannot yet set up an empty database file, a database from a newer version, left-over WAL files, a directory where the file should be, or a data path under /mnt; cannot change the time zone partway through a scenario; cannot interrupt or kill a command; and `@stdin` cannot carry a tab, a control character or a whitespace-only line; also, from the QA smoke run of add-team-profile: `--explore` prints nothing (exit 0) when a scratch heading is not `## QA-nnn title [tags]` (say "no scenarios found"), and the QA engineer cannot list the scenario files (name them in `qa/README.md` or let the runner print them); from R-05 (gate-script-coverage): `@env` applies to the whole scenario, commands before its line included, and the last line for a name wins, which `qa/README.md` does not say; so the charter's "Travel" session and the spec scenario "Due time keeps its meaning when the time zone changes" cannot be scripted (document the scope, or add a per-command form); from R-12 (settle-add-and-due-behavior): a blank standard-error line is written `! ` with a trailing space, which a whitespace-trimming editor breaks, and `<BLANK>` does not work after `!`
 - added: 2026-11-26
 
 ### B-21 Decide on the QA observations
@@ -208,6 +213,97 @@ not work in progress (that is an OpenSpec change).
 - trigger: the next change that edits the estimates checker in `tests/unit/test_team_docs.py`
 - origin: code review of add-architecture-method-skills (fixes pass, F-01), 2026-11-27
 - why: the two `_is_date` guards keep a malformed Archived cell from also raising a name-date or ordering problem, but the samples only assert that the expected text is among the problems, so dropping either guard survives; add a test that a sample with `26 Nov` as its Archived date gives exactly one problem, "Archived must be a date"
+- added: 2026-11-27
+
+### B-52 Boundary and wrong-ID scenarios for `rm` and `restore`
+- kind: spec
+- trigger: the next change that edits the `task-removal` spec
+- origin: spec-review 2026-11-27 (F-06, coverage gap)
+- why: `done` has "Exactly 1000 IDs accepted by done" and "Text that is not an ID refused", but `rm` and `restore` are exercised only at 1001 IDs and never with text such as `tq rm milk`, so an off-by-one in their limit would pass; add "Exactly 1000 IDs accepted by rm" and "Text that is not an ID refused by rm" (and the restore equivalents)
+- added: 2026-11-27
+
+### B-53 Say what a multi-ID `done`, `rm` or `restore` does when some tasks are already in that state
+- kind: spec
+- trigger: the next change that edits the `task-completion` or `task-removal` spec
+- origin: spec-review 2026-11-27 (F-08, coverage gap)
+- why: every "twice is harmless" scenario names one ID; for `tq done 1 2` with #1 already done and #2 active, no scenario says whether #2 is marked done, which line each ID gets or the exit status, and "changes nothing" can be read as covering the whole command; add one mixed scenario per command
+- added: 2026-11-27
+
+### B-54 One owner for ID non-reuse, and what `list --bin` shows of a removed task
+- kind: spec
+- trigger: the next change that edits the `task-removal` spec or the "Task identifiers are never reused" requirement
+- origin: spec-review 2026-11-27 (F-11, overlap)
+- why: task-capture and task-removal both define that IDs are never reused, and task-capture's "tasks that no longer exist" names no state now that removed tasks stay in the bin; task-removal's "which `list --bin` shows" reads as if the bin view shows the due time, but "Show the bin" shows the removal time in its place; keep non-reuse in task-capture, point to it from task-removal, and narrow the phrase to the removal time
+- added: 2026-11-27
+
+### B-55 Move the time-zone-change scenario to task-list
+- kind: spec
+- trigger: the next change that edits task-list's "Show due times in local time", or with B-01, whichever comes first
+- origin: spec-review 2026-11-27 (F-12, overlap)
+- why: task-capture's "Due time keeps its meaning when the time zone changes" checks `tq list` output, which task-list owns; the date format ("adding the year only when it is not the current year") is also stated three times (confirmation, list, `when`); move the scenario under task-list and consider one shared statement of the format
+- added: 2026-11-27
+
+### B-56 The `/mnt` refusal for every command, in the failure-reporting format
+- kind: spec
+- trigger: with B-20 when the QA runner gains a data path under `/mnt`, or with B-50, whichever comes first
+- origin: spec-review 2026-11-27 (F-13, coverage gap)
+- why: the refusal of a data location under `/mnt` applies to every command but only `tq add` has a scenario, and its THEN says only "prints an error", so it is undecided whether it follows failure-reporting's one line starting `tq: `; add a `tq list` variant and state the format (or move the requirement into failure-reporting)
+- added: 2026-11-27
+
+### B-57 task-priority's Purpose names reminders, which no spec defines
+- kind: spec
+- trigger: the next change that edits the `task-priority` spec, or with B-07 (notifications), whichever comes first
+- origin: spec-review 2026-11-27 (F-15, stale purpose)
+- why: the Purpose says priority is kept "so later views and reminders can use it"; only the task list uses it; replace with "the task list", or keep "reminders" if B-07 defines them
+- added: 2026-11-27
+
+### B-58 Say which instant a repeated local time means (the autumn daylight-saving overlap)
+- kind: spec
+- trigger: the next change that edits due-time resolution or "Display times in local time", or with B-01, whichever comes first
+- origin: spec review of settle-add-and-due-behavior, 2026-11-27 (F-14, coverage gap)
+- why: settle-add-and-due-behavior specifies the spring gap (a skipped time moves forward) but not the autumn overlap: `2027-10-31 02:30` in Europe/Berlin happens twice, and no scenario says whether the first or the second instant is stored; decide, then add a requirement and a scenario
+- added: 2026-11-27
+
+### B-59 The version number lives in one configuration file and is substituted everywhere
+- kind: tooling
+- trigger: the next change that bumps the version or adds a place that names it, whichever comes first
+- origin: the user, during the BUILD of settle-add-and-due-behavior, 2026-11-27
+- why: the user: "specific current version number must be configured in a single place in the repo (make a config file for values like that) and substituted across the repo (in tq sources, in the tests of all kinds, in the documentation)"; today `0.1.0` is written in `pyproject.toml` (with `uv.lock` derived from it), and settle-add-and-due-behavior adds `tq --version`, which reads the installed package's metadata, but its spec scenario and Gherkin ("Version shown" in `program-help`, `tests/features/program_help.feature`) and its design name `0.1.0` literally, as does the README usage line for `tq --version`; make one config file for values like this (the version first), have `pyproject.toml`, the source, every test layer and the docs take it from there (a generated or checked copy where a file cannot read it), and add a test that no other file names the version literally
+- added: 2026-11-27
+
+### B-60 Decide whether the prompt audit gets its own agent and skills
+- kind: decision
+- trigger: retro R-03, or the next change that edits the prompt-audit step of the `change-lifecycle` skill, whichever comes first
+- origin: the user, during the VERIFY of settle-add-and-due-behavior, 2026-11-27
+- why: the user: "evaluate the need to create a specializad agent and skills for prompt-audit which is currently run by a general purpose agent"; today the lifecycle's VERIFY starts a general-purpose agent on opus / high and spells out its whole brief in the skill (read-only, diff-first, findings format, work record), so the brief is retyped per run, its tools are not limited by a definition, it has no roster row or retro rules, and its checks (contradictions, steps an agent cannot follow, project terms in core files, formats against their tests) live in no skill; weigh a `prompt-auditor` agent (read-only tools, a tier in the roster) and a `prompt-audit` checklist skill against the current setup, using the cost and findings of the prompt-audit runs in the ledger (settle-add-and-due-behavior's included), and record the choice (an ADR if it changes ADR-17's team core)
+- added: 2026-11-27
+
+### B-61 Polish the command-line wording that settle-add-and-due-behavior moved or touched
+- kind: spec
+- trigger: the next change that edits a hint in `render.py`, the top-level dispatch in `cli/__init__.py`, or the `add` options
+- origin: UX review and QA run R-12 of settle-add-and-due-behavior, 2026-11-27
+- why: ADR-16 rule 5 keeps wording changes out of a move, so these wait for a spec change: (1) with several IDs, `done`'s restore hint glues the sentence's full stop to the command (`tq restore 1.` is not a task ID) and gives one restore per task, though `restore` takes several; one hint `Restore them first with: tq restore 1 2` reads better; (2) `add`'s "give a time" example is an option fragment (`--due today 17:00`) while `when`'s is a whole command, and it shows for `--due 2026-11-24` too; (3) `tq --versoin` or `tq -V` gets "unknown command", calling an option a command; (4) QA saw `tq --version x` and `tq --version --help` print the version, and `13 pm` or `0 am` get "is not a real date and time" without the accepted forms (QA also saw `-p=high` accepted, which the fixes pass of the same change now refuses); (5) the UX rerun: `-phigh` and `-p=high` are now refused with the title hint only, so add a second line such as `tq add: for a priority, write -p high (with a space).`, built in `render`, with a scenario; (6) the architecture rerun: reading `add`'s arguments is split between `cli/parsers.py` and `cli/capture.py` (`_parse_add_arguments`, `_short_option_lookalike`); move both to `parsers.py` as `read_add_arguments`, next to `read_when_words`, with no behavior change, and cover `add x --priority -hot`, which the tests skip; decide each, then specify it
+- added: 2026-11-27
+
+### B-62 One way to add a task in the service
+- kind: code
+- trigger: the next change that edits adding a task in `service/tasks.py` (B-01 or a new `add` option), whichever comes first
+- origin: architecture review and code review of settle-add-and-due-behavior, 2026-11-27
+- why: `add_command` now calls `check_new_task` and then `TaskService.store_new_task`, so `TaskService.add_task` has no caller under `src/` and survives for 34 test calls; a later change to adding a task has to keep both paths in step, and a test of `add_task` does not show what users get; remove it and point its tests at the two steps (test engineer first), or record why it stays
+- added: 2026-11-27
+
+### B-63 Five minor points from the fixes-pass code review of settle-add-and-due-behavior
+- kind: code
+- trigger: the next change that edits `domain/due/resolve.py`, `cli/capture.py`'s argument reading (with B-61), or `tests/unit/test_architecture_rules.py`, whichever comes first
+- origin: code review rerun of settle-add-and-due-behavior, 2026-11-27 (second-round findings, sent to G2 as they were)
+- why: (1) the "is in the past or now" sentence is built in two places with two date forms: `_at` writes `0001-01-01 00:30`, `require_future` writes `DISPLAY_FORMAT`, which shows year 999 as `999-01-01`; one `_past_error(moment)` helper for both, a `0999-01-01 09:00` case, and the design's "as typed" corrected; (2) `_short_option_lookalike` skips the word after `-p`, but no test can tell the skip from its removal (mutation `is_value_of_priority = False` survives): pin `add call -p -hot` or remove the skip; (3) the fitness checker's bare-`--` pattern misses a quoted `'--'` or `(--)`: use `(?<![\w-])--(?![\w-])` with those samples; (4) `run_probe` in the start-up fitness test discards the child's stderr when it crashes: assert the return code with stderr first; (5) `tests/unit/test_qa_files.py` writes the archive match twice (`_is_archived`, `_status_problems`): use one
+- added: 2026-11-27
+
+### B-64 Route every read of external persistent data through storage, in dedicated classes
+- kind: decision
+- trigger: the next change (the user put it first, at the G2 of settle-add-and-due-behavior)
+- origin: the user's decision 1 at the G2 of settle-add-and-due-behavior, 2026-11-27
+- why: the user: "reading environment, tz database, etc. should also go through the storage layer, having dedicated classes for that, so we do not springle persistant external data access all over the code"; today `cli/__init__.py` reads `os.environ` for the TZ warning, `cli/time_zone.py` reads the system zone database and checks paths, and `cli/parsers.py`'s `installed_version()` reads the package metadata, while `storage/paths.py` already reads `XDG_DATA_HOME`; this replaces the architecture review's proposal (F-02) to clarify ADR-04 so that `cli` may read process configuration, which the user declined; run `/architect decide` for a record that amends or supersedes ADR-04 (what counts as external persistent data: environment variables, the zone database, package metadata, later B-59's configuration file), then move those reads into storage classes test-first, with a fitness test that no module outside `tq.storage` reads `os.environ`, `zoneinfo`, `importlib.metadata` or the file system; the start-up import test (RK-01) must keep passing
 - added: 2026-11-27
 
 ## Done

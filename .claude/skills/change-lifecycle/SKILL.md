@@ -271,13 +271,17 @@ a further request:
 1. Set every `proposed` ADR of this change to `accepted` (file and index), write each
    accepted register entry to the risk register (profile: Paths) and apply each accepted
    change to an existing one, as the architect command says, and commit the change.
-2. Archive it (the archive guidance in `openspec/config.yaml` applies).
+2. Archive it (the archive guidance in `openspec/config.yaml` applies). Every item the
+   change closes gets a `commits` line with the full 40-character hash of the commit from
+   step 1, preceded by any earlier commit of this change's work (made on the user's
+   request before CLOSE): each backlog item moved to Done, each defect it fixed, each
+   register entry it closed (profile: Paths; L-30).
 3. Harvest with the agent costs script (profile: Scripts), and append the change's row to
    the estimates record (profile: Paths).
 4. Record in the lessons record every workflow correction the user gave during this change
    that is not there yet (ADR-20).
-5. Commit the archive, the ledger, the work records, the estimates record and the lessons
-   record together.
+5. Commit the archive, the ledger, the work records, the estimates record, the lessons
+   record and the `commits` lines of step 2 (backlog, defect log, risk register) together.
 
 Push only when asked. Then check whether the retro is due.
 

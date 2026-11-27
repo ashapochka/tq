@@ -273,3 +273,15 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - applied in:
   - core: `.claude/agents/solution-architect.md` (Method skills by mode)
   - adapter: `tests/unit/test_team_profile.py` (the method-skill tests); on a new project: keep the tests that the agent names its method skills by path, that none has `allowed-tools`, and that no agent's frontmatter lists them
+
+## L-30 A closed item names the commits that closed it
+- kind: user-correction
+- status: applied
+- since: 2026-11-27, the BUILD of settle-add-and-due-behavior
+- evidence: the user: "make it a rule - when a backlog item, defect, or other similar item is moved to done, add a commit id/ids which made it done to this item"; before this, a Done item named only its archived change (`closed: change <name>`), so finding the code that closed it meant searching the history
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (CLOSE, step 2)
+  - adapter: `BACKLOG.md` (the rules at the top); on a new project: the backlog's closing rule names the commits field, the phrase that exempts a no-work drop and the exempt list; measure: the format test refuses a sample Done item without the field
+  - adapter: `qa/README.md` (the defect format); on a new project: the defect format has a commits field for fixed and verified defects; measure: the format test refuses a sample defect of an archived change without it
+  - adapter: `docs/architecture/risks.md` (the entry format); on a new project: the register format has a commits field for closed entries and names the phrase `without a commit`; measure: the format test refuses a sample closed entry without either
+  - adapter: `tests/unit/test_backlog.py`, `tests/unit/test_qa_files.py`, `tests/unit/test_arch_docs.py` (the commits checks); on a new project: each format test requires commits on every item closed after the rule (a defect once its change is archived), names the phrase that exempts a closure without work, and keeps an exempt list for those closed before; measure: the test fails on a closed item without commits

@@ -69,6 +69,19 @@ Feature: Task priority
     Then the confirmation line shows the new task's ID and the title `buy milk`
     And the confirmation line contains none of `[high]`, `[medium]` and `[low]`
 
+  # Requirement: A repeated priority option keeps the last value
+
+  Scenario: Second priority option wins
+    Given no task has been added yet
+    When the user runs `tq add report -p high -p low`
+    Then a task titled "report" is created with the priority low
+    And the command prints the line `added #1  report  [low]`
+
+  Scenario: Invalid first priority option is not checked
+    Given no task has been added yet
+    When the user runs `tq add report -p urgent -p high`
+    Then the command prints the line `added #1  report  [high]`
+
   # Requirement: Existing data survives the upgrade
 
   Scenario: Database from before priorities

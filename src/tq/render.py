@@ -28,6 +28,41 @@ _COLUMN_GAP = "  "
 _NOTHING = "-"  # shown for medium priority and for a missing due time
 
 
+TITLE_FIRST_HINT = "If the rest is your title, put the title first, or write -- after the due time."
+"""The advice ``add`` gives when ``--due`` swallowed title words."""
+
+
+def format_give_a_time(example: str) -> str:
+    """Write the hint that follows "Today at 09:00 has already passed.", ending with ``example``."""
+    return f"Give a time, for example: {example}."
+
+
+def format_dash_title_hint(word: str) -> str:
+    """The line after a usage error for ``add``, for a title word that looks like an option."""
+    return f"{COMMAND_NAME} add: if '{word}' is part of the title, write -- before the title words."
+
+
+def format_unknown_time_zone(value: str) -> str:
+    """The warning that ``TZ`` names no known time zone, so times are read and shown in UTC."""
+    return (
+        f"{COMMAND_NAME}: warning: TZ is '{value}', which is not a known time zone; "
+        "times are read and shown in UTC."
+    )
+
+
+def format_version(version: str) -> str:
+    """The ``--version`` line: the program name and its installed version."""
+    return f"{COMMAND_NAME} {version}"
+
+
+def format_task_in_bin(ids: Sequence[int]) -> str:
+    """The refusal of ``done`` for tasks in the bin, with the command that restores each."""
+    return ". ".join(
+        f"Task #{task_id} is in the bin; restore it first with: {COMMAND_NAME} restore {task_id}"
+        for task_id in ids
+    )
+
+
 def format_due(due: datetime, now: datetime) -> str:
     """Write a moment in local time as weekday, day, month, [year,] time: ``Fri 27 Nov 17:00``.
 

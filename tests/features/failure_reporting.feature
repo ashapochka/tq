@@ -41,3 +41,54 @@ Feature: Failure reporting
     Then nothing is written to standard error
     And the command exits with status 141
     And `tq list --done` lists the tasks "first" and "second"
+
+  # Requirement: A closed output pipe ends quietly
+
+  Scenario: Reader of add output goes away
+    When the user runs `tq add some title` and the program reading its output has already closed the pipe
+    Then nothing is written to standard error
+    And the command exits with status 141
+    And `tq list` prints the line `#1  -  -  some title`
+
+  Scenario: Reader goes away before the title is asked for
+    Given the line `call mom` is waiting on standard input
+    When the user runs `tq add` with no title words and the program reading its output has already closed the pipe
+    Then nothing is written to standard error
+    And the command exits with status 141
+    And `tq list` prints `No tasks.`
+
+  # Requirement: Mistakes in an add command are reported before the database is used
+
+  Scenario: Empty title reported although the database is unusable
+    Given the task database file holds text that is not a database
+    When the user runs `tq add "   "`
+    Then the command prints an error saying a title is required and exits with status 1
+    And the file's content is unchanged
+
+  Scenario: Bad due value reported although the database is unusable
+    Given the task database file holds text that is not a database
+    When the user runs `tq add call --due blah`
+    Then the command prints an error listing the accepted due formats and exits with status 1
+    And the file's content is unchanged
+
+  Scenario: Bad priority reported although the database is unusable
+    Given the task database file holds text that is not a database
+    When the user runs `tq add call -p urgent`
+    Then the command prints an error listing the accepted priority values and exits with status 1
+    And the file's content is unchanged
+
+  # Requirement: An unknown time zone is reported
+
+  Scenario: Unknown time zone warned about
+    Given `TZ` is set to `Nowhere/Land`
+    And the current time is 2026-11-24 08:00 UTC
+    When the user runs `tq when 2026-11-25 09:00`
+    Then standard error is the line `tq: warning: TZ is 'Nowhere/Land', which is not a known time zone; times are read and shown in UTC.`
+    And the command prints `Wed 25 Nov 09:00` and exits with status 0
+
+  Scenario: Time zone written as an offset rule is not warned about
+    Given `TZ` is set to `UTC-3`, the rule for three hours ahead of UTC
+    And the current time is 2026-11-24 08:00 UTC
+    When the user runs `tq when +1h`
+    Then the command prints `Tue 24 Nov 12:00` and exits with status 0
+    And nothing is written to standard error

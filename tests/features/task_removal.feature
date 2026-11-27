@@ -114,6 +114,7 @@ Feature: Task removal
 
   Scenario: One unknown ID changes nothing for restore
     Given the local date is Tuesday 24 November 2026
+    And the local time is now 08:00
     And the user has added `tq add first`
     And the user has run `tq rm 1`
     When the user runs `tq restore 1 7`
@@ -132,11 +133,18 @@ Feature: Task removal
 
   Scenario: A very long ID is an unknown ID for restore
     Given the local date is Tuesday 24 November 2026
+    And the local time is now 08:00
     And the user has added `tq add first`
     And the user has run `tq rm 1`
     When the user runs `tq restore 1 99999999999999999999`
     Then the command prints an error saying there is no task #99999999999999999999 and exits with a non-zero status
     And `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  first`
+
+  Scenario: An ID of thousands of digits is an unknown ID for rm
+    Given the user has added `tq add first`
+    When the user runs `tq rm` with the ID made of `1234567890` written 440 times (4400 digits)
+    Then the command prints `tq: There is no task #` followed by those 4400 digits and `.`, and exits with status 1
+    And `tq list` prints the line `#1  -  -  first`
 
   Scenario: More than 1000 IDs refused by rm
     Given the user has added `tq add first`
@@ -146,6 +154,7 @@ Feature: Task removal
 
   Scenario: More than 1000 IDs refused by restore
     Given the local date is Tuesday 24 November 2026
+    And the local time is now 08:00
     And the user has added `tq add first`
     And the user has run `tq rm 1`
     When the user runs `tq restore` with the 1001 IDs 1 to 1001

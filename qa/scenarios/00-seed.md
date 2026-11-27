@@ -16,7 +16,7 @@ $ tq list
 #1  -  -  buy milk
 
 ## QA-003 The help lists every command [smoke, args]
-- origin: seed
+- origin: seed; expectation extended by settle-add-and-due-behavior (program-help: the help lists --version)
 $ tq --help
 usage: tq <command> [options]
 <BLANK>
@@ -24,6 +24,7 @@ A minimalist task tracker.
 <BLANK>
 options:
   -h, --help  show this help message and exit
+  --version   show the installed version and exit
 <BLANK>
 commands:
   add      add a task (see 'tq add --help')

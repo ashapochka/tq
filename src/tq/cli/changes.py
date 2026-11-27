@@ -23,8 +23,9 @@ from typing import TextIO
 
 from tq.cli.exits import EXIT_OK
 from tq.cli.parsers import done_parser, restore_parser, rm_parser
+from tq.domain.errors import TaskInBinError, TqError
 from tq.domain.task import Outcome
-from tq.render import format_done, format_removed, format_restored
+from tq.render import format_done, format_removed, format_restored, format_task_in_bin
 from tq.service.opening import open_task_service
 from tq.service.tasks import TaskService
 
@@ -34,7 +35,10 @@ def done_command(argv: list[str], stdin: TextIO, now: datetime) -> int:
 
     See the module docstring for the Args, Returns and Raises of a handler.
     """
-    return _change_tasks(done_parser(), argv, now, TaskService.complete_tasks, format_done)
+    try:
+        return _change_tasks(done_parser(), argv, now, TaskService.complete_tasks, format_done)
+    except TaskInBinError as error:
+        raise TqError(format_task_in_bin(error.ids)) from error
 
 
 def rm_command(argv: list[str], stdin: TextIO, now: datetime) -> int:

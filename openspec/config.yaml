@@ -50,5 +50,5 @@ operations:
       - "Before archiving, confirm the traceability check, the lint gates, the coverage threshold and the end-to-end tests all pass, and say so with the results."
       - "Before archiving, run `uv run python scripts/qa_run.py --check-defects`: an open crash defect that is not deferred blocks archive. Record verified fixes in qa/DEFECTS.md."
       - "Before archiving, run `/architect review <change-name>` (it stops by itself when nothing structural changed) and promote this change's lasting design decisions to ADRs in docs/architecture/decisions/."
-      - "Before archiving, add to BACKLOG.md any debt or deferral this change created, each with a trigger, and move the items it completed to Done with `closed: change <name>`."
-      - "Before archiving, the change has an `acceptance.md` (the change-lifecycle skill's G2 report) that the user accepted; after archiving, run `uv run python scripts/agent_costs.py harvest` and commit the archive, the ledger and the work records together."
+      - "Before archiving, add to BACKLOG.md any debt or deferral this change created, each with a trigger, and move the items it completed to Done with `closed: change <name>`; their `commits` lines come after the change's commit (change-lifecycle CLOSE step 2)."
+      - "Before archiving, the change has an `acceptance.md` (the change-lifecycle skill's G2 report) that the user accepted; after archiving, run `uv run python scripts/agent_costs.py harvest` and commit them together as change-lifecycle CLOSE step 5 lists."

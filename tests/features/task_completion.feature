@@ -99,6 +99,16 @@ Feature: Task completion
     Then the command prints an error saying there is no task #99999999999999999999 and exits with a non-zero status
     And `tq list` prints the line `#1  -  -  first`
 
+  Scenario: An ID of thousands of digits is an unknown ID for done
+    Given the user has added `tq add first`
+    When the user runs `tq done` with the ID made of `1234567890` written 440 times (4400 digits)
+    Then the command prints `tq: There is no task #` followed by those 4400 digits and `.`, and exits with status 1
+    And `tq list` prints the line `#1  -  -  first`
+
+  Scenario: An ID with leading zeros is named without them
+    When the user runs `tq done 007`
+    Then the command prints `tq: There is no task #7.` and exits with status 1
+
   Scenario: More than 1000 IDs refused by done
     Given the user has added `tq add first`
     When the user runs `tq done` with the 1001 IDs 1 to 1001

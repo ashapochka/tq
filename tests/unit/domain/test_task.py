@@ -16,7 +16,6 @@ from tq.domain.task import Task, validate_title
         ("write report", "write report"),
         ("  padded  ", "padded"),
         ("two  spaces inside", "two  spaces inside"),
-        ("tab\tinside", "tab\tinside"),
         ("don't forget milk", "don't forget milk"),
         ("call mom & dad", "call mom & dad"),
     ],

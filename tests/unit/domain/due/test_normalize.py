@@ -29,6 +29,32 @@ def test_normalize(typed: str, expected: str) -> None:
     assert normalize(typed) == expected
 
 
+@pytest.mark.parametrize(
+    ("typed", "expected"),
+    [
+        ("5 pm", "5pm"),
+        ("5 PM", "5pm"),
+        ("9 am", "9am"),
+        ("12 am", "12am"),
+        ("5:30 pm", "5:30pm"),
+        ("fri 5:30 pm", "fri 5:30pm"),
+        ("tomorrow at 9 am", "tomorrow 9am"),
+        ("  fri   5   pm  ", "fri 5pm"),
+        ("2027-03-05 9 am", "2027-03-05 9am"),
+    ],
+)
+def test_a_clock_word_and_a_separate_am_or_pm_become_one_word(typed: str, expected: str) -> None:
+    assert normalize(typed) == expected
+
+
+@pytest.mark.parametrize(
+    "typed",
+    ["in 5 days", "5 pmx", "5 amazing", "100 pm", "pm", "pm 5", "noon pm", "5:3 pm", "5.30 pm"],
+)
+def test_only_a_clock_word_followed_by_the_whole_word_am_or_pm_is_joined(typed: str) -> None:
+    assert normalize(typed) == typed
+
+
 def test_the_word_at_is_removed_only_as_a_whole_word() -> None:
     assert normalize("saturday") == "saturday"
     assert normalize("sat at 5pm") == "sat 5pm"

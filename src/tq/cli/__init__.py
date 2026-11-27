@@ -11,6 +11,7 @@ line itself was wrong, 130 interrupted with Ctrl-C, 141 the reader of the output
 went away (see ``exits``).
 """
 
+import os
 import sys
 from collections.abc import Callable, Sequence
 from datetime import datetime, timezone
@@ -22,8 +23,10 @@ from tq.cli.capture import add_command, when_command
 from tq.cli.changes import done_command, restore_command, rm_command
 from tq.cli.exits import EXIT_INTERRUPTED, EXIT_OK, EXIT_REFUSED, EXIT_USAGE
 from tq.cli.listing import list_command
-from tq.cli.parsers import top_parser
+from tq.cli.parsers import installed_version, top_parser
+from tq.cli.time_zone import unknown_time_zone
 from tq.domain.errors import TqError
+from tq.render import format_unknown_time_zone, format_version
 
 
 def run() -> None:
@@ -52,6 +55,9 @@ def main(argv: Sequence[str], stdin: TextIO, now: datetime) -> int:
     Returns:
         The exit code described in the module docstring.
     """
+    unknown_zone = unknown_time_zone(os.environ)
+    if unknown_zone is not None:
+        print(format_unknown_time_zone(unknown_zone), file=sys.stderr)
     try:
         return _dispatch(list(argv), stdin, now)
     except TqError as error:
@@ -66,12 +72,14 @@ def main(argv: Sequence[str], stdin: TextIO, now: datetime) -> int:
 
 def _dispatch(argv: list[str], stdin: TextIO, now: datetime) -> int:
     """Pick the command named by the first word and run it."""
-    top = top_parser()
     if not argv:
-        top.print_usage(sys.stderr)
+        top_parser().print_help(sys.stderr)
         return EXIT_USAGE
     if argv[0] in ("-h", "--help"):
-        top.print_help()
+        top_parser().print_help()
+        return EXIT_OK
+    if argv[0] == "--version":
+        print(format_version(installed_version()))
         return EXIT_OK
     handler = _COMMANDS.get(argv[0])
     if handler is None:

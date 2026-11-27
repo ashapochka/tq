@@ -9,6 +9,7 @@
     "src/tq/domain/task.py": ["add", "list", "done", "rm", "restore"],
     "src/tq/domain/ordering.py": ["list"],
     "src/tq/domain/views.py": ["list", "done", "rm", "restore"],
+    "src/tq/domain/digits.py": ["args", "done", "rm", "restore"],
     "src/tq/domain/task_ids.py": ["args", "done", "rm", "restore"],
     "src/tq/domain/errors.py": ["errors"],
     "src/tq/storage/**": ["storage"],

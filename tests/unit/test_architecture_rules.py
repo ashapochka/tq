@@ -6,7 +6,10 @@ come from ``.claude/rules/architecture.md``, ``storage.md`` and ADR-16.
 """
 
 import ast
+import os
 import re
+import subprocess
+import sys
 from collections.abc import Callable
 from pathlib import Path
 
@@ -151,6 +154,236 @@ def test_each_checker_finds_its_rule_broken(
     checker: Callable[[str], list[str]], source: str, expected: int
 ) -> None:
     assert len(checker(source)) == expected
+
+
+# --- the layers below the command line name no command and no option (ADR-16) ----
+
+OPTION = re.compile(r"(?<![\w-])--[a-z]|(?<![\w-])-[a-z]\b|(?<![\w-])--(?=\s|$|[.,])")
+
+
+def command_names() -> list[str]:
+    from tq import cli
+
+    return sorted(cli._COMMANDS)
+
+
+def docstring_nodes(module: ast.Module) -> set[int]:
+    """The ids of the string nodes that are docstrings."""
+    found: set[int] = set()
+    for node in ast.walk(module):
+        if isinstance(node, ast.Module | ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef):
+            first = node.body[0] if node.body else None
+            if isinstance(first, ast.Expr) and isinstance(first.value, ast.Constant):
+                found.add(id(first.value))
+    return found
+
+
+def message_texts(source: str) -> list[str]:
+    """Every string in the code that is not a docstring. An f-string is one text whose
+    placeholders are written ``{expression}``, so ``{COMMAND_NAME}`` stays visible."""
+    module = tree(source)
+    skip = docstring_nodes(module)
+    texts: list[str] = []
+    for node in ast.walk(module):
+        if isinstance(node, ast.JoinedStr):
+            skip |= {id(part) for part in ast.walk(node) if isinstance(part, ast.Constant)}
+            parts = [
+                part.value
+                if isinstance(part, ast.Constant)
+                else "{" + ast.unparse(part.value) + "}"
+                for part in node.values
+                if isinstance(part, ast.Constant | ast.FormattedValue)
+            ]
+            texts.append("".join(str(part) for part in parts))
+    for node in ast.walk(module):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in skip:
+            texts.append(node.value)
+    return texts
+
+
+def command_line_texts(source: str, commands: list[str]) -> list[str]:
+    """Strings that name a command (``{COMMAND_NAME} <command>``) or contain an option."""
+    names = "|".join(commands)
+    named = re.compile(r"(?:\{COMMAND_NAME\}|(?<![\w-])tq) (" + names + r")\b")
+    return [text for text in message_texts(source) if named.search(text) or OPTION.search(text)]
+
+
+TASK_IN_BIN_BEFORE = '''
+class TaskInBinError(TqError):
+    """Say `tq restore` and --due here: a docstring is not a message."""
+    def __init__(self, ids):
+        super().__init__(f"Task #{task_id} is in the bin; restore it first with: "
+                         f"{COMMAND_NAME} restore {task_id}")
+'''
+
+DEFAULT_TIME_BEFORE = """
+def f():
+    raise DueTimeError(
+        "Today at 09:00 has already passed. Give a time, for example: --due today 17:00."
+    )
+"""
+
+NEWER_VERSION_STORAGE_MESSAGE = """
+def f(found):
+    raise DatabaseError(
+        f"This database was made by a newer version of {COMMAND_NAME} (schema {found})"
+    )
+"""
+
+TOO_FAR_MESSAGE = """
+def f(shown):
+    raise DueTooFarError(
+        f"{shown!r} is too far in the future; {COMMAND_NAME} accepts due times before 31 Dec 9999."
+    )
+"""
+
+
+def test_a_command_named_in_a_message_is_found() -> None:
+    found = command_line_texts(TASK_IN_BIN_BEFORE, command_names())
+    assert found == [
+        "Task #{task_id} is in the bin; restore it first with: {COMMAND_NAME} restore {task_id}"
+    ]
+
+
+def test_an_option_in_a_message_is_found() -> None:
+    found = command_line_texts(DEFAULT_TIME_BEFORE, command_names())
+    assert found == [
+        "Today at 09:00 has already passed. Give a time, for example: --due today 17:00."
+    ]
+
+
+TITLE_FIRST_BEFORE = """
+def f():
+    raise UnrecognizedDueError(
+        "If the rest is your title, put the title first, or write -- after the due time."
+    )
+"""
+
+LITERAL_COMMAND_MESSAGE = """
+def f(ids):
+    raise TaskInBinError("Task #3 is in the bin; restore it first with: tq restore 3")
+"""
+
+NAMES_THE_PROGRAM_LITERALLY = """
+def f():
+    raise DatabaseError("This database was made by a newer version of tq (schema 9).")
+"""
+
+DASHES_INSIDE_WORDS = """
+def f():
+    raise DueTimeError("A range such as 9--5, a dash-- or a long--word is not a due time.")
+"""
+
+
+def test_a_bare_double_dash_in_a_message_is_found() -> None:
+    found = command_line_texts(TITLE_FIRST_BEFORE, command_names())
+    assert found == [
+        "If the rest is your title, put the title first, or write -- after the due time."
+    ]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "write -- before the words",
+        "write --",
+        "after the due time --.",
+        "after the due time --, then",
+        "-- first",
+    ],
+)
+def test_a_bare_double_dash_is_found_wherever_it_stands(text: str) -> None:
+    source = f"def f():\n    raise TqError({text!r})\n"
+    assert command_line_texts(source, command_names()) == [text]
+
+
+def test_the_program_name_written_literally_before_a_command_is_found() -> None:
+    found = command_line_texts(LITERAL_COMMAND_MESSAGE, command_names())
+    assert found == ["Task #3 is in the bin; restore it first with: tq restore 3"]
+
+
+@pytest.mark.parametrize("command", ["add", "done", "list", "restore", "rm", "when"])
+def test_every_command_after_the_literal_program_name_is_found(command: str) -> None:
+    source = f"def f():\n    raise TqError('run tq {command} first')\n"
+    assert command_line_texts(source, command_names()) == [f"run tq {command} first"]
+
+
+def test_a_literal_program_name_not_followed_by_a_command_is_not_found() -> None:
+    assert command_line_texts(NAMES_THE_PROGRAM_LITERALLY, command_names()) == []
+    source = "def f():\n    raise TqError('the tq listing and tq accepts it')\n"
+    assert command_line_texts(source, command_names()) == []
+
+
+def test_dashes_inside_words_are_not_a_bare_double_dash() -> None:
+    assert command_line_texts(DASHES_INSIDE_WORDS, command_names()) == []
+
+
+def test_a_message_that_names_the_program_is_not_found() -> None:
+    assert command_line_texts(NEWER_VERSION_STORAGE_MESSAGE, command_names()) == []
+    assert command_line_texts(TOO_FAR_MESSAGE, command_names()) == []
+
+
+def test_every_command_of_the_program_is_a_command_name() -> None:
+    assert command_names() == ["add", "done", "list", "restore", "rm", "when"]
+
+
+def test_the_layers_below_the_command_line_name_no_command_and_no_option() -> None:
+    commands = command_names()
+    found = {
+        str(path.relative_to(SRC)): command_line_texts(path.read_text(), commands)
+        for layer in ("domain", "service", "storage")
+        for path in modules(layer)
+    }
+    assert {name: texts for name, texts in found.items() if texts} == {}
+
+
+# --- ordinary commands do no version lookup (QS-06, RK-01) -------------------
+
+PROBE = """
+import io, sys
+from datetime import datetime, timezone
+from tq import cli
+
+code = cli.main(sys.argv[1:], io.StringIO(""), datetime.now(timezone.utc))
+print(code, "importlib.metadata" in sys.modules)
+"""
+
+
+def run_probe(tmp_path: Path, *argv: str) -> tuple[int, bool]:
+    """Run ``cli.main(argv)`` in a fresh interpreter: its exit code, and the reader loaded."""
+    env = {**os.environ, "XDG_DATA_HOME": str(tmp_path), "TZ": "UTC"}
+    result = subprocess.run(
+        [sys.executable, "-c", PROBE, *argv],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    code, loaded = result.stdout.split()[-2:]
+    return int(code), loaded == "True"
+
+
+def test_a_bare_interpreter_has_not_loaded_the_reader_before_tq_runs(tmp_path: Path) -> None:
+    """Control: nothing outside ``tq`` (a ``.pth`` file, the coverage hook) loads it."""
+    env = {**os.environ, "XDG_DATA_HOME": str(tmp_path), "TZ": "UTC"}
+    code = "import sys; print('importlib.metadata' in sys.modules)"
+    result = subprocess.run(
+        [sys.executable, "-c", code], env=env, capture_output=True, text=True, check=False
+    )
+    assert result.stdout.strip() == "False"
+
+
+def test_the_probe_sees_a_version_lookup_when_one_is_made(tmp_path: Path) -> None:
+    assert run_probe(tmp_path, "--version") == (0, True)
+
+
+@pytest.mark.parametrize("argv", [["list"], ["add", "buy milk"], ["when", "+1h"]])
+def test_an_ordinary_command_does_not_load_the_package_metadata_reader(
+    argv: list[str], tmp_path: Path
+) -> None:
+    code, loaded = run_probe(tmp_path, *argv)
+    assert code == 0
+    assert not loaded, f"tq {argv[0]} imported importlib.metadata for a version it does not show"
 
 
 # --- the package keeps the rules ---------------------------------------------

@@ -8,19 +8,26 @@ Feature: Task capture
   # Requirement: Add a task from the command line
 
   Scenario: Title given as separate words
+    Given no task has been added yet
     When the user runs `tq add write report`
     Then a task titled "write report" is created
-    And the command prints the new task's ID and title
-    And the command exits with status 0
+    And the command prints the line `added #1  write report` and exits with status 0
 
   Scenario: Title given as a single quoted argument
     When the user runs `tq add "don't forget milk"`
     Then a task titled "don't forget milk" is created
 
   Scenario: Task without a due time
-    When the user runs `tq add buy milk`
+    Given no task has been added yet
+    When the user runs `tq add buy milk` with no `--due` option
     Then the task is created with no due time
-    And the confirmation shows no due time
+    And the command prints the line `added #1  buy milk`
+
+  Scenario: Confirmation with a priority and a due time
+    Given the local date is Tuesday 24 November 2026
+    And no task has been added yet
+    When the user runs `tq add call -p high --due "2026-11-25 09:00"`
+    Then the command prints the line `added #1  call  [high]  (due Wed 25 Nov 09:00)`
 
   # Requirement: Prompt for a missing title
 
@@ -39,7 +46,15 @@ Feature: Task capture
   Scenario: Only options given
     When the user runs `tq add --due +1h` and submits an empty line at the Title prompt
     Then no task is created
+    And the command prints an error saying a title is required
     And the command exits with a non-zero status
+
+  Scenario: Whitespace-only title argument
+    When the user runs `tq add "   "`
+    Then no task is created
+    And the command prints an error saying a title is required
+    And the command exits with a non-zero status
+    And the command does not print the `Title:` prompt
 
   # Requirement: Schedule a task with an absolute date and time
 
@@ -81,6 +96,104 @@ Feature: Task capture
     And the command prints an error saying the due time is in the past
     And the command exits with a non-zero status
 
+  Scenario: Today with a time already passed
+    Given the local time is 10:00
+    When the user runs `tq add review --due today 8am`
+    Then no task is created
+    And the command prints an error saying the due time is in the past
+    And the command exits with a non-zero status
+
+  # Requirement: A repeated due option keeps the last value
+
+  Scenario: Second due option wins
+    When the user runs `tq add call --due tomorrow 9am --due +1h`
+    Then a task titled "call" is created with a due time one hour after the current time
+
+  Scenario: Unreadable first due option is not checked
+    When the user runs `tq add call --due blah --due +1h`
+    Then a task titled "call" is created with a due time one hour after the current time
+
+  # Requirement: A due value may start with a dash
+
+  Scenario: Due value starting with a dash
+    When the user runs `tq add call --due -1h`
+    Then no task is created
+    And the command prints an error listing the accepted due formats
+    And the command exits with status 1
+
+  # Requirement: A time skipped by a daylight-saving change moves forward
+
+  Scenario: Due time in the daylight-saving gap
+    Given the local time zone is Europe/Berlin
+    And the local date is Tuesday 24 November 2026
+    And no task has been added yet
+    When the user runs `tq add call --due 2027-03-28 02:30`
+    Then the task is created with a due time of 28 March 2027 at 03:30 local time
+    And the command prints the line `added #1  call  (due Sun 28 Mar 2027 03:30)`
+
+  # Requirement: Due times end before 31 December 9999
+
+  Scenario: Last day of year 9999 refused
+    When the user runs `tq add far --due 9999-12-31 23:59`
+    Then no task is created
+    And the command prints `tq: '9999-12-31 23:59' is too far in the future; tq accepts due times before 31 Dec 9999.` and exits with status 1
+
+  Scenario: First minute of 31 December 9999 refused
+    When the user runs `tq add far --due 9999-12-31 00:00`
+    Then no task is created
+    And the command prints `tq: '9999-12-31 00:00' is too far in the future; tq accepts due times before 31 Dec 9999.` and exits with status 1
+
+  Scenario: Huge offset refused
+    When the user runs `tq add far --due +99999999d`
+    Then no task is created
+    And the command prints `tq: '+99999999d' is too far in the future; tq accepts due times before 31 Dec 9999.` and exits with status 1
+
+  Scenario: Day before the limit accepted
+    Given no task has been added yet
+    When the user runs `tq add far --due 9999-12-30 23:59`
+    Then the command prints the line `added #1  far  (due Thu 30 Dec 9999 23:59)`
+
+  # Requirement: Titles that start with a dash
+
+  Scenario: Title starting with a negative number
+    When the user runs `tq add -5 degrees outside`
+    Then a task titled "-5 degrees outside" is created
+
+  Scenario: Title starting with a dash after the separator
+    When the user runs `tq add -- -x marks the spot`
+    Then a task titled "-x marks the spot" is created
+
+  Scenario: Title starting with a dash without the separator
+    When the user runs `tq add -x marks the spot`
+    Then no task is created
+    And the command prints a usage error with the line `tq add: if '-x' is part of the title, write -- before the title words.` and exits with status 2
+
+  # Requirement: Control characters in a title become spaces
+
+  Scenario: Tab in a title
+    When the user runs `tq add` with the single title word `a`, a tab, `b`
+    Then a task titled "a b" is created
+
+  Scenario: Line break inside a quoted title
+    When the user runs `tq add` with the single title word `call`, a line break, `mom`
+    Then a task titled "call mom" is created
+
+  Scenario: Control character typed at the prompt
+    When the user runs `tq add` with no title words and enters `x`, the control character Ctrl-A, `y` at the "Title:" prompt
+    Then a task titled "x y" is created
+
+  # Requirement: Options of add are written in full
+
+  Scenario: Abbreviated option refused by add
+    When the user runs `tq add report --pri high`
+    Then no task is created
+    And the command prints a usage error naming `--pri` and exits with status 2
+
+  Scenario: Unknown long option refused by add
+    When the user runs `tq add --urgent call`
+    Then no task is created
+    And the command prints a usage error naming `--urgent` and exits with status 2
+
   # Requirement: Reject unrecognized due formats
 
   Scenario: Free-text due time
@@ -103,9 +216,11 @@ Feature: Task capture
   # Requirement: Display times in local time
 
   Scenario: Confirmation uses local time
-    Given the local time zone is UTC+03:00
-    When the user runs `tq add write report --due "2026-11-25 09:00"`
-    Then the confirmation shows the due time in the local time zone
+    Given the local date is Tuesday 24 November 2026
+    And the local time zone is UTC+03:00
+    And no task has been added yet
+    When the user runs `tq add review --due "2026-11-25 09:00"`
+    Then the command prints the line `added #1  review  (due Wed 25 Nov 09:00)`
 
   Scenario: Due time keeps its meaning when the time zone changes
     Given the local date is Tuesday 24 November 2026

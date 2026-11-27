@@ -49,6 +49,26 @@ Feature: Flexible due input
     And the command prints an error saying 09:00 has passed and a time is needed
     And the command exits with a non-zero status
 
+  Scenario: Today's weekday without a time after the default time
+    Given the local date is Monday 23 November 2026
+    And the local time is now 10:00
+    When the user runs `tq add review --due mon`
+    Then the task is created with a due time of Monday 30 November 2026 at 09:00
+
+  Scenario: Today's month and day without a time after the default time
+    Given the local date is Tuesday 24 November 2026
+    And the local time is now 10:00
+    When the user runs `tq add review --due nov 24`
+    Then the task is created with a due time of 24 November 2027 at 09:00
+
+  Scenario: Today's full date without a time after the default time
+    Given the local date is Tuesday 24 November 2026
+    And the local time is now 10:00
+    When the user runs `tq add review --due 2026-11-24`
+    Then no task is created
+    And the command prints an error saying 09:00 has passed and a time is needed
+    And the command exits with a non-zero status
+
   # Requirement: Month-name dates
 
   Scenario: Month name before the day
@@ -112,6 +132,16 @@ Feature: Flexible due input
     Then no task is created
     And the command prints an error listing the accepted due formats
     And the command exits with a non-zero status
+
+  Scenario: Hour and pm as separate words
+    Given the local time is 08:00
+    When the user runs `tq add call --due 5 pm`
+    Then a task titled "call" is created with a due time of today at 17:00
+
+  Scenario: Weekday with minutes and pm as separate words
+    Given the local time is 08:00 on a Tuesday
+    When the user runs `tq add review --due fri 5:30 pm`
+    Then the task is created with a due time of Friday at 17:30
 
   # Requirement: Combined and spelled-out offsets
 

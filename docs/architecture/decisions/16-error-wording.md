@@ -64,11 +64,17 @@ The constraint is ADR-04's import rules.
 - Rules 3 and 4 are applied by `fix-database-errors`: storage translates its failures and
   its contracts name only `TqError` subclasses. A fitness test checks that no `Raises:`
   section under `tq.storage` names `sqlite3.` or `OSError`.
-- Rules 1 and 2 are applied by the change that settles B-21. It moves the `restore` hint,
-  the `--due today 17:00` hint and the title-first hint into `cli`, and adds the fitness
-  tests that no module under `tq.domain`, `tq.service` or `tq.storage` imports
-  `COMMAND_NAME` and that no string raised there names an option. Until then, those three
-  messages are the known exceptions to rule 1.
+- Rules 1 and 2 were applied by settle-add-and-due-behavior (B-21). It moved the `restore`
+  hint, the `--due today 17:00` hint and the title-first hint into `cli`, with their text
+  built in `render`. The exceptions carry the data the hints need
+  (`TaskInBinError.ids`, `DefaultTimePassedError.default_time`,
+  `PartlyRecognizedDueError.understood`).
+- Amended by settle-add-and-due-behavior: the fitness test checks the strings, not the
+  imports. Imports of `COMMAND_NAME` stay allowed, because rule 1 lets a message name the
+  program (trial audit H-02). The test in `tests/unit/test_architecture_rules.py` reads every
+  non-docstring string under `tq.domain`, `tq.service` and `tq.storage`. It refuses a command
+  named after the program, whether through `{COMMAND_NAME}` or literally, and an option or a
+  bare `--`.
 - `.claude/rules/storage.md` gains: public storage functions raise `TqError` subclasses,
   never `sqlite3` or `OSError`. `.claude/rules/dates.md` changes "Errors carry user-facing
   hints" to "errors carry the data for hints; command-specific hint text is added in `cli`".

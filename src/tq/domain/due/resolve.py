@@ -15,7 +15,7 @@ import calendar
 from datetime import date, datetime, time, timedelta
 
 from tq.domain.due.dates import DateSpec, FixedDate, WeekdayDate, YearlessDate
-from tq.domain.errors import DueTimeError
+from tq.domain.errors import DefaultTimePassedError, DueTimeError
 
 DEFAULT_DUE_TIME = time(9, 0)
 """The time of day used when a due text names a date but no time."""
@@ -72,8 +72,24 @@ def resolve(date_part: DateSpec | None, time_of_day: time | None, local_now: dat
 
 
 def _at(day: date, wanted: time) -> datetime:
-    """The local moment on ``day`` at ``wanted`` (wall-clock time in the system zone)."""
-    return datetime.combine(day, wanted).astimezone()
+    """The local moment on ``day`` at ``wanted`` (wall-clock time in the system zone).
+
+    Raises:
+        OverflowError: If the moment, in UTC, falls past what ``datetime`` can hold, in year
+            9999. (``astimezone`` reports that as ``ValueError``, which elsewhere means a
+            date that does not exist.)
+        DueTimeError: If the moment falls before year 1: the date is in the past.
+    """
+    try:
+        return datetime.combine(day, wanted).astimezone()
+    except ValueError as error:
+        if day.year == datetime.max.year:
+            raise OverflowError("the moment is outside the supported years") from error
+        # Year 1: the UTC moment is before year 1, so the date is in the past.
+        raise DueTimeError(
+            f"The due time {day.isoformat()} {wanted:%H:%M} is in the past or now. "
+            "It must be in the future."
+        ) from error
 
 
 def _next_time_of_day(wanted: time, local_now: datetime) -> datetime:
@@ -88,10 +104,7 @@ def _fixed(day: date, wanted: time, time_was_defaulted: bool, local_now: datetim
     """A fully named date: it must be ahead of now."""
     moment = _at(day, wanted)
     if time_was_defaulted and day == local_now.date() and moment <= local_now:
-        raise DueTimeError(
-            f"Today at {wanted:%H:%M} has already passed. "
-            "Give a time, for example: --due today 17:00."
-        )
+        raise DefaultTimePassedError(wanted)
     require_future(moment, local_now)
     return moment
 

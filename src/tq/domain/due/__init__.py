@@ -13,14 +13,18 @@ This package is pure: it reads no clock and does no I/O. The current time is
 always passed in.
 """
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
+from tq import COMMAND_NAME
 from tq.domain.due.dates import parse_date_part
 from tq.domain.due.normalize import normalize
 from tq.domain.due.offsets import parse_offset
 from tq.domain.due.resolve import require_future, resolve
 from tq.domain.due.times import parse_time_part
-from tq.domain.errors import DueTimeError, UnrecognizedDueError
+from tq.domain.errors import DueTimeError, DueTooFarError, UnrecognizedDueError
+
+_LIMIT = date(9999, 12, 31)
+"""The first local date that is too far away: due times must be before it."""
 
 ACCEPTED_FORMS_HELP = (
     "YYYY-MM-DD HH:MM (for example 2026-11-25 09:00), a day or date with an optional time "
@@ -59,8 +63,12 @@ def parse_due(text: str, now: datetime) -> datetime:
     shown = text.strip()
     try:
         due = _read(shown, normalize(text), now.astimezone())
-    except (OverflowError, ValueError) as error:
+    except OverflowError as error:  # the moment cannot be computed at all
+        raise _too_far(shown) from error
+    except ValueError as error:
         raise DueTimeError(f"{shown!r} is not a real date and time.") from error
+    if due.date() >= _LIMIT:
+        raise _too_far(shown)
     require_future(due, now)
     return due.astimezone(timezone.utc)
 
@@ -87,6 +95,13 @@ def longest_valid_prefix(words: list[str], now: datetime) -> int:
             continue
         return length
     return 0
+
+
+def _too_far(shown: str) -> DueTooFarError:
+    """The error for a due text at or past the limit, built only when it is raised."""
+    return DueTooFarError(
+        f"{shown!r} is too far in the future; {COMMAND_NAME} accepts due times before 31 Dec 9999."
+    )
 
 
 def _read(shown: str, text: str, local_now: datetime) -> datetime:

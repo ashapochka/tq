@@ -108,10 +108,10 @@ No done tasks.
 $ tq list --bin
 Nothing in the bin.
 
-## QA-061 when and add give the same error, naming the -- separator, when due words swallow other words [when, add, due, errors]
-- origin: R-09, split-cli-service-store (check_due_text moved to service/due_text.py and is used by two handlers in capture.py); specs due-preview (same errors as add), task-capture (due value spanning several words)
+## QA-061 when and add give the same error when due words swallow other words; only add names the -- separator [when, add, due, errors]
+- origin: R-09, split-cli-service-store (check_due_text moved to service/due_text.py and is used by two handlers in capture.py); specs due-preview (same errors as add), task-capture (due value spanning several words); expectation changed by settle-add-and-due-behavior (when no longer gets add's title advice)
 $ tq when tomorrow 9am call dentist
-! tq: Unrecognized due time 'tomorrow 9am call dentist'. <ANY>--<ANY>
+! tq: Unrecognized due time 'tomorrow 9am call dentist'. <ANY> Only 'tomorrow 9am' reads as a due time.
 [exit 1]
 $ tq add --due tomorrow 9am call dentist
 ! tq: Unrecognized due time 'tomorrow 9am call dentist'. <ANY>--<ANY>
@@ -120,7 +120,7 @@ $ tq add call dentist --due tomorrow 9am call
 ! tq: Unrecognized due time 'tomorrow 9am call'. <ANY>--<ANY>
 [exit 1]
 $ tq when 2099-01-02 call
-! tq: Unrecognized due time '2099-01-02 call'. <ANY>--<ANY>
+! tq: Unrecognized due time '2099-01-02 call'. <ANY> Only '2099-01-02' reads as a due time.
 [exit 1]
 $ tq add --due 2099-01-02 -- call dentist
 added #1  call dentist  (due Fri 2 Jan 2099 09:00)

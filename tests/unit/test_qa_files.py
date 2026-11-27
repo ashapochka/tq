@@ -18,6 +18,7 @@ from qa_lib.defects import Defect, parse_defects
 from qa_lib.files import install_tq, load_scenarios
 from qa_lib.selection import Areas
 from qa_lib.transcript import Scenario, ScenarioError
+from support.commit_hashes import CommitExists, commits_problem, git_commit_exists
 
 ROOT = Path(__file__).resolve().parents[2]
 QA = ROOT / "qa"
@@ -27,13 +28,28 @@ REQUIRED = ("severity", "status", "found", "repro", "expected", "actual", "scena
 LOG_HEADING = re.compile(r"^## (R-\d{2,}) (\d{4}-\d{2}-\d{2}) \| trigger: (.+) \| commit: (\S+)$")
 
 
+COMMITS_EXEMPT = frozenset({"D-01", "D-02", "D-03", "D-07", "D-08", "D-09"})
+"""The fixed or verified defects of changes archived before the ``commits`` rule (L-30).
+
+The set is frozen: a defect fixed from now on is never added to it.
+"""
+
+
 def check_defects(
     defects: list[Defect],
     scenarios: list[Scenario],
     archived: list[str],
     open_backlog: set[str],
+    commit_exists: CommitExists = git_commit_exists,
+    in_progress: list[str] | None = None,
+    exempt: frozenset[str] = COMMITS_EXEMPT,
 ) -> list[str]:
-    """List what is wrong with the defect log."""
+    """List what is wrong with the defect log.
+
+    ``archived`` names the archived changes and ``in_progress`` the changes not yet archived:
+    a fix is recorded before its archive, but only an archived change's fix needs ``commits``.
+    ``exempt`` holds the IDs of defects that may have no ``commits`` line.
+    """
     by_id = {scenario.id: scenario for scenario in scenarios}
     problems: list[str] = []
     seen: set[str] = set()
@@ -41,13 +57,21 @@ def check_defects(
         if defect.id in seen:
             problems.append(f"{defect.id}: duplicate ID")
         seen.add(defect.id)
-        problems += _defect_problems(defect, by_id, archived, open_backlog)
+        problems += _defect_problems(
+            defect, by_id, (archived, in_progress or []), open_backlog, commit_exists, exempt
+        )
     return problems
 
 
 def _defect_problems(
-    defect: Defect, scenarios: dict[str, Scenario], archived: list[str], open_backlog: set[str]
+    defect: Defect,
+    scenarios: dict[str, Scenario],
+    changes: tuple[list[str], list[str]],
+    open_backlog: set[str],
+    commit_exists: CommitExists,
+    exempt: frozenset[str],
 ) -> list[str]:
+    archived, in_progress = changes
     where = defect.id
     problems = [f"{where}: missing '{key}'" for key in REQUIRED if not defect.fields.get(key)]
     if defect.severity and defect.severity not in SEVERITIES:
@@ -59,7 +83,8 @@ def _defect_problems(
         problems.append(f"{where}: scenario {defect.scenario} does not exist")
     if scenario is not None:
         problems += _known_problems(defect, scenario)
-    problems += _status_problems(defect, archived)
+    problems += _status_problems(defect, archived + in_progress)
+    problems += _commits_problems(defect, commit_exists, _is_archived(defect, archived), exempt)
     deferred = defect.fields.get("deferred")
     if deferred and deferred not in open_backlog:
         problems.append(f"{where}: 'deferred' must name an open backlog item, not '{deferred}'")
@@ -76,6 +101,30 @@ def _status_problems(defect: Defect, archived: list[str]) -> list[str]:
     if defect.status == "wontfix" and not defect.fields.get("reason"):
         problems.append(f"{defect.id}: a wontfix defect needs a 'reason'")
     return problems
+
+
+def _is_archived(defect: Defect, archived: list[str]) -> bool:
+    """Tell whether the change named by ``fixed-in`` is archived."""
+    name = defect.fields.get("fixed-in", "")
+    return bool(name) and any(a == name or a.endswith("-" + name) for a in archived)
+
+
+def _commits_problems(
+    defect: Defect, commit_exists: CommitExists, change_archived: bool, exempt: frozenset[str]
+) -> list[str]:
+    """Only a fixed or verified defect may have ``commits``; one of an archived change needs it."""
+    value = defect.fields.get("commits")
+    fixed = defect.status in ("fixed", "verified")
+    if value is None:
+        if fixed and change_archived and defect.id not in exempt:
+            return [f"{defect.id}: a defect fixed in an archived change needs 'commits' (L-30)"]
+        return []
+    if not fixed:
+        return [
+            f"{defect.id}: 'commits' belongs on a fixed or verified defect, not {defect.status!r}"
+        ]
+    problem = commits_problem(value, commit_exists)
+    return [f"{defect.id}: commits {problem}"] if problem else []
 
 
 def _known_problems(defect: Defect, scenario: Scenario) -> list[str]:
@@ -155,11 +204,34 @@ def defect(**fields: str) -> Defect:
     return Defect("D-01", "Title", base)
 
 
+FULL_A = "0123456789abcdef0123456789abcdef01234567"
+FULL_B = "89abcdef0123456789abcdef0123456789abcdef"
+FULL_UNKNOWN = "fedcba9876543210fedcba9876543210fedcba98"
+KNOWN_COMMITS = {FULL_A, FULL_B}
+
+
 def problems_of(
-    *defects: Defect, known: str | None = "D-01", open_backlog=frozenset()
+    *defects: Defect,
+    known: str | None = "D-01",
+    open_backlog=frozenset(),
+    every_hash_exists: bool = False,
+    exempt: frozenset[str] = frozenset(),
 ) -> list[str]:
+    """Check defects.
+
+    The change ``a-fix`` is archived; ``new-fix`` is in progress. Only two hashes name a
+    commit, unless ``every_hash_exists``. ``exempt`` is the set of defect IDs allowed to
+    have no ``commits`` line.
+    """
+    exists: CommitExists = (lambda _name: True) if every_hash_exists else KNOWN_COMMITS.__contains__
     return check_defects(
-        list(defects), [scenario("QA-001", known)], ["2026-11-25-a-fix"], set(open_backlog)
+        list(defects),
+        [scenario("QA-001", known)],
+        ["2026-11-25-a-fix"],
+        set(open_backlog),
+        exists,
+        in_progress=["2026-11-27-new-fix"],
+        exempt=exempt,
     )
 
 
@@ -184,7 +256,7 @@ def test_the_scenario_must_exist_and_must_be_known_while_the_defect_is_open() ->
 
 
 def test_a_fixed_defect_names_an_archived_change_and_drops_the_known_tag() -> None:
-    fixed = defect(status="fixed", **{"fixed-in": "a-fix"})
+    fixed = defect(status="fixed", commits=FULL_A, **{"fixed-in": "a-fix"})
     assert problems_of(fixed, known=None) == []
     assert any("fixed-in" in p for p in problems_of(defect(status="verified"), known=None))
     assert any(
@@ -192,6 +264,63 @@ def test_a_fixed_defect_names_an_archived_change_and_drops_the_known_tag() -> No
         for p in problems_of(defect(status="fixed", **{"fixed-in": "nope"}), known=None)
     )
     assert any("still carries" in p for p in problems_of(fixed, known="D-01"))
+
+
+def test_a_fixed_or_verified_defect_names_its_commits_as_full_hashes() -> None:
+    for status in ("fixed", "verified"):
+        for commits in (FULL_A, f"{FULL_A}, {FULL_B}"):
+            named = defect(status=status, commits=commits, **{"fixed-in": "a-fix"})
+            assert problems_of(named, known=None) == []
+
+
+@pytest.mark.parametrize("status", ["fixed", "verified"])
+def test_a_defect_fixed_in_an_archived_change_needs_commits(status: str) -> None:
+    none = defect(status=status, **{"fixed-in": "a-fix"})
+    found = problems_of(none, known=None)
+    assert any("D-01" in p and "needs 'commits'" in p for p in found), found
+
+
+@pytest.mark.parametrize("status", ["fixed", "verified"])
+def test_a_defect_fixed_in_a_change_still_in_progress_may_have_no_commits(status: str) -> None:
+    none = defect(status=status, **{"fixed-in": "new-fix"})
+    assert problems_of(none, known=None) == []
+    named = defect(status=status, commits=FULL_A, **{"fixed-in": "new-fix"})
+    assert problems_of(named, known=None) == []
+
+
+def test_an_exempt_defect_may_have_no_commits_but_may_have_them() -> None:
+    none = defect(status="verified", **{"fixed-in": "a-fix"})
+    assert problems_of(none, known=None, exempt=frozenset({"D-01"})) == []
+    named = defect(status="verified", commits=FULL_A, **{"fixed-in": "a-fix"})
+    assert problems_of(named, known=None, exempt=frozenset({"D-01"})) == []
+
+
+def test_an_exemption_covers_only_the_defect_it_names() -> None:
+    none = defect(status="fixed", **{"fixed-in": "a-fix"})
+    found = problems_of(none, known=None, exempt=frozenset({"D-02"}))
+    assert any("D-01" in p and "needs 'commits'" in p for p in found), found
+
+
+def test_commits_on_a_defect_that_is_not_fixed_or_verified_is_refused() -> None:
+    for status in ("open", "wontfix"):
+        found = problems_of(defect(status=status, commits=FULL_A, reason="x"))
+        assert any("D-01" in p and "'commits' belongs on a fixed or verified" in p for p in found)
+
+
+def test_a_defect_refuses_a_commits_value_that_is_not_a_list_of_full_hashes() -> None:
+    for bad in ("", "abc1234", "abc123", "ABC" + FULL_A[3:], f"{FULL_A},{FULL_B}", f"{FULL_A}, ",
+                "HEAD", FULL_A[:39], FULL_A[:12], "0" * 41):  # fmt: skip
+        fixed = defect(status="fixed", commits=bad, **{"fixed-in": "a-fix"})
+        found = problems_of(fixed, known=None, every_hash_exists=True)
+        assert any("D-01: commits " in p and "must be 40 lowercase hex" in p for p in found), (
+            f"{bad!r}: {found}"
+        )
+
+
+def test_a_defect_refuses_a_hash_that_names_no_commit() -> None:
+    fixed = defect(status="fixed", commits=f"{FULL_A}, {FULL_UNKNOWN}", **{"fixed-in": "a-fix"})
+    found = problems_of(fixed, known=None)
+    assert any(f"'{FULL_UNKNOWN}' names no commit" in p for p in found)
 
 
 def test_wontfix_needs_a_reason_and_keeps_its_known_tag() -> None:
@@ -238,12 +367,15 @@ def test_run_log_headings_must_have_the_agreed_shape_and_increase() -> None:
 
 
 def archived_changes() -> list[str]:
-    """Archived changes, plus the changes in progress: a fix is recorded before its archive."""
+    """The archived changes."""
+    archive = ROOT / "openspec" / "changes" / "archive"
+    return [p.name for p in archive.iterdir() if p.is_dir()] if archive.is_dir() else []
+
+
+def changes_in_progress() -> list[str]:
+    """The changes not yet archived: a fix is recorded before its archive."""
     changes = ROOT / "openspec" / "changes"
-    archive = changes / "archive"
-    archived = [p.name for p in archive.iterdir() if p.is_dir()] if archive.is_dir() else []
-    active = [p.name for p in changes.iterdir() if p.is_dir() and p.name != "archive"]
-    return archived + active
+    return [p.name for p in changes.iterdir() if p.is_dir() and p.name != "archive"]
 
 
 def open_backlog_items() -> set[str]:
@@ -265,7 +397,13 @@ def test_the_real_scenarios_and_areas_are_consistent() -> None:
 
 def test_the_real_defect_log_is_consistent() -> None:
     defects = parse_defects((QA / "DEFECTS.md").read_text(encoding="utf-8"))
-    problems = check_defects(defects, load_scenarios(QA), archived_changes(), open_backlog_items())
+    problems = check_defects(
+        defects,
+        load_scenarios(QA),
+        archived_changes(),
+        open_backlog_items(),
+        in_progress=changes_in_progress(),
+    )
     assert problems == []
 
 

@@ -3,10 +3,12 @@
 import re
 from datetime import date, timedelta
 
+import pytest
 from pytest_bdd import given, parsers, then
 
 from support.expectations import MONTHS, WEEKDAYS, expected_due
-from support.world import World
+from support.world import World, set_time_zone
+from tq.domain.due import ACCEPTED_FORMS_HELP
 
 _WEEKDAY_PATTERN = "|".join(WEEKDAYS)
 _MONTH_PATTERN = "|".join(MONTHS)
@@ -67,6 +69,16 @@ def _given_date(
         world.wall_clock = world.wall_clock.replace(hour=int(hour), minute=int(minute))
 
 
+@given(parsers.re(r"no task has been added yet$"))
+def _given_no_task_yet(world: World) -> None:
+    assert world.tasks() == []
+
+
+@given(parsers.re(r"the local time zone is Europe/Berlin$"))
+def _given_berlin(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    set_time_zone(monkeypatch, "Europe/Berlin")
+
+
 # --- Then: the stored due time ---------------------------------------------
 
 
@@ -94,7 +106,46 @@ def _then_due_offset_after_now(world: World, amount: str) -> None:
     assert _single_task(world)["due_utc"] == int((world.now + OFFSETS[amount]).timestamp())
 
 
+@then(
+    parsers.re(
+        r'a task titled "(?P<title>[^"]+)" is created with a due time one hour after the '
+        r"current time$"
+    )
+)
+def _then_titled_due_one_hour_after_now(world: World, title: str) -> None:
+    task = _single_task(world)
+    assert task["title"] == title
+    assert task["due_utc"] == int((world.now + timedelta(hours=1)).timestamp())
+
+
 # --- Then: messages ---------------------------------------------------------
+
+
+@then(parsers.re(r"the command prints `(?P<line>[^`]+)` and exits with status (?P<code>[1-9]\d*)$"))
+def _then_prints_error_and_exits(world: World, line: str, code: str) -> None:
+    assert world.stderr.strip() == line
+    assert world.exit_code == int(code)
+
+
+@then(parsers.re(r"the command reports `(?P<line>[^`]+)`$"))
+def _then_reports_error_line(world: World, line: str) -> None:
+    assert world.stderr.strip() == line
+
+
+@then(parsers.re(r"the command exits with status (?P<code>[1-9]\d*)$"))
+def _then_exits_with_status(world: World, code: str) -> None:
+    assert world.exit_code == int(code)
+
+
+@then(
+    parsers.re(
+        r"the command prints an error listing the accepted due formats that ends with "
+        r"`(?P<tail>[^`]+)`$"
+    )
+)
+def _then_formats_then_tail(world: World, tail: str) -> None:
+    assert ACCEPTED_FORMS_HELP in world.stderr, world.stderr
+    assert world.stderr.strip().endswith(tail), world.stderr
 
 
 @then(parsers.re(r"the command prints an error saying 09:00 has passed and a time is needed$"))

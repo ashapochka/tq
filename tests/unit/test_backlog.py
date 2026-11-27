@@ -6,9 +6,12 @@ the change that finished them, and no stray TODO lives only in a source file.
 """
 
 import re
+import subprocess
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
+
+from support.commit_hashes import CommitExists, commits_problem, git_commit_exists
 
 ROOT = Path(__file__).resolve().parents[2]
 BACKLOG = ROOT / "BACKLOG.md"
@@ -21,7 +24,20 @@ REQUIRED = {
     "Open": ("kind", "trigger", "origin", "why", "added"),
     "Done": ("kind", "closed", "date"),
 }
-KNOWN_FIELDS = {"kind", "trigger", "origin", "why", "added", "closed", "date"}
+KNOWN_FIELDS = {"kind", "trigger", "origin", "why", "added", "closed", "date", "commits"}
+COMMITS_EXEMPT = frozenset(
+    {
+        "B-06", "B-12", "B-17", "B-18", "B-22", "B-23", "B-24", "B-25", "B-26", "B-27",
+        "B-28", "B-29", "B-30", "B-33", "B-37", "B-38", "B-39", "B-41", "B-43",
+        "B-05", "B-10", "B-34", "B-44",
+    }
+)  # fmt: skip
+"""The Done items closed before the ``commits`` rule (L-30): they have no commits line.
+
+The set is frozen: a newly closed item is never added to it.
+"""
+NO_WORK_TEXT = "no work in this repository"
+"""What a dropped item's reason says when it took no work here, so it needs no commits."""
 ITEM = re.compile(r"^### (?P<id>\S+)\s+(?P<title>.+)$")
 ITEM_ID = re.compile(r"^B-\d{2,}$")
 FIELD = re.compile(r"^- (?P<key>[a-z]+): ?(?P<value>.*)$")
@@ -95,7 +111,12 @@ def _closed_problem(value: str, archived: list[str]) -> str | None:
     return None
 
 
-def check_item(item: Item, archived: list[str]) -> list[str]:
+def check_item(
+    item: Item,
+    archived: list[str],
+    commit_exists: CommitExists = git_commit_exists,
+    exempt: frozenset[str] = COMMITS_EXEMPT,
+) -> list[str]:
     """List the problems with one item's ID and fields."""
     where = f"{item.id} (line {item.line})"
     problems = []
@@ -113,27 +134,52 @@ def check_item(item: Item, archived: list[str]) -> list[str]:
     for key in ("added", "date"):
         if item.fields.get(key) and not _iso_date(item.fields[key]):
             problems.append(f"{where}: '{key}' must be a date like 2026-11-24")
-    return problems + _section_problems(item, where, archived)
+    return problems + _section_problems(item, where, archived, commit_exists, exempt)
 
 
-def _section_problems(item: Item, where: str, archived: list[str]) -> list[str]:
-    """Problems that depend on the section: open triggers, done closing notes."""
+def _section_problems(
+    item: Item, where: str, archived: list[str], commit_exists: CommitExists, exempt: frozenset[str]
+) -> list[str]:
+    """Problems that depend on the section: open triggers, done closing notes and commits."""
     if item.section == "Open":
+        problems = []
         trigger = item.fields.get("trigger", "")
         if trigger and trigger.lower().strip(". ") == "someday":
-            return [f"{where}: a trigger must say when to act, not 'someday'"]
-        return []
+            problems.append(f"{where}: a trigger must say when to act, not 'someday'")
+        if "commits" in item.fields:
+            problems.append(f"{where}: 'commits' belongs on a Done item, not an Open one")
+        return problems
+    problems = []
     closed = item.fields.get("closed")
     problem = _closed_problem(closed, archived) if closed else None
-    return [f"{where}: closed {problem}"] if problem else []
+    if problem:
+        problems.append(f"{where}: closed {problem}")
+    dropped = bool(closed) and closed.startswith("dropped:")
+    if "commits" in item.fields:
+        commits = commits_problem(item.fields["commits"], commit_exists)
+        if commits:
+            problems.append(f"{where}: commits {commits}")
+    elif not (dropped and NO_WORK_TEXT in closed) and item.id not in exempt:
+        problems.append(
+            f"{where}: a Done item needs 'commits' (L-30), "
+            f"or a dropped reason saying '{NO_WORK_TEXT}'"
+        )
+    return problems
 
 
-def check_backlog(text: str, archived: list[str]) -> tuple[list[str], set[str]]:
+def check_backlog(
+    text: str,
+    archived: list[str],
+    commit_exists: CommitExists = git_commit_exists,
+    exempt: frozenset[str] = COMMITS_EXEMPT,
+) -> tuple[list[str], set[str]]:
     """Check the whole backlog.
 
     Args:
         text: The BACKLOG.md text.
         archived: Names of the folders under ``openspec/changes/archive``.
+        commit_exists: Says whether a hash names a commit; replaced in sample tests.
+        exempt: IDs of Done items that may have no ``commits`` line.
 
     Returns:
         The problems found, and the IDs of the open items.
@@ -142,7 +188,7 @@ def check_backlog(text: str, archived: list[str]) -> tuple[list[str], set[str]]:
     ids = [item.id for item in items]
     problems += [f"duplicate ID {name}" for name in sorted({i for i in ids if ids.count(i) > 1})]
     for item in items:
-        problems += check_item(item, archived)
+        problems += check_item(item, archived, commit_exists, exempt)
     return problems, {item.id for item in items if item.section == "Open"}
 
 
@@ -186,7 +232,7 @@ def _entry(
             "added": "2026-11-24",
         }
     else:
-        fields = {"kind": "spec", "closed": "dropped: not needed", "date": "2026-11-25"}
+        fields = {"kind": "spec", "closed": f"dropped: {NO_WORK_TEXT}", "date": "2026-11-25"}
     fields.update({k: v for k, v in overrides.items() if v is not None})
     for key, value in overrides.items():
         if value is None:
@@ -267,6 +313,104 @@ def test_a_done_item_must_name_an_archived_change_or_give_a_reason() -> None:
     assert any("no archived change named 'nope'" in p for p in done("change nope"))
     assert any("needs a reason" in p for p in done("dropped:"))
     assert any("must be 'change <name>'" in p for p in done("finished"))
+
+
+FULL_A = "0123456789abcdef0123456789abcdef01234567"
+FULL_B = "89abcdef0123456789abcdef0123456789abcdef"
+FULL_UNKNOWN = "fedcba9876543210fedcba9876543210fedcba98"
+KNOWN_COMMITS = {FULL_A, FULL_B}
+
+
+def _commit_problems(
+    commits: str | None,
+    section: str = "Done",
+    every_hash_exists: bool = False,
+    closed: str = "change add-backlog",
+    exempt: frozenset[str] = frozenset(),
+) -> list[str]:
+    """Check one item (B-07) with a ``commits`` value.
+
+    The item is closed by an archived change unless ``closed`` says otherwise. Only two
+    hashes name a commit, unless ``every_hash_exists``: then only the format rule can reject a
+    value. ``exempt`` is the set of IDs allowed to have no ``commits`` line.
+    """
+    overrides = {"closed": closed} if section == "Done" else {}
+    entry = _entry("B-07", section, commits=commits, **overrides)
+    text = _backlog(entry) if section == "Open" else _backlog(done_items=entry)
+    exists: CommitExists = (lambda _name: True) if every_hash_exists else KNOWN_COMMITS.__contains__
+    return check_backlog(text, ["2026-11-25-add-backlog"], exists, exempt)[0]
+
+
+def test_a_done_item_names_its_commits_as_full_hashes() -> None:
+    assert _commit_problems(FULL_A) == []
+    assert _commit_problems(f"{FULL_A}, {FULL_B}") == []
+
+
+def test_a_done_item_closed_by_a_change_needs_commits() -> None:
+    found = _commit_problems(None)
+    assert any("B-07" in p and "needs 'commits'" in p for p in found), found
+
+
+def test_an_exempt_done_item_may_have_no_commits_but_may_have_them() -> None:
+    assert _commit_problems(None, exempt=frozenset({"B-07"})) == []
+    assert _commit_problems(FULL_A, exempt=frozenset({"B-07"})) == []
+
+
+def test_an_exemption_covers_only_the_item_it_names() -> None:
+    found = _commit_problems(None, exempt=frozenset({"B-08"}))
+    assert any("B-07" in p and "needs 'commits'" in p for p in found), found
+
+
+def test_a_dropped_done_item_needs_commits_unless_it_took_no_work_here() -> None:
+    found = _commit_problems(None, closed="dropped: done directly")
+    assert any(
+        "B-07" in p and "needs 'commits'" in p and "no work in this repository" in p for p in found
+    ), found
+    assert _commit_problems(None, closed="dropped: no work in this repository, see B-09") == []
+    assert _commit_problems(FULL_A, closed="dropped: done directly") == []
+    found = _commit_problems("abc1234", closed="dropped: done directly", every_hash_exists=True)
+    assert any("must be 40 lowercase hex" in p for p in found), found
+
+
+def test_a_done_item_refuses_a_commits_value_that_is_not_a_list_of_full_hashes() -> None:
+    too_long = "0" * 41
+    for bad in ("", "abc1234", "abc123", FULL_A[:39], FULL_A[:12], "ABC" + FULL_A[3:],
+                FULL_A[:-1] + "g", f"{FULL_A},{FULL_B}", f"{FULL_A}; {FULL_B}", f"{FULL_A}, ",
+                too_long, "HEAD"):  # fmt: skip
+        found = _commit_problems(bad, every_hash_exists=True)
+        assert any(
+            "B-07" in p and "commits" in p and "must be 40 lowercase hex" in p for p in found
+        ), f"{bad!r}: {found}"
+
+
+def test_a_done_item_refuses_a_hash_that_names_no_commit() -> None:
+    found = _commit_problems(f"{FULL_A}, {FULL_UNKNOWN}")
+    assert any(f"'{FULL_UNKNOWN}' names no commit" in p for p in found), found
+
+
+def test_commits_on_an_open_item_is_refused() -> None:
+    found = _commit_problems(FULL_A, section="Open")
+    assert any("B-07" in p and "'commits' belongs on a Done item" in p for p in found), found
+
+
+def test_the_commit_check_accepts_the_last_commit_and_refuses_an_unknown_one() -> None:
+    head = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout.strip()
+    assert len(head) == 40
+    assert git_commit_exists(head)
+    assert git_commit_exists(head[:7])
+    assert not git_commit_exists("0" * 40)
+    assert commits_problem(head) is None
+    assert "must be 40 lowercase hex" in (commits_problem(head[:12]) or "")
+    assert commits_problem("0" * 40) == f"'{'0' * 40}' names no commit"
+
+
+def test_a_hash_must_name_a_commit_not_another_kind_of_object() -> None:
+    tree = subprocess.run(
+        ["git", "rev-parse", "HEAD^{tree}"], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout.strip()
+    assert not git_commit_exists(tree)
 
 
 def test_todos_must_name_an_open_item() -> None:

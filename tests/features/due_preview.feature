@@ -22,3 +22,19 @@ Feature: Due preview
     Then the command prints the same ambiguity error that `tq add review --due 3/4 10:00` prints
     And the command exits with a non-zero status
     And no task is created
+
+  Scenario: Preview of a due time followed by other words
+    When the user runs `tq when tomorrow 9am call`
+    Then the command prints an error listing the accepted due formats that ends with `Only 'tomorrow 9am' reads as a due time.`
+    And the command exits with status 1
+
+  Scenario: Preview of today after the default time
+    Given the local time is 10:00
+    When the user runs `tq when today`
+    Then the command reports `tq: Today at 09:00 has already passed. Give a time, for example: tq when today 17:00.`
+    And the command exits with status 1
+
+  Scenario: Preview of a due value starting with a dash
+    When the user runs `tq when -1h`
+    Then the command prints an error listing the accepted due formats
+    And the command exits with status 1

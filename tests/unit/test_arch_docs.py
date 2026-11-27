@@ -15,6 +15,8 @@ from typing import Any
 
 import pytest
 
+from support.commit_hashes import CommitExists, commits_problem, git_commit_exists
+
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs" / "architecture"
 DECISIONS = DOCS / "decisions"
@@ -42,6 +44,8 @@ RISK_LEVELS = ("low", "medium", "high")
 RISK_HEADING = re.compile(r"^## RK-(?P<num>\d{2}) (?P<title>.+)$")
 RISK_SINCE = re.compile(r"^(?P<date>\d{4}-\d{2}-\d{2}), .+$")
 RISK_MITIGATION = re.compile(r"^(avoid|reduce|transfer|accept): .+$")
+NO_COMMIT_TEXT = "without a commit"
+"""What a mitigation says when its entry was closed by an audit or a retro, with no work."""
 INITIAL_ORIGIN = "initial exploration"
 
 HEALTH_FORMAT = "'## H-nn YYYY-MM-DD | scope: full | commit: <sha>'"
@@ -335,10 +339,32 @@ def _risk_value_problems(where: str, values: dict[str, str], known: set[str]) ->
     return problems
 
 
-def check_register(text: str, known_links: set[str]) -> list[str]:
+def _commits_problems(where: str, values: dict[str, str], commit_exists: CommitExists) -> list[str]:
+    """A closed entry adds ``commits`` after ``links`` (L-30); no other entry may.
+
+    An entry closed without a commit of work says so in its mitigation and may leave it out.
+    """
+    closed = values["status"] == "closed"
+    if "commits" not in values:
+        if closed and NO_COMMIT_TEXT not in values["mitigation"]:
+            return [
+                f"{where}: a closed entry needs 'commits', "
+                f"or '{NO_COMMIT_TEXT}' in its mitigation (L-30)"
+            ]
+        return []
+    if not closed:
+        return [f"{where}: 'commits' belongs on a closed entry, not on {values['status']!r}"]
+    problem = commits_problem(values["commits"], commit_exists)
+    return [f"{where}: commits {problem}"] if problem else []
+
+
+def check_register(
+    text: str, known_links: set[str], commit_exists: CommitExists = git_commit_exists
+) -> list[str]:
     """Check the risk register: title line, entry headings, numbering, fields and values.
 
     ``known_links`` holds the ids a link may name (QS-nn, ADR-nn, B-nn, H-nn).
+    ``commit_exists`` says whether a hash names a commit; sample tests replace it.
     """
     lines = text.splitlines()
     problems = []
@@ -353,10 +379,13 @@ def check_register(text: str, known_links: set[str]) -> list[str]:
         if int(head["num"]) != index:
             problems.append(f"{where}: numbers must run from 01 without gaps, expected {index:02d}")
         pairs = _field_pairs(field_lines)
-        if tuple(key for key, _ in pairs) != RISK_FIELDS:
+        keys = tuple(key for key, _ in pairs)
+        if keys not in (RISK_FIELDS, (*RISK_FIELDS, "commits")):
             problems.append(f"{where}: fields must be {', '.join(RISK_FIELDS)} in this order")
             continue
-        problems += _risk_value_problems(where, dict(pairs), known_links)
+        values = dict(pairs)
+        problems += _risk_value_problems(where, values, known_links)
+        problems += _commits_problems(where, values, commit_exists)
     return problems
 
 
@@ -631,10 +660,91 @@ def test_each_register_rule_has_a_sample_that_breaks_it(
     assert any(expected in p for p in problems), problems
 
 
+FULL_A = "0123456789abcdef0123456789abcdef01234567"
+FULL_B = "89abcdef0123456789abcdef0123456789abcdef"
+FULL_UNKNOWN = "fedcba9876543210fedcba9876543210fedcba98"
+KNOWN_COMMITS = {FULL_A, FULL_B}
+NO_COMMIT_MITIGATION = "accept: closed by the audit H-03, without a commit of work"
+
+
+def _closed_entry(
+    commits: str | None, status: str = "closed", mitigation: str | None = None
+) -> str:
+    """A register with one entry, after ``links`` adding a ``commits`` line unless ``None``."""
+    entry = _risk_entry().replace("status: open", f"status: {status}")
+    if mitigation is not None:
+        entry = entry.replace("mitigation: reduce: add a test", f"mitigation: {mitigation}")
+    if commits is not None:
+        entry += f"- commits: {commits}\n"
+    return RISK_INTRO + entry
+
+
+def _commit_problems(text: str, every_hash_exists: bool = False) -> list[str]:
+    """Check a register; only two hashes name a commit, unless ``every_hash_exists``."""
+    exists: CommitExists = (lambda _name: True) if every_hash_exists else KNOWN_COMMITS.__contains__
+    return check_register(text, RISK_LINKS, exists)
+
+
+def test_a_closed_entry_names_its_commits_as_full_hashes() -> None:
+    assert _commit_problems(_closed_entry(FULL_A)) == []
+    assert _commit_problems(_closed_entry(f"{FULL_A}, {FULL_B}")) == []
+
+
+def test_a_closed_entry_needs_commits() -> None:
+    found = _commit_problems(_closed_entry(None))
+    expected = (
+        "RK-01: a closed entry needs 'commits', or 'without a commit' in its mitigation (L-30)"
+    )
+    assert expected in found, found
+
+
+def test_a_closed_entry_closed_without_a_commit_of_work_needs_none_but_may_have_them() -> None:
+    assert _commit_problems(_closed_entry(None, mitigation=NO_COMMIT_MITIGATION)) == []
+    assert _commit_problems(_closed_entry(FULL_A, mitigation=NO_COMMIT_MITIGATION)) == []
+
+
+def test_a_mitigation_that_only_resembles_the_exemption_does_not_exempt() -> None:
+    for mitigation in ("reduce: add a commit of tests", "reduce: without tests, a commit later"):
+        found = _commit_problems(_closed_entry(None, mitigation=mitigation))
+        assert any("RK-01" in p and "needs 'commits'" in p for p in found), found
+
+
+def test_an_entry_that_is_not_closed_needs_no_commits() -> None:
+    for status in ("open", "mitigating", "accepted", "realized"):
+        assert _commit_problems(_closed_entry(None, status)) == []
+
+
+def test_commits_on_an_entry_that_is_not_closed_is_refused() -> None:
+    for status in ("open", "mitigating", "accepted", "realized"):
+        found = _commit_problems(_closed_entry(FULL_A, status))
+        assert any("RK-01: 'commits' belongs on a closed entry" in p for p in found), found
+
+
+def test_a_closed_entry_refuses_a_commits_value_that_is_not_a_list_of_full_hashes() -> None:
+    for bad in ("", "abc1234", "abc123", "ABC" + FULL_A[3:], f"{FULL_A},{FULL_B}", f"{FULL_A}, ",
+                "HEAD", FULL_A[:39], FULL_A[:12], "0" * 41):  # fmt: skip
+        found = _commit_problems(_closed_entry(bad), every_hash_exists=True)
+        assert any("RK-01: commits " in p and "must be 40 lowercase hex" in p for p in found), (
+            f"{bad!r}: {found}"
+        )
+
+
+def test_a_closed_entry_refuses_a_hash_that_names_no_commit() -> None:
+    found = _commit_problems(_closed_entry(f"{FULL_A}, {FULL_UNKNOWN}"))
+    assert any(f"'{FULL_UNKNOWN}' names no commit" in p for p in found), found
+
+
+def test_commits_must_come_after_links_and_be_the_only_extra_field() -> None:
+    before = _closed_entry(None).replace("- links:", f"- commits: {FULL_A}\n- links:")
+    assert any("RK-01: fields must be" in p for p in _commit_problems(before))
+    twice = _closed_entry(FULL_A) + f"- commits: {FULL_A}\n"
+    assert any("RK-01: fields must be" in p for p in _commit_problems(twice))
+
+
 def test_every_valid_status_likelihood_and_impact_is_accepted() -> None:
     for status in RISK_STATUSES:
-        text = RISK_INTRO + _risk_entry().replace("status: open", f"status: {status}")
-        assert check_register(text, RISK_LINKS) == []
+        text = _closed_entry(FULL_A if status == "closed" else None, status)
+        assert _commit_problems(text, every_hash_exists=True) == []
     for level in RISK_LEVELS:
         text = RISK_INTRO + _risk_entry().replace("impact: high", f"impact: {level}")
         assert check_register(text, RISK_LINKS) == []

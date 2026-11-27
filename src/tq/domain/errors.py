@@ -5,8 +5,9 @@ standard error, so any error meant for the user must derive from it.
 """
 
 from collections.abc import Sequence
+from datetime import time
 
-from tq import COMMAND_NAME
+from tq.domain.digits import digits_of
 
 
 class TqError(Exception):
@@ -27,6 +28,36 @@ class DueTimeError(TqError):
 
 class UnrecognizedDueError(DueTimeError):
     """Some or all of the due text is not in any accepted form."""
+
+
+class PartlyRecognizedDueError(UnrecognizedDueError):
+    """The due text is not understood, but its first words are a valid due time.
+
+    Attributes:
+        understood: Those first words, as typed, joined by spaces.
+    """
+
+    def __init__(self, message: str, understood: str) -> None:
+        """Keep the message and the words that did read as a due time."""
+        self.understood = understood
+        super().__init__(message)
+
+
+class DefaultTimePassedError(DueTimeError):
+    """A date-only due value names today, and the default time has already passed.
+
+    Attributes:
+        default_time: The time of day that was used, 09:00.
+    """
+
+    def __init__(self, default_time: time) -> None:
+        """Build the message from the default time."""
+        self.default_time = default_time
+        super().__init__(f"Today at {default_time:%H:%M} has already passed.")
+
+
+class DueTooFarError(DueTimeError):
+    """The due time is on or after 31 Dec 9999 local time, or too far away to compute."""
 
 
 class AmbiguousDueError(DueTimeError):
@@ -75,7 +106,10 @@ class UnknownTaskError(TqError):
         if not ids:
             raise ValueError("an UnknownTaskError needs at least one ID")
         self.ids = list(ids)
-        super().__init__(" ".join(f"There is no task #{task_id}." for task_id in self.ids))
+        # digits_of, not str: an ID typed with thousands of digits is too long for str()
+        super().__init__(
+            " ".join(f"There is no task #{digits_of(task_id)}." for task_id in self.ids)
+        )
 
 
 class TaskInBinError(TqError):
@@ -97,10 +131,4 @@ class TaskInBinError(TqError):
         if not ids:
             raise ValueError("a TaskInBinError needs at least one ID")
         self.ids = list(ids)
-        super().__init__(
-            ". ".join(
-                f"Task #{task_id} is in the bin; restore it first with: "
-                f"{COMMAND_NAME} restore {task_id}"
-                for task_id in self.ids
-            )
-        )
+        super().__init__(" ".join(f"Task #{task_id} is in the bin." for task_id in self.ids))

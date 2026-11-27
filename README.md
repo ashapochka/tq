@@ -24,13 +24,23 @@ tq rm 2 4                                # moves tasks 2 and 4 to the bin; nothi
 tq restore 2                             # takes task 2 out of the bin
 tq list --done                           # the done tasks, latest first
 tq list --bin                            # the tasks in the bin, latest first
+tq --version                             # the installed version, such as "tq 0.1.0"
+tq                                       # with no command: the list of commands
 ```
+
+Options are written in full: `--pri` or `--don` is refused, not taken as an
+abbreviation. When an option is given twice (`-p high -p low`), the last one
+counts and the earlier one is not checked.
 
 **Title.** All words that are not options are joined with single spaces. The
 shell still interprets some characters before `tq` sees them (`' " ; & | ( ) * ? < > $ #`
 and, in an interactive bash, `!`), so a title that contains them needs quotes,
-or use plain `tq add` and type the title at the prompt. A title that starts with
-a dash goes after `--`: `tq add -- -5 degrees`.
+or use plain `tq add` and type the title at the prompt. A title word that looks
+like a negative number works as it is (`tq add -5 degrees outside`); a title with
+any other word that starts with a dash (`-x`, `-pizza`) goes after `--`
+(`tq add -- buy -pizza tonight`), and the error says so if you forget. A priority is
+written with a space: `-p high`, not `-phigh`. Tabs, line breaks and other control characters
+in a title become spaces. A title that is empty or only spaces is refused.
 
 **Due time (`--due`).** Say it the way you would say it; case, extra spaces and
 the word `at` do not matter. `--due` reads **all the words after it, up to the
@@ -44,14 +54,20 @@ the error says which words were understood as the due time.
 | `tomorrow`, `today`, `fri`, `friday` | that day; a weekday means the next such day (today if the time is still ahead) |
 | `nov 25`, `25 nov`, `nov 25 2027` | that date; without a year, the next time it comes round |
 | `2026-11-25`, `2026/11/25` | that date, year first |
-| `9am`, `5:30pm`, `17:30`, `9:30`, `noon`, `midnight` | that time of day (`12am` is midnight, `12pm` is noon) |
+| `9am`, `5:30pm`, `5 pm`, `17:30`, `9:30`, `noon`, `midnight` | that time of day (`12am` is midnight, `12pm` is noon) |
 | a date and a time together | `tomorrow 9am`, `fri 17:30`, `dec 15 10:00`, `fri@5pm`, `2026-11-25 09:00`, `2026-11-25T09:00` |
 | `+30m`, `+2h`, `+1d`, `+1w`, `+1h30m`, `in 2 hours` | that long from now (days and weeks keep the clock time across daylight-saving changes) |
 | a time alone, such as `17:30` | the next time the clock shows it: today if still ahead, otherwise tomorrow |
 
-- A date with **no time** gets **09:00**. `--due today` after 09:00 is refused
-  with a request to give a time.
-- A time that is **not in the future** is refused.
+- A date with **no time** gets **09:00**. If that is already past today,
+  `--due today` and a full date such as `2026-11-24` are refused with a request to
+  give a time, while a weekday (`mon`) moves to next week and a month and day
+  (`nov 24`) to next year.
+- A time that is **not in the future** is refused, `today 8am` after 08:00 included.
+- A time that the clocks skip when daylight-saving time starts (02:30 on that
+  night in much of Europe) moves forward by the length of the jump; the
+  confirmation shows the time used.
+- Due times must be before **31 Dec 9999**.
 - **Ambiguous numeric dates are refused, not guessed:** `3/4`, `03.04.2026` and
   `11-25` could be day-month or month-day. Write `2026-04-03` or `apr 3`.
 - A **bare hour** such as `9` is not a time. Write `9am` or `9:00`.
@@ -68,6 +84,14 @@ Fri 27 Nov 17:00
 The confirmation after `add` shows the same form, so a wrong reading is
 visible at once: `added #3  review  (due Fri 27 Nov 17:00)`. The year appears
 only when it is not the current year.
+
+**Time zone.** Times are read and shown in your local time zone, the one the `TZ`
+variable names (or the system's). If `TZ` names a zone that does not exist, such
+as a typo, `tq` prints one `tq: warning: ...` line, then goes on in UTC.
+
+**Order of errors.** `add` checks the title, priority and due time before it
+opens the task database, so a mistake you typed is reported even when the
+database cannot be used.
 
 **Listing (`tq list`).** One line per active task: `#id`, priority, due time, title.
 
@@ -165,11 +189,13 @@ src/tq/
     __init__.py          run(), main(), the table of commands and dispatch to their handlers
     parsers.py           the argument parsers and the splitting of the command line at "--"
     exits.py             the exit codes; finish(): flushes output; a closed output pipe ends silently with status 141
+    time_zone.py         unknown_time_zone(): a TZ value that names no known zone, for the warning
     capture.py           add and when: the "Title:" prompt, storing a task, previewing a due time
     listing.py           list: the active tasks, the done tasks or the bin
     changes.py           done, rm and restore: one all-or-nothing step, one line per task
   render.py            PRESENTATION helpers: pure text builders (format_due, format_confirmation,
-                       format_task_table, format_done, format_removed, format_restored); no printing
+                       format_task_table, format_done, format_removed, format_restored, and the
+                       command-line hints and the time-zone warning, ADR-16); no printing
   service/             APPLICATION: the sequence of steps for each user action
     __init__.py          package marker and the layer's docstring; re-exports nothing
     tasks.py             TaskService: one method per user action
@@ -180,6 +206,7 @@ src/tq/
     task.py              Task (frozen value object: is_overdue(), is_done, is_removed, is_active),
                          Outcome, and validate_title()
     task_ids.py          parse_task_id(): "3" or "#3" to a number
+    digits.py            int_from_digits(), digits_of(): numbers of any length to and from digits
     views.py             View (active, done, bin) and select(): which tasks a view shows
     priority.py          Priority (high=1, medium=2, low=3) and parse_priority()
     ordering.py          sort_by_urgency(), sort_by_completion(), sort_by_removal(): list orders

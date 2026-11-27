@@ -11,17 +11,19 @@ import contextlib
 import io
 import os
 import re
+import shlex
 import sqlite3
 import stat
 import threading
 from collections.abc import Iterator
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
 from pytest_bdd import given, parsers, then, when
 
-from support.world import World
+from support.world import World, set_time_zone
 
 SHORT_BUSY_TIMEOUT = 0.2
 NOT_A_DATABASE = b"These are my notes, not a database.\n"
@@ -135,6 +137,21 @@ def _given_active_tasks(world: World, count: str) -> None:
     seed_active_tasks(world.db_path, int(count))
 
 
+@given(parsers.re(r"the line `(?P<line>[^`]+)` is waiting on standard input$"))
+def _given_line_waiting(world: World, line: str) -> None:
+    world.waiting_input = line + "\n"
+
+
+@given(parsers.re(r"`TZ` is set to `(?P<zone>[^`]+)`(?:, the rule for .+)?$"))
+def _given_tz_is_set(world: World, monkeypatch: pytest.MonkeyPatch, zone: str) -> None:
+    set_time_zone(monkeypatch, zone)
+
+
+@given(parsers.re(r"the current time is 2026-11-24 08:00 UTC$"))
+def _given_current_time_in_utc(world: World) -> None:
+    world.fixed_now = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)
+
+
 # --- When --------------------------------------------------------------------
 
 
@@ -168,7 +185,7 @@ def _run_into_pipe(world: World, argv: list[str], read_first_line: bool) -> None
     stdout = io.TextIOWrapper(io.FileIO(write_end, "w"), encoding="utf-8", line_buffering=True)
     err = io.StringIO()
     with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(err):
-        code = exits.finish(lambda: main(argv, io.StringIO(""), world.now), stdout)
+        code = exits.finish(lambda: main(argv, io.StringIO(world.waiting_input), world.now), stdout)
     if read_first_line:
         reader.join(timeout=10)
     with contextlib.suppress(OSError):  # the stream's buffer may still hold text for the pipe
@@ -200,6 +217,26 @@ def _when_list_reader_goes_away(world: World) -> None:
 )
 def _when_done_reader_gone(world: World, words: str) -> None:
     _run_into_pipe(world, words.split(), read_first_line=False)
+
+
+@when(
+    parsers.re(
+        r"the user runs `tq (?P<words>add [^`]+)` and the program reading its output has "
+        r"already closed the pipe$"
+    )
+)
+def _when_add_reader_gone(world: World, words: str) -> None:
+    _run_into_pipe(world, shlex.split(words), read_first_line=False)
+
+
+@when(
+    parsers.re(
+        r"the user runs `tq add` with no title words and the program reading its output has "
+        r"already closed the pipe$"
+    )
+)
+def _when_add_without_title_reader_gone(world: World) -> None:
+    _run_into_pipe(world, ["add"], read_first_line=False)
 
 
 # --- Then --------------------------------------------------------------------
@@ -294,6 +331,42 @@ def _then_after_release(world: World, surroundings: Surroundings, title: str) ->
 def _then_too_many_ids(world: World) -> None:
     assert world.exit_code not in (None, 0)
     _says(_one_tq_line(world), r"at most 1000 task IDs")
+
+
+@then(
+    parsers.re(r"the command prints an error saying a title is required and exits with status 1$")
+)
+def _then_title_required_status_1(world: World) -> None:
+    assert world.exit_code == 1, world.stderr
+    _says(_one_tq_line(world), r"title.*required|required.*title")
+
+
+@then(
+    parsers.re(
+        r"the command prints an error listing the accepted due formats and exits with status 1$"
+    )
+)
+def _then_due_formats_status_1(world: World) -> None:
+    assert world.exit_code == 1, world.stderr
+    for form in ("YYYY-MM-DD HH:MM", "+30m", "HH:MM"):
+        assert form in world.stderr, f"{form!r} missing from: {world.stderr!r}"
+
+
+@then(
+    parsers.re(
+        r"the command prints an error listing the accepted priority values and exits with "
+        r"status 1$"
+    )
+)
+def _then_priorities_status_1(world: World) -> None:
+    assert world.exit_code == 1, world.stderr
+    for value in ("high", "medium", "low"):
+        assert value in world.stderr, f"{value!r} missing from: {world.stderr!r}"
+
+
+@then(parsers.re(r"standard error is the line `(?P<line>[^`]+)`$"))
+def _then_stderr_is_line(world: World, line: str) -> None:
+    assert world.stderr == line + "\n"
 
 
 @then(parsers.re(r"nothing is written to standard error$"))

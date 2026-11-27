@@ -7,13 +7,16 @@ from pathlib import Path
 
 import pytest
 
+from tq.domain.due import ACCEPTED_FORMS_HELP
 from tq.domain.errors import (
     AmbiguousDueError,
     DueTimeError,
     InvalidPriorityError,
     InvalidTitleError,
+    PartlyRecognizedDueError,
     TaskInBinError,
     UnknownTaskError,
+    UnrecognizedDueError,
 )
 from tq.domain.priority import Priority
 from tq.domain.task import Task
@@ -178,16 +181,27 @@ def test_the_title_is_checked_before_the_priority_and_the_priority_before_the_du
 # --- flexible due text, the hint about swallowed title words, previews -------
 
 
-def test_a_due_text_that_swallowed_the_title_words_gets_a_hint_about_the_separator(
+def test_a_due_text_that_swallowed_the_title_words_names_the_part_that_was_understood(
     service: TaskService, db_path: Path
 ) -> None:
-    with pytest.raises(DueTimeError) as caught:
+    with pytest.raises(PartlyRecognizedDueError) as caught:
         service.add_task("x", "tomorrow 9am call dentist", NOW)
     message = str(caught.value)
-    assert "--" in message
-    assert "tomorrow 9am" in message  # the part that was understood
-    assert "title" in message
+    assert message == (
+        f"Unrecognized due time 'tomorrow 9am call dentist'. Use {ACCEPTED_FORMS_HELP}. "
+        "Only 'tomorrow 9am' reads as a due time."
+    )
+    assert caught.value.understood == "tomorrow 9am"
+    assert isinstance(caught.value.__cause__, UnrecognizedDueError)
     assert stored_titles(db_path) == []
+
+
+def test_the_service_gives_no_advice_about_the_title(service: TaskService) -> None:
+    # ADR-16 rule 2: the advice about `--` is worded by the command line layer.
+    with pytest.raises(PartlyRecognizedDueError) as caught:
+        service.add_task("x", "tomorrow 9am call dentist", NOW)
+    assert "--" not in str(caught.value)
+    assert "title" not in str(caught.value)
 
 
 def test_no_hint_when_no_part_of_the_due_text_is_understood(service: TaskService) -> None:
@@ -225,7 +239,7 @@ def test_an_ambiguous_date_keeps_its_own_message(service: TaskService) -> None:
 
 
 def test_check_due_text_gives_the_same_error_without_needing_a_store() -> None:
-    with pytest.raises(DueTimeError, match="--"):
+    with pytest.raises(PartlyRecognizedDueError, match="Only 'tomorrow 9am' reads as a due time"):
         check_due_text("tomorrow 9am call dentist", NOW)
     assert check_due_text("fri 5pm", NOW) == datetime(2026, 11, 27, 17, 0, tzinfo=timezone.utc)
 

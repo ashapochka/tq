@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from tq import cli
+from tq.render import TITLE_FIRST_HINT
 from tq.storage.paths import database_path
 
 NOW = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)
@@ -431,7 +432,8 @@ def test_when_reports_exactly_the_error_that_add_reports(words: list[str], run) 
     previewed = run("when", *words)
     added = run("add", "review", "--due", *words)
     assert previewed.code == added.code == 1
-    assert previewed.err == added.err
+    # The same message, except that only `add` advises about the title (ADR-16 rule 2).
+    assert previewed.err == added.err.replace(f" {TITLE_FIRST_HINT}", "")
     assert previewed.out == ""
 
 

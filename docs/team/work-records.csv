@@ -27,12 +27,18 @@ ad76ca960c4402a71,2026-11-26,adhoc,claude-code-guide,,,,,missing
 ad986f71105ea5bc7,2026-11-26,adhoc,stack-evaluator,,,,,missing
 aeca2318ca6843678,2026-11-26,add-team-lifecycle,solution-architect,,,,,missing
 a01a99c82db776423,2026-11-27,add-work-records,software-engineer,B-30,,F-01:major,scripts/agent_costs.py scripts/team_lib/csvfile.py scripts/team_lib/transcripts.py scripts/team_lib/work.py scripts/team_lib/work_parse.py scripts/team_lib/work_report.py,yes
+a0217ae22c7aed011,2026-11-27,settle-add-and-due-behavior,test-engineer,,,,tests/unit/test_arch_docs.py tests/unit/test_backlog.py,yes
+a038d029d0d80f635,2026-11-27,settle-add-and-due-behavior,ux-reviewer,B-21 B-19 B-31 B-03,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
 a0bc932821f9f5af2,2026-11-27,add-work-records,code-reviewer,B-30,,F-11:minor F-12:minor F-13:minor,,yes
 a0c2212e9e8865812,2026-11-27,split-cli-service-store,solution-architect,B-23 B-17,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 a10cff11ba68a312c,2026-11-27,add-work-records,test-engineer,B-30,,,tests/unit/test_agent_costs.py tests/unit/test_work_records.py,yes
+a10ee1d9f5f218336,2026-11-27,settle-add-and-due-behavior,software-engineer,B-21 B-19,,,src/tq/cli/__init__.py src/tq/cli/capture.py src/tq/cli/parsers.py src/tq/domain/due/__init__.py src/tq/domain/due/resolve.py src/tq/render.py,yes
 a11a4e5701a3c80fd,2026-11-27,add-architecture-method-skills,qa-engineer,B-29,,,qa/LOG.md,yes
+a1496953b217a703d,2026-11-27,settle-add-and-due-behavior,software-engineer,B-21,1.2,F-01:major,src/tq/cli/capture.py src/tq/cli/changes.py src/tq/domain/due/resolve.py src/tq/domain/errors.py src/tq/render.py src/tq/service/due_text.py,yes
 a15760f4abea080f5,2026-11-27,add-builder-agents,software-engineer,,,,scripts/smoke_plural.py tests/unit/test_smoke_plural.py,missing
 a17775c5ac5d81f96,2026-11-27,speed-up-change-turnaround,code-reviewer,B-37 B-38 B-39 B-41 B-43,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
+a1d42613e4c19f0b8,2026-11-27,settle-add-and-due-behavior,spec-reviewer,B-21 B-19 B-31 B-03,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor F-13:minor F-14:minor,,yes
+a1f41ce05d8e606ed,2026-11-27,settle-add-and-due-behavior,code-reviewer,B-21 B-19 B-31 B-03,,F-01:major F-02:major F-03:major F-04:major F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor,,yes
 a226c035c732a20f2,2026-11-27,add-builder-agents,code-reviewer,,,,,missing
 a23861805e2df252a,2026-11-27,add-repository-map,code-reviewer,,,,,missing
 a265e1194b2679e1e,2026-11-27,add-builder-agents,test-engineer,,,,scripts/smoke_probe.txt tests/unit/test_smoke_plural.py,missing
@@ -40,9 +46,11 @@ a282f60345a386e31,2026-11-27,add-architecture-method-skills,general-purpose,B-29
 a283d4db67ed498fa,2026-11-27,add-work-records,software-engineer,B-30,,,scripts/team_lib/work.py,yes
 a2ace40afd5afb885,2026-11-27,speed-up-change-turnaround,software-engineer,,,,scripts/review_diff.py,malformed
 a2bca24ccf0d81dcb,2026-11-27,split-cli-service-store,code-reviewer,B-23 B-17,,F-01:minor F-02:minor F-03:minor,,yes
+a334c1778b06be3e5,2026-11-27,settle-add-and-due-behavior,solution-architect,B-21 B-19 B-31 B-03,,F-01:minor,,yes
 a3353b61a8818c707,2026-11-27,add-repository-map,test-engineer,,,,tests/unit/test_structure_map.py,missing
 a335780c9af7a7d74,2026-11-27,add-builder-agents,code-reviewer,,,,,missing
 a36a7d057e111a565,2026-11-27,split-cli-service-store,software-engineer,B-23 B-17,1.3,,src/tq/cli/__init__.py src/tq/cli/capture.py src/tq/cli/changes.py src/tq/cli/exits.py src/tq/cli/listing.py src/tq/service/__init__.py src/tq/service/due_text.py src/tq/service/opening.py src/tq/service/tasks.py src/tq/storage/task_changes.py src/tq/storage/task_store.py,yes
+a374a9c973eb9477a,2026-11-27,settle-add-and-due-behavior,software-engineer,B-19 B-21,2.2 3.2,F-01:major F-02:major,src/tq/cli/__init__.py src/tq/cli/capture.py src/tq/cli/parsers.py src/tq/domain/digits.py src/tq/domain/due/__init__.py src/tq/domain/errors.py src/tq/domain/task.py src/tq/domain/task_ids.py src/tq/render.py,yes
 a3b9abfc8b27922b7,2026-11-27,add-architecture-method-skills,solution-architect,B-29,,F-01:major F-02:minor,,yes
 a3c18f724b35d4aca,2026-11-27,add-work-records,software-engineer,,,,scripts/agent_costs.py scripts/team_lib/work.py,missing
 a3cfced72be691c52,2026-11-27,add-work-records,software-engineer,,,,scripts/agent_costs.py scripts/team_lib/csvfile.py scripts/team_lib/ledger.py scripts/team_lib/work.py,missing
@@ -50,13 +58,20 @@ a3d8c1f66762b1d7c,2026-11-27,add-work-records,test-engineer,,,,tests/unit/test_w
 a419ffdb1b76fb999,2026-11-27,gate-script-coverage,qa-engineer,,,,qa/LOG.md qa/scenarios/50-runner.md qa/scratch/r05-a.md qa/scratch/r05-b.md qa/scratch/r05-c.md qa/scratch/r05-d.md qa/scratch/r05-e.md qa/scratch/r05-runner.md,missing
 a4a958055e2c683df,2026-11-27,add-repository-map,test-engineer,,,,tests/unit/test_structure_map.py,missing
 a4c0a3d883cec7c86,2026-11-27,split-cli-service-store,test-engineer,B-23 B-17,,,tests/unit/test_architecture_rules.py,yes
+a50bcb42b03b43bc0,2026-11-27,settle-add-and-due-behavior,ux-reviewer,B-21 B-19 B-31 B-03,,F-01:minor F-02:minor,,yes
 a521291f9351f6577,2026-11-27,add-builder-agents,solution-architect,,,,,missing
+a526041a96a90ec59,2026-11-27,settle-add-and-due-behavior,test-engineer,B-21 B-19,,,tests/support/commit_hashes.py tests/unit/domain/due/test_parse_due.py tests/unit/domain/test_digits.py tests/unit/domain/test_title_control_characters.py tests/unit/test_arch_docs.py tests/unit/test_architecture_rules.py tests/unit/test_backlog.py tests/unit/test_cli_command_line_rules.py tests/unit/test_cli_dash_words.py tests/unit/test_qa_files.py tests/unit/test_render_version.py,yes
+a555ec722841fd0cd,2026-11-27,settle-add-and-due-behavior,software-engineer,B-19 B-21,2.2,,src/tq/cli/parsers.py src/tq/domain/due/__init__.py src/tq/domain/due/normalize.py src/tq/domain/due/resolve.py,yes
+a5a4b6f9080dcb8f1,2026-11-27,settle-add-and-due-behavior,test-engineer,,5.2,,tests/unit/test_arch_docs.py tests/unit/test_backlog.py tests/unit/test_qa_files.py,yes
 a5bec98eee41b9838,2026-11-27,split-cli-service-store,software-engineer,B-23 B-17,,,src/tq/cli/capture.py src/tq/cli/changes.py src/tq/cli/listing.py,yes
+a5da8553af1cdb930,2026-11-27,settle-add-and-due-behavior,test-engineer,B-21,3.1,,tests/support/steps_command_line.py tests/unit/domain/test_task.py,yes
 a5e055d7bb471778d,2026-11-27,add-repository-map,code-reviewer,,,,,missing
+a5e624d318430e4f4,2026-11-27,settle-add-and-due-behavior,solution-architect,B-21 B-19 B-31 B-03,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 a5ecc222301ba7a8a,2026-11-27,add-repository-map,qa-engineer,,,,qa/LOG.md,missing
 a653d043767fa4e19,2026-11-27,add-work-records,test-engineer,B-30,,,tests/unit/test_work_records.py,yes
 a6551a32325a05b39,2026-11-27,add-builder-agents,qa-engineer,,,,qa/LOG.md,missing
 a68a5a1cf9db17234,2026-11-27,add-architecture-method-skills,general-purpose,B-29,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
+a6d439a8b157c1373,2026-11-27,settle-add-and-due-behavior,test-engineer,B-21 B-19 B-03,1.1 2.1,F-01:minor F-02:minor,tests/features/due_preview.feature tests/features/task_capture.feature tests/features/task_capture_flexible_due.feature tests/support/expectations.py tests/support/steps_due.py tests/unit/domain/due/test_normalize.py tests/unit/domain/due/test_parse_due.py tests/unit/domain/due/test_resolve.py tests/unit/domain/test_errors_due.py tests/unit/domain/test_errors_lifecycle.py tests/unit/test_architecture_rules.py tests/unit/test_cli_dash_words.py tests/unit/test_cli_hints.py tests/unit/test_render.py tests/unit/test_service.py,yes
 a6ed745d36fe907d8,2026-11-27,add-architecture-method-skills,test-engineer,B-29,1.1 2.1,,tests/unit/test_arch_docs.py tests/unit/test_team_docs.py tests/unit/test_team_profile.py,yes
 a714749f189d2ce39,2026-11-27,split-cli-service-store,test-engineer,B-23 B-17,1.2,,tests/unit/storage/test_task_store_lifecycle.py tests/unit/test_architecture_rules.py tests/unit/test_service.py,yes
 a72f231727e14e239,2026-11-27,split-cli-service-store,solution-architect,B-23 B-17,,F-01:minor F-02:minor,,yes
@@ -68,7 +83,10 @@ a7a9a826722661e10,2026-11-27,add-repository-map,test-engineer,,,,tests/unit/test
 a7e3c1406245aa6b3,2026-11-27,speed-up-change-turnaround,test-engineer,B-37 B-38 B-39 B-41 B-43,1.1,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,tests/unit/test_claude_guard.py tests/unit/test_guard_makers.py tests/unit/test_lane_fingerprint.py tests/unit/test_maker_lanes.py tests/unit/test_run_gates.py,yes
 a82449b4f5b873950,2026-11-27,split-cli-service-store,code-reviewer,B-23 B-17,,F-01:minor F-02:minor F-03:minor,,yes
 a8bac4e8acdf03ea4,2026-11-27,speed-up-change-turnaround,general-purpose,B-37 B-38 B-39 B-41 B-43,3.3,PA-01:major PA-02:major PA-03:major PA-04:major PA-05:major PA-06:minor PA-07:minor PA-08:minor PA-09:minor PA-10:minor PA-11:minor PA-12:minor PA-13:minor PA-14:minor PA-15:minor PA-16:minor,,yes
+a8e93f90cfd315c49,2026-11-27,settle-add-and-due-behavior,code-reviewer,B-21 B-19 B-31 B-03,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
 a92edd0bf9f6d0795,2026-11-27,add-work-records,software-engineer,,,,scripts/agent_costs.py scripts/team_lib/transcripts.py,missing
+a931d5b648b4279ff,2026-11-27,settle-add-and-due-behavior,software-engineer,B-21 B-31,4.2,,src/tq/cli/__init__.py src/tq/cli/capture.py src/tq/cli/time_zone.py src/tq/service/tasks.py,yes
+a982d5f698a9f661f,2026-11-27,settle-add-and-due-behavior,general-purpose,,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 a9f29450a579ea255,2026-11-27,split-cli-service-store,software-engineer,B-23 B-17,,,src/tq/cli/capture.py src/tq/cli/changes.py src/tq/cli/exits.py src/tq/cli/listing.py,yes
 aa0ccfcdd23f11737,2026-11-27,add-work-records,general-purpose,B-30,4.4,F-01:major F-02:major F-03:major F-04:major F-05:minor F-06:minor F-07:minor,,yes
 aa190b5600836ca4b,2026-11-27,add-builder-agents,general-purpose,,,,,missing
@@ -78,20 +96,25 @@ aa762f46c025022a0,2026-11-27,split-cli-service-store,ux-reviewer,B-23 B-17,,F-01
 aa88cc0f2b4042727,2026-11-27,add-architecture-method-skills,code-reviewer,B-29,,F-01:blocker F-02:major F-03:major F-04:minor F-05:minor F-06:minor,,yes
 aab6fad5cd29f6a0f,2026-11-27,add-work-records,code-reviewer,B-30,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor,,yes
 aacfc6b3ca0ea0b59,2026-11-27,add-work-records,test-engineer,,,,tests/unit/test_agent_costs.py,missing
+ab05b0c1695d70650,2026-11-27,settle-add-and-due-behavior,test-engineer,,5.2,,tests/support/commit_hashes.py tests/unit/test_arch_docs.py tests/unit/test_backlog.py tests/unit/test_qa_files.py,yes
 ab484c9d665a0d4f8,2026-11-27,add-repository-map,ux-reviewer,,,,,missing
 aba019b553b98bd8f,2026-11-27,add-work-records,test-engineer,B-30,,,tests/unit/test_agent_costs.py tests/unit/test_work_records.py,yes
 ac27127a2f4cffe98,2026-11-27,gate-script-coverage,code-reviewer,,,,,missing
 ac43d74bf0268c254,2026-11-27,add-work-records,test-engineer,,,,,missing
 ac4f66f23e96272c1,2026-11-27,add-architecture-method-skills,Explore,,,,,missing
+ac56e3d02bd77523c,2026-11-27,settle-add-and-due-behavior,qa-engineer,B-21 B-19 B-31 B-03,,,qa/DEFECTS.md qa/LOG.md qa/scenarios/00-seed.md qa/scenarios/20-errors.md qa/scenarios/60-handlers.md qa/scenarios/70-settle.md qa/scratch/r10a.md qa/scratch/r10b.md qa/scratch/r10c.md qa/scratch/r10d.md qa/scratch/r10e.md,yes
 ac6aeee6ed113e818,2026-11-27,speed-up-change-turnaround,general-purpose,,,,,malformed
 ac9ecf8b0776e5590,2026-11-27,split-cli-service-store,qa-engineer,B-23 B-17,2.3,,qa/LOG.md qa/scenarios/60-handlers.md qa/scratch/r09-more.md qa/scratch/r09-refactor.md,yes
 acacecb354cba8b1c,2026-11-27,add-work-records,qa-engineer,B-30,,,qa/LOG.md,yes
+acb021086e39c57d5,2026-11-27,settle-add-and-due-behavior,test-engineer,B-19 B-21 B-31,3.1 4.1,F-01:major F-02:minor,tests/conftest.py tests/e2e/test_command_line_e2e.py tests/features/failure_reporting.feature tests/features/program_help.feature tests/features/task_capture.feature tests/features/task_completion.feature tests/features/task_list.feature tests/features/task_priority.feature tests/features/task_removal.feature tests/features/test_program_help.py tests/support/steps_command_line.py tests/support/steps_failures.py tests/support/world.py tests/unit/domain/test_title_control_characters.py tests/unit/test_cli.py tests/unit/test_cli_command_line_rules.py tests/unit/test_cli_failures.py tests/unit/test_installed_version.py tests/unit/test_new_task.py tests/unit/test_render_messages.py tests/unit/test_time_zone.py,yes
 acd638a9c38885104,2026-11-27,add-architecture-method-skills,solution-architect,B-29,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
 ad0542e52af8c1e18,2026-11-27,gate-script-coverage,solution-architect,,,,,missing
 ad1b5b0a46274cb63,2026-11-27,add-architecture-method-skills,code-reviewer,B-29,,F-01:minor F-02:minor,,yes
 ae619a465fec0f57f,2026-11-27,add-work-records,test-engineer,,,,tests/unit/test_agent_costs.py,missing
 aeac28f5a6e730c2a,2026-11-27,speed-up-change-turnaround,qa-engineer,B-37 B-38 B-39 B-41 B-43,,,qa/LOG.md,yes
 aedb8ef5f34c979ed,2026-11-27,gate-script-coverage,general-purpose,,,,,missing
+aee33f9be30120afb,2026-11-27,settle-add-and-due-behavior,general-purpose,,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
+af5797744397c322e,2026-11-27,adhoc,spec-reviewer,,,F-01:major F-02:major F-03:major F-04:major F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor F-13:minor F-14:minor F-15:minor,,yes
 af88c761b371bf656,2026-11-27,speed-up-change-turnaround,test-engineer,,,,tests/unit/test_claude_guard.py tests/unit/test_guard_makers.py tests/unit/test_lane_fingerprint.py tests/unit/test_review_diff.py tests/unit/test_run_gates.py,malformed
 af8e75c350298f14b,2026-11-27,add-builder-agents,general-purpose,,,,tests/unit/test_smoke_plural.py,missing
 afd3d34d3fcd4b9d9,2026-11-27,gate-script-coverage,code-reviewer,,,,,missing

@@ -8,7 +8,7 @@ import pytest
 
 from tq.domain.due.dates import FixedDate, WeekdayDate, YearlessDate
 from tq.domain.due.resolve import DEFAULT_DUE_TIME, resolve
-from tq.domain.errors import DueTimeError
+from tq.domain.errors import DefaultTimePassedError, DueTimeError
 
 
 def local(*args: int) -> datetime:
@@ -78,12 +78,17 @@ def test_today_without_a_time_works_while_the_default_time_is_ahead() -> None:
 
 def test_today_without_a_time_after_the_default_time_says_a_time_is_needed() -> None:
     ten_am = local(2026, 11, 24, 10, 0)
-    with pytest.raises(DueTimeError) as caught:
+    with pytest.raises(DefaultTimePassedError) as caught:
         resolve(FixedDate(date(2026, 11, 24)), None, ten_am)
-    message = str(caught.value)
-    assert "09:00" in message
-    assert "passed" in message
-    assert "time" in message
+    assert str(caught.value) == "Today at 09:00 has already passed."
+    assert caught.value.default_time == time(9, 0)
+
+
+def test_today_with_a_time_given_after_it_passed_is_the_ordinary_past_error() -> None:
+    with pytest.raises(DueTimeError) as caught:
+        resolve(FixedDate(date(2026, 11, 24)), time(8, 0), local(2026, 11, 24, 10, 0))
+    assert not isinstance(caught.value, DefaultTimePassedError)
+    assert "past" in str(caught.value)
 
 
 def test_a_past_date_without_a_time_gets_the_ordinary_past_error() -> None:
