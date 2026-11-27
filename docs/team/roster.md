@@ -77,7 +77,7 @@ produces it. The Lead (main session) is set by the user; today opus / high.
 | `code-reviewer` | checker | opus | high | – (no fable raise: the user's decision of 2026-11-26); not eligible for a medium trial at R-01 (accepted majors) |
 | `solution-architect` | checker | opus | medium | fable / xhigh for `audit` only; `decide` stays at the default with a reading list |
 | `stack-evaluator` | checker | opus | high | – (stays high: its one medium run mis-added its score totals) |
-| `qa-engineer` | checker | sonnet | medium | opus for a pre-release audit (sonnet confirmed at retro R-01, 2026-11-27); medium on trial from retro R-02 (2026-11-27) for 2 changes, reverted to high on an escape |
+| `qa-engineer` | checker | sonnet | medium | opus for a pre-release audit (sonnet confirmed at retro R-01, 2026-11-27); medium since retro R-02, confirmed at retro R-03 (2026-11-27, four changes without an escape) |
 | `test-engineer` | maker | sonnet | medium | high for a complex task group or after a red loop; never above sonnet (the user's decision of 2026-11-27) |
 | `software-engineer` | maker | sonnet | medium | high for a complex task group or after a red loop; never above sonnet (the user's decision of 2026-11-27) |
 | `ux-reviewer` | checker | opus | medium | – |

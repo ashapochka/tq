@@ -115,3 +115,66 @@ finding during BUILD or VERIFY is the designed check. B-37: visible in G2, not p
 B-38: fingerprint the `.venv` start-up files. Order: B-29 with B-41, then a lifecycle
 change for B-39 with B-37, B-38 and B-43, then the whole-spec review, then B-21, B-19 and
 B-31. B-44 (trim the Lead's fixed context) was added and is taken on now.
+
+## R-03 2026-11-27 | changes: speed-up-change-turnaround, add-architecture-method-skills, settle-add-and-due-behavior, route-external-reads-through-storage | rows: 66
+
+The four changes since R-02. The ledger rows are 62 agent runs (11, 10, 22 and 19) and 4 Lead
+sessions (086fcbe2, 61b42ad0, c52aab71, 72385c8b), each one change. A Lead session's cost is its
+whole total, CLOSE included. The settle-add-and-due-behavior session also ran the whole-spec
+review and a grooming, and the route-external-reads-through-storage session the rituals edit.
+Ad-hoc agent runs are outside the table. Costs are list-price equivalents.
+
+| Agent | Runs | Cost | Per run | Accepted | Dismissed | Escaped | Accepted rated major or blocker |
+|---|---|---|---|---|---|---|---|
+| test-engineer | 16 | 15.16 | 0.95 | 9 spec-doubts | 1 | 0 | – |
+| code-reviewer | 8 (2 per change) | 10.20 | 1.28 | 53, then 3 in a second round | 0 | 0 | yes, every change (1 blocker in add-architecture-method-skills) |
+| prompt audit (general-purpose, opus / high) | 8 | 6.63 | 0.83 | 65 | 0 | 0 | yes, every change |
+| solution-architect | 8 (decide 3, audit 1, review 4) | 6.53 | 0.82 | 27 | 0 | 0 | yes (decide, audit, review) |
+| software-engineer | 11 | 3.75 | 0.34 | 1 finding, 5 upheld test-disputes | 0 | 0 | – |
+| ux-reviewer | 4 (2 changes) | 2.07 | 0.52 | 13, then 2 in a second round | 0 | 0 | yes (settle-add-and-due-behavior F-01) |
+| qa-engineer (sonnet / medium, on trial) | 4 | 1.26 | 0.31 | 6 observations, 0 defects | 0 | 0 | no |
+| spec-reviewer | 2 | 1.13 | 0.57 | 18 | 1 | 0 | yes (settle-add-and-due-behavior F-01) |
+| Explore | 1 | 0.30 | 0.30 | – | – | – | – |
+| Lead (a fresh session per change) | 4 sessions | 64.01 (13.74, 9.38, 23.11, 17.78) | 16.00 per change | – | – | – | – |
+
+The total is about 111.00. **The Lead is about 58%** (64% at R-02, 83% at R-01). Agents are
+46.99: the test engineer 32%, the code reviewer 22%, the prompt audit and the architect 14%
+each, the software engineer 8%.
+
+**Escapes: none.** No defect was found after a change's G2. QA's attached-priority observation
+in route-external-reads-through-storage (`-p3` and the like, a usage error) is documented
+behavior, not a defect; the gap behind it, review fixes after the last QA run, became L-34.
+
+**Tier changes.**
+- **qa-engineer: the medium trial is confirmed.** It ran in all four changes on sonnet /
+  medium, and nothing escaped it.
+- **qa-engineer qualifies for a further step but is escalated, not moved.** It ran in 4
+  changes, its accepted findings (observations) were minor, and nothing escaped. One step
+  below sonnet / medium is haiku / high, which would put a checker below the sonnet makers
+  (guardrail 1). I recommend no move: it would save about 0.2 per change.
+- **No move for the others.** The code reviewer, prompt audit, architect, UX reviewer and spec
+  reviewer each had accepted majors. No defect escaped a maker after G2.
+
+**Lessons (ten trials were due).**
+- Applied: L-14, L-15, L-16, L-17, L-21, L-23, L-24, L-29. Their evidence is in the lessons
+  record.
+- Extended once to R-04: L-18 (the median Lead call did not fall, but the changes grew) and
+  L-28 (3 of 6 actuals inside their ranges).
+- Every `applied in` place of the ten still states its lesson. No new lesson.
+- L-33's measure: one grooming ran since R-02 (on request, before the rituals were written).
+  This retro ran when due, as the first work after the CLOSE that made it due. The
+  whole-spec review ran in settle-add-and-due-behavior's session.
+
+**Observations.**
+- **The test engineer is now the largest agent cost.** Its cost per run rose from 0.22 at R-02
+  to 0.95. Its longest runs took 62 to 84 messages and read 6 to 12.7 M cached tokens (3.55
+  USD for one run in route-external-reads-through-storage). L-31, a trial until R-04, briefs
+  each maker with the relevant and irrelevant folders and measures the result.
+- **The Lead per change rose with change size**, not per file: 16.00 per change over 30 to 116
+  files, against about 10 over 7 to 33 at R-02. Its fixed context held at about 43,000
+  tokens. Its median call read 197,000 to 311,000 tokens, over 128 to 237 calls.
+- **Second-round findings can be majors.** In route-external-reads-through-storage the code
+  reviewer's rerun found 2 majors that the fix pass had introduced. The user chose to fix them
+  before acceptance.
+
+**Escalated:** the qa-engineer step to haiku / high (recommended: no move).

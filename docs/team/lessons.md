@@ -130,9 +130,9 @@ Format, checked by `tests/unit/test_team_docs.py`:
 
 ## L-14 Reviews start from the diff
 - kind: practice
-- status: trial until R-03
+- status: applied
 - since: 2026-11-27, speed-up-change-turnaround
-- evidence: in add-work-records the code reviewer read six whole modules and a command for its first pass (878,028 tokens, 1.01 USD); baseline for R-03: code review 1.84 USD per change for two passes, architect 1.20 USD for two runs (split-cli-service-store); confirm if cost falls and accepted findings do not
+- evidence: in add-work-records the code reviewer read six whole modules and a command for its first pass (878,028 tokens, 1.01 USD); baseline for R-03: code review 1.84 USD per change for two passes, architect 1.20 USD for two runs (split-cli-service-store); confirm if cost falls and accepted findings do not; R-03: the code reviewer's first pass cost 1.80, 0.86, 2.31 and 1.95 USD over changes of 39, 30, 75 and 116 files (0.046, 0.029, 0.031 and 0.017 USD per changed file, against 0.042 at the baseline), and its accepted findings held at 15, 8, 18 and 12 per change, with majors in every change; confirmed
 - applied in:
   - core: `.claude/skills/diff-first-reading/SKILL.md`
   - core: `.claude/agents/code-reviewer.md` (What you read first)
@@ -143,36 +143,36 @@ Format, checked by `tests/unit/test_team_docs.py`:
 
 ## L-15 The fixes pass reviews the fix diff
 - kind: practice
-- status: trial until R-03
+- status: applied
 - since: 2026-11-27, speed-up-change-turnaround
-- evidence: the fixes pass cost as much as the first pass (0.92 and 0.92 USD in split-cli-service-store) although it had far less to review; it once found 2 new majors (add-builder-agents), so it stays, on the fix diff
+- evidence: the fixes pass cost as much as the first pass (0.92 and 0.92 USD in split-cli-service-store) although it had far less to review; it once found 2 new majors (add-builder-agents), so it stays, on the fix diff; R-03: the fixes pass cost 47%, 66%, 43% and 45% of the first pass (0.84 of 1.80, 0.57 of 0.86, 0.99 of 2.31, 0.88 of 1.95 USD), against 100% at the baseline, and in route-external-reads-through-storage it still found 2 new majors, regressions of the fix pass itself; confirmed
 - applied in:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (VERIFY)
   - adapter: `docs/team/profile.md` (Scripts: review diff); on a new project: a command that writes the diff since the reviewed snapshot
 
 ## L-16 State signatures and exact output before the build starts
 - kind: practice
-- status: trial until R-03
+- status: applied
 - since: 2026-11-27, speed-up-change-turnaround
-- evidence: in add-work-records, 3 of 4 test-engineer groups went back once, with 9 spec-doubts about signatures, labels and output formats the design had not stated; each bounce costs a maker run, several Lead calls and wall-clock time; baseline for R-03: 3 of 4 groups bounced
+- evidence: in add-work-records, 3 of 4 test-engineer groups went back once, with 9 spec-doubts about signatures, labels and output formats the design had not stated; each bounce costs a maker run, several Lead calls and wall-clock time; baseline for R-03: 3 of 4 groups bounced; R-03: spec-doubts per change fell to 5, 1, 2 and 1 (from 9), and test-engineer runs per task group were 3 for 5, 2 for 2, 7 for 5 (3 from scope added after G1 and from VERIFY fixes) and 4 for 6; confirmed
 - applied in:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (BUILD, design-ready check)
   - adapter: `openspec/config.yaml` (design rules); on a new project: the design template asks for signatures and exact output
 
 ## L-17 One command per Lead check
 - kind: practice
-- status: trial until R-03
+- status: applied
 - since: 2026-11-27, speed-up-change-turnaround
-- evidence: R-02: about 10 of the 27 minutes from G1 to G2 were the Lead working alone (gates one by one; listing, hashing and snapshotting the other lane around each maker run), and every step is a call that re-reads the Lead's whole context; baseline for R-03: Lead 9.42 USD over 116 calls, about 7.4 after the context trim; G1 to G2 27 minutes
+- evidence: R-02: about 10 of the 27 minutes from G1 to G2 were the Lead working alone (gates one by one; listing, hashing and snapshotting the other lane around each maker run), and every step is a call that re-reads the Lead's whole context; baseline for R-03: Lead 9.42 USD over 116 calls, about 7.4 after the context trim; G1 to G2 27 minutes; R-03: Lead calls per changed file fell from 5.0 (116 for 23) to 4.2, 4.3, 3.2 and 1.8 (162, 128, 237 and 204 calls), and G1 to G2 took 21, 67 and 57 minutes for 30, 75 and 116 files (0.70, 0.89 and 0.49 minutes per file, against 1.17); confirmed
 - applied in:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (BUILD, VERIFY)
   - adapter: `docs/team/profile.md` (Scripts: gate command, lane fingerprint, review diff); on a new project: one command that runs every gate in parallel with a summary, one that saves, checks and restores the other lane, one that writes the review diff
 
 ## L-18 Keep conclusions in the Lead's context, not raw files
 - kind: practice
-- status: trial until R-03
+- status: trial until R-04
 - since: 2026-11-27, speed-up-change-turnaround
-- evidence: in split-cli-service-store about 20,000 tokens of whole modules and archived changes read during the proposal stayed in the Lead's context and were re-read on about 90 later calls; a search agent returns the conclusion instead
+- evidence: in split-cli-service-store about 20,000 tokens of whole modules and archived changes read during the proposal stayed in the Lead's context and were re-read on about 90 later calls; a search agent returns the conclusion instead; R-03: inconclusive: the Lead's first call held at about 43,000 tokens, but its median call read 232,000, 197,000, 311,000 and 272,000 tokens (baseline about 230,000) as changes grew to 75 and 116 files and two sessions also carried rituals; extended once: at R-04, compare the median call against changes of similar size
 - applied in:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (INTAKE and PROPOSE)
 
@@ -196,9 +196,9 @@ Format, checked by `tests/unit/test_team_docs.py`:
 
 ## L-21 Group tasks by who makes them green, and merge small groups
 - kind: practice
-- status: trial until R-03
+- status: applied
 - since: 2026-11-27, speed-up-change-turnaround
-- evidence: add-work-records ran 7 test-engineer and 5 software-engineer runs for 4 task groups, and each maker run costs the Lead a guard, a check and a red confirmation; in speed-up-change-turnaround one test-engineer run served three groups; baseline for R-03: maker runs per task group (add-work-records 12 for 4)
+- evidence: add-work-records ran 7 test-engineer and 5 software-engineer runs for 4 task groups, and each maker run costs the Lead a guard, a check and a red confirmation; in speed-up-change-turnaround one test-engineer run served three groups; baseline for R-03: maker runs per task group (add-work-records 12 for 4); R-03: maker runs per task group were 1.0 (5 for 5), 1.0 (2 for 2), 2.4 (12 for 5, 3 of them from scope added after G1 and VERIFY fixes) and 1.3 (8 for 6), against 3.0; confirmed
 - applied in:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (INTAKE and PROPOSE step 3; BUILD step 2)
   - adapter: `openspec/config.yaml` (tasks rules); on a new project: the tasks template states the grouping rule
@@ -214,18 +214,18 @@ Format, checked by `tests/unit/test_team_docs.py`:
 
 ## L-23 The code reviewer and the architect split rule findings by scope
 - kind: practice
-- status: trial until R-03
+- status: applied
 - since: 2026-11-27, speed-up-change-turnaround
-- evidence: R-02 saw one stale-rule finding reported by both; the code reviewer keeps rules about code inside a module, the architect rules about structure across modules, and the code reviewer keeps both when no architecture review runs; baseline for R-03: duplicate findings per change (R-02: 1 in 4 changes)
+- evidence: R-02 saw one stale-rule finding reported by both; the code reviewer keeps rules about code inside a module, the architect rules about structure across modules, and the code reviewer keeps both when no architecture review runs; baseline for R-03: duplicate findings per change (R-02: 1 in 4 changes); R-03: no finding was reported by both in the two changes where both reviewed code (settle-add-and-due-behavior, route-external-reads-through-storage); the one duplicate in the window was between the code reviewer and the prompt audit (add-architecture-method-skills, ADR-21 rule 3), outside this split; confirmed
 - applied in:
   - core: `.claude/agents/code-reviewer.md` (rule-violation)
   - core: `.claude/agents/solution-architect.md` (What you read first: the lane; rule-violation)
 
 ## L-24 Audit prompt and team-record edits from their diff, read-only
 - kind: practice
-- status: trial until R-03
+- status: applied
 - since: 2026-11-27, speed-up-change-turnaround
-- evidence: the prompt audit was the costliest single run at R-02 (2.62 and 1.65 USD) and had no written brief; in speed-up-change-turnaround it read a 624-line diff and raised 16 findings, 5 major
+- evidence: the prompt audit was the costliest single run at R-02 (2.62 and 1.65 USD) and had no written brief; in speed-up-change-turnaround it read a 624-line diff and raised 16 findings, 5 major; R-03: the prompt audit cost 1.12, 0.87, 0.70 and 0.62 USD per run (no run above 1.14) and still raised 26, 21, 11 and 7 findings with majors in every change; confirmed
 - applied in:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (VERIFY, Prompt audit)
 
@@ -257,9 +257,9 @@ Format, checked by `tests/unit/test_team_docs.py`:
 
 ## L-28 Estimate from counted drivers and compare at G2
 - kind: practice
-- status: trial until R-03
+- status: trial until R-04
 - since: 2026-11-27, the G1 of add-architecture-method-skills
-- evidence: the G1 brief's size was a guess, and nothing compared it with what a change cost; the nine changes archived under the lifecycle cost 7.75 to 24.84 USD each (agents plus the Lead), and one recorded its G1-to-G2 time (27 min, split-cli-service-store); at R-03, count how many actuals fell inside their range
+- evidence: the G1 brief's size was a guess, and nothing compared it with what a change cost; the nine changes archived under the lifecycle cost 7.75 to 24.84 USD each (agents plus the Lead), and one recorded its G1-to-G2 time (27 min, split-cli-service-store); at R-03, count how many actuals fell inside their range; R-03: 3 of 6 actuals fell inside their ranges: cost inside for add-architecture-method-skills (15.49 in 12-20) and route-external-reads-through-storage (32.98 in 25-50), over for settle-add-and-due-behavior (33.92 against 16-27, scope added after G1); time inside once (67 in 60-120), under twice (21 against 45-90, 57 against 70-160); extended once: at R-04, with six recorded comparables, count again and check whether the time ranges still run high
 - applied in:
   - core: `.claude/skills/effort-estimation/SKILL.md`
   - core: `.claude/skills/change-lifecycle/SKILL.md` (PROPOSE step 4, the G1 brief, G2 Team cost, CLOSE step 3)
@@ -267,9 +267,9 @@ Format, checked by `tests/unit/test_team_docs.py`:
 
 ## L-29 Load method skills only in the modes that need them
 - kind: practice
-- status: trial until R-03
+- status: applied
 - since: 2026-11-27, the G1 of add-architecture-method-skills
-- evidence: retro R-02 kept the architecture method skills out of the frontmatter so that every run would not load them; the user then added evaluation and risk assessment to reviews (L-27); at R-03, compare the architect's cost per run, taking each run's mode from the acceptance reports' Reviews rows, with the runs before this change (opus / medium, 0.59 USD per run over 9 runs, all modes together), and check that each report's first line names the skills it read
+- evidence: retro R-02 kept the architecture method skills out of the frontmatter so that every run would not load them; the user then added evaluation and risk assessment to reviews (L-27); at R-03, compare the architect's cost per run, taking each run's mode from the acceptance reports' Reviews rows, with the runs before this change (opus / medium, 0.59 USD per run over 9 runs, all modes together), and check that each report's first line names the skills it read; R-03: 6 of the 6 architect runs made under the rule named the skills they read in the first line, matching their Read calls (the one run without it built the rule); per run, decide cost 0.29 and 0.61, audit 1.62, a first review 1.00 and 1.19, a review rerun 0.48 and 0.67 USD: first reviews cost about twice the old 0.59 average, the price of L-27's evaluation and risk reading, which found a major in route-external-reads-through-storage; the per-mode loading keeps views and design out of reviews; confirmed
 - applied in:
   - core: `.claude/agents/solution-architect.md` (Method skills by mode)
   - adapter: `tests/unit/test_team_profile.py` (the method-skill tests); on a new project: keep the tests that the agent names its method skills by path, that none has `allowed-tools`, and that no agent's frontmatter lists them
