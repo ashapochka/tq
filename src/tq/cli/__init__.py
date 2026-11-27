@@ -11,57 +11,70 @@ line itself was wrong, 130 interrupted with Ctrl-C, 141 the reader of the output
 went away (see ``exits``).
 """
 
-import os
 import sys
 from collections.abc import Callable, Sequence
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import TextIO
 
-from tq import COMMAND_NAME
 from tq.cli import exits
 from tq.cli.capture import add_command, when_command
 from tq.cli.changes import done_command, restore_command, rm_command
 from tq.cli.exits import EXIT_INTERRUPTED, EXIT_OK, EXIT_REFUSED, EXIT_USAGE
 from tq.cli.listing import list_command
-from tq.cli.parsers import installed_version, top_parser
-from tq.cli.time_zone import unknown_time_zone
+from tq.cli.parsers import top_parser
 from tq.domain.errors import TqError
-from tq.render import format_unknown_time_zone, format_version
+from tq.domain.settings import Settings
+from tq.render import format_unknown_time_zone, format_unreadable_configuration, format_version
+from tq.service.settings import load_settings
+from tq.service.time_zone import unknown_time_zone
 
 
 def run() -> None:
     """Run the command line interface: the entry point of the installed command.
 
-    Reads the real arguments, standard input and clock, and exits the process
-    with the status ``main`` returns, or 141 if the reader of the output left.
+    Reads the real arguments, standard input and clock, and loads the settings.
+    Exits the process with the status ``main`` returns, with 1 and one line on
+    standard error when the configuration file cannot be used, or with 141 if the
+    reader of the output left.
     """
-    now = datetime.now(timezone.utc)
-    sys.exit(exits.finish(lambda: main(sys.argv[1:], sys.stdin, now), sys.stdout))
+    now = datetime.now(UTC)
+    try:
+        settings = load_settings()
+    except TqError as error:
+        package = __name__.split(".")[0]
+        program = sys.argv[0].split("/")[-1] or package
+        print(format_unreadable_configuration(program, package, str(error)), file=sys.stderr)
+        sys.exit(EXIT_REFUSED)
+    status = exits.finish(
+        lambda: main(sys.argv[1:], sys.stdin, now, settings), sys.stdout, settings.command
+    )
+    sys.exit(status)
 
 
-def main(argv: Sequence[str], stdin: TextIO, now: datetime) -> int:
+def main(argv: Sequence[str], stdin: TextIO, now: datetime, settings: Settings) -> int:
     """Run one command and return the exit code instead of exiting.
 
-    The arguments, input and clock are parameters so that tests can run commands
-    in-process, with a controlled clock and without touching the real terminal.
-    Output goes to ``sys.stdout`` and ``sys.stderr``.
+    The arguments, input, clock and settings are parameters so that tests can run
+    commands in-process, with a controlled clock and without touching the real
+    terminal. Output goes to ``sys.stdout`` and ``sys.stderr``.
 
     Args:
         argv: The command line without the program name, such as
             ``["add", "write", "report"]``.
         stdin: Where answers to prompts are read from.
         now: The current time. Must be timezone-aware.
+        settings: The configured command name, version, default due time and limits.
 
     Returns:
         The exit code described in the module docstring.
     """
-    unknown_zone = unknown_time_zone(os.environ)
+    unknown_zone = unknown_time_zone()
     if unknown_zone is not None:
-        print(format_unknown_time_zone(unknown_zone), file=sys.stderr)
+        print(format_unknown_time_zone(settings.command, unknown_zone), file=sys.stderr)
     try:
-        return _dispatch(list(argv), stdin, now)
+        return _dispatch(list(argv), stdin, now, settings)
     except TqError as error:
-        print(f"{COMMAND_NAME}: {error}", file=sys.stderr)
+        print(f"{settings.command}: {error}", file=sys.stderr)
         return EXIT_REFUSED
     except KeyboardInterrupt:
         print(file=sys.stderr)
@@ -70,28 +83,29 @@ def main(argv: Sequence[str], stdin: TextIO, now: datetime) -> int:
         return request.code if isinstance(request.code, int) else EXIT_OK
 
 
-def _dispatch(argv: list[str], stdin: TextIO, now: datetime) -> int:
+def _dispatch(argv: list[str], stdin: TextIO, now: datetime, settings: Settings) -> int:
     """Pick the command named by the first word and run it."""
+    program = settings.command
     if not argv:
-        top_parser().print_help(sys.stderr)
+        top_parser(program).print_help(sys.stderr)
         return EXIT_USAGE
     if argv[0] in ("-h", "--help"):
-        top_parser().print_help()
+        top_parser(program).print_help()
         return EXIT_OK
     if argv[0] == "--version":
-        print(format_version(installed_version()))
+        print(format_version(program, settings.version))
         return EXIT_OK
     handler = _COMMANDS.get(argv[0])
     if handler is None:
         print(
-            f"{COMMAND_NAME}: unknown command {argv[0]!r}. Try '{COMMAND_NAME} --help'.",
+            f"{program}: unknown command {argv[0]!r}. Try '{program} --help'.",
             file=sys.stderr,
         )
         return EXIT_USAGE
-    return handler(argv[1:], stdin, now)
+    return handler(argv[1:], stdin, now, settings)
 
 
-_COMMANDS: dict[str, Callable[[list[str], TextIO, datetime], int]] = {
+_COMMANDS: dict[str, Callable[[list[str], TextIO, datetime, Settings], int]] = {
     "add": add_command,
     "when": when_command,
     "list": list_command,

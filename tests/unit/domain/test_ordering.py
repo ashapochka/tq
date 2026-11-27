@@ -1,7 +1,7 @@
 """Tests of sort_by_urgency: the order in which tasks are listed."""
 
 import random
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 from functools import cmp_to_key
 
 import pytest
@@ -10,8 +10,8 @@ from tq.domain.ordering import sort_by_completion, sort_by_removal, sort_by_urge
 from tq.domain.priority import Priority
 from tq.domain.task import Task
 
-BASE = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)
-CREATED = datetime(2026, 1, 1, tzinfo=timezone.utc)
+BASE = datetime(2026, 11, 24, 8, 0, tzinfo=UTC)
+CREATED = datetime(2026, 1, 1, tzinfo=UTC)
 
 
 def make(id: int, priority: Priority = Priority.MEDIUM, days: int | None = None) -> Task:
@@ -76,9 +76,7 @@ def test_a_difference_of_one_second_in_due_time_decides() -> None:
 def test_due_times_in_different_zones_are_compared_as_moments() -> None:
     plus_three = timezone(timedelta(hours=3))
     # 12:00 at UTC+03:00 is 09:00 UTC, which is sooner than 10:00 UTC.
-    a = Task(
-        id=1, title="a", due=datetime(2026, 11, 25, 10, 0, tzinfo=timezone.utc), created=CREATED
-    )
+    a = Task(id=1, title="a", due=datetime(2026, 11, 25, 10, 0, tzinfo=UTC), created=CREATED)
     b = Task(id=2, title="b", due=datetime(2026, 11, 25, 12, 0, tzinfo=plus_three), created=CREATED)
     assert ids(sort_by_urgency([a, b])) == [2, 1]
 

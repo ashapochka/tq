@@ -204,8 +204,10 @@ ones, rerun the gates, and rerun only the reviewer whose finding changed code, o
 rerun reviewer, the prompt audit included, gets the review-diff command's diff since the
 snapshot (the prompt audit: of its files only, built by hand until the command can filter
 paths) and the list of findings fixed, not the whole diff again (L-15). The code reviewer's
-rerun is told again whether an architecture review runs. A second round of new findings goes to
-G2 as it is.
+rerun is told again whether an architecture review runs. When a fix changed code, also rerun
+the QA runner's scripted pass over every scenario (profile: Scripts, `--all`) and its defect
+check, and report both in G2: QA's exploration ran before the fixes (L-34). A second round of
+new findings goes to G2 as it is.
 
 ### Findings format
 

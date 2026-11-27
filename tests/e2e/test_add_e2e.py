@@ -4,7 +4,7 @@ import random
 import sqlite3
 import subprocess
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -23,7 +23,7 @@ def stored(data_home: Path) -> list[sqlite3.Row]:
 
 
 def utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _shown_date(iso_day: str) -> str:
@@ -72,9 +72,7 @@ def test_relative_due_times(tq, data_home: Path) -> None:
     assert tq("add", "later", "--due", "+1d").returncode == 0
     after = utc_now()
 
-    soon, later = [
-        datetime.fromtimestamp(row["due_utc"], tz=timezone.utc) for row in stored(data_home)
-    ]
+    soon, later = [datetime.fromtimestamp(row["due_utc"], tz=UTC) for row in stored(data_home)]
     assert before + timedelta(hours=2) - timedelta(seconds=1) <= soon <= after + timedelta(hours=2)
     assert before + timedelta(days=1) - timedelta(seconds=1) <= later <= after + timedelta(days=1)
 
@@ -95,7 +93,7 @@ def test_time_of_day_a_few_minutes_ahead_means_the_next_occurrence(tq, data_home
     assert result.returncode == 0
     expected = target.replace(second=0, microsecond=0)
     (row,) = stored(data_home)
-    assert datetime.fromtimestamp(row["due_utc"], tz=timezone.utc) == expected
+    assert datetime.fromtimestamp(row["due_utc"], tz=UTC) == expected
 
 
 def test_time_of_day_a_few_minutes_ago_means_tomorrow(tq, data_home: Path) -> None:
@@ -103,7 +101,7 @@ def test_time_of_day_a_few_minutes_ago_means_tomorrow(tq, data_home: Path) -> No
     assert tq("add", "stand-up", "--due", target.strftime("%H:%M")).returncode == 0
     expected = target.replace(second=0, microsecond=0) + timedelta(days=1)
     (row,) = stored(data_home)
-    assert datetime.fromtimestamp(row["due_utc"], tz=timezone.utc) == expected
+    assert datetime.fromtimestamp(row["due_utc"], tz=UTC) == expected
 
 
 def test_due_time_is_shown_in_the_local_time_zone(tq, tq_env: dict[str, str]) -> None:

@@ -21,10 +21,10 @@ says `without a commit` in its mitigation and needs no commits line.
 - impact: medium
 - since: 2026-11-27, H-02
 - statement: If modules are added to the start-up path while no one re-measures start-up, then a prompt hook built for B-07 misses QS-06's 50 ms for the user at every prompt.
-- mitigation: reduce: a start-up import test in `tests/unit/test_architecture_rules.py` keeps `importlib.metadata` off ordinary commands (settle-add-and-due-behavior); run ADR-14's spike step 1 (installed command, 50 runs, median and p95) before deciding ADR-14, and record the figure in QS-06's measure
+- mitigation: reduce: a start-up import test in `tests/unit/test_architecture_rules.py` keeps `importlib.metadata` off ordinary commands (settle-add-and-due-behavior); run ADR-14's spike step 1 (installed command, 50 runs, median and p95) before deciding ADR-14, and record the figure in QS-06's measure; route-external-reads-through-storage measured `tq list` at median 31 ms before and 37 ms after adding the configuration read (p95 up to 43 ms, QS-06); importing `tomllib` costs about 1.4 ms of it, and a Python constants module generated at build time is the fallback if the prompt hook needs the time back (ADR-22, Options)
 - owner: solution architect
 - review: when B-07 or ADR-14 is taken up, or a change adds work before command dispatch
-- links: QS-06, ADR-01, ADR-14, B-07
+- links: QS-06, ADR-01, ADR-14, ADR-22, B-07
 
 ## RK-02 Storage failures are recognized from SQLite's message text
 - status: accepted
@@ -35,7 +35,7 @@ says `without a commit` in its mitigation and needs no commits line.
 - mitigation: accept: the real-lock and read-only tests fail on the new version before release; switch to error codes when the Python floor allows
 - owner: solution architect
 - review: when `requires-python` rises to 3.11 or later, or a failure test breaks after an upgrade
-- links: QS-02, ADR-16, ADR-02
+- links: QS-02, ADR-16, ADR-02, B-65
 
 ## RK-03 The unknown-time-zone check may warn about a valid TZ
 - status: open
@@ -46,7 +46,7 @@ says `without a commit` in its mitigation and needs no commits line.
 - mitigation: reduce: accept zone names, a leading `:`, absolute paths and POSIX offset rules; stay silent when no zone database is found; one unit test per accepted form
 - owner: Lead
 - review: when a user or QA reports a warning for a TZ that works, or after a Python or WSL distribution upgrade
-- links: QS-04, B-21
+- links: QS-04, ADR-22, B-21
 
 ## RK-04 Dash-digit due values rely on a private argparse attribute
 - status: accepted
@@ -54,7 +54,18 @@ says `without a commit` in its mitigation and needs no commits line.
 - impact: medium
 - since: 2026-11-27, settle-add-and-due-behavior
 - statement: If a Python upgrade renames or changes argparse's private `_negative_number_matcher`, then `--due -1h` and `tq when -1h` are read as options again and the user gets a misleading usage error, against QS-04.
-- mitigation: accept: `tests/unit/test_cli_dash_words.py` runs the real command line and fails on the new version before release; replace with a pre-pass in `cli/parsers.py` if it does
+- mitigation: accept: `tests/unit/test_cli_dash_words.py` runs the real command line and fails on the new version before release; replace with a pre-pass in `cli/parsers.py` if it does; trigger checked at route-external-reads-through-storage: the floor rose to 3.11 and `tests/unit/test_cli_dash_words.py` passes under the gate interpreter
 - owner: solution architect
 - review: when `requires-python` rises, or `tests/unit/test_cli_dash_words.py` fails after a Python upgrade
 - links: QS-04, ADR-01
+
+## RK-05 A missing or damaged packaged configuration file disables every command
+- status: open
+- likelihood: low
+- impact: medium
+- since: 2026-11-27, route-external-reads-through-storage
+- statement: If an installed tq lacks `config.toml` or it is edited badly, then every command, `--help` and `--version` included, exits 1 for the user until tq is reinstalled.
+- mitigation: reduce: the e2e run uses the built and installed command with the file in place; the one-line message names the file and says to reinstall; the file is product data, not a user settings file (ADR-22)
+- owner: Lead
+- review: when the build backend, the package layout or the install method changes, or a user reports the message
+- links: QS-04, ADR-22, ADR-01

@@ -29,3 +29,5 @@ are understood.
 - Import cost grew from about 14 ms to about 21 ms with the larger package
   (flexible-due-input).
 - Some natural forms are refused, for example `5 pm` with a space (B-21).
+- 2026-11-27: the 09:00 default is a configured value (`src/tq/config.toml`), passed in
+  with the settings like `now`, never read by the domain (ADR-22).

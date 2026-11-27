@@ -31,33 +31,34 @@ Last updated: 2026-11-27, after the grooming at the close of settle-add-and-due-
 
 | # | Change | Items | Status | What it gives |
 |---|---|---|---|---|
-| 1 | route-external-reads-through-storage | B-64 (with B-59) | next | Environment, zone database, package metadata and a new configuration file for the version are read only through storage classes; an ADR replaces ADR-04's wording; a fitness test keeps it so |
-| 2 | fix-lead-commands | B-46, B-36 | planned | The review-diff path filter; small fixes to the gate, fingerprint and move-guard scripts; the half-done harvest; the estimates test; a backlog listing; the real-data guard reads quoted text as data; every outstanding defect names its backlog item |
-| 3 | improve-review-tooling | B-11, B-60 | planned | Spec-review noise, a known-and-accepted list, the calibration bar, saved reports; a decision on a dedicated prompt-audit agent; the L-31 brief wording in the lifecycle |
-| 4 | close-qa-runner-gaps | B-20 | planned | The QA runner can hold a write lock (QA verifies D-09), test the data path and `/mnt`, and stop importing test helpers |
+| 1 | route-external-reads-through-storage | B-64 (with B-59) | in progress (2026-11-27) | Environment, zone database and a new configuration file (version, names, tuning values) are read only through storage classes; Python 3.11 becomes the floor; an ADR extends ADR-04's wording; a fitness test keeps it so |
+| 2 | use-sqlite-error-codes | B-65 | planned | Storage failures recognized by SQLite's error codes instead of message text; RK-02 closed |
+| 3 | fix-lead-commands | B-46, B-36 | planned | The review-diff path filter; small fixes to the gate, fingerprint and move-guard scripts; the half-done harvest; the estimates test; a backlog listing; the real-data guard reads quoted text as data; every outstanding defect names its backlog item |
+| 4 | improve-review-tooling | B-11, B-60 | planned | Spec-review noise, a known-and-accepted list, the calibration bar, saved reports; a decision on a dedicated prompt-audit agent; the L-31 brief wording in the lifecycle |
+| 5 | close-qa-runner-gaps | B-20 | planned | The QA runner can hold a write lock (QA verifies D-09), test the data path and `/mnt`, and stop importing test helpers |
 
 ## Wave 2: optimization
 
 | # | Change | Items | Status | What it gives |
 |---|---|---|---|---|
-| 5 | retro R-03 | none (the LEARN phase) | planned | Due after one more archive: tier and cost changes from evidence, the six trials due at R-03 |
-| 6 | tidy-structure-and-tests | B-40, B-48, B-62 | planned | One description of the repository's structure; layer tests by allowed edges; one way to add a task in the service |
+| 6 | retro R-03 | none (the LEARN phase) | planned | Due after one more archive: tier and cost changes from evidence, the six trials due at R-03 |
+| 7 | tidy-structure-and-tests | B-40, B-48, B-62 | planned | One description of the repository's structure; layer tests by allowed edges; one way to add a task in the service |
 
 ## Wave 3: spec gaps and defects
 
-No defect is open: D-09 is fixed and waits only for QA's verification, in change 4.
+No defect is open: D-09 is fixed and waits only for QA's verification, in change 5.
 
 | # | Change | Items | Status | What it gives |
 |---|---|---|---|---|
-| 7 | split-due-expressions | B-01 | planned | The due-expression grammar becomes its own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
-| 8 | close-spec-gaps | B-52, B-61, B-63 | planned | The rm/restore boundaries, multi-ID cases, ID non-reuse and priority Purpose; the command-line wording polish; five minor code points |
+| 8 | split-due-expressions | B-01 | planned | The due-expression grammar becomes its own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
+| 9 | close-spec-gaps | B-52, B-61, B-63 | planned | The rm/restore boundaries, multi-ID cases, ID non-reuse and priority Purpose; the command-line wording polish; five minor code points |
 
 ## Wave 4: features
 
 | # | Change | Items | Status | What it gives |
 |---|---|---|---|---|
-| 9 | reopen-and-purge | B-16, B-15, B-49 | planned | Undo a mistaken `done`; erase from the bin for good (with a confirmation); task-state rules in the domain. First feature, by the user's choice |
-| 10 | add-task-notifications | B-07 | planned | Terminal notifications for due tasks: a decision on ADR-14 and a start-up spike (RK-01), then `tq watch` and the prompt hook |
+| 10 | reopen-and-purge | B-16, B-15, B-49 | planned | Undo a mistaken `done`; erase from the bin for good (with a confirmation); task-state rules in the domain. First feature, by the user's choice |
+| 11 | add-task-notifications | B-07 | planned | Terminal notifications for due tasks: a decision on ADR-14 and a start-up spike (RK-01), then `tq watch` and the prompt hook |
 
 ## Parked
 
@@ -67,7 +68,9 @@ No defect is open: D-09 is fixed and waits only for QA's verification, in change
 
 ## Not yet placed
 
-None.
+| Item | Added | Why not placed yet |
+|---|---|---|
+| B-66 | 2026-11-27 | A stack evaluation of a CI/CD engine to run the workflow; the next grooming places it |
 
 ## Changes to this plan
 
@@ -75,6 +78,9 @@ None.
   - The user put B-64 first and folded B-59 into it.
   - B-61 and B-63 move to close-spec-gaps, so that B-64 stays focused.
   - reopen-and-purge comes before notifications.
+- 2026-11-27, PROPOSE of route-external-reads-through-storage: the user raised the Python
+  floor to 3.11 for the configuration file and added the switch to SQLite error codes,
+  then split it into its own change, use-sqlite-error-codes (B-65), right after.
 
 ## Done
 

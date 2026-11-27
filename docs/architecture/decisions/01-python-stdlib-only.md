@@ -37,3 +37,6 @@ on it.
   reader; project data files use JSON (`qa/areas.json`).
 - `argparse` behavior comes with the choice, including accepting abbreviated
   options (`qa/DEFECTS.md`, D-06).
+- 2026-11-27: the floor moved to Python 3.11, so the standard library reads TOML; the
+  configuration file `src/tq/config.toml` uses it (ADR-22). Project data files of the
+  tools may stay JSON.

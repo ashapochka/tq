@@ -180,7 +180,7 @@ def docstring_nodes(module: ast.Module) -> set[int]:
 
 def message_texts(source: str) -> list[str]:
     """Every string in the code that is not a docstring. An f-string is one text whose
-    placeholders are written ``{expression}``, so ``{COMMAND_NAME}`` stays visible."""
+    placeholders are written ``{expression}``, so ``{settings.command}`` stays visible."""
     module = tree(source)
     skip = docstring_nodes(module)
     texts: list[str] = []
@@ -202,9 +202,10 @@ def message_texts(source: str) -> list[str]:
 
 
 def command_line_texts(source: str, commands: list[str]) -> list[str]:
-    """Strings that name a command (``{COMMAND_NAME} <command>``) or contain an option."""
+    """Strings that name a command (a placeholder ending in ``command``, or ``tq``, then a
+    command) or contain an option."""
     names = "|".join(commands)
-    named = re.compile(r"(?:\{COMMAND_NAME\}|(?<![\w-])tq) (" + names + r")\b")
+    named = re.compile(r"(?:\{[\w.]*(?:command|COMMAND_NAME)\}|(?<![\w-])tq) (" + names + r")\b")
     return [text for text in message_texts(source) if named.search(text) or OPTION.search(text)]
 
 
@@ -243,6 +244,20 @@ def test_a_command_named_in_a_message_is_found() -> None:
     assert found == [
         "Task #{task_id} is in the bin; restore it first with: {COMMAND_NAME} restore {task_id}"
     ]
+
+
+@pytest.mark.parametrize(
+    "placeholder", ["{command}", "{settings.command}", "{self._settings.command}"]
+)
+def test_a_configured_command_name_before_a_command_is_found(placeholder: str) -> None:
+    text = f"restore it first with: {placeholder} restore {{task_id}}"
+    source = f"def f(task_id):\n    raise TqError(f'{text}')\n"
+    assert command_line_texts(source, command_names()) == [text]
+
+
+def test_a_placeholder_not_ending_in_command_is_not_a_command_name() -> None:
+    source = "def f(x):\n    raise TqError(f'{x.commanded} restore')\n"
+    assert command_line_texts(source, command_names()) == []
 
 
 def test_an_option_in_a_message_is_found() -> None:
@@ -343,8 +358,10 @@ PROBE = """
 import io, sys
 from datetime import datetime, timezone
 from tq import cli
+from tq.storage.configuration import ConfigurationFile
 
-code = cli.main(sys.argv[1:], io.StringIO(""), datetime.now(timezone.utc))
+settings = ConfigurationFile().read()
+code = cli.main(sys.argv[1:], io.StringIO(""), datetime.now(timezone.utc), settings)
 print(code, "importlib.metadata" in sys.modules)
 """
 
@@ -373,17 +390,11 @@ def test_a_bare_interpreter_has_not_loaded_the_reader_before_tq_runs(tmp_path: P
     assert result.stdout.strip() == "False"
 
 
-def test_the_probe_sees_a_version_lookup_when_one_is_made(tmp_path: Path) -> None:
-    assert run_probe(tmp_path, "--version") == (0, True)
-
-
-@pytest.mark.parametrize("argv", [["list"], ["add", "buy milk"], ["when", "+1h"]])
-def test_an_ordinary_command_does_not_load_the_package_metadata_reader(
-    argv: list[str], tmp_path: Path
-) -> None:
+@pytest.mark.parametrize("argv", [["list"], ["add", "buy milk"], ["when", "+1h"], ["--version"]])
+def test_no_command_loads_the_package_metadata_reader(argv: list[str], tmp_path: Path) -> None:
     code, loaded = run_probe(tmp_path, *argv)
     assert code == 0
-    assert not loaded, f"tq {argv[0]} imported importlib.metadata for a version it does not show"
+    assert not loaded, f"tq {argv[0]} imported importlib.metadata: the version is configured"
 
 
 # --- the package keeps the rules ---------------------------------------------
@@ -545,11 +556,317 @@ def test_the_service_reaches_storage_only_through_its_boundary() -> None:
         "__init__.py": {},
         "due_text.py": {},
         "opening.py": {
+            "tq.storage.environment": {"Environment"},
             "tq.storage.paths": {"database_path"},
             "tq.storage.task_store": {"TaskStore"},
         },
+        "settings.py": {"tq.storage.configuration": {"ConfigurationFile"}},
         "tasks.py": {"tq.storage.task_store": {"TaskStore"}},
+        "time_zone.py": {
+            "tq.storage.environment": {"Environment"},
+            "tq.storage.zone_database": {"ZoneDatabase"},
+        },
     }
+
+
+# --- only storage reads the process's surroundings (ADR-22 rule 9) -------------
+
+SURROUNDINGS_MODULES = {
+    "os",
+    "pathlib",
+    "zoneinfo",
+    "importlib",
+    "tomllib",
+    "configparser",
+    "shutil",
+    "glob",
+}
+SURROUNDINGS_ATTRIBUTES = {"environ", "environb", "getenv"}
+EXITS_OS_NAMES = {"devnull", "open", "dup2", "close", "O_WRONLY"}
+
+
+def surroundings_reads(source: str, may_plumb_output: bool = False) -> list[str]:
+    """Imports of modules that read the surroundings, calls of the builtin ``open``, and
+    uses of ``environ``, ``environb`` or ``getenv``.
+
+    ``may_plumb_output`` is the one allowance (``tq.cli.exits``): it may import ``os`` and
+    use only ``os.devnull``, ``os.open``, ``os.dup2``, ``os.close`` and ``os.O_WRONLY``.
+    """
+    allowed = {"os"} if may_plumb_output else set()
+    imported = imported_modules(source) & SURROUNDINGS_MODULES - allowed
+    found = [f"import {name}" for name in sorted(imported)]
+    for node in ast.walk(tree(source)):
+        if is_builtin_open_call(node):
+            found.append("open()")
+        elif isinstance(node, ast.ImportFrom) and node.module == "os" and may_plumb_output:
+            found.append("from os import")
+        elif isinstance(node, ast.Attribute):
+            found += attribute_reads(node, may_plumb_output)
+    return found
+
+
+def is_builtin_open_call(node: ast.AST) -> bool:
+    """Whether ``node`` is a call of the builtin ``open``."""
+    return isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "open"
+
+
+def attribute_reads(node: ast.Attribute, may_plumb_output: bool) -> list[str]:
+    """The reads of the surroundings that the attribute ``node`` makes, if any."""
+    if node.attr in SURROUNDINGS_ATTRIBUTES:
+        return [f".{node.attr}"]
+    uses_os = isinstance(node.value, ast.Name) and node.value.id == "os"
+    if may_plumb_output and uses_os and node.attr not in EXITS_OS_NAMES:
+        return [f"os.{node.attr}"]
+    return []
+
+
+def bare_astimezone_calls(source: str) -> list[str]:
+    """Calls of ``.astimezone()`` with no arguments: the runtime's implicit local zone."""
+    return [
+        "astimezone()"
+        for node in ast.walk(tree(source))
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "astimezone"
+        and not node.args
+        and not node.keywords
+    ]
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "import os",
+        "import os.path",
+        "from os import environ",
+        "import pathlib",
+        "from pathlib import Path",
+        "import zoneinfo",
+        "from importlib import metadata",
+        "import importlib.metadata",
+        "import tomllib",
+        "import configparser",
+        "import shutil",
+        "import glob",
+        "def f(path):\n    return open(path)",
+        "def f(env):\n    return env.environ",
+        "def f(m):\n    return m.environb",
+        "def f(m):\n    return m.getenv('TZ')",
+        "import sys\nx = sys.modules['os'].environ",
+    ],
+)
+def test_a_read_of_the_surroundings_outside_storage_is_found(source: str) -> None:
+    assert surroundings_reads(source) != []
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "import sys\nimport sqlite3\nfrom datetime import datetime",
+        "def f(settings):\n    return settings.command",
+        "class A:\n    def open(self):\n        return 1\n\ndef f(a):\n    return a.open()",
+        "'''Reads os.environ in words only.'''\nx = 'pathlib'",
+        "import ostrich",
+    ],
+)
+def test_code_that_reads_no_surroundings_is_not_found(source: str) -> None:
+    assert surroundings_reads(source) == []
+
+
+EXITS_SAMPLE = (
+    "import os\n"
+    "def f(descriptor):\n"
+    "    target = os.open(os.devnull, os.O_WRONLY)\n"
+    "    os.dup2(target, descriptor)\n"
+)
+
+
+def test_the_exits_allowance_covers_only_the_output_plumbing() -> None:
+    assert surroundings_reads(EXITS_SAMPLE, may_plumb_output=True) == []
+    assert surroundings_reads(EXITS_SAMPLE) == ["import os"]
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        "os.environ",
+        "os.getenv('TZ')",
+        "os.getcwd()",
+        "os.listdir('.')",
+        "os.path.exists('x')",
+        "os.dup(1)",
+        "open('x')",
+    ],
+)
+def test_the_exits_allowance_does_not_cover_other_uses_of_os(extra: str) -> None:
+    source = EXITS_SAMPLE + f"    return {extra}\n"
+    assert surroundings_reads(source, may_plumb_output=True) != []
+
+
+def test_the_exits_allowance_does_not_cover_other_imports() -> None:
+    assert surroundings_reads("import os\nimport pathlib", may_plumb_output=True) == [
+        "import pathlib"
+    ]
+    assert surroundings_reads("from os import devnull", may_plumb_output=True) == ["from os import"]
+
+
+def test_no_module_outside_storage_reads_the_surroundings() -> None:
+    outside = [p for p in modules() if "storage" not in p.relative_to(SRC).parts]
+    assert outside  # the loop below checks something
+    found = {}
+    for path in outside:
+        name = path.relative_to(SRC).as_posix()
+        found[name] = surroundings_reads(path.read_text(), may_plumb_output=name == "cli/exits.py")
+    assert {name: reads for name, reads in found.items() if reads} == {}
+
+
+CLI_SAMPLE = "def f(now):\n    return now.astimezone()\n"
+
+
+def test_a_bare_astimezone_is_found_and_a_zone_argument_is_not() -> None:
+    assert bare_astimezone_calls(CLI_SAMPLE) == ["astimezone()"]
+    assert bare_astimezone_calls("x = now.astimezone(UTC)") == []
+    assert bare_astimezone_calls("x = now.astimezone(tz=zone)") == []
+    assert bare_astimezone_calls("x = astimezone()") == []
+
+
+def test_a_bare_astimezone_is_allowed_only_in_the_domain_and_the_renderer() -> None:
+    allowed = [
+        p
+        for p in modules()
+        if p.relative_to(SRC).parts[0] == "domain" or p.relative_to(SRC).as_posix() == "render.py"
+    ]
+    assert allowed  # the allowance names modules that exist
+    found = {
+        p.relative_to(SRC).as_posix(): bare_astimezone_calls(p.read_text())
+        for p in modules()
+        if p not in allowed
+    }
+    assert {name: calls for name, calls in found.items() if calls} == {}
+
+
+# --- the settings flow (design D12.9, ADR-22) ----------------------------------
+
+CACHES = {"cache", "lru_cache", "cached_property"}
+
+
+def calls_of(source: str, name: str) -> list[str]:
+    """Each call of ``name`` (``name(...)`` or ``x.name(...)``) as ``"module"`` or ``"function"``,
+    by where it stands: at the top of the module or the body of a class, or inside a function."""
+    found: list[str] = []
+
+    def visit(node: ast.AST, in_function: bool) -> None:
+        if isinstance(node, ast.Call):
+            callee = node.func
+            called = (isinstance(callee, ast.Name) and callee.id == name) or (
+                isinstance(callee, ast.Attribute) and callee.attr == name
+            )
+            if called:
+                found.append("function" if in_function else "module")
+        inside = in_function or isinstance(
+            node, ast.FunctionDef | ast.AsyncFunctionDef | ast.Lambda
+        )
+        for child in ast.iter_child_nodes(node):
+            visit(child, inside)
+
+    visit(tree(source), False)
+    return found
+
+
+def names_of(source: str, name: str) -> list[str]:
+    """Every place ``name`` is imported or used as a name or an attribute (not in text)."""
+    found = []
+    for node in ast.walk(tree(source)):
+        if isinstance(node, ast.alias) and node.name.split(".")[-1] == name:
+            found.append("import")
+        elif isinstance(node, ast.Name) and node.id == name:
+            found.append("name")
+        elif isinstance(node, ast.ClassDef) and node.name == name:
+            found.append("class")
+        elif isinstance(node, ast.Attribute) and node.attr == name:
+            found.append("attribute")
+    return found
+
+
+def cache_uses(source: str) -> list[str]:
+    """Imports of ``functools.cache``, ``lru_cache`` or ``cached_property``, and their use
+    through ``functools.``."""
+    found = []
+    for node in ast.walk(tree(source)):
+        if isinstance(node, ast.ImportFrom) and node.module == "functools" and node.level == 0:
+            found += [f"from functools import {a.name}" for a in node.names if a.name in CACHES]
+        elif (
+            isinstance(node, ast.Attribute)
+            and node.attr in CACHES
+            and isinstance(node.value, ast.Name)
+            and node.value.id == "functools"
+        ):
+            found.append(f"functools.{node.attr}")
+    return found
+
+
+def test_a_load_settings_call_at_module_level_or_in_a_function_is_told_apart() -> None:
+    assert calls_of("settings = load_settings()", "load_settings") == ["module"]
+    assert calls_of("def f():\n    return service.load_settings()", "load_settings") == ["function"]
+    assert calls_of("class A:\n    x = load_settings()", "load_settings") == ["module"]
+    assert calls_of("x = load_settings", "load_settings") == []
+    assert calls_of("def f():\n    return other()", "load_settings") == []
+
+
+def test_load_settings_is_called_only_in_a_function_of_the_command_line_package_init() -> None:
+    found = {
+        p.relative_to(SRC).as_posix(): calls_of(p.read_text(), "load_settings") for p in modules()
+    }
+    assert found.pop("cli/__init__.py") == ["function"]  # the rule checks something
+    assert {name: calls for name, calls in found.items() if calls} == {}
+
+
+def test_a_name_of_the_configuration_file_class_is_found_wherever_it_stands() -> None:
+    assert names_of("from tq.storage.configuration import ConfigurationFile", "ConfigurationFile")
+    assert names_of("x = ConfigurationFile()", "ConfigurationFile") == ["name"]
+    assert names_of("x = configuration.ConfigurationFile", "ConfigurationFile") == ["attribute"]
+    assert names_of("class ConfigurationFile:\n    pass", "ConfigurationFile") == ["class"]
+    assert names_of("'''ConfigurationFile in a docstring.'''\nx = 1", "ConfigurationFile") == []
+
+
+def test_the_configuration_file_class_is_named_only_in_storage_and_the_settings_service() -> None:
+    allowed = {"storage/configuration.py", "service/settings.py"}
+    found = {
+        p.relative_to(SRC).as_posix(): names_of(p.read_text(), "ConfigurationFile")
+        for p in modules()
+    }
+    assert all(found[name] for name in allowed)  # the allowance names modules that use it
+    assert {n: uses for n, uses in found.items() if uses and n not in allowed} == {}
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "from functools import cache",
+        "from functools import lru_cache",
+        "from functools import cached_property",
+        "from functools import wraps, cache",
+        "import functools\n@functools.cache\ndef f(): ...",
+        "import functools\nx = functools.lru_cache(maxsize=1)",
+        "import functools\nclass A:\n    @functools.cached_property\n    def p(self): ...",
+    ],
+)
+def test_a_cache_from_functools_is_found(source: str) -> None:
+    assert cache_uses(source) != []
+
+
+@pytest.mark.parametrize(
+    "source",
+    ["from functools import wraps", "import functools\nx = functools.partial(f)", "x = cache"],
+)
+def test_other_uses_of_functools_are_not_a_cache(source: str) -> None:
+    assert cache_uses(source) == []
+
+
+def test_no_module_of_tq_caches_with_functools() -> None:
+    found = {p.relative_to(SRC).as_posix(): cache_uses(p.read_text()) for p in modules()}
+    assert found  # the loop checks something
+    assert {name: uses for name, uses in found.items() if uses} == {}
 
 
 # --- markers re-export nothing; TaskChanges.__init__ only keeps its arguments --

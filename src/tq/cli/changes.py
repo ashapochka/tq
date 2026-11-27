@@ -6,6 +6,7 @@ Args:
     argv: The words after the command name.
     stdin: Where prompts are answered.
     now: The current moment, timezone-aware.
+    settings: The configured command name, default due time and limits.
 
 Returns:
     ``EXIT_OK``, after printing the result to standard output.
@@ -24,32 +25,39 @@ from typing import TextIO
 from tq.cli.exits import EXIT_OK
 from tq.cli.parsers import done_parser, restore_parser, rm_parser
 from tq.domain.errors import TaskInBinError, TqError
+from tq.domain.settings import Settings
 from tq.domain.task import Outcome
 from tq.render import format_done, format_removed, format_restored, format_task_in_bin
 from tq.service.opening import open_task_service
 from tq.service.tasks import TaskService
 
 
-def done_command(argv: list[str], stdin: TextIO, now: datetime) -> int:
+def done_command(argv: list[str], stdin: TextIO, now: datetime, settings: Settings) -> int:
     """Run ``done``: mark the named tasks done and say what happened to each.
 
     See the module docstring for the Args, Returns and Raises of a handler.
     """
+    parser = done_parser(settings.command)
     try:
-        return _change_tasks(done_parser(), argv, now, TaskService.complete_tasks, format_done)
+        return _change_tasks(parser, argv, now, settings, TaskService.complete_tasks, format_done)
     except TaskInBinError as error:
-        raise TqError(format_task_in_bin(error.ids)) from error
+        raise TqError(format_task_in_bin(settings.command, error.ids)) from error
 
 
-def rm_command(argv: list[str], stdin: TextIO, now: datetime) -> int:
+def rm_command(argv: list[str], stdin: TextIO, now: datetime, settings: Settings) -> int:
     """Run ``rm``: move the named tasks to the bin and say how to undo it.
 
     See the module docstring for the Args, Returns and Raises of a handler.
     """
-    return _change_tasks(rm_parser(), argv, now, TaskService.remove_tasks, format_removed)
+
+    def describe(outcome: Outcome) -> str:
+        return format_removed(settings.command, outcome)
+
+    parser = rm_parser(settings.command)
+    return _change_tasks(parser, argv, now, settings, TaskService.remove_tasks, describe)
 
 
-def restore_command(argv: list[str], stdin: TextIO, now: datetime) -> int:
+def restore_command(argv: list[str], stdin: TextIO, now: datetime, settings: Settings) -> int:
     """Run ``restore``: take the named tasks out of the bin.
 
     See the module docstring for the Args, Returns and Raises of a handler.
@@ -58,19 +66,21 @@ def restore_command(argv: list[str], stdin: TextIO, now: datetime) -> int:
     def restore(service: TaskService, ids: Sequence[int], moment: datetime) -> list[Outcome]:
         return service.restore_tasks(ids)
 
-    return _change_tasks(restore_parser(), argv, now, restore, format_restored)
+    parser = restore_parser(settings.command)
+    return _change_tasks(parser, argv, now, settings, restore, format_restored)
 
 
 def _change_tasks(
     parser: argparse.ArgumentParser,
     argv: list[str],
     now: datetime,
+    settings: Settings,
     action: Callable[[TaskService, Sequence[int], datetime], list[Outcome]],
     describe: Callable[[Outcome], str],
 ) -> int:
     """Read task IDs, apply ``action`` to them as one all-or-nothing step, print each result."""
     ids = parser.parse_args(argv).ids
-    service = open_task_service()
+    service = open_task_service(settings)
     try:
         outcomes = action(service, ids, now)
     finally:

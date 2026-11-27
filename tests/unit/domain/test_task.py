@@ -1,7 +1,7 @@
 """Tests of the Task value object and the title rules."""
 
 from dataclasses import FrozenInstanceError
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 
@@ -40,30 +40,30 @@ def test_invalid_title_error_is_a_tq_error() -> None:
 
 
 def test_task_holds_its_values() -> None:
-    created = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)
-    due = datetime(2026, 11, 25, 9, 0, tzinfo=timezone.utc)
+    created = datetime(2026, 11, 24, 8, 0, tzinfo=UTC)
+    due = datetime(2026, 11, 25, 9, 0, tzinfo=UTC)
     task = Task(id=3, title="write report", due=due, created=created)
     assert (task.id, task.title, task.due, task.created) == (3, "write report", due, created)
 
 
 def test_task_without_a_due_time_has_none() -> None:
-    created = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)
+    created = datetime(2026, 11, 24, 8, 0, tzinfo=UTC)
     assert Task(id=1, title="buy milk", due=None, created=created).due is None
 
 
 def test_task_cannot_be_changed_after_creation() -> None:
-    task = Task(id=1, title="x", due=None, created=datetime(2026, 1, 1, tzinfo=timezone.utc))
+    task = Task(id=1, title="x", due=None, created=datetime(2026, 1, 1, tzinfo=UTC))
     with pytest.raises(FrozenInstanceError):
         task.title = "y"
 
 
 def test_task_priority_defaults_to_medium() -> None:
-    task = Task(id=1, title="x", due=None, created=datetime(2026, 1, 1, tzinfo=timezone.utc))
+    task = Task(id=1, title="x", due=None, created=datetime(2026, 1, 1, tzinfo=UTC))
     assert task.priority is Priority.MEDIUM
 
 
 def test_task_holds_a_given_priority() -> None:
-    created = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    created = datetime(2026, 1, 1, tzinfo=UTC)
     assert Task(id=1, title="x", due=None, created=created, priority=Priority.HIGH).priority is (
         Priority.HIGH
     )
@@ -71,11 +71,11 @@ def test_task_holds_a_given_priority() -> None:
 
 # --- is_overdue ---------------------------------------------------------------
 
-NOW = datetime(2026, 11, 24, 8, 0, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 11, 24, 8, 0, 0, tzinfo=UTC)
 
 
 def task_due(due: datetime | None) -> Task:
-    return Task(id=1, title="x", due=due, created=datetime(2026, 1, 1, tzinfo=timezone.utc))
+    return Task(id=1, title="x", due=due, created=datetime(2026, 1, 1, tzinfo=UTC))
 
 
 @pytest.mark.parametrize(

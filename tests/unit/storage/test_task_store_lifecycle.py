@@ -2,12 +2,13 @@
 
 import sqlite3
 from collections.abc import Iterator
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
 
 from support import crash_writer
+from support.configuration import configured_settings
 from support.old_database import EARLIER_TITLES, build_version_2_database
 from tq.domain.errors import TaskInBinError, UnknownTaskError
 from tq.domain.priority import Priority
@@ -15,7 +16,8 @@ from tq.domain.task import Task
 from tq.storage.task_changes import TaskChanges
 from tq.storage.task_store import TaskStore
 
-NOW = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)
+SETTINGS = configured_settings()
+NOW = datetime(2026, 11, 24, 8, 0, tzinfo=UTC)
 LATER = NOW + timedelta(hours=2)
 
 
@@ -27,7 +29,7 @@ def db_path(tmp_path: Path) -> Path:
 @pytest.fixture
 def store(db_path: Path) -> Iterator[TaskStore]:
     db_path.parent.mkdir(parents=True)
-    opened = TaskStore(db_path)
+    opened = TaskStore(db_path, SETTINGS)
     for title in ("first", "second", "third"):
         opened.add(title, None, NOW)
     yield opened
@@ -52,7 +54,7 @@ def version_and_columns(db_path: Path) -> tuple[int, list[str]]:
 
 def test_a_new_database_has_both_new_columns_and_version_3(db_path: Path) -> None:
     db_path.parent.mkdir(parents=True)
-    TaskStore(db_path).close()
+    TaskStore(db_path, SETTINGS).close()
     version, columns = version_and_columns(db_path)
     assert version == 3
     assert {"completed_utc", "removed_utc"} <= set(columns)
@@ -60,7 +62,7 @@ def test_a_new_database_has_both_new_columns_and_version_3(db_path: Path) -> Non
 
 def test_a_version_2_database_is_upgraded_keeping_every_task_active(db_path: Path) -> None:
     build_version_2_database(db_path)
-    store = TaskStore(db_path)
+    store = TaskStore(db_path, SETTINGS)
     tasks = store.all_tasks()
     store.close()
     assert [task.title for task in tasks] == list(EARLIER_TITLES)
@@ -78,7 +80,7 @@ def test_an_interrupted_version_2_upgrade_leaves_a_database_that_still_opens(
     build_version_2_database(db_path)
     crash_writer.kill_migration_midway()
     assert version_and_columns(db_path)[0] == 2  # nothing was half applied
-    store = TaskStore(db_path)
+    store = TaskStore(db_path, SETTINGS)
     assert [task.title for task in store.all_tasks()] == list(EARLIER_TITLES)
     store.close()
     assert version_and_columns(db_path)[0] == 3
@@ -241,7 +243,7 @@ def test_a_failure_halfway_leaves_every_task_as_it_was(
 ) -> None:
     real = store._connection
     working = store.changes
-    store.changes = TaskChanges(FailsOnTheSecondUpdate(real), db_path)
+    store.changes = TaskChanges(FailsOnTheSecondUpdate(real), db_path, SETTINGS)
     with pytest.raises(RuntimeError, match="power cut"):
         getattr(store.changes, operation)([1, 2, 3], LATER)
     store.changes = working
@@ -254,7 +256,7 @@ def test_a_failed_restore_halfway_leaves_every_task_in_the_bin(
     store.changes.remove([1, 2, 3], NOW)
     real = store._connection
     working = store.changes
-    store.changes = TaskChanges(FailsOnTheSecondUpdate(real), db_path)
+    store.changes = TaskChanges(FailsOnTheSecondUpdate(real), db_path, SETTINGS)
     with pytest.raises(RuntimeError, match="power cut"):
         store.changes.restore([1, 2, 3])
     store.changes = working

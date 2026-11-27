@@ -7,14 +7,18 @@ warned about first, before anything else, with the command's own exit status.
 import io
 import time
 from collections.abc import Callable, Iterator
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
 
+from support.configuration import configured_settings
 from tq import cli
+from tq.storage.environment import Environment
 from tq.storage.paths import database_path
 
-NOW = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 11, 24, 8, 0, tzinfo=UTC)
+SETTINGS = configured_settings()
 NOT_A_DATABASE = b"These are my notes, not a database.\n"
 WARNING = (
     "tq: warning: TZ is 'Nowhere/Land', which is not a known time zone; "
@@ -30,7 +34,7 @@ class Result:
 @pytest.fixture
 def run(capsys: pytest.CaptureFixture[str]):
     def _run(*argv: str, stdin: str = "") -> Result:
-        code = cli.main(list(argv), io.StringIO(stdin), NOW)
+        code = cli.main(list(argv), io.StringIO(stdin), NOW, SETTINGS)
         captured = capsys.readouterr()
         return Result(code, captured.out, captured.err)
 
@@ -50,9 +54,13 @@ def set_tz(monkeypatch: pytest.MonkeyPatch) -> Iterator[Callable[[str], None]]:
     time.tzset()
 
 
+def unusable_path() -> Path:
+    return database_path(Environment.of_this_process(), SETTINGS)
+
+
 @pytest.fixture
 def unusable_database() -> None:
-    path = database_path()
+    path = unusable_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(NOT_A_DATABASE)
 
@@ -83,14 +91,14 @@ def test_a_mistake_in_add_is_reported_although_the_database_is_unusable(
     assert "not a tq task database" not in result.err
     for fragment in fragments:
         assert fragment in result.err
-    assert database_path().read_bytes() == NOT_A_DATABASE
+    assert unusable_path().read_bytes() == NOT_A_DATABASE
 
 
 def test_a_good_add_still_reports_an_unusable_database(run, unusable_database: None) -> None:
     result = run("add", "call dentist")
     assert result.code == 1
     assert "not a tq task database" in result.err
-    assert database_path().read_bytes() == NOT_A_DATABASE
+    assert unusable_path().read_bytes() == NOT_A_DATABASE
 
 
 def test_a_title_typed_at_the_prompt_with_a_control_character_is_stored_clean(run) -> None:

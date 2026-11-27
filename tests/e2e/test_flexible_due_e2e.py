@@ -5,7 +5,7 @@ they run. They avoid forms whose answer changes with the minute of the day.
 """
 
 import sqlite3
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -24,7 +24,7 @@ def stored(data_home: Path) -> list[sqlite3.Row]:
 
 
 def utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def moment(day: datetime, hour: int, minute: int = 0) -> int:
@@ -56,7 +56,7 @@ def test_offsets_without_quotes(words: list[str], delta: timedelta, tq, data_hom
     after = utc_now()
     assert result.returncode == 0, result.stderr
     (row,) = stored(data_home)
-    due = datetime.fromtimestamp(row["due_utc"], tz=timezone.utc)
+    due = datetime.fromtimestamp(row["due_utc"], tz=UTC)
     assert before + delta - timedelta(seconds=1) <= due <= after + delta
 
 
@@ -106,8 +106,8 @@ def test_a_year_first_date_with_the_t_separator_and_a_one_digit_hour(tq, data_ho
     assert tq("add", "a", "--due", "2099-03-05T14:00").returncode == 0
     assert tq("add", "b", "--due", "2099/03/05", "9:30").returncode == 0
     rows = stored(data_home)
-    assert rows[0]["due_utc"] == int(datetime(2099, 3, 5, 14, 0, tzinfo=timezone.utc).timestamp())
-    assert rows[1]["due_utc"] == int(datetime(2099, 3, 5, 9, 30, tzinfo=timezone.utc).timestamp())
+    assert rows[0]["due_utc"] == int(datetime(2099, 3, 5, 14, 0, tzinfo=UTC).timestamp())
+    assert rows[1]["due_utc"] == int(datetime(2099, 3, 5, 9, 30, tzinfo=UTC).timestamp())
 
 
 # --- several words and the separator ---------------------------------------

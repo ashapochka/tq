@@ -6,19 +6,21 @@ from pathlib import Path
 
 import pytest
 
+from support.configuration import configured_settings
 from tq.domain.errors import UnknownTaskError
 from tq.storage import rows
 from tq.storage.connection import open_connection
 from tq.storage.schema import ensure_schema
 
+SETTINGS = configured_settings()
 LARGEST = 2**63 - 1
 
 
 @pytest.fixture
 def connection(tmp_path: Path) -> Iterator[sqlite3.Connection]:
     """A fresh database holding tasks #1 to #1000."""
-    connection = open_connection(tmp_path / "tq.db")
-    ensure_schema(connection)
+    connection = open_connection(tmp_path / "tq.db", SETTINGS.busy_timeout_seconds)
+    ensure_schema(connection, SETTINGS.command)
     with connection:
         connection.execute("BEGIN")
         connection.executemany(

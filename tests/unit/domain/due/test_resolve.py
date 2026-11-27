@@ -1,27 +1,54 @@
 """Tests of resolution: turning a date part and a time part into one moment."""
 
 import time as clock
-from datetime import date, datetime, time, timezone
+from datetime import UTC, date, datetime, time
 from pathlib import Path
 
 import pytest
 
 from tq.domain.due.dates import FixedDate, WeekdayDate, YearlessDate
-from tq.domain.due.resolve import DEFAULT_DUE_TIME, resolve
+from tq.domain.due.resolve import resolve as resolve_with
 from tq.domain.errors import DefaultTimePassedError, DueTimeError
+
+NINE = time(9, 0)  # the default time these cases are written for; it is passed in, not read
+
+
+def resolve(
+    date_part: FixedDate | WeekdayDate | YearlessDate | None,
+    time_of_day: time | None,
+    local_now: datetime,
+    default_time: time = NINE,
+) -> datetime:
+    """``resolve`` with the default time of day given, nine o'clock unless a test says otherwise."""
+    return resolve_with(date_part, time_of_day, local_now, default_time)
 
 
 def local(*args: int) -> datetime:
     """A moment in the test's local time zone (UTC; see conftest.py)."""
-    return datetime(*args, tzinfo=timezone.utc)
+    return datetime(*args, tzinfo=UTC)
 
 
 TUESDAY_8AM = local(2026, 11, 24, 8, 0)
 MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY = range(7)
 
 
-def test_the_default_time_is_nine_in_the_morning() -> None:
-    assert time(9, 0) == DEFAULT_DUE_TIME
+def test_a_date_without_a_time_gets_the_default_time_that_is_given() -> None:
+    fixed = FixedDate(date(2026, 11, 25))
+    assert resolve(fixed, None, TUESDAY_8AM, time(14, 15)) == local(2026, 11, 25, 14, 15)
+    assert resolve(WeekdayDate(FRIDAY), None, TUESDAY_8AM, time(14, 15)) == local(
+        2026, 11, 27, 14, 15
+    )
+    assert resolve(YearlessDate(1, 5), None, TUESDAY_8AM, time(14, 15)) == local(2027, 1, 5, 14, 15)
+
+
+def test_the_default_time_that_has_passed_today_is_the_one_given() -> None:
+    now = local(2026, 11, 24, 15, 0)
+    with pytest.raises(DefaultTimePassedError) as caught:
+        resolve(FixedDate(date(2026, 11, 24)), None, now, time(14, 15))
+    assert caught.value.default_time == time(14, 15)
+    assert resolve(FixedDate(date(2026, 11, 24)), None, now, time(16, 0)) == local(
+        2026, 11, 24, 16, 0
+    )
 
 
 # --- a time of day alone ---------------------------------------------------

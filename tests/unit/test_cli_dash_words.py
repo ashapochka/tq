@@ -8,14 +8,17 @@ argparse reads such words, they fail.
 
 import io
 import sqlite3
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
+from support.configuration import configured_settings
 from tq import cli
+from tq.storage.environment import Environment
 from tq.storage.paths import database_path
 
-NOW = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 11, 24, 8, 0, tzinfo=UTC)
+SETTINGS = configured_settings()
 
 
 class Result:
@@ -26,7 +29,7 @@ class Result:
 @pytest.fixture
 def run(capsys: pytest.CaptureFixture[str]):
     def _run(*argv: str) -> Result:
-        code = cli.main(list(argv), io.StringIO(""), NOW)
+        code = cli.main(list(argv), io.StringIO(""), NOW, SETTINGS)
         captured = capsys.readouterr()
         return Result(code, captured.out, captured.err)
 
@@ -34,7 +37,7 @@ def run(capsys: pytest.CaptureFixture[str]):
 
 
 def stored_titles() -> list[str]:
-    path = database_path()
+    path = database_path(Environment.of_this_process(), SETTINGS)
     if not path.exists():
         return []
     connection = sqlite3.connect(path)

@@ -3,7 +3,12 @@
 A minimalist command-line task tracker. Tasks are stored in a SQLite database
 under `~/.local/share/tq/` (or `$XDG_DATA_HOME/tq/`). Keep that location on the
 Linux filesystem, not under `/mnt/c`: the Windows mount has weaker file locking
-and `tq` refuses to use it.
+and `tq` refuses to use it. `tq` needs Python 3.11 or newer.
+
+The version, the names and a few tuning values (the default due time, the wait for a
+busy database, the most task IDs one command takes) come from a configuration file that
+is installed with `tq` (`src/tq/config.toml` in this repository) and read at every
+start. `<version>` below stands for the version it names.
 
 ## Usage
 
@@ -24,7 +29,7 @@ tq rm 2 4                                # moves tasks 2 and 4 to the bin; nothi
 tq restore 2                             # takes task 2 out of the bin
 tq list --done                           # the done tasks, latest first
 tq list --bin                            # the tasks in the bin, latest first
-tq --version                             # the installed version, such as "tq 0.1.0"
+tq --version                             # the installed version: "tq <version>"
 tq                                       # with no command: the list of commands
 ```
 
@@ -143,6 +148,11 @@ the new `tq` opens it (version 2 added the priority column, and earlier tasks
 become medium priority; version 3 added the done and removed times, and earlier
 tasks stay active). A database made by a newer `tq` is refused, never modified.
 
+**Configuration file.** If the configuration file installed with `tq` is missing or
+damaged, every command stops with one line such as `tq: cannot use the configuration file
+…/config.toml: it does not exist. Reinstall tq.` and exit status 1. From a checkout,
+reinstall with `uv tool install --reinstall .`.
+
 ## Development
 
 The project uses [uv](https://docs.astral.sh/uv/). Every check below is a hard
@@ -184,12 +194,12 @@ The code is split by concern into four layers. Dependencies point inward only:
 
 ```
 src/tq/
-  __init__.py          COMMAND_NAME, the one place the name "tq" lives
+  __init__.py          the package docstring; names and values come from config.toml (ADR-22)
+  config.toml          the version, the names and the tuning values, read at every start
   cli/                 PRESENTATION: arguments, the "Title:" prompt, printing, exit codes
     __init__.py          run(), main(), the table of commands and dispatch to their handlers
     parsers.py           the argument parsers and the splitting of the command line at "--"
     exits.py             the exit codes; finish(): flushes output; a closed output pipe ends silently with status 141
-    time_zone.py         unknown_time_zone(): a TZ value that names no known zone, for the warning
     capture.py           add and when: the "Title:" prompt, storing a task, previewing a due time
     listing.py           list: the active tasks, the done tasks or the bin
     changes.py           done, rm and restore: one all-or-nothing step, one line per task
@@ -201,8 +211,11 @@ src/tq/
     tasks.py             TaskService: one method per user action
     due_text.py          check_due_text(): reads --due text, explaining a likely slip
     opening.py           open_task_service(): the service on the user's real database
+    settings.py          load_settings(): the configuration file, read once at every start
+    time_zone.py         unknown_time_zone(), judge_time_zone(): a TZ value that names no known zone
   domain/              DOMAIN: rules that stay true whatever the storage or screen
     __init__.py          package marker
+    settings.py          Settings: the configuration's values (frozen), passed down from cli.run
     task.py              Task (frozen value object: is_overdue(), is_done, is_removed, is_active),
                          Outcome, and validate_title()
     task_ids.py          parse_task_id(): "3" or "#3" to a number
@@ -221,6 +234,9 @@ src/tq/
   storage/             PERSISTENCE: everything that touches the disk
     __init__.py          package marker
     paths.py             data_directory(), database_path(); refuses /mnt/ locations
+    environment.py       Environment: the TZ, XDG_DATA_HOME and home values of the process
+    zone_database.py     ZoneDatabase: whether the system has time zones and knows a name
+    configuration.py     ConfigurationFile: reads and checks config.toml into Settings
     failures.py          storage failures as TqError: not writable, not creatable, not a database, busy
     connection.py        open_connection(): write-ahead log, full synchronization; transaction(): all or nothing
     schema.py            schema version, table creation, migrations, refusing a newer database

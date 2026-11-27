@@ -8,12 +8,17 @@ import contextlib
 import io
 import shlex
 import sqlite3
+import sys
 import time
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
+from unittest import mock
 
 import pytest
+
+from support.configuration import configured_settings
+from tq.domain.settings import Settings
 
 DEFAULT_WALL_CLOCK = datetime(2026, 11, 24, 8, 0)  # a Tuesday, local wall time
 
@@ -34,6 +39,9 @@ class World:
     long_id: str = ""  # the task ID of thousands of digits that the last command was given
 
     fixed_now: datetime | None = None  # a moment given in UTC, whatever the local time zone is
+    settings: Settings = field(default_factory=configured_settings)  # a step may shorten a timeout
+    through_entry_point: bool = False  # run ``cli.run`` (which reads the configuration file)
+    configuration_file: Path | None = None  # the damaged file of a configuration scenario
 
     @property
     def now(self) -> datetime:
@@ -45,7 +53,7 @@ class World:
     @property
     def db_path(self) -> Path:
         """Where the task database is expected to be."""
-        return self.data_home / "tq" / "tq.db"
+        return self.data_home / self.settings.data_directory / self.settings.database_file
 
     def run(self, argv: list[str], stdin_text: str = "") -> int:
         """Run ``cli.main`` in-process and record its exit code and output."""
@@ -53,11 +61,28 @@ class World:
 
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = cli.main(argv, io.StringIO(stdin_text), self.now)
+            if self.through_entry_point:
+                code = self._run_entry_point(argv)
+            else:
+                code = cli.main(argv, io.StringIO(stdin_text), self.now, self.settings)
         self.exit_code, self.stdout, self.stderr = code, out.getvalue(), err.getvalue()
         self.exit_codes.append(code)
         self.outputs.append(self.stdout)
         return code
+
+    def _run_entry_point(self, argv: list[str]) -> int:
+        """Run ``cli.run``, the installed command's entry point, and return its exit status."""
+        from tq import cli
+
+        status: object = None
+        with mock.patch.object(sys, "argv", ["tq", *argv]):
+            try:
+                cli.run()
+            except SystemExit as stop:
+                status = stop.code
+        if not isinstance(status, int):
+            raise AssertionError(f"cli.run should exit with a status, not {status!r}")
+        return status
 
     def run_command_line(self, command_line: str, stdin_text: str = "") -> int:
         """Run a command typed as in a shell, such as ``tq add "a b"``."""

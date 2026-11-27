@@ -12,6 +12,8 @@
     "src/tq/domain/digits.py": ["args", "done", "rm", "restore"],
     "src/tq/domain/task_ids.py": ["args", "done", "rm", "restore"],
     "src/tq/domain/errors.py": ["errors"],
+    "src/tq/domain/settings.py": ["args", "errors", "storage"],
+    "src/tq/config.toml": ["args", "errors", "storage"],
     "src/tq/storage/**": ["storage"],
     "pyproject.toml": [],
     "uv.lock": [],

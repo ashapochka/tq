@@ -7,8 +7,9 @@ path, an unknown ``TZ`` read by the real C library, and ``add`` whose reader has
 import os
 import subprocess
 from collections.abc import Callable
-from importlib.metadata import version
 from pathlib import Path
+
+from support.configuration import configured_settings
 
 LONG_ID = "1234567890" * 440  # 4400 digits
 WARNING = (
@@ -19,10 +20,11 @@ WARNING = (
 Run = Callable[..., subprocess.CompletedProcess[str]]
 
 
-def test_version_prints_the_installed_version(tq: Run) -> None:
+def test_version_prints_the_configured_version(tq: Run) -> None:
+    settings = configured_settings()
     result = tq("--version")
     assert result.returncode == 0
-    assert result.stdout == f"tq {version('tq')}\n"
+    assert result.stdout == f"{settings.command} {settings.version}\n"
     assert result.stderr == ""
 
 

@@ -46,7 +46,8 @@ added #1  buy milk             expected standard output, one line each
 
 In a command, `<RANGE:1-5>` stands for `1 2 3 4 5`. An empty output line is written `<BLANK>` (blank lines in the file are ignored). In expected
 text, `<TIME>` matches a displayed date and time such as `Wed 25 Nov 09:00`,
-`<ANY>` matches any text, and a line `...` matches any number of lines. Nothing printed
+`<ANY>` matches any text, `<version>` is the version that `src/tq/config.toml` names, and a
+line `...` matches any number of lines. Nothing printed
 means nothing expected: an unlisted line on standard output or error is a failure.
 
 Results: PASS, FAIL, KNOWN (fails, as its `@known` defect says it should) and FIXED?

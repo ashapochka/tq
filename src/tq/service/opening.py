@@ -1,15 +1,20 @@
 """Application layer: the service on the user's real task database."""
 
+from tq.domain.settings import Settings
 from tq.service.tasks import TaskService
+from tq.storage.environment import Environment
 from tq.storage.paths import database_path
 from tq.storage.task_store import TaskStore
 
 
-def open_task_service() -> TaskService:
+def open_task_service(settings: Settings) -> TaskService:
     """Create a service on the user's real task database.
 
     This is where the default database location is chosen, so that the command
     line layer does not need to know about storage at all.
+
+    Args:
+        settings: The configured names, timeout and limits.
 
     Returns:
         A service on the database in the data directory, created on first use.
@@ -23,4 +28,5 @@ def open_task_service() -> TaskService:
         DatabaseFailedError: If the file cannot be read or written.
         DatabaseVersionError: If the database was written by a newer ``tq``.
     """
-    return TaskService(TaskStore(database_path()))
+    path = database_path(Environment.of_this_process(), settings)
+    return TaskService(TaskStore(path, settings), settings)

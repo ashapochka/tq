@@ -15,8 +15,6 @@ import sys
 from collections.abc import Callable
 from typing import TextIO
 
-from tq import COMMAND_NAME
-
 EXIT_OK = 0
 EXIT_REFUSED = 1
 EXIT_USAGE = 2
@@ -25,12 +23,13 @@ EXIT_CLOSED_PIPE = 141
 EXIT_FAILED_OUTPUT = 1  # same status as EXIT_REFUSED, kept apart: output not written, not a refusal
 
 
-def finish(command: Callable[[], int], stdout: TextIO) -> int:
+def finish(command: Callable[[], int], stdout: TextIO, program: str) -> int:
     """Run the command, flush its output and return the exit status for the process.
 
     Args:
-        command: Runs one ``tq`` command and returns its exit status.
+        command: Runs one command and returns its exit status.
         stdout: The stream the command prints to; flushed before returning.
+        program: The command name that starts the line reporting an output failure.
 
     Returns:
         The command's status; ``EXIT_CLOSED_PIPE`` when the reader of ``stdout``
@@ -45,9 +44,7 @@ def finish(command: Callable[[], int], stdout: TextIO) -> int:
         _silence(stdout)
         return EXIT_CLOSED_PIPE
     except OSError as error:  # a full disk or device: one line, not a traceback
-        print(
-            f"{COMMAND_NAME}: cannot write the output: {error.strerror or error}", file=sys.stderr
-        )
+        print(f"{program}: cannot write the output: {error.strerror or error}", file=sys.stderr)
         return EXIT_FAILED_OUTPUT
     return code
 

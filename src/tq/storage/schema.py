@@ -2,7 +2,6 @@
 
 import sqlite3
 
-from tq import COMMAND_NAME
 from tq.domain.errors import TqError
 from tq.storage.connection import transaction
 
@@ -45,7 +44,7 @@ class DatabaseVersionError(TqError):
     """The database was made by a newer version of tq than this one."""
 
 
-def ensure_schema(connection: sqlite3.Connection) -> None:
+def ensure_schema(connection: sqlite3.Connection, program: str) -> None:
     """Create the tables on a new file, or upgrade an older file, safely if programs race.
 
     Runs as one transaction that first reads the schema version, so when
@@ -54,6 +53,7 @@ def ensure_schema(connection: sqlite3.Connection) -> None:
 
     Args:
         connection: A connection from ``open_connection``.
+        program: The configured program name, used in the message of a refusal.
 
     Raises:
         DatabaseVersionError: If the file was made by a newer tq.
@@ -62,7 +62,7 @@ def ensure_schema(connection: sqlite3.Connection) -> None:
         version = connection.execute("PRAGMA user_version").fetchone()[0]
         if version > SCHEMA_VERSION:
             raise DatabaseVersionError(
-                f"This task database was made by a newer version of {COMMAND_NAME} "
+                f"This task database was made by a newer version of {program} "
                 f"(schema {version}; this version understands up to {SCHEMA_VERSION}). "
                 "Upgrade this program instead of using the file."
             )

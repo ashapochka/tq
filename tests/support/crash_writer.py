@@ -19,7 +19,7 @@ import select
 import subprocess
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 READY_TIMEOUT_SECONDS = 30
 
@@ -80,17 +80,20 @@ def _pause() -> None:
 
 def _writer_child() -> None:
     """Child side of ``kill_writer_mid_transaction``."""
+    from tq.storage.configuration import ConfigurationFile
+    from tq.storage.environment import Environment
     from tq.storage.paths import database_path
     from tq.storage.task_store import TaskStore
 
-    store = TaskStore(database_path())
+    settings = ConfigurationFile().read()
+    store = TaskStore(database_path(Environment.of_this_process(), settings), settings)
     connection = store._connection
     connection.create_function("pause_here", 0, _pause)
     connection.execute(
         "CREATE TEMP TRIGGER pause_after_insert AFTER INSERT ON tasks "
         "BEGIN SELECT pause_here(); END"
     )
-    store.add("interrupted task", None, datetime.now(timezone.utc))
+    store.add("interrupted task", None, datetime.now(UTC))
 
 
 def _migration_child() -> None:
@@ -98,6 +101,8 @@ def _migration_child() -> None:
     import sqlite3
 
     from tq.storage import connection as storage_connection
+    from tq.storage.configuration import ConfigurationFile
+    from tq.storage.environment import Environment
     from tq.storage.paths import database_path
     from tq.storage.schema import SCHEMA_VERSION
     from tq.storage.task_store import TaskStore
@@ -119,7 +124,8 @@ def _migration_child() -> None:
             return getattr(self._real, name)
 
     storage_connection.sqlite3.connect = lambda *a, **k: PausingConnection(real_connect(*a, **k))
-    TaskStore(database_path()).close()
+    settings = ConfigurationFile().read()
+    TaskStore(database_path(Environment.of_this_process(), settings), settings).close()
 
 
 if __name__ == "__main__":

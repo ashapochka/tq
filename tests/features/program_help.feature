@@ -13,7 +13,7 @@ Feature: Program help
 
   Scenario: Version shown
     When the user runs `tq --version`
-    Then the command prints the line `tq 0.1.0`, with the installed version in place of 0.1.0
+    Then the command prints the line `tq <version>`, where `<version>` is the version that the configuration file of the installed `tq` names
     And the command exits with status 0
 
   Scenario: Help names the version option

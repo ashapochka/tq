@@ -1,11 +1,11 @@
 """Tests of the done and removed state of a task, and of Outcome."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from tq.domain.task import Outcome, Task
 
-CREATED = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)
-LATER = datetime(2026, 11, 24, 10, 0, tzinfo=timezone.utc)
+CREATED = datetime(2026, 11, 24, 8, 0, tzinfo=UTC)
+LATER = datetime(2026, 11, 24, 10, 0, tzinfo=UTC)
 
 
 def make(completed: datetime | None = None, removed: datetime | None = None) -> Task:

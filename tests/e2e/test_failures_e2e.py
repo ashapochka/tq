@@ -16,8 +16,10 @@ from pathlib import Path
 
 import pytest
 
+from support.configuration import configured_settings
 from support.steps_failures import seed_active_tasks
 
+SETTINGS = configured_settings()
 Run = Callable[..., subprocess.CompletedProcess[str]]
 needs_permissions = pytest.mark.skipif(
     os.geteuid() == 0, reason="root ignores file permissions, so the failure cannot be produced"
@@ -36,7 +38,7 @@ lock.execute("ROLLBACK")
 @pytest.fixture
 def folder(data_home: Path) -> Iterator[Path]:
     """The data location, made writable again after the test."""
-    location = data_home / "tq"
+    location = data_home / SETTINGS.data_directory
     yield location
     for path in (data_home, location):
         if path.exists():
@@ -62,17 +64,17 @@ def test_a_read_only_data_location(tq: Run, folder: Path) -> None:
 
 def test_a_file_that_is_not_a_database_is_left_alone(tq: Run, folder: Path) -> None:
     folder.mkdir(parents=True)
-    database = folder / "tq.db"
+    database = folder / SETTINGS.database_file
     database.write_bytes(b"my notes\n")
     line = assert_one_clean_line(tq("add", "call dentist"))
-    assert "not a tq task database" in line
+    assert f"not a {SETTINGS.command} task database" in line
     assert database.read_bytes() == b"my notes\n"
 
 
 def test_a_lock_held_past_the_real_timeout(tq: Run, folder: Path) -> None:
     assert tq("add", "existing").returncode == 0
     holder = subprocess.Popen(
-        [sys.executable, "-c", HOLD_LOCK, str(folder / "tq.db"), "7"],
+        [sys.executable, "-c", HOLD_LOCK, str(folder / SETTINGS.database_file), "7"],
         stdout=subprocess.PIPE,
         text=True,
     )
@@ -81,7 +83,8 @@ def test_a_lock_held_past_the_real_timeout(tq: Run, folder: Path) -> None:
         assert holder.stdout.readline().strip() == "locked"
         started = time.monotonic()
         line = assert_one_clean_line(tq("add", "call dentist"))
-        assert time.monotonic() - started >= 5.0  # it waited the whole timeout first
+        # it waited the whole timeout first
+        assert time.monotonic() - started >= SETTINGS.busy_timeout_seconds
         assert "busy" in line
     finally:
         holder.wait(timeout=15)
@@ -96,7 +99,7 @@ def test_a_closed_pipe_ends_quietly(
     folder.mkdir(parents=True)
     # 20 000 lines (about 500 KB) cannot all fit in a pipe's buffer (64 KB on Linux),
     # so tq is still writing when head has left. A short list fits and ends with 0.
-    seed_active_tasks(folder / "tq.db", 20_000)
+    seed_active_tasks(folder / SETTINGS.database_file, 20_000)
     result = subprocess.run(
         ["bash", "-o", "pipefail", "-c", f"'{tq_executable}' list | head -1"],
         env=tq_env,
@@ -110,8 +113,9 @@ def test_a_closed_pipe_ends_quietly(
 
 def test_more_than_a_thousand_ids(tq: Run) -> None:
     assert tq("add", "first").returncode == 0
-    line = assert_one_clean_line(tq("done", *[str(n) for n in range(1, 1002)]))
-    assert "At most 1000 task IDs" in line
+    limit = SETTINGS.max_ids_per_command
+    line = assert_one_clean_line(tq("done", *[str(n) for n in range(1, limit + 2)]))
+    assert f"At most {limit} task IDs" in line
     assert "first" in tq("list").stdout
 
 
@@ -123,8 +127,8 @@ def test_an_id_too_large_to_store(tq: Run) -> None:
 
 def test_the_seeded_database_is_a_real_task_database(folder: Path) -> None:
     folder.mkdir(parents=True)
-    seed_active_tasks(folder / "tq.db", 3)
-    connection = sqlite3.connect(folder / "tq.db")
+    seed_active_tasks(folder / SETTINGS.database_file, 3)
+    connection = sqlite3.connect(folder / SETTINGS.database_file)
     try:
         assert connection.execute("SELECT count(*) FROM tasks").fetchone() == (3,)
     finally:
@@ -136,7 +140,7 @@ def test_a_short_list_into_head_ends_normally(
 ) -> None:
     # 200 lines fit in the pipe's buffer, so tq has finished writing before head leaves.
     folder.mkdir(parents=True)
-    seed_active_tasks(folder / "tq.db", 200)
+    seed_active_tasks(folder / SETTINGS.database_file, 200)
     result = subprocess.run(
         ["bash", "-o", "pipefail", "-c", f"'{tq_executable}' list | head -1"],
         env=tq_env,

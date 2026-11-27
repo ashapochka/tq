@@ -5,10 +5,11 @@ paths:
 
 # Due-time parsing
 
-- `parse_due(text, now)` (ADR-09) is a pure function returning a UTC moment; the clock
-  is always passed in, never read.
+- `parse_due(text, now, settings)` (ADR-09, ADR-22) is a pure function returning a UTC
+  moment; the clock and the settings are always passed in, never read.
 - Pipeline: normalize, offsets, dates, times, resolve (one module each).
-- A date with no time defaults to 09:00. A time not in the future is refused.
+- A date with no time defaults to `settings.default_due_time`
+  (`tuning.default_due_time` in `src/tq/config.toml`, ADR-22). A time not in the future is refused.
 - Ambiguous numeric dates (`3/4`, `11-25`) are refused, never guessed.
 - A bare hour such as `9` is not a time. Only English day and month names.
 - Days and weeks keep the clock time across daylight-saving changes.

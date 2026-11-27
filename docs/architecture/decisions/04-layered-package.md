@@ -40,3 +40,6 @@ files.
   fitness test checks.
 - The tests check imports only. They do not check what crosses a boundary, such as
   exception types or data shapes.
+- 2026-11-27: what counts as touching the disk is now stated: environment variables, the
+  zone database, files and package data are read only in `storage`, through plain classes
+  that `service` calls; a fitness test keeps it so (ADR-22).

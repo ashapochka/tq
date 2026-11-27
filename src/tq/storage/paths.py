@@ -6,17 +6,12 @@ under ``/mnt`` are refused: under WSL that is where Windows drives are mounted,
 and their file locking is not reliable enough for SQLite.
 """
 
-import os
 from pathlib import Path
 
 from tq.domain.errors import TqError
+from tq.domain.settings import Settings
+from tq.storage.environment import Environment
 from tq.storage.failures import DataFolderNotCreatedError
-
-DATA_DIRECTORY_NAME = "tq"
-"""Name of the folder inside the XDG data home. Kept apart from the command name
-so renaming the command never moves the user's data."""
-
-DATABASE_FILE_NAME = "tq.db"
 
 _WINDOWS_MOUNTS = Path("/mnt")
 
@@ -25,8 +20,12 @@ class DataDirectoryError(TqError):
     """The data directory is in a location where the database would not be safe."""
 
 
-def data_directory() -> Path:
+def data_directory(environment: Environment, folder: str) -> Path:
     """Find the data directory, creating it if it does not exist yet.
+
+    Args:
+        environment: The environment variables, which say where the data home is.
+        folder: The configured name of the data directory.
 
     Returns:
         The absolute path of the existing data directory.
@@ -37,7 +36,7 @@ def data_directory() -> Path:
         DataFolderNotCreatedError: If the directory does not exist and cannot be
             created, for example because its parent may not be written.
     """
-    directory = _base_directory() / DATA_DIRECTORY_NAME
+    directory = environment.data_home() / folder
     if _is_under_windows_mounts(directory) or _is_under_windows_mounts(directory.resolve()):
         raise DataDirectoryError(
             f"The data directory {directory} is under /mnt, where Windows drives are "
@@ -54,26 +53,22 @@ def data_directory() -> Path:
     return directory
 
 
-def database_path() -> Path:
+def database_path(environment: Environment, settings: Settings) -> Path:
     """Return the path of the task database file, creating its directory if needed.
 
+    Args:
+        environment: The environment variables, which say where the data home is.
+        settings: The configured names of the data directory and the database file.
+
     Returns:
-        The path of ``tq.db`` inside the data directory. The file itself may not
-        exist yet.
+        The path of the database file inside the data directory. The file itself
+        may not exist yet.
 
     Raises:
         DataDirectoryError: Under the same conditions as ``data_directory``.
         DataFolderNotCreatedError: Under the same conditions as ``data_directory``.
     """
-    return data_directory() / DATABASE_FILE_NAME
-
-
-def _base_directory() -> Path:
-    """Return the XDG data home: the environment variable if usable, else the default."""
-    configured = os.environ.get("XDG_DATA_HOME", "")
-    if configured and Path(configured).is_absolute():
-        return Path(configured)
-    return Path.home() / ".local" / "share"
+    return data_directory(environment, settings.data_directory) / settings.database_file
 
 
 def _is_under_windows_mounts(path: Path) -> bool:

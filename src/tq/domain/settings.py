@@ -1,0 +1,27 @@
+"""Domain layer: the values of tq's configuration file, as one frozen value."""
+
+from dataclasses import dataclass
+from datetime import time
+
+
+@dataclass(frozen=True)
+class Settings:
+    """The values of tq's configuration file, read once at every start.
+
+    Attributes:
+        version: The current version of tq.
+        command: The command users type, and the name in every message.
+        data_directory: The folder inside the XDG data home.
+        database_file: The task database file inside that folder.
+        busy_timeout_seconds: How long to wait for another program's write lock.
+        default_due_time: The time of day of a due date given without one.
+        max_ids_per_command: The most task IDs one ``done``, ``rm`` or ``restore`` accepts.
+    """
+
+    version: str
+    command: str
+    data_directory: str
+    database_file: str
+    busy_timeout_seconds: float
+    default_due_time: time
+    max_ids_per_command: int

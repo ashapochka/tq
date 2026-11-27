@@ -1,0 +1,18 @@
+# tq's configuration: values that more than one file of the repository uses.
+# tq reads this file at every start (tq.storage.configuration); pyproject.toml takes
+# the version from it; the tests read it; the docs keep checked copies of the names
+# and tuning values (tests/unit/test_configuration_copies.py) and write the version
+# as <version>. Change a value here, then run the gates.
+
+[project]
+version = "0.1.0"               # the current version, as today in pyproject.toml
+
+[names]
+command = "tq"                  # the command users type, and the name in every message
+data_directory = "tq"           # the folder inside the XDG data home
+database_file = "tq.db"         # the task database inside that folder
+
+[tuning]
+busy_timeout_seconds = 5        # how long to wait for another program's write lock
+default_due_time = 09:00:00     # the time of a due date given without a time of day
+max_ids_per_command = 1000      # the most task IDs one done, rm or restore accepts

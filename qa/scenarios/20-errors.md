@@ -81,8 +81,10 @@ $ tq add call dentist -p hi
 ! tq: Unknown priority 'hi'. Use high, medium or low (or h, m, l, or 1, 2, 3).
 [exit 1]
 $ tq add -pp call dentist
-! tq: Unknown priority 'p'. Use high, medium or low (or h, m, l, or 1, 2, 3).
-[exit 1]
+! usage: tq add [-h] [--due WORD [WORD ...]] [-p LEVEL] [title ...]
+! tq add: error: unrecognized arguments: -pp
+! tq add: if '-pp' is part of the title, write -- before the title words.
+[exit 2]
 $ tq add call dentist -p
 ! usage: tq add [-h] [--due WORD [WORD ...]] [-p LEVEL] [title ...]
 ! tq add: error: argument -p/--priority: expected one argument

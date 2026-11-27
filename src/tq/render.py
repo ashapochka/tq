@@ -8,7 +8,6 @@ the domain but nothing else of ours (an architecture test checks that).
 from collections.abc import Sequence
 from datetime import datetime
 
-from tq import COMMAND_NAME
 from tq.domain.priority import DEFAULT_PRIORITY
 from tq.domain.task import Outcome, Task
 from tq.domain.views import View
@@ -37,28 +36,39 @@ def format_give_a_time(example: str) -> str:
     return f"Give a time, for example: {example}."
 
 
-def format_dash_title_hint(word: str) -> str:
+def format_dash_title_hint(program: str, word: str) -> str:
     """The line after a usage error for ``add``, for a title word that looks like an option."""
-    return f"{COMMAND_NAME} add: if '{word}' is part of the title, write -- before the title words."
+    return f"{program} add: if '{word}' is part of the title, write -- before the title words."
 
 
-def format_unknown_time_zone(value: str) -> str:
+def format_unknown_time_zone(program: str, value: str) -> str:
     """The warning that ``TZ`` names no known time zone, so times are read and shown in UTC."""
     return (
-        f"{COMMAND_NAME}: warning: TZ is '{value}', which is not a known time zone; "
+        f"{program}: warning: TZ is '{value}', which is not a known time zone; "
         "times are read and shown in UTC."
     )
 
 
-def format_version(version: str) -> str:
-    """The ``--version`` line: the program name and its installed version."""
-    return f"{COMMAND_NAME} {version}"
+def format_version(program: str, version: str) -> str:
+    """The ``--version`` line: the program name and its configured version."""
+    return f"{program} {version}"
 
 
-def format_task_in_bin(ids: Sequence[int]) -> str:
+def format_unreadable_configuration(program: str, package: str, error: str) -> str:
+    """The one line for a configuration file that cannot be used, ending with a reinstall hint.
+
+    Args:
+        program: The name the user ran, which starts the line.
+        package: The name of the package to reinstall.
+        error: The message of the configuration error.
+    """
+    return f"{program}: {error}. Reinstall {package}."
+
+
+def format_task_in_bin(program: str, ids: Sequence[int]) -> str:
     """The refusal of ``done`` for tasks in the bin, with the command that restores each."""
     return ". ".join(
-        f"Task #{task_id} is in the bin; restore it first with: {COMMAND_NAME} restore {task_id}"
+        f"Task #{task_id} is in the bin; restore it first with: {program} restore {task_id}"
         for task_id in ids
     )
 
@@ -108,12 +118,12 @@ def format_done(outcome: Outcome) -> str:
     return f"done #{task.id}  {task.title}" if outcome.changed else f"#{task.id} is already done"
 
 
-def format_removed(outcome: Outcome) -> str:
+def format_removed(program: str, outcome: Outcome) -> str:
     """Describe the result of moving one task to the bin, with how to undo it."""
     task = outcome.task
     if not outcome.changed:
         return f"#{task.id} is already in the bin"
-    return f"removed #{task.id}  {task.title}  (restore with: {COMMAND_NAME} restore {task.id})"
+    return f"removed #{task.id}  {task.title}  (restore with: {program} restore {task.id})"
 
 
 def format_restored(outcome: Outcome) -> str:

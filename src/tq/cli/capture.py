@@ -6,6 +6,7 @@ Args:
     argv: The words after the command name.
     stdin: Where prompts are answered.
     now: The current moment, timezone-aware.
+    settings: The configured command name, default due time and limits.
 
 Returns:
     ``EXIT_OK``, after printing the result to standard output.
@@ -20,10 +21,10 @@ import argparse
 from datetime import datetime
 from typing import TextIO
 
-from tq import COMMAND_NAME
 from tq.cli.exits import EXIT_OK
 from tq.cli.parsers import add_parser, read_when_words, split_at_double_dash
 from tq.domain.errors import DefaultTimePassedError, PartlyRecognizedDueError, TqError
+from tq.domain.settings import Settings
 from tq.render import (
     TITLE_FIRST_HINT,
     format_confirmation,
@@ -36,21 +37,22 @@ from tq.service.opening import open_task_service
 from tq.service.tasks import check_new_task
 
 
-def add_command(argv: list[str], stdin: TextIO, now: datetime) -> int:
+def add_command(argv: list[str], stdin: TextIO, now: datetime, settings: Settings) -> int:
     """Run ``add``: read the title (asking if needed), store the task, confirm.
 
     See the module docstring for the Args, Returns and Raises of a handler.
     """
     before, after = split_at_double_dash(argv)
-    args = _parse_add_arguments(before)
+    args = _parse_add_arguments(before, settings.command)
     due_text = " ".join(args.due) if args.due else None
     words = [*args.title, *after]
     try:
         if not words and due_text is not None:
-            check_due_text(due_text, now)  # a mistake in the due time comes before asking
+            check_due_text(due_text, now, settings)  # a mistake in the due time comes before asking
         title = " ".join(words) if words else _ask_for_title(stdin)
-        new = check_new_task(title, due_text, now, args.priority)  # before the database is opened
-        service = open_task_service()
+        # Checked before the database is opened.
+        new = check_new_task(title, due_text, now, args.priority, settings)
+        service = open_task_service(settings)
         try:
             task = service.store_new_task(new, now)
         finally:
@@ -63,32 +65,33 @@ def add_command(argv: list[str], stdin: TextIO, now: datetime) -> int:
     return EXIT_OK
 
 
-def when_command(argv: list[str], stdin: TextIO, now: datetime) -> int:
+def when_command(argv: list[str], stdin: TextIO, now: datetime, settings: Settings) -> int:
     """Run ``when``: say how the words would be read as a due time, storing nothing.
 
     See the module docstring for the Args, Returns and Raises of a handler.
     """
-    words = read_when_words(argv)
+    words = read_when_words(argv, settings.command)
     try:
-        due = check_due_text(" ".join(words), now)
+        due = check_due_text(" ".join(words), now, settings)
     except DefaultTimePassedError as error:
-        example = f"{COMMAND_NAME} when today 17:00"
+        example = f"{settings.command} when today 17:00"
         raise TqError(f"{error} {format_give_a_time(example)}") from error
     print(format_due(due, now))
     return EXIT_OK
 
 
-def _parse_add_arguments(argv: list[str]) -> argparse.Namespace:
+def _parse_add_arguments(argv: list[str], program: str) -> argparse.Namespace:
     """Read the arguments of ``add``; a first unknown word with one dash gets a title hint."""
-    parser = add_parser()
+    parser = add_parser(program)
     lookalike = _short_option_lookalike(argv)
     if lookalike is not None:
-        parser.error(f"unrecognized arguments: {lookalike}\n{format_dash_title_hint(lookalike)}")
+        hint = format_dash_title_hint(program, lookalike)
+        parser.error(f"unrecognized arguments: {lookalike}\n{hint}")
     args, extras = parser.parse_known_intermixed_args(argv)
     if extras:
         message = f"unrecognized arguments: {' '.join(extras)}"
         if extras[0].startswith("-") and not extras[0].startswith("--"):
-            message += f"\n{format_dash_title_hint(extras[0])}"
+            message += f"\n{format_dash_title_hint(program, extras[0])}"
         parser.error(message)
     return args
 

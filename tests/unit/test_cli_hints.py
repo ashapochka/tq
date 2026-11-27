@@ -5,14 +5,16 @@ their own advice. The text ``add`` and ``done`` print is the same as before the 
 """
 
 import io
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
+from support.configuration import configured_settings
 from tq import cli
 from tq.domain.due import ACCEPTED_FORMS_HELP
 
-TEN_AM = datetime(2026, 11, 24, 10, 0, tzinfo=timezone.utc)
+SETTINGS = configured_settings()
+TEN_AM = datetime(2026, 11, 24, 10, 0, tzinfo=UTC)
 TITLE_FIRST = "If the rest is your title, put the title first, or write -- after the due time."
 
 
@@ -24,7 +26,7 @@ class Result:
 @pytest.fixture
 def run(capsys: pytest.CaptureFixture[str]):
     def _run(*argv: str) -> Result:
-        code = cli.main(list(argv), io.StringIO(""), TEN_AM)
+        code = cli.main(list(argv), io.StringIO(""), TEN_AM, SETTINGS)
         captured = capsys.readouterr()
         return Result(code, captured.out, captured.err)
 

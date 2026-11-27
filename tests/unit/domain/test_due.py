@@ -1,20 +1,26 @@
 """Tests of parse_due: the accepted due-time forms and their rules."""
 
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
 
-from tq.domain.due import parse_due
+from support.configuration import configured_settings
+from tq.domain.due import parse_due as parse_due_with
 from tq.domain.errors import DueTimeError
 
 # A Tuesday, 08:00 local time (the tests run in UTC; see conftest.py).
-NOW = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 11, 24, 8, 0, tzinfo=UTC)
+
+
+def parse_due(text: str, now: datetime) -> datetime:
+    """``parse_due`` with the configured settings."""
+    return parse_due_with(text, now, configured_settings())
 
 
 def utc(*args: int) -> datetime:
-    return datetime(*args, tzinfo=timezone.utc)
+    return datetime(*args, tzinfo=UTC)
 
 
 # --- relative offsets ------------------------------------------------------

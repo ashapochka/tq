@@ -4,16 +4,20 @@ import io
 import sqlite3
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
 
+from support.configuration import configured_settings
 from tq import cli
 from tq.render import TITLE_FIRST_HINT
+from tq.storage import configuration
+from tq.storage.environment import Environment
 from tq.storage.paths import database_path
 
-NOW = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 11, 24, 8, 0, tzinfo=UTC)
+SETTINGS = configured_settings()
 
 
 class Result:
@@ -26,7 +30,7 @@ class Result:
 @pytest.fixture
 def run(capsys: pytest.CaptureFixture[str]):
     def _run(*argv: str, stdin: str = "") -> Result:
-        code = cli.main(list(argv), io.StringIO(stdin), NOW)
+        code = cli.main(list(argv), io.StringIO(stdin), NOW, SETTINGS)
         captured = capsys.readouterr()
         return Result(code, captured.out, captured.err)
 
@@ -34,7 +38,7 @@ def run(capsys: pytest.CaptureFixture[str]):
 
 
 def stored() -> list[sqlite3.Row]:
-    path = database_path()
+    path = database_path(Environment.of_this_process(), SETTINGS)
     if not path.exists():
         return []
     connection = sqlite3.connect(path)
@@ -115,7 +119,7 @@ def test_interrupting_the_prompt_stops_cleanly_and_stores_nothing(
         def readline(self, size: int = -1) -> str:
             raise KeyboardInterrupt
 
-    code = cli.main(["add"], Interrupted(), NOW)
+    code = cli.main(["add"], Interrupted(), NOW, SETTINGS)
     assert code == 130
     assert stored() == []
     assert capsys.readouterr().err.count("\n") <= 1
@@ -222,7 +226,45 @@ def test_run_passes_the_real_command_line_and_exits_with_the_result(
         cli.run()
     assert caught.value.code == 0
     assert [row["title"] for row in stored()] == ["from run"]
-    assert stored()[0]["created_utc"] >= int(datetime(2026, 1, 1, tzinfo=timezone.utc).timestamp())
+    assert stored()[0]["created_utc"] >= int(datetime(2026, 1, 1, tzinfo=UTC).timestamp())
+
+
+def test_run_reports_an_unreadable_configuration_file_in_one_line_under_the_program_name(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    tmp_path: Path,
+    data_home: Path,
+) -> None:
+    missing = tmp_path / "gone.toml"
+    monkeypatch.setattr(configuration, "CONFIGURATION_FILE", missing)
+    monkeypatch.setattr(sys, "argv", ["/usr/local/bin/tqx", "list"])
+    with pytest.raises(SystemExit) as caught:
+        cli.run()
+    assert caught.value.code == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == (
+        f"tqx: cannot use the configuration file {missing}: it does not exist. "
+        f"Reinstall {SETTINGS.command}.\n"
+    )
+    assert not data_home.exists()
+
+
+def test_run_names_the_package_when_the_program_name_is_empty(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    tmp_path: Path,
+) -> None:
+    missing = tmp_path / "gone.toml"
+    monkeypatch.setattr(configuration, "CONFIGURATION_FILE", missing)
+    monkeypatch.setattr(sys, "argv", ["", "list"])
+    with pytest.raises(SystemExit) as caught:
+        cli.run()
+    assert caught.value.code == 1
+    assert capsys.readouterr().err == (
+        f"{SETTINGS.command}: cannot use the configuration file {missing}: "
+        f"it does not exist. Reinstall {SETTINGS.command}.\n"
+    )
 
 
 # --- local time ------------------------------------------------------------
@@ -328,7 +370,7 @@ def test_add_help_describes_the_priority_option(run) -> None:
 
 # --- flexible due input: several words, the separator, the preview ----------
 
-WEDNESDAY_9AM = int(datetime(2026, 11, 25, 9, 0, tzinfo=timezone.utc).timestamp())
+WEDNESDAY_9AM = int(datetime(2026, 11, 25, 9, 0, tzinfo=UTC).timestamp())
 
 
 def test_due_words_after_the_title_need_no_quotes(run) -> None:
@@ -414,7 +456,8 @@ def test_when_prints_how_the_words_are_read_and_writes_nothing(run, data_home: P
     assert result.code == 0
     assert result.out == "Fri 27 Nov 17:00\n"
     assert result.err == ""
-    assert not (data_home / "tq" / "tq.db").exists()  # the database was not even opened
+    # the database was not even opened
+    assert not (data_home / SETTINGS.data_directory / SETTINGS.database_file).exists()
 
 
 def test_when_accepts_one_quoted_argument(run) -> None:
@@ -494,8 +537,8 @@ def test_list_marks_a_task_overdue_once_its_time_has_come(
     run("add", "stand-up", "--due", "09:00")  # at 08:00: due today at 09:00
     capsys.readouterr()
     for hour, marked in ((8, False), (9, True), (10, True)):
-        later = datetime(2026, 11, 24, hour, 0, tzinfo=timezone.utc)
-        assert cli.main(["list"], io.StringIO(), later) == 0
+        later = datetime(2026, 11, 24, hour, 0, tzinfo=UTC)
+        assert cli.main(["list"], io.StringIO(), later, SETTINGS) == 0
         out = capsys.readouterr().out
         assert out.endswith("(overdue)  stand-up\n") is marked, (hour, out)
 

@@ -94,7 +94,7 @@ has not been confirmed says "assumed".
 - artifact: the command-line program
 - environment: WSL, warm file cache
 - response: the output appears without a noticeable pause
-- measure: start-up of about 50 ms or less (assumed target; measured 28 to 43 ms, B-07)
+- measure: start-up of about 50 ms or less (assumed target; measured 28 to 43 ms, B-07; `tq list` on an empty database, installed command, 50 runs: median 31 ms and p95 33 to 38 ms before route-external-reads-through-storage, median 37 ms and p95 40 to 43 ms after it, the configuration read at every start, ADR-22)
 - rating: M/M
 - origin: add-task-command, flexible-due-input
 
@@ -113,7 +113,7 @@ has not been confirmed says "assumed".
 
 - Runtime uses the Python standard library only; development tools are not
   runtime dependencies (add-task-command).
-- Python 3.10 or newer (`pyproject.toml`).
+- Python 3.11 or newer (`pyproject.toml`; raised from 3.10 for `tomllib`, ADR-22).
 - Runs mainly under WSL; the data file must be on the Linux filesystem, not under
   `/mnt` (add-task-command).
 - One user, one machine, one local SQLite file (add-task-command, add-task-list).

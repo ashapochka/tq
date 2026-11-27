@@ -1,9 +1,9 @@
 [project]
 name = "tq"
-version = "0.1.0"
+dynamic = ["version"]  # from src/tq/config.toml, the one place that names it (ADR-22)
 description = "A minimalist command-line task tracker."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"  # tomllib reads the configuration file (ADR-22)
 dependencies = []
 
 [project.scripts]
@@ -17,12 +17,15 @@ dev = [
     "coverage>=7.10",  # patch = ["subprocess"] (ADR-18)
     "pytest-cov>=5",
     "ruff>=0.6",
-    "tomli>=1.1; python_version < '3.11'",  # tests read pyproject.toml on 3.10
 ]
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/tq/config.toml"
+pattern = '(?m)^version = "(?P<version>[^"]+)"'
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/tq"]
@@ -47,6 +50,7 @@ convention = "google"
 
 [tool.mypy]
 strict = true
+python_version = "3.11"  # check against the floor in requires-python (ADR-22)
 files = ["src", "scripts"]
 # The QA sandbox imports the old-database builders from tests/support.
 mypy_path = "tests"

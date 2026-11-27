@@ -4,9 +4,10 @@ from datetime import datetime
 
 from tq.domain.due import longest_valid_prefix, parse_due
 from tq.domain.errors import PartlyRecognizedDueError, UnrecognizedDueError
+from tq.domain.settings import Settings
 
 
-def check_due_text(due_text: str, now: datetime) -> datetime:
+def check_due_text(due_text: str, now: datetime, settings: Settings) -> datetime:
     """Read the text of a ``--due`` option, explaining the likely mistake if it fails.
 
     Needs no store, so it can run before anything is opened or asked for, and
@@ -20,6 +21,7 @@ def check_due_text(due_text: str, now: datetime) -> datetime:
     Args:
         due_text: The words after ``--due``, joined by spaces.
         now: The current time. Must be timezone-aware.
+        settings: The configured default due time and command name.
 
     Returns:
         The due moment as a timezone-aware datetime in UTC, after ``now``.
@@ -31,10 +33,10 @@ def check_due_text(due_text: str, now: datetime) -> datetime:
         ValueError: If ``now`` is not timezone-aware.
     """
     try:
-        return parse_due(due_text, now)
+        return parse_due(due_text, now, settings)
     except UnrecognizedDueError as error:
         words = due_text.split()
-        understood = longest_valid_prefix(words, now)
+        understood = longest_valid_prefix(words, now, settings)
         if understood == 0:
             raise
         prefix = " ".join(words[:understood])

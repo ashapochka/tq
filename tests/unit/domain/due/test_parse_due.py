@@ -2,11 +2,16 @@
 
 import random
 import time
-from datetime import datetime, timedelta, timezone
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta, timezone
+from datetime import time as time_of_day
 
 import pytest
 
-from tq.domain.due import ACCEPTED_FORMS_HELP, longest_valid_prefix, parse_due
+from support.configuration import configured_settings
+from tq.domain.due import ACCEPTED_FORMS_HELP
+from tq.domain.due import longest_valid_prefix as longest_valid_prefix_with
+from tq.domain.due import parse_due as parse_due_with
 from tq.domain.errors import (
     AmbiguousDueError,
     DefaultTimePassedError,
@@ -14,12 +19,26 @@ from tq.domain.errors import (
     DueTooFarError,
     UnrecognizedDueError,
 )
+from tq.domain.settings import Settings
 
-TUESDAY_8AM = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)
+# The cases below are written for a default time of nine o'clock; the other values are the
+# configured ones.
+SETTINGS = replace(configured_settings(), default_due_time=time_of_day(9, 0))
+TUESDAY_8AM = datetime(2026, 11, 24, 8, 0, tzinfo=UTC)
+
+
+def parse_due(text: str, now: datetime, settings: Settings = SETTINGS) -> datetime:
+    """``parse_due`` with the settings of this file unless a test gives its own."""
+    return parse_due_with(text, now, settings)
+
+
+def longest_valid_prefix(words: list[str], now: datetime) -> int:
+    """``longest_valid_prefix`` with the settings of this file."""
+    return longest_valid_prefix_with(words, now, SETTINGS)
 
 
 def utc(*args: int) -> datetime:
-    return datetime(*args, tzinfo=timezone.utc)
+    return datetime(*args, tzinfo=UTC)
 
 
 # --- the examples from the specification -----------------------------------
@@ -128,7 +147,29 @@ def test_a_month_day_followed_by_pm_is_not_read_as_a_time() -> None:
 
 # --- the end of the calendar (D-04) ------------------------------------------
 
-TOO_FAR = "is too far in the future; tq accepts due times before 31 Dec 9999."
+TOO_FAR = f"is too far in the future; {SETTINGS.command} accepts due times before 31 Dec 9999."
+
+
+def test_the_too_far_message_names_the_command_of_the_settings() -> None:
+    settings = replace(SETTINGS, command="tqx")
+    with pytest.raises(DueTooFarError) as caught:
+        parse_due("+99999999d", TUESDAY_8AM, settings)
+    assert str(caught.value) == (
+        "'+99999999d' is too far in the future; tqx accepts due times before 31 Dec 9999."
+    )
+
+
+def test_a_date_without_a_time_gets_the_default_time_of_the_settings() -> None:
+    settings = replace(SETTINGS, default_due_time=time_of_day(14, 15))
+    assert parse_due("tomorrow", TUESDAY_8AM, settings) == utc(2026, 11, 25, 14, 15)
+    assert parse_due("2027-03-05", TUESDAY_8AM, settings) == utc(2027, 3, 5, 14, 15)
+
+
+def test_the_default_time_that_has_passed_is_the_one_of_the_settings() -> None:
+    settings = replace(SETTINGS, default_due_time=time_of_day(7, 30))
+    with pytest.raises(DefaultTimePassedError) as caught:
+        parse_due("today", TUESDAY_8AM, settings)
+    assert str(caught.value) == "Today at 07:30 has already passed."
 
 
 @pytest.mark.parametrize("text", ["9999-12-31 23:59", "9999-12-31 00:00", "+99999999d"])

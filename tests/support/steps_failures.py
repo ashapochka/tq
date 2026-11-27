@@ -16,13 +16,14 @@ import sqlite3
 import stat
 import threading
 from collections.abc import Iterator
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from dataclasses import dataclass, field, replace
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
 from pytest_bdd import given, parsers, then, when
 
+from support.configuration import configured_settings
 from support.world import World, set_time_zone
 
 SHORT_BUSY_TIMEOUT = 0.2
@@ -63,7 +64,7 @@ def seed_active_tasks(db_path: Path, count: int) -> None:
     """Store ``count`` active tasks with IDs 1 to ``count`` in one transaction."""
     from tq.storage.task_store import TaskStore  # creates the file and the schema
 
-    TaskStore(db_path).close()
+    TaskStore(db_path, configured_settings()).close()
     connection = sqlite3.connect(db_path)
     try:
         with connection:
@@ -113,13 +114,9 @@ def _given_not_a_database(world: World) -> None:
         r"than five seconds$"
     )
 )
-def _given_lock_held(
-    world: World, surroundings: Surroundings, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    from tq.storage import connection
-
+def _given_lock_held(world: World, surroundings: Surroundings) -> None:
     assert world.run(["list"]) == 0, world.stderr
-    monkeypatch.setattr(connection, "BUSY_TIMEOUT_SECONDS", SHORT_BUSY_TIMEOUT)
+    world.settings = replace(world.settings, busy_timeout_seconds=SHORT_BUSY_TIMEOUT)
     lock = sqlite3.connect(world.db_path, isolation_level=None)
     lock.execute("BEGIN IMMEDIATE")
     surroundings.lock = lock
@@ -149,7 +146,48 @@ def _given_tz_is_set(world: World, monkeypatch: pytest.MonkeyPatch, zone: str) -
 
 @given(parsers.re(r"the current time is 2026-11-24 08:00 UTC$"))
 def _given_current_time_in_utc(world: World) -> None:
-    world.fixed_now = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)
+    world.fixed_now = datetime(2026, 11, 24, 8, 0, tzinfo=UTC)
+
+
+def _damage_configuration(world: World, monkeypatch: pytest.MonkeyPatch, file: Path) -> None:
+    """Make ``tq`` read ``file`` as its configuration file, through the real entry point."""
+    from tq.storage import configuration
+
+    monkeypatch.setattr(configuration, "CONFIGURATION_FILE", file)
+    world.configuration_file = file
+    world.through_entry_point = True
+
+
+@given(parsers.re(r"the configuration file of the installed `tq` is missing$"))
+def _given_configuration_missing(
+    world: World, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    _damage_configuration(world, monkeypatch, tmp_path / "no-such-config.toml")
+
+
+@given(
+    parsers.re(r"the configuration file of the installed `tq` holds text that cannot be parsed$")
+)
+def _given_configuration_unparsable(
+    world: World, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    file = tmp_path / "config.toml"
+    file.write_text("version = \n", encoding="utf-8")
+    _damage_configuration(world, monkeypatch, file)
+
+
+@given(parsers.re(r"the configuration file of the installed `tq` has no version$"))
+def _given_configuration_without_version(
+    world: World, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from tq.storage.configuration import CONFIGURATION_FILE
+
+    lines = CONFIGURATION_FILE.read_text(encoding="utf-8").splitlines(keepends=True)
+    kept = [line for line in lines if not line.startswith("version")]
+    assert len(kept) == len(lines) - 1, "the real file should have exactly one version line"
+    file = tmp_path / "config.toml"
+    file.write_text("".join(kept), encoding="utf-8")
+    _damage_configuration(world, monkeypatch, file)
 
 
 # --- When --------------------------------------------------------------------
@@ -185,7 +223,11 @@ def _run_into_pipe(world: World, argv: list[str], read_first_line: bool) -> None
     stdout = io.TextIOWrapper(io.FileIO(write_end, "w"), encoding="utf-8", line_buffering=True)
     err = io.StringIO()
     with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(err):
-        code = exits.finish(lambda: main(argv, io.StringIO(world.waiting_input), world.now), stdout)
+        code = exits.finish(
+            lambda: main(argv, io.StringIO(world.waiting_input), world.now, world.settings),
+            stdout,
+            world.settings.command,
+        )
     if read_first_line:
         reader.join(timeout=10)
     with contextlib.suppress(OSError):  # the stream's buffer may still hold text for the pipe
@@ -362,6 +404,31 @@ def _then_priorities_status_1(world: World) -> None:
     assert world.exit_code == 1, world.stderr
     for value in ("high", "medium", "low"):
         assert value in world.stderr, f"{value!r} missing from: {world.stderr!r}"
+
+
+@then(
+    parsers.re(
+        r"standard error is one line that starts with `tq: `, names the configuration file, "
+        r"says (?P<problem>.+), and ends with `Reinstall tq\.`$"
+    )
+)
+def _then_configuration_line(world: World, problem: str) -> None:
+    lines = world.stderr.splitlines()
+    assert len(lines) == 1, world.stderr
+    line = lines[0]
+    assert "Traceback" not in world.stderr
+    assert line.startswith("tq: "), line
+    assert world.configuration_file is not None
+    opening = f"cannot use the configuration file {world.configuration_file}: "
+    assert opening in line, line
+    assert problem.removeprefix("that ").replace("`", "") in line, line
+    assert line.endswith("Reinstall tq."), line
+
+
+@then(parsers.re(r"nothing is created at the data location$"))
+def _then_nothing_at_data_location(world: World) -> None:
+    assert world.stderr != "", "the command should have said what is wrong"
+    assert not world.data_home.exists(), list(world.data_home.rglob("*"))
 
 
 @then(parsers.re(r"standard error is the line `(?P<line>[^`]+)`$"))

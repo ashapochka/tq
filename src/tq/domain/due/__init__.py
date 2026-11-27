@@ -13,15 +13,15 @@ This package is pure: it reads no clock and does no I/O. The current time is
 always passed in.
 """
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime, time
 
-from tq import COMMAND_NAME
 from tq.domain.due.dates import parse_date_part
 from tq.domain.due.normalize import normalize
 from tq.domain.due.offsets import parse_offset
 from tq.domain.due.resolve import require_future, resolve
 from tq.domain.due.times import parse_time_part
 from tq.domain.errors import DueTimeError, DueTooFarError, UnrecognizedDueError
+from tq.domain.settings import Settings
 
 _LIMIT = date(9999, 12, 31)
 """The first local date that is too far away: due times must be before it."""
@@ -34,7 +34,7 @@ ACCEPTED_FORMS_HELP = (
 """The accepted forms in words, used in error messages and help."""
 
 
-def parse_due(text: str, now: datetime) -> datetime:
+def parse_due(text: str, now: datetime, settings: Settings) -> datetime:
     """Turn the text of a ``--due`` option into the moment it means.
 
     "Local" means the system time zone. See ``ACCEPTED_FORMS_HELP`` for the
@@ -45,6 +45,7 @@ def parse_due(text: str, now: datetime) -> datetime:
         text: What the user typed after ``--due``, with the words joined by
             spaces.
         now: The current time. Must be timezone-aware.
+        settings: The configured default due time and command name.
 
     Returns:
         The due moment as a timezone-aware datetime in UTC, strictly after
@@ -62,18 +63,18 @@ def parse_due(text: str, now: datetime) -> datetime:
         raise ValueError("now must be timezone-aware")
     shown = text.strip()
     try:
-        due = _read(shown, normalize(text), now.astimezone())
+        due = _read(shown, normalize(text), now.astimezone(), settings.default_due_time)
     except OverflowError as error:  # the moment cannot be computed at all
-        raise _too_far(shown) from error
+        raise _too_far(shown, settings.command) from error
     except ValueError as error:
         raise DueTimeError(f"{shown!r} is not a real date and time.") from error
     if due.date() >= _LIMIT:
-        raise _too_far(shown)
+        raise _too_far(shown, settings.command)
     require_future(due, now)
-    return due.astimezone(timezone.utc)
+    return due.astimezone(UTC)
 
 
-def longest_valid_prefix(words: list[str], now: datetime) -> int:
+def longest_valid_prefix(words: list[str], now: datetime, settings: Settings) -> int:
     """Count how many leading words, short of all of them, are a valid due time.
 
     This lets the caller notice a due text that swallowed title words, as in
@@ -83,6 +84,7 @@ def longest_valid_prefix(words: list[str], now: datetime) -> int:
     Args:
         words: The words of a due text.
         now: The current time. Must be timezone-aware.
+        settings: The configured default due time and command name.
 
     Returns:
         The length of the longest proper prefix of ``words`` that parses as a due
@@ -90,21 +92,21 @@ def longest_valid_prefix(words: list[str], now: datetime) -> int:
     """
     for length in range(len(words) - 1, 0, -1):
         try:
-            parse_due(" ".join(words[:length]), now)
+            parse_due(" ".join(words[:length]), now, settings)
         except DueTimeError:
             continue
         return length
     return 0
 
 
-def _too_far(shown: str) -> DueTooFarError:
+def _too_far(shown: str, program: str) -> DueTooFarError:
     """The error for a due text at or past the limit, built only when it is raised."""
     return DueTooFarError(
-        f"{shown!r} is too far in the future; {COMMAND_NAME} accepts due times before 31 Dec 9999."
+        f"{shown!r} is too far in the future; {program} accepts due times before 31 Dec 9999."
     )
 
 
-def _read(shown: str, text: str, local_now: datetime) -> datetime:
+def _read(shown: str, text: str, local_now: datetime, default_time: time) -> datetime:
     """Read normalized text as an offset, or as a date part and a time part, then resolve it."""
     if (due := parse_offset(text, local_now)) is not None:
         return due
@@ -112,4 +114,4 @@ def _read(shown: str, text: str, local_now: datetime) -> datetime:
     time_part, words = parse_time_part(words)
     if words or (date_part is None and time_part is None):
         raise UnrecognizedDueError(f"Unrecognized due time {shown!r}. Use {ACCEPTED_FORMS_HELP}.")
-    return resolve(date_part, time_part, local_now)
+    return resolve(date_part, time_part, local_now, default_time)

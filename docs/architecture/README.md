@@ -57,3 +57,4 @@ rewritten.
 | [ADR-19](decisions/19-maker-lanes.md) | Two maker agents build in separate write lanes, and the Lead confirms red and checks the other lane between them | accepted | 2026-11-27 |
 | [ADR-20](decisions/20-lessons-record.md) | What the team learns is kept in one core record, with its evidence and where it is applied, and the retro keeps it current | accepted | 2026-11-27 |
 | [ADR-21](decisions/21-architect-method-records.md) | The architect keeps quality scenarios and a risk register, and reads its method skills by mode | accepted | 2026-11-27 |
+| [ADR-22](decisions/22-surroundings-through-storage.md) | Only storage reads the process's surroundings; the configuration is one packaged file read into a Settings value; Python 3.11 is the floor | accepted | 2026-11-27 |

@@ -12,18 +12,17 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-BUSY_TIMEOUT_SECONDS = 5.0
-"""How long a write waits for another program's write to finish before failing."""
-
 _RETRY_PAUSE_SECONDS = 0.02
 
 
-def open_connection(db_path: Path) -> sqlite3.Connection:
+def open_connection(db_path: Path, busy_timeout_seconds: float) -> sqlite3.Connection:
     """Open the database file in write-ahead-log mode with full synchronization.
 
     Args:
         db_path: The database file. Its folder must already exist. The file is
             created if it is missing.
+        busy_timeout_seconds: How long a write waits for another program's write
+            to finish before failing.
 
     Returns:
         An open connection with no implicit transactions: use ``transaction``
@@ -35,9 +34,9 @@ def open_connection(db_path: Path) -> sqlite3.Connection:
     """
     # isolation_level=None turns off Python's implicit transactions, so the
     # BEGIN and COMMIT in ``transaction`` are the only ones that happen.
-    connection = sqlite3.connect(db_path, timeout=BUSY_TIMEOUT_SECONDS, isolation_level=None)
+    connection = sqlite3.connect(db_path, timeout=busy_timeout_seconds, isolation_level=None)
     try:
-        _enable_write_ahead_log(connection)
+        _enable_write_ahead_log(connection, busy_timeout_seconds)
         connection.execute("PRAGMA synchronous = FULL")
     except BaseException:
         # A connection that failed to open is never returned, so nobody could
@@ -47,7 +46,7 @@ def open_connection(db_path: Path) -> sqlite3.Connection:
     return connection
 
 
-def _enable_write_ahead_log(connection: sqlite3.Connection) -> None:
+def _enable_write_ahead_log(connection: sqlite3.Connection, busy_timeout_seconds: float) -> None:
     """Switch the database file to write-ahead-log mode, waiting if it is busy.
 
     The mode is stored in the file, so only the first program to open a new
@@ -58,7 +57,7 @@ def _enable_write_ahead_log(connection: sqlite3.Connection) -> None:
     """
     if connection.execute("PRAGMA journal_mode").fetchone()[0] == "wal":
         return
-    give_up_at = time.monotonic() + BUSY_TIMEOUT_SECONDS
+    give_up_at = time.monotonic() + busy_timeout_seconds
     while True:
         try:
             connection.execute("PRAGMA journal_mode = WAL")

@@ -1,9 +1,8 @@
 """Gherkin steps for the command line itself: titles, usage errors, help, version, long IDs."""
 
-from importlib.metadata import version
-
 from pytest_bdd import parsers, then, when
 
+from support.configuration import configured_settings
 from support.world import World
 
 CONTROL_WORDS = {"a tab": "\t", "a line break": "\n"}
@@ -151,13 +150,12 @@ def _then_stderr_is_the_help(world: World, names: str) -> None:
 
 @then(
     parsers.re(
-        r"the command prints the line `tq (?P<shown>[^`]+)`, with the installed version in "
-        r"place of (?P=shown)$"
+        r"the command prints the line `tq <version>`, where `<version>` is the version that "
+        r"the configuration file of the installed `tq` names$"
     )
 )
-def _then_prints_the_version(world: World, shown: str) -> None:
-    assert shown == version("tq")
-    assert world.stdout == f"tq {version('tq')}\n"
+def _then_prints_the_version(world: World) -> None:
+    assert world.stdout == f"tq {configured_settings().version}\n"
 
 
 @then(parsers.re(r"the options it lists include `--version`$"))

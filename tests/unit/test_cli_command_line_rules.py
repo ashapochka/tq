@@ -5,15 +5,17 @@ They run ``cli.main`` in-process, as ``test_cli.py`` does.
 
 import io
 import sqlite3
-from datetime import datetime, timezone
-from importlib.metadata import version
+from datetime import UTC, datetime
 
 import pytest
 
+from support.configuration import configured_settings
 from tq import cli
+from tq.storage.environment import Environment
 from tq.storage.paths import database_path
 
-NOW = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 11, 24, 8, 0, tzinfo=UTC)
+SETTINGS = configured_settings()
 LONG_ID = "1234567890" * 440  # 4400 digits, more than Python reads as an int by default
 
 
@@ -25,7 +27,7 @@ class Result:
 @pytest.fixture
 def run(capsys: pytest.CaptureFixture[str]):
     def _run(*argv: str, stdin: str = "") -> Result:
-        code = cli.main(list(argv), io.StringIO(stdin), NOW)
+        code = cli.main(list(argv), io.StringIO(stdin), NOW, SETTINGS)
         captured = capsys.readouterr()
         return Result(code, captured.out, captured.err)
 
@@ -33,7 +35,7 @@ def run(capsys: pytest.CaptureFixture[str]):
 
 
 def stored_titles() -> list[str]:
-    path = database_path()
+    path = database_path(Environment.of_this_process(), SETTINGS)
     if not path.exists():
         return []
     connection = sqlite3.connect(path)
@@ -173,10 +175,10 @@ def test_tq_alone_prints_the_help_on_standard_error_and_exits_two(run) -> None:
         assert f"  {command} " in result.err
 
 
-def test_version_prints_the_program_name_and_the_installed_version(run) -> None:
+def test_version_prints_the_program_name_and_the_configured_version(run) -> None:
     result = run("--version")
     assert result.code == 0
-    assert result.out == f"tq {version('tq')}\n"
+    assert result.out == f"{SETTINGS.command} {SETTINGS.version}\n"
     assert result.err == ""
 
 

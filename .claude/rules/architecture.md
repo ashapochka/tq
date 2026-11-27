@@ -12,7 +12,23 @@ README "Architecture" section: update it together with the code (a unit test
 checks the files match).
 
 - `domain`: stdlib only, pure, no I/O (no `print`, `input`, `sys`, `os`, `sqlite3`).
-- `storage`: the only layer that touches the disk or `sqlite3`.
+- `storage`: the only layer that touches the disk or `sqlite3`, and the only one that reads
+  the surroundings: environment variables, the zone database, files, package data
+  (ADR-22). Outside it, no module imports `os`, `pathlib`, `zoneinfo`, `importlib`,
+  `tomllib`, `configparser`, `shutil` or `glob`, calls the builtin `open`, or uses
+  `environ`, `environb` or `getenv`. The one allowance is `cli/exits.py`'s `os.open`,
+  `os.devnull`, `os.dup2`, `os.close` and `os.O_WRONLY` (ADR-22 rule 4); the argument-less
+  `.astimezone()` may appear only in `domain` and `render` (rule 3). Fitness tests in
+  `tests/unit/test_architecture_rules.py` check both.
+- The values `src/tq/config.toml` holds are those ADR-22 rule 5 lists. They are loaded
+  once per start by `cli.run` through `service.settings.load_settings()` into a frozen
+  `Settings` (`domain/settings.py`) and passed down as arguments: a function or class that
+  uses one value takes that value; one that uses two or more, or keeps them, takes the
+  whole `Settings` (ADR-22 rule 6). Never a constant, a module global or a cached loader
+  (fitness tests in `tests/unit/test_architecture_rules.py`; aliases and hand-made caches
+  are left to review).
+  Adding a value to the file, or keeping a new name or limit as a code constant, is a
+  decision: stop and raise it.
 - `service`: one method per user action; never imports `cli`, `argparse`, `sys`.
 - `render`: pure text builders; returns strings, never prints.
 - `cli`: the only module that reads arguments or stdin, prints, or exits.
@@ -35,8 +51,9 @@ checks the files match).
 - A layer package's `__init__.py` (`domain`, `storage`, `service`) is a marker: a
   docstring that re-exports nothing, so each name is imported from the module that
   holds it (`tests/unit/test_architecture_rules.py`). Code in an `__init__.py` is the
-  exception and is its package's entry point: `tq` (`COMMAND_NAME`), `cli` (`run`,
-  `main`, dispatch) and `domain/due` (`parse_due`).
+  exception and is its package's entry point: `cli` (`run`, `main`, dispatch) and
+  `domain/due` (`parse_due`). The `tq` package's own `__init__.py` holds only its
+  docstring: names and tuning values come from `src/tq/config.toml` (ADR-22).
 - Modules 200 lines or less (`tests/unit/test_architecture.py` enforces it),
   functions about 25 or less. Split by job, not by size alone.
 - Every public module, class, function and method has a Google-style

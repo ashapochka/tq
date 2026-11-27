@@ -2,14 +2,17 @@
 
 import io
 import sqlite3
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
+from support.configuration import configured_settings
 from tq import cli
+from tq.storage.environment import Environment
 from tq.storage.paths import database_path
 
-NOW = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 11, 24, 8, 0, tzinfo=UTC)
+SETTINGS = configured_settings()
 
 
 class Result:
@@ -20,7 +23,7 @@ class Result:
 @pytest.fixture
 def run(capsys: pytest.CaptureFixture[str]):
     def _run(*argv: str) -> Result:
-        code = cli.main(list(argv), io.StringIO(""), NOW)
+        code = cli.main(list(argv), io.StringIO(""), NOW, SETTINGS)
         captured = capsys.readouterr()
         return Result(code, captured.out, captured.err)
 
@@ -34,7 +37,7 @@ def three(run) -> None:
 
 
 def stored_states() -> list[tuple[int, bool, bool]]:
-    connection = sqlite3.connect(database_path())
+    connection = sqlite3.connect(database_path(Environment.of_this_process(), SETTINGS))
     try:
         rows = connection.execute(
             "SELECT id, completed_utc IS NOT NULL, removed_utc IS NOT NULL FROM tasks ORDER BY id"

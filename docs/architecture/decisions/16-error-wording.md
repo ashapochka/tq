@@ -84,3 +84,5 @@ The constraint is ADR-04's import rules.
   message.
 - The README line saying `errors.py` holds every `TqError` subclass (B-25) becomes "input
   and task errors; storage errors live in `storage`".
+- 2026-11-27: the floor is Python 3.11 (ADR-22), which gives SQLite error codes; the switch
+  from message text to codes is B-65.

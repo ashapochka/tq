@@ -7,7 +7,9 @@ paths:
 
 Layers are chosen by folder and marked automatically: `tests/unit` (unit),
 `tests/features` (behavior: Gherkin through pytest-bdd, in-process
-`cli.main(argv, stdin, now)` with an injected clock), `tests/e2e` (the
+`cli.main(argv, stdin, now, settings)` with an injected clock and the configured settings
+from `tests/support/configuration.py`; the configuration-failure scenarios run `cli.run`),
+`tests/e2e` (the
 installed `tq` run as a subprocess). Shared steps and helpers are in
 `tests/support/`, registered in `tests/conftest.py`.
 

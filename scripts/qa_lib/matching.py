@@ -1,10 +1,16 @@
-"""Compare expected output lines with actual ones, with ``<TIME>``, ``<ANY>`` and ``...``."""
+"""Compare expected output lines with actual ones.
+
+Expected lines may hold ``<TIME>``, ``<ANY>``, ``<version>`` and ``...``.
+"""
 
 from __future__ import annotations
 
 import re
+import tomllib
 from functools import cache
+from pathlib import Path
 
+CONFIGURATION = Path(__file__).resolve().parents[2] / "src" / "tq" / "config.toml"
 TIME_PATTERN = r"[A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2}(?: \d{4})? \d{2}:\d{2}"
 
 
@@ -12,7 +18,8 @@ def match_lines(expected: list[str], actual: list[str]) -> str | None:
     """Compare expected lines with actual lines.
 
     Args:
-        expected: Expected lines, which may hold ``<TIME>``, ``<ANY>`` and ``...`` lines.
+        expected: Expected lines, which may hold ``<TIME>``, ``<ANY>``, ``<version>`` (the
+            configured version) and ``...`` lines.
         actual: The lines actually printed.
 
     Returns:
@@ -29,9 +36,20 @@ def match_lines(expected: list[str], actual: list[str]) -> str | None:
 
 
 @cache
+def _configured_version() -> str:
+    """Return ``project.version`` of ``src/tq/config.toml``, read once."""
+    text = CONFIGURATION.read_text(encoding="utf-8")
+    return str(tomllib.loads(text)["project"]["version"])
+
+
+@cache
 def _line_regex(expected: str) -> re.Pattern[str]:
-    """Turn an expected line into a regular expression, with ``<TIME>`` and ``<ANY>``."""
-    parts = re.split(r"(<TIME>|<ANY>)", expected)
+    """Turn an expected line into a regular expression.
+
+    ``<version>`` becomes the configured version and is matched literally, like any other
+    text; ``<TIME>`` and ``<ANY>`` become patterns.
+    """
+    parts = re.split(r"(<TIME>|<ANY>)", expected.replace("<version>", _configured_version()))
     pattern = "".join(
         TIME_PATTERN if part == "<TIME>" else ".*" if part == "<ANY>" else re.escape(part)
         for part in parts

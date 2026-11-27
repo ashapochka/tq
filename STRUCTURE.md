@@ -38,8 +38,8 @@ roles are agents listed in `docs/team/roster.md`.
 ## Product
 
 - `src/`: the Python source.
-- `src/tq/`: the `tq` package, layered `cli` → `service` → `domain` / `storage` (ADR-04); its tree is in `README.md`.
-- `pyproject.toml`: the package, its dev tools, and the gate settings (ruff, strict mypy on `src/` and `scripts/`, pytest, 100% branch coverage, ADR-18).
+- `src/tq/`: the `tq` package, layered `cli` → `service` → `domain` / `storage` (ADR-04); its tree is in `README.md`. `src/tq/config.toml` is the one place for the version, the names and the tuning values (ADR-22).
+- `pyproject.toml`: the package (its version taken from `src/tq/config.toml`), its dev tools, and the gate settings (ruff, strict mypy on `src/` and `scripts/`, pytest, 100% branch coverage, ADR-18).
 - `uv.lock`: the locked dependency versions (managed by `uv`, never edited by hand).
 - `README.md`: the user docs: install, commands, examples, the package tree.
 

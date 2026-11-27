@@ -17,7 +17,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from tq.domain.errors import TqError
-from tq.storage import connection
+from tq.domain.settings import Settings
 
 _FAILED_INPUT_OUTPUT = ("disk i/o error", "unable to open", "disk is full", "malformed")
 """SQLite's words for a file it could not read or write; other errors are bugs in tq."""
@@ -48,10 +48,10 @@ class DataFolderNotCreatedError(TqError):
 class NotADatabaseError(TqError):
     """The database file exists but is not an SQLite database."""
 
-    def __init__(self, database: Path) -> None:
-        """Build the message from the database file."""
+    def __init__(self, database: Path, program: str) -> None:
+        """Build the message from the database file and the configured program name."""
         super().__init__(
-            f"{database} is not a tq task database. It has not been changed; move it "
+            f"{database} is not a {program} task database. It has not been changed; move it "
             "aside to start a new one."
         )
 
@@ -59,11 +59,11 @@ class NotADatabaseError(TqError):
 class DatabaseBusyError(TqError):
     """Another program kept the database locked for longer than the busy timeout."""
 
-    def __init__(self, database: Path) -> None:
-        """Build the message from the database file and the current timeout."""
+    def __init__(self, database: Path, busy_timeout_seconds: float) -> None:
+        """Build the message from the database file and the configured timeout."""
         super().__init__(
             f"The task database {database} is busy: another program has been writing to "
-            f"it for more than {connection.BUSY_TIMEOUT_SECONDS:g} seconds. Try again."
+            f"it for more than {busy_timeout_seconds:g} seconds. Try again."
         )
 
 
@@ -85,15 +85,15 @@ def _may_write(database: Path) -> bool:
     return os.access(database.parent, os.W_OK | os.X_OK)
 
 
-def _recognized(error: sqlite3.Error, database: Path) -> TqError | None:
+def _recognized(error: sqlite3.Error, database: Path, settings: Settings) -> TqError | None:
     """Return the user error for a failure storage can name, or None to leave it alone."""
     text = str(error).lower()
     if "readonly" in text or ("unable to open" in text and not _may_write(database)):
         return DataNotWritableError(database.parent)
     if isinstance(error, sqlite3.DatabaseError) and "not a database" in text:
-        return NotADatabaseError(database)
+        return NotADatabaseError(database, settings.command)
     if isinstance(error, sqlite3.OperationalError) and ("locked" in text or "busy" in text):
-        return DatabaseBusyError(database)
+        return DatabaseBusyError(database, settings.busy_timeout_seconds)
     if isinstance(error, sqlite3.OperationalError) and any(
         condition in text for condition in _FAILED_INPUT_OUTPUT
     ):
@@ -102,11 +102,12 @@ def _recognized(error: sqlite3.Error, database: Path) -> TqError | None:
 
 
 @contextmanager
-def reported_as_tq_errors(database: Path) -> Iterator[None]:
+def reported_as_tq_errors(database: Path, settings: Settings) -> Iterator[None]:
     """Run the body, turning the storage failures it can name into ``TqError``.
 
     Args:
         database: The database file the body works on; named in the messages.
+        settings: The configured command name and busy timeout, named in the messages.
 
     Raises:
         DataNotWritableError: The folder or a file in it may not be written.
@@ -119,7 +120,7 @@ def reported_as_tq_errors(database: Path) -> Iterator[None]:
     try:
         yield
     except sqlite3.Error as error:
-        user_error = _recognized(error, database)
+        user_error = _recognized(error, database, settings)
         if user_error is None:
             raise
         raise user_error from error

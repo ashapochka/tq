@@ -1,12 +1,12 @@
 """Tests of offsets from now: +30m, +1h30m, +1w, in 2 hours."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
 from tq.domain.due.offsets import parse_offset
 
-NOW = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 11, 24, 8, 0, tzinfo=UTC)
 
 
 @pytest.mark.parametrize(

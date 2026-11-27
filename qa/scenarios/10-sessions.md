@@ -232,7 +232,7 @@ $ tq add g -p L
 added #7  g  [low]
 $ tq add h --priority=low
 added #8  h  [low]
-$ tq add i -p3
+$ tq add i -p 3
 added #9  i  [low]
 $ tq add -p h j --due 2099-01-02 09:00
 added #10  j  [high]  (due Fri 2 Jan 2099 09:00)

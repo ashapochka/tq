@@ -1,12 +1,12 @@
 """Domain layer: the orders in which tasks are listed: by urgency, completion or removal."""
 
 from collections.abc import Iterable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from tq.domain.task import Task
 
 # Sorts after every real due time, so tasks without one come last.
-_NO_DUE_TIME = datetime.max.replace(tzinfo=timezone.utc)
+_NO_DUE_TIME = datetime.max.replace(tzinfo=UTC)
 
 
 def sort_by_urgency(tasks: Iterable[Task]) -> list[Task]:

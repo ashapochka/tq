@@ -1,83 +1,94 @@
 """Tests of where the data directory is and which places are refused."""
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
+from support.configuration import configured_settings
 from tq.domain.errors import TqError
+from tq.storage.environment import Environment
 from tq.storage.paths import DataDirectoryError, data_directory, database_path
 
+SETTINGS = configured_settings()
+FOLDER = SETTINGS.data_directory
 
-def test_follows_xdg_data_home_when_set(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "share"))
-    assert data_directory() == tmp_path / "share" / "tq"
+
+def environment_with(data_home: str | Path) -> Environment:
+    """An environment whose ``XDG_DATA_HOME`` is ``data_home``."""
+    return Environment({"XDG_DATA_HOME": str(data_home)})
+
+
+def test_follows_xdg_data_home_when_set(tmp_path: Path) -> None:
+    result = data_directory(environment_with(tmp_path / "share"), FOLDER)
+    assert result == tmp_path / "share" / FOLDER
 
 
 def test_defaults_to_local_share_in_the_home_directory(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.delenv("XDG_DATA_HOME", raising=False)
     monkeypatch.setenv("HOME", str(tmp_path))
-    assert data_directory() == tmp_path / ".local" / "share" / "tq"
+    result = data_directory(Environment({}), FOLDER)
+    assert result == tmp_path / ".local" / "share" / FOLDER
 
 
 @pytest.mark.parametrize("value", ["", "relative/path"])
 def test_empty_or_relative_xdg_data_home_is_ignored(
     value: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("XDG_DATA_HOME", value)
     monkeypatch.setenv("HOME", str(tmp_path))
-    assert data_directory() == tmp_path / ".local" / "share" / "tq"
+    result = data_directory(environment_with(value), FOLDER)
+    assert result == tmp_path / ".local" / "share" / FOLDER
 
 
-def test_directory_is_created_on_first_use(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_directory_is_created_on_first_use(tmp_path: Path) -> None:
     target = tmp_path / "does" / "not" / "exist"
-    monkeypatch.setenv("XDG_DATA_HOME", str(target))
     assert not target.exists()
-    assert data_directory().is_dir()
+    assert data_directory(environment_with(target), FOLDER).is_dir()
 
 
-def test_database_file_lives_inside_the_data_directory(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
-    assert database_path() == tmp_path / "tq" / "tq.db"
+def test_the_folder_name_is_the_one_given(tmp_path: Path) -> None:
+    result = data_directory(environment_with(tmp_path), "elsewhere")
+    assert result == tmp_path / "elsewhere"
+    assert result.is_dir()
+
+
+def test_database_file_lives_inside_the_data_directory(tmp_path: Path) -> None:
+    result = database_path(environment_with(tmp_path), SETTINGS)
+    assert result == tmp_path / SETTINGS.data_directory / SETTINGS.database_file
+
+
+def test_the_database_file_name_comes_from_the_settings(tmp_path: Path) -> None:
+    named = replace(SETTINGS, data_directory="elsewhere", database_file="other.db")
+    assert database_path(environment_with(tmp_path), named) == tmp_path / "elsewhere" / "other.db"
 
 
 # Made-up names under /mnt: if the refusal ever broke, no real Windows drive is touched.
 @pytest.mark.parametrize(
     "location", ["/mnt", "/mnt/tq-test-nonexistent", "/mnt/tq-test-nonexistent/deeper/path"]
 )
-def test_a_directory_under_mnt_is_refused_and_not_created(
-    location: str, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setenv("XDG_DATA_HOME", location)
+def test_a_directory_under_mnt_is_refused_and_not_created(location: str) -> None:
     with pytest.raises(DataDirectoryError) as caught:
-        data_directory()
+        data_directory(environment_with(location), FOLDER)
     message = str(caught.value)
     assert "/mnt" in message
     assert "XDG_DATA_HOME" in message
     assert "Linux" in message
-    assert not Path(location, "tq").exists()
+    assert not Path(location, FOLDER).exists()
 
 
-def test_a_symlink_that_leads_under_mnt_is_refused(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_a_symlink_that_leads_under_mnt_is_refused(tmp_path: Path) -> None:
     if not Path("/mnt").is_dir():
         pytest.skip("/mnt does not exist here")
     link = tmp_path / "link"
     link.symlink_to("/mnt")
-    monkeypatch.setenv("XDG_DATA_HOME", str(link))
     with pytest.raises(DataDirectoryError):
-        data_directory()
+        data_directory(environment_with(link), FOLDER)
 
 
-def test_a_path_that_only_starts_with_the_letters_mnt_is_allowed(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "mnt2"))
-    assert data_directory() == tmp_path / "mnt2" / "tq"
+def test_a_path_that_only_starts_with_the_letters_mnt_is_allowed(tmp_path: Path) -> None:
+    result = data_directory(environment_with(tmp_path / "mnt2"), FOLDER)
+    assert result == tmp_path / "mnt2" / FOLDER
 
 
 def test_the_refusal_is_a_tq_error() -> None:

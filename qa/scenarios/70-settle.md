@@ -8,7 +8,7 @@ future (2099) or relative, because the clock cannot be controlled.
 ## QA-062 tq --version prints the version and exits 0 [args]
 - origin: R-10; spec program-help (Show the installed version)
 $ tq --version
-tq 0.1.0
+tq <version>
 
 ## QA-063 am and pm may follow a space [due, add, when]
 - origin: R-10; spec task-capture (12-hour and named times of day: `5 pm`, `5:30 pm`)
@@ -207,3 +207,50 @@ $ tq when today 00:00
 [exit 1]
 $ tq list
 No tasks.
+
+## QA-076 An unknown TZ warns beside the version line [args, errors]
+- origin: R-13; specs program-help (Show the installed version), failure-reporting (unknown TZ); change route-external-reads-through-storage
+@env TZ=Nowhere/Land
+$ tq --version
+tq <version>
+! tq: warning: TZ is 'Nowhere/Land', which is not a known time zone; times are read and shown in UTC.
+
+## QA-077 A priority written attached to -p is refused with the title hint, as the README says [add, args, errors]
+- origin: R-13; README (a priority is written with a space; counted flags such as -pp are not supported). Behavior changed in route-external-reads-through-storage: -p3, -phigh and -p=high were accepted before.
+$ tq add call -phigh
+! usage: tq add [-h] [--due WORD [WORD ...]] [-p LEVEL] [title ...]
+! tq add: error: unrecognized arguments: -phigh
+! tq add: if '-phigh' is part of the title, write -- before the title words.
+[exit 2]
+$ tq add call -p=high
+! usage: tq add [-h] [--due WORD [WORD ...]] [-p LEVEL] [title ...]
+! tq add: error: unrecognized arguments: -p=high
+! tq add: if '-p=high' is part of the title, write -- before the title words.
+[exit 2]
+$ tq add call --priority=high
+added #1  call  [high]
+$ tq list
+#1  high  -  call
+
+## QA-078 A path-like TZ is an unknown zone and warns [errors, list]
+- origin: R-13; spec failure-reporting (unknown TZ), README time zone paragraph; the zone database is now read through storage
+@env TZ=../../etc/passwd
+$ tq list
+No tasks.
+! tq: warning: TZ is '../../etc/passwd', which is not a known time zone; times are read and shown in UTC.
+
+## QA-079 The task-ID limit is 1000: 1000 pass, 1001 are refused before anything changes [done, rm, restore, args, errors]
+- origin: R-13; spec task-completion (limit of IDs), configured value moved to config.toml in route-external-reads-through-storage
+$ tq add only
+added #1  only
+$ tq done <RANGE:1-1001>
+! tq: At most 1000 task IDs can be given at once; 1001 were given.
+[exit 1]
+$ tq rm <RANGE:1-1001>
+! tq: At most 1000 task IDs can be given at once; 1001 were given.
+[exit 1]
+$ tq restore <RANGE:1-1001>
+! tq: At most 1000 task IDs can be given at once; 1001 were given.
+[exit 1]
+$ tq list
+#1  -  -  only

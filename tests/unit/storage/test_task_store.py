@@ -2,18 +2,21 @@
 
 import sqlite3
 from collections.abc import Iterator
-from datetime import datetime, timedelta, timezone
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
 
+from support.configuration import configured_settings
 from support.old_database import EARLIER_TITLES, build_version_1_database
 from tq.domain.priority import Priority
 from tq.domain.task import Task
 from tq.storage.task_store import TaskStore
 
-NOW = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)
-DUE = datetime(2026, 11, 25, 9, 0, tzinfo=timezone.utc)
+SETTINGS = configured_settings()
+NOW = datetime(2026, 11, 24, 8, 0, tzinfo=UTC)
+DUE = datetime(2026, 11, 25, 9, 0, tzinfo=UTC)
 
 
 @pytest.fixture
@@ -24,7 +27,7 @@ def db_path(tmp_path: Path) -> Path:
 @pytest.fixture
 def store(db_path: Path) -> Iterator[TaskStore]:
     db_path.parent.mkdir(parents=True)
-    opened = TaskStore(db_path)
+    opened = TaskStore(db_path, SETTINGS)
     yield opened
     opened.close()
 
@@ -60,7 +63,7 @@ def pragma(db_path: Path, name: str) -> object:
 def test_first_use_creates_the_database_file(db_path: Path) -> None:
     db_path.parent.mkdir(parents=True)
     assert not db_path.exists()
-    TaskStore(db_path).close()
+    TaskStore(db_path, SETTINGS).close()
     assert db_path.is_file()
 
 
@@ -73,7 +76,17 @@ def test_connection_is_fully_synchronous(store: TaskStore) -> None:
 
 
 def test_connection_waits_for_a_busy_database(store: TaskStore) -> None:
-    assert store._connection.execute("PRAGMA busy_timeout").fetchone()[0] >= 1000
+    wait_ms = int(SETTINGS.busy_timeout_seconds * 1000)
+    assert store._connection.execute("PRAGMA busy_timeout").fetchone()[0] == wait_ms
+
+
+def test_the_wait_for_a_busy_database_is_the_one_in_the_settings(db_path: Path) -> None:
+    db_path.parent.mkdir(parents=True)
+    slow = TaskStore(db_path, replace(SETTINGS, busy_timeout_seconds=2.5))
+    try:
+        assert slow._connection.execute("PRAGMA busy_timeout").fetchone()[0] == 2500
+    finally:
+        slow.close()
 
 
 def test_schema_version_is_three(store: TaskStore, db_path: Path) -> None:
@@ -82,10 +95,10 @@ def test_schema_version_is_three(store: TaskStore, db_path: Path) -> None:
 
 def test_reopening_keeps_data_and_version(db_path: Path) -> None:
     db_path.parent.mkdir(parents=True)
-    first = TaskStore(db_path)
+    first = TaskStore(db_path, SETTINGS)
     first.add("kept", None, NOW)
     first.close()
-    second = TaskStore(db_path)
+    second = TaskStore(db_path, SETTINGS)
     second.close()
     assert [row["title"] for row in rows(db_path)] == ["kept"]
     assert pragma(db_path, "user_version") == 3
@@ -172,7 +185,7 @@ def test_naive_times_are_a_programming_error(store: TaskStore) -> None:
 
 def test_a_closed_store_cannot_be_used(db_path: Path) -> None:
     db_path.parent.mkdir(parents=True)
-    closed = TaskStore(db_path)
+    closed = TaskStore(db_path, SETTINGS)
     closed.close()
     with pytest.raises(sqlite3.ProgrammingError):
         closed.add("x", None, NOW)
@@ -216,7 +229,7 @@ def test_times_come_back_timezone_aware_in_utc(store: TaskStore) -> None:
 
 def test_a_task_written_by_the_first_version_reads_as_medium_priority(db_path: Path) -> None:
     build_version_1_database(db_path)
-    store = TaskStore(db_path)
+    store = TaskStore(db_path, SETTINGS)
     try:
         tasks = store.all_tasks()
     finally:
@@ -238,7 +251,7 @@ def test_reading_does_not_change_the_stored_data(store: TaskStore, db_path: Path
 
 def test_a_closed_store_cannot_be_read(db_path: Path) -> None:
     db_path.parent.mkdir(parents=True)
-    closed = TaskStore(db_path)
+    closed = TaskStore(db_path, SETTINGS)
     closed.close()
     with pytest.raises(sqlite3.ProgrammingError):
         closed.all_tasks()

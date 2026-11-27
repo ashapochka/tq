@@ -7,7 +7,6 @@ and read arguments; running a command is done in ``tq.cli``.
 import argparse
 import re
 
-from tq import COMMAND_NAME
 from tq.domain.due import ACCEPTED_FORMS_HELP
 from tq.domain.errors import InvalidTaskIdError
 from tq.domain.task_ids import parse_task_id
@@ -24,16 +23,16 @@ def split_at_double_dash(argv: list[str]) -> tuple[list[str], list[str]]:
     return argv[:index], argv[index + 1 :]
 
 
-def top_parser() -> argparse.ArgumentParser:
+def top_parser(program: str) -> argparse.ArgumentParser:
     """Build the parser that only describes the available commands (for help text)."""
     parser = argparse.ArgumentParser(
-        prog=COMMAND_NAME,
+        prog=program,
         allow_abbrev=False,
-        usage=f"{COMMAND_NAME} <command> [options]",
+        usage=f"{program} <command> [options]",
         description="A minimalist task tracker.",
         epilog=(
             "commands:\n"
-            f"  add      add a task (see '{COMMAND_NAME} add --help')\n"
+            f"  add      add a task (see '{program} add --help')\n"
             f"  list     show the active tasks, most urgent first (--done, --bin for the others)\n"
             f"  done     mark tasks done; they leave the list and are kept\n"
             f"  rm       move tasks to the bin; nothing is erased\n"
@@ -50,14 +49,6 @@ def top_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def installed_version() -> str:
-    """The version of the installed ``tq`` package, from its metadata."""
-    # Imported here, not at the top: reading the metadata is slow, and only --version needs it.
-    import importlib.metadata
-
-    return importlib.metadata.version(COMMAND_NAME)
-
-
 def _dash_digit_words_are_values(parser: argparse.ArgumentParser) -> None:
     """Make a word that starts with a dash and a digit (``-1h``, ``-5``) a value, never an option.
 
@@ -70,10 +61,10 @@ def _dash_digit_words_are_values(parser: argparse.ArgumentParser) -> None:
     parser._negative_number_matcher = re.compile(r"^-\d")
 
 
-def add_parser() -> argparse.ArgumentParser:
+def add_parser(program: str) -> argparse.ArgumentParser:
     """Build the parser for the options of ``add``."""
     parser = argparse.ArgumentParser(
-        prog=f"{COMMAND_NAME} add", description="Add a task.", allow_abbrev=False
+        prog=f"{program} add", description="Add a task.", allow_abbrev=False
     )
     _dash_digit_words_are_values(parser)
     parser.add_argument(
@@ -99,11 +90,11 @@ def add_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def when_parser() -> argparse.ArgumentParser:
+def when_parser(program: str) -> argparse.ArgumentParser:
     """Build the parser for ``when``."""
     parser = argparse.ArgumentParser(
-        prog=f"{COMMAND_NAME} when",
-        usage=f"{COMMAND_NAME} when [-h] words [words ...]",
+        prog=f"{program} when",
+        usage=f"{program} when [-h] words [words ...]",
         description="Show how a due time would be read, without adding a task.",
         allow_abbrev=False,
     )
@@ -116,9 +107,9 @@ def when_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def read_when_words(argv: list[str]) -> list[str]:
+def read_when_words(argv: list[str], program: str) -> list[str]:
     """Read the words of ``when``: a usage error names an unknown option, or a missing word."""
-    parser = when_parser()
+    parser = when_parser(program)
     args, extras = parser.parse_known_args(argv)
     if extras:
         parser.error(f"unrecognized arguments: {' '.join(extras)}")
@@ -128,10 +119,10 @@ def read_when_words(argv: list[str]) -> list[str]:
     return words
 
 
-def list_parser() -> argparse.ArgumentParser:
+def list_parser(program: str) -> argparse.ArgumentParser:
     """Build the parser for ``list``: the active tasks, or one other view."""
     parser = argparse.ArgumentParser(
-        prog=f"{COMMAND_NAME} list",
+        prog=f"{program} list",
         description="Show the active tasks, most urgent first: priority, then soonest due time.",
         allow_abbrev=False,
     )
@@ -145,30 +136,33 @@ def list_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def done_parser() -> argparse.ArgumentParser:
-    """Build the parser for ``done``."""
+def done_parser(program: str) -> argparse.ArgumentParser:
+    """Build the parser for ``done``, named after the configured ``program``."""
     return _ids_parser(
-        "done", "Mark tasks done. They leave the list and are kept: see 'list --done'."
+        program, "done", "Mark tasks done. They leave the list and are kept: see 'list --done'."
     )
 
 
-def rm_parser() -> argparse.ArgumentParser:
-    """Build the parser for ``rm``."""
+def rm_parser(program: str) -> argparse.ArgumentParser:
+    """Build the parser for ``rm``, named after the configured ``program``."""
     return _ids_parser(
+        program,
         "rm",
         "Move tasks to the bin. Nothing is erased: see 'list --bin', and 'restore' to undo.",
     )
 
 
-def restore_parser() -> argparse.ArgumentParser:
-    """Build the parser for ``restore``."""
-    return _ids_parser("restore", "Take tasks out of the bin. A task that was done stays done.")
+def restore_parser(program: str) -> argparse.ArgumentParser:
+    """Build the parser for ``restore``, named after the configured ``program``."""
+    return _ids_parser(
+        program, "restore", "Take tasks out of the bin. A task that was done stays done."
+    )
 
 
-def _ids_parser(command: str, description: str) -> argparse.ArgumentParser:
-    """Build a parser for a command that takes one or more task IDs."""
+def _ids_parser(program: str, command: str, description: str) -> argparse.ArgumentParser:
+    """Build a parser for the subcommand ``command`` that takes one or more task IDs."""
     parser = argparse.ArgumentParser(
-        prog=f"{COMMAND_NAME} {command}", description=description, allow_abbrev=False
+        prog=f"{program} {command}", description=description, allow_abbrev=False
     )
     parser.add_argument(
         "ids",

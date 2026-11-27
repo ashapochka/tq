@@ -25,7 +25,7 @@ Drivers that matter, with the weights the evaluator used (`drivers.md`, ADR-01, 
   43 ms under WSL (ADR-01).
 - Easy to switch off (3), readable for the reviewer (3), testable without the
   machine (2).
-- Constraints, pass or fail: standard library only, Python 3.10 or newer, Linux
+- Constraints, pass or fail: standard library only, Python 3.11 or newer (ADR-22), Linux
   including WSL, one user.
 
 A desktop notification only delivers a message; something must still decide when to

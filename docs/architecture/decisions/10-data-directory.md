@@ -24,3 +24,6 @@ No alternatives were recorded.
   the real database is protected (`CLAUDE.md`).
 - The QA runner cannot yet set up a data path under `/mnt` to test the refusal
   (B-20).
+- 2026-11-27: the folder name `tq` and the file name `tq.db` are configured values
+  (`src/tq/config.toml`), and `XDG_DATA_HOME` is read through `storage.environment`
+  (ADR-22).

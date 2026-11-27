@@ -5,6 +5,7 @@ from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
 
+from tq.domain.settings import Settings
 from tq.domain.task import Outcome
 from tq.storage import transitions
 from tq.storage.failures import reported_as_tq_errors
@@ -17,15 +18,17 @@ class TaskChanges:
     closes nothing: it is valid while its store is open.
     """
 
-    def __init__(self, connection: sqlite3.Connection, db_path: Path) -> None:
+    def __init__(self, connection: sqlite3.Connection, db_path: Path, settings: Settings) -> None:
         """Create the changes on an open connection.
 
         Args:
             connection: The store's open connection. Closing it stays with the store.
             db_path: The database file, named in the errors reported.
+            settings: The configured values the error messages use.
         """
         self._connection = connection
         self._db_path = db_path
+        self._settings = settings
 
     def complete(self, ids: Sequence[int], now: datetime) -> list[Outcome]:
         """Mark tasks done, all or none.
@@ -49,7 +52,7 @@ class TaskChanges:
             DatabaseBusyError: If another program keeps it locked. Nothing is changed.
             DatabaseFailedError: If the file cannot be read or written. Nothing is changed.
         """
-        with reported_as_tq_errors(self._db_path):
+        with reported_as_tq_errors(self._db_path, self._settings):
             return transitions.complete(self._connection, ids, now)
 
     def remove(self, ids: Sequence[int], now: datetime) -> list[Outcome]:
@@ -73,7 +76,7 @@ class TaskChanges:
             DatabaseBusyError: If another program keeps it locked. Nothing is changed.
             DatabaseFailedError: If the file cannot be read or written. Nothing is changed.
         """
-        with reported_as_tq_errors(self._db_path):
+        with reported_as_tq_errors(self._db_path, self._settings):
             return transitions.remove(self._connection, ids, now)
 
     def restore(self, ids: Sequence[int]) -> list[Outcome]:
@@ -95,5 +98,5 @@ class TaskChanges:
             DatabaseBusyError: If another program keeps it locked. Nothing is changed.
             DatabaseFailedError: If the file cannot be read or written. Nothing is changed.
         """
-        with reported_as_tq_errors(self._db_path):
+        with reported_as_tq_errors(self._db_path, self._settings):
             return transitions.restore(self._connection, ids)

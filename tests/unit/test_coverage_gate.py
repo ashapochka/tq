@@ -7,14 +7,9 @@ Like the other doc tests, each checker is tested first on a sample that breaks i
 
 import copy
 import re
-import sys
+import tomllib
 from pathlib import Path
 from typing import Any
-
-if sys.version_info >= (3, 11):
-    import tomllib
-else:  # Python 3.10, the supported minimum (ADR-01): the dev-only tomli backport
-    import tomli as tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
 MEASURED = ("tq", "scripts")

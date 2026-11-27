@@ -316,3 +316,11 @@ Format, checked by `tests/unit/test_team_docs.py`:
   - core: `docs/team/roster.md` (RASI, backlog grooming and the work plan's order)
   - adapter: `CLAUDE.md` (Workflow, the rituals line); on a new project: the project instructions name the rituals and when the user is asked at a grooming; measure: at each retro, count the groomings run and whether each trigger in the Rituals table fired when due
   - adapter: `PLAN.md` (How the plan is kept); on a new project: the plan points to the Rituals table and section 7
+
+## L-34 Rerun the scripted QA pass after review fixes that change code
+- kind: practice
+- status: trial until R-04
+- since: 2026-11-27, the G2 of route-external-reads-through-storage
+- evidence: settle-add-and-due-behavior added a check that refuses attached short options (`-p3`, `-phigh`, `-pp`) in its review fixes, after its last QA run (R-12: 75 of 75 passed); the next change's first scripted pass found QA-021 and QA-026 failing on code it had not touched; the user accepted the recommendation that VERIFY reruns the scripted pass after fixes; in route-external-reads-through-storage the reruns after two fix passes gave 79 of 79 both times; at R-04, count the scripted-pass failures that a later change finds on code it did not touch
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (VERIFY, after the triage: the scripted QA rerun)

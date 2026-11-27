@@ -2,10 +2,11 @@
 
 import time
 from dataclasses import replace
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
+from support.configuration import configured_settings
 from tq.domain.priority import Priority
 from tq.domain.task import Outcome, Task
 from tq.domain.views import View
@@ -21,13 +22,15 @@ from tq.render import (
     format_restored,
     format_task_in_bin,
     format_task_table,
+    format_unreadable_configuration,
 )
 
-NOW = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)  # a Tuesday; unit tests run in UTC
+COMMAND = configured_settings().command
+NOW = datetime(2026, 11, 24, 8, 0, tzinfo=UTC)  # a Tuesday; unit tests run in UTC
 
 
 def utc(*args: int) -> datetime:
-    return datetime(*args, tzinfo=timezone.utc)
+    return datetime(*args, tzinfo=UTC)
 
 
 # --- format_due ------------------------------------------------------------
@@ -93,7 +96,7 @@ def test_format_confirmation(changes: dict[str, object], expected: str) -> None:
 
 # --- format_task_table -----------------------------------------------------
 
-TEN_AM = datetime(2026, 11, 24, 10, 0, tzinfo=timezone.utc)
+TEN_AM = datetime(2026, 11, 24, 10, 0, tzinfo=UTC)
 
 
 def listed(*tasks: Task, now: datetime = NOW) -> list[str]:
@@ -239,12 +242,15 @@ def test_format_done_says_so_when_it_was_already_done() -> None:
 
 
 def test_format_removed_tells_how_to_undo_it() -> None:
-    line = format_removed(Outcome(stamped(removed=NOW), True))
-    assert line == "removed #3  buy milk  (restore with: tq restore 3)"
+    line = format_removed(COMMAND, Outcome(stamped(removed=NOW), True))
+    assert line == f"removed #3  buy milk  (restore with: {COMMAND} restore 3)"
+    other = format_removed("tqx", Outcome(stamped(removed=NOW), True))
+    assert other == "removed #3  buy milk  (restore with: tqx restore 3)"
 
 
 def test_format_removed_says_so_when_it_was_already_in_the_bin() -> None:
-    assert format_removed(Outcome(stamped(removed=NOW), False)) == "#3 is already in the bin"
+    outcome = Outcome(stamped(removed=NOW), False)
+    assert format_removed(COMMAND, outcome) == "#3 is already in the bin"
 
 
 def test_format_restored_says_what_was_restored() -> None:
@@ -276,14 +282,33 @@ def test_format_give_a_time(example: str, expected: str) -> None:
 
 
 def test_format_task_in_bin_names_the_command_that_restores_the_task() -> None:
-    assert format_task_in_bin([5]) == "Task #5 is in the bin; restore it first with: tq restore 5"
+    assert format_task_in_bin(COMMAND, [5]) == (
+        f"Task #5 is in the bin; restore it first with: {COMMAND} restore 5"
+    )
+    assert format_task_in_bin("tqx", [5]) == (
+        "Task #5 is in the bin; restore it first with: tqx restore 5"
+    )
 
 
 def test_format_task_in_bin_joins_several_tasks_with_a_full_stop_and_a_space() -> None:
-    assert format_task_in_bin([2, 5]) == (
-        "Task #2 is in the bin; restore it first with: tq restore 2. "
-        "Task #5 is in the bin; restore it first with: tq restore 5"
+    assert format_task_in_bin("tqx", [2, 5]) == (
+        "Task #2 is in the bin; restore it first with: tqx restore 2. "
+        "Task #5 is in the bin; restore it first with: tqx restore 5"
     )
+
+
+def test_format_unreadable_configuration_names_the_program_the_error_and_the_cure() -> None:
+    error = "cannot use the configuration file /opt/tq/config.toml: it does not exist"
+    assert format_unreadable_configuration("tqx", COMMAND, error) == (
+        f"tqx: cannot use the configuration file /opt/tq/config.toml: it does not exist. "
+        f"Reinstall {COMMAND}."
+    )
+
+
+def test_format_unreadable_configuration_is_one_line() -> None:
+    line = format_unreadable_configuration("tq", "tq", "cannot use the configuration file x: bad")
+    assert line == "tq: cannot use the configuration file x: bad. Reinstall tq."
+    assert "\n" not in line
 
 
 # --- the done and bin views ------------------------------------------------------

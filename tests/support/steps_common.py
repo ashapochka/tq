@@ -48,7 +48,7 @@ def _given_data_location_on_windows_mount(world: World, monkeypatch: pytest.Monk
 
 @given(parsers.re(r"the data location does not exist yet$"))
 def _given_no_data_location(world: World) -> None:
-    assert not (world.data_home / "tq").exists()
+    assert not (world.data_home / world.settings.data_directory).exists()
 
 
 # --- When ------------------------------------------------------------------

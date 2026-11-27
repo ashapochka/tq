@@ -2,6 +2,7 @@
 
 import pytest
 
+from support.configuration import configured_settings
 from tq.domain.errors import InvalidTaskIdError, TqError
 from tq.domain.task_ids import parse_task_id
 
@@ -28,16 +29,29 @@ def test_the_refusal_explains_the_accepted_forms() -> None:
 
 
 def test_up_to_the_limit_of_ids_is_accepted() -> None:
-    from tq.domain.task_ids import MAX_IDS_PER_COMMAND, check_id_count
+    from tq.domain.task_ids import check_id_count
 
-    assert MAX_IDS_PER_COMMAND == 1000
-    check_id_count(list(range(1000)))
+    limit = configured_settings().max_ids_per_command
+    check_id_count(list(range(limit)), limit)
 
 
 def test_more_ids_than_the_limit_are_refused() -> None:
     from tq.domain.errors import TooManyTaskIdsError
     from tq.domain.task_ids import check_id_count
 
+    limit = configured_settings().max_ids_per_command
     with pytest.raises(TooManyTaskIdsError) as raised:
-        check_id_count(list(range(1001)))
-    assert str(raised.value) == "At most 1000 task IDs can be given at once; 1001 were given."
+        check_id_count(list(range(limit + 1)), limit)
+    assert str(raised.value) == (
+        f"At most {limit} task IDs can be given at once; {limit + 1} were given."
+    )
+
+
+def test_the_limit_is_the_one_given_not_a_fixed_number() -> None:
+    from tq.domain.errors import TooManyTaskIdsError
+    from tq.domain.task_ids import check_id_count
+
+    check_id_count([1, 2, 3], 3)
+    with pytest.raises(TooManyTaskIdsError) as raised:
+        check_id_count([1, 2, 3, 4], 3)
+    assert str(raised.value) == "At most 3 task IDs can be given at once; 4 were given."

@@ -5,7 +5,8 @@ paths:
 
 # Storage rules
 
-- SQLite in WAL mode (ADR-02), `synchronous=FULL`, busy timeout 5 s. Every change is one
+- SQLite in WAL mode (ADR-02), `synchronous=FULL`, busy timeout from `Settings`
+  (`tuning.busy_timeout_seconds` in `src/tq/config.toml`, ADR-22). Every change is one
   explicit `BEGIN IMMEDIATE` transaction through `connection.transaction`; a crash
   leaves all of it or none of it.
 - Switching to WAL can fail with "database is locked" without waiting for the
@@ -16,12 +17,20 @@ paths:
   numbered `_MIGRATIONS` list: a step only adds, and runs in the same
   transaction as the version bump. A database from a newer `tq` is refused,
   never modified.
-- The data directory (ADR-10) is `$XDG_DATA_HOME/tq/` or `~/.local/share/tq/` and must
+- The data directory (ADR-10) is `$XDG_DATA_HOME/<data folder>/` or
+  `~/.local/share/<data folder>/`, the names coming from `Settings` (ADR-22), and must
   not be under `/mnt/` (weak locking). `announced_utc` is reserved for
   notifications and unused.
 - Close the connection if opening fails; tests treat any warning as an error.
 - Times are stored as whole UTC seconds (ADR-03); convert to local time only for display.
-- Storage's boundary, what `service` imports (`TaskStore`, `paths.database_path`), raises
+- The surroundings are read here only (ADR-22 rule 1): environment variables through
+  `Environment`, the zone database through `ZoneDatabase`, the configuration file through
+  `ConfigurationFile`, and the data directory and task database through the database
+  modules (`paths`, `connection`, and `failures` for its write-permission check). A new kind of external read is a decision: raise it. A missing or damaged
+  configuration file is a `ConfigurationError` (a `TqError`) naming the file and the
+  problem.
+- Storage's boundary, what `service` imports (`TaskStore`, `paths.database_path`,
+  `Environment`, `ZoneDatabase`, `ConfigurationFile`), raises
   `TqError` subclasses (`failures.py`), never `sqlite3` or `OSError`, and says so in its
   `Raises:` sections; each public method of `TaskStore` and of `TaskChanges` (which the
   service reaches only as `store.changes`) runs inside `reported_as_tq_errors`.

@@ -11,6 +11,7 @@ from datetime import datetime
 from pathlib import Path
 
 from tq.domain.priority import DEFAULT_PRIORITY, Priority
+from tq.domain.settings import Settings
 from tq.domain.task import Task
 from tq.storage.connection import open_connection, transaction
 from tq.storage.epoch import from_epoch, to_epoch
@@ -32,11 +33,12 @@ class TaskStore:
     tasks; it is valid while the store is open.
     """
 
-    def __init__(self, db_path: Path) -> None:
+    def __init__(self, db_path: Path, settings: Settings) -> None:
         """Open the database, creating the file and the schema if they are missing.
 
         Args:
             db_path: The database file. Its folder must already exist.
+            settings: The configured busy timeout and command name.
 
         Raises:
             DataNotWritableError: If this user may not write the data. Nothing is changed.
@@ -46,16 +48,17 @@ class TaskStore:
             DatabaseVersionError: If the file was written by a newer tq. Nothing is changed.
         """
         self._db_path = db_path
-        with reported_as_tq_errors(db_path):
-            self._connection = open_connection(db_path)
+        self._settings = settings
+        with reported_as_tq_errors(db_path, settings):
+            self._connection = open_connection(db_path, settings.busy_timeout_seconds)
             try:
-                ensure_schema(self._connection)
+                ensure_schema(self._connection, settings.command)
             except BaseException:
                 # A store that failed to open is never returned, so nobody could
                 # close its connection: close it here before the error moves on.
                 self._connection.close()
                 raise
-        self.changes = TaskChanges(self._connection, db_path)
+        self.changes = TaskChanges(self._connection, db_path, settings)
 
     def add(
         self,
@@ -85,7 +88,7 @@ class TaskStore:
             DatabaseBusyError: If another program keeps it locked. Nothing is changed.
             DatabaseFailedError: If the file cannot be read or written. Nothing is changed.
         """
-        with reported_as_tq_errors(self._db_path):
+        with reported_as_tq_errors(self._db_path, self._settings):
             due_epoch = None if due is None else to_epoch(due, "due")
             created_epoch = to_epoch(now, "now")
             with transaction(self._connection):
@@ -118,7 +121,7 @@ class TaskStore:
             DatabaseBusyError: If another program keeps it locked. Nothing is changed.
             DatabaseFailedError: If the file cannot be read or written. Nothing is changed.
         """
-        with reported_as_tq_errors(self._db_path):
+        with reported_as_tq_errors(self._db_path, self._settings):
             rows = self._connection.execute(f"SELECT {COLUMNS} FROM tasks ORDER BY id").fetchall()
             return [task_from_row(row) for row in rows]
 

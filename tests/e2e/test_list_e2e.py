@@ -2,9 +2,10 @@
 
 import sqlite3
 import subprocess
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from support.configuration import configured_settings
 from tq.domain.priority import Priority
 from tq.storage.task_store import TaskStore
 
@@ -15,7 +16,7 @@ def test_a_new_database_has_no_tasks(tq) -> None:
 
 
 def test_tasks_added_with_real_commands_are_listed_most_urgent_first(tq) -> None:
-    tomorrow = (datetime.now(timezone.utc) + timedelta(days=1)).strftime("%Y-%m-%d")
+    tomorrow = (datetime.now(UTC) + timedelta(days=1)).strftime("%Y-%m-%d")
     for args in (
         ["errand", "-p", "low"],
         ["whenever"],
@@ -77,12 +78,14 @@ def test_a_past_due_time_is_marked_overdue(tq, data_home: Path) -> None:
     # Written straight into the store: a task whose due time is already in the past cannot be
     # made with `tq add` (it refuses past times), and waiting for a real due time to pass
     # would make the test slow.
-    (data_home / "tq").mkdir(parents=True)
-    store = TaskStore(data_home / "tq" / "tq.db")
+    settings = configured_settings()
+    path = data_home / settings.data_directory / settings.database_file
+    path.parent.mkdir(parents=True)
+    store = TaskStore(path, settings)
     try:
-        long_ago = datetime(2020, 1, 1, 9, 0, tzinfo=timezone.utc)
+        long_ago = datetime(2020, 1, 1, 9, 0, tzinfo=UTC)
         store.add("stand-up", long_ago, long_ago, Priority.MEDIUM)
-        store.add("later", datetime(2099, 1, 1, 9, 0, tzinfo=timezone.utc), long_ago)
+        store.add("later", datetime(2099, 1, 1, 9, 0, tzinfo=UTC), long_ago)
         store.add("no due", None, long_ago)
     finally:
         store.close()

@@ -6,15 +6,19 @@ trigger on demand, so these tests make the connection say so on purpose.
 """
 
 import sqlite3
-from datetime import datetime, timezone
+from dataclasses import replace
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
 
+from support.configuration import configured_settings
 from tq.storage import connection as storage_connection
 from tq.storage.connection import transaction
 from tq.storage.failures import DatabaseBusyError, DatabaseFailedError
 from tq.storage.task_store import TaskStore
+
+SETTINGS = configured_settings()
 
 
 class LockedOnWal:
@@ -60,7 +64,7 @@ def test_a_refused_switch_to_wal_is_retried_until_it_works(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     created = _make_connect_refuse(monkeypatch, failures=3)
-    store = TaskStore(tmp_path / "tq.db")
+    store = TaskStore(tmp_path / "tq.db", SETTINGS)
     try:
         assert created[0].failures == 0  # it was refused three times, then succeeded
         assert store._connection.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
@@ -71,10 +75,9 @@ def test_a_refused_switch_to_wal_is_retried_until_it_works(
 def test_the_retry_gives_up_when_the_busy_timeout_has_passed(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(storage_connection, "BUSY_TIMEOUT_SECONDS", 0.1)
     created = _make_connect_refuse(monkeypatch, failures=10**6)
     with pytest.raises(DatabaseBusyError) as raised:
-        TaskStore(tmp_path / "tq.db")
+        TaskStore(tmp_path / "tq.db", replace(SETTINGS, busy_timeout_seconds=0.1))
     assert "locked" in str(raised.value.__cause__)
     assert_connection_closed(created[0])
 
@@ -84,7 +87,7 @@ def test_an_error_other_than_a_lock_is_not_retried(
 ) -> None:
     created = _make_connect_refuse(monkeypatch, failures=1, message="disk I/O error")
     with pytest.raises(DatabaseFailedError, match="disk I/O"):
-        TaskStore(tmp_path / "tq.db")
+        TaskStore(tmp_path / "tq.db", SETTINGS)
     assert created[0].failures == 0  # exactly one attempt, no retry
     assert_connection_closed(created[0])
 
@@ -92,7 +95,7 @@ def test_an_error_other_than_a_lock_is_not_retried(
 def test_a_failure_after_sqlite_already_ended_the_transaction_is_still_reported(
     tmp_path: Path,
 ) -> None:
-    store = TaskStore(tmp_path / "tq.db")
+    store = TaskStore(tmp_path / "tq.db", SETTINGS)
 
     def fail_after_sqlite_ended_the_transaction() -> None:
         with transaction(store._connection):
@@ -102,6 +105,6 @@ def test_a_failure_after_sqlite_already_ended_the_transaction_is_still_reported(
     try:
         with pytest.raises(RuntimeError, match="boom"):
             fail_after_sqlite_ended_the_transaction()
-        assert store.add("still works", None, datetime.now(timezone.utc)).id == 1
+        assert store.add("still works", None, datetime.now(UTC)).id == 1
     finally:
         store.close()

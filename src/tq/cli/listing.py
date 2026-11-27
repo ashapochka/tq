@@ -6,6 +6,7 @@ Args:
     argv: The words after the command name.
     stdin: Where prompts are answered.
     now: The current moment, timezone-aware.
+    settings: The configured command name, default due time and limits.
 
 Returns:
     ``EXIT_OK``, after printing the result to standard output.
@@ -21,19 +22,20 @@ from typing import TextIO
 
 from tq.cli.exits import EXIT_OK
 from tq.cli.parsers import list_parser
+from tq.domain.settings import Settings
 from tq.domain.views import View
 from tq.render import format_task_table
 from tq.service.opening import open_task_service
 
 
-def list_command(argv: list[str], stdin: TextIO, now: datetime) -> int:
+def list_command(argv: list[str], stdin: TextIO, now: datetime, settings: Settings) -> int:
     """Run ``list``: print the active tasks, or the done tasks or the bin on request.
 
     Nothing is changed. See the module docstring for the Args, Returns and Raises.
     """
-    args = list_parser().parse_args(argv)
+    args = list_parser(settings.command).parse_args(argv)
     view = View.DONE if args.done else View.BIN if args.bin else View.ACTIVE
-    service = open_task_service()
+    service = open_task_service(settings)
     try:
         tasks = service.list_tasks(view)
     finally:

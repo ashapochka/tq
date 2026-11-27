@@ -2,11 +2,13 @@
 
 import sqlite3
 from collections.abc import Iterator
-from datetime import datetime, timedelta, timezone
+from dataclasses import replace
+from datetime import UTC, datetime, time, timedelta
 from pathlib import Path
 
 import pytest
 
+from support.configuration import configured_settings
 from tq.domain.due import ACCEPTED_FORMS_HELP
 from tq.domain.errors import (
     AmbiguousDueError,
@@ -24,10 +26,12 @@ from tq.domain.views import View
 from tq.service.due_text import check_due_text
 from tq.service.opening import open_task_service
 from tq.service.tasks import TaskService
+from tq.storage.environment import Environment
 from tq.storage.paths import database_path
 from tq.storage.task_store import TaskStore
 
-NOW = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 11, 24, 8, 0, tzinfo=UTC)
+SETTINGS = configured_settings()
 
 
 @pytest.fixture
@@ -37,7 +41,7 @@ def db_path(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def service(db_path: Path) -> Iterator[TaskService]:
-    created = TaskService(TaskStore(db_path))
+    created = TaskService(TaskStore(db_path, SETTINGS), SETTINGS)
     yield created
     created.close()
 
@@ -73,8 +77,8 @@ def test_the_title_is_trimmed(service: TaskService) -> None:
     [
         ("+2h", NOW + timedelta(hours=2)),
         ("+1d", NOW + timedelta(days=1)),
-        ("09:00", datetime(2026, 11, 24, 9, 0, tzinfo=timezone.utc)),
-        ("2026-11-25 09:00", datetime(2026, 11, 25, 9, 0, tzinfo=timezone.utc)),
+        ("09:00", datetime(2026, 11, 24, 9, 0, tzinfo=UTC)),
+        ("2026-11-25 09:00", datetime(2026, 11, 25, 9, 0, tzinfo=UTC)),
     ],
 )
 def test_each_due_form_is_parsed_and_stored(
@@ -115,16 +119,34 @@ def test_a_failed_add_does_not_stop_later_adds(service: TaskService, db_path: Pa
 
 
 def test_open_task_service_uses_the_default_database_location() -> None:
-    opened = open_task_service()
+    opened = open_task_service(SETTINGS)
     try:
         opened.add_task("in the default place", None, NOW)
     finally:
         opened.close()
-    assert stored_titles(database_path()) == ["in the default place"]
+    default_path = database_path(Environment.of_this_process(), SETTINGS)
+    assert stored_titles(default_path) == ["in the default place"]
+
+
+def test_open_task_service_names_the_data_location_from_the_settings(data_home: Path) -> None:
+    named = replace(SETTINGS, data_directory="elsewhere", database_file="other.db")
+    opened = open_task_service(named)
+    opened.close()
+    assert (data_home / "elsewhere" / "other.db").exists()
+
+
+def test_a_date_without_a_time_gets_the_default_due_time_of_the_settings(db_path: Path) -> None:
+    settings = replace(SETTINGS, default_due_time=time(11, 30))
+    service = TaskService(TaskStore(db_path, settings), settings)
+    try:
+        task = service.add_task("x", "tomorrow", NOW)
+    finally:
+        service.close()
+    assert task.due == datetime(2026, 11, 25, 11, 30, tzinfo=UTC)
 
 
 def test_a_closed_service_cannot_add(db_path: Path) -> None:
-    closed = TaskService(TaskStore(db_path))
+    closed = TaskService(TaskStore(db_path, SETTINGS), SETTINGS)
     closed.close()
     with pytest.raises(sqlite3.ProgrammingError):
         closed.add_task("x", None, NOW)
@@ -226,7 +248,7 @@ def test_no_hint_when_a_valid_prefix_is_followed_by_a_different_kind_of_error(
     service: TaskService,
 ) -> None:
     # "today" alone is a valid due time (09:00), but the real problem is that 08:00 has passed.
-    at_nine_thirty = datetime(2026, 11, 24, 9, 30, tzinfo=timezone.utc)
+    at_nine_thirty = datetime(2026, 11, 24, 9, 30, tzinfo=UTC)
     with pytest.raises(DueTimeError) as caught:
         service.add_task("x", "today 8am", at_nine_thirty)
     assert "past" in str(caught.value)
@@ -240,14 +262,14 @@ def test_an_ambiguous_date_keeps_its_own_message(service: TaskService) -> None:
 
 def test_check_due_text_gives_the_same_error_without_needing_a_store() -> None:
     with pytest.raises(PartlyRecognizedDueError, match="Only 'tomorrow 9am' reads as a due time"):
-        check_due_text("tomorrow 9am call dentist", NOW)
-    assert check_due_text("fri 5pm", NOW) == datetime(2026, 11, 27, 17, 0, tzinfo=timezone.utc)
+        check_due_text("tomorrow 9am call dentist", NOW, SETTINGS)
+    assert check_due_text("fri 5pm", NOW, SETTINGS) == datetime(2026, 11, 27, 17, 0, tzinfo=UTC)
 
 
 def test_check_due_text_reports_the_same_errors_as_add(service: TaskService) -> None:
     for text in ("3/4 10:00", "blah blah", "+0m", "tomorrow 9am call dentist"):
         with pytest.raises(DueTimeError) as check_error:
-            check_due_text(text, NOW)
+            check_due_text(text, NOW, SETTINGS)
         with pytest.raises(DueTimeError) as add_error:
             service.add_task("x", text, NOW)
         assert str(check_error.value) == str(add_error.value)
@@ -292,7 +314,7 @@ def test_listing_does_not_change_what_is_stored(service: TaskService, db_path: P
 
 
 def test_a_closed_service_cannot_list(db_path: Path) -> None:
-    closed = TaskService(TaskStore(db_path))
+    closed = TaskService(TaskStore(db_path, SETTINGS), SETTINGS)
     closed.close()
     with pytest.raises(sqlite3.ProgrammingError):
         closed.list_tasks()
@@ -364,7 +386,7 @@ def test_more_than_a_thousand_ids_are_refused_before_any_read(
     # Patch the name where the store's transitions look it up, and record rather than
     # raise, so a later exception cannot hide that a read happened.
     monkeypatch.setattr("tq.storage.transitions.load_tasks", lambda *a: reads.append(a) or [])
-    ids = list(range(1, 1002))
+    ids = list(range(1, SETTINGS.max_ids_per_command + 2))
     calls = {
         "complete": lambda: service.complete_tasks(ids, NOW),
         "remove": lambda: service.remove_tasks(ids, NOW),
@@ -373,3 +395,18 @@ def test_more_than_a_thousand_ids_are_refused_before_any_read(
     with pytest.raises(TooManyTaskIdsError):
         calls[action]()
     assert reads == []
+
+
+def test_the_limit_on_task_ids_is_the_one_in_the_settings(db_path: Path) -> None:
+    from tq.domain.errors import TooManyTaskIdsError
+
+    settings = replace(SETTINGS, max_ids_per_command=3)
+    limited = TaskService(TaskStore(db_path, settings), settings)
+    try:
+        for title in ("a", "b", "c", "d"):
+            limited.add_task(title, None, NOW)
+        assert len(limited.complete_tasks([1, 2, 3], NOW)) == 3  # exactly the limit: accepted
+        with pytest.raises(TooManyTaskIdsError):
+            limited.remove_tasks([1, 2, 3, 4], NOW)
+    finally:
+        limited.close()

@@ -3,18 +3,21 @@
 import sqlite3
 import subprocess
 import sys
-from datetime import datetime, timezone
+from dataclasses import replace
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
 
+from support.configuration import configured_settings
 from support.old_database import EARLIER_TITLES, build_version_1_database
 from tq.domain.errors import TqError
 from tq.domain.priority import Priority
 from tq.storage.schema import DatabaseVersionError
 from tq.storage.task_store import TaskStore
 
-NOW = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)
+SETTINGS = configured_settings()
+NOW = datetime(2026, 11, 24, 8, 0, tzinfo=UTC)
 
 
 @pytest.fixture
@@ -52,14 +55,14 @@ def version(db_path: Path) -> int:
 
 def test_a_new_database_has_the_priority_column(db_path: Path) -> None:
     db_path.parent.mkdir(parents=True)
-    TaskStore(db_path).close()
+    TaskStore(db_path, SETTINGS).close()
     assert "priority" in columns(db_path)
     assert version(db_path) == 3
 
 
 def test_priority_defaults_to_medium_in_the_database_itself(db_path: Path) -> None:
     db_path.parent.mkdir(parents=True)
-    TaskStore(db_path).close()
+    TaskStore(db_path, SETTINGS).close()
     connection = sqlite3.connect(db_path)
     connection.execute("INSERT INTO tasks (title, created_utc) VALUES ('x', 0)")
     connection.commit()
@@ -70,7 +73,7 @@ def test_priority_defaults_to_medium_in_the_database_itself(db_path: Path) -> No
 @pytest.mark.parametrize("bad", [0, 4, -1, 99])
 def test_the_database_rejects_a_priority_outside_one_to_three(db_path: Path, bad: int) -> None:
     db_path.parent.mkdir(parents=True)
-    TaskStore(db_path).close()
+    TaskStore(db_path, SETTINGS).close()
     connection = sqlite3.connect(db_path)
     try:
         with pytest.raises(sqlite3.IntegrityError):
@@ -87,7 +90,7 @@ def test_the_database_rejects_a_priority_outside_one_to_three(db_path: Path, bad
 @pytest.mark.parametrize("priority", list(Priority))
 def test_add_stores_and_returns_the_priority(db_path: Path, priority: Priority) -> None:
     db_path.parent.mkdir(parents=True)
-    store = TaskStore(db_path)
+    store = TaskStore(db_path, SETTINGS)
     try:
         task = store.add("x", None, NOW, priority)
     finally:
@@ -98,7 +101,7 @@ def test_add_stores_and_returns_the_priority(db_path: Path, priority: Priority) 
 
 def test_add_without_a_priority_means_medium(db_path: Path) -> None:
     db_path.parent.mkdir(parents=True)
-    store = TaskStore(db_path)
+    store = TaskStore(db_path, SETTINGS)
     try:
         assert store.add("x", None, NOW).priority is Priority.MEDIUM
     finally:
@@ -114,7 +117,7 @@ def test_a_version_1_database_is_upgraded_keeping_every_task(db_path: Path) -> N
     before = [dict(row) for row in rows(db_path)]
     assert "priority" not in columns(db_path)
 
-    TaskStore(db_path).close()
+    TaskStore(db_path, SETTINGS).close()
 
     after = [dict(row) for row in rows(db_path)]
     assert version(db_path) == 3
@@ -126,7 +129,7 @@ def test_a_version_1_database_is_upgraded_keeping_every_task(db_path: Path) -> N
 
 def test_new_tasks_can_be_added_after_the_upgrade(db_path: Path) -> None:
     build_version_1_database(db_path)
-    store = TaskStore(db_path)
+    store = TaskStore(db_path, SETTINGS)
     try:
         task = store.add("new", None, NOW, Priority.HIGH)
     finally:
@@ -137,9 +140,9 @@ def test_new_tasks_can_be_added_after_the_upgrade(db_path: Path) -> None:
 
 def test_opening_an_upgraded_database_again_changes_nothing(db_path: Path) -> None:
     build_version_1_database(db_path)
-    TaskStore(db_path).close()
+    TaskStore(db_path, SETTINGS).close()
     first = [dict(row) for row in rows(db_path)]
-    TaskStore(db_path).close()
+    TaskStore(db_path, SETTINGS).close()
     assert [dict(row) for row in rows(db_path)] == first
     assert columns(db_path).count("priority") == 1
 
@@ -175,7 +178,7 @@ def test_an_upgrade_that_fails_partway_leaves_the_database_as_it_was(
     with monkeypatch.context() as patch:
         patch.setattr(storage_connection.sqlite3, "connect", connect)
         with pytest.raises(RuntimeError, match="power cut"):
-            TaskStore(db_path)
+            TaskStore(db_path, SETTINGS)
 
     with pytest.raises(sqlite3.ProgrammingError):
         opened[0].execute("SELECT 1")  # the failed store closed its connection
@@ -183,7 +186,7 @@ def test_an_upgrade_that_fails_partway_leaves_the_database_as_it_was(
     assert "priority" not in columns(db_path)  # the ALTER TABLE was rolled back
     assert [row["title"] for row in rows(db_path)] == list(EARLIER_TITLES)
 
-    TaskStore(db_path).close()  # the next open finishes the job
+    TaskStore(db_path, SETTINGS).close()  # the next open finishes the job
     assert version(db_path) == 3
     assert "priority" in columns(db_path)
 
@@ -198,13 +201,24 @@ def test_a_database_made_by_a_newer_version_is_refused_untouched(db_path: Path) 
     connection.close()
 
     with pytest.raises(DatabaseVersionError) as caught:
-        TaskStore(db_path)
+        TaskStore(db_path, SETTINGS)
 
     assert "newer" in str(caught.value)
     assert "99" in str(caught.value)
+    assert f"version of {SETTINGS.command} " in str(caught.value)
     assert version(db_path) == 99
     assert "priority" not in columns(db_path)
     assert [row["title"] for row in rows(db_path)] == list(EARLIER_TITLES)
+
+
+def test_the_refusal_names_the_command_it_is_given(db_path: Path) -> None:
+    build_version_1_database(db_path)
+    connection = sqlite3.connect(db_path)
+    connection.execute("PRAGMA user_version = 99")
+    connection.close()
+
+    with pytest.raises(DatabaseVersionError, match="newer version of tqx "):
+        TaskStore(db_path, replace(SETTINGS, command="tqx"))
 
 
 def test_the_refusal_is_a_tq_error() -> None:
@@ -216,9 +230,10 @@ def test_the_refusal_is_a_tq_error() -> None:
 UPGRADER = """
 import sys
 from pathlib import Path
+from tq.storage.configuration import ConfigurationFile
 from tq.storage.task_store import TaskStore
 
-TaskStore(Path(sys.argv[1])).close()
+TaskStore(Path(sys.argv[1]), ConfigurationFile().read()).close()
 """
 
 

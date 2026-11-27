@@ -1,6 +1,6 @@
 """Converting moments to the whole seconds since 1970 UTC that the database stores."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 
 def to_epoch(moment: datetime, name: str) -> int:
@@ -23,4 +23,4 @@ def to_epoch(moment: datetime, name: str) -> int:
 
 def from_epoch(seconds: int) -> datetime:
     """Convert whole seconds since 1970 UTC to a timezone-aware UTC datetime."""
-    return datetime.fromtimestamp(seconds, tz=timezone.utc)
+    return datetime.fromtimestamp(seconds, tz=UTC)

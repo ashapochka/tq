@@ -1,13 +1,13 @@
 """Tests of the three views of the task list: active, done and the bin."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from tq.domain.priority import Priority
 from tq.domain.task import Task
 from tq.domain.views import View, select
 
-BASE = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)
-CREATED = datetime(2026, 1, 1, tzinfo=timezone.utc)
+BASE = datetime(2026, 11, 24, 8, 0, tzinfo=UTC)
+CREATED = datetime(2026, 1, 1, tzinfo=UTC)
 
 
 def at(hours: int) -> datetime:

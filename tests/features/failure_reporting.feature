@@ -77,6 +77,29 @@ Feature: Failure reporting
     Then the command prints an error listing the accepted priority values and exits with status 1
     And the file's content is unchanged
 
+  # Requirement: A damaged configuration file is reported in one line
+
+  Scenario: Missing configuration file reported
+    Given the configuration file of the installed `tq` is missing
+    When the user runs `tq list`
+    Then standard error is one line that starts with `tq: `, names the configuration file, says it does not exist, and ends with `Reinstall tq.`
+    And the command exits with status 1
+    And nothing is created at the data location
+
+  Scenario: Unparsable configuration file reported
+    Given the configuration file of the installed `tq` holds text that cannot be parsed
+    When the user runs `tq list`
+    Then standard error is one line that starts with `tq: `, names the configuration file, says it is not valid, and ends with `Reinstall tq.`
+    And the command exits with status 1
+    And nothing is created at the data location
+
+  Scenario: Configuration file without a version reported
+    Given the configuration file of the installed `tq` has no version
+    When the user runs `tq --version`
+    Then standard error is one line that starts with `tq: `, names the configuration file, says that `project.version` is missing, and ends with `Reinstall tq.`
+    And the command exits with status 1
+    And nothing is created at the data location
+
   # Requirement: An unknown time zone is reported
 
   Scenario: Unknown time zone warned about

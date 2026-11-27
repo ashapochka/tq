@@ -7,25 +7,29 @@ two programs writing at once, and a program killed in the middle of a write.
 import sqlite3
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from support import crash_writer
+from support.configuration import configured_settings
+from tq.storage.environment import Environment
 from tq.storage.paths import database_path
 from tq.storage.task_store import TaskStore
 
+SETTINGS = configured_settings()
 TASKS_PER_WRITER = 10
-NOW = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 11, 24, 8, 0, tzinfo=UTC)
 
 WRITER_SCRIPT = """
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
+from tq.storage.configuration import ConfigurationFile
 from tq.storage.task_store import TaskStore
 
-store = TaskStore(Path(sys.argv[1]))
+store = TaskStore(Path(sys.argv[1]), ConfigurationFile().read())
 for number in range(int(sys.argv[3])):
-    store.add(f"{sys.argv[2]}-{number}", None, datetime.now(timezone.utc))
+    store.add(f"{sys.argv[2]}-{number}", None, datetime.now(UTC))
 store.close()
 """
 
@@ -66,9 +70,13 @@ def test_several_processes_creating_and_writing_at_once_all_succeed_with_distinc
         assert len({row["id"] for row in rows}) == 5 * TASKS_PER_WRITER
 
 
+def _database_path() -> Path:
+    return database_path(Environment.of_this_process(), SETTINGS)
+
+
 def test_a_writer_killed_between_insert_and_commit_leaves_no_partial_row() -> None:
-    path = database_path()
-    TaskStore(path).close()  # an existing database with the schema in place
+    path = _database_path()
+    TaskStore(path, SETTINGS).close()  # an existing database with the schema in place
 
     crash_writer.kill_writer_mid_transaction()
 
@@ -81,14 +89,14 @@ def test_a_writer_killed_between_insert_and_commit_leaves_no_partial_row() -> No
 
 
 def test_the_database_keeps_working_after_a_writer_was_killed() -> None:
-    path = database_path()
-    survivor = TaskStore(path)
+    path = _database_path()
+    survivor = TaskStore(path, SETTINGS)
     survivor.add("before the crash", None, NOW)
     survivor.close()
 
     crash_writer.kill_writer_mid_transaction()
 
-    after = TaskStore(path)
+    after = TaskStore(path, SETTINGS)
     try:
         task = after.add("after the crash", None, NOW)
     finally:
@@ -100,8 +108,8 @@ def test_the_database_keeps_working_after_a_writer_was_killed() -> None:
 def test_a_writer_killed_while_the_database_is_being_created_leaves_a_usable_file() -> None:
     crash_writer.kill_writer_mid_transaction()  # first run: the child creates the database
 
-    path = database_path()
-    store = TaskStore(path)
+    path = _database_path()
+    store = TaskStore(path, SETTINGS)
     try:
         store.add("fresh start", None, NOW)
     finally:
@@ -113,9 +121,9 @@ def test_listing_while_another_process_keeps_adding_always_works_and_sees_whole_
     tmp_path: Path,
 ) -> None:
     db_path = tmp_path / "tq.db"
-    TaskStore(db_path).close()
+    TaskStore(db_path, SETTINGS).close()
     writer = _start_writer(db_path, "w")  # adds TASKS_PER_WRITER tasks while we read
-    reader = TaskStore(db_path)
+    reader = TaskStore(db_path, SETTINGS)
     counts = []
     try:
         while writer.poll() is None:
