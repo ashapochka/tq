@@ -5,7 +5,7 @@ backlog (`BACKLOG.md`) says what is open and why; this file says what comes next
 Lead takes the next change from here at INTAKE and updates this file at every CLOSE and
 after every grooming (L-32).
 
-Last updated: 2026-11-27, after the grooming at the close of settle-add-and-due-behavior.
+Last updated: 2026-11-27, at the close of route-external-reads-through-storage.
 
 ## How the plan is kept
 
@@ -31,8 +31,8 @@ Last updated: 2026-11-27, after the grooming at the close of settle-add-and-due-
 
 | # | Change | Items | Status | What it gives |
 |---|---|---|---|---|
-| 1 | route-external-reads-through-storage | B-64 (with B-59) | in progress (2026-11-27) | Environment, zone database and a new configuration file (version, names, tuning values) are read only through storage classes; Python 3.11 becomes the floor; an ADR extends ADR-04's wording; a fitness test keeps it so |
-| 2 | use-sqlite-error-codes | B-65 | planned | Storage failures recognized by SQLite's error codes instead of message text; RK-02 closed |
+| 1 | route-external-reads-through-storage | B-64 (with B-59) | done (2026-11-27, 2698bda) | Environment, zone database and a new configuration file (version, names, tuning values) are read only through storage classes; Python 3.11 becomes the floor; an ADR extends ADR-04's wording; a fitness test keeps it so |
+| 2 | use-sqlite-error-codes | B-65 | next | Storage failures recognized by SQLite's error codes instead of message text; RK-02 closed |
 | 3 | fix-lead-commands | B-46, B-36 | planned | The review-diff path filter; small fixes to the gate, fingerprint and move-guard scripts; the half-done harvest; the estimates test; a backlog listing; the real-data guard reads quoted text as data; every outstanding defect names its backlog item |
 | 4 | improve-review-tooling | B-11, B-60 | planned | Spec-review noise, a known-and-accepted list, the calibration bar, saved reports; a decision on a dedicated prompt-audit agent; the L-31 brief wording in the lifecycle |
 | 5 | close-qa-runner-gaps | B-20 | planned | The QA runner can hold a write lock (QA verifies D-09), test the data path and `/mnt`, and stop importing test helpers |
@@ -87,3 +87,4 @@ No defect is open: D-09 is fixed and waits only for QA's verification, in change
 | Change | Closed | Commit | Items |
 |---|---|---|---|
 | settle-add-and-due-behavior | 2026-11-27 | 369e591 | B-21, B-19, B-31, B-03 |
+| route-external-reads-through-storage | 2026-11-27 | 2698bda | B-64 |

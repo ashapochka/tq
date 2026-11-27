@@ -218,4 +218,7 @@ The user answered: 1 fix, 2 ok, 3 accept, 4 ok; afterwards accept.
 - Decision 3: ADR-22 accepted.
 - Decision 4: RK-04's mitigation records the checked trigger; RK-06 not added.
 
+- Final cost after the fix pass and CLOSE harvest: agents 15.99 USD over 19 runs, Lead
+  16.99 USD (whole session): 32.98 USD, inside the 25–50 estimate.
+
 Accepted by the user.

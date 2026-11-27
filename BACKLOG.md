@@ -172,13 +172,6 @@ not work in progress (that is an OpenSpec change).
 
 
 
-### B-64 Route every read of external persistent data through storage, and keep the version in one configuration file
-- kind: decision
-- trigger: the next change, route-external-reads-through-storage (the user put it first, at the G2 of settle-add-and-due-behavior)
-- origin: the user's decision 1 at the G2 of settle-add-and-due-behavior, 2026-11-27
-- why: the user: "reading environment, tz database, etc. should also go through the storage layer, having dedicated classes for that, so we do not springle persistant external data access all over the code"; today `cli/__init__.py` reads `os.environ` for the TZ warning, `cli/time_zone.py` reads the system zone database and checks paths, and `cli/parsers.py`'s `installed_version()` reads the package metadata, while `storage/paths.py` already reads `XDG_DATA_HOME`; this replaces the architecture review's proposal (F-02) to clarify ADR-04 so that `cli` may read process configuration, which the user declined; run `/architect decide` for a record that amends or supersedes ADR-04 (what counts as external persistent data: environment variables, the zone database, package metadata, later B-59's configuration file), then move those reads into storage classes test-first, with a fitness test that no module outside `tq.storage` reads `os.environ`, `zoneinfo`, `importlib.metadata` or the file system; the start-up import test (RK-01) must keep passing; merged from B-59 at grooming, by the user's choice (the version file is read through the same storage classes): the user: "specific current version number must be configured in a single place in the repo (make a config file for values like that) and substituted across the repo (in tq sources, in the tests of all kinds, in the documentation)"; today `0.1.0` is written in `pyproject.toml` (with `uv.lock` derived from it), and settle-add-and-due-behavior adds `tq --version`, which reads the installed package's metadata, but its spec scenario and Gherkin ("Version shown" in `program-help`, `tests/features/program_help.feature`) and its design name `0.1.0` literally, as does the README usage line for `tq --version`; make one config file for values like this (the version first), have `pyproject.toml`, the source, every test layer and the docs take it from there (a generated or checked copy where a file cannot read it), and add a test that no other file names the version literally
-- added: 2026-11-27
-
 ### B-65 Recognize storage failures by SQLite's error codes once Python 3.11 is the floor
 - kind: code
 - trigger: the change use-sqlite-error-codes (wave 1 of the grooming plan of 2026-11-27, right after route-external-reads-through-storage, which raises the floor to 3.11)
@@ -194,6 +187,12 @@ not work in progress (that is an OpenSpec change).
 - added: 2026-11-27
 
 ## Done
+
+### B-64 Route every read of external persistent data through storage, and keep the version in one configuration file
+- kind: decision
+- closed: change 2026-11-27-route-external-reads-through-storage
+- commits: 2698bda2497845d958f8ab2736890ab24a662752
+- date: 2026-11-27
 
 ### B-59 The version number lives in one configuration file and is substituted everywhere
 - kind: tooling
