@@ -79,6 +79,7 @@ a5da8553af1cdb930,2026-11-27,settle-add-and-due-behavior,test-engineer,B-21,3.1,
 a5e055d7bb471778d,2026-11-27,add-repository-map,code-reviewer,,,,,missing
 a5e624d318430e4f4,2026-11-27,settle-add-and-due-behavior,solution-architect,B-21 B-19 B-31 B-03,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 a5ecc222301ba7a8a,2026-11-27,add-repository-map,qa-engineer,,,,qa/LOG.md,missing
+a61c2bf4fff9d3506,2026-11-27,adhoc,general-purpose,,,,,yes
 a653d043767fa4e19,2026-11-27,add-work-records,test-engineer,B-30,,,tests/unit/test_work_records.py,yes
 a6551a32325a05b39,2026-11-27,add-builder-agents,qa-engineer,,,,qa/LOG.md,missing
 a68a5a1cf9db17234,2026-11-27,add-architecture-method-skills,general-purpose,B-29,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
@@ -87,6 +88,7 @@ a6cf8a9e8b6fe2dea,2026-11-27,route-external-reads-through-storage,ux-reviewer,B-
 a6d439a8b157c1373,2026-11-27,settle-add-and-due-behavior,test-engineer,B-21 B-19 B-03,1.1 2.1,F-01:minor F-02:minor,tests/features/due_preview.feature tests/features/task_capture.feature tests/features/task_capture_flexible_due.feature tests/support/expectations.py tests/support/steps_due.py tests/unit/domain/due/test_normalize.py tests/unit/domain/due/test_parse_due.py tests/unit/domain/due/test_resolve.py tests/unit/domain/test_errors_due.py tests/unit/domain/test_errors_lifecycle.py tests/unit/test_architecture_rules.py tests/unit/test_cli_dash_words.py tests/unit/test_cli_hints.py tests/unit/test_render.py tests/unit/test_service.py,yes
 a6ed745d36fe907d8,2026-11-27,add-architecture-method-skills,test-engineer,B-29,1.1 2.1,,tests/unit/test_arch_docs.py tests/unit/test_team_docs.py tests/unit/test_team_profile.py,yes
 a714749f189d2ce39,2026-11-27,split-cli-service-store,test-engineer,B-23 B-17,1.2,,tests/unit/storage/test_task_store_lifecycle.py tests/unit/test_architecture_rules.py tests/unit/test_service.py,yes
+a71bce916341e3fb8,2026-11-27,adhoc,test-engineer,,,,tests/unit/test_team_docs.py,yes
 a72f231727e14e239,2026-11-27,split-cli-service-store,solution-architect,B-23 B-17,,F-01:minor F-02:minor,,yes
 a756d27e9222784b0,2026-11-27,split-cli-service-store,test-engineer,B-23 B-17,1,,tests/unit/storage/test_failures.py tests/unit/test_architecture_rules.py,yes
 a75edf4ec4e645ed4,2026-11-27,speed-up-change-turnaround,test-engineer,,,,tests/unit/test_agent_costs.py tests/unit/test_claude_guard.py tests/unit/test_review_diff.py tests/unit/test_team_docs.py tests/unit/test_team_profile.py,malformed

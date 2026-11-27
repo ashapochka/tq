@@ -178,3 +178,9 @@ behavior, not a defect; the gap behind it, review fixes after the last QA run, b
   before acceptance.
 
 **Escalated:** the qa-engineer step to haiku / high (recommended: no move).
+
+**The user's answers (2026-11-27, at the grooming):** move the QA engineer to haiku / high
+("let's experiment"), outside the guardrail, as a trial for 2 changes, reverted to sonnet /
+medium on an escape. The roster names the exception, and `tests/unit/test_team_docs.py` exempts
+the `qa-engineer` alone from the checker-below-a-maker check. B-66 goes to wave 2 as
+choose-workflow-engine. B-60 stays in improve-review-tooling.

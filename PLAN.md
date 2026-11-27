@@ -5,7 +5,7 @@ backlog (`BACKLOG.md`) says what is open and why; this file says what comes next
 Lead takes the next change from here at INTAKE and updates this file at every CLOSE and
 after every grooming (L-32).
 
-Last updated: 2026-11-27, at the close of route-external-reads-through-storage.
+Last updated: 2026-11-27, at the grooming after retro R-03.
 
 ## How the plan is kept
 
@@ -32,7 +32,7 @@ Last updated: 2026-11-27, at the close of route-external-reads-through-storage.
 | # | Change | Items | Status | What it gives |
 |---|---|---|---|---|
 | 1 | route-external-reads-through-storage | B-64 (with B-59) | done (2026-11-27, 2698bda) | Environment, zone database and a new configuration file (version, names, tuning values) are read only through storage classes; Python 3.11 becomes the floor; an ADR extends ADR-04's wording; a fitness test keeps it so |
-| 2 | use-sqlite-error-codes | B-65 | planned | Storage failures recognized by SQLite's error codes instead of message text; RK-02 closed |
+| 2 | use-sqlite-error-codes | B-65 | next | Storage failures recognized by SQLite's error codes instead of message text; RK-02 closed |
 | 3 | fix-lead-commands | B-46, B-36 | planned | The review-diff path filter; small fixes to the gate, fingerprint and move-guard scripts; the half-done harvest; the estimates test; a backlog listing; the real-data guard reads quoted text as data; every outstanding defect names its backlog item |
 | 4 | improve-review-tooling | B-11, B-60 | planned | Spec-review noise, a known-and-accepted list, the calibration bar, saved reports; a decision on a dedicated prompt-audit agent; the L-31 brief wording in the lifecycle |
 | 5 | close-qa-runner-gaps | B-20 | planned | The QA runner can hold a write lock (QA verifies D-09), test the data path and `/mnt`, and stop importing test helpers |
@@ -41,8 +41,9 @@ Last updated: 2026-11-27, at the close of route-external-reads-through-storage.
 
 | # | Change | Items | Status | What it gives |
 |---|---|---|---|---|
-| 6 | retro R-03 | none (the LEARN phase) | next (before change 2; a grooming follows it) | Due after one more archive: tier and cost changes from evidence, the six trials due at R-03 |
-| 7 | tidy-structure-and-tests | B-40, B-48, B-62 | planned | One description of the repository's structure; layer tests by allowed edges; one way to add a task in the service |
+| 6 | retro R-03 | none (the LEARN phase) | done (2026-11-27, c9bb443) | QA's medium trial confirmed, then QA to haiku / high on trial by the user's choice; eight lesson trials applied, L-18 and L-28 extended to R-04 |
+| 7 | choose-workflow-engine | B-66 | planned | A `/stack` evaluation of a lightweight CI/CD engine that runs the gates and the lifecycle's scripted steps instead of the Lead, ending in a proposed ADR; adopting it is a later change |
+| 8 | tidy-structure-and-tests | B-40, B-48, B-62 | planned | One description of the repository's structure; layer tests by allowed edges; one way to add a task in the service |
 
 ## Wave 3: spec gaps and defects
 
@@ -50,15 +51,15 @@ No defect is open: D-09 is fixed and waits only for QA's verification, in change
 
 | # | Change | Items | Status | What it gives |
 |---|---|---|---|---|
-| 8 | split-due-expressions | B-01 | planned | The due-expression grammar becomes its own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
-| 9 | close-spec-gaps | B-52, B-61, B-63 | planned | The rm/restore boundaries, multi-ID cases, ID non-reuse and priority Purpose; the command-line wording polish; five minor code points |
+| 9 | split-due-expressions | B-01 | planned | The due-expression grammar becomes its own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
+| 10 | close-spec-gaps | B-52, B-61, B-63 | planned | The rm/restore boundaries, multi-ID cases, ID non-reuse and priority Purpose; the command-line wording polish; five minor code points |
 
 ## Wave 4: features
 
 | # | Change | Items | Status | What it gives |
 |---|---|---|---|---|
-| 10 | reopen-and-purge | B-16, B-15, B-49 | planned | Undo a mistaken `done`; erase from the bin for good (with a confirmation); task-state rules in the domain. First feature, by the user's choice |
-| 11 | add-task-notifications | B-07 | planned | Terminal notifications for due tasks: a decision on ADR-14 and a start-up spike (RK-01), then `tq watch` and the prompt hook |
+| 11 | reopen-and-purge | B-16, B-15, B-49 | planned | Undo a mistaken `done`; erase from the bin for good (with a confirmation); task-state rules in the domain. First feature, by the user's choice |
+| 12 | add-task-notifications | B-07 | planned | Terminal notifications for due tasks: a decision on ADR-14 and a start-up spike (RK-01), then `tq watch` and the prompt hook |
 
 ## Parked
 
@@ -68,9 +69,7 @@ No defect is open: D-09 is fixed and waits only for QA's verification, in change
 
 ## Not yet placed
 
-| Item | Added | Why not placed yet |
-|---|---|---|
-| B-66 | 2026-11-27 | A stack evaluation of a CI/CD engine to run the workflow; the next grooming places it |
+None.
 
 ## Changes to this plan
 
@@ -84,6 +83,11 @@ No defect is open: D-09 is fixed and waits only for QA's verification, in change
 - 2026-11-27, CLOSE of route-external-reads-through-storage: the retro R-03 is due (4
   archives not in `docs/team/.retro`), and the lifecycle's Rituals run it, then a grooming,
   before the next INTAKE (L-33); it goes ahead of use-sqlite-error-codes.
+- 2026-11-27, grooming after retro R-03 (nothing dropped or merged): the user placed B-66
+  as choose-workflow-engine at the start of wave 2, since it serves the Lead's cost (58% of
+  the team's at R-03) and the wave 1 script fixes are needed whatever engine is chosen;
+  B-60, whose R-03 condition fired, stays in improve-review-tooling; the QA engineer moves
+  to haiku / high as an experiment, by the user's choice (roster).
 
 ## Done
 

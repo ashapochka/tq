@@ -29,6 +29,7 @@ KNOWN_KEYS = {
     "hooks", "memory", "background", "omitClaudeMd", "isolation", "color",
     "initialPrompt", "experimental",
 }  # fmt: skip
+QA_ENGINEER = "qa-engineer"
 TIERS = ("haiku", "sonnet", "opus", "fable")
 EFFORTS = ("low", "medium", "high", "xhigh", "max")
 KINDS = ("checker", "maker")
@@ -106,6 +107,7 @@ def roster_problems(
     for name, row in sorted(rows.items()):
         if (
             row["kind"] == "checker"
+            and name != QA_ENGINEER  # the one user-approved exception (roster Guardrails)
             and row["model"] in TIERS
             and makers
             and TIERS.index(row["model"]) < max(makers)
@@ -212,6 +214,20 @@ def test_the_guardrails_are_enforced() -> None:
     assert "a: a checker's tier is below a maker's" in problems
     assert "c: no agent may default to fable" in problems
     assert "d: kind must be one of" in problems
+
+
+def test_the_qa_engineer_alone_may_be_a_checker_below_the_makers() -> None:
+    rows = roster("qa-engineer checker haiku high", "b maker sonnet medium")
+    agents = {n: {"model": r["model"], "effort": r["effort"]} for n, r in rows.items()}
+    assert roster_problems(rows, agents) == []
+
+
+def test_any_other_haiku_checker_is_below_the_makers() -> None:
+    rows = roster(
+        "qa-engineer checker haiku high", "other checker haiku high", "b maker sonnet medium"
+    )
+    agents = {n: {"model": r["model"], "effort": r["effort"]} for n, r in rows.items()}
+    assert roster_problems(rows, agents) == ["other: a checker's tier is below a maker's"]
 
 
 GOOD_PRICES = {

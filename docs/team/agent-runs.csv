@@ -28,7 +28,7 @@ ad76ca960c4402a71,2026-11-26,adhoc,claude-code-guide,claude-haiku-5-5,medium,2,4
 ad986f71105ea5bc7,2026-11-26,adhoc,stack-evaluator,claude-opus-5-5,medium,8,18,51913,0,229791,10299,0,0.511575
 aeca2318ca6843678,2026-11-26,add-team-lifecycle,solution-architect,claude-fable-5-2,xhigh,9,20,137786,0,571012,66791,0,4.163862
 086fcbe2-80cd-49ea-a885-cce16480bf2c,2026-11-27,session,lead,claude-opus-5-5,high,162,372,0,342201,35910426,190766,0,13.736501
-11bfad96-b986-4435-8bdd-7c1619fc4a8f,2026-11-27,session,lead,claude-opus-5-5,high,6,14,0,39937,327640,1545,0,0.415980
+11bfad96-b986-4435-8bdd-7c1619fc4a8f,2026-11-27,session,lead,claude-opus-5-5,high,42,92,0,107884,4425130,34929,0,2.447046
 61b42ad0-7ecc-41e5-b12f-282d1919e565,2026-11-27,session,lead,claude-opus-5-5,high,128,288,0,260739,24730360,117373,0,9.380596
 66989a49-557b-4d08-bd1f-479aae8f53c4,2026-11-27,session,lead,claude-opus-5-5,high,139,334,0,314985,31596977,87095,0,10.582511
 72385c8b-d526-4b33-9444-0e68cce86178,2026-11-27,session,lead,claude-opus-5-5,high,204,474,0,400781,54165034,186736,0,17.775871
@@ -85,6 +85,7 @@ a5da8553af1cdb930,2026-11-27,settle-add-and-due-behavior,test-engineer,claude-so
 a5e055d7bb471778d,2026-11-27,add-repository-map,code-reviewer,claude-opus-5-5,high,14,30,61141,0,597940,14352,0,0.712453
 a5e624d318430e4f4,2026-11-27,settle-add-and-due-behavior,solution-architect,claude-opus-5-5,medium,18,42,89784,0,1084312,16626,0,0.998470
 a5ecc222301ba7a8a,2026-11-27,add-repository-map,qa-engineer,claude-sonnet-5-5,high,9,18,33091,0,237673,2742,0,0.133951
+a61c2bf4fff9d3506,2026-11-27,adhoc,general-purpose,claude-sonnet-5-5,medium,10,20,53504,0,358926,7584,0,0.245533
 a653d043767fa4e19,2026-11-27,add-work-records,test-engineer,claude-sonnet-5-5,medium,9,20,47994,0,303090,4903,0,0.199364
 a6551a32325a05b39,2026-11-27,add-builder-agents,qa-engineer,claude-sonnet-5-5,high,6,12,33890,0,130027,1692,0,0.114672
 a68a5a1cf9db17234,2026-11-27,add-architecture-method-skills,general-purpose,claude-opus-5-5,high,12,24,57921,0,484883,14211,0,0.670898
@@ -93,6 +94,7 @@ a6cf8a9e8b6fe2dea,2026-11-27,route-external-reads-through-storage,ux-reviewer,cl
 a6d439a8b157c1373,2026-11-27,settle-add-and-due-behavior,test-engineer,claude-sonnet-5-5,medium,62,130,184449,0,7329646,49260,0,1.686947
 a6ed745d36fe907d8,2026-11-27,add-architecture-method-skills,test-engineer,claude-sonnet-5-5,medium,11,24,62702,0,456564,8565,0,0.288109
 a714749f189d2ce39,2026-11-27,split-cli-service-store,test-engineer,claude-sonnet-5-5,medium,15,32,57807,0,633949,9688,0,0.304856
+a71bce916341e3fb8,2026-11-27,adhoc,test-engineer,claude-sonnet-5-5,medium,7,14,23976,0,111362,2594,0,0.097044
 a72f231727e14e239,2026-11-27,split-cli-service-store,solution-architect,claude-opus-5-5,medium,8,20,75696,0,371088,4565,0,0.544078
 a756d27e9222784b0,2026-11-27,split-cli-service-store,test-engineer,claude-sonnet-5-5,medium,6,14,39047,0,167424,4285,0,0.157238
 a75edf4ec4e645ed4,2026-11-27,speed-up-change-turnaround,test-engineer,claude-sonnet-5-5,medium,24,50,111984,0,1937386,29007,0,0.763869

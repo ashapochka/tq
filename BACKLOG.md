@@ -138,7 +138,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-60 Decide whether the prompt audit gets its own agent and skills
 - kind: decision
-- trigger: with B-11 in the change improve-review-tooling, or retro R-03, whichever comes first
+- trigger: with B-11 in the change improve-review-tooling (wave 1 of the grooming plan of 2026-11-27); its retro R-03 condition fired, and the grooming after R-03 kept it there, with R-03's figures for the decision (8 prompt-audit runs, 6.63 USD, 65 findings, majors in every change)
 - origin: the user, during the VERIFY of settle-add-and-due-behavior, 2026-11-27
 - why: the user: "evaluate the need to create a specializad agent and skills for prompt-audit which is currently run by a general purpose agent"; today the lifecycle's VERIFY starts a general-purpose agent on opus / high and spells out its whole brief in the skill (read-only, diff-first, findings format, work record), so the brief is retyped per run, its tools are not limited by a definition, it has no roster row or retro rules, and its checks (contradictions, steps an agent cannot follow, project terms in core files, formats against their tests) live in no skill; weigh a `prompt-auditor` agent (read-only tools, a tier in the roster) and a `prompt-audit` checklist skill against the current setup, using the cost and findings of the prompt-audit runs in the ledger (settle-add-and-due-behavior's included), and record the choice (an ADR if it changes ADR-17's team core)
 - added: 2026-11-27
@@ -181,7 +181,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-66 Choose a lightweight CI/CD engine that runs the team's workflow instead of the Lead
 - kind: decision
-- trigger: the next grooming (the lifecycle's Rituals), which places it in the plan; or earlier, when the user asks for the stack evaluation
+- trigger: the change choose-workflow-engine (wave 2 of the grooming plan of 2026-11-27, placed at the grooming after retro R-03), or when the user asks for the stack evaluation, whichever comes first; the change ends with a proposed ADR, and adopting the engine becomes a new backlog item
 - origin: the user, during the PROPOSE of route-external-reads-through-storage, 2026-11-27
 - why: the user: "exploration work for the tech stack agent - I want to pick a lightweight ci/cd engine, which would automate the workflow, be minimalistic, proferably installed as a project dependency, easily configured, started and controlled by you (ai), its primary intent to take off the burden of running the project workflow from you, making you more cost effective"; today the Lead runs every gate, fingerprint, harvest and script step itself, and each of those calls re-reads the Lead's context; run `/stack` with these drivers: minimal, preferably a project dependency managed by uv, configured in a file in the repository, started and controlled by the AI from the command line with machine-readable results, able to run the gate command and the lifecycle's scripted steps, and measured by the Lead's cost per change (the cost ledger); the result is a proposed ADR, and adopting the engine is its own change
 - added: 2026-11-27
