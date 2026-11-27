@@ -133,13 +133,6 @@ not work in progress (that is an OpenSpec change).
 - why: `cli/__init__.py` is at 98% of the size limit, `service.py` at 91% and `task_store.py` at 85%; `service.py` also holds `check_due_text` (pure due-text logic that only uses the domain) and `open_task_service` (the composition root); split by job in one change, not one file at a time under pressure
 - added: 2026-11-26
 
-### B-28 Stage 3 of the agent team: engineer, test engineer and UX reviewer agents
-- kind: tooling
-- trigger: after Stage 2 (B-27) is archived
-- origin: add-team-lifecycle (staged plan approved on 2026-11-26)
-- why: the Lead still builds; a test engineer that sees only the spec and an engineer that cannot edit tests make "never edit a scenario to make a test pass" structural, keep the Lead's context small and move the high-volume work to sonnet / medium; a UX reviewer runs when user-visible text changes (B-21, B-24 show the need); builder escalation after two red loops starts here
-- added: 2026-11-26
-
 ### B-29 Architecture skills for the solution architect: ATAM, ADD, C4, Views and Beyond, effort estimation, risk assessment
 - kind: tooling
 - trigger: before the next `/architect audit`, or after Stage 3 (B-28) is archived, whichever comes first
@@ -204,6 +197,11 @@ not work in progress (that is an OpenSpec change).
 - added: 2026-11-27
 
 ## Done
+
+### B-28 Stage 3 of the agent team: engineer, test engineer and UX reviewer agents
+- kind: tooling
+- closed: change 2026-11-27-add-builder-agents
+- date: 2026-11-27
 
 ### B-34 Confirm the maker hooks fire in a real maker run
 - kind: tooling
