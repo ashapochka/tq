@@ -31,10 +31,12 @@ a0bc932821f9f5af2,2026-11-27,add-work-records,code-reviewer,B-30,,F-11:minor F-1
 a0c2212e9e8865812,2026-11-27,split-cli-service-store,solution-architect,B-23 B-17,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 a10cff11ba68a312c,2026-11-27,add-work-records,test-engineer,B-30,,,tests/unit/test_agent_costs.py tests/unit/test_work_records.py,yes
 a15760f4abea080f5,2026-11-27,add-builder-agents,software-engineer,,,,scripts/smoke_plural.py tests/unit/test_smoke_plural.py,missing
+a17775c5ac5d81f96,2026-11-27,speed-up-change-turnaround,code-reviewer,B-37 B-38 B-39 B-41 B-43,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 a226c035c732a20f2,2026-11-27,add-builder-agents,code-reviewer,,,,,missing
 a23861805e2df252a,2026-11-27,add-repository-map,code-reviewer,,,,,missing
 a265e1194b2679e1e,2026-11-27,add-builder-agents,test-engineer,,,,scripts/smoke_probe.txt tests/unit/test_smoke_plural.py,missing
 a283d4db67ed498fa,2026-11-27,add-work-records,software-engineer,B-30,,,scripts/team_lib/work.py,yes
+a2ace40afd5afb885,2026-11-27,speed-up-change-turnaround,software-engineer,,,,scripts/review_diff.py,malformed
 a2bca24ccf0d81dcb,2026-11-27,split-cli-service-store,code-reviewer,B-23 B-17,,F-01:minor F-02:minor F-03:minor,,yes
 a3353b61a8818c707,2026-11-27,add-repository-map,test-engineer,,,,tests/unit/test_structure_map.py,missing
 a335780c9af7a7d74,2026-11-27,add-builder-agents,code-reviewer,,,,,missing
@@ -54,12 +56,18 @@ a6551a32325a05b39,2026-11-27,add-builder-agents,qa-engineer,,,,qa/LOG.md,missing
 a714749f189d2ce39,2026-11-27,split-cli-service-store,test-engineer,B-23 B-17,1.2,,tests/unit/storage/test_task_store_lifecycle.py tests/unit/test_architecture_rules.py tests/unit/test_service.py,yes
 a72f231727e14e239,2026-11-27,split-cli-service-store,solution-architect,B-23 B-17,,F-01:minor F-02:minor,,yes
 a756d27e9222784b0,2026-11-27,split-cli-service-store,test-engineer,B-23 B-17,1,,tests/unit/storage/test_failures.py tests/unit/test_architecture_rules.py,yes
+a75edf4ec4e645ed4,2026-11-27,speed-up-change-turnaround,test-engineer,,,,tests/unit/test_agent_costs.py tests/unit/test_claude_guard.py tests/unit/test_review_diff.py tests/unit/test_team_docs.py tests/unit/test_team_profile.py,malformed
+a76bdb1566bd5d885,2026-11-27,speed-up-change-turnaround,code-reviewer,B-37 B-38 B-39 B-41 B-43,,F-01:major F-02:major F-03:major F-04:major F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor,,yes
+a77ef5de4cea7bbf0,2026-11-27,speed-up-change-turnaround,software-engineer,B-37 B-38 B-39 B-41 B-43,2.2,F-01:minor,scripts/agent_costs.py scripts/review_diff.py scripts/team_lib/transcripts.py,yes
 a7a9a826722661e10,2026-11-27,add-repository-map,test-engineer,,,,tests/unit/test_structure_map.py,missing
+a7e3c1406245aa6b3,2026-11-27,speed-up-change-turnaround,test-engineer,B-37 B-38 B-39 B-41 B-43,1.1,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,tests/unit/test_claude_guard.py tests/unit/test_guard_makers.py tests/unit/test_lane_fingerprint.py tests/unit/test_maker_lanes.py tests/unit/test_run_gates.py,yes
 a82449b4f5b873950,2026-11-27,split-cli-service-store,code-reviewer,B-23 B-17,,F-01:minor F-02:minor F-03:minor,,yes
+a8bac4e8acdf03ea4,2026-11-27,speed-up-change-turnaround,general-purpose,B-37 B-38 B-39 B-41 B-43,3.3,PA-01:major PA-02:major PA-03:major PA-04:major PA-05:major PA-06:minor PA-07:minor PA-08:minor PA-09:minor PA-10:minor PA-11:minor PA-12:minor PA-13:minor PA-14:minor PA-15:minor PA-16:minor,,yes
 a92edd0bf9f6d0795,2026-11-27,add-work-records,software-engineer,,,,scripts/agent_costs.py scripts/team_lib/transcripts.py,missing
 a9f29450a579ea255,2026-11-27,split-cli-service-store,software-engineer,B-23 B-17,,,src/tq/cli/capture.py src/tq/cli/changes.py src/tq/cli/exits.py src/tq/cli/listing.py,yes
 aa0ccfcdd23f11737,2026-11-27,add-work-records,general-purpose,B-30,4.4,F-01:major F-02:major F-03:major F-04:major F-05:minor F-06:minor F-07:minor,,yes
 aa190b5600836ca4b,2026-11-27,add-builder-agents,general-purpose,,,,,missing
+aa26c38b9039c52bc,2026-11-27,speed-up-change-turnaround,solution-architect,B-37 B-38 B-39 B-41 B-43,,F-01:major F-02:minor F-03:minor,,yes
 aa762f46c025022a0,2026-11-27,split-cli-service-store,ux-reviewer,B-23 B-17,,F-01:minor,,yes
 aab6fad5cd29f6a0f,2026-11-27,add-work-records,code-reviewer,B-30,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor,,yes
 aacfc6b3ca0ea0b59,2026-11-27,add-work-records,test-engineer,,,,tests/unit/test_agent_costs.py,missing
@@ -67,10 +75,13 @@ ab484c9d665a0d4f8,2026-11-27,add-repository-map,ux-reviewer,,,,,missing
 aba019b553b98bd8f,2026-11-27,add-work-records,test-engineer,B-30,,,tests/unit/test_agent_costs.py tests/unit/test_work_records.py,yes
 ac27127a2f4cffe98,2026-11-27,gate-script-coverage,code-reviewer,,,,,missing
 ac43d74bf0268c254,2026-11-27,add-work-records,test-engineer,,,,,missing
+ac6aeee6ed113e818,2026-11-27,speed-up-change-turnaround,general-purpose,,,,,malformed
 ac9ecf8b0776e5590,2026-11-27,split-cli-service-store,qa-engineer,B-23 B-17,2.3,,qa/LOG.md qa/scenarios/60-handlers.md qa/scratch/r09-more.md qa/scratch/r09-refactor.md,yes
 acacecb354cba8b1c,2026-11-27,add-work-records,qa-engineer,B-30,,,qa/LOG.md,yes
 ad0542e52af8c1e18,2026-11-27,gate-script-coverage,solution-architect,,,,,missing
 ae619a465fec0f57f,2026-11-27,add-work-records,test-engineer,,,,tests/unit/test_agent_costs.py,missing
+aeac28f5a6e730c2a,2026-11-27,speed-up-change-turnaround,qa-engineer,B-37 B-38 B-39 B-41 B-43,,,qa/LOG.md,yes
 aedb8ef5f34c979ed,2026-11-27,gate-script-coverage,general-purpose,,,,,missing
+af88c761b371bf656,2026-11-27,speed-up-change-turnaround,test-engineer,,,,tests/unit/test_claude_guard.py tests/unit/test_guard_makers.py tests/unit/test_lane_fingerprint.py tests/unit/test_review_diff.py tests/unit/test_run_gates.py,malformed
 af8e75c350298f14b,2026-11-27,add-builder-agents,general-purpose,,,,tests/unit/test_smoke_plural.py,missing
 afd3d34d3fcd4b9d9,2026-11-27,gate-script-coverage,code-reviewer,,,,,missing

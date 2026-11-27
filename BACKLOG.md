@@ -154,27 +154,6 @@ not work in progress (that is an OpenSpec change).
 - why: open and fixed-but-unverified defects should never exist only in `qa/DEFECTS.md`; the link is now written by hand (`deferred: B-nn` on D-04, D-05, D-06, D-09 and D-10); make `deferred: B-nn` required on every defect whose status is `open` or `fixed`, naming an open backlog item that mentions the defect ID, check it in `test_qa_files.py`, and have the QA engineer fill it in when it logs a defect
 - added: 2026-11-27
 
-### B-37 Keep the gate and fitness tests out of the test engineer's reach, or make their changes visible
-- kind: decision
-- trigger: the lifecycle change for B-39, the next change (reordered by the user on 2026-11-27 after retro R-02: the turn-around work goes first)
-- origin: code review of add-builder-agents (seen in passing), 2026-11-27
-- why: ADR-19 reserves the guard and gate scripts to the Lead, but the tests that police the lanes, the coverage floor and the size limits sit in the test engineer's lane; a maker could loosen them within its own lane, and the fingerprint would not notice; choose between protecting them in `test-write` (the Lead then writes fitness tests itself) and listing every maker change to them in G2; decide the same for lifecycle tooling inside the software engineer's lane (`scripts/architecture_candidates.py`, `scripts/qa_lib/`), which decides whether a review or QA runs (second code review, seen in passing); decided at retro R-02: make them visible, not protected: the Lead lists every maker edit to these tests and tools in the G2 report, because protecting them would move that writing to the Lead, the costliest role
-- added: 2026-11-27
-
-### B-38 The maker fingerprint does not cover ignored paths such as the virtual environment
-- kind: tooling
-- trigger: the lifecycle change for B-39, the next change (reordered by the user on 2026-11-27 after retro R-02: the turn-around work goes first)
-- origin: code review of add-builder-agents (second pass, hypothesis), 2026-11-27
-- why: the Lead's fingerprint lists files with `git ls-files -co --exclude-standard`, so ignored paths are not seen; maker code run by the tests could drop a `.pth` file or `sitecustomize.py` into `.venv/` and change the Lead's own gate runs unseen; options: hash the installed packages' file list (`uv pip freeze` plus the `.pth` files), or rebuild the environment with `uv sync` before the Lead's gate run; decided at retro R-02: add the `.pth`, `sitecustomize.py` and `usercustomize.py` files under `.venv/` to the fingerprint
-- added: 2026-11-27
-
-### B-39 Shorten a change's turn-around: delegation, parallel work and other optimizations
-- kind: decision
-- trigger: the next change, with B-37, B-38, B-41 and B-43 (reordered by the user on 2026-11-27 after retro R-02: the turn-around work goes first)
-- origin: user request during add-work-records, 2026-11-27
-- why: explore how to cut a change's wall-clock time, and its cost where possible, without losing the quality of what is delivered; seen in add-work-records: the BUILD runs strictly one maker at a time, although task groups 1 and 2 were independent; the Lead cannot edit its own files while a maker runs, because any edit outside the maker's lane changes the fingerprint; three of the four test-engineer runs went back once for design gaps (unstated signatures, labels, output format) that a tighter design or a design check before BUILD might have caught; the prompt audit, code review and QA wait for each other; options to weigh include parallel task groups in separate lanes or worktrees, a lane-scoped fingerprint, a short design review before BUILD, batching small task groups, and running independent VERIFY checks together; the work records (B-30) and the cost ledger give the before-and-after evidence; retro R-02 narrowed it to: one gate command that runs the gates in parallel and prints a short summary, merging small task groups, checking signatures and output formats in the design before BUILD, and scoping the fixes-pass review to the fix diff
-- added: 2026-11-27
-
 ### B-40 One place to describe the repository's structure: merge the profile's paths with `STRUCTURE.md`
 - kind: decision
 - trigger: the next change that edits `docs/team/profile.md`'s Paths or `STRUCTURE.md` (add-work-records edited both); B-23 (split-cli-service-store) moved modules without editing either, so it was kept separate at that change's G1 (2026-11-27)
@@ -182,25 +161,11 @@ not work in progress (that is an OpenSpec change).
 - why: `docs/team/profile.md` (Paths, Scripts) and `STRUCTURE.md` both describe where things live, so every new file is described twice and they can drift (add-work-records had to add the work records and the cost script to both); the user likes the `STRUCTURE.md` format and wants one source; keep ADR-17's split: the reusable team core names no project facts and reads them through the profile, so the merged source must still give the agents named keys (source, tests, specs, user-visible text, guard and gate scripts, scripts by role) that `tests/unit/test_team_profile.py` and the maker guard can check; options include the profile pointing into `STRUCTURE.md` by named anchors, `STRUCTURE.md` carrying the named keys itself and the profile keeping only product, gates and safety, or one generated from the other; decide with `/architect decide` (it changes ADR-17's adapter), then fold the test of each into one
 - added: 2026-11-27
 
-### B-41 Reviews start from the diff and widen only as needed
-- kind: tooling
-- trigger: with B-39, the next change (reordered by the user on 2026-11-27 after retro R-02: the turn-around work goes first; folded in with B-29 at R-02 first)
-- origin: user request during add-work-records, 2026-11-27
-- why: a review should work like a pull-request review of an engineer's work: start from the diff and read further only where a hunk needs it, which keeps reviews focused, shorter and cheaper; in add-work-records the code reviewer was given the diff but read six whole modules and the `/deliver` command "in full" (878,028 tokens, $1.01, the first pass); check the code reviewer's efficiency on the ledger and work records, then give it, and the reviewers of other artifacts (spec reviewer on delta specs, UX reviewer, solution architect's `review`, the prompt audit), a diff-first reading rule with a stated reason to widen (a caller, a contract, a test the hunk depends on), and compare cost and findings before and after; related to B-39 (turn-around)
-- added: 2026-11-27
-
 ### B-42 A failed records write after a successful ledger write leaves harvest half done
 - kind: code
 - trigger: the next change that edits `scripts/agent_costs.py`'s harvest
 - origin: code review of add-work-records (second pass, seen in passing), 2026-11-27
 - why: harvest writes the ledger, then the work records; an OSError on the second write (a full disk, a locked file) leaves the ledger updated without the records and ends in a traceback; a rerun repairs it because both merges are idempotent, and the unguarded ledger write predates add-work-records; catch the write errors, say which file was not written, and exit 3
-- added: 2026-11-27
-
-### B-43 Makers cannot delete or rename a file in their own lane
-- kind: tooling
-- trigger: with B-39, the next change (reordered by the user on 2026-11-27 after retro R-02: the turn-around work goes first), or the next change that moves or removes a file in the source, scripts or tests lane, whichever comes first
-- origin: BUILD of split-cli-service-store, 2026-11-27
-- why: the maker guard refuses `git mv` and `rm` for both makers, so the software engineer could write `src/tq/service/tasks.py` but not remove `src/tq/service.py`; the Lead may not write the source lane and must not do what a hook refused, so the user removed it by hand; allow `git mv` and `git rm` (or `rm`) when every path named is inside the running maker's lane, with tests in `tests/unit/test_guard_makers.py`, and say in the lifecycle how a move is fingerprinted (a removed file shows in the fresh list)
 - added: 2026-11-27
 
 ### B-45 Separate the team core's tools and formats from this project's team records
@@ -225,6 +190,31 @@ not work in progress (that is an OpenSpec change).
 - added: 2026-11-27
 
 ## Done
+
+### B-37 Keep the gate and fitness tests out of the test engineer's reach, or make their changes visible
+- kind: decision
+- closed: change speed-up-change-turnaround
+- date: 2026-11-27
+
+### B-38 The maker fingerprint does not cover ignored paths such as the virtual environment
+- kind: tooling
+- closed: change speed-up-change-turnaround
+- date: 2026-11-27
+
+### B-39 Shorten a change's turn-around: delegation, parallel work and other optimizations
+- kind: decision
+- closed: change speed-up-change-turnaround
+- date: 2026-11-27
+
+### B-41 Reviews start from the diff and widen only as needed
+- kind: tooling
+- closed: change speed-up-change-turnaround
+- date: 2026-11-27
+
+### B-43 Makers cannot delete or rename a file in their own lane
+- kind: tooling
+- closed: change speed-up-change-turnaround
+- date: 2026-11-27
 
 ### B-44 Trim the Lead's fixed context: turn off plugins and connectors this project does not use
 - kind: tooling
