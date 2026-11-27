@@ -32,7 +32,7 @@ Last updated: 2026-11-27, at the grooming after retro R-03.
 | # | Change | Items | Status | What it gives |
 |---|---|---|---|---|
 | 1 | route-external-reads-through-storage | B-64 (with B-59) | done (2026-11-27, 2698bda) | Environment, zone database and a new configuration file (version, names, tuning values) are read only through storage classes; Python 3.11 becomes the floor; an ADR extends ADR-04's wording; a fitness test keeps it so |
-| 2 | use-sqlite-error-codes | B-65 | next | Storage failures recognized by SQLite's error codes instead of message text; RK-02 closed |
+| 2 | use-sqlite-error-codes | B-65 | in progress (2026-11-27) | Storage failures recognized by SQLite's error codes instead of message text; RK-02 closed |
 | 3 | fix-lead-commands | B-46, B-36 | planned | The review-diff path filter; small fixes to the gate, fingerprint and move-guard scripts; the half-done harvest; the estimates test; a backlog listing; the real-data guard reads quoted text as data; every outstanding defect names its backlog item |
 | 4 | improve-review-tooling | B-11, B-60 | planned | Spec-review noise, a known-and-accepted list, the calibration bar, saved reports; a decision on a dedicated prompt-audit agent; the L-31 brief wording in the lifecycle |
 | 5 | close-qa-runner-gaps | B-20 | planned | The QA runner can hold a write lock (QA verifies D-09), test the data path and `/mnt`, and stop importing test helpers |
@@ -52,7 +52,7 @@ No defect is open: D-09 is fixed and waits only for QA's verification, in change
 | # | Change | Items | Status | What it gives |
 |---|---|---|---|---|
 | 9 | split-due-expressions | B-01 | planned | The due-expression grammar becomes its own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
-| 10 | close-spec-gaps | B-52, B-61, B-63 | planned | The rm/restore boundaries, multi-ID cases, ID non-reuse and priority Purpose; the command-line wording polish; five minor code points |
+| 10 | close-spec-gaps | B-52, B-61, B-63, B-68 | planned | The rm/restore boundaries, multi-ID cases, ID non-reuse and priority Purpose; the command-line wording polish; five minor code points |
 
 ## Wave 4: features
 
@@ -69,7 +69,8 @@ No defect is open: D-09 is fixed and waits only for QA's verification, in change
 
 ## Not yet placed
 
-None.
+- B-67 (review the tests and the test engineer's work for time, count and cost), added
+  by the user during use-sqlite-error-codes.
 
 ## Changes to this plan
 

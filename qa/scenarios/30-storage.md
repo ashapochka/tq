@@ -238,3 +238,54 @@ $ tq list
 $ tq add x
 ! tq: <ANY>tq.db is not a tq task database.<ANY>
 [exit 1]
+
+## QA-080 A new database in a read-only data directory gives the one-line write error for every command [storage, errors]
+- origin: R-14, charter "storage failures after use-sqlite-error-codes" (no database file yet and the folder is read-only: the first open must still say the folder cannot be written, not that the file is damaged or the folder cannot be created); specs failure-reporting (data location cannot be written)
+@db new
+@readonly
+$ tq list
+! tq: Cannot write the task data in <ANY>: check that you may write to that folder and the files in it.
+[exit 1]
+$ tq add buy milk
+! tq: Cannot write the task data in <ANY>: check that you may write to that folder and the files in it.
+[exit 1]
+$ tq done 1
+! tq: Cannot write the task data in <ANY>: check that you may write to that folder and the files in it.
+[exit 1]
+$ tq rm 1
+! tq: Cannot write the task data in <ANY>: check that you may write to that folder and the files in it.
+[exit 1]
+$ tq restore 1
+! tq: Cannot write the task data in <ANY>: check that you may write to that folder and the files in it.
+[exit 1]
+$ tq when +1h
+<TIME>
+
+## QA-081 Mistakes in an add command are reported before a read-only data directory is written [storage, errors, args]
+- origin: R-14, charter "storage failures after use-sqlite-error-codes" (the check order of add in a read-only folder); specs failure-reporting (mistakes in an add command are reported before the database is used)
+@db v2
+@readonly
+$ tq add "   "
+! tq: A title is required.
+[exit 1]
+$ tq add x --due blah
+! tq: Unrecognized due time 'blah'. <ANY>
+[exit 1]
+$ tq add x -p urgent
+! tq: Unknown priority 'urgent'. <ANY>
+[exit 1]
+$ tq add x --due 2099-01-02 09:00 -p high
+! tq: Cannot write the task data in <ANY>: check that you may write to that folder and the files in it.
+[exit 1]
+
+## QA-082 A closed output pipe does not hide the write error of a read-only data directory [storage, errors]
+- origin: R-14, charter "storage failures after use-sqlite-error-codes" (a closed pipe and a failure at once; the message must still be written); specs failure-reporting (data location cannot be written; closed output pipe ends quietly, for output that was produced)
+@db new
+@readonly
+@stdout-closed
+$ tq add some title
+! tq: Cannot write the task data in <ANY>: check that you may write to that folder and the files in it.
+[exit 1]
+$ tq list
+! tq: Cannot write the task data in <ANY>: check that you may write to that folder and the files in it.
+[exit 1]

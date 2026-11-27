@@ -86,3 +86,8 @@ The constraint is ADR-04's import rules.
   and task errors; storage errors live in `storage`".
 - 2026-11-27: the floor is Python 3.11 (ADR-22), which gives SQLite error codes; the switch
   from message text to codes is B-65.
+- 2026-11-27, use-sqlite-error-codes: storage recognizes the conditions by SQLite's
+  primary result code (`failures.primary_code`, `failures.is_locked`), not by message
+  text; an error without a code is left alone (rule 3). RK-02 closed. A damaged file
+  (`SQLITE_CORRUPT`, raised as `DatabaseError`), which the old text check missed and left
+  as a traceback, is now reported in one line.

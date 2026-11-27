@@ -6,8 +6,8 @@ can recognize into ``TqError`` subclasses with a one-line message that names the
 file or folder and says what to do (ADR-16). Anything it cannot name is left
 alone, so a real bug still shows as one, not as a vague message.
 
-Python 3.10 has no SQLite error codes on exceptions, so conditions are recognized
-from SQLite's message text, as ``connection`` already does for "locked".
+Conditions are recognized by SQLite's result code (``primary_code``), never by its
+message text, which may change between versions (ADR-16).
 """
 
 import os
@@ -19,8 +19,21 @@ from pathlib import Path
 from tq.domain.errors import TqError
 from tq.domain.settings import Settings
 
-_FAILED_INPUT_OUTPUT = ("disk i/o error", "unable to open", "disk is full", "malformed")
-"""SQLite's words for a file it could not read or write; other errors are bugs in tq."""
+_LOCKED = frozenset({sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED})
+"""Result codes for a refusal because another connection holds a lock."""
+
+_FAILED_FILE = frozenset(
+    {
+        sqlite3.SQLITE_IOERR,
+        sqlite3.SQLITE_FULL,
+        sqlite3.SQLITE_CORRUPT,
+        sqlite3.SQLITE_CANTOPEN,
+    }
+)
+"""Result codes for a file SQLite could not open, read or write.
+
+``_recognized`` checks the no-permission open failure first, as not writable.
+"""
 
 
 class DataNotWritableError(TqError):
@@ -68,7 +81,7 @@ class DatabaseBusyError(TqError):
 
 
 class DatabaseFailedError(TqError):
-    """The file could not be read or written (input/output failure, full disk, damage)."""
+    """The file could not be opened, read or written (input/output failure, full disk, damage)."""
 
     def __init__(self, database: Path, detail: str) -> None:
         """Build the message from the database file and SQLite's description."""
@@ -85,18 +98,34 @@ def _may_write(database: Path) -> bool:
     return os.access(database.parent, os.W_OK | os.X_OK)
 
 
+def primary_code(error: sqlite3.Error) -> int | None:
+    """Return SQLite's primary result code for the failure, or None if it carries none.
+
+    An extended code, such as ``SQLITE_READONLY_DIRECTORY``, keeps its primary code in its
+    low 8 bits. An error that Python's ``sqlite3`` module raises itself (such as using a
+    closed connection) has no code.
+    """
+    code: int | None = getattr(error, "sqlite_errorcode", None)
+    return None if code is None else code & 0xFF
+
+
+def is_locked(error: sqlite3.Error) -> bool:
+    """Tell whether SQLite refused because another connection holds a lock."""
+    return primary_code(error) in _LOCKED
+
+
 def _recognized(error: sqlite3.Error, database: Path, settings: Settings) -> TqError | None:
     """Return the user error for a failure storage can name, or None to leave it alone."""
-    text = str(error).lower()
-    if "readonly" in text or ("unable to open" in text and not _may_write(database)):
-        return DataNotWritableError(database.parent)
-    if isinstance(error, sqlite3.DatabaseError) and "not a database" in text:
-        return NotADatabaseError(database, settings.command)
-    if isinstance(error, sqlite3.OperationalError) and ("locked" in text or "busy" in text):
-        return DatabaseBusyError(database, settings.busy_timeout_seconds)
-    if isinstance(error, sqlite3.OperationalError) and any(
-        condition in text for condition in _FAILED_INPUT_OUTPUT
+    code = primary_code(error)
+    if code == sqlite3.SQLITE_READONLY or (
+        code == sqlite3.SQLITE_CANTOPEN and not _may_write(database)
     ):
+        return DataNotWritableError(database.parent)
+    if code == sqlite3.SQLITE_NOTADB:
+        return NotADatabaseError(database, settings.command)
+    if is_locked(error):
+        return DatabaseBusyError(database, settings.busy_timeout_seconds)
+    if code in _FAILED_FILE:
         return DatabaseFailedError(database, str(error))
     return None
 
@@ -113,7 +142,7 @@ def reported_as_tq_errors(database: Path, settings: Settings) -> Iterator[None]:
         DataNotWritableError: The folder or a file in it may not be written.
         NotADatabaseError: The file is not an SQLite database.
         DatabaseBusyError: The database stayed locked past the busy timeout.
-        DatabaseFailedError: The file could not be read or written.
+        DatabaseFailedError: The file could not be opened, read or written.
         Any other exception raised by the body, unchanged: an error storage cannot
             name is a bug in tq and must show as one (ADR-16 rule 3).
     """

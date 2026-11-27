@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 from support.configuration import configured_settings
+from support.sqlite_errors import coded
 from tq.storage import connection as storage_connection
 from tq.storage.connection import transaction
 from tq.storage.failures import DatabaseBusyError, DatabaseFailedError
@@ -24,15 +25,16 @@ SETTINGS = configured_settings()
 class LockedOnWal:
     """A connection that refuses the first few attempts to switch to WAL mode."""
 
-    def __init__(self, real: sqlite3.Connection, failures: int, message: str) -> None:
+    def __init__(self, real: sqlite3.Connection, failures: int, message: str, code: int) -> None:
         self._real = real
         self.failures = failures
         self._message = message
+        self._code = code
 
     def execute(self, sql: str, *args: object) -> sqlite3.Cursor:
         if "journal_mode = WAL" in sql and self.failures > 0:
             self.failures -= 1
-            raise sqlite3.OperationalError(self._message)
+            raise coded(sqlite3.OperationalError, self._message, self._code)
         return self._real.execute(sql, *args)
 
     def __getattr__(self, name: str) -> object:
@@ -40,13 +42,16 @@ class LockedOnWal:
 
 
 def _make_connect_refuse(
-    monkeypatch: pytest.MonkeyPatch, failures: int, message: str = "database is locked"
+    monkeypatch: pytest.MonkeyPatch,
+    failures: int,
+    message: str = "database is locked",
+    code: int = sqlite3.SQLITE_BUSY,
 ) -> list[LockedOnWal]:
     created: list[LockedOnWal] = []
     real_connect = sqlite3.connect
 
     def connect(*args: object, **kwargs: object) -> LockedOnWal:
-        wrapper = LockedOnWal(real_connect(*args, **kwargs), failures, message)
+        wrapper = LockedOnWal(real_connect(*args, **kwargs), failures, message, code)
         created.append(wrapper)
         return wrapper
 
@@ -78,14 +83,28 @@ def test_the_retry_gives_up_when_the_busy_timeout_has_passed(
     created = _make_connect_refuse(monkeypatch, failures=10**6)
     with pytest.raises(DatabaseBusyError) as raised:
         TaskStore(tmp_path / "tq.db", replace(SETTINGS, busy_timeout_seconds=0.1))
-    assert "locked" in str(raised.value.__cause__)
+    cause = raised.value.__cause__
+    assert getattr(cause, "sqlite_errorcode", None) == sqlite3.SQLITE_BUSY
     assert_connection_closed(created[0])
+
+
+def test_a_busy_coded_refusal_is_retried_whatever_its_wording(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    created = _make_connect_refuse(monkeypatch, failures=3, message="try later")
+    store = TaskStore(tmp_path / "tq.db", SETTINGS)
+    try:
+        assert created[0].failures == 0
+    finally:
+        store.close()
 
 
 def test_an_error_other_than_a_lock_is_not_retried(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    created = _make_connect_refuse(monkeypatch, failures=1, message="disk I/O error")
+    created = _make_connect_refuse(
+        monkeypatch, failures=1, message="disk I/O error", code=sqlite3.SQLITE_IOERR
+    )
     with pytest.raises(DatabaseFailedError, match="disk I/O"):
         TaskStore(tmp_path / "tq.db", SETTINGS)
     assert created[0].failures == 0  # exactly one attempt, no retry

@@ -9,8 +9,13 @@ paths:
   (`tuning.busy_timeout_seconds` in `src/tq/config.toml`, ADR-22). Every change is one
   explicit `BEGIN IMMEDIATE` transaction through `connection.transaction`; a crash
   leaves all of it or none of it.
-- Switching to WAL can fail with "database is locked" without waiting for the
-  busy timeout; `connection.open_connection` retries. Keep that retry.
+- Switching to WAL can be refused at once as locked (`failures.is_locked`; SQLite says
+  "database is locked") without waiting for the busy timeout;
+  `connection.open_connection` retries. Keep that retry.
+- Recognize an SQLite failure by its primary result code, through `failures.primary_code`
+  or `failures.is_locked`: not by `sqlite_errorcode` directly (extended codes would not
+  match) and never by its message text, which can change between versions. An error
+  without a code is left alone (ADR-16 rule 3).
 - `AUTOINCREMENT` on task IDs so IDs are never reused (ADR-07): removing a task only moves it
   to the bin (`removed_utc`), nothing is deleted.
 - Schema version (ADR-06) is `PRAGMA user_version`, set from `SCHEMA_VERSION`. Migrations are the

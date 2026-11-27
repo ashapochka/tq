@@ -3,8 +3,9 @@
 Python refuses to turn more than about 4300 digits into an integer, or an integer that large
 into text (``int`` and ``str`` raise ``ValueError``). A task ID typed with thousands of digits
 must still be read and named, so these functions work in pieces that stay below that limit.
-The limit is a setting of the whole process (``sys.set_int_max_str_digits``), which Python
-3.10.0 lacks; arithmetic is not limited, so pieces work on every supported Python.
+The limit is a setting of the whole process (``sys.set_int_max_str_digits``), which tq
+should not change for everything else running in it; arithmetic is not limited, so pieces
+always work.
 """
 
 _PIECE_DIGITS = 1000

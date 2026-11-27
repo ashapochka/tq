@@ -16,6 +16,7 @@ from pathlib import Path
 import pytest
 
 from support.configuration import configured_settings
+from support.sqlite_errors import coded
 from tq.domain.errors import TqError
 from tq.domain.settings import Settings
 from tq.storage import failures
@@ -129,7 +130,7 @@ def test_another_database_error_is_reported_with_its_detail(tmp_path: Path) -> N
         pytest.raises(failures.DatabaseFailedError) as raised,
         failures.reported_as_tq_errors(path, SETTINGS),
     ):
-        raise sqlite3.OperationalError("disk I/O error")
+        raise coded(sqlite3.OperationalError, "disk I/O error", sqlite3.SQLITE_IOERR)
     assert str(path) in str(raised.value)
     assert "disk I/O error" in str(raised.value)
 
@@ -140,7 +141,7 @@ def test_a_busy_database_is_reported_with_the_timeout_of_the_settings(tmp_path: 
         pytest.raises(failures.DatabaseBusyError) as raised,
         failures.reported_as_tq_errors(path, replace(SETTINGS, busy_timeout_seconds=2.5)),
     ):
-        raise sqlite3.OperationalError("database is locked")
+        raise coded(sqlite3.OperationalError, "database is locked", sqlite3.SQLITE_BUSY)
     assert "2.5 seconds" in str(raised.value)
     assert failures.DatabaseBusyError(path, 2.5).args == raised.value.args
 
@@ -151,7 +152,7 @@ def test_a_text_file_error_is_reported_with_the_command_of_the_settings(tmp_path
         pytest.raises(failures.NotADatabaseError) as raised,
         failures.reported_as_tq_errors(path, replace(SETTINGS, command="tqx")),
     ):
-        raise sqlite3.DatabaseError("file is not a database")
+        raise coded(sqlite3.DatabaseError, "file is not a database", sqlite3.SQLITE_NOTADB)
     assert "not a tqx task database" in str(raised.value)
 
 
@@ -198,14 +199,121 @@ def test_a_database_error_storage_cannot_name_is_left_alone(
 
 
 @pytest.mark.parametrize(
-    "detail", ["disk I/O error", "unable to open database file", "database or disk is full"]
+    ("kind", "detail", "code"),
+    [
+        (sqlite3.OperationalError, "disk I/O error", sqlite3.SQLITE_IOERR),
+        (sqlite3.OperationalError, "unable to open database file", sqlite3.SQLITE_CANTOPEN),
+        (sqlite3.OperationalError, "database or disk is full", sqlite3.SQLITE_FULL),
+        # SQLite raises a damaged file as a plain DatabaseError, not an OperationalError
+        (sqlite3.DatabaseError, "database disk image is malformed", sqlite3.SQLITE_CORRUPT),
+    ],
 )
-def test_named_input_output_failures_are_reported(tmp_path: Path, detail: str) -> None:
+def test_named_input_output_failures_are_reported(
+    tmp_path: Path, kind: type[sqlite3.Error], detail: str, code: int
+) -> None:
     with (
         pytest.raises(failures.DatabaseFailedError, match=detail),
         failures.reported_as_tq_errors(tmp_path / "tq.db", SETTINGS),
     ):
-        raise sqlite3.OperationalError(detail)
+        raise coded(kind, detail, code)
+
+
+def reported_as(error: sqlite3.Error, tmp_path: Path) -> type[BaseException]:
+    """Run the error through the reporting and return the type that comes out."""
+    try:
+        with failures.reported_as_tq_errors(tmp_path / "tq.db", SETTINGS):
+            raise error
+    except Exception as raised:
+        return type(raised)
+    raise AssertionError("nothing was raised")
+
+
+@pytest.mark.parametrize(
+    ("kind", "code", "expected"),
+    [
+        (sqlite3.OperationalError, sqlite3.SQLITE_READONLY, failures.DataNotWritableError),
+        (
+            sqlite3.OperationalError,
+            sqlite3.SQLITE_READONLY_DIRECTORY,
+            failures.DataNotWritableError,
+        ),
+        (sqlite3.DatabaseError, sqlite3.SQLITE_NOTADB, failures.NotADatabaseError),
+        (sqlite3.OperationalError, sqlite3.SQLITE_BUSY, failures.DatabaseBusyError),
+        (sqlite3.OperationalError, sqlite3.SQLITE_LOCKED, failures.DatabaseBusyError),
+        (sqlite3.OperationalError, sqlite3.SQLITE_IOERR, failures.DatabaseFailedError),
+        (sqlite3.OperationalError, sqlite3.SQLITE_FULL, failures.DatabaseFailedError),
+        (sqlite3.DatabaseError, sqlite3.SQLITE_CORRUPT, failures.DatabaseFailedError),
+        (sqlite3.OperationalError, sqlite3.SQLITE_CANTOPEN, failures.DatabaseFailedError),
+    ],
+)
+def test_a_condition_is_recognized_by_its_code_whatever_the_wording(
+    tmp_path: Path, kind: type[sqlite3.Error], code: int, expected: type[BaseException]
+) -> None:
+    error = coded(kind, "something else", code)
+    assert reported_as(error, tmp_path) is expected
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        sqlite3.OperationalError("database is locked"),
+        sqlite3.OperationalError("attempt to write a readonly database"),
+        sqlite3.DatabaseError("file is not a database"),
+        sqlite3.OperationalError("disk I/O error"),
+        sqlite3.OperationalError("unable to open database file"),
+    ],
+)
+def test_todays_wording_without_a_code_is_left_alone(tmp_path: Path, error: sqlite3.Error) -> None:
+    assert reported_as(error, tmp_path) is type(error)
+
+
+def test_a_real_full_database_is_a_failed_file(tmp_path: Path) -> None:
+    path = tmp_path / "limited.db"
+    connection = sqlite3.connect(path)
+    try:
+        connection.execute("CREATE TABLE one (x)")
+        connection.execute("PRAGMA max_page_count = 1")
+        with (
+            pytest.raises(failures.DatabaseFailedError, match="database or disk is full"),
+            failures.reported_as_tq_errors(path, SETTINGS),
+        ):
+            connection.execute("CREATE TABLE two (x)")
+    finally:
+        connection.close()
+
+
+def test_a_real_damaged_page_is_a_failed_file(tmp_path: Path) -> None:
+    path = tmp_path / "damaged.db"
+    connection = sqlite3.connect(path)
+    try:
+        connection.execute("CREATE TABLE notes (x)")
+        connection.executemany("INSERT INTO notes VALUES (?)", [("a" * 500,)] * 200)
+        connection.commit()
+        page_size = connection.execute("PRAGMA page_size").fetchone()[0]
+    finally:
+        connection.close()
+    with path.open("r+b") as file:  # page 3 is a leaf of the table: ruin its b-tree header
+        file.seek(2 * page_size)
+        file.write(b"\xff" * 100)
+    connection = sqlite3.connect(path)
+    try:
+        with (
+            pytest.raises(failures.DatabaseFailedError, match="malformed"),
+            failures.reported_as_tq_errors(path, SETTINGS),
+        ):
+            connection.execute("SELECT sum(length(x)) FROM notes").fetchall()
+    finally:
+        connection.close()
+
+
+def test_an_error_from_a_closed_connection_is_left_alone(tmp_path: Path) -> None:
+    connection = sqlite3.connect(tmp_path / "closed.db")
+    connection.close()
+    with (
+        pytest.raises(sqlite3.ProgrammingError),
+        failures.reported_as_tq_errors(tmp_path / "closed.db", SETTINGS),
+    ):
+        connection.execute("SELECT 1")
 
 
 @needs_permissions

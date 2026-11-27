@@ -12,6 +12,8 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
+from tq.storage.failures import is_locked
+
 _RETRY_PAUSE_SECONDS = 0.02
 
 
@@ -53,7 +55,8 @@ def _enable_write_ahead_log(connection: sqlite3.Connection, busy_timeout_seconds
     database really switches it. While it does, SQLite may refuse the same
     switch from another program at once with "database is locked", without
     waiting for the busy timeout. So retry here, for as long as a write is
-    allowed to wait.
+    allowed to wait. The busy and locked result codes decide the retry, not
+    the wording.
     """
     if connection.execute("PRAGMA journal_mode").fetchone()[0] == "wal":
         return
@@ -63,7 +66,7 @@ def _enable_write_ahead_log(connection: sqlite3.Connection, busy_timeout_seconds
             connection.execute("PRAGMA journal_mode = WAL")
             return
         except sqlite3.OperationalError as error:
-            if "locked" not in str(error) or time.monotonic() >= give_up_at:
+            if not is_locked(error) or time.monotonic() >= give_up_at:
                 raise
             time.sleep(_RETRY_PAUSE_SECONDS)
 
