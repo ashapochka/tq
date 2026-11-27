@@ -50,6 +50,12 @@
      combined short flags).
    - The roots and the commands live in the guard (adapter), not in the profile. A test
      checks that the roots equal the profile's source, scripts and test paths.
+   - Amended 2026-11-27 by speed-up-change-turnaround (the user's answer at its G2):
+     `maker-bash` is split into `test-bash` and `code-bash`, so the guard knows each
+     maker's lane. Both keep everything above, and also allow the gate command with no
+     options and `git mv`, `git rm` and `rm` on paths inside the maker's own lane
+     (`scripts/guard_moves.py`). Glob paths and standard-library module names in `scripts/`
+     are refused. The decision is unchanged: two lanes, and the Lead checks the other lane.
 3. **Reads are limited by instruction.**
    - The test engineer reads the specs, the change's proposal, delta specs and tasks, the
      interface part of the design, the existing tests, and the public signatures a unit

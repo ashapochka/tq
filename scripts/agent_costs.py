@@ -106,6 +106,14 @@ def money(value: float, group: ledger.Group) -> str:
     return "-" if group.unpriced == group.rows else f"{value:.2f}"
 
 
+def transcript_of(project: Path, run_id: str) -> Path:
+    """Return the transcript of a subagent run or a session; a session's path may not exist."""
+    for path in project.glob("*/subagents/agent-*.jsonl"):
+        if path.stem == f"agent-{run_id}":
+            return path
+    return project / f"{run_id}.jsonl"
+
+
 def report(args: argparse.Namespace) -> int:
     try:
         rows = ledger.select(ledger.read_ledger(args.ledger), args.change, args.since, args.run)
@@ -139,6 +147,14 @@ def report(args: argparse.Namespace) -> int:
     if unpriced:
         total += f"; {unpriced} rows without a price"
     print(total)
+    if args.run:
+        project = transcripts.project_dir(args.repo, args.home)
+        tokens = transcripts.first_call_tokens(transcript_of(project, args.run))
+        print(
+            "First call: unknown (transcript not found)."
+            if tokens is None
+            else f"First call: {tokens:,} tokens of context."
+        )
     return 0
 
 

@@ -2,7 +2,8 @@
 
 Who does what in a change, which model and effort each agent runs on, and the
 rules for changing that. The procedure itself is the `change-lifecycle` skill
-(`.claude/skills/change-lifecycle/SKILL.md`); the reasons are ADR-15 and ADR-17.
+(`.claude/skills/change-lifecycle/SKILL.md`); the reasons are ADR-15 and ADR-17. What the
+team has learned, with its evidence, is in `lessons.md` (ADR-20).
 
 ## Roles
 
@@ -33,10 +34,10 @@ report with a `work-record`, which the agent costs script's `harvest` collects (
 | Lead | `change-lifecycle`, `spec-writing`, `tdd-red-green`, `review-checklist`, `mutation-spot-check`, `findings-format`, `docs-sync` |
 | `test-engineer` | `tdd-red-green`, `findings-format`, `work-record` |
 | `software-engineer` | `tdd-red-green`, `review-checklist`, `findings-format`, `work-record` |
-| `ux-reviewer` | `findings-format`, `cli-ux-heuristics`, `work-record` |
-| `code-reviewer` | `findings-format`, `review-checklist`, `mutation-spot-check`, `docs-sync`, `work-record` |
-| `spec-reviewer` | `findings-format`, `spec-writing`, `work-record` |
-| `solution-architect` | `findings-format`, `architecture-decisions`, `work-record` |
+| `ux-reviewer` | `findings-format`, `cli-ux-heuristics`, `diff-first-reading`, `work-record` |
+| `code-reviewer` | `findings-format`, `review-checklist`, `mutation-spot-check`, `docs-sync`, `diff-first-reading`, `work-record` |
+| `spec-reviewer` | `findings-format`, `spec-writing`, `diff-first-reading`, `work-record` |
+| `solution-architect` | `findings-format`, `architecture-decisions`, `diff-first-reading`, `work-record` |
 | `stack-evaluator` | `architecture-decisions`, `work-record` |
 | `qa-engineer` | `findings-format`, `exploratory-testing`, `work-record` |
 
@@ -85,6 +86,9 @@ produces it. The Lead (main session) is set by the user; today opus / high.
   above, by the user's decision of 2026-11-27); a move that puts a checker below a maker
   is escalated. The QA move to sonnet was a user-approved exception (G1 of
   add-team-lifecycle), confirmed at R-01.
+- Every checker except the `qa-engineer` defaults to opus or above: reviewers stay on the
+  stronger models (the user's decision at the G1 of speed-up-change-turnaround,
+  2026-11-27). The QA engineer's sonnet tier is the approved exception above.
 - No agent defaults to fable; fable is a per-spawn raise for the cases above.
 - Raise effort before the model; lower the model only after effort.
 - A maker still red after two gate loops on one task group is rerun one step up (effort,

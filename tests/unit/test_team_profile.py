@@ -191,11 +191,55 @@ def skill_files() -> dict[str, str]:
 
 def core_files() -> dict[str, str]:
     agents = {f"agent {p.stem}": p.read_text(encoding="utf-8") for p in sorted(AGENTS.glob("*.md"))}
-    return agents | {f"skill {name}": text for name, text in skill_files().items()}
+    skills = {f"skill {name}": text for name, text in skill_files().items()}
+    record = {"record lessons": (ROOT / "docs" / "team" / "lessons.md").read_text(encoding="utf-8")}
+    return agents | skills | record
+
+
+WATCHED_KEY = "watched at G2 (maker edits listed, B-37)"
+
+
+def watched_paths(text: str) -> list[str]:
+    """The backticked paths of the Paths line that starts with the watched-at-G2 key."""
+    for line in sections(text).get("Paths", []):
+        if line.startswith(f"{WATCHED_KEY}: "):
+            return BACKTICKED.findall(line.partition(": ")[2])
+    return []
 
 
 def test_the_profile_is_complete_and_true() -> None:
     assert profile_problems(profile_text(), ROOT) == []
+
+
+def test_the_watched_paths_key_is_read_like_the_other_paths_lines(tmp_path: Path) -> None:
+    sample = SAMPLE_PROFILE.replace(
+        "- specs: `nowhere/specs/`",
+        f"- {WATCHED_KEY}: `a.py`, `b/`\n- specs: `c.py`",
+    )
+    assert watched_paths(sample) == ["a.py", "b/"]
+    assert watched_paths(SAMPLE_PROFILE) == []
+    problems = profile_problems(sample, tmp_path)
+    assert "path does not exist: a.py" in problems
+    assert "path does not exist: b/" in problems
+
+
+def test_the_profile_lists_the_paths_watched_at_g2() -> None:
+    paths = watched_paths(profile_text())
+    assert {
+        "tests/unit/test_architecture.py",
+        "tests/unit/test_maker_lanes.py",
+        "tests/unit/test_team_docs.py",
+        "tests/unit/test_team_profile.py",
+        "tests/unit/test_review_diff.py",
+        "scripts/review_diff.py",
+        "scripts/agent_costs.py",
+        "scripts/team_lib/",
+    } <= set(paths)
+    assert [p for p in paths if not (ROOT / p).exists()] == []
+
+
+def test_the_lessons_record_is_one_of_the_core_files_of_the_term_check() -> None:
+    assert "record lessons" in core_files()
 
 
 def test_the_profile_declares_project_terms() -> None:

@@ -1,13 +1,15 @@
 """The maker agents' lanes (ADR-19): where each may write and which commands it may run.
 
-Three modes, routed here by ``claude_guard.decide``:
+Four modes, routed here by ``claude_guard.decide``:
 
 * ``test-write``: the test engineer's Write and Edit. Only files under ``tests/``.
 * ``code-write``: the software engineer's Write and Edit. Only files under ``src/tq/``
   and ``scripts/``, except the guard and gate scripts.
-* ``maker-bash``: both makers' Bash. Only the gates, each with an allow-list of reading
-  options (selection, verbosity, reporting to the terminal), and read-only ``git``,
-  without shell operators. Any other option is denied, whatever its spelling.
+* ``test-bash`` and ``code-bash``: each maker's Bash. Only the gates, each with an
+  allow-list of reading options (selection, verbosity, reporting to the terminal), the gate
+  command with no options, read-only ``git``, and moves and deletes inside the maker's own
+  lane (``guard_moves``), without shell operators. Any other option is denied, whatever
+  its spelling.
 
 The roots are written here, not read from the project profile: the profile grants no
 write path (ADR-17). A unit test checks that they equal the profile's source and test
@@ -20,9 +22,10 @@ from __future__ import annotations
 import shlex
 from pathlib import Path
 
+from guard_moves import move_allowed, shadows_standard_library
 from guard_shell import SHELL_OPERATORS, is_read_only_git
 
-MAKER_MODES = ("test-write", "code-write", "maker-bash")
+MAKER_MODES = ("test-write", "code-write", "test-bash", "code-bash")
 TEST_ROOTS = ("tests",)
 CODE_ROOTS = ("src/tq", "scripts")
 PROTECTED_SCRIPTS = (
@@ -30,6 +33,18 @@ PROTECTED_SCRIPTS = (
     "scripts/guard_makers.py",
     "scripts/guard_shell.py",
     "scripts/check_traceability.py",
+    "scripts/run_gates.py",
+    "scripts/lane_fingerprint.py",
+    "scripts/guard_moves.py",
+)
+GATE_COMMAND = ("uv", "run", "python", "scripts/run_gates.py")
+_BASH = (
+    "may only run the gates with their reading options (uv run pytest with "
+    "-q, -v, -x, -s, -l, -k, -m, -r..., --tb=, --maxfail=, --durations=, --cov, --no-cov, "
+    "--lf, --ff; uv run ruff check --no-cache; uv run ruff format --check or --diff; "
+    "uv run mypy; uv run python scripts/check_traceability.py --all or --change), "
+    "uv run python scripts/run_gates.py with no options, read-only git, and git mv, "
+    "git rm (-q, -r, -f, --) or rm (no options) on paths inside "
 )
 REASONS = {
     "test-write": "The test engineer may only write files under tests/ in the project.",
@@ -37,12 +52,10 @@ REASONS = {
         "The software engineer may only write files under src/tq/ and scripts/, never tests, "
         "specs, configuration, or the guard and gate scripts."
     ),
-    "maker-bash": (
-        "A maker may only run the gates with their reading options (uv run pytest with "
-        "-q, -v, -x, -s, -l, -k, -m, -r..., --tb=, --maxfail=, --durations=, --cov, --no-cov, "
-        "--lf, --ff; uv run ruff check --no-cache; uv run ruff format --check or --diff; "
-        "uv run mypy; uv run python scripts/check_traceability.py --all or --change) and "
-        "read-only git, as one plain command without shell operators."
+    "test-bash": f"The test engineer {_BASH}tests/, as one plain command without shell operators.",
+    "code-bash": (
+        f"The software engineer {_BASH}src/tq/ and scripts/ (never the guard and gate "
+        "scripts), as one plain command without shell operators."
     ),
 }
 
@@ -93,8 +106,10 @@ def maker_allows(mode: str, tool_input: dict[str, object], project: Path) -> boo
         tool_input: The hook input's ``tool_input``.
         project: The project directory.
     """
-    if mode == "maker-bash":
-        return _command_allowed(tool_input.get("command"))
+    if mode == "test-bash":
+        return _command_allowed(tool_input.get("command"), project, TEST_ROOTS, ())
+    if mode == "code-bash":
+        return _command_allowed(tool_input.get("command"), project, CODE_ROOTS, PROTECTED_SCRIPTS)
     if mode == "test-write":
         return _inside(tool_input.get("file_path"), project, TEST_ROOTS, ())
     return _inside(tool_input.get("file_path"), project, CODE_ROOTS, PROTECTED_SCRIPTS)
@@ -109,6 +124,8 @@ def _inside(
     target = Path(file_path).resolve()
     if any(target == (project / name).resolve() for name in protected):
         return False
+    if shadows_standard_library(target, project):
+        return False
     for root in roots:
         allowed = (project / root).resolve()
         if target.is_relative_to(allowed) and target != allowed:
@@ -116,14 +133,21 @@ def _inside(
     return False
 
 
-def _command_allowed(command: object) -> bool:
-    """True for a gate with only its allowed options, or a read-only git command."""
+def _command_allowed(
+    command: object, project: Path, roots: tuple[str, ...], protected: tuple[str, ...]
+) -> bool:
+    """True for a gate with only its allowed options, the gate command, read-only git, or a
+    move or delete inside the lane given by ``roots`` and ``protected``."""
     if not isinstance(command, str) or SHELL_OPERATORS & set(command):
         return False
     try:
         words = shlex.split(command)
     except ValueError:
         return False
+    if tuple(words) == GATE_COMMAND:
+        return True
+    if move_allowed(words, project, roots, protected):
+        return True
     for gate, (flags, prefixes) in _GATES.items():
         if tuple(words[: len(gate)]) != gate:
             continue

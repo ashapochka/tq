@@ -10,11 +10,13 @@ checkers, tests of the checkers on small samples, and tests of the repository.
 
 import json
 import re
+from pathlib import Path
 
 import pytest
 
 from support.team_files import AGENTS, ROOT, frontmatter
 
+BACKTICKED = re.compile(r"`([^`]+)`")
 COMMANDS = ROOT / ".claude" / "commands"
 SKILL = ROOT / ".claude" / "skills" / "change-lifecycle" / "SKILL.md"
 TEAM = ROOT / "docs" / "team"
@@ -417,3 +419,270 @@ def test_every_agent_row_of_the_roster_lists_the_work_record_skill() -> None:
 def test_commands_that_start_agents_name_the_lifecycle() -> None:
     files = {f: t for f, t in entry_points().items() if f != "SKILL.md" and mentioned_agents(t)}
     assert sorted(f for f, t in files.items() if "change-lifecycle" not in t) == []
+
+
+# --- the diff-first-reading skill -------------------------------------------------
+
+DIFF_FIRST_AGENTS = ("code-reviewer", "spec-reviewer", "ux-reviewer", "solution-architect")
+
+
+def test_the_four_reviewers_list_the_diff_first_skill() -> None:
+    files = agent_files()
+    lists = {name: listed_skills(files[name]) for name in DIFF_FIRST_AGENTS}
+    assert missing_skill("diff-first-reading", lists) == []
+    assert (ROOT / ".claude" / "skills" / "diff-first-reading" / "SKILL.md").is_file()
+
+
+def test_the_rosters_skills_table_lists_the_diff_first_skill_for_the_four_reviewers() -> None:
+    rows = roster_skill_rows((TEAM / "roster.md").read_text(encoding="utf-8"))
+    lists = {name: rows.get(name, []) for name in DIFF_FIRST_AGENTS}
+    assert missing_skill("diff-first-reading", lists) == []
+
+
+def test_only_the_four_reviewers_list_the_diff_first_skill() -> None:
+    others = {n: listed_skills(t) for n, t in agent_files().items() if n not in DIFF_FIRST_AGENTS}
+    assert [n for n, skills in others.items() if "diff-first-reading" in skills] == []
+
+
+# --- the reviewers guardrail (G1 answer 1) ------------------------------------------
+
+STRONG = ("opus", "fable")
+
+
+def reviewer_tier_problems(
+    rows: dict[str, dict[str, str]], agents: dict[str, dict[str, str]]
+) -> list[str]:
+    """Every checker except the QA engineer defaults to opus or above, in the roster and files."""
+    problems = []
+    for name, row in sorted(rows.items()):
+        if row["kind"] != "checker" or name == "qa-engineer":
+            continue
+        if row["model"] not in STRONG:
+            problems.append(
+                f"{name}: a checker other than qa-engineer must default to opus or above"
+            )
+        if name in agents and agents[name].get("model") not in STRONG:
+            problems.append(f"{name}: the agent file's model must be opus or above")
+    return problems
+
+
+def test_a_sonnet_checker_in_the_roster_breaks_the_reviewers_guardrail() -> None:
+    rows = roster("a checker sonnet high", "b checker opus high", "c maker sonnet medium")
+    agents = {n: {"model": r["model"]} for n, r in rows.items()}
+    problems = reviewer_tier_problems(rows, agents)
+    assert problems == [
+        "a: a checker other than qa-engineer must default to opus or above",
+        "a: the agent file's model must be opus or above",
+    ]
+
+
+def test_a_sonnet_agent_file_breaks_the_reviewers_guardrail_though_the_roster_says_opus() -> None:
+    rows = roster("a checker opus high")
+    assert reviewer_tier_problems(rows, {"a": {"model": "sonnet"}}) == [
+        "a: the agent file's model must be opus or above"
+    ]
+
+
+def test_the_qa_engineer_and_the_makers_are_exempt_from_the_reviewers_guardrail() -> None:
+    rows = roster("qa-engineer checker sonnet medium", "m maker sonnet medium", "f checker fable x")
+    agents = {n: {"model": r["model"]} for n, r in rows.items()}
+    assert reviewer_tier_problems(rows, agents) == []
+
+
+def test_every_checker_but_the_qa_engineer_defaults_to_opus_or_above() -> None:
+    rows = roster_rows((TEAM / "roster.md").read_text(encoding="utf-8"))
+    agents = {name: frontmatter(text) for name, text in agent_files().items()}
+    assert rows, "roster.md has no tier table"
+    assert reviewer_tier_problems(rows, agents) == []
+
+
+def test_the_roster_states_the_reviewers_guardrail() -> None:
+    text = (TEAM / "roster.md").read_text(encoding="utf-8")
+    guardrails = text.split("## Guardrails", 1)[1].split("\n## ", 1)[0]
+    assert "opus or above" in guardrails
+    assert "qa-engineer" in guardrails
+
+
+# --- the lessons record (ADR-20) ------------------------------------------------------
+
+LESSON_HEADING = re.compile(r"^## L-(\d\d) (.+)$")
+LESSON_FIELDS = ("kind", "status", "since", "evidence", "applied in")
+LESSON_KINDS = ("lesson", "practice", "user-correction")
+LESSON_FIELD = re.compile(r"^- ([a-z ]+):(?: (.*))?$")
+LESSON_SUBITEM = re.compile(r"^  - (core|adapter): (.+)$")
+RETRO_NUMBER = re.compile(r"^## R-(\d\d) ", re.MULTILINE)
+
+
+def last_retro_number(retro_log: str) -> int:
+    """The highest ``## R-nn`` heading number of the retro log; 0 when there is none."""
+    return max((int(n) for n in RETRO_NUMBER.findall(retro_log)), default=0)
+
+
+def lesson_entries(text: str) -> tuple[list[tuple[int, list[str]]], list[str]]:
+    """Split the record at its entry headings; return (number, lines) pairs and problems."""
+    entries: list[tuple[int, list[str]]] = []
+    problems: list[str] = []
+    current: list[str] | None = None
+    for line in text.splitlines():
+        match = LESSON_HEADING.match(line)
+        if match:
+            current = []
+            entries.append((int(match[1]), current))
+        elif line.startswith("## L-"):
+            problems.append(f"bad entry heading: {line}")
+            current = None
+        elif line.startswith("## "):
+            current = None
+        elif current is not None and line.strip():
+            current.append(line)
+    return entries, problems
+
+
+def lesson_status_problem(head: str, status: str, last_retro: int) -> str | None:
+    trial = re.fullmatch(r"trial until R-(\d\d)", status)
+    if trial:
+        if int(trial[1]) <= last_retro:
+            return f"{head}: trial is overdue (R-{trial[1]} is not after R-{last_retro:02d})"
+        return None
+    if status == "applied" or re.fullmatch(r"retired at R-\d\d: .+", status):
+        return None
+    return f"{head}: status must be applied, trial until R-nn or retired at R-nn: <why>"
+
+
+def lesson_item_problems(head: str, items: list[str], root: Path) -> list[str]:
+    problems = [] if items else [f"{head}: applied in needs at least one sub-item"]
+    for item in items:
+        match = LESSON_SUBITEM.match(item)
+        if not match:
+            problems.append(f"{head}: bad applied-in sub-item: {item}")
+            continue
+        paths = BACKTICKED.findall(match[2])
+        if not paths or not (root / paths[0]).exists():
+            problems.append(f"{head}: applied-in path does not exist: {paths[:1] or match[2]}")
+        if match[1] == "adapter" and not re.search(r"; on a new project: \S", match[2]):
+            problems.append(f"{head}: an adapter line needs '; on a new project: <how>'")
+    return problems
+
+
+def lessons_problems(text: str, last_retro: int, root: Path) -> list[str]:
+    """Return what is wrong with the lessons record (design part 7)."""
+    entries, problems = lesson_entries(text)
+    previous = 0
+    seen: set[int] = set()
+    for number, lines in entries:
+        head = f"L-{number:02d}"
+        if number in seen:
+            problems.append(f"{head}: number is not unique")
+        elif number < previous:
+            problems.append(f"{head}: numbers must increase")
+        seen.add(number)
+        previous = max(previous, number)
+        fields = [line for line in lines if not line.startswith("  ")]
+        items = [line for line in lines if line.startswith("  ")]
+        parsed = [LESSON_FIELD.match(line) for line in fields]
+        keys = [m[1] for m in parsed if m]
+        if keys != list(LESSON_FIELDS) or len(parsed) != len(keys):
+            problems.append(f"{head}: fields must be {', '.join(LESSON_FIELDS)} in this order")
+            continue
+        values = {m[1]: m[2] or "" for m in parsed if m}
+        if values["kind"] not in LESSON_KINDS:
+            problems.append(f"{head}: kind must be one of {LESSON_KINDS}")
+        status = lesson_status_problem(head, values["status"], last_retro)
+        problems += [status] if status else []
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}, .+", values["since"]):
+            problems.append(f"{head}: since must be 'YYYY-MM-DD, <where>'")
+        if values["applied in"] != "":
+            problems.append(f"{head}: 'applied in:' has nothing after the colon")
+        problems += lesson_item_problems(head, items, root)
+    return problems
+
+
+GOOD_LESSONS = """# Team lessons
+
+Free text. Not an entry.
+
+## L-01 First lesson
+- kind: lesson
+- status: applied
+- since: 2026-11-27, R-02
+- evidence: something
+- applied in:
+  - core: `core.md` (Section)
+  - adapter: `adapter.md` (Scripts); on a new project: copy it and measure
+
+## L-03 Third one, with a gap before it
+- kind: practice
+- status: trial until R-03
+- since: 2026-11-27, R-02
+- evidence: more
+
+- applied in:
+  - core: `core.md`
+"""
+
+
+@pytest.fixture
+def lessons_root(tmp_path: Path) -> Path:
+    (tmp_path / "core.md").write_text("x", encoding="utf-8")
+    (tmp_path / "adapter.md").write_text("x", encoding="utf-8")
+    return tmp_path
+
+
+def test_a_good_lessons_record_has_no_problems(lessons_root: Path) -> None:
+    assert lessons_problems(GOOD_LESSONS, 2, lessons_root) == []
+
+
+CORE_ITEM = "  - core: `core.md` (Section)"
+NEW_PROJECT = "; on a new project: copy it and measure"
+SINCE = "- since: 2026-11-27, R-02\n- evidence: more"
+
+
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        (("## L-03 Third", "## L-01 Third"), "L-01: number is not unique"),
+        (("## L-03 Third", "## L-00 Third"), "L-00: numbers must increase"),
+        (("## L-03 Third", "## L-3 Third"), "bad entry heading: ## L-3 Third"),
+        (("- kind: lesson\n- status: applied", "- status: applied\n- kind: lesson"), "L-01: f"),
+        (("- evidence: something\n", ""), "L-01: fields"),
+        (("- kind: lesson", "- kind: hunch"), "L-01: kind must be one of"),
+        (("- status: applied", "- status: done"), "L-01: status must be"),
+        (("- status: applied", "- status: retired at R-02"), "L-01: status must be"),
+        (("- status: trial until R-03", "- status: trial until R-02"), "L-03: trial is overdue"),
+        ((SINCE, SINCE.replace("2026-11-27, R-02", "yesterday")), "L-03: since must be"),
+        (("- applied in:\n" + CORE_ITEM, "- applied in: here\n" + CORE_ITEM), "has nothing"),
+        (("- applied in:\n  - core: `core.md`\n", "- applied in:\n"), "L-03: applied in needs"),
+        ((CORE_ITEM, CORE_ITEM.replace("core.md", "missing.md")), "applied-in path does not exist"),
+        ((CORE_ITEM, "  - both: `core.md`"), "L-01: bad applied-in sub-item"),
+        ((NEW_PROJECT, " (no way to repeat it)"), "L-01: an adapter line needs"),
+        ((NEW_PROJECT, "; on a new project: "), "L-01: an adapter line needs"),
+    ],
+)  # fmt: skip
+def test_each_lessons_rule_has_a_sample_that_breaks_it(
+    lessons_root: Path, change: tuple[str, str], expected: str
+) -> None:
+    assert change[0] in GOOD_LESSONS
+    problems = lessons_problems(GOOD_LESSONS.replace(*change), 2, lessons_root)
+    assert any(expected in p for p in problems), problems
+
+
+def test_a_trial_in_a_later_retro_and_a_retired_entry_are_accepted(lessons_root: Path) -> None:
+    text = GOOD_LESSONS.replace("trial until R-03", "retired at R-02: it did not pay")
+    assert lessons_problems(text, 2, lessons_root) == []
+    assert lessons_problems(GOOD_LESSONS, 1, lessons_root) == []
+
+
+def test_the_last_retro_number_is_the_highest_heading() -> None:
+    log = "# Team retro log\n\n## R-01 2026-11-26 | changes: a | rows: 1\n## R-12 x\n## R-03 y\n"
+    assert last_retro_number(log) == 12
+    assert last_retro_number("# Team retro log\n") == 0
+
+
+def test_the_lessons_record_is_valid_and_has_its_seed_entries() -> None:
+    text = (TEAM / "lessons.md").read_text(encoding="utf-8")
+    last = last_retro_number((TEAM / "retro-log.md").read_text(encoding="utf-8"))
+    assert last >= 2
+    assert lessons_problems(text, last, ROOT) == []
+    titles = [m[2] for line in text.splitlines() if (m := LESSON_HEADING.match(line))]
+    assert "Start each change in a fresh Lead session" in titles
+    assert len(titles) >= 19

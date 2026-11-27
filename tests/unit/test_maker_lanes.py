@@ -15,7 +15,10 @@ from support.team_files import AGENTS, ROOT, frontmatter, frontmatter_block
 PROFILE = ROOT / "docs" / "team" / "profile.md"
 ROSTER = ROOT / "docs" / "team" / "roster.md"
 MAKER_TOOLS = {"Read", "Grep", "Glob", "Bash", "Write", "Edit"}
-LANES = {"test-engineer": "test-write", "software-engineer": "code-write"}
+LANES = {
+    "test-engineer": ("test-write", "test-bash"),
+    "software-engineer": ("code-write", "code-bash"),
+}
 ROSTER_KIND = re.compile(r"^\| `(?P<agent>[a-z-]+)` \| (?P<kind>\w+) \|")
 PATH_ENTRY = re.compile(r"^- (?P<role>[^:]+): `(?P<path>[^`]+)`")
 
@@ -32,15 +35,15 @@ def hooks_of(text: str) -> list[tuple[str, str]]:
     return pairs
 
 
-def maker_problems(name: str, text: str, write_mode: str) -> list[str]:
-    """What leaves a maker agent unfenced, given the write mode its lane needs."""
+def maker_problems(name: str, text: str, write_mode: str, bash_mode: str) -> list[str]:
+    """What leaves a maker agent unfenced, given the write and Bash modes its lane needs."""
     tools = {tool.strip() for tool in frontmatter(text).get("tools", "").split(",")}
     problems = [
         f"{name}: tool {tool} is not covered by the hooks" for tool in sorted(tools - MAKER_TOOLS)
     ]
     hooks = hooks_of(text)
-    if ("Bash", guard_command("maker-bash")) not in hooks:
-        problems.append(f"{name}: no Bash hook calling the guard with maker-bash")
+    if ("Bash", guard_command(bash_mode)) not in hooks:
+        problems.append(f"{name}: no Bash hook calling the guard with {bash_mode}")
     if ("Write|Edit", guard_command(write_mode)) not in hooks:
         problems.append(f"{name}: no Write|Edit hook calling the guard with {write_mode}")
     return problems
@@ -81,7 +84,7 @@ hooks:
     - matcher: "Bash"
       hooks:
         - type: command
-          command: "python3 \\"${CLAUDE_PROJECT_DIR}/scripts/claude_guard.py\\" maker-bash"
+          command: "python3 \\"${CLAUDE_PROJECT_DIR}/scripts/claude_guard.py\\" code-bash"
     - matcher: "Write|Edit"
       hooks:
         - type: command
@@ -92,25 +95,33 @@ Body
 
 
 def test_a_fenced_maker_has_no_problems() -> None:
-    assert maker_problems("m", FENCED, "code-write") == []
+    assert maker_problems("m", FENCED, "code-write", "code-bash") == []
 
 
 def test_an_unfenced_maker_is_found() -> None:
     bare = "---\nname: m\ntools: Read, Bash, Write, NotebookEdit\n---\n"
-    assert maker_problems("m", bare, "code-write") == [
+    assert maker_problems("m", bare, "code-write", "code-bash") == [
         "m: tool NotebookEdit is not covered by the hooks",
-        "m: no Bash hook calling the guard with maker-bash",
+        "m: no Bash hook calling the guard with code-bash",
         "m: no Write|Edit hook calling the guard with code-write",
     ]
     # the other maker's lane, a mode of another agent, or another script: all unfenced
-    assert maker_problems("m", FENCED, "test-write") == [
+    assert maker_problems("m", FENCED, "test-write", "code-bash") == [
         "m: no Write|Edit hook calling the guard with test-write"
     ]
-    assert maker_problems("m", FENCED.replace(" maker-bash", " qa-bash"), "code-write") == [
-        "m: no Bash hook calling the guard with maker-bash"
+    assert maker_problems("m", FENCED, "code-write", "test-bash") == [
+        "m: no Bash hook calling the guard with test-bash"
     ]
-    assert maker_problems("m", FENCED.replace("claude_guard.py", "guard.py"), "code-write") == [
-        "m: no Bash hook calling the guard with maker-bash",
+    assert maker_problems(
+        "m", FENCED.replace(" code-bash", " qa-bash"), "code-write", "code-bash"
+    ) == ["m: no Bash hook calling the guard with code-bash"]
+    assert maker_problems(
+        "m", FENCED.replace(" code-bash", " maker-bash"), "code-write", "code-bash"
+    ) == ["m: no Bash hook calling the guard with code-bash"]
+    assert maker_problems(
+        "m", FENCED.replace("claude_guard.py", "guard.py"), "code-write", "code-bash"
+    ) == [
+        "m: no Bash hook calling the guard with code-bash",
         "m: no Write|Edit hook calling the guard with code-write",
     ]
 
@@ -134,8 +145,25 @@ def test_every_maker_agent_is_fenced() -> None:
     problems = []
     for name in names:
         text = (AGENTS / f"{name}.md").read_text(encoding="utf-8")
-        problems += maker_problems(name, text, LANES[name])
+        write_mode, bash_mode = LANES[name]
+        problems += maker_problems(name, text, write_mode, bash_mode)
     assert problems == []
+
+
+def test_each_maker_hook_names_its_own_bash_mode_and_not_the_old_one() -> None:
+    for name, (_, bash_mode) in LANES.items():
+        text = (AGENTS / f"{name}.md").read_text(encoding="utf-8")
+        bash_hooks = [command for matcher, command in hooks_of(text) if matcher == "Bash"]
+        assert bash_hooks == [guard_command(bash_mode)], name
+        assert "maker-bash" not in text, name
+
+
+def test_the_new_guard_and_gate_scripts_are_protected() -> None:
+    assert {
+        "scripts/run_gates.py",
+        "scripts/lane_fingerprint.py",
+        "scripts/guard_moves.py",
+    } <= set(PROTECTED_SCRIPTS)
 
 
 def test_the_lanes_equal_the_profile_paths() -> None:

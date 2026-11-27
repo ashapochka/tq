@@ -1,7 +1,7 @@
 ---
 description: Architecture review of a change, an audit of the whole application, or an ADR draft, with the solution-architect agent
 argument-hint: [review [<change-name> | since <rev>] | audit | decide <question>]
-allowed-tools: Bash(uv run python scripts/architecture_candidates.py *) Bash(git log *) Bash(uv run pytest tests/unit/test_arch_docs.py) Read Grep Glob
+allowed-tools: Bash(uv run python scripts/architecture_candidates.py *) Bash(uv run python scripts/review_diff.py *) Bash(git log *) Bash(uv run pytest tests/unit/test_arch_docs.py) Read Grep Glob
 ---
 
 Run the solution architect. Scope: `$ARGUMENTS`. The first word is the mode: `review`
@@ -21,7 +21,13 @@ Run the solution architect. Scope: `$ARGUMENTS`. The first word is the mode: `re
 3. Start the `solution-architect` agent, with the run description `[<change-name>] architect`
    (`[adhoc]` without a change). Give it the mode, the scope (the change name or
    revision range, or the question for `decide`), the full output of step 2, and
-   the backlog line (`Backlog items this run serves: <IDs>`, see `change-lifecycle`, Starting agents; `none` without a change). For `decide`,
+   the backlog line (`Backlog items this run serves: <IDs>`, see `change-lifecycle`, Starting agents; `none` without a change). For `review`,
+   also the path of the diff: reuse the code review's diff file if the change has one,
+   otherwise write it with `uv run python scripts/review_diff.py full <base> <out> <snapshot>`
+   in the session scratchpad, `<base>` the `--since` value of step 1 (`<first commit>~1`,
+   `<rev>` or `HEAD`). For a rerun after fixes, give instead the diff since the review
+   snapshot (`uv run python scripts/review_diff.py since <snapshot> <out>`) and the list of
+   findings fixed. For `decide`,
    also give it the reading list: the files the question names, the ADRs it extends, and
    `docs/architecture/drivers.md`; tell it to read other files only where one of those cites
    them (an unbounded `decide` once cost 66 tool calls). Do not give it

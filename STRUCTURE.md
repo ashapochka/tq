@@ -26,6 +26,7 @@ roles are agents listed in `docs/team/roster.md`.
 | What each agent run did, per backlog item | `docs/team/work-records.csv` (from each run's work record and its tool calls) | `scripts/agent_costs.py harvest` |
 | Retros and tier changes | `docs/team/retro-log.md`, with `docs/team/.retro` | the Lead |
 | Who does what, tiers | `docs/team/roster.md` | the Lead (retro rules) |
+| What the team learned, and why | `docs/team/lessons.md` | the Lead (retro, CLOSE; ADR-20) |
 | Project facts for the agents | `docs/team/profile.md` | the Lead |
 | Conventions | `CLAUDE.md`, `.claude/rules/*.md` | the user and the Lead |
 | The user's real tasks | `~/.local/share/tq/tq.db`, outside the repository; never touched by tests or agents | `tq` |
@@ -83,7 +84,7 @@ roles are agents listed in `docs/team/roster.md`.
 - `.claude/commands/`: slash commands that start agents: /architect, /deliver, /qa, /spec-review and /stack.
 - `.claude/rules/`: conventions that load when matching files are touched.
 - `.claude/settings.json`: the project hook that asks before `tq` touches the real database.
-- `docs/team/`: the team's records: `docs/team/profile.md` (project facts), `docs/team/roster.md` (roles, RASI, tiers, guardrails), `docs/team/agent-runs.csv` (the cost ledger), `docs/team/work-records.csv` (the work records), `docs/team/prices.json` (list prices), `docs/team/retro-log.md` and `docs/team/.retro` (retros and the archives they covered).
+- `docs/team/`: the team's records: `docs/team/profile.md` (project facts), `docs/team/roster.md` (roles, RASI, tiers, guardrails), `docs/team/agent-runs.csv` (the cost ledger), `docs/team/work-records.csv` (the work records), `docs/team/prices.json` (list prices), `docs/team/retro-log.md` and `docs/team/.retro` (retros and the archives they covered), `docs/team/lessons.md` (what the team learned, ADR-20).
 - `CLAUDE.md`: the project instructions every session reads: gates, workflow, safety, lessons.
 
 ## Tooling
@@ -91,6 +92,7 @@ roles are agents listed in `docs/team/roster.md`.
 - `scripts/`: project tools, held to the same gates as the product.
 - `scripts/qa_run.py`: the QA runner; every scenario gets a throwaway data directory.
 - `scripts/qa_lib/`: the QA runner's library.
+- `scripts/review_diff.py`: writes a change's diff for the reviewers, and later only the diff since that review.
 - `scripts/agent_costs.py`: harvests agent runs into the cost ledger and the work records, and reports costs and work per backlog item.
 - `scripts/team_lib/`: the cost tool's library (transcripts, prices, ledger, work records with their grammar and report cells, the shared CSV file helper).
 - `scripts/architecture_candidates.py`: what the architect should look at, and the structural trigger for a review.
@@ -98,8 +100,11 @@ roles are agents listed in `docs/team/roster.md`.
 - `scripts/spec_review_candidates.py`: what the spec reviewer should look at.
 - `scripts/check_traceability.py`: the gate that every spec scenario has a Gherkin scenario.
 - `scripts/claude_guard.py`: the hook guard: real-database protection and the QA lanes.
-- `scripts/guard_makers.py`: the hook guard's maker lanes (ADR-19).
+- `scripts/guard_makers.py`: the hook guard's maker lanes: writes, gates and Bash per lane (ADR-19).
 - `scripts/guard_shell.py`: shell-command reading shared by the guards.
+- `scripts/guard_moves.py`: which moves and deletes a maker may run in its own lane (ADR-19).
+- `scripts/run_gates.py`: the gate command: every gate in one run, one summary line each (ADR-19).
+- `scripts/lane_fingerprint.py`: saves, checks and restores everything outside a maker's lane (ADR-19).
 
 ## Configuration
 

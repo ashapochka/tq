@@ -20,15 +20,33 @@ def is_read_only_git(words: list[str]) -> bool:
     return reads and not any(word.startswith("--output") for word in words)
 
 
+# For a command that cannot be split: tq as a command word, at a line start or after a shell
+# operator, optionally after assignments and with a path prefix (design 4b).
+# Wrappers may come before it, each with its options, as in the splittable reading.
+_WRAPPER_WORDS = "|".join(sorted(_WRAPPERS | {"uvx"})) + r"|uv\s+run"
+_SETTINGS = r"(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*"
+_TQ_COMMAND = re.compile(
+    r"(?:^|[;&|(`]|\$\()\s*"
+    + _SETTINGS
+    + rf"(?:(?:{_WRAPPER_WORDS})\s+(?:-\S*\s+)*"
+    + _SETTINGS
+    + r")*(?:\S*/)?tq(?=\s|$|[;&|)`])",
+    re.MULTILINE,
+)
+_TQ_MODULE = re.compile(r"tq\.cli|-m\s+tq\b")
+
+
 def runs_tq_without_sandbox(command: str) -> bool:
     """Whether a command runs ``tq`` and sets no ``XDG_DATA_HOME`` for it.
 
-    A command that cannot be read (an unbalanced quote) counts as running tq if the
-    word appears in it at all, so that the guard asks instead of guessing.
+    A command that cannot be read (an unbalanced quote, as in a heredoc with an
+    apostrophe) counts as running tq when tq appears as a command word on any line, or as
+    ``tq.cli`` or ``-m tq``. A ``tq`` inside a path (``src/tq/x.py``) or later in a line
+    does not count: asking for those stopped the user on nearly every edit.
     """
     tokens = _tokens(command)
     if tokens is None:
-        return bool(re.search(r"\btq\b", command))
+        return bool(_TQ_COMMAND.search(command) or _TQ_MODULE.search(command))
     if any(_sets_data_home(token) for token in tokens):
         return False
     return any(_runs_tq(segment) for segment in _segments(tokens))

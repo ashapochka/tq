@@ -1,7 +1,7 @@
 ---
 description: Build, verify and report a proposed change up to the acceptance report (G2), following the change-lifecycle skill
 argument-hint: <change-name>
-allowed-tools: Bash(uv sync) Bash(uv run ruff *) Bash(uv run mypy) Bash(uv run pytest *) Bash(uv run python scripts/check_traceability.py) Bash(uv run python scripts/architecture_candidates.py *) Bash(uv run python scripts/spec_review_candidates.py *) Bash(uv run python scripts/qa_run.py *) Bash(uv run python scripts/agent_costs.py *) Bash(openspec instructions *) Bash(openspec validate *) Bash(openspec status *) Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git ls-files *) Bash(find src scripts tests -name __pycache__ -type d -prune -exec rm -rf {} +) Read Grep Glob Edit Write
+allowed-tools: Bash(uv sync) Bash(uv run ruff *) Bash(uv run mypy) Bash(uv run pytest *) Bash(uv run python scripts/check_traceability.py) Bash(uv run python scripts/architecture_candidates.py *) Bash(uv run python scripts/spec_review_candidates.py *) Bash(uv run python scripts/qa_run.py *) Bash(uv run python scripts/agent_costs.py *) Bash(uv run python scripts/run_gates.py) Bash(uv run python scripts/run_gates.py *) Bash(uv run python scripts/lane_fingerprint.py *) Bash(uv run python scripts/review_diff.py *) Bash(openspec instructions *) Bash(openspec validate *) Bash(openspec status *) Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git ls-files *) Bash(find src scripts tests -name __pycache__ -type d -prune -exec rm -rf {} +) Read Grep Glob Edit Write
 ---
 
 Deliver the change `$ARGUMENTS`. Load the `change-lifecycle` skill and follow its phases
@@ -11,8 +11,9 @@ escalation as the skill defines it.
 
 1. Run `openspec instructions apply --change "$ARGUMENTS" --json` and build the tasks by
    the skill's BUILD loop: the `test-engineer` agent writes the red tests, you confirm
-   them, the `software-engineer` agent turns them green, and you check the other lane and
-   run every gate in `CLAUDE.md`. Tick each task when its group passes.
+   them, the `software-engineer` agent turns them green, and you check the other lane with
+   `uv run python scripts/lane_fingerprint.py` and run every gate with
+   `uv run python scripts/run_gates.py`. Tick each task when its group passes.
 2. VERIFY as the skill says: the `code-reviewer` agent on the diff, the `ux-reviewer` agent
    when user-visible text changed, the architecture
    trigger check and `/architect review` if it fires, `/qa $ARGUMENTS`, and the proposed

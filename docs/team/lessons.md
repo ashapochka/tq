@@ -1,0 +1,238 @@
+# Team lessons
+
+What the agent team has learned, why, and where each lesson is applied (ADR-20). This file
+holds the reason and the evidence; the rule itself lives where it is applied, and an entry
+points there without copying it. It is part of the team core and travels with it: on a new
+project, each `adapter` line is a step for the new adapter, and that project's first retro
+reviews every entry, because the evidence comes from here.
+
+Format, checked by `tests/unit/test_team_docs.py`:
+
+- Heading `## L-nn <title>`; numbers increase and are never reused.
+- Fields in this order:
+  - `kind`: `lesson`, `practice` or `user-correction`;
+  - `status`: `applied`, `trial until R-nn`, or `retired at R-nn: <reason>`;
+  - `since`: `YYYY-MM-DD, <source>` (a retro ID, a gate of a named change, or `inherited`);
+  - `evidence`: figures or quotes with where they come from, readable without the retro log;
+  - `applied in`: one sub-item per place, `core: <path> (<part>)` or
+    `adapter: <path> (<part>); on a new project: <how to reproduce it, and measure it>`.
+- An entry is added when the Lead acts on a retro observation, when the user corrects or
+  sets the workflow (in the same turn, or right after an open maker run's fingerprint check,
+  and by that change's CLOSE at the latest), and for every practice
+  a change introduces (as a trial). Tier moves, architecture decisions and product behavior
+  are not entries. The retro reviews every trial that is due (`change-lifecycle`, LEARN).
+
+## L-01 Start each change in a fresh Lead session
+- kind: lesson
+- status: applied
+- since: 2026-11-27, R-02
+- evidence: after moving from one long session to a fresh session per change, the Lead's share of the team's cost fell from 83% to 64%, to about 10 USD per change; in a long session every call re-reads everything earlier changes left in the context
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting a change)
+
+## L-02 Measure the Lead's first call, and turn off what the project does not use
+- kind: practice
+- status: applied
+- since: 2026-11-27, B-44 after R-02
+- evidence: the Lead's first call read about 106,000 tokens before any work, against about 11,000 for a subagent, and every later call re-reads that prefix; most of it was user-level plugin, connector and skill listings unrelated to the project; turning those off for the project only cut the first call to 42,363 tokens (-60%), an estimated 1.5 to 2 USD per change
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting a change)
+  - adapter: `docs/team/profile.md` (Scripts: agent costs, `report --run` prints the first call); on a new project: in the user's personal, git-ignored local settings, turn off synced plugins and skills and the hosted connectors the project does not use and hide unused skills, then start a fresh session and check the first call with the cost report; the team never writes these settings itself
+
+## L-03 Checkers think on stronger models, makers build on cheaper ones
+- kind: user-correction
+- status: applied
+- since: 2026-11-26, the user at add-team-lifecycle; confirmed at R-01
+- evidence: the user's principle: the Lead, the reviewers and the architect judge and control, so they run on opus; the builders and QA do the daily work on sonnet; makers never go above sonnet
+- applied in:
+  - core: `docs/team/roster.md` (Tiers, Guardrails)
+
+## L-04 Reviewers stay on the stronger models
+- kind: user-correction
+- status: applied
+- since: 2026-11-27, the G1 of speed-up-change-turnaround
+- evidence: the rule decided R-02's escalation (a UX reviewer trial one step down would have moved a reviewer from opus to sonnet, saving about 0.15 USD per change) but was written in no file; the user made it a guardrail: every checker except the QA engineer defaults to opus or above
+- applied in:
+  - core: `docs/team/roster.md` (Guardrails)
+
+## L-05 No fable for code review or decision drafts
+- kind: user-correction
+- status: applied
+- since: 2026-11-26, the user after add-team-lifecycle and fix-database-errors
+- evidence: a decision draft on fable cost 4.16 USD and a code review on fable 3.62 USD, against about 0.6 and 0.9 on opus, and the user judged they added too little ("opus is enough"); fable stays a per-spawn raise for the architect's audit only
+- applied in:
+  - core: `docs/team/roster.md` (Tiers, Guardrails)
+
+## L-06 The stack evaluator stays at high effort
+- kind: lesson
+- status: applied
+- since: 2026-11-26, the first stack evaluation
+- evidence: its one run at medium effort mis-added the totals of its own scoring table
+- applied in:
+  - core: `docs/team/roster.md` (Tiers)
+
+## L-07 A maker's escape is a defect found after acceptance
+- kind: user-correction
+- status: applied
+- since: 2026-11-27, R-02
+- evidence: the user's answer at R-02: a finding during build or verify is the designed check on a maker, not an escape; only a defect in its lane found after G2, by QA or the user, counts against its tier
+- applied in:
+  - core: `docs/team/roster.md` (Retro rules)
+
+## L-08 Give a decision draft a reading list
+- kind: lesson
+- status: applied
+- since: 2026-11-26, add-team-lifecycle
+- evidence: an architect decision draft with no reading list took 66 tool calls; with a list of the files the question names, the decisions it extends and the quality drivers, the draft of ADR-20 took 22
+- applied in:
+  - adapter: `.claude/commands/architect.md` (step 3, decide); on a new project: the command that starts the architect's decide mode passes the same reading list
+
+## L-09 A scenario whose outcome only says something is absent passes before the code exists
+- kind: lesson
+- status: applied
+- since: 2026-11-24, inherited
+- evidence: such a test is green before any code is written, so it proves nothing; adding one positive expectation makes it fail for the right reason
+- applied in:
+  - core: `.claude/skills/spec-writing/SKILL.md` (outcomes)
+  - adapter: `CLAUDE.md` (Lessons learned); on a new project: keep the line in the project instructions
+
+## L-10 Tests pin the time zone and the data directory
+- kind: lesson
+- status: applied
+- since: 2026-11-24, inherited
+- evidence: tests that read the machine's time zone or data directory passed on one machine and failed on another, and could touch the user's real data
+- applied in:
+  - adapter: `.claude/rules/testing.md` (hermetic tests); on a new project: fixtures pin every environment input the product reads
+
+## L-11 No lint or type suppression without a written reason
+- kind: lesson
+- status: applied
+- since: 2026-11-24, inherited
+- evidence: an unexplained suppression hides a real error and cannot be reviewed later
+- applied in:
+  - adapter: `CLAUDE.md` (Lessons learned); on a new project: keep the line in the project instructions
+
+## L-12 Do not narrow specified behavior to make a task fit; raise it
+- kind: lesson
+- status: applied
+- since: 2026-11-24, inherited
+- evidence: dropping or deferring part of a scenario silently changes the contract the user approved
+- applied in:
+  - adapter: `CLAUDE.md` (Lessons learned); on a new project: keep the line in the project instructions
+
+## L-13 A maker's lane includes moving and deleting its own files
+- kind: lesson
+- status: applied
+- since: 2026-11-27, split-cli-service-store
+- evidence: the maker guard refused moves and deletes, so a module split stopped until the user deleted the old file by hand
+- applied in:
+  - adapter: `docs/team/profile.md` (Paths: guard roles, the maker guard's Bash modes); on a new project: the maker guard allows moving and deleting files whose every path is inside the running maker's lane
+
+## L-14 Reviews start from the diff
+- kind: practice
+- status: trial until R-03
+- since: 2026-11-27, speed-up-change-turnaround
+- evidence: in add-work-records the code reviewer read six whole modules and a command for its first pass (878,028 tokens, 1.01 USD); baseline for R-03: code review 1.84 USD per change for two passes, architect 1.20 USD for two runs (split-cli-service-store); confirm if cost falls and accepted findings do not
+- applied in:
+  - core: `.claude/skills/diff-first-reading/SKILL.md`
+  - core: `.claude/agents/code-reviewer.md` (What you read first)
+  - core: `.claude/agents/solution-architect.md` (What you read first, review)
+  - core: `.claude/agents/spec-reviewer.md` (delta specs)
+  - core: `.claude/agents/ux-reviewer.md` (What you read)
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (VERIFY: every reviewer, the prompt audit)
+
+## L-15 The fixes pass reviews the fix diff
+- kind: practice
+- status: trial until R-03
+- since: 2026-11-27, speed-up-change-turnaround
+- evidence: the fixes pass cost as much as the first pass (0.92 and 0.92 USD in split-cli-service-store) although it had far less to review; it once found 2 new majors (add-builder-agents), so it stays, on the fix diff
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (VERIFY)
+  - adapter: `docs/team/profile.md` (Scripts: review diff); on a new project: a command that writes the diff since the reviewed snapshot
+
+## L-16 State signatures and exact output before the build starts
+- kind: practice
+- status: trial until R-03
+- since: 2026-11-27, speed-up-change-turnaround
+- evidence: in add-work-records, 3 of 4 test-engineer groups went back once, with 9 spec-doubts about signatures, labels and output formats the design had not stated; each bounce costs a maker run, several Lead calls and wall-clock time; baseline for R-03: 3 of 4 groups bounced
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (BUILD, design-ready check)
+  - adapter: `openspec/config.yaml` (design rules); on a new project: the design template asks for signatures and exact output
+
+## L-17 One command per Lead check
+- kind: practice
+- status: trial until R-03
+- since: 2026-11-27, speed-up-change-turnaround
+- evidence: R-02: about 10 of the 27 minutes from G1 to G2 were the Lead working alone (gates one by one; listing, hashing and snapshotting the other lane around each maker run), and every step is a call that re-reads the Lead's whole context; baseline for R-03: Lead 9.42 USD over 116 calls, about 7.4 after the context trim; G1 to G2 27 minutes
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (BUILD, VERIFY)
+  - adapter: `docs/team/profile.md` (Scripts: gate command, lane fingerprint, review diff); on a new project: one command that runs every gate in parallel with a summary, one that saves, checks and restores the other lane, one that writes the review diff
+
+## L-18 Keep conclusions in the Lead's context, not raw files
+- kind: practice
+- status: trial until R-03
+- since: 2026-11-27, speed-up-change-turnaround
+- evidence: in split-cli-service-store about 20,000 tokens of whole modules and archived changes read during the proposal stayed in the Lead's context and were re-read on about 90 later calls; a search agent returns the conclusion instead
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (INTAKE and PROPOSE)
+
+## L-19 Record the user's workflow corrections in the core
+- kind: user-correction
+- status: applied
+- since: 2026-11-27, the proposal of speed-up-change-turnaround
+- evidence: the user: "remember my intent to shape a reusable team step by step, so make sure the lessons learnt, best practices, and workflow corrections are properly recorded to be reproduced"; before this, two lessons and one user rule were in no core file
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting a change, CLOSE, LEARN)
+  - core: `docs/team/lessons.md`
+
+## L-20 A guard asks only when the action is really risky
+- kind: user-correction
+- status: applied
+- since: 2026-11-27, the BUILD of speed-up-change-turnaround
+- evidence: the user: "stop asking me with pre tool use confirmations everytime"; the real-data guard asked whenever a command it could not split (any multi-line heredoc with an apostrophe) named the product anywhere, even inside a source path, so nearly every Lead edit made through the shell stopped for the user; each prompt makes the whole team wait
+- applied in:
+  - adapter: `docs/team/profile.md` (Paths: guard roles, the real-data guard's fallback for a command that cannot be split); on a new project: a guard's fail-safe matches the risky action itself (the product run as a command), not a word that also appears in paths
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting a change: the Lead edits files with its file tools, not shell heredocs)
+
+## L-21 Group tasks by who makes them green, and merge small groups
+- kind: practice
+- status: trial until R-03
+- since: 2026-11-27, speed-up-change-turnaround
+- evidence: add-work-records ran 7 test-engineer and 5 software-engineer runs for 4 task groups, and each maker run costs the Lead a guard, a check and a red confirmation; in speed-up-change-turnaround one test-engineer run served three groups; baseline for R-03: maker runs per task group (add-work-records 12 for 4)
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (INTAKE and PROPOSE step 3; BUILD step 2)
+  - adapter: `openspec/config.yaml` (tasks rules); on a new project: the tasks template states the grouping rule
+
+## L-22 List every maker edit to the gate tests and lifecycle tools at G2
+- kind: user-correction
+- status: applied
+- since: 2026-11-27, R-02
+- evidence: the user at R-02 chose "visible, not protected": protecting the tests that police lanes, coverage and size limits would move that writing to the Lead, the costliest role, yet a maker could loosen them inside its own lane unseen
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (G2, Maker edits to watched paths)
+  - adapter: `docs/team/profile.md` (Paths: watched at G2); on a new project: list the gate and fitness tests and the lifecycle tools inside the makers' lanes
+
+## L-23 The code reviewer and the architect split rule findings by scope
+- kind: practice
+- status: trial until R-03
+- since: 2026-11-27, speed-up-change-turnaround
+- evidence: R-02 saw one stale-rule finding reported by both; the code reviewer keeps rules about code inside a module, the architect rules about structure across modules, and the code reviewer keeps both when no architecture review runs; baseline for R-03: duplicate findings per change (R-02: 1 in 4 changes)
+- applied in:
+  - core: `.claude/agents/code-reviewer.md` (rule-violation)
+  - core: `.claude/agents/solution-architect.md` (What you read first: the lane; rule-violation)
+
+## L-24 Audit prompt and team-record edits from their diff, read-only
+- kind: practice
+- status: trial until R-03
+- since: 2026-11-27, speed-up-change-turnaround
+- evidence: the prompt audit was the costliest single run at R-02 (2.62 and 1.65 USD) and had no written brief; in speed-up-change-turnaround it read a 624-line diff and raised 16 findings, 5 major
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (VERIFY, Prompt audit)
+
+## L-25 Task ids are plain numbers
+- kind: lesson
+- status: applied
+- since: 2026-11-27, the G2 of speed-up-change-turnaround
+- evidence: the Lead numbered groups added during the build 1b and 3b; the work-record grammar reads only numbers joined by dots, so 4 of 11 agent runs lost their task link in the work records (their cost stayed in the ledger)
+- applied in:
+  - adapter: `openspec/config.yaml` (tasks rules); on a new project: the tasks template numbers groups and tasks with plain numbers, matching the work-record grammar

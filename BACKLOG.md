@@ -121,7 +121,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-29 Architecture skills for the solution architect: ATAM, ADD, C4, Views and Beyond, effort estimation, risk assessment
 - kind: tooling
-- trigger: the next change, with B-41 folded in (retro R-02, 2026-11-27: both edit reviewer agent files, so one prompt audit covers both)
+- trigger: the change after the turn-around change for B-39 (reordered by the user on 2026-11-27 after retro R-02: the turn-around work goes first; B-41 moved into that change, which has its own prompt audit)
 - origin: user request, 2026-11-27
 - why: the architect reviews conformance and drafts ADRs but has no written method for evaluating trade-offs against quality drivers (ATAM), designing from drivers (ADD), describing structure at fixed zoom levels (C4) or by views with their rationale (Views and Beyond), estimating a change's effort (the G1 brief's Size is a guess today) or keeping a risk register with likelihood, impact and mitigation; each becomes a core skill under ADR-17 (no project facts, no tools), loaded through the architect's `skills:` list and, for estimation and risk, by the Lead at PROPOSE; check first whether the user-level `arch-docs` skill and `architecture-writer` agent already cover part of it, and reuse rather than copy; the prompt audit applies (a skill edit counts as an agent edit); decided at retro R-02: load the method skills only for `audit` and `decide`, not for `review`, so a routine review does not grow
 - added: 2026-11-27
@@ -156,21 +156,21 @@ not work in progress (that is an OpenSpec change).
 
 ### B-37 Keep the gate and fitness tests out of the test engineer's reach, or make their changes visible
 - kind: decision
-- trigger: the lifecycle change for B-39, the next change after B-29 (decided at retro R-02, 2026-11-27)
+- trigger: the lifecycle change for B-39, the next change (reordered by the user on 2026-11-27 after retro R-02: the turn-around work goes first)
 - origin: code review of add-builder-agents (seen in passing), 2026-11-27
 - why: ADR-19 reserves the guard and gate scripts to the Lead, but the tests that police the lanes, the coverage floor and the size limits sit in the test engineer's lane; a maker could loosen them within its own lane, and the fingerprint would not notice; choose between protecting them in `test-write` (the Lead then writes fitness tests itself) and listing every maker change to them in G2; decide the same for lifecycle tooling inside the software engineer's lane (`scripts/architecture_candidates.py`, `scripts/qa_lib/`), which decides whether a review or QA runs (second code review, seen in passing); decided at retro R-02: make them visible, not protected: the Lead lists every maker edit to these tests and tools in the G2 report, because protecting them would move that writing to the Lead, the costliest role
 - added: 2026-11-27
 
 ### B-38 The maker fingerprint does not cover ignored paths such as the virtual environment
 - kind: tooling
-- trigger: the lifecycle change for B-39, the next change after B-29 (decided at retro R-02, 2026-11-27)
+- trigger: the lifecycle change for B-39, the next change (reordered by the user on 2026-11-27 after retro R-02: the turn-around work goes first)
 - origin: code review of add-builder-agents (second pass, hypothesis), 2026-11-27
 - why: the Lead's fingerprint lists files with `git ls-files -co --exclude-standard`, so ignored paths are not seen; maker code run by the tests could drop a `.pth` file or `sitecustomize.py` into `.venv/` and change the Lead's own gate runs unseen; options: hash the installed packages' file list (`uv pip freeze` plus the `.pth` files), or rebuild the environment with `uv sync` before the Lead's gate run; decided at retro R-02: add the `.pth`, `sitecustomize.py` and `usercustomize.py` files under `.venv/` to the fingerprint
 - added: 2026-11-27
 
 ### B-39 Shorten a change's turn-around: delegation, parallel work and other optimizations
 - kind: decision
-- trigger: the next change after B-29, with B-37, B-38 and B-43 (set at retro R-02, 2026-11-27)
+- trigger: the next change, with B-37, B-38, B-41 and B-43 (reordered by the user on 2026-11-27 after retro R-02: the turn-around work goes first)
 - origin: user request during add-work-records, 2026-11-27
 - why: explore how to cut a change's wall-clock time, and its cost where possible, without losing the quality of what is delivered; seen in add-work-records: the BUILD runs strictly one maker at a time, although task groups 1 and 2 were independent; the Lead cannot edit its own files while a maker runs, because any edit outside the maker's lane changes the fingerprint; three of the four test-engineer runs went back once for design gaps (unstated signatures, labels, output format) that a tighter design or a design check before BUILD might have caught; the prompt audit, code review and QA wait for each other; options to weigh include parallel task groups in separate lanes or worktrees, a lane-scoped fingerprint, a short design review before BUILD, batching small task groups, and running independent VERIFY checks together; the work records (B-30) and the cost ledger give the before-and-after evidence; retro R-02 narrowed it to: one gate command that runs the gates in parallel and prints a short summary, merging small task groups, checking signatures and output formats in the design before BUILD, and scoping the fixes-pass review to the fix diff
 - added: 2026-11-27
@@ -184,7 +184,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-41 Reviews start from the diff and widen only as needed
 - kind: tooling
-- trigger: with B-29, the next change (folded in at retro R-02, 2026-11-27)
+- trigger: with B-39, the next change (reordered by the user on 2026-11-27 after retro R-02: the turn-around work goes first; folded in with B-29 at R-02 first)
 - origin: user request during add-work-records, 2026-11-27
 - why: a review should work like a pull-request review of an engineer's work: start from the diff and read further only where a hunk needs it, which keeps reviews focused, shorter and cheaper; in add-work-records the code reviewer was given the diff but read six whole modules and the `/deliver` command "in full" (878,028 tokens, $1.01, the first pass); check the code reviewer's efficiency on the ledger and work records, then give it, and the reviewers of other artifacts (spec reviewer on delta specs, UX reviewer, solution architect's `review`, the prompt audit), a diff-first reading rule with a stated reason to widen (a caller, a contract, a test the hunk depends on), and compare cost and findings before and after; related to B-39 (turn-around)
 - added: 2026-11-27
@@ -198,9 +198,30 @@ not work in progress (that is an OpenSpec change).
 
 ### B-43 Makers cannot delete or rename a file in their own lane
 - kind: tooling
-- trigger: with B-39, the next change after B-29 (retro R-02, 2026-11-27), or the next change that moves or removes a file in the source, scripts or tests lane, whichever comes first
+- trigger: with B-39, the next change (reordered by the user on 2026-11-27 after retro R-02: the turn-around work goes first), or the next change that moves or removes a file in the source, scripts or tests lane, whichever comes first
 - origin: BUILD of split-cli-service-store, 2026-11-27
 - why: the maker guard refuses `git mv` and `rm` for both makers, so the software engineer could write `src/tq/service/tasks.py` but not remove `src/tq/service.py`; the Lead may not write the source lane and must not do what a hook refused, so the user removed it by hand; allow `git mv` and `git rm` (or `rm`) when every path named is inside the running maker's lane, with tests in `tests/unit/test_guard_makers.py`, and say in the lifecycle how a move is fingerprinted (a removed file shows in the fresh list)
+- added: 2026-11-27
+
+### B-45 Separate the team core's tools and formats from this project's team records
+- kind: decision
+- trigger: the first copy of the team core to another project, or packaging it as a plugin, whichever comes first
+- origin: `/architect decide` for speed-up-change-turnaround (F-02), 2026-11-27
+- why: ADR-17 puts per-project records in the core (the cost ledger, the work records, `.retro`, the retro log) and says the core is copied unchanged, so a copy would bring this project's runs and retros along; the retro log already names the product, and the project-term check covers only agents, skills and (from ADR-20) the lessons record; decide which `docs/team` files are copied and which start empty, in a record that names the ADR-17 sentence it changes
+- added: 2026-11-27
+
+### B-46 A path filter for the review-diff command, for the prompt audit's diff
+- kind: tooling
+- trigger: the next change that edits `scripts/review_diff.py`, or the second change in which the Lead builds the prompt audit's diff by hand, whichever comes first
+- origin: prompt audit of speed-up-change-turnaround (PA-11), 2026-11-27
+- why: the lifecycle gives the prompt audit the diff of the agent, skill, command and team-record files only, but `review_diff.py full` has no path filter, so the Lead builds that diff by hand with `git diff` plus `git diff --no-index` for each new file; add `-- <paths>` to `full` and `since`, and name it in the lifecycle
+- added: 2026-11-27
+
+### B-47 Four small fixes to the Lead's new commands, from the fixes-pass review
+- kind: code
+- trigger: the next change that edits `scripts/run_gates.py`, `scripts/lane_fingerprint.py` or `scripts/guard_moves.py`
+- origin: code review of speed-up-change-turnaround (fixes pass, F-02, F-03, F-04, F-06), 2026-11-27
+- why: (1) `run_gates.py` decodes gate output with the locale's encoding, so under a non-UTF-8 locale a test and UTF-8 output break: add `encoding="utf-8"`; (2) the standard-library-name rule in `guard_moves.py` refuses any extension (`scripts/json.pyc`, a `.so`), which is safer but unstated and untested: the mutation `first.split(".", 1)[0]` to `first.removesuffix(".py")` survived all 340 guard tests; add the cases and say so in the guard's docstring; (3) `lane_fingerprint.py` reports a git failure without git's own reason: append its stderr; (4) `run_gate`'s tuple assignment with an inline conditional reads better as two lines
 - added: 2026-11-27
 
 ## Done

@@ -9,7 +9,7 @@ opinion"):
 * ``qa-bash``: for the QA agent's Bash tool. Only the QA runner and read-only
   ``git`` commands are allowed; everything else is denied.
 * ``qa-write``: for the QA agent's Write and Edit tools. Only files under ``qa/``.
-* ``test-write``, ``code-write`` and ``maker-bash``: the maker agents' lanes, decided
+* ``test-write``, ``code-write``, ``test-bash`` and ``code-bash``: the maker agents' lanes, decided
   in ``guard_makers`` (ADR-19).
 
 Any failure inside the guard fails safe: ``ask`` for the project hook, ``deny`` for

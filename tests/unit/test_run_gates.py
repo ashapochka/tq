@@ -1,0 +1,396 @@
+"""Tests of the gate command (ADR-19): all gates in one run, one summary line each.
+
+``uv sync`` runs first and alone; the other gates run at the same time, each in its own
+subprocess. The tests give fake gates (small ``python -c`` commands) to ``run_all`` and
+``report``; ``main`` is tested with ``GATES`` replaced, and the real gates are never run.
+"""
+
+import re
+import shlex
+import sys
+import tempfile
+from pathlib import Path
+
+import pytest
+
+import run_gates
+from run_gates import GATES, Gate, Result, main, report, run_all, run_gate, summary
+from support.team_files import ROOT
+
+PROFILE = ROOT / "docs" / "team" / "profile.md"
+WAIT = (
+    "import os, sys, time\n"
+    "def wait_for(path):\n"
+    "    for _ in range(200):\n"
+    "        if os.path.exists(path):\n"
+    "            return True\n"
+    "        time.sleep(0.05)\n"
+    "    return False\n"
+)
+
+
+def py(name: str, code: str) -> Gate:
+    """A fake gate that runs a few lines of Python."""
+    return Gate(name, (sys.executable, "-c", code))
+
+
+def ok(name: str, text: str = "fine") -> Gate:
+    return py(name, f"print({text!r})")
+
+
+def fail(name: str, text: str = "broken") -> Gate:
+    return py(name, f"print({text!r}); raise SystemExit(1)")
+
+
+def result(name: str, status: str, seconds: float, output: str) -> Result:
+    return Result(Gate(name, ("x",)), status, seconds, output)
+
+
+def log_files(logs: Path) -> list[Path]:
+    """The log files of a run, in the order of the gates they belong to."""
+    found = sorted(logs.iterdir(), key=lambda path: int(path.name.split("-", 1)[0]))
+    assert all(re.fullmatch(r"\d+-[\w.+-]+\.log", path.name) for path in found), found
+    return found
+
+
+# --- the real gates -------------------------------------------------------------
+
+
+def test_the_gates_equal_the_profile_gates_in_order() -> None:
+    section = PROFILE.read_text(encoding="utf-8").split("## Gates", 1)[1].split("\n## ", 1)[0]
+    commands = [
+        tuple(shlex.split(match[1]))
+        for line in section.splitlines()
+        if (match := re.match(r"^- `([^`]+)`", line))
+    ]
+    assert [gate.argv for gate in GATES] == commands
+    assert len(GATES) == 7
+    assert GATES[0].argv == ("uv", "sync")
+
+
+def test_the_gate_names_are_the_short_names_of_the_report() -> None:
+    assert [gate.name for gate in GATES] == [
+        "uv sync",
+        "ruff check",
+        "ruff format --check",
+        "mypy",
+        "pytest --cov",
+        "traceability",
+        "openspec validate",
+    ]
+
+
+# --- one gate ---------------------------------------------------------------------
+
+
+def test_a_passing_gate_is_ok_and_its_output_is_logged(tmp_path: Path) -> None:
+    log = tmp_path / "g.log"
+    found = run_gate(ok("g", "hello"), tmp_path, log)
+    assert (found.status, found.output) == ("ok", "hello\n")
+    assert found.gate.name == "g"
+    assert log.read_text(encoding="utf-8") == "hello\n"
+
+
+def test_a_failing_gate_is_fail(tmp_path: Path) -> None:
+    found = run_gate(fail("g", "boom"), tmp_path, tmp_path / "g.log")
+    assert (found.status, found.output) == ("FAIL", "boom\n")
+
+
+def test_stdout_and_stderr_go_to_one_output(tmp_path: Path) -> None:
+    code = "import sys; print('out', flush=True); print('err', file=sys.stderr)"
+    found = run_gate(py("g", code), tmp_path, tmp_path / "g.log")
+    assert found.output.splitlines() == ["out", "err"]
+
+
+def test_a_gate_runs_in_the_given_directory_with_the_callers_environment(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("GATE_PROBE", "from-the-caller")
+    code = "import os; print(os.getcwd()); print(os.environ['GATE_PROBE'])"
+    found = run_gate(py("g", code), tmp_path, tmp_path / "g.log")
+    assert found.output.splitlines() == [str(tmp_path.resolve()), "from-the-caller"]
+
+
+def test_the_time_of_a_gate_is_measured(tmp_path: Path) -> None:
+    slow = run_gate(py("g", "import time; time.sleep(0.3)"), tmp_path, tmp_path / "g.log")
+    assert 0.25 <= slow.seconds < 5
+
+
+def test_a_gate_that_cannot_start_fails_with_a_message_and_a_log(tmp_path: Path) -> None:
+    # F-04: an OSError is a FAIL, not a traceback.
+    log = tmp_path / "g.log"
+    found = run_gate(Gate("g", ("no-such-program-xyz", "--flag")), tmp_path, log)
+    assert found.status == "FAIL"
+    assert found.output.startswith("cannot run no-such-program-xyz: ")
+    assert found.output.endswith("\n")
+    assert log.read_text(encoding="utf-8") == found.output
+
+
+def test_the_output_of_a_gate_is_decoded_with_replacement(tmp_path: Path) -> None:
+    code = "import sys; sys.stdout.buffer.write(b'ok\\xff\\n')"
+    found = run_gate(py("g", code), tmp_path, tmp_path / "g.log")
+    assert found.status == "ok"
+    assert found.output == "ok�\n"
+
+
+# --- all gates --------------------------------------------------------------------
+
+
+def test_a_gate_that_cannot_start_does_not_stop_the_others_from_reporting(tmp_path: Path) -> None:
+    gates = [ok("sync"), Gate("broken", ("no-such-program-xyz",)), ok("after", "fine")]
+    logs = tmp_path / "logs"
+    logs.mkdir()
+    results = run_all(gates, tmp_path, logs)
+    assert [r.status for r in results] == ["ok", "FAIL", "ok"]
+    assert results[1].output.startswith("cannot run no-such-program-xyz: ")
+    assert results[2].output == "fine\n"
+    assert len(log_files(logs)) == 3
+
+
+def test_the_results_come_in_the_given_order_and_each_gate_is_logged(tmp_path: Path) -> None:
+    slow = py("slow", "import time; time.sleep(0.4); print('slow')")
+    gates = [ok("first", "one"), slow, fail("third", "three"), ok("fourth", "four")]
+    (tmp_path / "logs").mkdir()
+    results = run_all(gates, tmp_path, tmp_path / "logs")
+    assert [r.gate.name for r in results] == ["first", "slow", "third", "fourth"]
+    assert [r.status for r in results] == ["ok", "ok", "FAIL", "ok"]
+    logs = log_files(tmp_path / "logs")
+    assert [path.read_text(encoding="utf-8") for path in logs] == [
+        "one\n",
+        "slow\n",
+        "three\n",
+        "four\n",
+    ]
+
+
+def test_the_first_gate_runs_alone_and_before_the_others(tmp_path: Path) -> None:
+    first = py(
+        "first",
+        WAIT
+        + "import time; time.sleep(0.4)\n"
+        + "if any(n.startswith('started-') for n in os.listdir('.')): sys.exit(1)\n"
+        + "open('first.done', 'w').close()\n",
+    )
+    other = (
+        "{WAIT}\nopen('started-{n}', 'w').close()\n"
+        "sys.exit(0 if os.path.exists('first.done') else 1)\n"
+    )
+    gates = [first] + [py(f"g{n}", other.format(WAIT=WAIT, n=n)) for n in range(3)]
+    logs = tmp_path / "logs"
+    logs.mkdir()
+    results = run_all(gates, tmp_path, logs)
+    assert [r.status for r in results] == ["ok", "ok", "ok", "ok"]
+
+
+def test_a_failing_first_gate_skips_the_rest_and_runs_none_of_them(tmp_path: Path) -> None:
+    gates = [
+        fail("sync", "no network"),
+        py("a", "open('a.ran', 'w').close()"),
+        py("b", "open('b.ran', 'w').close()"),
+    ]
+    logs = tmp_path / "logs"
+    logs.mkdir()
+    results = run_all(gates, tmp_path, logs)
+    assert [r.status for r in results] == ["FAIL", "skip", "skip"]
+    assert [r.gate.name for r in results] == ["sync", "a", "b"]
+    assert not (tmp_path / "a.ran").exists()
+    assert not (tmp_path / "b.ran").exists()
+
+
+def test_the_other_gates_run_at_the_same_time(tmp_path: Path) -> None:
+    def waiting(mine: str, theirs: str) -> Gate:
+        code = (
+            WAIT
+            + f"open({mine!r}, 'w').close()\n"
+            + f"sys.exit(0 if wait_for({theirs!r}) else 1)\n"
+        )
+        return py(mine, code)
+
+    gates = [ok("sync"), waiting("one.marker", "two.marker"), waiting("two.marker", "one.marker")]
+    logs = tmp_path / "logs"
+    logs.mkdir()
+    results = run_all(gates, tmp_path, logs)
+    assert [r.status for r in results] == ["ok", "ok", "ok"]
+
+
+# --- summary --------------------------------------------------------------------
+
+
+def test_the_summary_is_the_last_non_empty_line() -> None:
+    assert summary(result("ruff check", "ok", 0.1, "first\nAll checks passed!\n\n  \n")) == (
+        "All checks passed!"
+    )
+
+
+def test_the_summary_strips_equals_signs_and_spaces() -> None:
+    output = "x\n===== 3 failed, 2 passed in 1.20s =====\n"
+    assert summary(result("other", "FAIL", 1.2, output)) == "3 failed, 2 passed in 1.20s"
+
+
+def test_the_pytest_summary_adds_the_total_line_with_spaces_collapsed() -> None:
+    output = (
+        "Name   Stmts   Miss Branch BrPart    Cover\n"
+        "src/tq/a.py    10      0      2      0  100.00%\n"
+        "TOTAL        3101      0    822      0  100.00%\n"
+        "\n"
+        "============ 1012 passed in 40.10s ============\n"
+    )
+    assert summary(result("pytest --cov", "ok", 41.2, output)) == (
+        "1012 passed in 40.10s | TOTAL 3101 0 822 0 100.00%"
+    )
+
+
+def test_the_pytest_summary_adds_nothing_without_a_total_line() -> None:
+    output = "no coverage here\n====== 5 passed in 1.00s ======\n"
+    assert summary(result("pytest --cov", "ok", 1.0, output)) == "5 passed in 1.00s"
+
+
+def test_only_pytest_gets_the_total_line() -> None:
+    output = "TOTAL        3101      0    822      0  100.00%\ndone\n"
+    assert summary(result("mypy", "ok", 1.0, output)) == "done"
+
+
+# --- report -----------------------------------------------------------------------
+
+
+def seven_ok() -> list[Result]:
+    return [
+        result(gate.name, "ok", 0.9 + number, f"line\n{gate.name} fine\n")
+        for number, gate in enumerate(GATES)
+    ]
+
+
+def test_the_report_has_one_line_per_gate_then_the_total(tmp_path: Path) -> None:
+    results = seven_ok()
+    lines = report(results, tmp_path).splitlines()
+    assert len(lines) == 8
+    assert lines[-1] == f"7 of 7 gates passed. Logs: {tmp_path}"
+    width = max(len(gate.name) for gate in GATES) + 2
+    for line, found in zip(lines, results, strict=False):
+        assert line.startswith("ok".ljust(5) + " " + found.gate.name.ljust(width)), line
+        assert line.endswith(f"s  {found.gate.name} fine"), line
+
+
+def test_the_report_aligns_status_names_and_times(tmp_path: Path) -> None:
+    results = [
+        result("short", "ok", 0.9, "fine\n"),
+        result("a longer name", "FAIL", 41.24, "bad\n"),
+    ]
+    lines = report(results, tmp_path).splitlines()
+    width = len("a longer name") + 2
+    assert lines[0] == "ok".ljust(5) + " " + "short".ljust(width) + f"{0.9:6.1f}s" + "  fine"
+    second = "FAIL".ljust(5) + " " + "a longer name".ljust(width) + f"{41.2:6.1f}s" + "  bad"
+    assert lines[1] == second
+
+
+def test_a_failed_gate_prints_its_last_thirty_lines_before_the_total(tmp_path: Path) -> None:
+    output = "".join(f"row {n}\n" for n in range(1, 41))
+    results = [result("good", "ok", 0.1, "fine\n"), result("bad", "FAIL", 0.2, output)]
+    lines = report(results, tmp_path).splitlines()
+    header = lines.index("--- bad (last 30 lines) ---")
+    assert header == 2
+    assert lines[header + 1 : header + 31] == [f"row {n}" for n in range(11, 41)]
+    assert "row 10" not in lines
+    assert lines[-1] == f"1 of 2 gates passed. Logs: {tmp_path}"
+    assert len(lines) == header + 31 + 1
+
+
+def test_a_short_output_is_printed_whole_and_a_passed_gate_has_no_tail(tmp_path: Path) -> None:
+    results = [result("good", "ok", 0.1, "a\nb\n"), result("bad", "FAIL", 0.2, "x\ny\n")]
+    text = report(results, tmp_path)
+    assert "--- bad (last 30 lines) ---\nx\ny\n" in text
+    assert "--- good" not in text
+
+
+def test_every_failed_gate_gets_a_tail_in_order(tmp_path: Path) -> None:
+    results = [
+        result("one", "FAIL", 0.1, "one-out\n"),
+        result("two", "ok", 0.1, "fine\n"),
+        result("three", "FAIL", 0.1, "three-out\n"),
+    ]
+    text = report(results, tmp_path)
+    assert text.index("--- one (last 30 lines) ---") < text.index("--- three (last 30 lines) ---")
+    assert text.index("one-out") < text.index("--- three (last 30 lines) ---")
+    assert text.index("three-out") < text.index("1 of 3 gates passed.")
+    assert text.splitlines()[-1] == f"1 of 3 gates passed. Logs: {tmp_path}"
+
+
+def test_skipped_gates_show_skip_without_time_or_summary_and_do_not_count(tmp_path: Path) -> None:
+    results = [
+        result("uv sync", "FAIL", 0.5, "no network\n"),
+        result("mypy", "skip", 0.0, ""),
+        result("pytest --cov", "skip", 0.0, ""),
+    ]
+    lines = report(results, tmp_path).splitlines()
+    assert lines[1].rstrip() == "skip".ljust(5) + " mypy"
+    assert lines[2].rstrip() == "skip".ljust(5) + " pytest --cov"
+    assert "s  " not in lines[1]
+    assert lines[-1] == f"0 of 3 gates passed. Logs: {tmp_path}"
+    assert "--- mypy" not in "\n".join(lines)
+
+
+# --- main -------------------------------------------------------------------------
+
+
+def fakes(monkeypatch: pytest.MonkeyPatch, *gates: Gate) -> None:
+    monkeypatch.setattr(run_gates, "GATES", tuple(gates))
+
+
+def test_main_runs_the_gates_prints_the_report_and_exits_0(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fakes(monkeypatch, ok("uv sync", "synced"), ok("mypy", "Success: no issues"))
+    logs = tmp_path / "out"
+    assert main(["--logs", str(logs)]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert len(lines) == 3
+    assert lines[0].startswith("ok    uv sync")
+    assert lines[0].endswith("  synced")
+    assert lines[1].endswith("  Success: no issues")
+    assert lines[2] == f"2 of 2 gates passed. Logs: {logs}"
+    assert [p.read_text(encoding="utf-8") for p in log_files(logs)] == [
+        "synced\n",
+        "Success: no issues\n",
+    ]
+
+
+def test_main_exits_1_when_a_gate_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fakes(monkeypatch, ok("uv sync"), fail("mypy", "error: bad"))
+    assert main(["--logs", str(tmp_path / "out")]) == 1
+    out = capsys.readouterr().out
+    assert "--- mypy (last 30 lines) ---\nerror: bad\n" in out
+    assert "1 of 2 gates passed." in out
+
+
+def test_main_exits_1_and_skips_the_rest_when_uv_sync_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fakes(monkeypatch, fail("uv sync", "no network"), ok("mypy"))
+    assert main(["--logs", str(tmp_path / "out")]) == 1
+    out = capsys.readouterr().out
+    assert "skip  mypy" in out
+    assert "0 of 2 gates passed." in out
+
+
+def test_main_without_logs_makes_a_new_temporary_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    fakes(monkeypatch, ok("uv sync", "synced"))
+    assert main([]) == 0
+    last = capsys.readouterr().out.splitlines()[-1]
+    match = re.fullmatch(r"1 of 1 gates passed\. Logs: (.+)", last)
+    assert match
+    logs = Path(match[1])
+    assert logs.parent == tmp_path
+    assert logs.name.startswith("gates-")
+    assert [p.read_text(encoding="utf-8") for p in log_files(logs)] == ["synced\n"]
+
+
+def test_main_exits_2_on_a_usage_error(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as stop:
+        main(["--no-such-option"])
+    assert stop.value.code == 2
+    assert "usage" in capsys.readouterr().err.lower()

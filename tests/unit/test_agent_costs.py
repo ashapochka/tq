@@ -1000,3 +1000,77 @@ def test_the_harvest_message_counts_unreadable_lines_or_blocks(
     add_session(tmp_path, "s1", [response("m2", out=1), with_block("m3", bad)])
     assert script.main(["harvest", *args]) == 0
     assert "skipped 1 unreadable lines or blocks" in capsys.readouterr().out
+
+
+# --- the first call of a run -----------------------------------------------------
+
+
+def test_first_call_tokens_adds_input_cache_read_and_cache_writes_of_the_first_response(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "s.jsonl"
+    write_jsonl(
+        path,
+        [
+            {"type": "user", "message": {}},
+            response("m1", inp=1000, read=40_000, w5=1000, w1=363, out=9),
+            response("m1", inp=1000, read=40_000, w5=1000, w1=363, out=9),
+            response("m2", inp=5, read=900_000),
+        ],
+    )
+    assert transcripts.first_call_tokens(path) == 42_363
+
+
+def test_first_call_tokens_of_a_missing_transcript_is_none(tmp_path: Path) -> None:
+    assert transcripts.first_call_tokens(tmp_path / "gone.jsonl") is None
+
+
+@pytest.mark.parametrize("kind", ["session", "subagent"])
+def test_report_run_prints_the_first_call_of_the_runs_transcript(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], kind: str
+) -> None:
+    args = setup_home(tmp_path)
+    records = [
+        response("m1", inp=1000, read=40_000, w5=1000, w1=363),
+        response("m2", inp=5, read=900_000),
+    ]
+    if kind == "session":
+        add_session(tmp_path, "s2", records)
+        run_id = "s2"
+    else:
+        meta = {"agentType": "code-reviewer", "description": "[add-x] review"}
+        add_subagent(tmp_path, "s1", "a7", meta, records)
+        run_id = "a7"
+    script.main(["harvest", *args])
+    capsys.readouterr()
+    assert script.main(["report", "--run", run_id, *args]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    line = "First call: 42,363 tokens of context."
+    assert line in lines
+    assert lines.index(line) > lines.index("|---|---|---|---|---|---|---|")
+
+
+def test_report_run_without_the_transcript_says_so(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = setup_home(tmp_path)
+    add_session(tmp_path, "s2", [response("m9", inp=1_000_000)])
+    script.main(["harvest", *args])
+    (project(tmp_path) / "s2.jsonl").unlink()
+    capsys.readouterr()
+    assert script.main(["report", "--run", "s2", *args]) == 0
+    out = capsys.readouterr().out
+    assert "First call: unknown (transcript not found)." in out
+    assert "run s2" in out
+
+
+def test_report_without_run_prints_no_first_call_line(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = setup_home(tmp_path)
+    script.main(["harvest", *args])
+    capsys.readouterr()
+    assert script.main(["report", "--change", "add-x", *args]) == 0
+    out = capsys.readouterr().out
+    assert "add-x" in out
+    assert "First call" not in out

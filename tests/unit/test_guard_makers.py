@@ -10,8 +10,11 @@ from pathlib import Path
 import pytest
 
 from claude_guard import decide
+from guard_makers import CODE_ROOTS, MAKER_MODES, PROTECTED_SCRIPTS, REASONS
+from guard_moves import move_allowed
 
 PROJECT = Path(__file__).resolve().parents[2]
+BASH_MODES = ["test-bash", "code-bash"]
 
 
 def bash(command: str) -> dict[str, object]:
@@ -70,6 +73,9 @@ def test_the_software_engineer_may_write_source_and_scripts(path: str) -> None:
         "scripts/guard_makers.py",
         "scripts/guard_shell.py",
         "scripts/check_traceability.py",
+        "scripts/run_gates.py",
+        "scripts/lane_fingerprint.py",
+        "scripts/guard_moves.py",
         "src",
         "src/other.py",
     ],
@@ -123,8 +129,9 @@ def test_a_relative_or_missing_path_is_denied(mode: str) -> None:
         "git log --oneline -3",
     ],
 )
-def test_a_maker_may_run_the_gates_and_read_only_git(command: str) -> None:
-    assert kind("maker-bash", bash(command)) == "allow", command
+@pytest.mark.parametrize("mode", BASH_MODES)
+def test_a_maker_may_run_the_gates_and_read_only_git(mode: str, command: str) -> None:
+    assert kind(mode, bash(command)) == "allow", command
 
 
 @pytest.mark.parametrize(
@@ -176,13 +183,259 @@ def test_a_maker_may_run_the_gates_and_read_only_git(command: str) -> None:
         "",
     ],
 )
-def test_a_maker_is_denied_every_other_command(command: str) -> None:
-    decision = decide("maker-bash", bash(command), PROJECT)
+@pytest.mark.parametrize("mode", BASH_MODES)
+def test_a_maker_is_denied_every_other_command(mode: str, command: str) -> None:
+    decision = decide(mode, bash(command), PROJECT)
     assert decision.kind == "deny", command
     assert "gates" in decision.reason
 
 
-@pytest.mark.parametrize("mode", ["test-write", "code-write", "maker-bash"])
+# --- the gate command, moving and deleting (B-43) -------------------------------------
+
+
+def test_the_maker_modes_are_the_four_lane_modes() -> None:
+    assert MAKER_MODES == ("test-write", "code-write", "test-bash", "code-bash")
+
+
+def test_the_old_shared_bash_mode_no_longer_exists() -> None:
+    # An unknown mode asks, so a hook that still names it is never an allow.
+    assert kind("maker-bash", bash("uv run pytest")) == "ask"
+    assert "maker-bash" not in REASONS
+
+
+def test_the_new_guard_scripts_are_protected() -> None:
+    for script in ("scripts/run_gates.py", "scripts/lane_fingerprint.py", "scripts/guard_moves.py"):
+        assert script in PROTECTED_SCRIPTS, script
+        assert kind("code-write", write(str(PROJECT / script))) == "deny", script
+
+
+@pytest.mark.parametrize("mode", BASH_MODES)
+def test_a_maker_may_run_the_gate_command_with_no_options(mode: str) -> None:
+    assert kind(mode, bash("uv run python scripts/run_gates.py")) == "allow"
+
+
+@pytest.mark.parametrize("mode", BASH_MODES)
+@pytest.mark.parametrize(
+    "command",
+    [
+        "uv run python scripts/run_gates.py --logs docs",
+        "uv run python scripts/run_gates.py --logs=docs",
+        "uv run python scripts/run_gates.py -h",
+        "uv run python scripts/run_gates.py --help",
+        "uv run python scripts/run_gates.py extra",
+        "uv run python scripts/run_gates.py; rm x",
+        "uv run python scripts/run_gates.py > out",
+    ],
+)
+def test_a_maker_may_not_pass_options_to_the_gate_command(mode: str, command: str) -> None:
+    decision = decide(mode, bash(command), PROJECT)
+    assert decision.kind == "deny", command
+    assert "gates" in decision.reason
+
+
+TEST_LANE_MOVES = [
+    "git mv tests/unit/a.py tests/unit/b.py",
+    "git mv tests/unit/a.py tests/support/a.py",
+    "git rm tests/unit/a.py",
+    "git rm -q tests/unit/a.py",
+    "git rm -f tests/unit/a.py tests/unit/b.py",
+    "git rm -r tests/unit/old",
+    "git rm -q -r -f -- tests/unit/old tests/unit/a.py",
+    "git rm -- tests/unit/a.py",
+    "rm tests/unit/a.py",
+    "rm tests/unit/a.py tests/unit/b.py",
+    f"git rm {PROJECT}/tests/unit/a.py",
+    f"rm {PROJECT}/tests/unit/a.py",
+]
+CODE_LANE_MOVES = [
+    "git mv src/tq/a.py src/tq/b.py",
+    "git mv scripts/a.py src/tq/a.py",
+    "git rm src/tq/a.py",
+    "git rm -q scripts/a.py",
+    "git rm -f scripts/a.py src/tq/b.py",
+    "git rm -r scripts/qa_lib",
+    "git rm -r src/tq/cli",
+    "git rm -q -r -f -- src/tq/cli scripts/qa_lib",
+    "git rm -- scripts/a.py",
+    "rm scripts/a.py",
+    "rm src/tq/a.py scripts/b.py",
+    f"git rm {PROJECT}/src/tq/a.py",
+]
+
+
+@pytest.mark.parametrize("command", TEST_LANE_MOVES)
+def test_the_test_engineer_may_move_and_delete_in_the_test_lane(command: str) -> None:
+    assert kind("test-bash", bash(command)) == "allow", command
+
+
+@pytest.mark.parametrize("command", CODE_LANE_MOVES)
+def test_the_software_engineer_may_move_and_delete_in_the_code_lane(command: str) -> None:
+    assert kind("code-bash", bash(command)) == "allow", command
+
+
+@pytest.mark.parametrize("command", CODE_LANE_MOVES)
+def test_the_test_engineer_may_not_move_or_delete_in_the_code_lane(command: str) -> None:
+    decision = decide("test-bash", bash(command), PROJECT)
+    assert decision.kind == "deny", command
+    assert "gates" in decision.reason
+
+
+@pytest.mark.parametrize("command", TEST_LANE_MOVES)
+def test_the_software_engineer_may_not_move_or_delete_in_the_test_lane(command: str) -> None:
+    decision = decide("code-bash", bash(command), PROJECT)
+    assert decision.kind == "deny", command
+    assert "gates" in decision.reason
+
+
+@pytest.mark.parametrize(
+    ("mode", "command"),
+    [
+        ("test-bash", "git rm -r tests"),
+        ("test-bash", "git rm -r tests/"),
+        ("test-bash", "git rm tests"),
+        ("test-bash", "git mv tests tests/unit/old"),
+        ("test-bash", "git mv tests/unit/a.py scripts/a.py"),
+        ("test-bash", "git mv tests/unit/a.py ../a.py"),
+        ("test-bash", "git mv tests/../src/tq/a.py tests/unit/a.py"),
+        ("test-bash", "git rm tests/unit/a.py src/tq/a.py"),
+        ("test-bash", "git rm -r tests/unit/../.."),
+        ("test-bash", "git rm /etc/passwd"),
+        ("test-bash", "git rm"),
+        ("test-bash", "git mv tests/unit/a.py"),
+        ("test-bash", "rm"),
+        ("test-bash", "rm -r tests/unit/old"),
+        ("test-bash", "rm -rf tests/unit/old"),
+        ("test-bash", "rm -f tests/unit/a.py"),
+        ("test-bash", "rm tests"),
+        ("test-bash", "git rm --cached tests/unit/a.py"),
+        ("test-bash", "git rm --force tests/unit/a.py"),
+        ("test-bash", "git rm -n tests/unit/a.py"),
+        ("test-bash", "git rm --pathspec-from-file=x tests/unit/a.py"),
+        ("test-bash", "git mv -f tests/unit/a.py tests/unit/b.py"),
+        ("test-bash", "git mv -k tests/unit/a.py tests/unit/b.py"),
+        ("test-bash", "git rm tests/unit/a.py; rm -rf src"),
+        ("test-bash", "git rm tests/unit/a.py && git rm src/tq/a.py"),
+        ("test-bash", "rm tests/unit/a.py > x"),
+        ("test-bash", "rm tests/unit/$(echo a).py"),
+        ("test-bash", "rm 'tests/unit/unclosed"),
+        ("code-bash", "git rm -r src/tq"),
+        ("code-bash", "git rm -r src/tq/"),
+        ("code-bash", "git rm -r scripts"),
+        ("code-bash", "git rm -r src"),
+        ("code-bash", "git rm src"),
+        ("code-bash", "git mv scripts/a.py tests/a.py"),
+        ("code-bash", "git mv src/tq/a.py src/other.py"),
+        ("code-bash", "git rm -r scripts/../tests"),
+        ("code-bash", "rm -r scripts/qa_lib"),
+        ("code-bash", "rm -rf scripts/qa_lib"),
+        ("code-bash", "rm scripts"),
+        ("code-bash", "git rm --cached src/tq/a.py"),
+        ("code-bash", "git rm scripts/a.py tests/unit/a.py"),
+        ("code-bash", "git rm scripts/a.py | cat"),
+        ("code-bash", "git rm ~/x"),
+    ],
+)
+def test_moves_and_deletes_outside_the_lane_or_with_other_options_are_denied(
+    mode: str, command: str
+) -> None:
+    decision = decide(mode, bash(command), PROJECT)
+    assert decision.kind == "deny", command
+    assert "gates" in decision.reason
+
+
+@pytest.mark.parametrize("script", PROTECTED_SCRIPTS)
+@pytest.mark.parametrize("verb", ["git rm", "git rm -f", "rm"])
+def test_the_software_engineer_may_not_delete_a_protected_script(verb: str, script: str) -> None:
+    assert kind("code-bash", bash(f"{verb} {script}")) == "deny", script
+
+
+@pytest.mark.parametrize("script", PROTECTED_SCRIPTS)
+def test_the_software_engineer_may_not_move_a_protected_script(script: str) -> None:
+    assert kind("code-bash", bash(f"git mv {script} scripts/other.py")) == "deny"
+    assert kind("code-bash", bash(f"git mv scripts/other.py {script}")) == "deny"
+    assert kind("code-bash", bash(f"git rm -r -- {script}")) == "deny"
+
+
+def test_a_symlink_out_of_the_lane_cannot_carry_a_delete(tmp_path: Path) -> None:
+    project = tmp_path / "p"
+    (project / "src" / "tq").mkdir(parents=True)
+    (project / "tests").mkdir()
+    (project / "src" / "tq" / "link").symlink_to(project / "tests")
+    inside = str(project / "src" / "tq" / "link" / "t.py")
+    assert kind("code-bash", bash(f"git rm {inside}"), project) == "deny"
+    assert kind("code-bash", bash(f"rm {inside}"), project) == "deny"
+    assert kind("code-bash", bash(f"git rm {project}/src/tq/ok.py"), project) == "allow"
+
+
+@pytest.mark.parametrize("mode", BASH_MODES)
+@pytest.mark.parametrize(
+    "command",
+    [
+        "git rm tests/unit/*.py",
+        "git rm src/tq/*.py",
+        "rm scripts/qa_*.py",
+        "rm tests/unit/test_?.py",
+        "git rm tests/unit/test_[ab].py",
+        "git mv tests/unit/a.py tests/unit/b*.py",
+        "git mv src/tq/a.py src/tq/b?.py",
+        "git rm 'tests/unit/a\\b.py'",
+        "rm scripts/a]b.py",
+    ],
+)
+def test_a_glob_path_is_denied_in_both_lanes(mode: str, command: str) -> None:
+    # F-01: bash or git would expand the pattern after the check.
+    decision = decide(mode, bash(command), PROJECT)
+    assert decision.kind == "deny", command
+    assert "gates" in decision.reason
+
+
+@pytest.mark.parametrize(
+    "path", ["scripts/hashlib.py", "scripts/json/x.py", "scripts/json/deep/y.py", "scripts/json"]
+)
+def test_the_software_engineer_may_not_write_a_stdlib_name_in_scripts(path: str) -> None:
+    # F-03: scripts/ is first on sys.path in the Lead's runs, so such a file would shadow.
+    assert kind("code-write", write(str(PROJECT / path))) == "deny", path
+
+
+@pytest.mark.parametrize(
+    "path", ["scripts/qa_lib/hashlib.py", "src/tq/json.py", "scripts/hashlibx.py"]
+)
+def test_a_stdlib_name_outside_the_top_of_scripts_is_still_writable(path: str) -> None:
+    assert kind("code-write", write(str(PROJECT / path))) == "allow", path
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "rm scripts/hashlib.py",
+        "git rm scripts/json/x.py",
+        "git rm -r scripts/json",
+        "git mv scripts/a.py scripts/hashlib.py",
+        "git mv scripts/hashlib.py scripts/a.py",
+        "git mv src/tq/a.py scripts/json/a.py",
+    ],
+)
+def test_the_software_engineer_may_not_move_or_delete_a_stdlib_name_in_scripts(
+    command: str,
+) -> None:
+    assert kind("code-bash", bash(command)) == "deny", command
+
+
+def test_a_stdlib_name_elsewhere_may_still_be_moved_and_deleted() -> None:
+    assert kind("code-bash", bash("git rm src/tq/json.py")) == "allow"
+    assert kind("code-bash", bash("rm scripts/qa_lib/hashlib.py")) == "allow"
+    assert kind("test-bash", bash("git rm tests/unit/json.py")) == "allow"
+    assert kind("test-bash", bash("git mv tests/unit/json.py tests/hashlib/a.py")) == "allow"
+
+
+def test_a_folder_that_holds_a_protected_script_is_not_deletable_directly() -> None:
+    # F-07: the direct case; the mutation is_relative_to(target) -> == target.
+    words = ["git", "rm", "-r", "scripts/lib"]
+    assert not move_allowed(words, PROJECT, CODE_ROOTS, ("scripts/lib/guard.py",))
+    assert move_allowed(words, PROJECT, CODE_ROOTS, ("scripts/other/guard.py",))
+
+
+@pytest.mark.parametrize("mode", ["test-write", "code-write", *BASH_MODES])
 @pytest.mark.parametrize(
     "payload", [None, [1, 2], {"tool_input": 5}, {"tool_input": {"command": 5}}]
 )

@@ -28,6 +28,30 @@ def write(file_path: str, tool: str = "Write") -> dict[str, object]:
 @pytest.mark.parametrize(
     "command",
     [
+        "cat <<'EOF' > n.txt\nit's\nEOF\nuv run tq list",
+        "echo it's; sudo tq list",
+        "echo it's\nuvx tq list",
+        "echo it's; env FOO=1 tq list",
+        "echo it's; nice -n tq list",
+        "echo it's; nohup tq list",
+        "echo it's; time -p tq list",
+        "echo it's; command tq list",
+        "echo it's; exec tq list",
+        "echo it's; builtin tq list",
+        "echo it's; sudo -E nice --adjustment tq list",
+        "echo it's; uv run --quiet tq list",
+    ],
+)
+def test_a_wrapped_tq_in_a_command_that_cannot_be_split_still_asks(command: str) -> None:
+    # F-02: the unsplittable fallback accepts wrapper words between the anchor and tq.
+    decision = decide("real-database", bash(command), PROJECT)
+    assert decision.kind == "ask", command
+    assert "XDG_DATA_HOME" in decision.reason
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
         "tq add x",
         "tq list",
         "tq --help",
@@ -80,6 +104,59 @@ def test_running_tq_without_a_sandbox_asks(command: str) -> None:
     ],
 )
 def test_other_commands_and_sandboxed_tq_are_left_alone(command: str) -> None:
+    assert decide("real-database", bash(command), PROJECT).kind == "none", command
+
+
+# A command that cannot be split (an unbalanced quote) asks only when tq is a command word
+# (design part 4b): at a line start, after ; && | ( a backtick or $(, with a path prefix, or
+# after assignments. Each command below has an unclosed quote.
+@pytest.mark.parametrize(
+    "command",
+    [
+        "tq add 'unbalanced",
+        "  tq add 'unbalanced",
+        "echo hi; tq add 'unbalanced",
+        "false && tq add 'unbalanced",
+        "ls | tq add 'unbalanced",
+        "(tq add 'unbalanced",
+        "echo `tq add 'unbalanced",
+        "x=$(tq add 'unbalanced",
+        "/home/me/.local/bin/tq add 'unbalanced",
+        "FOO=1 BAR=2 tq add 'unbalanced",
+        "echo it's\ntq list",
+        "cat <<'EOF'\nit's a note\nEOF\n  tq add x",
+        "echo it's\nFOO=1 tq list",
+        "tq",
+        "echo 'x\ntq",
+        "python3 -c 'import tq.cli; run('",
+        "echo it's; python3 -m tq",
+        "echo it's; python3 -m tq list",
+    ],
+)
+def test_an_unsplittable_command_that_runs_tq_as_a_command_still_asks(command: str) -> None:
+    decision = decide("real-database", bash(command), PROJECT)
+    assert decision.kind == "ask", command
+    assert "XDG_DATA_HOME" in decision.reason
+
+
+HEREDOC = "cat > src/tq/cli/x.py <<'EOF'\nit's the file\nsee src/tq/\nfrom tq import y\nEOF"
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "cat src/tq/cli/x.py 'unbalanced",
+        "ls src/tq 'unbalanced",
+        "ls ~/.local/share/tq 'unbalanced",
+        "tqdm --version 'unbalanced",
+        "echo see tq add 'unbalanced",
+        "echo it's tq",
+        "git add src/tq/ && echo it's",
+        "echo mytq 'unbalanced",
+        HEREDOC,
+    ],
+)
+def test_an_unsplittable_command_that_only_names_tq_does_not_ask(command: str) -> None:
     assert decide("real-database", bash(command), PROJECT).kind == "none", command
 
 
@@ -255,6 +332,36 @@ def test_garbage_input_asks_for_the_project_hook_and_denies_for_the_agent(stdin:
     assert output_of(run_script("real-database", stdin))["permissionDecision"] == "ask"
     assert output_of(run_script("qa-bash", stdin))["permissionDecision"] == "deny"
     assert output_of(run_script("qa-write", stdin))["permissionDecision"] == "deny"
+
+
+@pytest.mark.parametrize("mode", ["test-bash", "code-bash"])
+def test_the_script_answers_allow_and_deny_for_the_maker_bash_modes(mode: str) -> None:
+    gates = output_of(run_script(mode, json.dumps(bash("uv run python scripts/run_gates.py"))))
+    denied = output_of(run_script(mode, json.dumps(bash("ls"))))
+    assert gates["permissionDecision"] == "allow"
+    assert denied["permissionDecision"] == "deny"
+    assert "gates" in denied["permissionDecisionReason"]
+
+
+def test_the_script_allows_each_maker_to_delete_only_in_its_own_lane() -> None:
+    mine = {"test-bash": "tests/unit/old.py", "code-bash": "scripts/old.py"}
+    for mode, path in mine.items():
+        other = next(p for m, p in mine.items() if m != mode)
+        allowed = output_of(run_script(mode, json.dumps(bash(f"git rm {path}"))))
+        denied = output_of(run_script(mode, json.dumps(bash(f"git rm {other}"))))
+        assert allowed["permissionDecision"] == "allow", mode
+        assert denied["permissionDecision"] == "deny", mode
+
+
+@pytest.mark.parametrize("stdin", ["", "not json", "[1, 2]", '{"tool_input": 5}'])
+def test_garbage_input_denies_for_the_maker_bash_modes(stdin: str) -> None:
+    for mode in ("test-bash", "code-bash"):
+        assert output_of(run_script(mode, stdin))["permissionDecision"] == "deny", mode
+
+
+def test_the_old_shared_maker_bash_mode_asks() -> None:
+    answer = output_of(run_script("maker-bash", json.dumps(bash("uv run pytest"))))
+    assert answer["permissionDecision"] == "ask"
 
 
 def test_an_unknown_mode_asks() -> None:

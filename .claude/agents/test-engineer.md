@@ -10,7 +10,7 @@ hooks:
     - matcher: "Bash"
       hooks:
         - type: command
-          command: "python3 \"${CLAUDE_PROJECT_DIR}/scripts/claude_guard.py\" maker-bash"
+          command: "python3 \"${CLAUDE_PROJECT_DIR}/scripts/claude_guard.py\" test-bash"
     - matcher: "Write|Edit"
       hooks:
         - type: command

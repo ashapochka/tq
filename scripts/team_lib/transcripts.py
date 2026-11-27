@@ -158,6 +158,12 @@ def read_run(path: Path, run_id: str, agent: str, change: str, repo: Path) -> Ru
     return RunUsage(run_id, date, change, agent, tuple(seen.values()), skipped, found.report, files)
 
 
+def first_call_tokens(path: Path) -> int | None:
+    """Return the prompt tokens of a transcript's first response, or None if it has none."""
+    run = read_run(path, "", "", "", Path())
+    return run.messages[0].prompt if run.messages else None
+
+
 def _meta(path: Path) -> dict[str, Any]:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))

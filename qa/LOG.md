@@ -93,3 +93,10 @@ One entry per QA run, oldest first. Heading shape:
 - defects: none new; D-04, D-05, D-06, D-10 still open and known
 - final `--all`: 61 scenarios, 57 passed, 4 known (QA-033, QA-034, QA-035, QA-051), 0 failed, 0 fixed?
 
+## R-10 2026-11-27 | trigger: speed-up-change-turnaround (team scripts: gate command, lane fingerprint, review diff, guard changes, agent costs; agents, skills, docs; no product change) | commit: working-tree
+- scope: confirmation only. `git status --short src tests/e2e qa scripts/qa_run.py scripts/qa_lib README.md` prints nothing: no change to the product, its docs or the QA runner. Scripted pass: `--since HEAD`, 3 scenarios, 3 passed, 0 known, 0 failed, 0 fixed? (every changed file maps to "no area (smoke only)")
+- explored: nothing; the changed tools are team tooling that the QA runner cannot reach (QA is black-box on `tq` and may not read scripts or tests), so no product area is plausibly affected
+- defects: none new; D-04, D-05, D-06, D-10 still open and known
+- added: none
+- final `--all`: 61 scenarios, 57 passed, 4 known (QA-033, QA-034, QA-035, QA-051), 0 failed, 0 fixed?
+

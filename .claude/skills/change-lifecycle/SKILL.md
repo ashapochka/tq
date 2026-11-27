@@ -21,6 +21,20 @@ INTAKE/PROPOSE --> [G1 approve] --> BUILD --> VERIFY --> [G2 accept] --> CLOSE -
 test engineer writes a test that reproduces the defect, the software engineer fixes it
 (the BUILD loop below), then VERIFY and G2.
 
+## Starting a change
+
+- Start each change in a fresh Lead session: in a long one, every call re-reads what earlier
+  changes left in the context (lessons record, L-01). G2's `report --run` prints the
+  session's first-call context; above about 50,000 tokens, look at what the session loads
+  before any work and report it at G2. Do not change settings, hooks or permissions unless
+  the user asks (L-02).
+- Edit files with the file tools, not shell heredocs: a guard may ask the user about a
+  command it cannot read, and every question makes the team wait (L-20).
+- When the user corrects how the team works, at a gate or anywhere, record it in the
+  lessons record (`docs/team/lessons.md`) in the same turn, or, while a maker run is open,
+  right after its fingerprint check (an edit outside its lane would void it); CLOSE catches
+  any left (ADR-20).
+
 ## Starting agents
 
 - Name every run `[<change-name>] <role>` in the Agent tool's description; `[adhoc] <role>`
@@ -42,11 +56,20 @@ test engineer writes a test that reproduces the defect, the software engineer fi
 ## 1. INTAKE and PROPOSE
 
 1. Restate the intent in one sentence. Check the backlog (profile: Paths) for items whose trigger matches,
-   and the accepted ADRs it could contradict.
+   the accepted ADRs it could contradict, and the lessons record.
+   Read in full only the files the change will edit. For a wider question (where a name
+   is used, how a module works), use a read-only search agent and keep its conclusion,
+   not the files: what you read stays in your context for every later call (L-18).
 2. Ask only questions that block the proposal, all in one message, each with your
    recommendation. Everything else is an assumption recorded in the proposal.
 3. Write the proposal, delta specs, design and tasks (the `openspec-propose` workflow),
-   writing scenarios as `spec-writing` describes.
+   writing scenarios as `spec-writing` describes. The design gives every new public
+   function its signature and every new output, error and help text its exact wording,
+   labels and order (L-16). Group tasks by who makes them green (software engineer or
+   Lead); merge small groups with the same implementer whose tests need none of each
+   other's code, and split only when one group's tests need another's code first or one
+   maker run would grow past about five test files. One test-engineer run may serve
+   several groups.
 4. Run `/spec-review <change-name>` if there are delta specs; fix what is in scope.
 5. If the change makes a decision that outlives it, run `/architect decide <question>`.
 6. End with the **G1 brief**, and stop:
@@ -70,20 +93,21 @@ not a write. You keep what neither may write (docs, configuration, agent and ski
 files, the guard and gate scripts) and build those yourself with `tdd-red-green`; the
 test engineer still writes their tests. Do not stop to ask; stop only for an escalation.
 
+**Before the first group, check that the design is ready** (L-16): for every task and
+scenario in the groups, the design names the public functions with their signatures,
+the exact output, error and help text, and the files. If it does not, fix the design
+first; it is your lane.
+
 Per task group, in order:
 
 1. **Guard everything the next maker must not touch**: every file outside its own lane,
-   including configuration, docs and the guard and gate scripts (profile: Paths). For the
-   test engineer that is everything except the tests; for the software engineer,
-   everything except the source and scripts, plus the guard and gate scripts. List them
-   once into `<scratchpad>/<group>-<maker>.list` with
-   `git ls-files -coz --exclude-standard -- . ':!<lane>'...` (appending
-   `git ls-files -coz -- <guard and gate scripts>` for the software engineer), then
-   fingerprint with `xargs -0 sha256sum < <list> | sha256sum` and snapshot with
-   `tar --null -T <list> -cf <scratchpad>/<group>-<maker>.tar`. To check the fingerprint
-   after the run, list the same set again into a fresh file and hash that the same way:
-   rehashing the saved list would miss a file the run created.
-2. **Red.** Start the `test-engineer` with the change name, the task group and the paths
+   including configuration, docs, the guard and gate scripts (profile: Paths) and the
+   environment's start-up files. Use the lane fingerprint command (profile: Scripts) to
+   save everything outside the maker's lane (it takes the lane's name), with a new
+   scratchpad folder for each maker run. After the run,
+   its check lists the files the run changed, added or removed outside its lane. A maker may move and delete files in its own lane; its own lane is not guarded.
+2. **Red.** Start the `test-engineer` with the change name, the task group (or the merged
+   groups of one test-engineer run; then green, guarding and the loop count go per group) and the paths
    of the proposal, delta specs, tasks and design. It returns test ids with the failure
    each expects. Check the fingerprint. Then run those ids yourself and compare each
    failure with the stated reason: a test that passes, or fails for another reason, goes
@@ -95,11 +119,13 @@ Per task group, in order:
 3. **Green.** Guard again (step 1), then start the `software-engineer` with the change
    name, the task group, the red test ids with their failures, and the paths of the
    proposal, delta specs, design and tasks. Check the fingerprint when it returns, then
-   run every gate yourself (profile: Gates).
-4. **A changed fingerprint voids the run.** Restore those paths from the snapshot taken
-   before that run (delete the files in the fresh list that are not in the saved one,
-   then extract the snapshot),
-   check that the fingerprint matches again, and rerun the maker. Do not restore with
+   run the gate command (profile: Scripts), which runs every gate (profile: Gates) and
+   prints one line each with exact counts (L-17). With merged groups, a green run passes
+   when its group's red tests pass and every gate passes except the other merged groups'
+   red tests; the gate command must pass in full after the last of them.
+4. **A changed fingerprint voids the run.** Run the fingerprint command's restore: it
+   deletes what the run added outside its lane, brings back
+   the snapshot and checks again. Then rerun the maker. Do not restore with
    `git checkout` or `git clean`: earlier task groups' work is uncommitted until CLOSE
    and would be lost.
 5. **What a maker reports back.** You edit neither the test nor the code.
@@ -124,26 +150,36 @@ passes.
 
 Run these, in parallel where they do not depend on each other:
 
-- **Code review.** Write the diff to the session scratchpad (the redirect may ask for
-  permission once):
-  `git diff <base> -- . ':!openspec/changes'` for tracked files, then for each file listed by
-  `git ls-files --others --exclude-standard -- . ':!openspec/changes'` append
-  `git diff --no-index -- /dev/null <file>` (it exits 1 when the file is new; that is normal).
-  `<base>` is the commit before the change's first commit, or `HEAD` if it has none. Start
-  the `code-reviewer` agent with the change name, base, diff path, and the paths of the
-  change's proposal, delta specs and tasks.
+- **Code review.** Write the full diff and its snapshot with the review-diff command
+  (profile: Scripts), both files in the session scratchpad. `<base>` is the
+  commit before the change's first commit, or `HEAD` if it has none. Start the
+  `code-reviewer` agent with the change name, base, diff path, the paths of the change's
+  proposal, delta specs and tasks, and whether an architecture review runs (the
+  candidates script below printed a `TRIGGER` or not; run it first). Every reviewer reads
+  diff-first (`diff-first-reading`, L-14).
 - **Architecture.** Run the architecture candidates script (profile: Scripts); if it
   prints a TRIGGER, run `/architect review <change-name>`.
 - **QA.** `/qa <change-name>`.
 - **UX.** When the diff touches the user-visible text paths (profile: Paths), start the
   `ux-reviewer` with the change name, the diff file written for the code review, and the
   paths of the change's proposal, delta specs and tasks.
+- **Prompt audit.** When the change edits agent, skill or command files, or the team
+  records agents read as instructions (roster, profile, lessons record), or the project
+  instructions, conventions and workflow configuration the profile lists under Paths: a
+  general-purpose
+  agent on opus / high, named `[<change-name>] prompt-audit`, given the diff of those files
+  and their paths, told that it is read-only and may edit no file, to read them as
+  `.claude/skills/diff-first-reading/SKILL.md` says, and to end with a work record.
 - **Mutations.** Run each mutation the code reviewer proposed, as `mutation-spot-check`
   describes. A surviving mutation is a `test-weakness` finding confirmed.
 
 Then triage every finding from every agent by the **findings policy**, fix the auto-fix
-ones, rerun the gates, and rerun only the reviewer whose finding changed code, once. A
-second round of new findings goes to G2 as it is.
+ones, rerun the gates, and rerun only the reviewer whose finding changed code, once. Every
+rerun reviewer, the prompt audit included, gets the review-diff command's diff since the
+snapshot (the prompt audit: of its files only, built by hand until the command can filter
+paths) and the list of findings fixed, not the whole diff again (L-15). The code reviewer's
+rerun is told again whether an architecture review runs. A second round of new findings goes to
+G2 as it is.
 
 ### Findings format
 
@@ -175,13 +211,20 @@ feeds the retro), show it, and stop:
 <a short transcript, run against a throwaway data directory, never the real one>
 
 ## Gates
-<each gate with exact counts>
+<the gate command's lines, with exact counts>
 
 ## Reviews
 | Agent | Model / effort | Findings | Auto-fixed | Backlog | Escalated | Dismissed |
 
 ## Findings
 <the findings format, one line each; dismissed ones with a reason>
+
+## Maker edits to watched paths
+<for the profile's watched paths (Paths): `git diff --stat <base> -- <paths>` for changed
+files and `git ls-files --others --exclude-standard -- <paths>` for new ones (listed as
+new), or "None".
+The lanes make every edit there a maker's: list each, so a loosened gate test or a changed
+lifecycle tool is seen>
 
 ## Decisions for you
 <each with "I recommend ... because ...", or "None". Every `proposed` ADR of this change is
@@ -211,7 +254,9 @@ a further request:
    change.
 2. Archive it (the archive guidance in `openspec/config.yaml` applies).
 3. Harvest with the agent costs script (profile: Scripts).
-4. Commit the archive, the ledger and the work records together.
+4. Record in the lessons record every workflow correction the user gave during this change
+   that is not there yet (ADR-20).
+5. Commit the archive, the ledger, the work records and the lessons record together.
 
 Push only when asked. Then check whether the retro is due.
 
@@ -229,8 +274,12 @@ Due when 4 or more archived changes are not listed in `docs/team/.retro`.
 3. Apply the retro rules in `docs/team/roster.md` (trial down, step up, revert). Change the
    agent frontmatter and the roster table together; `tests/unit/test_team_docs.py` checks
    they agree and that the guardrails hold. Anything outside the guardrails is escalated.
-4. Note the Lead's share of the total cost; if it dominates, look at the Lead's context use
+4. Keep the lessons record (ADR-20): each trial due at this retro becomes `applied` with
+   its evidence, is extended once to a named later retro, or is retired with a reason;
+   check that each `applied in` place still states its lesson; add the retro's new
+   lessons. List the L-numbers added or changed in the retro-log entry.
+5. Note the Lead's share of the total cost; if it dominates, look at the Lead's context use
    (long sessions, re-reads) before tuning agents.
-5. Append `## R-nn YYYY-MM-DD | changes: <names> | rows: <n>` to `docs/team/retro-log.md`
+6. Append `## R-nn YYYY-MM-DD | changes: <names> | rows: <n>` to `docs/team/retro-log.md`
    with the table and the changes made, add the covered archives to `docs/team/.retro`,
    and report the tier changes in the next G2.

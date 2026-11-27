@@ -1,0 +1,250 @@
+"""Tests of the review-diff command: the diff a reviewer reads, written against a base.
+
+``full`` writes the diff of the working tree (tracked changes and new files) against a base,
+without ``openspec/changes``, plus the id of the tree it covers; ``since`` writes only what
+changed after that snapshot. Neither may touch the real index. Every test works in a
+throwaway git repository under ``tmp_path``.
+"""
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+import review_diff
+
+PROJECT = Path(__file__).resolve().parents[2]
+SCRIPT = PROJECT / "scripts" / "review_diff.py"
+
+
+def git(repo: Path, *args: str) -> str:
+    result = subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return result.stdout
+
+
+def put(repo: Path, name: str, text: str) -> None:
+    path = repo / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+@pytest.fixture
+def repo(tmp_path: Path) -> Path:
+    """A repository with one commit (a.txt, openspec/changes/c/tasks.md) and a .gitignore."""
+    root = tmp_path / "repo"
+    root.mkdir()
+    git(root, "init", "-q", "-b", "main")
+    put(root, "a.txt", "one\ntwo\n")
+    put(root, ".gitignore", "ignored.txt\n")
+    put(root, "openspec/changes/c/tasks.md", "- [ ] 1\n")
+    git(root, "add", "-A")
+    git(root, "commit", "-q", "-m", "base")
+    return root
+
+
+def run(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), *args],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        check=False,
+        # The rest of the environment is kept so that coverage can follow the run (ADR-18).
+        env={**os.environ},
+    )
+
+
+def edit(repo: Path) -> None:
+    """a.txt: +2 -1; new.txt: +2; a change under openspec/changes; an ignored file."""
+    put(repo, "a.txt", "one\nTWO\nthree\n")
+    put(repo, "new.txt", "x\ny\n")
+    put(repo, "openspec/changes/c/tasks.md", "- [x] 1\n")
+    put(repo, "openspec/changes/c/new.md", "text\n")
+    put(repo, "ignored.txt", "secret\n")
+
+
+# --- full -------------------------------------------------------------------------------
+
+
+def test_full_writes_the_diff_of_tracked_changes_and_new_files(repo: Path, tmp_path: Path) -> None:
+    edit(repo)
+    out, snap = tmp_path / "d.diff", tmp_path / "snap"
+    result = run(repo, "full", "HEAD", str(out), str(snap))
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == f"wrote {out}: 2 files, +4 -1"
+    diff = out.read_text(encoding="utf-8")
+    assert "+TWO" in diff
+    assert "-two" in diff
+    assert "+++ b/new.txt" in diff
+    assert "+x" in diff
+
+
+def test_full_leaves_out_openspec_changes_and_ignored_files(repo: Path, tmp_path: Path) -> None:
+    edit(repo)
+    out, snap = tmp_path / "d.diff", tmp_path / "snap"
+    run(repo, "full", "HEAD", str(out), str(snap))
+    diff = out.read_text(encoding="utf-8")
+    assert "openspec/changes" not in diff
+    assert "ignored.txt" not in diff
+    assert "a.txt" in diff  # a positive expectation: the diff is not empty
+
+
+def test_full_writes_the_id_of_the_tree_it_covers(repo: Path, tmp_path: Path) -> None:
+    edit(repo)
+    out, snap = tmp_path / "d.diff", tmp_path / "snap"
+    run(repo, "full", "HEAD", str(out), str(snap))
+    tree = snap.read_text(encoding="utf-8").strip()
+    assert git(repo, "cat-file", "-t", tree).strip() == "tree"
+    names = git(repo, "ls-tree", "-r", "--name-only", tree).split()
+    assert "new.txt" in names
+    assert "ignored.txt" not in names
+
+
+def test_full_does_not_touch_the_real_index(repo: Path, tmp_path: Path) -> None:
+    edit(repo)
+    before = (git(repo, "status", "--porcelain"), git(repo, "diff", "--cached", "--name-only"))
+    run(repo, "full", "HEAD", str(tmp_path / "d.diff"), str(tmp_path / "snap"))
+    after = (git(repo, "status", "--porcelain"), git(repo, "diff", "--cached", "--name-only"))
+    assert after == before
+    assert after[1] == ""
+    assert "?? new.txt" in after[0]
+
+
+def test_full_counts_a_binary_file_as_a_file_with_no_lines(repo: Path, tmp_path: Path) -> None:
+    (repo / "blob.bin").write_bytes(b"\x00\x01\x02\x00")
+    out = tmp_path / "d.diff"
+    result = run(repo, "full", "HEAD", str(out), str(tmp_path / "snap"))
+    assert result.stdout.strip() == f"wrote {out}: 1 files, +0 -0"
+
+
+def test_full_against_the_working_tree_with_no_change_writes_an_empty_diff(
+    repo: Path, tmp_path: Path
+) -> None:
+    out = tmp_path / "d.diff"
+    result = run(repo, "full", "HEAD", str(out), str(tmp_path / "snap"))
+    assert result.returncode == 0
+    assert result.stdout.strip() == f"wrote {out}: 0 files, +0 -0"
+    assert out.read_text(encoding="utf-8") == ""
+
+
+def test_a_force_added_ignored_file_stays_in_the_tree_and_no_edits_give_an_empty_diff(
+    repo: Path, tmp_path: Path
+) -> None:
+    # F-06: the temporary index starts from a copy of the real one.
+    put(repo, "ignored.txt", "kept\n")
+    git(repo, "add", "-f", "ignored.txt")
+    git(repo, "commit", "-q", "-m", "force-add an ignored file")
+    out, snap = tmp_path / "d.diff", tmp_path / "snap"
+    result = run(repo, "full", "HEAD", str(out), str(snap))
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == f"wrote {out}: 0 files, +0 -0"
+    assert out.read_text(encoding="utf-8") == ""
+    tree = snap.read_text(encoding="utf-8").strip()
+    assert "ignored.txt" in git(repo, "ls-tree", "-r", "--name-only", tree).split()
+
+
+# --- since ------------------------------------------------------------------------------
+
+
+def test_since_writes_only_what_changed_after_the_snapshot(repo: Path, tmp_path: Path) -> None:
+    edit(repo)
+    first, snap = tmp_path / "first.diff", tmp_path / "snap"
+    run(repo, "full", "HEAD", str(first), str(snap))
+    saved = snap.read_text(encoding="utf-8")
+    put(repo, "a.txt", "one\nTWO\nthree\nfour\n")
+    put(repo, "later.txt", "late\n")
+    out = tmp_path / "fix.diff"
+    result = run(repo, "since", str(snap), str(out))
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == f"wrote {out}: 2 files, +2 -0"
+    diff = out.read_text(encoding="utf-8")
+    assert "+four" in diff
+    assert "+late" in diff
+    assert "new.txt" not in diff
+    assert "-two" not in diff
+    assert snap.read_text(encoding="utf-8") == saved  # the snapshot is not updated
+
+
+def test_since_with_nothing_new_writes_an_empty_diff(repo: Path, tmp_path: Path) -> None:
+    edit(repo)
+    snap = tmp_path / "snap"
+    run(repo, "full", "HEAD", str(tmp_path / "first.diff"), str(snap))
+    out = tmp_path / "fix.diff"
+    result = run(repo, "since", str(snap), str(out))
+    assert result.stdout.strip() == f"wrote {out}: 0 files, +0 -0"
+    assert out.read_text(encoding="utf-8") == ""
+
+
+def test_since_leaves_out_openspec_changes_and_the_real_index_alone(
+    repo: Path, tmp_path: Path
+) -> None:
+    snap = tmp_path / "snap"
+    run(repo, "full", "HEAD", str(tmp_path / "first.diff"), str(snap))
+    put(repo, "openspec/changes/c/tasks.md", "- [x] later\n")
+    put(repo, "b.txt", "b\n")
+    out = tmp_path / "fix.diff"
+    run(repo, "since", str(snap), str(out))
+    diff = out.read_text(encoding="utf-8")
+    assert "+b" in diff
+    assert "openspec/changes" not in diff
+    assert git(repo, "diff", "--cached", "--name-only") == ""
+
+
+# --- exit status 2 ----------------------------------------------------------------------
+
+
+def test_an_unknown_base_exits_with_2(repo: Path, tmp_path: Path) -> None:
+    out = tmp_path / "d.diff"
+    result = run(repo, "full", "no-such-ref", str(out), str(tmp_path / "snap"))
+    assert result.returncode == 2
+    assert result.stderr + result.stdout != ""
+    assert not (tmp_path / "snap").exists()
+
+
+def test_a_missing_snapshot_exits_with_2(repo: Path, tmp_path: Path) -> None:
+    result = run(repo, "since", str(tmp_path / "none"), str(tmp_path / "fix.diff"))
+    assert result.returncode == 2
+
+
+@pytest.mark.parametrize("content", ["", "garbage\n", "not a tree id at all"])
+def test_a_malformed_snapshot_exits_with_2_and_says_so(
+    repo: Path, tmp_path: Path, content: str
+) -> None:
+    snap = tmp_path / "snap"
+    snap.write_text(content, encoding="utf-8")
+    result = run(repo, "since", str(snap), str(tmp_path / "fix.diff"))
+    assert result.returncode == 2
+    assert f"{snap} holds no tree id" in result.stderr + result.stdout
+
+
+@pytest.mark.parametrize("argv", [[], ["full", "HEAD"], ["since", "x"], ["other", "a", "b"]])
+def test_a_usage_error_exits_with_2(repo: Path, argv: list[str]) -> None:
+    assert run(repo, *argv).returncode == 2
+
+
+# --- the functions ----------------------------------------------------------------------
+
+
+def test_snapshot_tree_names_the_working_tree_without_touching_the_index(repo: Path) -> None:
+    put(repo, "new.txt", "x\n")
+    tree = review_diff.snapshot_tree(repo)
+    assert "new.txt" in git(repo, "ls-tree", "-r", "--name-only", tree).split()
+    assert git(repo, "diff", "--cached", "--name-only") == ""
+
+
+def test_write_diff_returns_the_files_added_and_deleted_lines(repo: Path, tmp_path: Path) -> None:
+    old = review_diff.snapshot_tree(repo)
+    put(repo, "a.txt", "one\nTWO\nthree\n")
+    put(repo, "new.txt", "x\ny\n")
+    out = tmp_path / "d.diff"
+    counts = review_diff.write_diff(repo, old, review_diff.snapshot_tree(repo), out)
+    assert counts == (2, 4, 1)
+    assert "+++ b/new.txt" in out.read_text(encoding="utf-8")
