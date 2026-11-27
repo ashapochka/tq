@@ -49,5 +49,6 @@ A dismissed finding (wrong on inspection, rated minor) is listed with a one-line
 
 ## Out of your lane
 
-If you notice something another reviewer owns, add it under a final "Seen in passing"
-heading in one line each, naming the owner, and do not develop it.
+If you notice something another reviewer owns, add it in one line each under a "Seen in
+passing" heading after the findings, naming the owner, and do not develop it. The work
+record (`work-record`) still comes after it and ends the report.

@@ -8,7 +8,7 @@ Evaluate a technology question: `$ARGUMENTS`. If it is empty, ask what to evalua
 
 1. Restate the question in one sentence and list the drivers from `docs/architecture/drivers.md`
    that matter for it. If the question assumes a preferred answer, remove the preference.
-2. Start the `stack-evaluator` agent (run description `[<change-name>] stack`, or `[adhoc]`) with the question and those drivers only. Do not give it your
+2. Start the `stack-evaluator` agent (run description `[<change-name>] stack`, or `[adhoc]`) with the question, those drivers and the backlog line (`Backlog items this run serves: <IDs>`, see `change-lifecycle`, Starting agents; `none` without a change) only. Do not give it your
    opinions, a preferred option or this conversation, and do not add project or personal details.
 3. Show the agent's report as it is, then add one line with its recommendation and confidence.
 4. Outside a change, apply nothing; inside one, the Lead triages by the `change-lifecycle`

@@ -356,6 +356,64 @@ def test_the_retro_marker_names_real_archives() -> None:
     assert sorted(set(names) - archives) == []
 
 
+# --- the work-record skill ------------------------------------------------------
+
+SKILL_ROW = re.compile(r"^\| (?P<role>.+?) \| (?P<skills>.+) \|$")
+
+
+def listed_skills(text: str) -> list[str]:
+    """Return the names in a frontmatter ``skills: [a, b]`` line; empty when absent."""
+    value = frontmatter(text).get("skills", "")
+    return [name.strip() for name in value.strip("[]").split(",") if name.strip()]
+
+
+def roster_skill_rows(text: str) -> dict[str, list[str]]:
+    """Return the Skills table of the roster: agent name to its skills.
+
+    Only rows under the ``## Skills`` heading whose role is a backticked agent name count.
+    """
+    section = text.split("## Skills", 1)[-1].split("\n## ", 1)[0] if "## Skills" in text else ""
+    rows: dict[str, list[str]] = {}
+    for line in section.splitlines():
+        match = SKILL_ROW.match(line)
+        if match and re.fullmatch(r"`[a-z-]+`", match["role"]):
+            rows[match["role"].strip("`")] = re.findall(r"`([a-z-]+)`", match["skills"])
+    return rows
+
+
+def missing_skill(skill: str, lists: dict[str, list[str]]) -> list[str]:
+    """Return the names whose list lacks ``skill``."""
+    return sorted(name for name, skills in lists.items() if skill not in skills)
+
+
+def test_the_skills_of_a_frontmatter_line_are_listed() -> None:
+    text = GOOD_AGENT.replace("effort: high\n", "effort: high\nskills: [a, work-record]\n")
+    assert listed_skills(text) == ["a", "work-record"]
+    assert listed_skills(GOOD_AGENT) == []
+
+
+def test_only_agent_rows_of_the_skills_table_are_read() -> None:
+    text = (
+        "## Roles\n| `x` | `work-record` |\n\n## Skills\n\n| Role | Skills |\n|---|---|\n"
+        "| Lead | `a` |\n| `b` | `a`, `work-record` |\n| `c` | `a` |\n\n## RASI\n| `d` | `a` |\n"
+    )
+    rows = roster_skill_rows(text)
+    assert rows == {"b": ["a", "work-record"], "c": ["a"]}
+    assert missing_skill("work-record", rows) == ["c"]
+
+
+def test_every_agent_lists_the_work_record_skill() -> None:
+    lists = {name: listed_skills(text) for name, text in agent_files().items()}
+    assert lists, "no agent files"
+    assert missing_skill("work-record", lists) == []
+
+
+def test_every_agent_row_of_the_roster_lists_the_work_record_skill() -> None:
+    rows = roster_skill_rows((TEAM / "roster.md").read_text(encoding="utf-8"))
+    assert set(rows) == set(agent_files()), "the Skills table must have a row per agent"
+    assert missing_skill("work-record", rows) == []
+
+
 def test_commands_that_start_agents_name_the_lifecycle() -> None:
     files = {f: t for f, t in entry_points().items() if f != "SKILL.md" and mentioned_agents(t)}
     assert sorted(f for f, t in files.items() if "change-lifecycle" not in t) == []

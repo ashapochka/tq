@@ -76,3 +76,11 @@ One entry per QA run, oldest first. Heading shape:
 - added: none
 - final `--all`: 56 scenarios, 52 passed, 4 known (QA-033, QA-034, QA-035, QA-051), 0 failed, 0 fixed?
 
+## R-08 2026-11-27 | trigger: add-work-records (work-record skill, agent costs scripts, agent definitions, lifecycle and roster docs; no product change) | commit: working-tree
+- scope: confirmation only. `git status` and `git diff --stat HEAD -- src README.md pyproject.toml uv.lock qa` show no change to the product, its docs, its dependencies or the QA runner; the changes are under `.claude/`, `scripts/` (agent costs and `team_lib`), `docs/team/`, `tests/unit/`, `BACKLOG.md`, `STRUCTURE.md` and `openspec/`. The scripted pass selected the whole pack only because STRUCTURE.md is not in areas.json: `--since HEAD`, 56 scenarios, 52 passed, 4 known, 0 failed, 0 fixed?
+- explored: nothing; no product area is plausibly affected. The diffs of the qa-engineer definition and the `/qa` command were read: they add the `work-record` skill and the backlog line to the spawn prompt, nothing about how the runner or `tq` is used
+- defects: none new; D-04, D-05, D-06, D-10 still open and known
+- observation: `STRUCTURE.md` is not in `areas.json`, so every run that touches it runs the whole pack instead of the smoke scenarios; adding `"STRUCTURE.md": []` to `paths` would avoid that (left unchanged here, for the Lead to decide)
+- added: none
+- final `--all`: 56 scenarios, 52 passed, 4 known (QA-033, QA-034, QA-035, QA-051), 0 failed, 0 fixed?
+

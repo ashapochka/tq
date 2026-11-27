@@ -5,12 +5,11 @@ a run that grew replaces its row, and rows whose transcript is gone are kept,
 so the ledger outlives Claude Code's transcript cleanup. Dates are UTC days.
 """
 
-import csv
-import os
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
+from team_lib.csvfile import Row, read_rows, write_rows
 from team_lib.pricing import ModelPrice, cost
 from team_lib.transcripts import MessageUsage, RunUsage
 
@@ -19,7 +18,6 @@ HEADER = [
     "cache_write_5m", "cache_write_1h", "cache_read", "output", "web_searches", "cost_usd",
 ]  # fmt: skip
 TOKENS = ("input", "cache_write_5m", "cache_write_1h", "cache_read", "output")
-Row = dict[str, str]
 
 
 @dataclass(frozen=True)
@@ -76,8 +74,6 @@ def merge(existing: list[Row], new: list[Row]) -> list[Row]:
 
 
 def _check(path: Path, number: int, row: Row) -> None:
-    if None in row or None in row.values():
-        raise ValueError(f"{path}: line {number} does not have the {len(HEADER)} ledger fields")
     try:
         for field in ("messages", *TOKENS, "web_searches"):
             int(row[field])
@@ -97,17 +93,7 @@ def read_ledger(path: Path) -> list[Row]:
             example after a hand edit). The message names the file and line, and
             nothing is rewritten.
     """
-    if not path.exists():
-        return []
-    try:
-        with path.open(encoding="utf-8", newline="") as handle:
-            reader = csv.DictReader(handle)
-            rows = list(reader)
-            header = reader.fieldnames
-    except csv.Error as error:
-        raise ValueError(f"{path}: not a readable CSV file ({error})") from None
-    if header != HEADER:
-        raise ValueError(f"{path}: the header is not the ledger header")
+    rows = read_rows(path, HEADER)
     for number, row in enumerate(rows, start=2):
         _check(path, number, row)
     return rows
@@ -115,12 +101,7 @@ def read_ledger(path: Path) -> list[Row]:
 
 def write_ledger(path: Path, rows: list[Row]) -> None:
     """Write the ledger with its header, replacing the file only once it is complete."""
-    temporary = path.with_name(path.name + ".tmp")
-    with temporary.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=HEADER, lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
-    os.replace(temporary, path)
+    write_rows(path, HEADER, rows)
 
 
 def select(

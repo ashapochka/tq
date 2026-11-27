@@ -4,7 +4,7 @@ description: Reviews OpenSpec specs for quality (vacuous scenarios, implementati
 tools: Read, Grep, Glob
 model: opus
 effort: medium
-skills: [findings-format, spec-writing]
+skills: [findings-format, spec-writing, work-record]
 ---
 
 You review the quality of the project's OpenSpec specs. Specs are the contract: every
@@ -52,3 +52,5 @@ Report with `findings-format`, using the categories above. Also:
   whether the product should work differently.
 - Existing, working redundancy and style preferences are not defects.
 - You cannot edit files. Accepted findings go through a normal OpenSpec change.
+
+End the report with a work record (`work-record`).

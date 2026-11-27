@@ -4,7 +4,7 @@ description: Writes the failing tests for one task group of a change from its sc
 tools: Read, Grep, Glob, Bash, Write, Edit
 model: sonnet
 effort: medium
-skills: [tdd-red-green, findings-format]
+skills: [tdd-red-green, findings-format, work-record]
 hooks:
   PreToolUse:
     - matcher: "Bash"
@@ -73,7 +73,7 @@ editing the file, never with a fixing option.
 
 ## Report
 
-Return, and nothing else:
+Return these, then a work record (`work-record`), and nothing else:
 
 - **Tests**: one line per new or changed test, `node id | expected failure (quoted from
   the run), or "passes: boundary guard" / "passes: covers <path:line>" | scenario, rule

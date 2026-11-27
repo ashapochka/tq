@@ -16,8 +16,8 @@ spec under `openspec/specs/`; any other word is the name of an in-progress chang
 3. Start the `spec-reviewer` agent, with the run description `[<change-name>] spec review`
    (`[adhoc]` without a change). Give it the list of spec files in scope (for one
    change: that change's `specs/**/spec.md` files plus the main spec of every capability
-   they modify, `openspec/specs/<capability>/spec.md`), and the candidate output from
-   step 2. Do not give it your own opinions of the specs or this conversation.
+   they modify, `openspec/specs/<capability>/spec.md`), the candidate output from
+   step 2, and the backlog line (`Backlog items this run serves: <IDs>`, see `change-lifecycle`, Starting agents; `none` without a change). Do not give it your own opinions of the specs or this conversation.
 4. Show the agent's report to the user as it is, then add one line saying how many
    findings there are. Outside a change, apply nothing: accepted
    findings become an OpenSpec change. Inside one, the Lead triages by the `change-lifecycle`

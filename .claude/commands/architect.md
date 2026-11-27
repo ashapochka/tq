@@ -20,7 +20,8 @@ Run the solution architect. Scope: `$ARGUMENTS`. The first word is the mode: `re
    one anyway. An audit and a decision draft always continue.
 3. Start the `solution-architect` agent, with the run description `[<change-name>] architect`
    (`[adhoc]` without a change). Give it the mode, the scope (the change name or
-   revision range, or the question for `decide`), and the full output of step 2. For `decide`,
+   revision range, or the question for `decide`), the full output of step 2, and
+   the backlog line (`Backlog items this run serves: <IDs>`, see `change-lifecycle`, Starting agents; `none` without a change). For `decide`,
    also give it the reading list: the files the question names, the ADRs it extends, and
    `docs/architecture/drivers.md`; tell it to read other files only where one of those cites
    them (an unbounded `decide` once cost 66 tool calls). Do not give it

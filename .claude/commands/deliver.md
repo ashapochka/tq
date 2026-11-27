@@ -18,7 +18,8 @@ escalation as the skill defines it.
    trigger check and `/architect review` if it fires, `/qa $ARGUMENTS`, and the proposed
    mutations. Name every agent run `[<change-name>] <role>`, with the change name filled
    in. Triage every finding by the findings policy and fix the auto-fix ones.
-3. Run `uv run python scripts/agent_costs.py harvest` and
-   `uv run python scripts/agent_costs.py report --change $ARGUMENTS`.
+3. Run `uv run python scripts/agent_costs.py harvest`,
+   `uv run python scripts/agent_costs.py report --change $ARGUMENTS` and
+   `uv run python scripts/agent_costs.py work --change $ARGUMENTS`.
 4. Write `openspec/changes/$ARGUMENTS/acceptance.md` from the skill's template, show it,
    and stop. Do not commit or archive until the user says "accept".

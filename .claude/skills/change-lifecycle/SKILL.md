@@ -29,6 +29,15 @@ test engineer writes a test that reproduces the defect, the software engineer fi
   spawn only as the roster's "Raised by the Lead" column says, effort before model.
 - Give an agent the inputs its command or this skill names, never your opinion of the work: a reviewer
   handed a conclusion tends to confirm it.
+- Tell every agent which backlog items its run serves (`Backlog items this run serves: B-nn`,
+  IDs only, separated by commas, with no trailing full stop).
+  Take them from the proposal's Impact "Backlog" line: the items the change completes, not
+  those it only relates to. For a maker, use the task group's items when the task list
+  assigns items per group. In the fast lane, use the item the defect is deferred to, if
+  any; outside a change, `none`. The agent copies them into the work record that ends its
+  report (`work-record`); harvest collects the records. An agent outside the roster (for
+  example a general-purpose run for a prompt audit) does not load the skill: tell it to end
+  with a work record as `.claude/skills/work-record/SKILL.md` describes.
 
 ## 1. INTAKE and PROPOSE
 
@@ -179,9 +188,13 @@ feeds the retro), show it, and stop:
 listed here: "accept" accepts it>
 
 ## Team cost
-<output of `uv run python scripts/agent_costs.py report --change <change-name>`, after a
-harvest, plus `report --run <this session's id>` for the Lead (a session total, not a
+<output of the agent costs script (profile: Scripts) `report --change <change-name>`, after a
+`harvest`, plus `report --run <this session's id>` for the Lead (a session total, not a
 per-change figure; the id is the name of the newest `<session>.jsonl` in the transcript folder)>
+<then `work --change <change-name>`: each agent's runs, tasks, findings and files per backlog item;
+if its footer counts runs without a record, name each run (agent, missing or malformed) under
+Findings as a minor process finding; a run you started without the work-record instruction is
+your finding, not the agent's>
 
 ## Tier changes
 <any made since the last report, with the rule that allowed it, or "None">
@@ -197,8 +210,8 @@ a further request:
 1. Set every `proposed` ADR of this change to `accepted` (file and index), and commit the
    change.
 2. Archive it (the archive guidance in `openspec/config.yaml` applies).
-3. `uv run python scripts/agent_costs.py harvest`.
-4. Commit the archive and the ledger together.
+3. Harvest with the agent costs script (profile: Scripts).
+4. Commit the archive, the ledger and the work records together.
 
 Push only when asked. Then check whether the retro is due.
 
@@ -206,11 +219,13 @@ Push only when asked. Then check whether the retro is due.
 
 Due when 4 or more archived changes are not listed in `docs/team/.retro`.
 
-1. `uv run python scripts/agent_costs.py harvest`, then `report --since <date of last
-   retro>`. Ledger dates are UTC days; a run is dated by its last response.
+1. Harvest with the agent costs script (profile: Scripts), then `report --since <date of last
+   retro>` and `work --since <same date>`. Ledger dates are UTC days; a run is dated by
+   its last response.
 2. Read the `acceptance.md` of each change since the last retro. Per agent, collect: runs,
    cost, cost per run, findings accepted, dismissed, and **escaped** (a defect in its lane
-   found later by QA, the user or another reviewer).
+   found later by QA, the user or another reviewer). From the `work` output, add per
+   agent: findings raised per backlog item, and runs without a record.
 3. Apply the retro rules in `docs/team/roster.md` (trial down, step up, revert). Change the
    agent frontmatter and the roster table together; `tests/unit/test_team_docs.py` checks
    they agree and that the guardrails hold. Anything outside the guardrails is escalated.

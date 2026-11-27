@@ -71,6 +71,7 @@ software engineer) are set by the guard script, not by this file (ADR-19).
 - spec-review candidates: `uv run python scripts/spec_review_candidates.py` (`--change NAME` for one change)
 - architecture candidates: `uv run python scripts/architecture_candidates.py` (`--since REV`, `--no-git`, `--mark`; prints `TRIGGER` lines when a change is structural)
 - traceability check: `uv run python scripts/check_traceability.py`
+- agent costs and work: `uv run python scripts/agent_costs.py` (`harvest`; `report` and `work` with `--change NAME`, `--since YYYY-MM-DD`; `report --run ID`; `work --item B-nn`)
 - QA guard (a hook, not run by hand): `scripts/claude_guard.py`
 
 ## Test layers

@@ -23,7 +23,7 @@ scripted pass covers what the change touched since the commit before its first c
    without a change). Give it: the scope, the change name if there is one (its
    `openspec/changes/<name>/` or the archived folder holds the intent), the full output of step 2,
    and the instruction to explore the touched areas, add scenarios, log defects, append to
-   `qa/LOG.md` and report. Do not give it your opinions of the code or this conversation.
+   `qa/LOG.md` and report, and the backlog line (`Backlog items this run serves: <IDs>`, see `change-lifecycle`, Starting agents; `none` without a change). Do not give it your opinions of the code or this conversation.
 4. When it returns, repeat the command of step 1 and confirm the result is identical: the agent
    may change only `qa/`. If anything else changed, say so first and stop.
 5. Run `uv run python scripts/qa_run.py --all` and `uv run python scripts/qa_run.py --check-defects`,

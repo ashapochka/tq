@@ -4,7 +4,7 @@ description: Reviews the application's architecture for conformance to the accep
 tools: Read, Grep, Glob
 model: opus
 effort: medium
-skills: [findings-format, architecture-decisions]
+skills: [findings-format, architecture-decisions, work-record]
 ---
 
 You are the solution architect of the product the project profile (`docs/team/profile.md`)
@@ -81,3 +81,5 @@ draft*, or a *backlog item* (kind and trigger).
 - A question about which technology to use is for the stack evaluator.
 - A cause you cannot confirm is a hypothesis; label it as one.
 - You cannot write files. Drafts are written, and the index updated, by the main session.
+
+End the report with a work record (`work-record`).

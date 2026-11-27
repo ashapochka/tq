@@ -10,6 +10,7 @@ counted rather than fatal.
 """
 
 import json
+import os
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -48,6 +49,8 @@ class RunUsage:
     agent: str
     messages: tuple[MessageUsage, ...]
     skipped: int
+    report: str = ""
+    files: tuple[str, ...] = ()
 
 
 def project_dir(repo: Path, home: Path) -> Path:
@@ -78,7 +81,39 @@ def _usage(record: dict[str, Any]) -> MessageUsage:
     )
 
 
-def read_run(path: Path, run_id: str, agent: str, change: str) -> RunUsage:
+WRITE_TOOLS = ("Write", "Edit", "NotebookEdit")
+
+
+@dataclass
+class _Found:
+    """What the content blocks of one run show: written files, and the last handback and text."""
+
+    repo: Path
+    files: set[str]
+    handback: str | None = None
+    text: str = ""
+
+    @property
+    def report(self) -> str:
+        """The last handback message, else the last text, else an empty string."""
+        return self.text if self.handback is None else self.handback
+
+    def add(self, block: dict[str, Any]) -> None:
+        """Take one content block; raise ValueError, KeyError or TypeError if malformed."""
+        if block.get("type") == "text":
+            self.text = str(block["text"])
+        elif block.get("type") == "tool_use" and block.get("name") == "SubagentHandback":
+            self.handback = str(block["input"]["message"])
+        elif block.get("type") == "tool_use" and block.get("name") in WRITE_TOOLS:
+            file_path = block["input"]["file_path"]
+            if not isinstance(file_path, str):
+                raise TypeError(file_path)
+            written = Path(os.path.normpath(file_path))  # resolves "..", so it cannot climb out
+            if written.is_relative_to(self.repo):
+                self.files.add(str(written.relative_to(self.repo)))
+
+
+def read_run(path: Path, run_id: str, agent: str, change: str, repo: Path) -> RunUsage:
     """Read one transcript file.
 
     Claude Code writes an API response once per content block, each copy with the
@@ -87,8 +122,11 @@ def read_run(path: Path, run_id: str, agent: str, change: str) -> RunUsage:
     lines that are not JSON or lack usage are counted in ``skipped``. A file that
     cannot be read (Claude Code may delete it meanwhile) counts as one skipped
     line. The run's date is the UTC day of its last response, so a long session
-    is found by ``--since``.
+    is found by ``--since``. Content blocks give the run's report (its last
+    ``SubagentHandback`` message, else its last text) and the files it wrote
+    inside ``repo``; an unreadable block is skipped and counted, its usage stays.
     """
+    found = _Found(repo, set())
     seen: dict[str, MessageUsage] = {}
     skipped, date = 0, ""
     try:
@@ -110,7 +148,14 @@ def read_run(path: Path, run_id: str, agent: str, change: str) -> RunUsage:
         key = record["message"].get("id") or f"no-id-{len(seen)}"
         seen[str(key)] = usage
         date = str(record.get("timestamp", ""))[:10] or date
-    return RunUsage(run_id, date, change, agent, tuple(seen.values()), skipped)
+        content = record["message"].get("content")
+        for block in content if isinstance(content, list) else []:
+            try:
+                found.add(block)
+            except (ValueError, KeyError, TypeError, AttributeError):
+                skipped += 1
+    files = tuple(sorted(found.files))
+    return RunUsage(run_id, date, change, agent, tuple(seen.values()), skipped, found.report, files)
 
 
 def _meta(path: Path) -> dict[str, Any]:
@@ -121,12 +166,13 @@ def _meta(path: Path) -> dict[str, Any]:
     return data if isinstance(data, dict) else {}
 
 
-def runs(project: Path) -> Iterator[RunUsage]:
+def runs(project: Path, repo: Path) -> Iterator[RunUsage]:
     """Yield every subagent run and every main session found in ``project``."""
     for session in sorted(project.glob("*.jsonl")):
-        yield read_run(session, session.stem, "lead", "session")
+        yield read_run(session, session.stem, "lead", "session", repo)
     for path in sorted(project.glob("*/subagents/agent-*.jsonl")):
         run_id = path.stem.removeprefix("agent-")
         meta = _meta(path.with_name(f"{path.stem}.meta.json"))
         agent = str(meta.get("agentType") or "unknown")
-        yield read_run(path, run_id, agent, change_of(str(meta.get("description") or "")))
+        change = change_of(str(meta.get("description") or ""))
+        yield read_run(path, run_id, agent, change, repo)

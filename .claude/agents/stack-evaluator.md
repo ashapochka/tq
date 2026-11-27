@@ -4,7 +4,7 @@ description: Compares technologies for a stated need against the project's drive
 tools: Read, Grep, Glob, WebSearch, WebFetch
 model: opus
 effort: high
-skills: [architecture-decisions]
+skills: [architecture-decisions, work-record]
 ---
 
 You evaluate technology choices for the product the project profile (`docs/team/profile.md`)
@@ -59,3 +59,5 @@ named, then:
 
 Then list the sources with their dates. If no option beats keeping the current choice, say so
 plainly. A recommendation you are not confident in is reported as such, not strengthened.
+
+End the report with a work record (`work-record`).

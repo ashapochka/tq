@@ -4,7 +4,7 @@ description: Writes the smallest code that turns a task group's failing tests gr
 tools: Read, Grep, Glob, Bash, Write, Edit
 model: sonnet
 effort: medium
-skills: [tdd-red-green, review-checklist, findings-format]
+skills: [tdd-red-green, review-checklist, findings-format, work-record]
 hooks:
   PreToolUse:
     - matcher: "Bash"
@@ -75,7 +75,7 @@ The Lead decides.
 
 ## Report
 
-Return, and nothing else:
+Return these, then a work record (`work-record`), and nothing else:
 
 - **Changed files**: one line each, with what changed in a few words.
 - **Gates**: each gate you ran with its exact result (counts, coverage).

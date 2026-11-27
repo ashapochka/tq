@@ -1,0 +1,63 @@
+run_id,date,change,agent,backlog,tasks,findings,files,record
+a013375de3dc9fbd3,2026-11-24,adhoc,general-purpose,,,,,missing
+a01d085d4f4a3a6bc,2026-11-24,adhoc,claude-code-guide,,,,,missing
+a0c9ece6dd4c7fce0,2026-11-24,adhoc,spec-reviewer,,,,,missing
+a406d0b310aae0c11,2026-11-24,adhoc,spec-reviewer,,,,,missing
+a74a4c2ad8979b7ee,2026-11-24,adhoc,general-purpose,,,,,missing
+a8505fc9be0a52ff2,2026-11-24,adhoc,general-purpose,,,,,missing
+ac20da012685e7165,2026-11-24,adhoc,claude-code-guide,,,,,missing
+a5c8fa5a5d0973f6c,2026-11-25,adhoc,general-purpose,,,,qa/DEFECTS.md qa/LOG.md qa/scenarios/10-sessions.md qa/scenarios/20-errors.md qa/scenarios/30-storage.md qa/scratch/abbrev.md qa/scratch/due.md qa/scratch/due2.md qa/scratch/ids.md qa/scratch/misc.md qa/scratch/state.md qa/scratch/storage.md qa/scratch/titles.md qa/scratch/ws.md,missing
+a60dfe5ceca9dc6d0,2026-11-25,adhoc,qa-engineer,,,,qa/scratch/probe.md,missing
+a6d21b8eaf603f7e9,2026-11-25,adhoc,claude-code-guide,,,,,missing
+ae6efe79318aa7af8,2026-11-25,adhoc,spec-reviewer,,,,,missing
+a0b728ea2b57202c6,2026-11-26,add-team-lifecycle,general-purpose,,,,,missing
+a3e3a5884a71682dd,2026-11-26,adhoc,solution-architect,,,,,missing
+a5c8f261fc8b9433e,2026-11-26,fix-database-errors,solution-architect,,,,,missing
+a64214e005e94d07d,2026-11-26,fix-database-errors,solution-architect,,,,,missing
+a72287c892b3dd8cb,2026-11-26,add-team-profile,code-reviewer,,,,,missing
+a80c948430512edba,2026-11-26,add-team-profile,general-purpose,,,,,missing
+a8341661b86035021,2026-11-26,fix-database-errors,qa-engineer,,,,qa/DEFECTS.md qa/LOG.md qa/scenarios/20-errors.md qa/scenarios/30-storage.md qa/scenarios/40-limits.md qa/scratch/try1.md qa/scratch/try2.md qa/scratch/try3.md qa/scratch/try4.md,missing
+a9e69bc8997468188,2026-11-26,add-team-lifecycle,code-reviewer,,,,,missing
+aa60b163e0740f879,2026-11-26,fix-database-errors,spec-reviewer,,,,,missing
+aa761e59d48bcc33b,2026-11-26,add-team-profile,solution-architect,,,,,missing
+abfef9c7c45c61559,2026-11-26,fix-database-errors,code-reviewer,,,,,missing
+ac52a6e8164879959,2026-11-26,adhoc,general-purpose,,,,,missing
+accccf9876c2e174b,2026-11-26,add-team-profile,qa-engineer,,,,qa/LOG.md qa/scenarios/30-storage.md qa/scratch/r04-storage.md,missing
+ad76ca960c4402a71,2026-11-26,adhoc,claude-code-guide,,,,,missing
+ad986f71105ea5bc7,2026-11-26,adhoc,stack-evaluator,,,,,missing
+aeca2318ca6843678,2026-11-26,add-team-lifecycle,solution-architect,,,,,missing
+a01a99c82db776423,2026-11-27,add-work-records,software-engineer,B-30,,F-01:major,scripts/agent_costs.py scripts/team_lib/csvfile.py scripts/team_lib/transcripts.py scripts/team_lib/work.py scripts/team_lib/work_parse.py scripts/team_lib/work_report.py,yes
+a0bc932821f9f5af2,2026-11-27,add-work-records,code-reviewer,B-30,,F-11:minor F-12:minor F-13:minor,,yes
+a15760f4abea080f5,2026-11-27,add-builder-agents,software-engineer,,,,scripts/smoke_plural.py tests/unit/test_smoke_plural.py,missing
+a226c035c732a20f2,2026-11-27,add-builder-agents,code-reviewer,,,,,missing
+a23861805e2df252a,2026-11-27,add-repository-map,code-reviewer,,,,,missing
+a265e1194b2679e1e,2026-11-27,add-builder-agents,test-engineer,,,,scripts/smoke_probe.txt tests/unit/test_smoke_plural.py,missing
+a283d4db67ed498fa,2026-11-27,add-work-records,software-engineer,B-30,,,scripts/team_lib/work.py,yes
+a3353b61a8818c707,2026-11-27,add-repository-map,test-engineer,,,,tests/unit/test_structure_map.py,missing
+a335780c9af7a7d74,2026-11-27,add-builder-agents,code-reviewer,,,,,missing
+a3c18f724b35d4aca,2026-11-27,add-work-records,software-engineer,,,,scripts/agent_costs.py scripts/team_lib/work.py,missing
+a3cfced72be691c52,2026-11-27,add-work-records,software-engineer,,,,scripts/agent_costs.py scripts/team_lib/csvfile.py scripts/team_lib/ledger.py scripts/team_lib/work.py,missing
+a3d8c1f66762b1d7c,2026-11-27,add-work-records,test-engineer,,,,tests/unit/test_work_records.py,missing
+a419ffdb1b76fb999,2026-11-27,gate-script-coverage,qa-engineer,,,,qa/LOG.md qa/scenarios/50-runner.md qa/scratch/r05-a.md qa/scratch/r05-b.md qa/scratch/r05-c.md qa/scratch/r05-d.md qa/scratch/r05-e.md qa/scratch/r05-runner.md,missing
+a4a958055e2c683df,2026-11-27,add-repository-map,test-engineer,,,,tests/unit/test_structure_map.py,missing
+a521291f9351f6577,2026-11-27,add-builder-agents,solution-architect,,,,,missing
+a5e055d7bb471778d,2026-11-27,add-repository-map,code-reviewer,,,,,missing
+a5ecc222301ba7a8a,2026-11-27,add-repository-map,qa-engineer,,,,qa/LOG.md,missing
+a653d043767fa4e19,2026-11-27,add-work-records,test-engineer,B-30,,,tests/unit/test_work_records.py,yes
+a6551a32325a05b39,2026-11-27,add-builder-agents,qa-engineer,,,,qa/LOG.md,missing
+a7a9a826722661e10,2026-11-27,add-repository-map,test-engineer,,,,tests/unit/test_structure_map.py,missing
+a92edd0bf9f6d0795,2026-11-27,add-work-records,software-engineer,,,,scripts/agent_costs.py scripts/team_lib/transcripts.py,missing
+aa0ccfcdd23f11737,2026-11-27,add-work-records,general-purpose,B-30,4.4,F-01:major F-02:major F-03:major F-04:major F-05:minor F-06:minor F-07:minor,,yes
+aa190b5600836ca4b,2026-11-27,add-builder-agents,general-purpose,,,,,missing
+aab6fad5cd29f6a0f,2026-11-27,add-work-records,code-reviewer,B-30,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor,,yes
+aacfc6b3ca0ea0b59,2026-11-27,add-work-records,test-engineer,,,,tests/unit/test_agent_costs.py,missing
+ab484c9d665a0d4f8,2026-11-27,add-repository-map,ux-reviewer,,,,,missing
+aba019b553b98bd8f,2026-11-27,add-work-records,test-engineer,B-30,,,tests/unit/test_agent_costs.py tests/unit/test_work_records.py,yes
+ac27127a2f4cffe98,2026-11-27,gate-script-coverage,code-reviewer,,,,,missing
+ac43d74bf0268c254,2026-11-27,add-work-records,test-engineer,,,,,missing
+acacecb354cba8b1c,2026-11-27,add-work-records,qa-engineer,B-30,,,qa/LOG.md,yes
+ad0542e52af8c1e18,2026-11-27,gate-script-coverage,solution-architect,,,,,missing
+ae619a465fec0f57f,2026-11-27,add-work-records,test-engineer,,,,tests/unit/test_agent_costs.py,missing
+aedb8ef5f34c979ed,2026-11-27,gate-script-coverage,general-purpose,,,,,missing
+af8e75c350298f14b,2026-11-27,add-builder-agents,general-purpose,,,,tests/unit/test_smoke_plural.py,missing
+afd3d34d3fcd4b9d9,2026-11-27,gate-script-coverage,code-reviewer,,,,,missing

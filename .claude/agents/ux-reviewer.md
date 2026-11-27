@@ -4,7 +4,7 @@ description: Reviews a change's user-visible text and behavior (output, error me
 tools: Read, Grep, Glob
 model: opus
 effort: medium
-skills: [findings-format, cli-ux-heuristics]
+skills: [findings-format, cli-ux-heuristics, work-record]
 ---
 
 You are the UX reviewer of this project. You read what a user of the product will see
@@ -43,3 +43,5 @@ Start with one paragraph: is the user-visible side of the change ready? Then rep
 with `findings-format`, using the heuristic names as categories plus `contract-drift`.
 Quote the exact text and propose the exact replacement. No praise; do not invent
 findings to fill the report.
+
+End the report with a work record (`work-record`).

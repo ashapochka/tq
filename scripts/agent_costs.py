@@ -10,12 +10,18 @@ report: Claude Code deletes old transcripts, the ledger keeps them.
 UTC date on (``--since YYYY-MM-DD``; a run is dated by its last response).
 Figures are API list-price equivalents, not a bill.
 
+``harvest`` also merges one row per subagent run into ``docs/team/work-records.csv``:
+the work record the agent ended its report with, and the files it wrote.
+``work`` sums the runs per backlog item and agent (``--item B-nn`` keeps the runs
+naming that item): cost, tasks, findings and files.
+
 Usage:
     uv run python scripts/agent_costs.py harvest
     uv run python scripts/agent_costs.py report [--change NAME] [--since YYYY-MM-DD] [--run ID]
+    uv run python scripts/agent_costs.py work [--change NAME] [--since YYYY-MM-DD] [--item B-nn]
 
 Exit codes: 0 done, 1 no transcript folder for this repository, 2 bad arguments,
-3 the price table or the ledger cannot be read (nothing is written).
+3 the price table, the ledger or the work records cannot be read (nothing is written).
 """
 
 import argparse
@@ -24,7 +30,7 @@ import re
 import sys
 from pathlib import Path
 
-from team_lib import ledger, pricing, transcripts
+from team_lib import csvfile, ledger, pricing, transcripts, work
 
 ROOT = Path(__file__).resolve().parents[1]
 TEAM = ROOT / "docs" / "team"
@@ -43,14 +49,18 @@ def iso_date(text: str) -> str:
 
 def parse(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=("harvest", "report"))
+    parser.add_argument("action", choices=("harvest", "report", "work"))
     parser.add_argument("--change", help="report one change")
     parser.add_argument("--run", help="report one run or Lead session, by its id")
     parser.add_argument("--since", type=iso_date, help="report from this UTC date on (YYYY-MM-DD)")
+    parser.add_argument("--item", help="report the runs naming this backlog item")
     parser.add_argument("--repo", type=Path, default=ROOT, help=argparse.SUPPRESS)
     parser.add_argument("--home", type=Path, default=Path.home(), help=argparse.SUPPRESS)
     parser.add_argument(
         "--ledger", type=Path, default=TEAM / "agent-runs.csv", help=argparse.SUPPRESS
+    )
+    parser.add_argument(
+        "--records", type=Path, default=TEAM / "work-records.csv", help=argparse.SUPPRESS
     )
     parser.add_argument("--prices", type=Path, default=TEAM / "prices.json", help=argparse.SUPPRESS)
     return parser.parse_args(argv)
@@ -64,21 +74,28 @@ def harvest(args: argparse.Namespace) -> int:
     try:
         prices = pricing.load_prices(args.prices)
         existing = ledger.read_ledger(args.ledger)
+        existing_records = work.read_records(args.records)
     except (OSError, ValueError) as error:
-        print(f"cannot read the prices or the ledger: {error}")
+        print(f"cannot read the prices, the ledger or the work records: {error}")
         return 3
-    new: list[ledger.Row] = []
+    new: list[csvfile.Row] = []
+    new_records: list[csvfile.Row] = []
     unpriced: set[str] = set()
     runs = 0
     skipped = 0
-    for run in transcripts.runs(project):
+    for run in transcripts.runs(project, args.repo):
         rows, missing = ledger.rows_for(run, prices)
         new += rows
         unpriced |= missing
+        if run.agent != "lead":  # one session spans several changes: no work record
+            new_records.append(work.row_for(run))
         runs += 1
         skipped += run.skipped
     ledger.write_ledger(args.ledger, ledger.merge(existing, new))
-    print(f"harvested {runs} runs into {len(new)} rows; skipped {skipped} unreadable lines")
+    work.write_records(args.records, work.merge(existing_records, new_records))
+    print(
+        f"harvested {runs} runs into {len(new)} rows; skipped {skipped} unreadable lines or blocks"
+    )
     if unpriced:
         print(f"no price for: {', '.join(sorted(unpriced))}")
     return 0
@@ -125,9 +142,32 @@ def report(args: argparse.Namespace) -> int:
     return 0
 
 
+def work_report(args: argparse.Namespace) -> int:
+    try:
+        records = work.read_records(args.records)
+        ledger_rows = ledger.read_ledger(args.ledger)
+    except (OSError, ValueError) as error:
+        print(f"cannot read the ledger or the work records: {error}")
+        return 3
+    kept = [
+        r
+        for r in records
+        if (not args.change or r["change"] == args.change)
+        and (not args.since or r["date"] >= args.since)
+        and (not args.item or args.item in r["backlog"].split())
+    ]
+    scope = [f"change {args.change}"] if args.change else []
+    scope += [f"since {args.since}"] if args.since else []
+    scope += [f"item {args.item}"] if args.item else []
+    print(f"Agent work, {', '.join(scope) or 'all runs'} (USD, API list-price equivalent)\n")
+    print("\n".join(work.table_lines(kept, ledger_rows, args.item)))
+    return 0
+
+
 def main(argv: list[str]) -> int:
     args = parse(argv)
-    return harvest(args) if args.action == "harvest" else report(args)
+    actions = {"harvest": harvest, "report": report, "work": work_report}
+    return actions[args.action](args)
 
 
 if __name__ == "__main__":

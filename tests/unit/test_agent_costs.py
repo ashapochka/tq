@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 import agent_costs as script
-from team_lib import ledger, pricing, transcripts
+from team_lib import ledger, pricing, transcripts, work
 
 REPO = Path("/work/my_repo")
 PRICES = {
@@ -145,7 +145,7 @@ def test_runs_reads_subagents_and_sessions(tmp_path: Path) -> None:
         [response("m1", inp=10, day="2026-11-24")],
     )
     add_session(tmp_path, "s1", [response("m2", out=5)])
-    runs = {r.run_id: r for r in transcripts.runs(project(tmp_path))}
+    runs = {r.run_id: r for r in transcripts.runs(project(tmp_path), REPO)}
     assert sorted(runs) == ["a1", "s1"]
     assert (runs["a1"].agent, runs["a1"].change, runs["a1"].date) == (
         "code-reviewer",
@@ -157,7 +157,7 @@ def test_runs_reads_subagents_and_sessions(tmp_path: Path) -> None:
 
 def test_a_response_repeated_per_content_block_counts_once(tmp_path: Path) -> None:
     add_session(tmp_path, "s1", [response("m1", out=7)] * 3 + [response("m2", out=1)])
-    (run,) = transcripts.runs(project(tmp_path))
+    (run,) = transcripts.runs(project(tmp_path), REPO)
     assert [m.output for m in run.messages] == [7, 1]
 
 
@@ -171,14 +171,14 @@ def test_unreadable_and_other_lines_are_skipped_and_counted(tmp_path: Path) -> N
     null_model = json.dumps({"type": "assistant", "message": {"model": None, "usage": {}}})
     lines = ("{not json", "", "[1]", no_usage, null_model)
     write_jsonl(project(tmp_path) / "s1.jsonl", records, extra_lines=lines)
-    (run,) = transcripts.runs(project(tmp_path))
+    (run,) = transcripts.runs(project(tmp_path), REPO)
     assert [m.input for m in run.messages] == [3]
     assert run.skipped == 4
 
 
 def test_a_transcript_that_vanishes_is_skipped_and_counted(tmp_path: Path) -> None:
     gone = tmp_path / "gone.jsonl"
-    run = transcripts.read_run(gone, "x", "lead", "session")
+    run = transcripts.read_run(gone, "x", "lead", "session", REPO)
     assert (run.messages, run.skipped) == ((), 1)
 
 
@@ -186,19 +186,19 @@ def test_a_run_is_dated_by_its_last_response_in_utc(tmp_path: Path) -> None:
     add_session(
         tmp_path, "s1", [response("m1", day="2026-11-24"), response("m2", day="2026-11-26")]
     )
-    (run,) = transcripts.runs(project(tmp_path))
+    (run,) = transcripts.runs(project(tmp_path), REPO)
     assert run.date == "2026-11-26"
 
 
 def test_a_subagent_without_meta_is_still_read(tmp_path: Path) -> None:
     write_jsonl(project(tmp_path) / "s1" / "subagents" / "agent-a9.jsonl", [response("m1")])
-    (run,) = transcripts.runs(project(tmp_path))
+    (run,) = transcripts.runs(project(tmp_path), REPO)
     assert (run.run_id, run.agent, run.change) == ("a9", "unknown", "adhoc")
 
 
 def test_usage_fields_are_read(tmp_path: Path) -> None:
     add_session(tmp_path, "s1", [response("m1", inp=1, out=2, read=3, w5=4, w1=5, web=6)])
-    (run,) = transcripts.runs(project(tmp_path))
+    (run,) = transcripts.runs(project(tmp_path), REPO)
     usage = run.messages[0]
     fields = (
         usage.input,
@@ -216,8 +216,123 @@ def test_cache_writes_without_a_split_count_as_five_minute_writes(tmp_path: Path
     del usage["cache_creation"]  # older records have only the total
     usage["cache_creation_input_tokens"] = 9
     add_session(tmp_path, "s1", [record])
-    (run,) = transcripts.runs(project(tmp_path))
+    (run,) = transcripts.runs(project(tmp_path), REPO)
     assert (run.messages[0].cache_write_5m, run.messages[0].cache_write_1h) == (9, 0)
+
+
+def with_block(msg_id: str, block: object) -> dict[str, object]:
+    """An assistant record that carries one content block, as Claude Code writes them."""
+    record = response(msg_id, out=1)
+    record["message"]["content"] = [block]
+    return record
+
+
+def text_block(text: str) -> dict[str, object]:
+    return {"type": "text", "text": text}
+
+
+def tool_block(name: str, **tool_input: object) -> dict[str, object]:
+    return {"type": "tool_use", "name": name, "input": tool_input}
+
+
+def read_records(tmp_path: Path, records: list[object]) -> transcripts.RunUsage:
+    """Read a synthetic subagent transcript; the repository root is REPO."""
+    path = tmp_path / "agent-a1.jsonl"
+    write_jsonl(path, records)
+    return transcripts.read_run(path, "a1", "qa", "c", REPO)
+
+
+def test_the_report_is_the_last_subagent_handback_message(tmp_path: Path) -> None:
+    run = read_records(
+        tmp_path,
+        [
+            with_block("m1", tool_block("SubagentHandback", message="first draft")),
+            with_block("m2", text_block("thinking aloud")),
+            with_block("m3", tool_block("SubagentHandback", message="final report")),
+        ],
+    )
+    assert run.report == "final report"
+
+
+def test_a_handback_wins_over_assistant_text_written_after_it(tmp_path: Path) -> None:
+    run = read_records(
+        tmp_path,
+        [
+            with_block("m1", tool_block("SubagentHandback", message="the report")),
+            with_block("m2", text_block("a closing remark")),
+        ],
+    )
+    assert run.report == "the report"
+
+
+def test_without_a_handback_the_report_is_the_last_assistant_text(tmp_path: Path) -> None:
+    run = read_records(
+        tmp_path,
+        [
+            with_block("m1", text_block("early words")),
+            with_block("m2", tool_block("Read", file_path="/work/my_repo/a.py")),
+            with_block("m3", text_block("the last words")),
+        ],
+    )
+    assert run.report == "the last words"
+
+
+def test_a_run_with_no_handback_and_no_text_has_an_empty_report(tmp_path: Path) -> None:
+    run = read_records(tmp_path, [with_block("m1", tool_block("Read", file_path="/x"))])
+    assert (run.report, run.files) == ("", ())
+
+
+def test_files_are_the_repository_relative_written_paths_deduplicated_and_sorted(
+    tmp_path: Path,
+) -> None:
+    run = read_records(
+        tmp_path,
+        [
+            with_block("m1", tool_block("Write", file_path="/work/my_repo/tests/b.py", content="")),
+            with_block("m1", tool_block("Edit", file_path="/work/my_repo/src/a.py")),
+            with_block("m2", tool_block("NotebookEdit", file_path="/work/my_repo/nb/n.ipynb")),
+            with_block("m3", tool_block("Edit", file_path="/work/my_repo/tests/b.py")),
+            with_block("m4", tool_block("Read", file_path="/work/my_repo/read_only.py")),
+        ],
+    )
+    assert run.files == ("nb/n.ipynb", "src/a.py", "tests/b.py")
+
+
+def test_files_outside_the_repository_are_left_out(tmp_path: Path) -> None:
+    run = read_records(
+        tmp_path,
+        [
+            with_block("m1", tool_block("Write", file_path="/tmp/scratch/notes.md")),
+            with_block("m2", tool_block("Write", file_path="/work/my_repo2/x.py")),
+            with_block("m3", tool_block("Write", file_path="/work/my_repo/inside.py")),
+        ],
+    )
+    assert run.files == ("inside.py",)
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"type": "tool_use", "name": "Write", "input": {}},
+        {"type": "tool_use", "name": "Write", "input": "not a dict"},
+        {"type": "tool_use", "name": "Write", "input": {"file_path": 7}},
+        {"type": "tool_use", "name": "SubagentHandback", "input": {}},
+    ],
+)
+def test_a_malformed_tool_block_is_skipped_and_counted(
+    tmp_path: Path, bad: dict[str, object]
+) -> None:
+    run = read_records(
+        tmp_path,
+        [
+            with_block("m1", bad),
+            with_block("m2", tool_block("Write", file_path="/work/my_repo/ok.py")),
+        ],
+    )
+    assert run.files == ("ok.py",)
+    assert run.report == ""
+    assert run.skipped == 1
+    assert [m.output for m in run.messages] == [1, 1]  # both responses' usage still counted
 
 
 # --- pricing -------------------------------------------------------------------
@@ -421,6 +536,7 @@ def setup_home(tmp_path: Path) -> list[str]:
     return [
         "--repo", str(REPO), "--home", str(tmp_path),
         "--ledger", str(tmp_path / "runs.csv"), "--prices", str(prices_file(tmp_path)),
+        "--records", str(tmp_path / "work.csv"),
     ]  # fmt: skip
 
 
@@ -586,6 +702,7 @@ def test_harvest_with_every_model_priced_prints_no_missing_price_line(
     args = [
         "--repo", str(REPO), "--home", str(tmp_path),
         "--ledger", str(tmp_path / "runs.csv"), "--prices", str(prices_file(tmp_path)),
+        "--records", str(tmp_path / "work.csv"),
     ]  # fmt: skip
     assert script.main(["harvest", *args]) == 0
     out = capsys.readouterr().out
@@ -600,3 +717,286 @@ def test_a_ledger_that_csv_cannot_read_is_refused(tmp_path: Path) -> None:
     path.write_text(path.read_text(encoding="utf-8") + huge + "\n", encoding="utf-8")
     with pytest.raises(ValueError, match=r"runs\.csv: not a readable CSV file"):
         ledger.read_ledger(path)
+
+
+# --- work records: harvest and the work report ---------------------------------
+
+RECORD = "Done.\n\n## Work record\n- backlog: B-30\n- tasks: 1.1, 1.2\n- findings: F-01 major\n"
+
+
+def reviewer_run(tmp_path: Path, report: str) -> None:
+    """Replace the subagent a1 by one that wrote a file and ended with ``report``."""
+    handback = with_block("m1", tool_block("SubagentHandback", message=report))
+    written = with_block("m2", tool_block("Write", file_path="/work/my_repo/src/a.py"))
+    meta = {"agentType": "code-reviewer", "description": "[add-x] review"}
+    add_subagent(tmp_path, "s1", "a1", meta, [written, handback])
+
+
+def test_harvest_writes_one_work_record_row_per_subagent_run_and_none_for_sessions(
+    tmp_path: Path,
+) -> None:
+    args = setup_home(tmp_path)
+    reviewer_run(tmp_path, RECORD)
+    assert script.main(["harvest", *args]) == 0
+    (record,) = work.read_records(tmp_path / "work.csv")
+    assert record["run_id"] == "a1"
+    assert (record["agent"], record["change"]) == ("code-reviewer", "add-x")
+    assert (record["backlog"], record["tasks"]) == ("B-30", "1.1 1.2")
+    assert (record["findings"], record["files"]) == ("F-01:major", "src/a.py")
+    assert record["record"] == "yes"
+
+
+def test_a_second_harvest_replaces_a_runs_row_and_keeps_rows_whose_transcript_is_gone(
+    tmp_path: Path,
+) -> None:
+    args = setup_home(tmp_path)
+    gone = {
+        **dict.fromkeys(work.HEADER, ""),
+        "run_id": "gone",
+        "date": "2026-11-01",
+        "record": "missing",
+    }
+    work.write_records(tmp_path / "work.csv", [gone])
+    reviewer_run(tmp_path, "no record here")
+    script.main(["harvest", *args])
+    reviewer_run(tmp_path, RECORD)
+    assert script.main(["harvest", *args]) == 0
+    rows = {r["run_id"]: r for r in work.read_records(tmp_path / "work.csv")}
+    assert sorted(rows) == ["a1", "gone"]
+    assert (rows["a1"]["record"], rows["a1"]["backlog"]) == ("yes", "B-30")
+
+
+def rec(run_id: str, agent: str, backlog: str, **fields: str) -> dict[str, str]:
+    """One work record row; change add-x on 2026-11-25 unless told otherwise."""
+    base = dict.fromkeys(work.HEADER, "")
+    base.update(date="2026-11-25", change="add-x", record="yes")
+    return {**base, "run_id": run_id, "agent": agent, "backlog": backlog, **fields}
+
+
+def work_args(tmp_path: Path) -> list[str]:
+    """Write a records file and a ledger for the report; return the options naming them."""
+    records = [
+        rec("r1", "code-reviewer", "B-30", findings="F-01:major F-02:minor F-03:minor"),
+        rec("r2", "code-reviewer", "B-30"),
+        rec("r3", "software-engineer", "B-30 B-31", tasks="1.2 2.2", findings="F-04:minor",
+            files="a.py b.py c.py d.py"),
+        rec("r4", "qa-engineer", "", record="missing", files="x.py y.py"),
+        rec("r5", "qa-engineer", "B-99", change="other"),
+        rec("r6", "qa-engineer", "B-98", date="2026-11-20"),
+    ]  # fmt: skip
+    costs = [("r1", "1.5"), ("r2", "0.3"), ("r3", "0.3"), ("r3", "0.1"), ("r4", "0.1"),
+             ("r5", "0.7"), ("r6", "0.9")]  # fmt: skip
+    work.write_records(tmp_path / "work.csv", records)
+    ledger_rows = [row(run, model=f"m{i}", cost=c) for i, (run, c) in enumerate(costs)]
+    ledger.write_ledger(tmp_path / "runs.csv", ledger_rows)
+    return ["--ledger", str(tmp_path / "runs.csv"), "--records", str(tmp_path / "work.csv")]
+
+
+def test_work_prints_the_table_and_total_of_a_change(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = work_args(tmp_path)
+    assert script.main(["work", "--change", "add-x", "--since", "2026-11-24", *args]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0] == "Agent work, change add-x, since 2026-11-24 (USD, API list-price equivalent)"
+    assert lines[1] == ""
+    assert lines[2:7] == [
+        "| Item | Agent | Runs | Cost | Tasks | Findings | Files |",
+        "|---|---|---|---|---|---|---|",
+        "| B-30 | code-reviewer | 2 | 1.80 | - | 3 (1 major, 2 minor) | 0 |",
+        "| B-30 | software-engineer | 1 | 0.40 | 1.2, 2.2 | 1 (1 minor) | 4 |",
+        "| B-31 | software-engineer | 1 | 0.40 | 1.2, 2.2 | 1 (1 minor) | 4 |",
+    ]
+    assert lines[7].startswith("| no item | qa-engineer | 1 | 0.10 | - |")
+    assert lines[7].endswith("| 2 |")
+    assert lines[8:] == ["", "Total 2.30 over 4 runs; 1 run without a record"]
+
+
+def test_work_without_filters_covers_every_run(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert script.main(["work", *work_args(tmp_path)]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("Agent work, all runs (USD, API list-price equivalent)")
+    assert "| B-98 | qa-engineer |" in out
+    assert "| B-99 | qa-engineer |" in out
+
+
+def test_work_with_change_leaves_out_other_changes(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert script.main(["work", "--change", "add-x", *work_args(tmp_path)]) == 0
+    out = capsys.readouterr().out
+    assert "| B-98 | qa-engineer |" in out
+    assert "B-99" not in out
+
+
+def test_work_with_since_leaves_out_earlier_runs(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert script.main(["work", "--since", "2026-11-24", *work_args(tmp_path)]) == 0
+    out = capsys.readouterr().out
+    assert "| B-99 | qa-engineer |" in out
+    assert "B-98" not in out
+
+
+def test_work_with_item_keeps_only_runs_naming_it(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert script.main(["work", "--item", "B-99", *work_args(tmp_path)]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0] == "Agent work, item B-99 (USD, API list-price equivalent)"
+    assert lines[4].startswith("| B-99 | qa-engineer | 1 | 0.70 | - |")
+    assert lines[5:] == ["", "Total 0.70 over 1 runs"]
+
+
+def test_work_with_item_shows_only_that_items_rows_and_totals_the_kept_runs(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # Covers the `not item or g.item == item` filter in work.table_lines: a kept run that
+    # also names B-97 must not appear under B-97. Mutation: replace the filter by `True`.
+    work.write_records(
+        tmp_path / "work.csv",
+        [rec("r1", "qa-engineer", "B-99 B-97"), rec("r2", "qa-engineer", "B-97")],
+    )
+    ledger.write_ledger(
+        tmp_path / "runs.csv", [row("r1", cost="0.4"), row("r2", model="m2", cost="0.2")]
+    )
+    args = ["--ledger", str(tmp_path / "runs.csv"), "--records", str(tmp_path / "work.csv")]
+    assert script.main(["work", "--item", "B-99", *args]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[4].startswith("| B-99 | qa-engineer | 1 | 0.40 |")
+    assert lines[5:] == ["", "Total 0.40 over 1 runs"]
+
+
+def test_work_counts_a_run_in_several_items_once_in_the_total(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    work.write_records(tmp_path / "work.csv", [rec("r3", "software-engineer", "B-30 B-31")])
+    ledger.write_ledger(tmp_path / "runs.csv", [row("r3", cost="0.4")])
+    args = ["--ledger", str(tmp_path / "runs.csv"), "--records", str(tmp_path / "work.csv")]
+    assert script.main(["work", *args]) == 0
+    out = capsys.readouterr().out
+    assert "| B-30 | software-engineer | 1 | 0.40 |" in out
+    assert "| B-31 | software-engineer | 1 | 0.40 |" in out
+    assert out.rstrip().endswith("Total 0.40 over 1 runs")
+
+
+def test_work_on_a_damaged_records_file_exits_with_3(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = work_args(tmp_path)
+    (tmp_path / "work.csv").write_text("run_id,wrong\nr1,x\n", encoding="utf-8")
+    assert script.main(["work", *args]) == 3
+    assert "cannot read" in capsys.readouterr().out
+
+
+def test_work_on_a_damaged_ledger_exits_with_3(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = work_args(tmp_path)
+    bad_ledger(tmp_path / "runs.csv", "short row")
+    assert script.main(["work", *args]) == 3
+    assert "cannot read" in capsys.readouterr().out
+
+
+def one_run_args(
+    tmp_path: Path, records: list[dict[str, str]], costs: list[tuple[str, str]]
+) -> list[str]:
+    """Write the given records and ledger costs; return the options naming them."""
+    work.write_records(tmp_path / "work.csv", records)
+    ledger_rows = [row(run, model=f"m{i}", cost=c) for i, (run, c) in enumerate(costs)]
+    ledger.write_ledger(tmp_path / "runs.csv", ledger_rows)
+    return ["--ledger", str(tmp_path / "runs.csv"), "--records", str(tmp_path / "work.csv")]
+
+
+def test_work_since_shows_a_record_dated_on_that_very_day(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # Covers agent_costs.py `r["date"] >= args.since`. Mutation: `>=` -> `>`.
+    args = one_run_args(tmp_path, [rec("r1", "qa-engineer", "B-30")], [("r1", "0.5")])
+    assert script.main(["work", "--since", "2026-11-25", *args]) == 0
+    out = capsys.readouterr().out
+    assert "| B-30 | qa-engineer | 1 | 0.50 |" in out
+    assert out.rstrip().endswith("Total 0.50 over 1 runs")
+
+
+def test_work_item_b3_does_not_match_b30(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # Covers agent_costs.py `args.item in r["backlog"].split()`.
+    # Mutation: drop `.split()` (substring match).
+    args = one_run_args(
+        tmp_path,
+        [rec("r1", "qa-engineer", "B-3"), rec("r2", "qa-engineer", "B-30")],
+        [("r1", "0.25"), ("r2", "4.00")],
+    )
+    assert script.main(["work", "--item", "B-3", *args]) == 0
+    out = capsys.readouterr().out
+    assert "| B-3 | qa-engineer | 1 | 0.25 |" in out
+    assert out.rstrip().endswith("Total 0.25 over 1 runs")
+
+
+def test_work_shows_a_dash_for_a_group_and_the_total_with_an_unpriced_row(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = one_run_args(
+        tmp_path,
+        [rec("r1", "qa-engineer", "B-1"), rec("r2", "code-reviewer", "B-2")],
+        [("r1", ""), ("r2", "0.50")],
+    )
+    assert script.main(["work", *args]) == 0
+    out = capsys.readouterr().out
+    assert "| B-1 | qa-engineer | 1 | - |" in out
+    assert "| B-2 | code-reviewer | 1 | 0.50 |" in out
+    assert out.rstrip().endswith("Total - over 2 runs")
+
+
+def test_work_names_the_expected_header_when_the_records_header_is_wrong(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = work_args(tmp_path)
+    (tmp_path / "work.csv").write_text("run_id,wrong\nr1,x\n", encoding="utf-8")
+    assert script.main(["work", *args]) == 3
+    assert ",".join(work.HEADER) in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("action", ["work", "harvest"])
+@pytest.mark.parametrize("cell", ["findings", "record"])
+def test_a_hand_edited_records_value_exits_with_3_and_is_not_rewritten(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], action: str, cell: str
+) -> None:
+    args = setup_home(tmp_path)
+    bad = {"findings": "F-01", "record": "maybe"}[cell]
+    work.write_records(tmp_path / "work.csv", [rec("r1", "qa-engineer", "B-1", **{cell: bad})])
+    before = (tmp_path / "work.csv").read_bytes()
+    assert script.main([action, *args]) == 3
+    out = capsys.readouterr().out
+    assert "cannot read" in out
+    assert "Traceback" not in out
+    assert (tmp_path / "work.csv").read_bytes() == before
+    # Covers agent_costs.py:77 (harvest reads the records before any write). Mutation: move
+    # the work.read_records call to after ledger.write_ledger.
+    assert not (tmp_path / "runs.csv").exists()
+
+
+def test_a_written_path_that_climbs_out_of_the_repository_is_left_out(tmp_path: Path) -> None:
+    run = read_records(
+        tmp_path,
+        [
+            with_block("m1", tool_block("Write", file_path="/work/my_repo/../elsewhere/x.py")),
+            with_block("m2", tool_block("Write", file_path="/work/my_repo/a/../b.py")),
+            with_block("m3", tool_block("Write", file_path="/work/my_repo/../my_repo/c.py")),
+        ],
+    )
+    assert run.files == ("b.py", "c.py")
+
+
+def test_the_harvest_message_counts_unreadable_lines_or_blocks(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = setup_home(tmp_path)
+    bad = {"type": "tool_use", "name": "Write", "input": {}}
+    add_session(tmp_path, "s1", [response("m2", out=1), with_block("m3", bad)])
+    assert script.main(["harvest", *args]) == 0
+    assert "skipped 1 unreadable lines or blocks" in capsys.readouterr().out

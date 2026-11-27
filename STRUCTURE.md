@@ -23,6 +23,7 @@ roles are agents listed in `docs/team/roster.md`.
 | QA scenarios | `qa/scenarios/*.md` | the QA engineer |
 | QA runs | `qa/LOG.md` | the QA engineer |
 | Agent runs and their cost | `docs/team/agent-runs.csv` | `scripts/agent_costs.py harvest` |
+| What each agent run did, per backlog item | `docs/team/work-records.csv` (from each run's work record and its tool calls) | `scripts/agent_costs.py harvest` |
 | Retros and tier changes | `docs/team/retro-log.md`, with `docs/team/.retro` | the Lead |
 | Who does what, tiers | `docs/team/roster.md` | the Lead (retro rules) |
 | Project facts for the agents | `docs/team/profile.md` | the Lead |
@@ -82,7 +83,7 @@ roles are agents listed in `docs/team/roster.md`.
 - `.claude/commands/`: slash commands that start agents: /architect, /deliver, /qa, /spec-review and /stack.
 - `.claude/rules/`: conventions that load when matching files are touched.
 - `.claude/settings.json`: the project hook that asks before `tq` touches the real database.
-- `docs/team/`: the team's records: `docs/team/profile.md` (project facts), `docs/team/roster.md` (roles, RASI, tiers, guardrails), `docs/team/agent-runs.csv` (the cost ledger), `docs/team/prices.json` (list prices), `docs/team/retro-log.md` and `docs/team/.retro` (retros and the archives they covered).
+- `docs/team/`: the team's records: `docs/team/profile.md` (project facts), `docs/team/roster.md` (roles, RASI, tiers, guardrails), `docs/team/agent-runs.csv` (the cost ledger), `docs/team/work-records.csv` (the work records), `docs/team/prices.json` (list prices), `docs/team/retro-log.md` and `docs/team/.retro` (retros and the archives they covered).
 - `CLAUDE.md`: the project instructions every session reads: gates, workflow, safety, lessons.
 
 ## Tooling
@@ -90,8 +91,8 @@ roles are agents listed in `docs/team/roster.md`.
 - `scripts/`: project tools, held to the same gates as the product.
 - `scripts/qa_run.py`: the QA runner; every scenario gets a throwaway data directory.
 - `scripts/qa_lib/`: the QA runner's library.
-- `scripts/agent_costs.py`: harvests agent runs into the cost ledger and reports costs.
-- `scripts/team_lib/`: the cost tool's library (transcripts, prices, ledger).
+- `scripts/agent_costs.py`: harvests agent runs into the cost ledger and the work records, and reports costs and work per backlog item.
+- `scripts/team_lib/`: the cost tool's library (transcripts, prices, ledger, work records with their grammar and report cells, the shared CSV file helper).
 - `scripts/architecture_candidates.py`: what the architect should look at, and the structural trigger for a review.
 - `scripts/arch_lib/`: its library.
 - `scripts/spec_review_candidates.py`: what the spec reviewer should look at.

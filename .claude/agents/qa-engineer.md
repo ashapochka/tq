@@ -4,7 +4,7 @@ description: Tests the installed product like a user would, with realistic sessi
 tools: Read, Grep, Glob, Bash, Write, Edit
 model: sonnet
 effort: high
-skills: [findings-format, exploratory-testing]
+skills: [findings-format, exploratory-testing, work-record]
 hooks:
   PreToolUse:
     - matcher: "Bash"
@@ -90,3 +90,5 @@ run the product directly, to reach the real data, or to write elsewhere.
 4. **New scenarios**: IDs and what they cover.
 5. **Observations**: doc gaps and ambiguities, ranked.
 6. **Not covered**: what you did not try, and why.
+
+End the report with a work record (`work-record`).

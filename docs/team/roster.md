@@ -25,19 +25,20 @@ rules for changing that. The procedure itself is the `change-lifecycle` skill
 ## Skills
 
 Procedures live in skills (`.claude/skills/`), project facts in the profile
-(`profile.md`); agents name their skills in frontmatter (ADR-17).
+(`profile.md`); agents name their skills in frontmatter (ADR-17). Every agent ends its
+report with a `work-record`, which the agent costs script's `harvest` collects (profile: Scripts).
 
 | Role | Skills |
 |---|---|
 | Lead | `change-lifecycle`, `spec-writing`, `tdd-red-green`, `review-checklist`, `mutation-spot-check`, `findings-format`, `docs-sync` |
-| `test-engineer` | `tdd-red-green`, `findings-format` |
-| `software-engineer` | `tdd-red-green`, `review-checklist`, `findings-format` |
-| `ux-reviewer` | `findings-format`, `cli-ux-heuristics` |
-| `code-reviewer` | `findings-format`, `review-checklist`, `mutation-spot-check`, `docs-sync` |
-| `spec-reviewer` | `findings-format`, `spec-writing` |
-| `solution-architect` | `findings-format`, `architecture-decisions` |
-| `stack-evaluator` | `architecture-decisions` |
-| `qa-engineer` | `findings-format`, `exploratory-testing` |
+| `test-engineer` | `tdd-red-green`, `findings-format`, `work-record` |
+| `software-engineer` | `tdd-red-green`, `review-checklist`, `findings-format`, `work-record` |
+| `ux-reviewer` | `findings-format`, `cli-ux-heuristics`, `work-record` |
+| `code-reviewer` | `findings-format`, `review-checklist`, `mutation-spot-check`, `docs-sync`, `work-record` |
+| `spec-reviewer` | `findings-format`, `spec-writing`, `work-record` |
+| `solution-architect` | `findings-format`, `architecture-decisions`, `work-record` |
+| `stack-evaluator` | `architecture-decisions`, `work-record` |
+| `qa-engineer` | `findings-format`, `exploratory-testing`, `work-record` |
 
 ## RASI
 
