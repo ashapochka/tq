@@ -1,0 +1,108 @@
+# Repository map
+
+Where everything in this repository lives, what it holds, and which file is the source
+of truth for it. Every tracked top-level entry, and every entry one level down in the
+container folders, is described here; `tests/unit/test_structure_map.py` fails when one
+is missing or when a path below does not exist. Deeper detail lives where this map
+points: the package tree in `README.md`, the paths the agent team reads in
+`docs/team/profile.md`.
+
+## Kinds of record
+
+The Lead is the main Claude Code session that runs the change lifecycle; the other
+roles are agents listed in `docs/team/roster.md`.
+
+| Record | Source of truth | Written by |
+|---|---|---|
+| What `tq` does (behavior) | `openspec/specs/<capability>/spec.md` | the Lead, through changes |
+| Work in progress | `openspec/changes/<name>/` (proposal, design, tasks, delta specs, acceptance report) | the Lead |
+| Finished changes | `openspec/changes/archive/<date>-<name>/` (with an acceptance report since the lifecycle, ADR-15) | the Lead, at archive |
+| Architecture decisions | `docs/architecture/decisions/NN-*.md`, indexed in `docs/architecture/README.md` | the Lead, from the architect's drafts |
+| Work to do later | `BACKLOG.md` | the Lead (open items have a trigger) |
+| Defects | `qa/DEFECTS.md` | the QA engineer; a deferred defect names its backlog item (`deferred: B-nn`) |
+| QA scenarios | `qa/scenarios/*.md` | the QA engineer |
+| QA runs | `qa/LOG.md` | the QA engineer |
+| Agent runs and their cost | `docs/team/agent-runs.csv` | `scripts/agent_costs.py harvest` |
+| Retros and tier changes | `docs/team/retro-log.md`, with `docs/team/.retro` | the Lead |
+| Who does what, tiers | `docs/team/roster.md` | the Lead (retro rules) |
+| Project facts for the agents | `docs/team/profile.md` | the Lead |
+| Conventions | `CLAUDE.md`, `.claude/rules/*.md` | the user and the Lead |
+| The user's real tasks | `~/.local/share/tq/tq.db`, outside the repository; never touched by tests or agents | `tq` |
+
+## Product
+
+- `src/`: the Python source.
+- `src/tq/`: the `tq` package, layered `cli` → `service` → `domain` / `storage` (ADR-04); its tree is in `README.md`.
+- `pyproject.toml`: the package, its dev tools, and the gate settings (ruff, strict mypy on `src/` and `scripts/`, pytest, 100% branch coverage, ADR-18).
+- `uv.lock`: the locked dependency versions (managed by `uv`, never edited by hand).
+- `README.md`: the user docs: install, commands, examples, the package tree.
+
+## Behavior and changes (OpenSpec)
+
+- `openspec/`: the specs and changes, managed with the `openspec` command.
+- `openspec/config.yaml`: the OpenSpec schema, the project context, and per-artifact rules.
+- `openspec/specs/`: one folder per capability, each with `openspec/specs/<capability>/spec.md`, the contract for `tq`'s behavior. Every scenario has a Gherkin scenario of the same name.
+- `openspec/changes/`: changes in progress, one folder each, and `openspec/changes/archive/` with every finished change; those archived since the lifecycle (ADR-15) also hold their acceptance report.
+- `openspec/.spec-review`: the archives covered by the last whole-spec review (the /spec-review command).
+
+## Documentation and decisions
+
+- `STRUCTURE.md`: this map of the repository.
+- `docs/`: project documentation that is not user docs: `docs/architecture/` (below) and
+  `docs/team/` (see Team).
+- `docs/architecture/`: architecture records: `docs/architecture/decisions/` (one ADR per file), `docs/architecture/README.md` (the decision index), `docs/architecture/drivers.md` (quality drivers), `docs/architecture/health-log.md` (audit results), and `docs/architecture/.audited` (the archives covered by the last audit).
+
+## Planning
+
+- `BACKLOG.md`: everything deferred, one item per ID with a kind and a trigger; Done items name the change that closed them. Checked by `tests/unit/test_backlog.py`.
+
+## Quality
+
+- `tests/`: the automated tests, in three layers (ADR-05, ADR-18).
+- `tests/unit/`: unit tests, plus the doc and fitness tests that keep the team files, the backlog, the gates and this map honest.
+- `tests/features/`: behavior tests, one Gherkin feature per capability, run in-process through pytest-bdd with an injected clock.
+- `tests/e2e/`: end-to-end tests that run the installed `tq` as a subprocess.
+- `tests/support/`: shared steps, helpers and builders (for example old database versions).
+- `tests/fixtures/`: sample spec trees for the spec-review candidate tests.
+- `tests/conftest.py`: registers the shared steps and pins `TZ` and `XDG_DATA_HOME`.
+- `qa/`: the QA engineer's black-box records.
+- `qa/README.md`: the QA formats: scenarios, defects, the run log.
+- `qa/scenarios/`: the QA scenario pack, run by `scripts/qa_run.py`.
+- `qa/DEFECTS.md`: the defect log.
+- `qa/LOG.md`: one entry per QA run.
+- `qa/charters.md`: the exploratory charters and corner-case classes.
+- `qa/areas.json`: which source paths and capabilities select which scenarios.
+- `qa/scratch/`: the QA engineer's scratch space (only `qa/scratch/.gitkeep` is tracked).
+
+## Team (agents and process)
+
+- `.claude/`: the Claude Code project setup.
+- `.claude/agents/`: the agent definitions: code reviewer, spec reviewer, solution architect, stack evaluator, QA engineer, test engineer, software engineer, UX reviewer (the reusable core, ADR-17).
+- `.claude/skills/`: shared procedures, one folder with a SKILL.md file each; `.claude/skills/change-lifecycle/` is the team's process (ADR-15, ADR-19).
+- `.claude/commands/`: slash commands that start agents: /architect, /deliver, /qa, /spec-review and /stack.
+- `.claude/rules/`: conventions that load when matching files are touched.
+- `.claude/settings.json`: the project hook that asks before `tq` touches the real database.
+- `docs/team/`: the team's records: `docs/team/profile.md` (project facts), `docs/team/roster.md` (roles, RASI, tiers, guardrails), `docs/team/agent-runs.csv` (the cost ledger), `docs/team/prices.json` (list prices), `docs/team/retro-log.md` and `docs/team/.retro` (retros and the archives they covered).
+- `CLAUDE.md`: the project instructions every session reads: gates, workflow, safety, lessons.
+
+## Tooling
+
+- `scripts/`: project tools, held to the same gates as the product.
+- `scripts/qa_run.py`: the QA runner; every scenario gets a throwaway data directory.
+- `scripts/qa_lib/`: the QA runner's library.
+- `scripts/agent_costs.py`: harvests agent runs into the cost ledger and reports costs.
+- `scripts/team_lib/`: the cost tool's library (transcripts, prices, ledger).
+- `scripts/architecture_candidates.py`: what the architect should look at, and the structural trigger for a review.
+- `scripts/arch_lib/`: its library.
+- `scripts/spec_review_candidates.py`: what the spec reviewer should look at.
+- `scripts/check_traceability.py`: the gate that every spec scenario has a Gherkin scenario.
+- `scripts/claude_guard.py`: the hook guard: real-database protection and the QA lanes.
+- `scripts/guard_makers.py`: the hook guard's maker lanes (ADR-19).
+- `scripts/guard_shell.py`: shell-command reading shared by the guards.
+
+## Configuration
+
+- `.gitignore`: what git ignores.
+
+Not tracked and not described: .venv (the uv environment), the caches (.mypy_cache, .pytest_cache,
+.ruff_cache, `__pycache__`), .coverage, and .git.

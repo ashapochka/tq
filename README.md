@@ -136,7 +136,8 @@ gate: all of them must pass before a change is considered done.
 | Install the command on your PATH | `uv tool install .` |
 
 Conventions for contributors and for Claude Code are in `CLAUDE.md` and
-`.claude/rules/`; this README stays the single copy of the package tree.
+`.claude/rules/`; this README stays the single copy of the package tree. `STRUCTURE.md`
+maps the rest of the repository.
 
 Tests come in three layers, chosen by folder:
 

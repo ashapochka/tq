@@ -16,9 +16,9 @@
 - **The roster, profile and fitness tests are updated.** The tier guardrail "a checker is never below a maker" now has real makers to check.
 - `tq` is unchanged.
 
-## Demo: the smoke run
+## Demo
 
-The task was a synthetic `plural(count, word)` helper with two behaviors. It was built in the main tree and removed afterwards.
+The smoke run's task was a synthetic `plural(count, word)` helper with two behaviors. It was built in the main tree and removed afterwards.
 
 1. The Lead fingerprinted the code lane (source and scripts).
 2. The test engineer (a stand-in, before the new agents registered) wrote 4 tests. The Lead confirmed red: `ModuleNotFoundError: No module named 'smoke_plural'`. The code lane was unchanged.

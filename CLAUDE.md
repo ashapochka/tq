@@ -6,7 +6,9 @@ specialist: prefer plain, readable code over clever code.
 
 User docs and the package tree live in `README.md`. Behavior lives in the
 OpenSpec specs under `openspec/specs/`. Detailed conventions are in
-`.claude/rules/` and load when you touch the matching files.
+`.claude/rules/` and load when you touch the matching files. Where everything in
+the repository lives, and which file is the source of truth for each record:
+`STRUCTURE.md`.
 
 ## Gates (all must pass before a change is done)
 

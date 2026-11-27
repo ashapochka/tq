@@ -69,3 +69,10 @@ One entry per QA run, oldest first. Heading shape:
 - added: none
 - final `--all`: 56 scenarios, 52 passed, 4 known (QA-033, QA-034, QA-035, QA-051), 0 failed, 0 fixed?
 
+## R-07 2026-11-27 | trigger: add-repository-map (STRUCTURE.md, a unit test, pointer lines in README.md, CLAUDE.md and the profile; no product change) | commit: working-tree
+- scope: confirmation only. `git status` shows no change under `src/`, `tests/e2e/`, the QA runner or its library; the one README change is a pointer sentence to `STRUCTURE.md` in the contributor section (`git diff README.md`), which carries no command, option or message. The scripted pass selected the whole pack only because README.md changed: `--since HEAD`, 56 scenarios, 52 passed, 4 known, 0 failed, 0 fixed?
+- explored: nothing; no product area is plausibly affected
+- defects: none new; D-04, D-05, D-06, D-10 still open and known
+- added: none
+- final `--all`: 56 scenarios, 52 passed, 4 known (QA-033, QA-034, QA-035, QA-051), 0 failed, 0 fixed?
+

@@ -4,7 +4,8 @@ The facts the agent team needs about this project, in one place (ADR-17). The ag
 skills are generic and read this file for them. It holds facts only: it grants no tool,
 no tier and no authorization. When the project changes, this file changes with it; a
 test (`tests/unit/test_team_profile.py`) checks that every path in Paths and every
-script in Scripts exists. Detailed conventions stay in `CLAUDE.md` and `.claude/rules/`.
+script in Scripts exists. Detailed conventions stay in `CLAUDE.md` and
+`.claude/rules/`; the map of the whole repository is `STRUCTURE.md`.
 
 ## Product
 
