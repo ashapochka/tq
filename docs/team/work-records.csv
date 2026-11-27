@@ -28,6 +28,7 @@ ad986f71105ea5bc7,2026-11-26,adhoc,stack-evaluator,,,,,missing
 aeca2318ca6843678,2026-11-26,add-team-lifecycle,solution-architect,,,,,missing
 a01a99c82db776423,2026-11-27,add-work-records,software-engineer,B-30,,F-01:major,scripts/agent_costs.py scripts/team_lib/csvfile.py scripts/team_lib/transcripts.py scripts/team_lib/work.py scripts/team_lib/work_parse.py scripts/team_lib/work_report.py,yes
 a0bc932821f9f5af2,2026-11-27,add-work-records,code-reviewer,B-30,,F-11:minor F-12:minor F-13:minor,,yes
+a10cff11ba68a312c,2026-11-27,add-work-records,test-engineer,B-30,,,tests/unit/test_agent_costs.py tests/unit/test_work_records.py,yes
 a15760f4abea080f5,2026-11-27,add-builder-agents,software-engineer,,,,scripts/smoke_plural.py tests/unit/test_smoke_plural.py,missing
 a226c035c732a20f2,2026-11-27,add-builder-agents,code-reviewer,,,,,missing
 a23861805e2df252a,2026-11-27,add-repository-map,code-reviewer,,,,,missing

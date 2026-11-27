@@ -27,9 +27,10 @@ accccf9876c2e174b,2026-11-26,add-team-profile,qa-engineer,claude-sonnet-5-5,high
 ad76ca960c4402a71,2026-11-26,adhoc,claude-code-guide,claude-haiku-5-5,medium,2,4,291808,0,272579,2567,0,0.202428
 ad986f71105ea5bc7,2026-11-26,adhoc,stack-evaluator,claude-opus-5-5,medium,8,18,51913,0,229791,10299,0,0.511575
 aeca2318ca6843678,2026-11-26,add-team-lifecycle,solution-architect,claude-fable-5-2,xhigh,9,20,137786,0,571012,66791,0,4.163862
-66989a49-557b-4d08-bd1f-479aae8f53c4,2026-11-27,session,lead,claude-opus-5-5,high,125,302,0,300198,27178470,76480,0,9.368086
+66989a49-557b-4d08-bd1f-479aae8f53c4,2026-11-27,session,lead,claude-opus-5-5,high,137,330,0,313556,30955241,86130,0,10.423416
 a01a99c82db776423,2026-11-27,add-work-records,software-engineer,claude-sonnet-5-5,high,17,36,98947,0,1195028,21750,0,0.584442
 a0bc932821f9f5af2,2026-11-27,add-work-records,code-reviewer,claude-opus-5-5,high,8,16,105178,0,524637,12559,0,0.882061
+a10cff11ba68a312c,2026-11-27,add-work-records,test-engineer,claude-sonnet-5-5,medium,11,24,65146,0,379713,3619,0,0.237074
 a15760f4abea080f5,2026-11-27,add-builder-agents,software-engineer,claude-sonnet-5-5,medium,5,10,30973,0,92906,1952,0,0.106263
 a226c035c732a20f2,2026-11-27,add-builder-agents,code-reviewer,claude-opus-5-5,high,11,26,78688,0,525765,15214,0,0.802977
 a23861805e2df252a,2026-11-27,add-repository-map,code-reviewer,claude-opus-5-5,high,8,16,37857,0,241116,8006,0,0.397692

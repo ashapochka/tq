@@ -140,13 +140,6 @@ not work in progress (that is an OpenSpec change).
 - why: the architect reviews conformance and drafts ADRs but has no written method for evaluating trade-offs against quality drivers (ATAM), designing from drivers (ADD), describing structure at fixed zoom levels (C4) or by views with their rationale (Views and Beyond), estimating a change's effort (the G1 brief's Size is a guess today) or keeping a risk register with likelihood, impact and mitigation; each becomes a core skill under ADR-17 (no project facts, no tools), loaded through the architect's `skills:` list and, for estimation and risk, by the Lead at PROPOSE; check first whether the user-level `arch-docs` skill and `architecture-writer` agent already cover part of it, and reuse rather than copy; the prompt audit applies (a skill edit counts as an agent edit)
 - added: 2026-11-27
 
-### B-30 Agents report the work they did per backlog item
-- kind: tooling
-- trigger: the change right after Stage 3 (B-28) is archived (the user's G1 answer for add-builder-agents, 2026-11-27)
-- origin: user request, 2026-11-27
-- why: the cost ledger attributes runs to a change by the `[<change-name>]` prefix, but not to the backlog items a change closes, and it records cost, not what was done; each agent run should end with a short structured work record (backlog IDs, tasks done, findings raised and accepted, files touched), kept beside the ledger, so the retro and G2 can show each agent's contribution per backlog item and not only its spend
-- added: 2026-11-27
-
 ### B-31 Say what `tq add` does when its output is closed
 - kind: spec
 - trigger: the next change that edits the `failure-reporting` spec, or with B-19, whichever comes first
@@ -218,6 +211,11 @@ not work in progress (that is an OpenSpec change).
 - added: 2026-11-27
 
 ## Done
+
+### B-30 Agents report the work they did per backlog item
+- kind: tooling
+- closed: change 2026-11-27-add-work-records
+- date: 2026-11-27
 
 ### B-33 A map of the repository: what lives where
 - kind: tooling
