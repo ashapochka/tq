@@ -26,18 +26,19 @@ team has learned, with its evidence, is in `lessons.md` (ADR-20).
 ## Skills
 
 Procedures live in skills (`.claude/skills/`), project facts in the profile
-(`profile.md`); agents name their skills in frontmatter (ADR-17). Every agent ends its
+(`profile.md`); agents name their skills in frontmatter (ADR-17), or by path in their body
+for a skill only some modes read (ADR-21). Every agent ends its
 report with a `work-record`, which the agent costs script's `harvest` collects (profile: Scripts).
 
 | Role | Skills |
 |---|---|
-| Lead | `change-lifecycle`, `spec-writing`, `tdd-red-green`, `review-checklist`, `mutation-spot-check`, `findings-format`, `docs-sync` |
+| Lead | `change-lifecycle`, `spec-writing`, `tdd-red-green`, `review-checklist`, `mutation-spot-check`, `findings-format`, `docs-sync`, `effort-estimation`, `risk-assessment` |
 | `test-engineer` | `tdd-red-green`, `findings-format`, `work-record` |
 | `software-engineer` | `tdd-red-green`, `review-checklist`, `findings-format`, `work-record` |
 | `ux-reviewer` | `findings-format`, `cli-ux-heuristics`, `diff-first-reading`, `work-record` |
 | `code-reviewer` | `findings-format`, `review-checklist`, `mutation-spot-check`, `docs-sync`, `diff-first-reading`, `work-record` |
 | `spec-reviewer` | `findings-format`, `spec-writing`, `diff-first-reading`, `work-record` |
-| `solution-architect` | `findings-format`, `architecture-decisions`, `diff-first-reading`, `work-record` |
+| `solution-architect` | `findings-format`, `architecture-decisions`, `diff-first-reading`, `work-record`; by mode (read by path, ADR-21): `architecture-evaluation`, `risk-assessment` (review); `architecture-evaluation`, `architecture-views`, `risk-assessment` (audit); `architecture-design`, `architecture-evaluation` (decide) |
 | `stack-evaluator` | `architecture-decisions`, `work-record` |
 | `qa-engineer` | `findings-format`, `exploratory-testing`, `work-record` |
 

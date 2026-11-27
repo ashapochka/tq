@@ -5,9 +5,9 @@ description: The agent team's procedure for moving a change from intent to accep
 
 # Change lifecycle
 
-The Lead (the main session) runs every change through these phases. The user is asked at
-two gates only, G1 and G2, plus escalations. Between the gates, do not ask: decide by this
-procedure and report. Roles, tiers and the standing authorizations are in
+The Lead (the main session) runs every change through these phases. The user is asked in
+the PROPOSE interview (step 2, L-26), at two gates, G1 and G2, and for escalations.
+At any other time, do not ask: decide by this procedure and report. Roles, tiers and the standing authorizations are in
 `docs/team/roster.md`; the reasons are in the decision log (profile: Paths).
 
 The project profile, `docs/team/profile.md`, names the product, its gates, scripts and
@@ -17,7 +17,8 @@ paths; read it at the start of every change.
 INTAKE/PROPOSE --> [G1 approve] --> BUILD --> VERIFY --> [G2 accept] --> CLOSE --> (LEARN every 4th)
 ```
 
-**Fast lane:** a defect fix under an existing spec (no scenario changes) skips G1: the
+**Fast lane:** a defect fix under an existing spec (no scenario changes) skips PROPOSE
+and G1: the
 test engineer writes a test that reproduces the defect, the software engineer fixes it
 (the BUILD loop below), then VERIFY and G2.
 
@@ -60,8 +61,14 @@ test engineer writes a test that reproduces the defect, the software engineer fi
    Read in full only the files the change will edit. For a wider question (where a name
    is used, how a module works), use a read-only search agent and keep its conclusion,
    not the files: what you read stays in your context for every later call (L-18).
-2. Ask only questions that block the proposal, all in one message, each with your
-   recommendation. Everything else is an assumption recorded in the proposal.
+2. **Interview the user** when the intent, the scope or a trade-off really needs
+   clarifying: what the user wants is not in the code, the docs or the lessons record, and
+   a wrong guess would change the proposal. Ask in short rounds (the question tool, two to
+   four questions a round, each with your recommendation first), and let each round's
+   answers shape the next, until the proposal can be written without guessing (L-26). Do
+   not ask what the repository, an accepted decision or a sensible default already
+   answers. Record the answers in the design ("Interview"); everything else is an
+   assumption recorded in the proposal.
 3. Write the proposal, delta specs, design and tasks (the `openspec-propose` workflow),
    writing scenarios as `spec-writing` describes. The design gives every new public
    function its signature and every new output, error and help text its exact wording,
@@ -70,9 +77,12 @@ test engineer writes a test that reproduces the defect, the software engineer fi
    other's code, and split only when one group's tests need another's code first or one
    maker run would grow past about five test files. One test-engineer run may serve
    several groups.
-4. Run `/spec-review <change-name>` if there are delta specs; fix what is in scope.
-5. If the change makes a decision that outlives it, run `/architect decide <question>`.
-6. End with the **G1 brief**, and stop:
+4. Estimate the change with `effort-estimation` and rate its risks with
+   `risk-assessment`: put both in the design (`## Estimate`, `## Risks`), and add each risk
+   that outlives the change to the risk register (profile: Paths).
+5. Run `/spec-review <change-name>` if there are delta specs; fix what is in scope.
+6. If the change makes a decision that outlives it, run `/architect decide <question>`.
+7. End with the **G1 brief**, and stop:
 
 ```
 ## G1: <change-name>
@@ -80,7 +90,9 @@ What changes for you: <2-4 plain sentences about behavior, no code>
 Scenarios: <one line each>
 Open questions: <each with "I recommend ... because ...">
 Decision records: <each ADR this change drafts, with its title, or "None">
-Size: small | medium | large      Escalated findings so far: <none | list>
+Size: small | medium | large      Estimate: $<low>-<high>, <low>-<high> min from G1 to G2
+Risks: <RK-nn or "this change">, <likelihood>/<impact>, <one line> each; or "None above low"
+Escalated findings so far: <none | list>
 Reply "apply" to approve, or say what to change.
 ```
 
@@ -215,6 +227,8 @@ feeds the retro), show it, and stop:
 
 ## Reviews
 | Agent | Model / effort | Findings | Auto-fixed | Backlog | Escalated | Dismissed |
+<for the solution architect, put the mode and the number of runs in the Agent cell, such as
+`solution-architect review (2 runs)`>
 
 ## Findings
 <the findings format, one line each; dismissed ones with a reason>
@@ -228,7 +242,9 @@ lifecycle tool is seen>
 
 ## Decisions for you
 <each with "I recommend ... because ...", or "None". Every `proposed` ADR of this change is
-listed here: "accept" accepts it>
+listed here: "accept" accepts it. Every register entry a review or audit of this change
+proposed is listed here as its RK draft, and every proposed change to an existing entry
+(status, rating, mitigation) as a one-line diff: "accept" applies them>
 
 ## Team cost
 <output of the agent costs script (profile: Scripts) `report --change <change-name>`, after a
@@ -238,6 +254,8 @@ per-change figure; the id is the name of the newest `<session>.jsonl` in the tra
 if its footer counts runs without a record, name each run (agent, missing or malformed) under
 Findings as a minor process finding; a run you started without the work-record instruction is
 your finding, not the agent's>
+<then the estimate against the actuals, as `effort-estimation` says: size, cost and time, each
+inside or outside its range; a fast-lane fix has no estimate and says so>
 
 ## Tier changes
 <any made since the last report, with the rule that allowed it, or "None">
@@ -250,13 +268,16 @@ Reply "accept", or say what to change.
 "Accept" counts only as the answer to an acceptance report that was shown. Then, without
 a further request:
 
-1. Set every `proposed` ADR of this change to `accepted` (file and index), and commit the
-   change.
+1. Set every `proposed` ADR of this change to `accepted` (file and index), write each
+   accepted register entry to the risk register (profile: Paths) and apply each accepted
+   change to an existing one, as the architect command says, and commit the change.
 2. Archive it (the archive guidance in `openspec/config.yaml` applies).
-3. Harvest with the agent costs script (profile: Scripts).
+3. Harvest with the agent costs script (profile: Scripts), and append the change's row to
+   the estimates record (profile: Paths).
 4. Record in the lessons record every workflow correction the user gave during this change
    that is not there yet (ADR-20).
-5. Commit the archive, the ledger, the work records and the lessons record together.
+5. Commit the archive, the ledger, the work records, the estimates record and the lessons
+   record together.
 
 Push only when asked. Then check whether the retro is due.
 

@@ -10,6 +10,7 @@ checkers, tests of the checkers on small samples, and tests of the repository.
 
 import json
 import re
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -356,6 +357,196 @@ def test_the_retro_marker_names_real_archives() -> None:
     archives = {p.name for p in ARCHIVE.iterdir()}
     assert names, ".retro is empty"
     assert sorted(set(names) - archives) == []
+
+
+# --- the estimates record ---------------------------------------------------------
+
+ESTIMATES_HEADER = (
+    "| Change | Archived | Size | Groups | Files | Estimate USD | Actual USD "
+    "| Estimate min | Actual min |"
+)
+ESTIMATES_SEPARATOR = "|" + "---|" * 9
+DASH = chr(0x2013)  # the en dash that means "not recorded"
+SIZES = ("small", "medium", "large", DASH)
+NUMBER = re.compile(r"^\d+(?:\.\d+)?$")
+RANGE = re.compile(r"^(?P<low>\d+(?:\.\d+)?)-(?P<high>\d+(?:\.\d+)?)$")
+
+
+def _is_date(value: str) -> bool:
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return False
+    return re.fullmatch(r"\d{4}-\d{2}-\d{2}", value) is not None
+
+
+def _range_ok(value: str) -> bool:
+    found = RANGE.match(value)
+    return found is not None and float(found["low"]) <= float(found["high"])
+
+
+def _estimate_cell_problems(where: str, cells: list[str]) -> list[str]:
+    """Check the values of one estimates row whose nine cells are known."""
+    _, archived, size, groups, files, est_usd, act_usd, est_min, act_min = cells
+    checks = [
+        (_is_date(archived), "Archived must be a date"),
+        (size in SIZES, f"Size must be small, medium, large or {DASH}"),
+        *[
+            (value == DASH or value.isdigit(), f"{name} must be a whole number or {DASH}")
+            for name, value in (("Groups", groups), ("Files", files))
+        ],
+        *[
+            (value == DASH or _range_ok(value), f"{name} must be '<a>-<b>' with a <= b, or {DASH}")
+            for name, value in (("Estimate USD", est_usd), ("Estimate min", est_min))
+        ],
+        *[
+            (value == DASH or bool(NUMBER.match(value)), f"{name} must be a number or {DASH}")
+            for name, value in (("Actual USD", act_usd), ("Actual min", act_min))
+        ],
+    ]
+    return [f"{where}: {message}" for ok, message in checks if not ok]
+
+
+def _row_problems(cells: list[str], archived: list[str], seen: list[str], last: str) -> list[str]:
+    """Say what is wrong with a row's change name and Archived date, given the rows before it.
+
+    ``last`` is the Archived date of the row before ("" for the first row). Same-day rows
+    may come in any order, since the change names sort by name, not by when they were archived.
+    """
+    name, day = cells[0], cells[1]
+    problems = []
+    if name not in archived:
+        problems.append(f"{name}: not an archived change with an acceptance report")
+    if name in seen:
+        problems.append(f"{name}: appears more than once")
+    if _is_date(day) and day != name[:10]:
+        problems.append(f"{name}: Archived must equal the date in the change name")
+    if _is_date(day) and last and day < last:
+        problems.append(f"{name}: Archived date must not be earlier than the row before")
+    return problems
+
+
+def estimates_problems(text: str, archived: list[str]) -> list[str]:
+    """Check the estimates record against the archived changes that have an acceptance report.
+
+    Args:
+        text: The whole record.
+        archived: The names of those changes, in any order.
+    """
+    lines = text.splitlines()
+    problems = []
+    if not lines or lines[0] != "# Estimates":
+        problems.append("title must be '# Estimates'")
+    if ESTIMATES_HEADER not in lines:
+        return [*problems, "the header row is not the expected one"]
+    start = lines.index(ESTIMATES_HEADER) + 1
+    if lines[start : start + 1] != [ESTIMATES_SEPARATOR]:
+        problems.append("the header row must be followed by the separator row")
+    seen: list[str] = []
+    last = ""
+    for line in (row for row in lines[start + 1 :] if row.startswith("|")):
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) != 9:
+            problems.append(f"row '{line}': must have nine cells, has {len(cells)}")
+            continue
+        problems += _row_problems(cells, archived, seen, last)
+        if cells[0] in archived and cells[0] not in seen:
+            seen.append(cells[0])
+        if _is_date(cells[1]):
+            last = cells[1]
+        problems += _estimate_cell_problems(cells[0], cells)
+    return problems + [f"{name}: has no row" for name in archived if name not in seen]
+
+
+SAMPLE_ARCHIVED = ["2026-11-26-a-change", "2026-11-27-b-change"]
+GOOD_ESTIMATES = (
+    "# Estimates\n\nIntro.\n\n"
+    f"{ESTIMATES_HEADER}\n{ESTIMATES_SEPARATOR}\n"
+    f"| 2026-11-26-a-change | 2026-11-26 | {DASH} | 2 | 7 | {DASH} | 8.5 | {DASH} | 90 |\n"
+    f"| 2026-11-27-b-change | 2026-11-27 | medium | 3 | 12 | 12-20 | 15.25 | 45-90.5 | {DASH} |\n"
+)
+
+
+def test_a_good_estimates_record_has_no_problems() -> None:
+    assert estimates_problems(GOOD_ESTIMATES, SAMPLE_ARCHIVED) == []
+    header_only = GOOD_ESTIMATES.split(ESTIMATES_SEPARATOR)[0] + ESTIMATES_SEPARATOR + "\n"
+    assert estimates_problems(header_only, []) == []
+    equal = GOOD_ESTIMATES.replace("12-20", "20-20")
+    assert estimates_problems(equal, SAMPLE_ARCHIVED) == []
+
+
+BAD_ESTIMATES = [
+    (("# Estimates", "# Estimate"), "title must be '# Estimates'"),
+    (("| Files |", "| Count |"), "the header row is not the expected one"),
+    ((ESTIMATES_SEPARATOR, "|---|---|"), "followed by the separator row"),
+    (("| 2 | 7 |", "| 2 |"), "must have nine cells, has 8"),
+    (("2026-11-27-b-change | 2026-11-27", "2026-11-28-z-change | 2026-11-27"), "not an archived"),
+    (("2026-11-26-a-change | 2026-11-26", "2026-11-27-b-change | 2026-11-26"), "more than once"),
+    (("2026-11-26-a-change | 2026-11-26", "2026-11-28-z-change | 2026-11-26"), "not an archived"),
+    (("2026-11-26-a-change | 2026-11-26", "2026-11-26 | 2026-11-26"), "not an archived"),
+    (("| 2026-11-26 |", "| 26 Nov |"), "a-change: Archived must be a date"),
+    (("| 2026-11-26 |", "| 2026-02-30 |"), "a-change: Archived must be a date"),
+    ((f"| {DASH} | 2 | 7 |", "| tiny | 2 | 7 |"), "a-change: Size must be"),
+    ((f"| {DASH} | 2 | 7 |", f"| {DASH} | two | 7 |"), "a-change: Groups must be a whole number"),
+    ((f"| {DASH} | 2 | 7 |", f"| {DASH} | 2 | 7.5 |"), "a-change: Files must be a whole number"),
+    (("| 12-20 |", "| 20-12 |"), "b-change: Estimate USD must be"),
+    (("| 12-20 |", "| 12 |"), "b-change: Estimate USD must be"),
+    (("| 45-90.5 |", "| 90-45 |"), "b-change: Estimate min must be"),
+    (("| 45-90.5 |", "| 45 to 90 |"), "b-change: Estimate min must be"),
+    (("| 8.5 |", "| $8.5 |"), "a-change: Actual USD must be a number"),
+    (("| 90 |", "| 1h |"), "a-change: Actual min must be a number"),
+]
+
+
+@pytest.mark.parametrize(("change", "expected"), BAD_ESTIMATES)
+def test_each_estimates_rule_has_a_sample_that_breaks_it(
+    change: tuple[str, str], expected: str
+) -> None:
+    assert change[0] in GOOD_ESTIMATES
+    problems = estimates_problems(GOOD_ESTIMATES.replace(*change, 1), SAMPLE_ARCHIVED)
+    assert any(expected in p for p in problems), problems
+
+
+def test_a_row_with_an_earlier_date_than_the_row_before_is_found() -> None:
+    lines = GOOD_ESTIMATES.splitlines()
+    swapped = "\n".join([*lines[:-2], lines[-1], lines[-2]]) + "\n"
+    problems = estimates_problems(swapped, SAMPLE_ARCHIVED)
+    assert problems == [
+        "2026-11-26-a-change: Archived date must not be earlier than the row before"
+    ]
+
+
+def test_an_appended_same_day_row_whose_name_sorts_earlier_is_accepted() -> None:
+    archived = ["2026-11-27-a-change", "2026-11-27-b-change"]
+    text = (
+        f"# Estimates\n\n{ESTIMATES_HEADER}\n{ESTIMATES_SEPARATOR}\n"
+        f"| 2026-11-27-b-change | 2026-11-27 | {DASH} | 2 | 7 | {DASH} | 8.5 | {DASH} | 90 |\n"
+        f"| 2026-11-27-a-change | 2026-11-27 | {DASH} | 2 | 7 | {DASH} | 8.5 | {DASH} | 90 |\n"
+    )
+    assert estimates_problems(text, archived) == []
+
+
+def test_a_row_whose_archived_date_differs_from_its_name_is_found() -> None:
+    changed = GOOD_ESTIMATES.replace("| 2026-11-26 |", "| 2026-11-25 |", 1)
+    problems = estimates_problems(changed, SAMPLE_ARCHIVED)
+    assert problems == ["2026-11-26-a-change: Archived must equal the date in the change name"]
+
+
+def test_missing_rows_are_found() -> None:
+    lines = GOOD_ESTIMATES.splitlines()
+    missing = "\n".join(lines[:-1]) + "\n"
+    assert estimates_problems(missing, SAMPLE_ARCHIVED) == ["2026-11-27-b-change: has no row"]
+
+
+def archived_with_acceptance() -> list[str]:
+    return sorted(p.name for p in ARCHIVE.iterdir() if (p / "acceptance.md").is_file())
+
+
+def test_the_real_estimates_record_is_valid_and_has_a_row_for_every_acceptance_report() -> None:
+    archived = archived_with_acceptance()
+    assert archived, "no archived change has an acceptance report"
+    text = (TEAM / "estimates.md").read_text(encoding="utf-8")
+    assert estimates_problems(text, archived) == []
 
 
 # --- the work-record skill ------------------------------------------------------

@@ -99,6 +99,53 @@ def skills_of(text: str) -> list[str]:
     return [s.strip() for s in value.split(",") if s.strip()]
 
 
+SKILL_PATH = re.compile(r"\.claude/skills/([a-z0-9-]+)/SKILL\.md")
+ARCHITECT_PATH_SKILLS = (
+    "architecture-evaluation",
+    "architecture-views",
+    "architecture-design",
+    "risk-assessment",
+)
+
+
+def skills_read_by_path(text: str) -> list[str]:
+    """The names ``<n>`` of every ``.claude/skills/<n>/SKILL.md`` in a body, first seen first."""
+    names: list[str] = []
+    for name in SKILL_PATH.findall(text):
+        if name not in names:
+            names.append(name)
+    return names
+
+
+def skills_used(text: str) -> list[str]:
+    """Every skill an agent uses: the frontmatter list, then the ones it reads by path."""
+    listed = skills_of(text)
+    return listed + [s for s in skills_read_by_path(text) if s not in listed]
+
+
+def unknown_skills(texts: dict[str, str], skills: set[str]) -> list[str]:
+    """The skills the agents use (listed or read by path) that are not in ``skills``."""
+    used = {s for text in texts.values() for s in skills_used(text)}
+    return sorted(used - skills)
+
+
+def path_skill_tool_problems(texts: dict[str, str], skills: dict[str, str]) -> list[str]:
+    """A skill that an agent reads by path must have no ``allowed-tools`` (decision rule 5)."""
+    named = sorted({s for text in texts.values() for s in skills_read_by_path(text)})
+    return [p for name in named if name in skills for p in skill_tool_problems(name, skills[name])]
+
+
+def paths_entries(text: str) -> dict[str, str]:
+    """The profile's Paths lines as key to first backticked path."""
+    entries: dict[str, str] = {}
+    for line in sections(text).get("Paths", []):
+        key, _, value = line.partition(": ")
+        found = BACKTICKED.findall(value)
+        if found:
+            entries[key] = found[0]
+    return entries
+
+
 def skills_form_problems(name: str, text: str) -> list[str]:
     """A ``skills:`` value must be the flow form ``[a, b]``, which ``skills_of`` reads."""
     keys = frontmatter(text)
@@ -176,6 +223,40 @@ def test_a_skill_with_tools_is_found() -> None:
     sample = "---\nname: s\ndescription: d\nallowed-tools: Bash\n---\nBody"
     assert skill_tool_problems("s", sample) == ["s: skills carry procedure, not tools"]
     assert skill_tool_problems("s", sample.replace("allowed-tools: Bash\n", "")) == []
+
+
+ARCHITECT_BODY = (
+    "---\nname: a\nskills: [x-one]\n---\nRead `.claude/skills/m-one/SKILL.md` and\n"
+    ".claude/skills/m-two/SKILL.md, then .claude/skills/m-one/SKILL.md again.\n"
+)
+
+
+def test_skills_read_by_path_are_listed_in_order_of_first_appearance() -> None:
+    assert skills_read_by_path(ARCHITECT_BODY) == ["m-one", "m-two"]
+    assert skills_read_by_path("no paths, .claude/skills/x/NOTES.md, skills/y/SKILL.md") == []
+    assert skills_used(ARCHITECT_BODY) == ["x-one", "m-one", "m-two"]
+
+
+def test_a_path_to_a_missing_skill_is_found() -> None:
+    texts = {"a": ARCHITECT_BODY}
+    assert unknown_skills(texts, {"x-one", "m-one"}) == ["m-two"]
+    assert unknown_skills(texts, {"x-one", "m-one", "m-two"}) == []
+
+
+def test_a_skill_read_by_path_with_tools_is_found() -> None:
+    agents = {"a": ARCHITECT_BODY}
+    skills = {
+        "m-one": "---\nname: m-one\ndescription: d\nallowed-tools: Bash\n---\nBody",
+        "m-two": "---\nname: m-two\ndescription: d\n---\nBody",
+        "other": "---\nname: other\ndescription: d\nallowed-tools: Bash\n---\nBody",
+    }
+    assert path_skill_tool_problems(agents, skills) == ["m-one: skills carry procedure, not tools"]
+    assert path_skill_tool_problems(agents, {"m-two": skills["m-two"]}) == []
+
+
+def test_the_paths_keys_are_read() -> None:
+    assert paths_entries(SAMPLE_PROFILE) == {"specs": "nowhere/specs/"}
+    assert paths_entries(SAMPLE_PROFILE.replace("- specs: `nowhere/specs/`", "- plain: none")) == {}
 
 
 # --- the repository ------------------------------------------------------------
@@ -264,11 +345,49 @@ def test_agents_name_only_existing_skills_and_every_skill_is_used() -> None:
     skills = set(skill_files())
     texts = {p.stem: p.read_text(encoding="utf-8") for p in AGENTS.glob("*.md")}
     assert [p for name, text in texts.items() for p in skills_form_problems(name, text)] == []
-    used = {s for text in texts.values() for s in skills_of(text)}
+    used = {s for text in texts.values() for s in skills_used(text)}
     lifecycle = skill_files()["change-lifecycle"]
     named = {s for s in skills if f"`{s}`" in lifecycle}
-    assert sorted(used - skills) == []
+    assert unknown_skills(texts, skills) == []
     assert sorted(skills - used - named - {"change-lifecycle"}) == []
+
+
+def architect_text() -> str:
+    return (AGENTS / "solution-architect.md").read_text(encoding="utf-8")
+
+
+def test_the_architect_names_the_four_method_skills_by_path() -> None:
+    assert set(ARCHITECT_PATH_SKILLS) <= set(skills_read_by_path(architect_text()))
+
+
+def test_the_architect_lists_no_method_skill_in_its_frontmatter() -> None:
+    assert [s for s in skills_of(architect_text()) if s in ARCHITECT_PATH_SKILLS] == []
+
+
+def test_no_agent_lists_an_architecture_method_skill_in_its_frontmatter() -> None:
+    texts = {p.stem: p.read_text(encoding="utf-8") for p in AGENTS.glob("*.md")}
+    listed = {n: [s for s in skills_of(t) if s in ARCHITECT_PATH_SKILLS] for n, t in texts.items()}
+    assert {n: s for n, s in listed.items() if s} == {}
+
+
+def test_no_skill_an_agent_reads_by_path_has_tools() -> None:
+    texts = {p.stem: p.read_text(encoding="utf-8") for p in AGENTS.glob("*.md")}
+    assert {s for t in texts.values() for s in skills_read_by_path(t)}, "no agent reads a skill"
+    assert path_skill_tool_problems(texts, skill_files()) == []
+
+
+def test_the_lifecycle_names_the_estimate_and_risk_skills_and_labels() -> None:
+    lifecycle = skill_files()["change-lifecycle"]
+    assert "`effort-estimation`" in lifecycle
+    assert "`risk-assessment`" in lifecycle
+    assert re.search(r"^Size: .*\bEstimate: ", lifecycle, re.MULTILINE)
+    assert re.search(r"^Risks: ", lifecycle, re.MULTILINE)
+
+
+def test_the_profile_paths_have_the_risk_register_and_the_estimates_record() -> None:
+    entries = paths_entries(profile_text())
+    assert entries.get("risk register") == "docs/architecture/risks.md"
+    assert entries.get("estimates record") == "docs/team/estimates.md"
 
 
 def test_every_reviewer_reports_in_the_findings_format() -> None:

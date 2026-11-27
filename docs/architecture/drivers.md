@@ -24,6 +24,91 @@ In rough order of weight:
   unrecoverable; the one irreversible command, `purge`, is deferred and would ask
   first (add-done-and-rm; B-15).
 
+## Quality scenarios
+
+Measurable forms of the quality attributes above, for evaluations and decisions (ADR-21).
+Each has six parts (source, stimulus, artifact, environment, response, measure) and a
+rating of importance and difficulty, each H, M or L. A scenario refines an attribute
+above and never adds a driver; change one in the change that needs it. A measure that
+has not been confirmed says "assumed".
+
+### QS-01 An interrupted write leaves a task whole or absent
+- attribute: data safety
+- source: the operating system or the user
+- stimulus: the process is killed or the machine loses power during a command that writes
+- artifact: the task database
+- environment: normal operation
+- response: the next command opens the database; every task is as before the command or as after it
+- measure: no half-written task and no unreadable database, for any interruption point
+- rating: H/M
+- origin: add-task-command
+
+### QS-02 Two terminals write at the same time
+- attribute: data safety
+- source: the user, in two terminals
+- stimulus: two commands write to the database at the same moment
+- artifact: the task database
+- environment: normal operation
+- response: both writes are stored, or one waits and then fails with a message
+- measure: no lost or mixed task; a refused write says so and exits non-zero
+- rating: H/M
+- origin: add-task-command
+
+### QS-03 The reviewer understands a change from its diff
+- attribute: readable for the reviewer
+- source: the user, who reviews the code and is not a low-level specialist
+- stimulus: a change's diff is reviewed
+- artifact: the source modules the change touches
+- environment: review before acceptance
+- response: each changed function is understood without tracing other modules
+- measure: modules at 200 lines or less and functions within the conventions' limit; no lint or type suppression without a written reason
+- rating: H/M
+- origin: `CLAUDE.md`
+
+### QS-04 The same input gives the same answer
+- attribute: predictable behavior
+- source: the user
+- stimulus: a command runs twice with the same input, clock and data
+- artifact: the command-line program
+- environment: normal operation
+- response: the same output both times; ambiguous input is refused, not guessed
+- measure: identical output; every ambiguous input exits non-zero with a message
+- rating: H/L
+- origin: flexible-due-input
+
+### QS-05 Tests pass on any machine
+- attribute: testable without the machine
+- source: a developer or the gates
+- stimulus: the test suite runs under another time zone and data directory
+- artifact: the test suite
+- environment: any development machine
+- response: the same results as on the author's machine
+- measure: the full suite passes under any `TZ`; no test opens the real data directory
+- rating: H/L
+- origin: add-task-command, `CLAUDE.md`
+
+### QS-06 A shell prompt hook stays fast
+- attribute: fast start
+- source: the user's shell
+- stimulus: a shell prompt runs a read-only command at every prompt
+- artifact: the command-line program
+- environment: WSL, warm file cache
+- response: the output appears without a noticeable pause
+- measure: start-up of about 50 ms or less (assumed target; measured 28 to 43 ms, B-07)
+- rating: M/M
+- origin: add-task-command, flexible-due-input
+
+### QS-07 A removed task can be brought back
+- attribute: recoverable by default
+- source: the user
+- stimulus: the user removes the wrong task
+- artifact: the task database
+- environment: normal operation
+- response: one command brings the task back as it was
+- measure: a removed task is restored by one command; the one irreversible command asks first; completing a task has no undo until B-16 (it is kept, not lost)
+- rating: H/L
+- origin: add-done-and-rm
+
 ## Constraints
 
 - Runtime uses the Python standard library only; development tools are not

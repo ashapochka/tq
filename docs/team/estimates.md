@@ -1,0 +1,25 @@
+# Estimates
+
+One row per change archived under the lifecycle: the estimate made at PROPOSE and the
+actuals from its acceptance report, as the `effort-estimation` skill describes. Costs are
+USD list-price equivalents: the change's agents plus the Lead's session (or the part of
+it the report gave to the change). Minutes are from G1 approval to the acceptance report
+(for a fast-lane fix, which has no G1, from the first test-engineer run).
+Rows follow the order the changes were archived. Groups count the task groups, leaving
+out a final group that holds only checks; files count the paths the change's commits changed or added
+outside `openspec/changes/` and the team ledgers.
+A dash means not recorded. The rows before add-architecture-method-skills were filled in
+from their acceptance reports; no estimate was made for them. A fast-lane fix has no
+estimate either.
+
+| Change | Archived | Size | Groups | Files | Estimate USD | Actual USD | Estimate min | Actual min |
+|---|---|---|---|---|---|---|---|---|
+| 2026-11-26-add-team-lifecycle | 2026-11-26 | – | 4 | 30 | – | 16.17 | – | – |
+| 2026-11-26-fix-database-errors | 2026-11-26 | – | 5 | 42 | – | 24.84 | – | – |
+| 2026-11-27-add-team-profile | 2026-11-27 | – | 4 | 27 | – | 12.90 | – | – |
+| 2026-11-27-gate-script-coverage | 2026-11-27 | – | 3 | 22 | – | 10.57 | – | – |
+| 2026-11-27-add-builder-agents | 2026-11-27 | – | 5 | 20 | – | 14.96 | – | – |
+| 2026-11-27-add-repository-map | 2026-11-27 | – | 3 | 7 | – | 7.75 | – | – |
+| 2026-11-27-add-work-records | 2026-11-27 | – | 4 | 33 | – | 16.46 | – | – |
+| 2026-11-27-split-cli-service-store | 2026-11-27 | – | 2 | 23 | – | 14.11 | – | 27 |
+| 2026-11-27-speed-up-change-turnaround | 2026-11-27 | – | 5 | 39 | – | 19.52 | – | – |

@@ -236,3 +236,40 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - evidence: the Lead numbered groups added during the build 1b and 3b; the work-record grammar reads only numbers joined by dots, so 4 of 11 agent runs lost their task link in the work records (their cost stayed in the ledger)
 - applied in:
   - adapter: `openspec/config.yaml` (tasks rules); on a new project: the tasks template numbers groups and tasks with plain numbers, matching the work-record grammar
+
+## L-26 Interview the user when the intent really needs clarifying
+- kind: user-correction
+- status: applied
+- since: 2026-11-27, after the G2 of speed-up-change-turnaround
+- evidence: the user: "while working on B-29 proposal as well as other proposals don't be shy to ask me questions (interview me) when there is really need to clarify, it's a powerful tactic, which you should record and use as needed"; before this, the lifecycle allowed one message of blocking questions only, so intent the repository could not answer became the Lead's assumption
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (INTAKE and PROPOSE, step 2; the opening paragraph)
+  - adapter: `CLAUDE.md` (Workflow, when to ask the user; the user's answer at the G2 of add-architecture-method-skills); on a new project: the project instructions name the PROPOSE interview with the two gates
+
+## L-27 The architect's review also weighs quality and risk
+- kind: user-correction
+- status: applied
+- since: 2026-11-27, the G1 of add-architecture-method-skills
+- evidence: the user at G1: "make a change to use architecture evaluation and risk assessment skills for architect's reviews as well as decide and audit"; retro R-02 had kept every method skill out of `review` so that a routine review would not grow; a review now reads the evaluation and risk-assessment skills (not views or design), so a change's effect on the quality scenarios and its lasting risks are judged when the change is made, not only at the next audit
+- applied in:
+  - core: `.claude/agents/solution-architect.md` (Method skills by mode; Modes, review)
+  - adapter: `.claude/commands/architect.md` (step 5, register entries from a review or an audit); on a new project: the command writes accepted register entries from reviews as well as audits
+
+## L-28 Estimate from counted drivers and compare at G2
+- kind: practice
+- status: trial until R-03
+- since: 2026-11-27, the G1 of add-architecture-method-skills
+- evidence: the G1 brief's size was a guess, and nothing compared it with what a change cost; the nine changes archived under the lifecycle cost 7.75 to 24.84 USD each (agents plus the Lead), and one recorded its G1-to-G2 time (27 min, split-cli-service-store); at R-03, count how many actuals fell inside their range
+- applied in:
+  - core: `.claude/skills/effort-estimation/SKILL.md`
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (PROPOSE step 4, the G1 brief, G2 Team cost, CLOSE step 3)
+  - adapter: `docs/team/estimates.md`; on a new project: start the record empty, with the same header, and widen the first ranges by half until three changes are recorded
+
+## L-29 Load method skills only in the modes that need them
+- kind: practice
+- status: trial until R-03
+- since: 2026-11-27, the G1 of add-architecture-method-skills
+- evidence: retro R-02 kept the architecture method skills out of the frontmatter so that every run would not load them; the user then added evaluation and risk assessment to reviews (L-27); at R-03, compare the architect's cost per run, taking each run's mode from the acceptance reports' Reviews rows, with the runs before this change (opus / medium, 0.59 USD per run over 9 runs, all modes together), and check that each report's first line names the skills it read
+- applied in:
+  - core: `.claude/agents/solution-architect.md` (Method skills by mode)
+  - adapter: `tests/unit/test_team_profile.py` (the method-skill tests); on a new project: keep the tests that the agent names its method skills by path, that none has `allowed-tools`, and that no agent's frontmatter lists them

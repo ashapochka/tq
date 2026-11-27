@@ -52,6 +52,7 @@ script in Scripts exists. Detailed conventions stay in `CLAUDE.md` and
 - decision index: `docs/architecture/README.md`
 - quality drivers: `docs/architecture/drivers.md`
 - architecture health log: `docs/architecture/health-log.md`
+- risk register: `docs/architecture/risks.md`
 - QA folder: `qa/`
 - QA scenarios: `qa/scenarios/`
 - defect log: `qa/DEFECTS.md`
@@ -61,6 +62,7 @@ script in Scripts exists. Detailed conventions stay in `CLAUDE.md` and
 - QA areas (scenario tags): `qa/areas.json`
 - QA scratch space: `qa/scratch/`
 - team folder: `docs/team/`
+- estimates record: `docs/team/estimates.md`
 - watched at G2 (maker edits listed, B-37): `tests/unit/test_architecture.py`, `tests/unit/test_architecture_rules.py`, `tests/unit/test_coverage_gate.py`, `tests/unit/test_maker_lanes.py`, `tests/unit/test_guard_makers.py`, `tests/unit/test_claude_guard.py`, `tests/unit/test_team_docs.py`, `tests/unit/test_team_profile.py`, `tests/unit/test_traceability.py`, `tests/unit/test_arch_docs.py`, `tests/unit/test_backlog.py`, `tests/unit/test_qa_files.py`, `tests/unit/test_run_gates.py`, `tests/unit/test_lane_fingerprint.py`, `tests/unit/test_review_diff.py`, `scripts/architecture_candidates.py`, `scripts/arch_lib/`, `scripts/spec_review_candidates.py`, `scripts/qa_run.py`, `scripts/qa_lib/`, `scripts/agent_costs.py`, `scripts/team_lib/`, `scripts/review_diff.py`
 
 The QA engineer is black-box: it must not read the source or the tests above (ADR-12).

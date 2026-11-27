@@ -28,8 +28,9 @@ Run the solution architect. Scope: `$ARGUMENTS`. The first word is the mode: `re
    `<rev>` or `HEAD`). For a rerun after fixes, give instead the diff since the review
    snapshot (`uv run python scripts/review_diff.py since <snapshot> <out>`) and the list of
    findings fixed. For `decide`,
-   also give it the reading list: the files the question names, the ADRs it extends, and
-   `docs/architecture/drivers.md`; tell it to read other files only where one of those cites
+   also give it the reading list: the files the question names, the ADRs it extends,
+   `docs/architecture/drivers.md` and `docs/architecture/risks.md`; tell it to read, beyond
+   the files its definition names for `decide`, other files only where one of those cites
    them (an unbounded `decide` once cost 66 tool calls). Do not give it
    your opinions of the code or this conversation.
 4. Show the agent's report as it is, then add one line saying how many findings there are (or
@@ -46,4 +47,7 @@ Run the solution architect. Scope: `$ARGUMENTS`. The first word is the mode: `re
      origin this review's date, and a trigger) and report its ID;
    - after an accepted audit: append the next `## H-nn` entry to `docs/architecture/health-log.md`
      with the candidate counts and what came of each finding, then run
-     `uv run python scripts/architecture_candidates.py --mark`.
+     `uv run python scripts/architecture_candidates.py --mark`;
+   - a proposed register entry they accept (from a review or an audit): write it to
+     `docs/architecture/risks.md` with the next `RK` number, and apply each accepted change
+     to an existing entry; `uv run pytest tests/unit/test_arch_docs.py` checks the register.

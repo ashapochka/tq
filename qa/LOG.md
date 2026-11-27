@@ -100,3 +100,10 @@ One entry per QA run, oldest first. Heading shape:
 - added: none
 - final `--all`: 61 scenarios, 57 passed, 4 known (QA-033, QA-034, QA-035, QA-051), 0 failed, 0 fixed?
 
+## R-11 2026-11-27 | trigger: add-architecture-method-skills (five method skills, architect and lifecycle docs, risk register, estimates record, drivers; no product change) | commit: working-tree
+- scope: confirmation only. `git status --short src tests/e2e qa scripts/qa_run.py scripts/qa_lib README.md` and `git diff --stat HEAD -- src README.md pyproject.toml uv.lock qa scripts` print nothing: no change to the product, its docs, its dependencies or the QA runner. Scripted pass: `--since HEAD`, 3 scenarios, 3 passed, 0 known, 0 failed, 0 fixed? (every changed file maps to "no area (smoke only)")
+- explored: nothing; no product area is plausibly affected (backlog item served: B-29)
+- defects: none new; D-04, D-05, D-06, D-10 still open and known
+- added: none
+- final `--all`: 61 scenarios, 57 passed, 4 known (QA-033, QA-034, QA-035, QA-051), 0 failed, 0 fixed?
+

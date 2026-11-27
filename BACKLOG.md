@@ -116,7 +116,7 @@ not work in progress (that is an OpenSpec change).
 - kind: decision
 - trigger: before the next change that touches add, due or the specs of task-capture
 - origin: first QA run, 2026-11-26
-- why: seven behaviors that are not defects but are undocumented or surprising: a time inside a daylight-saving gap silently moves forward; an unknown TZ silently means UTC; a repeated -p or --due keeps the last value; `5 pm` and `5:30 pm` (with a space) are refused, and the `5:30 pm` error talks about putting the title first even for `when`; a title starting with a dash works without `--`; tabs in titles are stored raw; `tq` alone prints only a usage line and there is no --version; ADR-16 (accepted with fix-database-errors) also moves the existing `restore`, `--due today 17:00` and title-first hints out of `domain` and `service` into `cli` in this change, with the fitness tests that no module outside `cli` imports `COMMAND_NAME` and that no raised string names an option; QA R-09 (split-cli-service-store) also saw that with a corrupt database `tq add --due blah` reports the due error (the database is never opened) while `tq add x` reports the database error, an order no spec states
+- why: seven behaviors that are not defects but are undocumented or surprising: a time inside a daylight-saving gap silently moves forward; an unknown TZ silently means UTC; a repeated -p or --due keeps the last value; `5 pm` and `5:30 pm` (with a space) are refused, and the `5:30 pm` error talks about putting the title first even for `when`; a title starting with a dash works without `--`; tabs in titles are stored raw; `tq` alone prints only a usage line and there is no --version; ADR-16 (accepted with fix-database-errors) also moves the existing `restore`, `--due today 17:00` and title-first hints out of `domain` and `service` into `cli` in this change, with a fitness test that no string raised under `tq.domain`, `tq.service` or `tq.storage` names a subcommand or an option (no `{COMMAND_NAME}` followed by a word, no `--<letter>`), tried first on a sample built from today's `TaskInBinError` text; `COMMAND_NAME` imports stay free, because ADR-16 rule 1 lets a storage message name the program (`storage/schema.py`) and rule 2 puts command hints in `render` (trial audit H-02, 2026-11-27: the earlier wording "no module outside `cli` imports `COMMAND_NAME`" would fail on code the decision allows); QA R-09 (split-cli-service-store) also saw that with a corrupt database `tq add --due blah` reports the due error (the database is never opened) while `tq add x` reports the database error, an order no spec states
 - added: 2026-11-26
 
 ### B-29 Architecture skills for the solution architect: ATAM, ADD, C4, Views and Beyond, effort estimation, risk assessment
@@ -187,6 +187,34 @@ not work in progress (that is an OpenSpec change).
 - trigger: the next change that edits `scripts/run_gates.py`, `scripts/lane_fingerprint.py` or `scripts/guard_moves.py`
 - origin: code review of speed-up-change-turnaround (fixes pass, F-02, F-03, F-04, F-06), 2026-11-27
 - why: (1) `run_gates.py` decodes gate output with the locale's encoding, so under a non-UTF-8 locale a test and UTF-8 output break: add `encoding="utf-8"`; (2) the standard-library-name rule in `guard_moves.py` refuses any extension (`scripts/json.pyc`, a `.so`), which is safer but unstated and untested: the mutation `first.split(".", 1)[0]` to `first.removesuffix(".py")` survived all 340 guard tests; add the cases and say so in the guard's docstring; (3) `lane_fingerprint.py` reports a git failure without git's own reason: append its stderr; (4) `run_gate`'s tuple assignment with an inline conditional reads better as two lines
+- added: 2026-11-27
+
+### B-48 Layer tests check the allowed edges, not a list of forbidden imports
+- kind: tooling
+- trigger: the next change that edits `tests/unit/test_architecture.py`
+- origin: trial architecture audit H-02 (add-architecture-method-skills, F-03), 2026-11-27
+- why: ADR-04 states the allowed edges (`cli` on `render`, `service` and `domain`; `render` and `storage` on `domain`; `service` on `storage` and `domain`), but the tests list forbidden modules, so a `storage` or `service` import of `tq.render` passes every test today; map each `tq.*` import under the source to its layer and assert every edge is allowed (the root `COMMAND_NAME` allowed from every layer), tried first on a sample "storage imports tq.render"
+- added: 2026-11-27
+
+### B-49 Task-state transition rules belong in the domain
+- kind: code
+- trigger: the change that settles B-15 or B-16, whichever comes first
+- origin: trial architecture audit H-02 (add-architecture-method-skills, F-04), 2026-11-27
+- why: ADR-08's rule that `done` on a task in the bin is refused is enforced only in `storage/transitions.py`; B-15 (purge) and B-16 (reopen) would add more such rules there, giving storage a second reason to change; move the allowed-transition checks into a pure domain function that storage calls inside its transaction (only the predicate moves, not the read-check-write)
+- added: 2026-11-27
+
+### B-50 Say that the data directory follows `XDG_DATA_HOME` only when it is absolute
+- kind: decision
+- trigger: the next change that touches the data path or writes a record touching ADR-10 (B-20's `/mnt` testing included)
+- origin: trial architecture audit H-02 (add-architecture-method-skills, F-05), 2026-11-27
+- why: ADR-10 and `.claude/rules/storage.md` say the data directory is `$XDG_DATA_HOME/tq/` "when that variable is set", but the code (rightly, per the XDG convention) ignores a relative value and falls back to the default, so a relative path set for an experiment would reach the real database; state "set to an absolute path" in both
+- added: 2026-11-27
+
+### B-51 Pin the estimates checker's date guards with an exact-list test
+- kind: tooling
+- trigger: the next change that edits the estimates checker in `tests/unit/test_team_docs.py`
+- origin: code review of add-architecture-method-skills (fixes pass, F-01), 2026-11-27
+- why: the two `_is_date` guards keep a malformed Archived cell from also raising a name-date or ordering problem, but the samples only assert that the expected text is among the problems, so dropping either guard survives; add a test that a sample with `26 Nov` as its Archived date gives exactly one problem, "Archived must be a date"
 - added: 2026-11-27
 
 ## Done

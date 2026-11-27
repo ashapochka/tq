@@ -28,7 +28,7 @@ failed on a fresh checkout. Report test results with exact counts.
 ## Workflow
 
 - Specs are the contract. Changes go through OpenSpec and the `change-lifecycle` skill: ask the
-  user only at G1 (approve a proposal) and G2 (accept). After "accept", commit, archive and
+  user only in the PROPOSE interview, at G1 (approve a proposal) and G2 (accept). After "accept", commit, archive and
   commit; fix in-scope findings yourself, escalate the rest. Otherwise commit or push only on
   request.
 - Contract-first and test-first: see each test fail for the right reason before the code. Never

@@ -30,17 +30,20 @@ a01a99c82db776423,2026-11-27,add-work-records,software-engineer,B-30,,F-01:major
 a0bc932821f9f5af2,2026-11-27,add-work-records,code-reviewer,B-30,,F-11:minor F-12:minor F-13:minor,,yes
 a0c2212e9e8865812,2026-11-27,split-cli-service-store,solution-architect,B-23 B-17,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 a10cff11ba68a312c,2026-11-27,add-work-records,test-engineer,B-30,,,tests/unit/test_agent_costs.py tests/unit/test_work_records.py,yes
+a11a4e5701a3c80fd,2026-11-27,add-architecture-method-skills,qa-engineer,B-29,,,qa/LOG.md,yes
 a15760f4abea080f5,2026-11-27,add-builder-agents,software-engineer,,,,scripts/smoke_plural.py tests/unit/test_smoke_plural.py,missing
 a17775c5ac5d81f96,2026-11-27,speed-up-change-turnaround,code-reviewer,B-37 B-38 B-39 B-41 B-43,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 a226c035c732a20f2,2026-11-27,add-builder-agents,code-reviewer,,,,,missing
 a23861805e2df252a,2026-11-27,add-repository-map,code-reviewer,,,,,missing
 a265e1194b2679e1e,2026-11-27,add-builder-agents,test-engineer,,,,scripts/smoke_probe.txt tests/unit/test_smoke_plural.py,missing
+a282f60345a386e31,2026-11-27,add-architecture-method-skills,general-purpose,B-29,,F-01:major F-02:major F-03:major F-04:major F-05:major F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor F-13:minor F-14:minor,,yes
 a283d4db67ed498fa,2026-11-27,add-work-records,software-engineer,B-30,,,scripts/team_lib/work.py,yes
 a2ace40afd5afb885,2026-11-27,speed-up-change-turnaround,software-engineer,,,,scripts/review_diff.py,malformed
 a2bca24ccf0d81dcb,2026-11-27,split-cli-service-store,code-reviewer,B-23 B-17,,F-01:minor F-02:minor F-03:minor,,yes
 a3353b61a8818c707,2026-11-27,add-repository-map,test-engineer,,,,tests/unit/test_structure_map.py,missing
 a335780c9af7a7d74,2026-11-27,add-builder-agents,code-reviewer,,,,,missing
 a36a7d057e111a565,2026-11-27,split-cli-service-store,software-engineer,B-23 B-17,1.3,,src/tq/cli/__init__.py src/tq/cli/capture.py src/tq/cli/changes.py src/tq/cli/exits.py src/tq/cli/listing.py src/tq/service/__init__.py src/tq/service/due_text.py src/tq/service/opening.py src/tq/service/tasks.py src/tq/storage/task_changes.py src/tq/storage/task_store.py,yes
+a3b9abfc8b27922b7,2026-11-27,add-architecture-method-skills,solution-architect,B-29,,F-01:major F-02:minor,,yes
 a3c18f724b35d4aca,2026-11-27,add-work-records,software-engineer,,,,scripts/agent_costs.py scripts/team_lib/work.py,missing
 a3cfced72be691c52,2026-11-27,add-work-records,software-engineer,,,,scripts/agent_costs.py scripts/team_lib/csvfile.py scripts/team_lib/ledger.py scripts/team_lib/work.py,missing
 a3d8c1f66762b1d7c,2026-11-27,add-work-records,test-engineer,,,,tests/unit/test_work_records.py,missing
@@ -53,6 +56,8 @@ a5e055d7bb471778d,2026-11-27,add-repository-map,code-reviewer,,,,,missing
 a5ecc222301ba7a8a,2026-11-27,add-repository-map,qa-engineer,,,,qa/LOG.md,missing
 a653d043767fa4e19,2026-11-27,add-work-records,test-engineer,B-30,,,tests/unit/test_work_records.py,yes
 a6551a32325a05b39,2026-11-27,add-builder-agents,qa-engineer,,,,qa/LOG.md,missing
+a68a5a1cf9db17234,2026-11-27,add-architecture-method-skills,general-purpose,B-29,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
+a6ed745d36fe907d8,2026-11-27,add-architecture-method-skills,test-engineer,B-29,1.1 2.1,,tests/unit/test_arch_docs.py tests/unit/test_team_docs.py tests/unit/test_team_profile.py,yes
 a714749f189d2ce39,2026-11-27,split-cli-service-store,test-engineer,B-23 B-17,1.2,,tests/unit/storage/test_task_store_lifecycle.py tests/unit/test_architecture_rules.py tests/unit/test_service.py,yes
 a72f231727e14e239,2026-11-27,split-cli-service-store,solution-architect,B-23 B-17,,F-01:minor F-02:minor,,yes
 a756d27e9222784b0,2026-11-27,split-cli-service-store,test-engineer,B-23 B-17,1,,tests/unit/storage/test_failures.py tests/unit/test_architecture_rules.py,yes
@@ -68,17 +73,22 @@ a9f29450a579ea255,2026-11-27,split-cli-service-store,software-engineer,B-23 B-17
 aa0ccfcdd23f11737,2026-11-27,add-work-records,general-purpose,B-30,4.4,F-01:major F-02:major F-03:major F-04:major F-05:minor F-06:minor F-07:minor,,yes
 aa190b5600836ca4b,2026-11-27,add-builder-agents,general-purpose,,,,,missing
 aa26c38b9039c52bc,2026-11-27,speed-up-change-turnaround,solution-architect,B-37 B-38 B-39 B-41 B-43,,F-01:major F-02:minor F-03:minor,,yes
+aa65b5216959464d4,2026-11-27,add-architecture-method-skills,test-engineer,B-29,1.1 2.1,F-01:minor,tests/unit/test_arch_docs.py tests/unit/test_team_docs.py tests/unit/test_team_profile.py,yes
 aa762f46c025022a0,2026-11-27,split-cli-service-store,ux-reviewer,B-23 B-17,,F-01:minor,,yes
+aa88cc0f2b4042727,2026-11-27,add-architecture-method-skills,code-reviewer,B-29,,F-01:blocker F-02:major F-03:major F-04:minor F-05:minor F-06:minor,,yes
 aab6fad5cd29f6a0f,2026-11-27,add-work-records,code-reviewer,B-30,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor,,yes
 aacfc6b3ca0ea0b59,2026-11-27,add-work-records,test-engineer,,,,tests/unit/test_agent_costs.py,missing
 ab484c9d665a0d4f8,2026-11-27,add-repository-map,ux-reviewer,,,,,missing
 aba019b553b98bd8f,2026-11-27,add-work-records,test-engineer,B-30,,,tests/unit/test_agent_costs.py tests/unit/test_work_records.py,yes
 ac27127a2f4cffe98,2026-11-27,gate-script-coverage,code-reviewer,,,,,missing
 ac43d74bf0268c254,2026-11-27,add-work-records,test-engineer,,,,,missing
+ac4f66f23e96272c1,2026-11-27,add-architecture-method-skills,Explore,,,,,missing
 ac6aeee6ed113e818,2026-11-27,speed-up-change-turnaround,general-purpose,,,,,malformed
 ac9ecf8b0776e5590,2026-11-27,split-cli-service-store,qa-engineer,B-23 B-17,2.3,,qa/LOG.md qa/scenarios/60-handlers.md qa/scratch/r09-more.md qa/scratch/r09-refactor.md,yes
 acacecb354cba8b1c,2026-11-27,add-work-records,qa-engineer,B-30,,,qa/LOG.md,yes
+acd638a9c38885104,2026-11-27,add-architecture-method-skills,solution-architect,B-29,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
 ad0542e52af8c1e18,2026-11-27,gate-script-coverage,solution-architect,,,,,missing
+ad1b5b0a46274cb63,2026-11-27,add-architecture-method-skills,code-reviewer,B-29,,F-01:minor F-02:minor,,yes
 ae619a465fec0f57f,2026-11-27,add-work-records,test-engineer,,,,tests/unit/test_agent_costs.py,missing
 aeac28f5a6e730c2a,2026-11-27,speed-up-change-turnaround,qa-engineer,B-37 B-38 B-39 B-41 B-43,,,qa/LOG.md,yes
 aedb8ef5f34c979ed,2026-11-27,gate-script-coverage,general-purpose,,,,,missing

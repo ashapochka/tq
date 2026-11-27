@@ -13,6 +13,8 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs" / "architecture"
 DECISIONS = DOCS / "decisions"
@@ -24,7 +26,22 @@ REQUIRED_FIELDS = ("status", "date", "origin")
 KNOWN_FIELDS = {*REQUIRED_FIELDS, "supersedes", "superseded-by"}
 REQUIRED_SECTIONS = ("Context", "Decision", "Options considered", "Consequences")
 NO_ALTERNATIVES = "No alternatives were recorded."
-DRIVER_SECTIONS = ("Quality attributes", "Constraints", "Out of scope")
+DRIVER_SECTIONS = ("Quality attributes", "Quality scenarios", "Constraints", "Out of scope")
+QS_FIELDS = (
+    "attribute", "source", "stimulus", "artifact", "environment",
+    "response", "measure", "rating", "origin",
+)  # fmt: skip
+QS_HEADING = re.compile(r"^### QS-(?P<num>\d{2}) (?P<title>.+)$")
+QS_RATING = re.compile(r"^[HML]/[HML]$")
+RISK_FIELDS = (
+    "status", "likelihood", "impact", "since", "statement",
+    "mitigation", "owner", "review", "links",
+)  # fmt: skip
+RISK_STATUSES = ("open", "mitigating", "accepted", "closed", "realized")
+RISK_LEVELS = ("low", "medium", "high")
+RISK_HEADING = re.compile(r"^## RK-(?P<num>\d{2}) (?P<title>.+)$")
+RISK_SINCE = re.compile(r"^(?P<date>\d{4}-\d{2}-\d{2}), .+$")
+RISK_MITIGATION = re.compile(r"^(avoid|reduce|transfer|accept): .+$")
 INITIAL_ORIGIN = "initial exploration"
 
 HEALTH_FORMAT = "'## H-nn YYYY-MM-DD | scope: full | commit: <sha>'"
@@ -247,6 +264,102 @@ def check_marker(text: str, archived: set[str]) -> list[str]:
     return [f".audited: '{n}' is not an archived change" for n in text.split() if n not in archived]
 
 
+def _entries(body: str, marker: str) -> list[tuple[str, list[str]]]:
+    """Split a body at the lines that start with ``marker``; return (heading, field lines).
+
+    Any such line opens an entry, so the caller can report a malformed heading.
+    """
+    entries: list[tuple[str, list[str]]] = []
+    for line in body.splitlines():
+        if line.startswith(marker):
+            entries.append((line, []))
+        elif entries and FIELD.match(line):
+            entries[-1][1].append(line)
+    return entries
+
+
+def _field_pairs(lines: list[str]) -> list[tuple[str, str]]:
+    pairs = []
+    for line in lines:
+        found = FIELD.match(line)
+        assert found is not None
+        pairs.append((found["key"], found["value"].strip()))
+    return pairs
+
+
+def check_quality_scenarios(text: str) -> list[str]:
+    """Check the drivers file's quality scenarios: headings, numbering, fields, rating."""
+    match = re.search(r"^## Quality scenarios\n(?P<body>.*?)(?=^## |\Z)", text, re.M | re.S)
+    if match is None:
+        return ["drivers.md: missing section '## Quality scenarios'"]
+    entries = _entries(match["body"], "### ")
+    problems = [] if entries else ["drivers.md: no quality scenario under '## Quality scenarios'"]
+    for index, (line, lines) in enumerate(entries, 1):
+        head = QS_HEADING.match(line)
+        if head is None:
+            problems.append(f"drivers.md: heading must be '### QS-nn <title>': {line}")
+            continue
+        where = f"QS-{head['num']}"
+        if int(head["num"]) != index:
+            problems.append(f"{where}: numbers must run from 01 without gaps, expected {index:02d}")
+        pairs = _field_pairs(lines)
+        if tuple(key for key, _ in pairs) != QS_FIELDS:
+            problems.append(f"{where}: fields must be {', '.join(QS_FIELDS)} in this order")
+            continue
+        problems += [f"{where}: field '{key}' is empty" for key, value in pairs if not value]
+        rating = dict(pairs)["rating"]
+        if rating and not QS_RATING.match(rating):
+            problems.append(f"{where}: rating must look like H/M, got '{rating}'")
+    return problems
+
+
+def _risk_value_problems(where: str, values: dict[str, str], known: set[str]) -> list[str]:
+    """List the problems with the values of one register entry's fields."""
+    problems = [f"{where}: field '{key}' is empty" for key in RISK_FIELDS if not values[key]]
+    if values["status"] and values["status"] not in RISK_STATUSES:
+        problems.append(f"{where}: status must be one of {RISK_STATUSES}")
+    for key in ("likelihood", "impact"):
+        if values[key] and values[key] not in RISK_LEVELS:
+            problems.append(f"{where}: {key} must be one of {RISK_LEVELS}")
+    since = RISK_SINCE.match(values["since"])
+    if values["since"] and (since is None or not _iso_date(since["date"])):
+        problems.append(f"{where}: since must be 'YYYY-MM-DD, <origin>'")
+    statement = values["statement"]
+    if statement and not (statement.startswith("If ") and ", then " in statement):
+        problems.append(f"{where}: statement must be 'If <condition>, then <consequence>'")
+    if values["mitigation"] and not RISK_MITIGATION.match(values["mitigation"]):
+        problems.append(f"{where}: mitigation must start with avoid, reduce, transfer or accept")
+    links = [part.strip() for part in values["links"].split(",") if part.strip()]
+    if links != ["none"]:
+        problems += [f"{where}: link '{n}' resolves to nothing" for n in links if n not in known]
+    return problems
+
+
+def check_register(text: str, known_links: set[str]) -> list[str]:
+    """Check the risk register: title line, entry headings, numbering, fields and values.
+
+    ``known_links`` holds the ids a link may name (QS-nn, ADR-nn, B-nn, H-nn).
+    """
+    lines = text.splitlines()
+    problems = []
+    if not lines or lines[0] != "# Risk register":
+        problems.append("risks.md: first line must be '# Risk register'")
+    for index, (line, field_lines) in enumerate(_entries(text, "## "), 1):
+        head = RISK_HEADING.match(line)
+        if head is None:
+            problems.append(f"risks.md: heading must be '## RK-nn <title>': {line}")
+            continue
+        where = f"RK-{head['num']}"
+        if int(head["num"]) != index:
+            problems.append(f"{where}: numbers must run from 01 without gaps, expected {index:02d}")
+        pairs = _field_pairs(field_lines)
+        if tuple(key for key, _ in pairs) != RISK_FIELDS:
+            problems.append(f"{where}: fields must be {', '.join(RISK_FIELDS)} in this order")
+            continue
+        problems += _risk_value_problems(where, dict(pairs), known_links)
+    return problems
+
+
 # --- Tests of the checker itself, on small samples --------------------------
 
 CHANGES_SAMPLE = {"2026-11-24-add-task-command", "2026-11-25-add-done-and-rm"}
@@ -376,7 +489,7 @@ def test_the_drivers_file_needs_each_section_with_content() -> None:
     assert check_drivers(good.replace("## Constraints", "## Limits")) == [
         "drivers.md: missing section '## Constraints'"
     ]
-    empty = good.replace("- something\n\n## Constraints", "\n## Constraints")
+    empty = good.replace("- something\n\n## Quality scenarios", "\n## Quality scenarios")
     assert "drivers.md: section '## Quality attributes' is empty" in check_drivers(empty)
 
 
@@ -400,6 +513,134 @@ def test_health_log_headings_are_checked() -> None:
 def test_the_marker_may_only_name_archived_changes() -> None:
     assert check_marker("a\nb\n", {"a", "b", "c"}) == []
     assert check_marker("a\nz\n", {"a"}) == [".audited: 'z' is not an archived change"]
+
+
+def _qs_entry(num: int) -> str:
+    fields = dict.fromkeys(QS_FIELDS, "something")
+    fields["rating"] = "H/M"
+    return f"### QS-{num:02d} A scenario\n" + "".join(f"- {k}: {v}\n" for k, v in fields.items())
+
+
+GOOD_QS = "## Quality attributes\n\n- x\n\n## Quality scenarios\n\nIntro.\n\n" + "\n".join(
+    _qs_entry(n) for n in (1, 2)
+) + "\n## Constraints\n\n- y\n"  # fmt: skip
+
+
+def test_well_formed_quality_scenarios_have_no_problems() -> None:
+    assert check_quality_scenarios(GOOD_QS) == []
+
+
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        (("## Quality scenarios", "## Scenarios"), "missing section '## Quality scenarios'"),
+        (("### QS-01 A scenario", "### QS-1 A scenario"), "heading must be '### QS-nn"),
+        (("### QS-01 A scenario", "### QS-01"), "heading must be '### QS-nn"),
+        (("### QS-02 A scenario", "### QS-03 A scenario"), "QS-03: numbers must run from 01"),
+        (("### QS-01 A scenario", "### QS-02 A scenario"), "QS-02: numbers must run from 01"),
+        (("- source: something\n", ""), "QS-01: fields must be attribute, source"),
+        (
+            ("- attribute: something\n- source: s", "- source: s\n- attribute: something"),
+            "QS-01: fields must be",
+        ),
+        (("- measure: something\n", "- measure:\n"), "QS-01: field 'measure' is empty"),
+        (("- rating: H/M", "- rating: high"), "QS-01: rating must look like H/M"),
+        (("- rating: H/M", "- rating: H/X"), "QS-01: rating must look like H/M"),
+        (("- rating: H/M", "- rating: H/M/L"), "QS-01: rating must look like H/M"),
+        (
+            ("- origin: something\n", "- origin: something\n- extra: x\n"),
+            "QS-01: fields must be",
+        ),
+    ],
+)  # fmt: skip
+def test_each_quality_scenario_rule_has_a_sample_that_breaks_it(
+    change: tuple[str, str], expected: str
+) -> None:
+    assert change[0] in GOOD_QS
+    problems = check_quality_scenarios(GOOD_QS.replace(*change, 1))
+    assert any(expected in p for p in problems), problems
+
+
+def test_a_section_without_scenarios_is_reported() -> None:
+    text = "## Quality scenarios\n\nIntro only.\n\n## Constraints\n\n- y\n"
+    assert any("no quality scenario" in p for p in check_quality_scenarios(text))
+
+
+RISK_LINKS = {"QS-01", "ADR-21", "B-29", "H-02"}
+
+
+def _risk_entry(num: int = 1) -> str:
+    return (
+        f"## RK-{num:02d} A risk\n"
+        "- status: open\n"
+        "- likelihood: medium\n"
+        "- impact: high\n"
+        "- since: 2026-11-27, add-architecture-method-skills\n"
+        "- statement: If a thing happens, then another thing breaks for the user.\n"
+        "- mitigation: reduce: add a test\n"
+        "- owner: Lead\n"
+        "- review: when the thing changes\n"
+        "- links: QS-01, ADR-21\n"
+    )
+
+
+RISK_INTRO = "# Risk register\n\nIntro text.\nNewest last.\n\n"
+GOOD_REGISTER = RISK_INTRO + _risk_entry(1) + "\n" + _risk_entry(2)
+
+
+def test_an_empty_register_and_a_well_formed_one_have_no_problems() -> None:
+    assert check_register(RISK_INTRO, RISK_LINKS) == []
+    assert check_register(GOOD_REGISTER, RISK_LINKS) == []
+    none_link = GOOD_REGISTER.replace("- links: QS-01, ADR-21", "- links: none")
+    assert check_register(none_link, RISK_LINKS) == []
+    assert check_register(GOOD_REGISTER.replace("QS-01, ADR-21", "B-29,H-02"), RISK_LINKS) == []
+
+
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        (("# Risk register", "# Risks"), "first line must be '# Risk register'"),
+        (("## RK-01 A risk", "## RK-1 A risk"), "heading must be '## RK-nn"),
+        (("## RK-01 A risk", "## Risk one"), "heading must be '## RK-nn"),
+        (("## RK-02 A risk", "## RK-03 A risk"), "RK-03: numbers must run from 01"),
+        (("## RK-01 A risk", "## RK-02 A risk"), "RK-02: numbers must run from 01"),
+        (("- owner: Lead\n", ""), "RK-01: fields must be status, likelihood"),
+        (("- status: open\n- likelihood: m", "- likelihood: m\n- status: open\n"), "RK-01: fields"),
+        (("- owner: Lead\n", "- owner:\n"), "RK-01: field 'owner' is empty"),
+        (("- status: open", "- status: pending"), "RK-01: status must be one of"),
+        (("- likelihood: medium", "- likelihood: H"), "RK-01: likelihood must be one of"),
+        (("- impact: high", "- impact: severe"), "RK-01: impact must be one of"),
+        (("- since: 2026-11-27, add", "- since: 2026-13-27, add"), "RK-01: since must be"),
+        (("- since: 2026-11-27, add", "- since: 2026-11-27 add"), "RK-01: since must be"),
+        (("- since: 2026-11-27, add", "- since: soon, add"), "RK-01: since must be"),
+        (("If a thing happens, then", "A thing happens, then"), "RK-01: statement must be"),
+        (("If a thing happens, then", "If a thing happens so"), "RK-01: statement must be"),
+        (("- mitigation: reduce: add", "- mitigation: hope: add"), "RK-01: mitigation must start"),
+        (("- mitigation: reduce: add", "- mitigation: reduce add"), "RK-01: mitigation must start"),
+        (("- links: QS-01, ADR-21", "- links: QS-09, ADR-21"), "RK-01: link 'QS-09' resolves"),
+        (("- links: QS-01, ADR-21", "- links: ADR-99"), "RK-01: link 'ADR-99' resolves"),
+        (("- links: QS-01, ADR-21", "- links: B-99"), "RK-01: link 'B-99' resolves"),
+        (("- links: QS-01, ADR-21", "- links: H-09"), "RK-01: link 'H-09' resolves"),
+    ],
+)  # fmt: skip
+def test_each_register_rule_has_a_sample_that_breaks_it(
+    change: tuple[str, str], expected: str
+) -> None:
+    assert change[0] in GOOD_REGISTER
+    problems = check_register(GOOD_REGISTER.replace(*change, 1), RISK_LINKS)
+    assert any(expected in p for p in problems), problems
+
+
+def test_every_valid_status_likelihood_and_impact_is_accepted() -> None:
+    for status in RISK_STATUSES:
+        text = RISK_INTRO + _risk_entry().replace("status: open", f"status: {status}")
+        assert check_register(text, RISK_LINKS) == []
+    for level in RISK_LEVELS:
+        text = RISK_INTRO + _risk_entry().replace("impact: high", f"impact: {level}")
+        assert check_register(text, RISK_LINKS) == []
+    for kind in ("avoid", "reduce", "transfer", "accept"):
+        text = RISK_INTRO + _risk_entry().replace("reduce:", f"{kind}:")
+        assert check_register(text, RISK_LINKS) == []
 
 
 # --- The real repository ----------------------------------------------------
@@ -457,3 +698,32 @@ def test_the_index_drivers_and_health_log_are_in_order() -> None:
 def test_every_mentioned_decision_exists() -> None:
     known = {a.num for a in _adrs()}
     assert check_references(_reference_files(), known) == []
+
+
+def test_the_real_drivers_file_has_well_formed_quality_scenarios() -> None:
+    text = (DOCS / "drivers.md").read_text(encoding="utf-8")
+    assert check_quality_scenarios(text) == []
+    assert len(re.findall(r"^### QS-\d{2} ", text, re.M)) >= 7
+
+
+def _known_links() -> set[str]:
+    """The ids a register link may name: scenarios, decisions, backlog items, health entries."""
+    drivers = (DOCS / "drivers.md").read_text(encoding="utf-8")
+    backlog = (ROOT / "BACKLOG.md").read_text(encoding="utf-8")
+    health = (DOCS / "health-log.md").read_text(encoding="utf-8")
+    return (
+        {f"QS-{n}" for n in re.findall(r"^### QS-(\d{2}) ", drivers, re.M)}
+        | {f"ADR-{a.num}" for a in _adrs()}
+        | set(re.findall(r"^### (B-\d+) ", backlog, re.M))
+        | {f"H-{n}" for n in re.findall(r"^## H-(\d{2,}) ", health, re.M)}
+    )
+
+
+def test_the_known_links_hold_an_id_from_each_of_the_four_sources() -> None:
+    assert {"QS-01", "ADR-21", "B-01", "H-01"} <= _known_links()
+
+
+def test_the_real_risk_register_exists_and_is_well_formed() -> None:
+    register = DOCS / "risks.md"
+    assert register.is_file(), "docs/architecture/risks.md is missing"
+    assert check_register(register.read_text(encoding="utf-8"), _known_links()) == []

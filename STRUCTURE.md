@@ -18,6 +18,8 @@ roles are agents listed in `docs/team/roster.md`.
 | Work in progress | `openspec/changes/<name>/` (proposal, design, tasks, delta specs, acceptance report) | the Lead |
 | Finished changes | `openspec/changes/archive/<date>-<name>/` (with an acceptance report since the lifecycle, ADR-15) | the Lead, at archive |
 | Architecture decisions | `docs/architecture/decisions/NN-*.md`, indexed in `docs/architecture/README.md` | the Lead, from the architect's drafts |
+| Quality scenarios | `docs/architecture/drivers.md` (`QS-nn`, ADR-21) | the Lead, in the change that needs one |
+| Risks that outlive a change | `docs/architecture/risks.md` (`RK-nn`, ADR-21) | the Lead, at PROPOSE and from accepted architecture reviews and audits |
 | Work to do later | `BACKLOG.md` | the Lead (open items have a trigger) |
 | Defects | `qa/DEFECTS.md` | the QA engineer; a deferred defect names its backlog item (`deferred: B-nn`) |
 | QA scenarios | `qa/scenarios/*.md` | the QA engineer |
@@ -27,6 +29,7 @@ roles are agents listed in `docs/team/roster.md`.
 | Retros and tier changes | `docs/team/retro-log.md`, with `docs/team/.retro` | the Lead |
 | Who does what, tiers | `docs/team/roster.md` | the Lead (retro rules) |
 | What the team learned, and why | `docs/team/lessons.md` | the Lead (retro, CLOSE; ADR-20) |
+| Estimated and actual size, cost and time per change | `docs/team/estimates.md` | the Lead (estimate at PROPOSE, row at CLOSE) |
 | Project facts for the agents | `docs/team/profile.md` | the Lead |
 | Conventions | `CLAUDE.md`, `.claude/rules/*.md` | the user and the Lead |
 | The user's real tasks | `~/.local/share/tq/tq.db`, outside the repository; never touched by tests or agents | `tq` |
@@ -52,7 +55,7 @@ roles are agents listed in `docs/team/roster.md`.
 - `STRUCTURE.md`: this map of the repository.
 - `docs/`: project documentation that is not user docs: `docs/architecture/` (below) and
   `docs/team/` (see Team).
-- `docs/architecture/`: architecture records: `docs/architecture/decisions/` (one ADR per file), `docs/architecture/README.md` (the decision index), `docs/architecture/drivers.md` (quality drivers), `docs/architecture/health-log.md` (audit results), and `docs/architecture/.audited` (the archives covered by the last audit).
+- `docs/architecture/`: architecture records: `docs/architecture/decisions/` (one ADR per file), `docs/architecture/README.md` (the decision index), `docs/architecture/drivers.md` (quality drivers and scenarios), `docs/architecture/risks.md` (the risk register), `docs/architecture/health-log.md` (audit results), and `docs/architecture/.audited` (the archives covered by the last audit).
 
 ## Planning
 
@@ -84,7 +87,7 @@ roles are agents listed in `docs/team/roster.md`.
 - `.claude/commands/`: slash commands that start agents: /architect, /deliver, /qa, /spec-review and /stack.
 - `.claude/rules/`: conventions that load when matching files are touched.
 - `.claude/settings.json`: the project hook that asks before `tq` touches the real database.
-- `docs/team/`: the team's records: `docs/team/profile.md` (project facts), `docs/team/roster.md` (roles, RASI, tiers, guardrails), `docs/team/agent-runs.csv` (the cost ledger), `docs/team/work-records.csv` (the work records), `docs/team/prices.json` (list prices), `docs/team/retro-log.md` and `docs/team/.retro` (retros and the archives they covered), `docs/team/lessons.md` (what the team learned, ADR-20).
+- `docs/team/`: the team's records: `docs/team/profile.md` (project facts), `docs/team/roster.md` (roles, RASI, tiers, guardrails), `docs/team/agent-runs.csv` (the cost ledger), `docs/team/work-records.csv` (the work records), `docs/team/prices.json` (list prices), `docs/team/retro-log.md` and `docs/team/.retro` (retros and the archives they covered), `docs/team/lessons.md` (what the team learned, ADR-20), `docs/team/estimates.md` (estimated and actual size, cost and time per change).
 - `CLAUDE.md`: the project instructions every session reads: gates, workflow, safety, lessons.
 
 ## Tooling

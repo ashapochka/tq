@@ -7,7 +7,10 @@ folder holds the *why*.
 - `decisions/`: one record per decision that outlives a single change (an ADR). The
   index below lists them. Fields and sections are described in
   `.claude/rules/adr.md`; a unit test keeps the index equal to the files.
-- `drivers.md`: the needs every decision and technology comparison is judged by.
+- `drivers.md`: the needs every decision and technology comparison is judged by,
+  with measurable quality scenarios (`QS-nn`, ADR-21).
+- `risks.md`: the risk register: risks that outlive the change that found them,
+  rated by likelihood and impact (`RK-nn`, ADR-21).
 - `health-log.md`: one entry per architecture audit.
 - `.audited`: the archived changes covered by the last audit.
 
@@ -53,3 +56,4 @@ rewritten.
 | [ADR-18](decisions/18-full-branch-coverage.md) | Specs are the contract; tests come first, in three layers; the product and its scripts are fully branch-covered and type-checked | accepted | 2026-11-27 |
 | [ADR-19](decisions/19-maker-lanes.md) | Two maker agents build in separate write lanes, and the Lead confirms red and checks the other lane between them | accepted | 2026-11-27 |
 | [ADR-20](decisions/20-lessons-record.md) | What the team learns is kept in one core record, with its evidence and where it is applied, and the retro keeps it current | accepted | 2026-11-27 |
+| [ADR-21](decisions/21-architect-method-records.md) | The architect keeps quality scenarios and a risk register, and reads its method skills by mode | accepted | 2026-11-27 |
