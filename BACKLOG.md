@@ -133,13 +133,6 @@ not work in progress (that is an OpenSpec change).
 - why: `cli/__init__.py` is at 98% of the size limit, `service.py` at 91% and `task_store.py` at 85%; `service.py` also holds `check_due_text` (pure due-text logic that only uses the domain) and `open_task_service` (the composition root); split by job in one change, not one file at a time under pressure
 - added: 2026-11-26
 
-### B-26 Put `scripts/` under the coverage gate
-- kind: tooling
-- trigger: the next change that edits `pyproject.toml`'s coverage settings, or after Stage 2 (B-27) is archived, whichever comes first (moved out of Stage 2: scripts measured at 78% branch coverage on 2026-11-26, a testing job of its own)
-- origin: code review of add-team-lifecycle (seen in passing)
-- why: `[tool.coverage.run]` measures only `tq`, so the helper scripts (`agent_costs.py`, `qa_run.py`, `architecture_candidates.py` and their libraries) can lose tests without any gate failing; the review found two untested paths in new script code that way
-- added: 2026-11-26
-
 ### B-28 Stage 3 of the agent team: engineer, test engineer and UX reviewer agents
 - kind: tooling
 - trigger: after Stage 2 (B-27) is archived
@@ -183,6 +176,11 @@ not work in progress (that is an OpenSpec change).
 - added: 2026-11-27
 
 ## Done
+
+### B-26 Put `scripts/` under the coverage gate
+- kind: tooling
+- closed: change 2026-11-27-gate-script-coverage
+- date: 2026-11-27
 
 ### B-27 Stage 2 of the agent team: a project profile and reusable skills
 - kind: tooling
