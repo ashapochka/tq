@@ -50,6 +50,7 @@ R does it, A is accountable (one per row), S supports, I is informed.
 |---|---|---|---|---|---|---|---|---|---|
 | Intent, priority, scope | A | R | – | S | – | – | – | – | – |
 | Backlog hygiene | I | A/R | – | S | – | S | – | – | – |
+| Backlog grooming and the work plan's order | A | R | – | – | – | – | – | – | – |
 | Proposal and spec delta | I | A/R | – | S | – | – | – | – | – |
 | Spec quality review | I | A | R | – | – | – | – | – | – |
 | Technology or ADR decision | A | S | – | R | – | – | – | – | – |

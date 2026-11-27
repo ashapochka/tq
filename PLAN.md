@@ -19,6 +19,9 @@ Last updated: 2026-11-27, after the grooming at the close of settle-add-and-due-
 - At CLOSE, the Lead marks the change done, sets the next row to `next`, and adds any new
   backlog item to the row it belongs to. A new item that fits no row goes under
   "Not yet placed" until a grooming places it.
+- Keeping this plan and grooming the backlog are rituals of the team's lifecycle
+  (`.claude/skills/change-lifecycle/SKILL.md`, Rituals and section 7, L-33): a grooming
+  rewrites this plan after the user approves its brief.
 - A user's request can reorder the rows. The Lead records the reason under "Changes to
   this plan".
 - Every open backlog item appears exactly once, in a row, under "Parked" or under

@@ -305,3 +305,14 @@ Format, checked by `tests/unit/test_team_docs.py`:
   - adapter: `PLAN.md` (the plan and how it is kept); on a new project: a plan file of waves and planned changes, each naming its backlog items, with a status per change; measure: at each CLOSE every open backlog item appears exactly once in the plan
   - adapter: `CLAUDE.md` (Workflow, the plan line); on a new project: the project instructions point to the plan
   - adapter: `docs/team/profile.md` (Paths, work plan); on a new project: the profile names the plan's path so the core skill can find it
+
+## L-33 Grooming and plan keeping are named rituals with triggers
+- kind: user-correction
+- status: applied
+- since: 2026-11-27, before route-external-reads-through-storage
+- evidence: the user: "record the backlog grooming and the plan keeping as explicit parts of the workflow (project rituals)"; the grooming of 2026-11-27 (commits f8ed016ec2c38fd4d93003538f2fea4597ddcab5, 68d3efa7cd4f49633220acb9256c7b1c2c30ac1c) dropped 1 item and merged 18 into 6, but it ran from a conversation with no written procedure and no trigger, and its commit left a defect naming a merged item, which a gate run hidden behind a pipe let through; the retro was the only recurring step the lifecycle named
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (Rituals; LEARN step 7; section 7, GROOM; CLOSE, the closing line)
+  - core: `docs/team/roster.md` (RASI, backlog grooming and the work plan's order)
+  - adapter: `CLAUDE.md` (Workflow, the rituals line); on a new project: the project instructions name the rituals and when the user is asked at a grooming; measure: at each retro, count the groomings run and whether each trigger in the Rituals table fired when due
+  - adapter: `PLAN.md` (How the plan is kept); on a new project: the plan points to the Rituals table and section 7

@@ -1,12 +1,13 @@
 ---
 name: change-lifecycle
-description: The agent team's procedure for moving a change from intent to acceptance with two user gates (G1 approve the proposal, G2 accept the result), the findings policy, the acceptance report, cost harvesting and the retro. Use when proposing, applying (/deliver), accepting or closing an OpenSpec change, and when the user answers "accept" to an acceptance report.
+description: The agent team's procedure for moving a change from intent to acceptance with two user gates (G1 approve the proposal, G2 accept the result), the findings policy, the acceptance report, cost harvesting, and the rituals between changes (the work plan, the backlog grooming, the retro). Use when proposing, applying (/deliver), accepting or closing an OpenSpec change, when the user answers "accept" to an acceptance report, and when a ritual is due or the user asks for a grooming.
 ---
 
 # Change lifecycle
 
 The Lead (the main session) runs every change through these phases. The user is asked in
-the PROPOSE interview (step 2, L-26), at two gates, G1 and G2, and for escalations.
+the PROPOSE interview (step 2, L-26), at two gates, G1 and G2, to approve the plan at a
+grooming (section 7), and for escalations.
 At any other time, do not ask: decide by this procedure and report. Roles, tiers and the standing authorizations are in
 `docs/team/roster.md`; the reasons are in the decision log (profile: Paths).
 
@@ -14,8 +15,20 @@ The project profile, `docs/team/profile.md`, names the product, its gates, scrip
 paths; read it at the start of every change.
 
 ```
-INTAKE/PROPOSE --> [G1 approve] --> BUILD --> VERIFY --> [G2 accept] --> CLOSE --> (LEARN every 4th)
+INTAKE/PROPOSE --> [G1 approve] --> BUILD --> VERIFY --> [G2 accept] --> CLOSE --> (rituals when due)
 ```
+
+## Rituals
+
+Recurring work that belongs to no single change (L-33). After every CLOSE, check which
+are due and run them before the next INTAKE, in this table's order.
+
+| Ritual | When it is due | Procedure |
+|---|---|---|
+| Keep the work plan | At every INTAKE (take the `next` change, set it `in progress`), at every CLOSE, and at the end of every grooming | INTAKE step 1; CLOSE step 5; section 7, step 6; the plan's "How the plan is kept" (profile: Paths, work plan) |
+| Retro | When 4 or more archived changes are not listed in `docs/team/.retro` | Section 6 (LEARN) |
+| Whole-spec review | When `/spec-review`'s "archives since the last review" reaches 4, or before modifying a large spec | The spec-review command |
+| Groom the backlog | Right after every retro; when the plan has no `planned` change left; when 3 or more items wait under the plan's "Not yet placed"; or when the user asks | Section 7 (GROOM) |
 
 **Fast lane:** a defect fix under an existing spec (no scenario changes) skips PROPOSE
 and G1: the
@@ -288,7 +301,7 @@ a further request:
    record, the work plan and the `commits` lines of step 2 (backlog, defect log, risk
    register) together.
 
-Push only when asked. Then check whether the retro is due.
+Push only when asked. Then check which rituals are due (Rituals) and run them.
 
 ## 6. LEARN: the retro
 
@@ -313,3 +326,43 @@ Due when 4 or more archived changes are not listed in `docs/team/.retro`.
 6. Append `## R-nn YYYY-MM-DD | changes: <names> | rows: <n>` to `docs/team/retro-log.md`
    with the table and the changes made, add the covered archives to `docs/team/.retro`,
    and report the tier changes in the next G2.
+7. Groom the backlog (section 7): a retro always ends with one.
+
+## 7. GROOM: the backlog grooming
+
+Keeps the backlog short and the work plan true (L-33). The order of work is the user's
+(roster: "Intent, priority, scope"), so a grooming ends with a plan brief the user
+answers. Read the records named below, not the code.
+
+1. Read the backlog's open items, the work plan, the open and deferred defects of the
+   defect log and the open entries of the risk register (profile: Paths).
+2. **Drop** each item whose trigger can no longer fire, or never fired over many archives
+   while a gate already catches what it feared: `closed: dropped: <reason>; no work in
+   this repository`. An item that later work already settled closes with the commits
+   that did it (L-30).
+3. **Merge** items that one change would do together into the broadest of them: carry each
+   merged item's title and why into it (`merged from B-nn (<title>): ...`) and close the
+   merged one as `closed: dropped: merged into B-nn at grooming; no work in this
+   repository`.
+4. **Group** the remaining items into planned changes, each one OpenSpec change no larger
+   than the largest in the estimates record (profile: Paths), and name each change. Set
+   each item's trigger to name its change (`the change <name> (wave <n> of the grooming
+   plan of <date>)`), keeping an earlier condition as `..., whichever comes first`.
+   An item that waits on something outside the plan is parked, with when it comes back.
+5. **Order** the changes in waves, and stop with the plan brief:
+
+```
+## Grooming: <date>
+Dropped: <B-nn: one-line reason> each, or "None"
+Merged: <B-nn, B-nn into B-nn> each, or "None"
+Plan: <wave n: change (items)> one line each, in order; then "Parked: <B-nn: until ...>"
+Questions: <each with "I recommend ... because ...", or "None">
+Reply "approve", or say what to change.
+```
+
+6. On "approve": rewrite the work plan (waves, rows with their status, Parked, an empty
+   "Not yet placed", "Last updated", and a "Changes to this plan" line with each reason
+   the user gave), point every defect deferred to a merged item at the item that absorbed
+   it, run the gate command (profile: Scripts) and read its own exit status, never one
+   hidden behind a pipe, then commit the backlog, the work plan and the defect log
+   together.

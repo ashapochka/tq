@@ -28,7 +28,8 @@ failed on a fresh checkout. Report test results with exact counts.
 ## Workflow
 
 - Specs are the contract. Changes go through OpenSpec and the `change-lifecycle` skill: ask the
-  user only in the PROPOSE interview, at G1 (approve a proposal) and G2 (accept). After "accept", commit, archive and
+  user only in the PROPOSE interview, at G1 (approve a proposal), at G2 (accept) and to approve the plan at a
+  grooming. After "accept", commit, archive and
   commit; fix in-scope findings yourself, escalate the rest. Otherwise commit or push only on
   request.
 - Contract-first and test-first: see each test fail for the right reason before the code. Never
@@ -37,8 +38,10 @@ failed on a fresh checkout. Report test results with exact counts.
 - Spec quality: run `/spec-review <change-name>` on a change's delta before writing its
   tests, and `/spec-review` (all specs) when the report's "archives since the last
   review" reaches 4, or before modifying a large spec. Findings are proposals only.
-- Plan: `PLAN.md` is the working plan. Take the next change from it, and keep it current
-  at every CLOSE and grooming.
+- Rituals (the lifecycle's Rituals table): after every CLOSE, run what is due. Plan:
+  `PLAN.md` is the working plan; take the next change from it, and keep it current at
+  every CLOSE and grooming. Grooming: after every retro, when the plan runs out of planned
+  changes, when 3 items wait unplaced, or on request; it ends with a plan the user approves.
 - Backlog: when the user postpones something ("later", "not now"), add it to
   `BACKLOG.md` with a trigger before the turn ends and report its ID. Check it when
   proposing a change.
