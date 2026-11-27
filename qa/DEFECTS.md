@@ -104,7 +104,7 @@ rules are in `qa/README.md`; `tests/unit/test_qa_files.py` checks them.
 - scenario: QA-052
 - note: QA-052 is the closest the runner allows: ordinary contention from 16 commands at once, which never reaches the timeout; it is not tagged `@known` because it passes before and after the fix. The fix is verified by tests/e2e/test_failures_e2e.py with a real 6-second lock.
 - fixed-in: fix-database-errors
-- deferred: B-35
+- deferred: B-20
 
 ### D-10 An ID of several thousand digits gets an internal-sounding usage error, not "no such task"
 - severity: wrong
