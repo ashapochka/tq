@@ -74,7 +74,7 @@ produces it. The Lead (main session) is set by the user; today opus / high.
 | `code-reviewer` | checker | opus | high | – (no fable raise: the user's decision of 2026-11-26); not eligible for a medium trial at R-01 (accepted majors) |
 | `solution-architect` | checker | opus | medium | fable / xhigh for `audit` only; `decide` stays at the default with a reading list |
 | `stack-evaluator` | checker | opus | high | – (stays high: its one medium run mis-added its score totals) |
-| `qa-engineer` | checker | sonnet | high | opus for a pre-release audit (sonnet confirmed at retro R-01, 2026-11-27) |
+| `qa-engineer` | checker | sonnet | medium | opus for a pre-release audit (sonnet confirmed at retro R-01, 2026-11-27); medium on trial from retro R-02 (2026-11-27) for 2 changes, reverted to high on an escape |
 | `test-engineer` | maker | sonnet | medium | high for a complex task group or after a red loop; never above sonnet (the user's decision of 2026-11-27) |
 | `software-engineer` | maker | sonnet | medium | high for a complex task group or after a red loop; never above sonnet (the user's decision of 2026-11-27) |
 | `ux-reviewer` | checker | opus | medium | – |
@@ -103,6 +103,9 @@ ledger `agent-runs.csv` and the changes' `acceptance.md` files:
 - **Up one step** when a blocker or major defect escaped an agent: found later by
   QA, the user or another reviewer in its lane.
 - **Revert a trial** when an escape is attributed to it during the trial.
+- **An escape for a maker** is a defect in its lane found after G2, by QA or the user. A
+  finding during BUILD or VERIFY is the designed check on a maker, not an escape (the user's
+  decision at retro R-02, 2026-11-27).
 - **One step** is one effort level (low, medium, high, xhigh, max); when effort would go
   below medium or above xhigh, the model moves one tier instead and effort returns to high.
 - Changes inside the guardrails are made and reported in the next G2; anything

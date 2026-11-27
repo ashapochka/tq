@@ -3,7 +3,7 @@ name: qa-engineer
 description: Tests the installed product like a user would, with realistic sessions and corner cases, keeps the QA scenario log and the defect log in the QA folder, and reports findings. Black-box and report-only; use via /qa after a feature, defect fix or refactoring.
 tools: Read, Grep, Glob, Bash, Write, Edit
 model: sonnet
-effort: high
+effort: medium
 skills: [findings-format, exploratory-testing, work-record]
 hooks:
   PreToolUse:

@@ -15,3 +15,7 @@
 2026-11-26-fix-database-errors
 2026-11-27-add-team-profile
 2026-11-27-gate-script-coverage
+2026-11-27-add-builder-agents
+2026-11-27-add-repository-map
+2026-11-27-add-work-records
+2026-11-27-split-cli-service-store

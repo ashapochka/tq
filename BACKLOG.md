@@ -121,9 +121,9 @@ not work in progress (that is an OpenSpec change).
 
 ### B-29 Architecture skills for the solution architect: ATAM, ADD, C4, Views and Beyond, effort estimation, risk assessment
 - kind: tooling
-- trigger: before the next `/architect audit`, or after Stage 3 (B-28) is archived, whichever comes first
+- trigger: the next change, with B-41 folded in (retro R-02, 2026-11-27: both edit reviewer agent files, so one prompt audit covers both)
 - origin: user request, 2026-11-27
-- why: the architect reviews conformance and drafts ADRs but has no written method for evaluating trade-offs against quality drivers (ATAM), designing from drivers (ADD), describing structure at fixed zoom levels (C4) or by views with their rationale (Views and Beyond), estimating a change's effort (the G1 brief's Size is a guess today) or keeping a risk register with likelihood, impact and mitigation; each becomes a core skill under ADR-17 (no project facts, no tools), loaded through the architect's `skills:` list and, for estimation and risk, by the Lead at PROPOSE; check first whether the user-level `arch-docs` skill and `architecture-writer` agent already cover part of it, and reuse rather than copy; the prompt audit applies (a skill edit counts as an agent edit)
+- why: the architect reviews conformance and drafts ADRs but has no written method for evaluating trade-offs against quality drivers (ATAM), designing from drivers (ADD), describing structure at fixed zoom levels (C4) or by views with their rationale (Views and Beyond), estimating a change's effort (the G1 brief's Size is a guess today) or keeping a risk register with likelihood, impact and mitigation; each becomes a core skill under ADR-17 (no project facts, no tools), loaded through the architect's `skills:` list and, for estimation and risk, by the Lead at PROPOSE; check first whether the user-level `arch-docs` skill and `architecture-writer` agent already cover part of it, and reuse rather than copy; the prompt audit applies (a skill edit counts as an agent edit); decided at retro R-02: load the method skills only for `audit` and `decide`, not for `review`, so a routine review does not grow
 - added: 2026-11-27
 
 ### B-31 Say what `tq add` does when its output is closed
@@ -156,23 +156,23 @@ not work in progress (that is an OpenSpec change).
 
 ### B-37 Keep the gate and fitness tests out of the test engineer's reach, or make their changes visible
 - kind: decision
-- trigger: the first change in which a test engineer run edits a gate or fitness test (`test_architecture*.py`, `test_coverage_gate.py`, `test_maker_lanes.py`, `test_guard_makers.py`, `test_team_docs.py`, `test_team_profile.py`), or the next retro, whichever comes first
+- trigger: the lifecycle change for B-39, the next change after B-29 (decided at retro R-02, 2026-11-27)
 - origin: code review of add-builder-agents (seen in passing), 2026-11-27
-- why: ADR-19 reserves the guard and gate scripts to the Lead, but the tests that police the lanes, the coverage floor and the size limits sit in the test engineer's lane; a maker could loosen them within its own lane, and the fingerprint would not notice; choose between protecting them in `test-write` (the Lead then writes fitness tests itself) and listing every maker change to them in G2; decide the same for lifecycle tooling inside the software engineer's lane (`scripts/architecture_candidates.py`, `scripts/qa_lib/`), which decides whether a review or QA runs (second code review, seen in passing)
+- why: ADR-19 reserves the guard and gate scripts to the Lead, but the tests that police the lanes, the coverage floor and the size limits sit in the test engineer's lane; a maker could loosen them within its own lane, and the fingerprint would not notice; choose between protecting them in `test-write` (the Lead then writes fitness tests itself) and listing every maker change to them in G2; decide the same for lifecycle tooling inside the software engineer's lane (`scripts/architecture_candidates.py`, `scripts/qa_lib/`), which decides whether a review or QA runs (second code review, seen in passing); decided at retro R-02: make them visible, not protected: the Lead lists every maker edit to these tests and tools in the G2 report, because protecting them would move that writing to the Lead, the costliest role
 - added: 2026-11-27
 
 ### B-38 The maker fingerprint does not cover ignored paths such as the virtual environment
 - kind: tooling
-- trigger: the first fingerprint mismatch or unexplained gate result in a BUILD with maker agents, or the next retro, whichever comes first
+- trigger: the lifecycle change for B-39, the next change after B-29 (decided at retro R-02, 2026-11-27)
 - origin: code review of add-builder-agents (second pass, hypothesis), 2026-11-27
-- why: the Lead's fingerprint lists files with `git ls-files -co --exclude-standard`, so ignored paths are not seen; maker code run by the tests could drop a `.pth` file or `sitecustomize.py` into `.venv/` and change the Lead's own gate runs unseen; options: hash the installed packages' file list (`uv pip freeze` plus the `.pth` files), or rebuild the environment with `uv sync` before the Lead's gate run
+- why: the Lead's fingerprint lists files with `git ls-files -co --exclude-standard`, so ignored paths are not seen; maker code run by the tests could drop a `.pth` file or `sitecustomize.py` into `.venv/` and change the Lead's own gate runs unseen; options: hash the installed packages' file list (`uv pip freeze` plus the `.pth` files), or rebuild the environment with `uv sync` before the Lead's gate run; decided at retro R-02: add the `.pth`, `sitecustomize.py` and `usercustomize.py` files under `.venv/` to the fingerprint
 - added: 2026-11-27
 
 ### B-39 Shorten a change's turn-around: delegation, parallel work and other optimizations
 - kind: decision
-- trigger: at retro R-02 (due after B-23 is archived), or before the next change with four or more task groups, whichever comes first
+- trigger: the next change after B-29, with B-37, B-38 and B-43 (set at retro R-02, 2026-11-27)
 - origin: user request during add-work-records, 2026-11-27
-- why: explore how to cut a change's wall-clock time, and its cost where possible, without losing the quality of what is delivered; seen in add-work-records: the BUILD runs strictly one maker at a time, although task groups 1 and 2 were independent; the Lead cannot edit its own files while a maker runs, because any edit outside the maker's lane changes the fingerprint; three of the four test-engineer runs went back once for design gaps (unstated signatures, labels, output format) that a tighter design or a design check before BUILD might have caught; the prompt audit, code review and QA wait for each other; options to weigh include parallel task groups in separate lanes or worktrees, a lane-scoped fingerprint, a short design review before BUILD, batching small task groups, and running independent VERIFY checks together; the work records (B-30) and the cost ledger give the before-and-after evidence
+- why: explore how to cut a change's wall-clock time, and its cost where possible, without losing the quality of what is delivered; seen in add-work-records: the BUILD runs strictly one maker at a time, although task groups 1 and 2 were independent; the Lead cannot edit its own files while a maker runs, because any edit outside the maker's lane changes the fingerprint; three of the four test-engineer runs went back once for design gaps (unstated signatures, labels, output format) that a tighter design or a design check before BUILD might have caught; the prompt audit, code review and QA wait for each other; options to weigh include parallel task groups in separate lanes or worktrees, a lane-scoped fingerprint, a short design review before BUILD, batching small task groups, and running independent VERIFY checks together; the work records (B-30) and the cost ledger give the before-and-after evidence; retro R-02 narrowed it to: one gate command that runs the gates in parallel and prints a short summary, merging small task groups, checking signatures and output formats in the design before BUILD, and scoping the fixes-pass review to the fix diff
 - added: 2026-11-27
 
 ### B-40 One place to describe the repository's structure: merge the profile's paths with `STRUCTURE.md`
@@ -184,7 +184,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-41 Reviews start from the diff and widen only as needed
 - kind: tooling
-- trigger: the next edit of `.claude/agents/code-reviewer.md` or another reviewer's agent file, or retro R-02, whichever comes first
+- trigger: with B-29, the next change (folded in at retro R-02, 2026-11-27)
 - origin: user request during add-work-records, 2026-11-27
 - why: a review should work like a pull-request review of an engineer's work: start from the diff and read further only where a hunk needs it, which keeps reviews focused, shorter and cheaper; in add-work-records the code reviewer was given the diff but read six whole modules and the `/deliver` command "in full" (878,028 tokens, $1.01, the first pass); check the code reviewer's efficiency on the ledger and work records, then give it, and the reviewers of other artifacts (spec reviewer on delta specs, UX reviewer, solution architect's `review`, the prompt audit), a diff-first reading rule with a stated reason to widen (a caller, a contract, a test the hunk depends on), and compare cost and findings before and after; related to B-39 (turn-around)
 - added: 2026-11-27
@@ -198,9 +198,16 @@ not work in progress (that is an OpenSpec change).
 
 ### B-43 Makers cannot delete or rename a file in their own lane
 - kind: tooling
-- trigger: the next change that moves or removes a file in the source, scripts or tests lane, or the next edit of `scripts/guard_makers.py`, whichever comes first
+- trigger: with B-39, the next change after B-29 (retro R-02, 2026-11-27), or the next change that moves or removes a file in the source, scripts or tests lane, whichever comes first
 - origin: BUILD of split-cli-service-store, 2026-11-27
 - why: the maker guard refuses `git mv` and `rm` for both makers, so the software engineer could write `src/tq/service/tasks.py` but not remove `src/tq/service.py`; the Lead may not write the source lane and must not do what a hook refused, so the user removed it by hand; allow `git mv` and `git rm` (or `rm`) when every path named is inside the running maker's lane, with tests in `tests/unit/test_guard_makers.py`, and say in the lifecycle how a move is fingerprinted (a removed file shows in the fresh list)
+- added: 2026-11-27
+
+### B-44 Trim the Lead's fixed context: turn off plugins and connectors this project does not use
+- kind: tooling
+- trigger: now (the user asked for it at retro R-02); close when the user has run the trimming script and the first call of a fresh session is measured
+- origin: retro R-02, 2026-11-27
+- why: the Lead's first call reads about 106,000 tokens before any work, against about 11,000 for a subagent, and the Lead re-reads that prefix on each of its ~116 calls per change; most of it is user-level plugin, MCP connector and skill listings unrelated to `tq`; turning them off for this project only (in the personal `.claude/settings.local.json`, so other projects keep them) should save roughly $1.6 per change, 15-20% of the Lead's cost, and make replies faster, with no effect on quality
 - added: 2026-11-27
 
 ## Done
