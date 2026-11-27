@@ -23,6 +23,7 @@ paths:
 - Times are stored as whole UTC seconds (ADR-03); convert to local time only for display.
 - Storage's boundary, what `service` imports (`TaskStore`, `paths.database_path`), raises
   `TqError` subclasses (`failures.py`), never `sqlite3` or `OSError`, and says so in its
-  `Raises:` sections; each public `TaskStore` method runs inside `reported_as_tq_errors`.
+  `Raises:` sections; each public method of `TaskStore` and of `TaskChanges` (which the
+  service reaches only as `store.changes`) runs inside `reported_as_tq_errors`.
   Internal modules may let `sqlite3` errors through to it. An error storage cannot name
   (such as `IntegrityError`) is a bug and is left alone (ADR-16). Fitness tests check this.

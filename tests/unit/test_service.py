@@ -18,7 +18,9 @@ from tq.domain.errors import (
 from tq.domain.priority import Priority
 from tq.domain.task import Task
 from tq.domain.views import View
-from tq.service import TaskService, check_due_text, open_task_service
+from tq.service.due_text import check_due_text
+from tq.service.opening import open_task_service
+from tq.service.tasks import TaskService
 from tq.storage.paths import database_path
 from tq.storage.task_store import TaskStore
 

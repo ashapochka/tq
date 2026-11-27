@@ -123,7 +123,7 @@ not work in progress (that is an OpenSpec change).
 - kind: decision
 - trigger: before the next change that touches add, due or the specs of task-capture
 - origin: first QA run, 2026-11-26
-- why: seven behaviors that are not defects but are undocumented or surprising: a time inside a daylight-saving gap silently moves forward; an unknown TZ silently means UTC; a repeated -p or --due keeps the last value; `5 pm` and `5:30 pm` (with a space) are refused, and the `5:30 pm` error talks about putting the title first even for `when`; a title starting with a dash works without `--`; tabs in titles are stored raw; `tq` alone prints only a usage line and there is no --version; ADR-16 (accepted with fix-database-errors) also moves the existing `restore`, `--due today 17:00` and title-first hints out of `domain` and `service` into `cli` in this change, with the fitness tests that no module outside `cli` imports `COMMAND_NAME` and that no raised string names an option
+- why: seven behaviors that are not defects but are undocumented or surprising: a time inside a daylight-saving gap silently moves forward; an unknown TZ silently means UTC; a repeated -p or --due keeps the last value; `5 pm` and `5:30 pm` (with a space) are refused, and the `5:30 pm` error talks about putting the title first even for `when`; a title starting with a dash works without `--`; tabs in titles are stored raw; `tq` alone prints only a usage line and there is no --version; ADR-16 (accepted with fix-database-errors) also moves the existing `restore`, `--due today 17:00` and title-first hints out of `domain` and `service` into `cli` in this change, with the fitness tests that no module outside `cli` imports `COMMAND_NAME` and that no raised string names an option; QA R-09 (split-cli-service-store) also saw that with a corrupt database `tq add --due blah` reports the due error (the database is never opened) while `tq add x` reports the database error, an order no spec states
 - added: 2026-11-26
 
 ### B-23 Plan one split for `cli`, `service` and `task_store`
@@ -191,7 +191,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-40 One place to describe the repository's structure: merge the profile's paths with `STRUCTURE.md`
 - kind: decision
-- trigger: the next change that edits `docs/team/profile.md`'s Paths or `STRUCTURE.md` (add-work-records edited both), or before B-23 moves modules, whichever comes first
+- trigger: the next change that edits `docs/team/profile.md`'s Paths or `STRUCTURE.md` (add-work-records edited both); B-23 (split-cli-service-store) moved modules without editing either, so it was kept separate at that change's G1 (2026-11-27)
 - origin: user request during add-work-records, 2026-11-27
 - why: `docs/team/profile.md` (Paths, Scripts) and `STRUCTURE.md` both describe where things live, so every new file is described twice and they can drift (add-work-records had to add the work records and the cost script to both); the user likes the `STRUCTURE.md` format and wants one source; keep ADR-17's split: the reusable team core names no project facts and reads them through the profile, so the merged source must still give the agents named keys (source, tests, specs, user-visible text, guard and gate scripts, scripts by role) that `tests/unit/test_team_profile.py` and the maker guard can check; options include the profile pointing into `STRUCTURE.md` by named anchors, `STRUCTURE.md` carrying the named keys itself and the profile keeping only product, gates and safety, or one generated from the other; decide with `/architect decide` (it changes ADR-17's adapter), then fold the test of each into one
 - added: 2026-11-27
@@ -208,6 +208,13 @@ not work in progress (that is an OpenSpec change).
 - trigger: the next change that edits `scripts/agent_costs.py`'s harvest
 - origin: code review of add-work-records (second pass, seen in passing), 2026-11-27
 - why: harvest writes the ledger, then the work records; an OSError on the second write (a full disk, a locked file) leaves the ledger updated without the records and ends in a traceback; a rerun repairs it because both merges are idempotent, and the unguarded ledger write predates add-work-records; catch the write errors, say which file was not written, and exit 3
+- added: 2026-11-27
+
+### B-43 Makers cannot delete or rename a file in their own lane
+- kind: tooling
+- trigger: the next change that moves or removes a file in the source, scripts or tests lane, or the next edit of `scripts/guard_makers.py`, whichever comes first
+- origin: BUILD of split-cli-service-store, 2026-11-27
+- why: the maker guard refuses `git mv` and `rm` for both makers, so the software engineer could write `src/tq/service/tasks.py` but not remove `src/tq/service.py`; the Lead may not write the source lane and must not do what a hook refused, so the user removed it by hand; allow `git mv` and `git rm` (or `rm`) when every path named is inside the running maker's lane, with tests in `tests/unit/test_guard_makers.py`, and say in the lifecycle how a move is fingerprinted (a removed file shows in the fresh list)
 - added: 2026-11-27
 
 ## Done

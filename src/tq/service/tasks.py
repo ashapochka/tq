@@ -7,13 +7,11 @@ store) but nothing about how the command line looks or how the database works.
 from collections.abc import Sequence
 from datetime import datetime
 
-from tq.domain.due import longest_valid_prefix, parse_due
-from tq.domain.errors import UnrecognizedDueError
 from tq.domain.priority import DEFAULT_PRIORITY, parse_priority
 from tq.domain.task import Outcome, Task, validate_title
 from tq.domain.task_ids import check_id_count
 from tq.domain.views import View, select
-from tq.storage.paths import database_path
+from tq.service.due_text import check_due_text
 from tq.storage.task_store import TaskStore
 
 
@@ -96,7 +94,7 @@ class TaskService:
             TaskInBinError: If a task is in the bin. Nothing is changed.
         """
         check_id_count(ids)
-        return self._store.complete(ids, now)
+        return self._store.changes.complete(ids, now)
 
     def remove_tasks(self, ids: Sequence[int], now: datetime) -> list[Outcome]:
         """Move tasks to the bin, all or none. Nothing is erased.
@@ -114,7 +112,7 @@ class TaskService:
             UnknownTaskError: If a task does not exist. Nothing is changed.
         """
         check_id_count(ids)
-        return self._store.remove(ids, now)
+        return self._store.changes.remove(ids, now)
 
     def restore_tasks(self, ids: Sequence[int]) -> list[Outcome]:
         """Take tasks out of the bin, all or none. A done task stays done.
@@ -131,66 +129,8 @@ class TaskService:
             UnknownTaskError: If a task does not exist. Nothing is changed.
         """
         check_id_count(ids)
-        return self._store.restore(ids)
+        return self._store.changes.restore(ids)
 
     def close(self) -> None:
         """Release the store. The service cannot be used afterwards."""
         self._store.close()
-
-
-def check_due_text(due_text: str, now: datetime) -> datetime:
-    """Read the text of a ``--due`` option, explaining the likely mistake if it fails.
-
-    Needs no store, so it can run before anything is opened or asked for, and
-    ``when`` can use it to preview a due time without touching the database.
-
-    The extra explanation covers a common slip: ``--due tomorrow 9am call
-    dentist``, where ``--due`` took the title words too. If the text is not
-    understood but its first words are a valid due time, the error says so and
-    tells how to separate the title.
-
-    Args:
-        due_text: The words after ``--due``, joined by spaces.
-        now: The current time. Must be timezone-aware.
-
-    Returns:
-        The due moment as a timezone-aware datetime in UTC, after ``now``.
-
-    Raises:
-        DueTimeError: If the text is not a valid due time. ``AmbiguousDueError``
-            and ``UnrecognizedDueError`` are its more specific forms.
-        ValueError: If ``now`` is not timezone-aware.
-    """
-    try:
-        return parse_due(due_text, now)
-    except UnrecognizedDueError as error:
-        words = due_text.split()
-        understood = longest_valid_prefix(words, now)
-        if understood == 0:
-            raise
-        prefix = " ".join(words[:understood])
-        raise UnrecognizedDueError(
-            f"{error} Only {prefix!r} reads as a due time. If the rest is your title, "
-            "put the title first, or write -- after the due time."
-        ) from error
-
-
-def open_task_service() -> TaskService:
-    """Create a service on the user's real task database.
-
-    This is where the default database location is chosen, so that the command
-    line layer does not need to know about storage at all.
-
-    Returns:
-        A service on the database in the data directory, created on first use.
-
-    Raises:
-        DataDirectoryError: If the data directory is in a refused location.
-        DataFolderNotCreatedError: If the data directory cannot be created.
-        DataNotWritableError: If this user may not write the data.
-        NotADatabaseError: If the file is not a tq database.
-        DatabaseBusyError: If another program keeps the database locked.
-        DatabaseFailedError: If the file cannot be read or written.
-        DatabaseVersionError: If the database was written by a newer ``tq``.
-    """
-    return TaskService(TaskStore(database_path()))

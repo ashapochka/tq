@@ -96,6 +96,23 @@ def test_a_lock_held_past_the_timeout_is_busy(
         holder.close()
 
 
+def test_a_lock_held_past_the_timeout_is_busy_for_a_state_change(
+    db_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(connection, "BUSY_TIMEOUT_SECONDS", 0.1)
+    store = TaskStore(db_path)
+    holder = sqlite3.connect(db_path, isolation_level=None)
+    holder.execute("BEGIN IMMEDIATE")
+    try:
+        with pytest.raises(failures.DatabaseBusyError) as raised:
+            store.changes.complete([1], NOW)
+        assert str(db_path) in str(raised.value)
+    finally:
+        store.close()
+        holder.execute("ROLLBACK")
+        holder.close()
+
+
 def test_another_database_error_is_reported_with_its_detail(tmp_path: Path) -> None:
     path = tmp_path / "tq.db"
     with (

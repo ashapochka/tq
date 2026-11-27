@@ -12,6 +12,7 @@ from support.old_database import EARLIER_TITLES, build_version_2_database
 from tq.domain.errors import TaskInBinError, UnknownTaskError
 from tq.domain.priority import Priority
 from tq.domain.task import Task
+from tq.storage.task_changes import TaskChanges
 from tq.storage.task_store import TaskStore
 
 NOW = datetime(2026, 11, 24, 8, 0, tzinfo=timezone.utc)
@@ -87,7 +88,7 @@ def test_an_interrupted_version_2_upgrade_leaves_a_database_that_still_opens(
 
 
 def test_complete_marks_the_task_done_at_the_given_time(store: TaskStore) -> None:
-    (outcome,) = store.complete([2], LATER)
+    (outcome,) = store.changes.complete([2], LATER)
     assert outcome.changed is True
     assert outcome.task.completed == LATER
     assert by_id(store)[2].completed == LATER
@@ -96,58 +97,58 @@ def test_complete_marks_the_task_done_at_the_given_time(store: TaskStore) -> Non
 
 
 def test_complete_reports_each_task_in_the_order_given(store: TaskStore) -> None:
-    outcomes = store.complete([3, 1], LATER)
+    outcomes = store.changes.complete([3, 1], LATER)
     assert [outcome.task.id for outcome in outcomes] == [3, 1]
 
 
 def test_complete_twice_changes_nothing_and_keeps_the_first_time(store: TaskStore) -> None:
-    store.complete([1], NOW)
-    (outcome,) = store.complete([1], LATER)
+    store.changes.complete([1], NOW)
+    (outcome,) = store.changes.complete([1], LATER)
     assert outcome.changed is False
     assert outcome.task.completed == NOW
     assert by_id(store)[1].completed == NOW
 
 
 def test_complete_counts_a_repeated_id_once(store: TaskStore) -> None:
-    outcomes = store.complete([1, 1], LATER)
+    outcomes = store.changes.complete([1, 1], LATER)
     assert [outcome.task.id for outcome in outcomes] == [1]
 
 
 def test_complete_with_an_unknown_id_changes_nothing(store: TaskStore) -> None:
     with pytest.raises(UnknownTaskError) as caught:
-        store.complete([1, 7, 9], LATER)
+        store.changes.complete([1, 7, 9], LATER)
     assert caught.value.ids == [7, 9]
     assert all(task.is_active for task in store.all_tasks())
 
 
 def test_complete_with_a_task_in_the_bin_changes_nothing(store: TaskStore) -> None:
-    store.remove([2], NOW)
+    store.changes.remove([2], NOW)
     with pytest.raises(TaskInBinError) as caught:
-        store.complete([1, 2], LATER)
+        store.changes.complete([1, 2], LATER)
     assert caught.value.ids == [2]
     assert by_id(store)[1].is_active
 
 
 def test_an_unknown_id_is_reported_before_a_task_in_the_bin(store: TaskStore) -> None:
-    store.remove([2], NOW)
+    store.changes.remove([2], NOW)
     with pytest.raises(UnknownTaskError):
-        store.complete([2, 7], LATER)
+        store.changes.complete([2, 7], LATER)
 
 
 def test_complete_with_no_ids_does_nothing(store: TaskStore) -> None:
-    assert store.complete([], LATER) == []
+    assert store.changes.complete([], LATER) == []
 
 
 def test_complete_rejects_a_time_without_a_zone(store: TaskStore) -> None:
     with pytest.raises(ValueError, match="timezone-aware"):
-        store.complete([1], datetime(2026, 11, 24, 10, 0))
+        store.changes.complete([1], datetime(2026, 11, 24, 10, 0))
 
 
 # --- remove ------------------------------------------------------------------
 
 
 def test_remove_moves_the_task_to_the_bin_and_keeps_it(store: TaskStore) -> None:
-    (outcome,) = store.remove([1], LATER)
+    (outcome,) = store.changes.remove([1], LATER)
     assert outcome.changed is True
     assert outcome.task.removed == LATER
     task = by_id(store)[1]
@@ -156,15 +157,15 @@ def test_remove_moves_the_task_to_the_bin_and_keeps_it(store: TaskStore) -> None
 
 
 def test_remove_twice_changes_nothing_and_keeps_the_first_time(store: TaskStore) -> None:
-    store.remove([1], NOW)
-    (outcome,) = store.remove([1], LATER)
+    store.changes.remove([1], NOW)
+    (outcome,) = store.changes.remove([1], LATER)
     assert outcome.changed is False
     assert by_id(store)[1].removed == NOW
 
 
 def test_remove_keeps_a_done_task_done(store: TaskStore) -> None:
-    store.complete([1], NOW)
-    store.remove([1], LATER)
+    store.changes.complete([1], NOW)
+    store.changes.remove([1], LATER)
     task = by_id(store)[1]
     assert task.is_done
     assert task.is_removed
@@ -173,7 +174,7 @@ def test_remove_keeps_a_done_task_done(store: TaskStore) -> None:
 
 def test_remove_with_an_unknown_id_changes_nothing(store: TaskStore) -> None:
     with pytest.raises(UnknownTaskError) as caught:
-        store.remove([1, 7], LATER)
+        store.changes.remove([1, 7], LATER)
     assert caught.value.ids == [7]
     assert not by_id(store)[1].is_removed
 
@@ -182,17 +183,17 @@ def test_remove_with_an_unknown_id_changes_nothing(store: TaskStore) -> None:
 
 
 def test_restore_takes_a_task_out_of_the_bin(store: TaskStore) -> None:
-    store.remove([1], NOW)
-    (outcome,) = store.restore([1])
+    store.changes.remove([1], NOW)
+    (outcome,) = store.changes.restore([1])
     assert outcome.changed is True
     assert outcome.task.removed is None
     assert by_id(store)[1].is_active
 
 
 def test_restore_does_not_undo_done(store: TaskStore) -> None:
-    store.complete([1], NOW)
-    store.remove([1], LATER)
-    store.restore([1])
+    store.changes.complete([1], NOW)
+    store.changes.remove([1], LATER)
+    store.changes.restore([1])
     task = by_id(store)[1]
     assert task.is_done
     assert task.completed == NOW
@@ -200,15 +201,15 @@ def test_restore_does_not_undo_done(store: TaskStore) -> None:
 
 
 def test_restore_of_a_task_not_in_the_bin_changes_nothing(store: TaskStore) -> None:
-    (outcome,) = store.restore([1])
+    (outcome,) = store.changes.restore([1])
     assert outcome.changed is False
     assert by_id(store)[1].is_active
 
 
 def test_restore_with_an_unknown_id_changes_nothing(store: TaskStore) -> None:
-    store.remove([1], NOW)
+    store.changes.remove([1], NOW)
     with pytest.raises(UnknownTaskError) as caught:
-        store.restore([1, 7])
+        store.changes.restore([1, 7])
     assert caught.value.ids == [7]
     assert by_id(store)[1].is_removed
 
@@ -235,20 +236,26 @@ class FailsOnTheSecondUpdate:
 
 
 @pytest.mark.parametrize("operation", ["complete", "remove"])
-def test_a_failure_halfway_leaves_every_task_as_it_was(store: TaskStore, operation: str) -> None:
+def test_a_failure_halfway_leaves_every_task_as_it_was(
+    store: TaskStore, db_path: Path, operation: str
+) -> None:
     real = store._connection
-    store._connection = FailsOnTheSecondUpdate(real)
+    working = store.changes
+    store.changes = TaskChanges(FailsOnTheSecondUpdate(real), db_path)
     with pytest.raises(RuntimeError, match="power cut"):
-        getattr(store, operation)([1, 2, 3], LATER)
-    store._connection = real
+        getattr(store.changes, operation)([1, 2, 3], LATER)
+    store.changes = working
     assert all(task.is_active for task in store.all_tasks())
 
 
-def test_a_failed_restore_halfway_leaves_every_task_in_the_bin(store: TaskStore) -> None:
-    store.remove([1, 2, 3], NOW)
+def test_a_failed_restore_halfway_leaves_every_task_in_the_bin(
+    store: TaskStore, db_path: Path
+) -> None:
+    store.changes.remove([1, 2, 3], NOW)
     real = store._connection
-    store._connection = FailsOnTheSecondUpdate(real)
+    working = store.changes
+    store.changes = TaskChanges(FailsOnTheSecondUpdate(real), db_path)
     with pytest.raises(RuntimeError, match="power cut"):
-        store.restore([1, 2, 3])
-    store._connection = real
+        store.changes.restore([1, 2, 3])
+    store.changes = working
     assert all(task.is_removed for task in store.all_tasks())

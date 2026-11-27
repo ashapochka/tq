@@ -32,6 +32,11 @@ checks the files match).
   in through constructors, no inheritance for code reuse.
 - Do not over-abstract: no ABC, `Protocol`, factory, registry or plugin
   mechanism until two concrete uses exist; no single-method stateless classes.
+- A layer package's `__init__.py` (`domain`, `storage`, `service`) is a marker: a
+  docstring that re-exports nothing, so each name is imported from the module that
+  holds it (`tests/unit/test_architecture_rules.py`). Code in an `__init__.py` is the
+  exception and is its package's entry point: `tq` (`COMMAND_NAME`), `cli` (`run`,
+  `main`, dispatch) and `domain/due` (`parse_due`).
 - Modules 200 lines or less (`tests/unit/test_architecture.py` enforces it),
   functions about 25 or less. Split by job, not by size alone.
 - Every public module, class, function and method has a Google-style

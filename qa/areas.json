@@ -3,7 +3,7 @@
     "src/tq/cli/**": ["add", "list", "done", "rm", "restore", "when", "args", "errors"],
     "src/tq/__init__.py": ["args"],
     "src/tq/render.py": ["add", "list", "done", "rm", "restore"],
-    "src/tq/service.py": ["add", "list", "done", "rm", "restore", "when"],
+    "src/tq/service/**": ["add", "list", "done", "rm", "restore", "when"],
     "src/tq/domain/due/**": ["due", "add", "when"],
     "src/tq/domain/priority.py": ["priority", "add"],
     "src/tq/domain/task.py": ["add", "list", "done", "rm", "restore"],

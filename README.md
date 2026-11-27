@@ -162,13 +162,19 @@ The code is split by concern into four layers. Dependencies point inward only:
 src/tq/
   __init__.py          COMMAND_NAME, the one place the name "tq" lives
   cli/                 PRESENTATION: arguments, the "Title:" prompt, printing, exit codes
-    __init__.py          run(), main(), one handler per command (add, when, list, done, rm, restore)
+    __init__.py          run(), main(), the table of commands and dispatch to their handlers
     parsers.py           the argument parsers and the splitting of the command line at "--"
-    exits.py             finish(): flushes output; a closed output pipe ends silently with status 141
+    exits.py             the exit codes; finish(): flushes output; a closed output pipe ends silently with status 141
+    capture.py           add and when: the "Title:" prompt, storing a task, previewing a due time
+    listing.py           list: the active tasks, the done tasks or the bin
+    changes.py           done, rm and restore: one all-or-nothing step, one line per task
   render.py            PRESENTATION helpers: pure text builders (format_due, format_confirmation,
                        format_task_table, format_done, format_removed, format_restored); no printing
-  service.py           APPLICATION: TaskService (one method per user action), open_task_service(),
-                       check_due_text()
+  service/             APPLICATION: the sequence of steps for each user action
+    __init__.py          package marker and the layer's docstring; re-exports nothing
+    tasks.py             TaskService: one method per user action
+    due_text.py          check_due_text(): reads --due text, explaining a likely slip
+    opening.py           open_task_service(): the service on the user's real database
   domain/              DOMAIN: rules that stay true whatever the storage or screen
     __init__.py          package marker
     task.py              Task (frozen value object: is_overdue(), is_done, is_removed, is_active),
@@ -194,7 +200,8 @@ src/tq/
     epoch.py             to_epoch(), from_epoch(): moments to and from the stored whole seconds
     rows.py              task_from_row(), load_tasks(): reading tasks, refusing unknown IDs (in chunks)
     transitions.py       complete(), remove(), restore(): changing the state of tasks, all or none
-    task_store.py        TaskStore: owns the SQLite connection; add(), all_tasks(), and the three state changes
+    task_store.py        TaskStore: owns the SQLite connection; add(), all_tasks(), close(), and .changes
+    task_changes.py      TaskChanges: complete(), remove(), restore() on the store's connection
 ```
 
 Dependency rules (checked by `tests/unit/test_architecture.py`):
@@ -208,10 +215,11 @@ Dependency rules (checked by `tests/unit/test_architecture.py`):
 - `render` is pure text formatting for the screen: it imports `domain` and the
   standard library only, returns strings, and never prints or reads input.
 - `cli` is the only place that reads arguments or stdin, prints, or exits. It
-  imports `service`, `render` and `domain` (for the error classes and the
-  accepted-forms help text), never `sqlite3` or `tq.storage`.
+  imports `service`, `render` and `domain` (the error classes, the values it
+  passes on such as `View` and `Outcome`, and the accepted-forms help text), never `sqlite3` or `tq.storage`.
 
-Where state lives: objects hold state (`TaskStore` owns the connection,
+Where state lives: objects hold state (`TaskStore` owns the connection and
+lends it to its `changes`,
 `TaskService` holds its store, `Task` is a frozen value). Transformations are
 plain functions (`parse_due`, `validate_title`).
 

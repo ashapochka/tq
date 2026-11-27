@@ -165,7 +165,10 @@ def test_storage_contracts_name_only_user_errors() -> None:
 
 
 def test_the_service_uses_neither_sqlite_nor_the_operating_system() -> None:
-    assert imported_modules((SRC / "service.py").read_text()) & {"sqlite3", "os"} == set()
+    service_modules = modules("service")
+    assert service_modules  # the package exists, so the loop below checks something
+    for path in service_modules:
+        assert imported_modules(path.read_text()) & {"sqlite3", "os"} == set(), path.name
 
 
 def test_only_the_command_line_touches_the_terminal() -> None:
@@ -203,28 +206,32 @@ def test_migrations_only_add_and_match_the_schema_version() -> None:
 
 # --- the storage boundary translates (ADR-16 rule 3) -------------------------
 
-BOUNDARY_IMPORTS = {"tq.storage.task_store": {"TaskStore"}, "tq.storage.paths": {"database_path"}}
+
+def is_one_translation_block(method: ast.FunctionDef) -> bool:
+    """True when the method body is exactly one ``with reported_as_tq_errors(...)`` block."""
+    body = method.body[1:] if ast.get_docstring(method) is not None else list(method.body)
+    # __init__ may keep its arguments and build plain attributes outside the block
+    if method.name == "__init__":
+        body = [s for s in body if not isinstance(s, ast.Assign)]
+    only = body[0] if len(body) == 1 else None
+    return isinstance(only, ast.With) and "reported_as_tq_errors" in ast.unparse(only.items[0])
 
 
 def untranslated_store_methods(source: str) -> list[str]:
-    """Public ``TaskStore`` methods (except ``close``) not made of exactly one translation block."""
+    """Public ``TaskStore`` and ``TaskChanges`` methods (except ``close``, and the constructor
+    of ``TaskChanges``, which only keeps its arguments) not made of one translation block."""
     found = []
     for node in ast.walk(tree(source)):
-        if not (isinstance(node, ast.ClassDef) and node.name == "TaskStore"):
+        if not (isinstance(node, ast.ClassDef) and node.name in ("TaskStore", "TaskChanges")):
             continue
         for method in node.body:
             if not isinstance(method, ast.FunctionDef) or method.name == "close":
                 continue
             if method.name.startswith("_") and method.name != "__init__":
                 continue
-            body = [s for s in method.body if not isinstance(s, ast.Expr)]  # skip the docstring
-            if method.name == "__init__":  # may first store its arguments
-                body = [s for s in body if not isinstance(s, ast.Assign)]
-            only = body[0] if len(body) == 1 else None
-            translated = isinstance(only, ast.With) and "reported_as_tq_errors" in ast.unparse(
-                only.items[0]
-            )
-            if not translated:
+            if method.name == "__init__" and node.name == "TaskChanges":
+                continue
+            if not is_one_translation_block(method):
                 found.append(method.name)
     return found
 
@@ -262,10 +269,124 @@ def test_an_untranslated_store_method_is_found() -> None:
     assert untranslated_store_methods(sample) == ["all_tasks", "remove"]
 
 
+def test_an_untranslated_state_change_is_found() -> None:
+    sample = "\n".join(
+        [
+            "class TaskChanges:",
+            "    def __init__(self, connection, p):",
+            "        self._connection = connection",
+            "    def complete(self, ids):",
+            "        '''Doc.'''",
+            "        with reported_as_tq_errors(p):",
+            "            pass",
+            "    def remove(self, ids):",
+            "        rows = read()",
+            "        with reported_as_tq_errors(p):",
+            "            pass",
+            "    def restore(self, ids):",
+            "        return 1",
+            "    def purge(self, ids):",
+            "        self._connection.execute('x')",
+            "        with reported_as_tq_errors(p):",
+            "            pass",
+            "    def _helper(self):",
+            "        return 2",
+        ]
+    )
+    assert untranslated_store_methods(sample) == ["remove", "restore", "purge"]
+
+
 def test_every_public_store_method_translates_its_failures() -> None:
     assert untranslated_store_methods((SRC / "storage" / "task_store.py").read_text()) == []
 
 
+def test_every_state_change_translates_its_failures() -> None:
+    source = (SRC / "storage" / "task_changes.py").read_text()
+    assert "class TaskChanges" in source
+    assert untranslated_store_methods(source) == []
+
+
 def test_the_service_reaches_storage_only_through_its_boundary() -> None:
-    imported = storage_names_imported((SRC / "service.py").read_text())
-    assert imported == BOUNDARY_IMPORTS
+    imported = {p.name: storage_names_imported(p.read_text()) for p in modules("service")}
+    assert imported == {
+        "__init__.py": {},
+        "due_text.py": {},
+        "opening.py": {
+            "tq.storage.paths": {"database_path"},
+            "tq.storage.task_store": {"TaskStore"},
+        },
+        "tasks.py": {"tq.storage.task_store": {"TaskStore"}},
+    }
+
+
+# --- markers re-export nothing; TaskChanges.__init__ only keeps its arguments --
+
+
+def imports_in_marker(source: str) -> list[str]:
+    """Import statements in a module body (a layer marker holds only a docstring)."""
+    return [
+        ast.unparse(node)
+        for node in tree(source).body
+        if isinstance(node, ast.Import | ast.ImportFrom)
+    ]
+
+
+def not_plain_attribute_stores(source: str) -> list[str]:
+    """Statements of ``TaskChanges.__init__`` (docstring excluded) that are not ``self.x = name``.
+
+    ADR-16 rule 3: the constructor is exempt from the translation block only because it
+    runs no storage call, so it may do nothing but keep its arguments.
+    """
+    found = []
+    for node in ast.walk(tree(source)):
+        if not (isinstance(node, ast.ClassDef) and node.name == "TaskChanges"):
+            continue
+        for method in node.body:
+            if not (isinstance(method, ast.FunctionDef) and method.name == "__init__"):
+                continue
+            for stmt in method.body:
+                if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant):
+                    continue  # the docstring
+                plain = (
+                    isinstance(stmt, ast.Assign)
+                    and len(stmt.targets) == 1
+                    and isinstance(stmt.targets[0], ast.Attribute)
+                    and isinstance(stmt.targets[0].value, ast.Name)
+                    and stmt.targets[0].value.id == "self"
+                    and isinstance(stmt.value, ast.Name)
+                )
+                if not plain:
+                    found.append(ast.unparse(stmt))
+    return found
+
+
+def test_a_marker_that_re_exports_is_found() -> None:
+    sample = '"""Marker."""\nfrom tq.service.tasks import TaskService\n'
+    assert imports_in_marker(sample) == ["from tq.service.tasks import TaskService"]
+    assert imports_in_marker('"""Marker."""\n') == []
+
+
+@pytest.mark.parametrize("layer", ["domain", "storage", "service"])
+def test_a_layer_marker_re_exports_nothing(layer: str) -> None:
+    path = SRC / layer / "__init__.py"
+    assert imports_in_marker(path.read_text()) == []
+    assert ast.get_docstring(tree(path.read_text())) is not None
+
+
+def test_a_constructor_that_does_work_is_found() -> None:
+    sample = "\n".join(
+        [
+            "class TaskChanges:",
+            "    def __init__(self, connection, p):",
+            "        '''Doc.'''",
+            "        self._connection = connection",
+            "        self._x = connection.execute('select 1')",
+        ]
+    )
+    assert not_plain_attribute_stores(sample) == ["self._x = connection.execute('select 1')"]
+
+
+def test_the_state_changes_constructor_only_keeps_its_arguments() -> None:
+    source = (SRC / "storage" / "task_changes.py").read_text()
+    assert "def __init__" in source
+    assert not_plain_attribute_stores(source) == []

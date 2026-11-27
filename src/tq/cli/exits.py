@@ -1,4 +1,4 @@
-"""Presentation layer: ending the process cleanly, also when the reader went away.
+"""Presentation layer: exit codes, and ending the process cleanly, also when the reader went away.
 
 When ``tq``'s output goes to another program that stops reading early, as in
 ``tq list | head -1``, the next write or the final flush fails with
@@ -17,8 +17,12 @@ from typing import TextIO
 
 from tq import COMMAND_NAME
 
+EXIT_OK = 0
+EXIT_REFUSED = 1
+EXIT_USAGE = 2
+EXIT_INTERRUPTED = 130
 EXIT_CLOSED_PIPE = 141
-EXIT_FAILED_OUTPUT = 1
+EXIT_FAILED_OUTPUT = 1  # same status as EXIT_REFUSED, kept apart: output not written, not a refusal
 
 
 def finish(command: Callable[[], int], stdout: TextIO) -> int:

@@ -3,21 +3,21 @@
 Every change is one transaction (see ``tq.storage.connection``), so a crash or
 interrupt leaves either the whole change or none of it. The file must be on the
 Linux filesystem (see ``tq.storage.paths``); the schema and its upgrades are in
-``tq.storage.schema``.
+``tq.storage.schema``; the state changes (done, removed, restored) are in
+``tq.storage.task_changes``.
 """
 
-from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
 
 from tq.domain.priority import DEFAULT_PRIORITY, Priority
-from tq.domain.task import Outcome, Task
-from tq.storage import transitions
+from tq.domain.task import Task
 from tq.storage.connection import open_connection, transaction
 from tq.storage.epoch import from_epoch, to_epoch
 from tq.storage.failures import reported_as_tq_errors
 from tq.storage.rows import COLUMNS, task_from_row
 from tq.storage.schema import ensure_schema
+from tq.storage.task_changes import TaskChanges
 
 
 class TaskStore:
@@ -28,7 +28,8 @@ class TaskStore:
     the same file at the same time; writes take turns.
 
     The first time a store opens a file that does not exist yet, it creates the
-    file and the schema.
+    file and the schema. Its ``changes`` attribute makes the state changes of
+    tasks; it is valid while the store is open.
     """
 
     def __init__(self, db_path: Path) -> None:
@@ -54,6 +55,7 @@ class TaskStore:
                 # close its connection: close it here before the error moves on.
                 self._connection.close()
                 raise
+        self.changes = TaskChanges(self._connection, db_path)
 
     def add(
         self,
@@ -119,77 +121,6 @@ class TaskStore:
         with reported_as_tq_errors(self._db_path):
             rows = self._connection.execute(f"SELECT {COLUMNS} FROM tasks ORDER BY id").fetchall()
             return [task_from_row(row) for row in rows]
-
-    def complete(self, ids: Sequence[int], now: datetime) -> list[Outcome]:
-        """Mark tasks done, all or none.
-
-        A task that is already done is left alone, keeping its first completion
-        time. An ID given twice counts once.
-
-        Args:
-            ids: The IDs of the tasks to mark.
-            now: The completion time. Must be timezone-aware.
-
-        Returns:
-            One outcome per distinct ID, in the order first given.
-
-        Raises:
-            ValueError: If ``now`` is not timezone-aware.
-            UnknownTaskError: If any ID has no task. Nothing is changed.
-            TaskInBinError: If any task is in the bin. Nothing is changed.
-            DataNotWritableError: If this user may not write the data. Nothing is changed.
-            NotADatabaseError: If the file is not a tq database. Nothing is changed.
-            DatabaseBusyError: If another program keeps it locked. Nothing is changed.
-            DatabaseFailedError: If the file cannot be read or written. Nothing is changed.
-        """
-        with reported_as_tq_errors(self._db_path):
-            return transitions.complete(self._connection, ids, now)
-
-    def remove(self, ids: Sequence[int], now: datetime) -> list[Outcome]:
-        """Move tasks to the bin, all or none. Nothing is erased.
-
-        A task already in the bin is left alone, keeping its first removal time.
-        A done task stays done. An ID given twice counts once.
-
-        Args:
-            ids: The IDs of the tasks to move.
-            now: The removal time. Must be timezone-aware.
-
-        Returns:
-            One outcome per distinct ID, in the order first given.
-
-        Raises:
-            ValueError: If ``now`` is not timezone-aware.
-            UnknownTaskError: If any ID has no task. Nothing is changed.
-            DataNotWritableError: If this user may not write the data. Nothing is changed.
-            NotADatabaseError: If the file is not a tq database. Nothing is changed.
-            DatabaseBusyError: If another program keeps it locked. Nothing is changed.
-            DatabaseFailedError: If the file cannot be read or written. Nothing is changed.
-        """
-        with reported_as_tq_errors(self._db_path):
-            return transitions.remove(self._connection, ids, now)
-
-    def restore(self, ids: Sequence[int]) -> list[Outcome]:
-        """Take tasks out of the bin, all or none.
-
-        Only the removal is undone: a task that was done stays done. A task that
-        is not in the bin is left alone. An ID given twice counts once.
-
-        Args:
-            ids: The IDs of the tasks to take out.
-
-        Returns:
-            One outcome per distinct ID, in the order first given.
-
-        Raises:
-            UnknownTaskError: If any ID has no task. Nothing is changed.
-            DataNotWritableError: If this user may not write the data. Nothing is changed.
-            NotADatabaseError: If the file is not a tq database. Nothing is changed.
-            DatabaseBusyError: If another program keeps it locked. Nothing is changed.
-            DatabaseFailedError: If the file cannot be read or written. Nothing is changed.
-        """
-        with reported_as_tq_errors(self._db_path):
-            return transitions.restore(self._connection, ids)
 
     def close(self) -> None:
         """Close the database connection. The store cannot be used afterwards."""
