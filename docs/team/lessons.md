@@ -285,3 +285,12 @@ Format, checked by `tests/unit/test_team_docs.py`:
   - adapter: `qa/README.md` (the defect format); on a new project: the defect format has a commits field for fixed and verified defects; measure: the format test refuses a sample defect of an archived change without it
   - adapter: `docs/architecture/risks.md` (the entry format); on a new project: the register format has a commits field for closed entries and names the phrase `without a commit`; measure: the format test refuses a sample closed entry without either
   - adapter: `tests/unit/test_backlog.py`, `tests/unit/test_qa_files.py`, `tests/unit/test_arch_docs.py` (the commits checks); on a new project: each format test requires commits on every item closed after the rule (a defect once its change is archived), names the phrase that exempts a closure without work, and keeps an exempt list for those closed before; measure: the test fails on a closed item without commits
+
+## L-31 Tell each agent which areas are relevant and which are not
+- kind: practice
+- status: trial until R-04
+- since: 2026-11-27, the G2 of settle-add-and-due-behavior
+- evidence: the user: "double check the agent properly localize their work (maybe you should hint agents when using them which areas of project are relevant and which are likely irrelevant to the task you give them"; a count of tool calls across the 22 runs of settle-add-and-due-behavior found no run straying into unrelated areas, but the test engineer's three main runs took 104, 122 and 112 calls, 43 to 47 of them reads, mostly finding the step libraries in `tests/support` and the source; the four review reruns briefed with "Relevant: … Not relevant: …" lines took 2 to 10 calls each; at R-04, compare the test engineer's calls and cost per run with these figures
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting agents; the wording lands with the review-tooling change, B-11; until then the Lead applies it in its briefs)
+  - adapter: `docs/team/profile.md` (Paths, which the briefs name); on a new project: the brief names the relevant and the irrelevant folders, and for a test-writing agent the feature file and step module of each capability; measure: tool calls per run before and after

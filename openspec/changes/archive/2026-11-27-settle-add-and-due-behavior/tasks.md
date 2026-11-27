@@ -115,9 +115,9 @@ another serves groups 3 and 4; green, guarding and the loop count go per group.
   changed in group 5).
 - [x] 6.5 `/qa settle-add-and-due-behavior`: scripted pass and an exact report; QA
   verifies D-04, D-05, D-06 and D-10.
-- [ ] 6.6 Move B-21, B-19, B-31 and B-03 to Done after the archive, with `commits` naming
+- [x] 6.6 Move B-21, B-19, B-31 and B-03 to Done after the archive, with `commits` naming
   the change's commit, and the same on D-04, D-05, D-06 and D-10. Write `acceptance.md`.
-- [ ] 6.7 At archive (Lead): amend ADR-16's Consequences (design.md, ADR candidates); give
+- [x] 6.7 At archive (Lead): amend ADR-16's Consequences (design.md, ADR candidates); give
   `program-help` its Purpose. Edit failure-reporting's main Purpose so that it covers the
   time-zone warning, input mistakes reported ahead of storage failures, and an `add` cut
   off at the prompt storing nothing (change spec review F-05). Append the estimates row.

@@ -33,13 +33,6 @@ not work in progress (that is an OpenSpec change).
 - why: the store is called storage, task database and data location; the typed due text is called due value and due expression
 - added: 2026-11-24
 
-### B-03 Decide what `--due today 8am` does after 8am, then add a scenario
-- kind: spec
-- trigger: before the next change touching named-day dates
-- origin: spec-review 2026-11-24 (coverage gap)
-- why: the spec does not say whether it is refused like an explicit past time or rolls forward like a bare weekday or a bare time
-- added: 2026-11-24
-
 ### B-04 A formatter hook
 - kind: decision
 - trigger: when formatting drift becomes a problem
@@ -103,33 +96,12 @@ not work in progress (that is an OpenSpec change).
 - why: `restore` only takes a task out of the bin and does not undo `done`, so a task marked done by mistake cannot be put back on the active list
 - added: 2026-11-25
 
-### B-19 Fix the open QA defects D-04, D-05, D-06 and D-10
-- kind: code
-- trigger: with B-21, in the next change that touches add or due (moved out of fix-database-errors, 2026-11-26)
-- origin: first QA run, 2026-11-26
-- why: the last day of year 9999 is called "not a real date" (D-04); a due value starting with a dash is reported as missing (D-05); `list --don` and `add --pri` are accepted as abbreviations although the specs list only the full options (D-06); also D-10: an ID longer than 4300 digits gets an unclear usage error (Python's digit limit on reading numbers), deferred here at the G2 of fix-database-errors
-- added: 2026-11-26
-
 ### B-20 Close the QA runner's gaps
 - kind: tooling
 - trigger: when a QA run needs one of them
 - origin: first QA run, 2026-11-26
 - why: the runner cannot yet set up an empty database file, a database from a newer version, left-over WAL files, a directory where the file should be, or a data path under /mnt; cannot change the time zone partway through a scenario; cannot interrupt or kill a command; and `@stdin` cannot carry a tab, a control character or a whitespace-only line; also, from the QA smoke run of add-team-profile: `--explore` prints nothing (exit 0) when a scratch heading is not `## QA-nnn title [tags]` (say "no scenarios found"), and the QA engineer cannot list the scenario files (name them in `qa/README.md` or let the runner print them); from R-05 (gate-script-coverage): `@env` applies to the whole scenario, commands before its line included, and the last line for a name wins, which `qa/README.md` does not say; so the charter's "Travel" session and the spec scenario "Due time keeps its meaning when the time zone changes" cannot be scripted (document the scope, or add a per-command form); from R-12 (settle-add-and-due-behavior): a blank standard-error line is written `! ` with a trailing space, which a whitespace-trimming editor breaks, and `<BLANK>` does not work after `!`
 - added: 2026-11-26
-
-### B-21 Decide on the QA observations
-- kind: decision
-- trigger: before the next change that touches add, due or the specs of task-capture
-- origin: first QA run, 2026-11-26
-- why: seven behaviors that are not defects but are undocumented or surprising: a time inside a daylight-saving gap silently moves forward; an unknown TZ silently means UTC; a repeated -p or --due keeps the last value; `5 pm` and `5:30 pm` (with a space) are refused, and the `5:30 pm` error talks about putting the title first even for `when`; a title starting with a dash works without `--`; tabs in titles are stored raw; `tq` alone prints only a usage line and there is no --version; ADR-16 (accepted with fix-database-errors) also moves the existing `restore`, `--due today 17:00` and title-first hints out of `domain` and `service` into `cli` in this change, with a fitness test that no string raised under `tq.domain`, `tq.service` or `tq.storage` names a subcommand or an option (no `{COMMAND_NAME}` followed by a word, no `--<letter>`), tried first on a sample built from today's `TaskInBinError` text; `COMMAND_NAME` imports stay free, because ADR-16 rule 1 lets a storage message name the program (`storage/schema.py`) and rule 2 puts command hints in `render` (trial audit H-02, 2026-11-27: the earlier wording "no module outside `cli` imports `COMMAND_NAME`" would fail on code the decision allows); QA R-09 (split-cli-service-store) also saw that with a corrupt database `tq add --due blah` reports the due error (the database is never opened) while `tq add x` reports the database error, an order no spec states
-- added: 2026-11-26
-
-### B-31 Say what `tq add` does when its output is closed
-- kind: spec
-- trigger: the next change that edits the `failure-reporting` spec, or with B-19, whichever comes first
-- origin: QA run R-05 (gate-script-coverage), 2026-11-27
-- why: the `failure-reporting` spec promises that a change is applied when the output is closed only for `done`, `rm` and `restore`; QA saw `tq add some title` with a closed output store the task and exit 141, and `tq add` with no title stop at the `Title:` prompt, exit 141 and store nothing; this is unspecified, so neither case has a scenario yet
-- added: 2026-11-27
 
 ### B-32 The QA sandbox imports test helpers from `tests/support`
 - kind: code
@@ -307,6 +279,30 @@ not work in progress (that is an OpenSpec change).
 - added: 2026-11-27
 
 ## Done
+
+### B-03 Decide what `--due today 8am` does after 8am, then add a scenario
+- kind: spec
+- closed: change 2026-11-27-settle-add-and-due-behavior
+- commits: 369e591db86f834c6af957682975103d9c2965a2
+- date: 2026-11-27
+
+### B-19 Fix the open QA defects D-04, D-05, D-06 and D-10
+- kind: code
+- closed: change 2026-11-27-settle-add-and-due-behavior
+- commits: 369e591db86f834c6af957682975103d9c2965a2
+- date: 2026-11-27
+
+### B-21 Decide on the QA observations
+- kind: decision
+- closed: change 2026-11-27-settle-add-and-due-behavior
+- commits: 369e591db86f834c6af957682975103d9c2965a2
+- date: 2026-11-27
+
+### B-31 Say what `tq add` does when its output is closed
+- kind: spec
+- closed: change 2026-11-27-settle-add-and-due-behavior
+- commits: 369e591db86f834c6af957682975103d9c2965a2
+- date: 2026-11-27
 
 ### B-29 Architecture skills for the solution architect: ATAM, ADD, C4, Views and Beyond, effort estimation, risk assessment
 - kind: tooling

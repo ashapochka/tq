@@ -122,7 +122,7 @@ af5797744397c322e,2026-11-27,adhoc,spec-reviewer,claude-opus-5-5,medium,2,6,3838
 af88c761b371bf656,2026-11-27,speed-up-change-turnaround,test-engineer,claude-sonnet-5-5,medium,23,50,80228,0,1125270,12068,0,0.433877
 af8e75c350298f14b,2026-11-27,add-builder-agents,general-purpose,claude-sonnet-5-5,medium,5,12,103241,0,370087,1964,0,0.314775
 afd3d34d3fcd4b9d9,2026-11-27,gate-script-coverage,code-reviewer,claude-opus-5-5,high,13,28,71761,0,710490,19906,0,0.899135
-c52aab71-7d2a-43fd-bd7d-17600213ee9a,2026-11-27,session,lead,claude-opus-5-5,high,190,440,0,418482,50835486,191517,0,17.347053
+c52aab71-7d2a-43fd-bd7d-17600213ee9a,2026-11-27,session,lead,claude-opus-5-5,high,207,478,0,440724,58861828,208905,0,19.478170
 d59c384f-421b-4a3a-bf3e-b74eda4dead7,2026-11-27,session,lead,claude-opus-5-5,high,493,1086,0,1259843,204310574,552845,0,62.002103
 d59c384f-421b-4a3a-bf3e-b74eda4dead7,2026-11-27,session,lead,claude-sonnet-5-5,medium,662,1484,0,3159622,295274025,1107933,0,53.248189
 e5b2c344-689a-4699-889a-f4c075a97fef,2026-11-27,session,lead,claude-opus-5-5,high,116,268,0,284387,26851951,88867,0,9.423898

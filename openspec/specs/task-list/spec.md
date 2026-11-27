@@ -43,7 +43,8 @@ The system SHALL order the tasks printed by `list` without a view option by prio
 - **THEN** the tasks are listed in the order "report", "chores", "errand"
 
 #### Scenario: Soonest due time first within a priority
-- **GIVEN** the user has added `tq add later --due fri 5pm`, then `tq add sooner --due tomorrow 9am`
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the user has added `tq add later --due fri 5pm`, then `tq add sooner --due tomorrow 9am`
 - **WHEN** the user runs `tq list`
 - **THEN** the tasks are listed in the order "sooner", "later"
 
@@ -58,7 +59,8 @@ The system SHALL order the tasks printed by `list` without a view option by prio
 - **THEN** the tasks are listed in the order "first", "second"
 
 #### Scenario: Priority outranks due time
-- **GIVEN** the user has added `tq add urgent-later -p high --due fri 5pm`, then `tq add soon-medium --due tomorrow 9am`
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the user has added `tq add urgent-later -p high --due fri 5pm`, then `tq add soon-medium --due tomorrow 9am`
 - **WHEN** the user runs `tq list`
 - **THEN** the tasks are listed in the order "urgent-later", "soon-medium"
 
@@ -124,10 +126,11 @@ The system SHALL leave every stored task exactly as it was when `list` runs, so 
 - **GIVEN** the user has added `tq add buy milk`
 - **WHEN** the user runs `tq list` twice
 - **THEN** both runs print the same output
+- **AND** each run prints the line `#1  -  -  buy milk`
 - **AND** the stored task is unchanged
 
 ### Requirement: List accepts only a view option
-The system SHALL accept after `list` only the option `--done` or the option `--bin`, one at a time, and SHALL reject any other argument, or both options together, with a usage error and a non-zero exit status, and SHALL NOT print the task list in that case.
+The system SHALL accept after `list` only the option `--done` or the option `--bin`, written in full and one at a time, and SHALL reject any other argument, an abbreviation of either option, or both options together, with a usage error and a non-zero exit status, and SHALL NOT print the task list in that case.
 
 #### Scenario: Extra argument rejected
 - **GIVEN** the user has added `tq add buy milk`
@@ -139,6 +142,12 @@ The system SHALL accept after `list` only the option `--done` or the option `--b
 - **GIVEN** the user has added `tq add buy milk`
 - **WHEN** the user runs `tq list --done --bin`
 - **THEN** the command prints a usage error and exits with a non-zero status
+- **AND** the command does not print the task list
+
+#### Scenario: Abbreviated view option rejected
+- **GIVEN** the user has added `tq add buy milk`
+- **WHEN** the user runs `tq list --don`
+- **THEN** the command prints a usage error naming `--don` and exits with status 2
 - **AND** the command does not print the task list
 
 ### Requirement: Done and removed tasks are not listed

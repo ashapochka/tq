@@ -45,6 +45,7 @@ rules are in `qa/README.md`; `tests/unit/test_qa_files.py` checks them.
 - actual: `tq: '9999-12-31 23:59' is not a real date and time.`, exit 1 (also `9999-12-31 00:00` and `dec 31 9999`, in TZ=UTC and TZ=Europe/Berlin). Low impact: no real user needs this date, but the message is untrue. A huge offset such as `+99999999d` gets the same message. Hypothesis: a calculation one day past the date overflows the largest representable year.
 - scenario: QA-033
 - fixed-in: settle-add-and-due-behavior
+- commits: 369e591db86f834c6af957682975103d9c2965a2
 
 
 ### D-05 A due value that starts with a dash is reported as missing
@@ -56,6 +57,7 @@ rules are in `qa/README.md`; `tests/unit/test_qa_files.py` checks them.
 - actual: `usage: tq when [-h] words [words ...]` and `tq when: error: the following arguments are required: words`, exit 2, although a word was given. `tq add call --due -1h` says `argument --due: expected at least one argument`. Both read as if nothing was typed. Hypothesis: the argument parser takes `-1h` for an option.
 - scenario: QA-034
 - fixed-in: settle-add-and-due-behavior
+- commits: 369e591db86f834c6af957682975103d9c2965a2
 
 
 ### D-06 list accepts abbreviated view options
@@ -67,6 +69,7 @@ rules are in `qa/README.md`; `tests/unit/test_qa_files.py` checks them.
 - actual: shows the done view, exit 0 (`--bi` shows the bin). `tq add` also accepts abbreviations such as `--pri high`. Harmless in practice, but it differs from the spec and would make a future option starting with the same letters ambiguous.
 - scenario: QA-035
 - fixed-in: settle-add-and-due-behavior
+- commits: 369e591db86f834c6af957682975103d9c2965a2
 
 
 ### D-07 A very long list of IDs ends in a traceback
@@ -112,3 +115,4 @@ rules are in `qa/README.md`; `tests/unit/test_qa_files.py` checks them.
 - actual: a usage error, exit status 2: `tq done: error: argument ID: invalid _task_id value: '<all the digits>'`. The message names an internal word (`_task_id`) and repeats the whole number, and it is not the "is not a task ID. Write the number, like 3 or #3." wording used for text that is not an ID. Same for `tq rm`. A 44-digit ID gets the right message. Nothing is changed and there is no traceback. Hypothesis: Python refuses to turn a string of more than 4300 digits into a number, and the argument parser reports that as a generic invalid value. Not checked whether the build before this change behaved the same.
 - scenario: QA-051
 - fixed-in: settle-add-and-due-behavior
+- commits: 369e591db86f834c6af957682975103d9c2965a2

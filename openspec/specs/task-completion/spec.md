@@ -28,7 +28,7 @@ The system SHALL provide a `done` command that takes one or more task IDs, writt
 - **AND** `tq list` prints the line `#2  -  -  second`
 
 ### Requirement: Refuse unknown task IDs and change nothing
-The system SHALL refuse a `done` command that names a task that does not exist, with an error naming the missing ID and a non-zero exit status, and SHALL NOT mark any task when any named task is missing. An ID of any length that names no task is refused this way.
+The system SHALL refuse a `done` command that names a task that does not exist, with an error naming the missing ID and a non-zero exit status, and SHALL NOT mark any task when any named task is missing. An ID of any length that names no task is refused this way, and the error names it as a number without leading zeros.
 
 #### Scenario: Unknown ID refused
 - **WHEN** the user runs `tq done 7`
@@ -55,6 +55,16 @@ The system SHALL refuse a `done` command that names a task that does not exist, 
 - **WHEN** the user runs `tq done 1 99999999999999999999`
 - **THEN** the command prints an error saying there is no task #99999999999999999999 and exits with a non-zero status
 - **AND** `tq list` prints the line `#1  -  -  first`
+
+#### Scenario: An ID of thousands of digits is an unknown ID for done
+- **GIVEN** the user has added `tq add first`
+- **WHEN** the user runs `tq done` with the ID made of `1234567890` written 440 times (4400 digits)
+- **THEN** the command prints `tq: There is no task #` followed by those 4400 digits and `.`, and exits with status 1
+- **AND** `tq list` prints the line `#1  -  -  first`
+
+#### Scenario: An ID with leading zeros is named without them
+- **WHEN** the user runs `tq done 007`
+- **THEN** the command prints `tq: There is no task #7.` and exits with status 1
 
 ### Requirement: Marking done twice is harmless
 The system SHALL treat a `done` command for a task that is already done as a success that changes nothing: it keeps the original completion time, says the task is already done, and exits with status 0.

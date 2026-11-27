@@ -24,3 +24,4 @@ estimate either.
 | 2026-11-27-split-cli-service-store | 2026-11-27 | – | 2 | 23 | – | 14.11 | – | 27 |
 | 2026-11-27-speed-up-change-turnaround | 2026-11-27 | – | 5 | 39 | – | 19.52 | – | – |
 | 2026-11-27-add-architecture-method-skills | 2026-11-27 | medium | 2 | 30 | 12-20 | 15.49 | 45-90 | 21 |
+| 2026-11-27-settle-add-and-due-behavior | 2026-11-27 | large | 5 | 75 | 16-27 | 33.92 | 60-120 | 67 |
