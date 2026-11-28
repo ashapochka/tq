@@ -33,7 +33,7 @@ Last updated: 2026-11-28, at the grooming after retro R-04.
 - Every open backlog item appears exactly once, in a row, under "Parked" or under
   "Not yet placed".
 
-Planned changes still to do (rows 8 to 17): $159-300 and 215-540 minutes from G1
+Planned changes still to do (rows 8 to 17): $161-302 and 220-545 minutes from G1
 to G2, PROPOSE not included (grooming after retro R-04, 2026-11-28; the time ranges lowered
 by R-04's comparison of estimates with actuals, L-28).
 
@@ -53,7 +53,7 @@ by R-04's comparison of estimates with actuals, L-28).
 |---|---|---|---|---|---|---|---|
 | 6 | retro R-03 | none (the LEARN phase) | done (2026-11-27, c9bb443) | – | – | – | QA's medium trial confirmed, then QA to haiku / high on trial by the user's choice; eight lesson trials applied, L-18 and L-28 extended to R-04 |
 | 7 | retro R-04 | none (the LEARN phase) | done (2026-11-28, 20842d1) | – | – | – | QA's haiku / high trial confirmed; the test engineer to sonnet / low on trial by the user's choice; L-18, L-28, L-31 and L-34 applied; the test engineer's time box 15 min |
-| 8 | choose-workflow-engine | B-66 | next | medium | 6-14 | 15-40 | A `/stack` evaluation of a lightweight CI/CD engine that runs the gates and the lifecycle's scripted steps instead of the Lead, ending in a proposed ADR; adopting it is a later change |
+| 8 | choose-workflow-engine | B-66 | in progress (2026-11-28) | medium | 8-16 | 20-45 | A `/stack` evaluation of a lightweight CI/CD engine that runs the gates and the lifecycle's scripted steps instead of the Lead, ending in a proposed ADR; adopting it is a later change |
 | 9 | review-test-suite | B-67 | planned | medium | 10-20 | 20-45 | A code-review and architecture pass over the tests and a look at the test engineer's runs, proposing cuts to testing time, test count and cost that keep coverage and every scenario's test; the cuts themselves are a later change |
 | 10 | tidy-structure-and-tests | B-40, B-48, B-62 | planned | large | 18-32 | 20-45 | One description of the repository's structure; layer tests by allowed edges; one way to add a task in the service |
 
@@ -84,6 +84,10 @@ One defect is open: D-11 (minor), deferred to B-68 in settle-database-failures.
 
 ## Not yet placed
 
+- B-72: adopt ADR-23, the scripted steps as named tasks in one guard script (added by
+  choose-workflow-engine; large, $15-25, 20-50 min); placed at its G2 or the next grooming.
+- B-73: decide ADR-23's level 2, agents started headlessly (added by choose-workflow-engine;
+  medium, $8-16, 20-45 min); waits for the first retro after B-72's change.
 
 ## Changes to this plan
 
