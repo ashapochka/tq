@@ -107,8 +107,9 @@ test engineer writes a test that reproduces the defect, the software engineer fi
    maker run would grow past about five test files. One test-engineer run may serve
    several groups.
 4. Estimate the change with `effort-estimation` and rate its risks with
-   `risk-assessment`: put both in the design (`## Estimate`, `## Risks`), and add each risk
-   that outlives the change to the risk register (profile: Paths).
+   `risk-assessment`: put both in the design (`## Estimate`, `## Risks`), write the
+   estimate into the change's row of the work plan (L-39), and add each risk that
+   outlives the change to the risk register (profile: Paths).
 5. Run `/spec-review <change-name>` if there are delta specs; fix what is in scope.
 6. If the change makes a decision that outlives it, run `/architect decide <question>`.
 7. End with the **G1 brief**, and stop:
@@ -250,7 +251,7 @@ Every reviewer reports in `findings-format`. The Lead records each finding in
 | Class | When | Action |
 |---|---|---|
 | auto-fix | Mechanical, reversible, inside the change's scope: a weak test, an unhandled error the spec already covers, a rule violation, readability | Fix it by lane: a test or behavior fix goes to the test engineer, then the software engineer; a pure code fix to the software engineer; docs and configuration you fix yourself. Rerun the gates, list it in G2 |
-| backlog | Real but outside the scope: another module or a later stage (a minor nice-to-have is fixed: see below) | Add a backlog item with a trigger, list its ID in G2 |
+| backlog | Real but outside the scope: another module or a later stage (a minor nice-to-have is fixed: see below) | Add a backlog item with a trigger and an estimate (`effort-estimation`), list its ID in G2 |
 | escalate | Needs a scenario or spec changed, contradicts an ADR or the user's stated intent, is irreversible or outward-facing, or the agents disagree on something that matters. Always: deferring a crash defect, and dismissing a finding rated blocker or major | Do not act; put it under "Decisions for you" with a recommendation |
 
 Dismissed findings (wrong on inspection, rated minor) are listed in G2 with a one-line reason.
@@ -338,7 +339,8 @@ a further request:
    that is not there yet (ADR-20).
 5. Update the work plan (profile: Paths; L-32): mark this change done with its commit,
    mark the following one `next`, and place every backlog item the change added in the
-   row it belongs to, or under "Not yet placed".
+   row it belongs to, or under "Not yet placed"; a row that gains an item gets its
+   estimate revised (L-39).
 6. Commit the archive, the ledger, the work records, the estimates record, the lessons
    record, the work plan and the `commits` lines of step 2 (backlog, defect log, risk
    register) together.
@@ -377,7 +379,8 @@ Keeps the backlog short and the work plan true (L-33). The order of work is the 
 answers. Read the records named below, not the code.
 
 1. Read the backlog's open items, the work plan, the open and deferred defects of the
-   defect log and the open entries of the risk register (profile: Paths).
+   defect log, the open entries of the risk register and the estimates record (profile:
+   Paths).
 2. **Drop** each item whose trigger can no longer fire, or never fired over many archives
    while a gate already catches what it feared: `closed: dropped: <reason>; no work in
    this repository`. An item that later work already settled closes with the commits
@@ -391,18 +394,21 @@ answers. Read the records named below, not the code.
    each item's trigger to name its change (`the change <name> (wave <n> of the grooming
    plan of <date>)`), keeping an earlier condition as `..., whichever comes first`.
    An item that waits on something outside the plan is parked, with when it comes back.
+   Estimate every open item and every planned change (`effort-estimation`, L-39): set or
+   revise each item's `estimate` line.
 5. **Order** the changes in waves, and stop with the plan brief:
 
 ```
 ## Grooming: <date>
 Dropped: <B-nn: one-line reason> each, or "None"
 Merged: <B-nn, B-nn into B-nn> each, or "None"
-Plan: <wave n: change (items)> one line each, in order; then "Parked: <B-nn: until ...>"
+Plan: <wave n: change (items): size, $low-high, low-high min> one line each, in order; then
+      a total of the planned changes' ranges; then "Parked: <B-nn: until ...>"
 Questions: <each with "I recommend ... because ...", or "None">
 Reply "approve", or say what to change.
 ```
 
-6. On "approve": rewrite the work plan (waves, rows with their status, Parked, an empty
+6. On "approve": rewrite the work plan (waves, rows with their status and estimate, Parked, an empty
    "Not yet placed", "Last updated", and a "Changes to this plan" line with each reason
    the user gave), point every defect deferred to a merged item at the item that absorbed
    it, run the gate command (profile: Scripts) and read its own exit status, never one

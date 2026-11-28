@@ -11,6 +11,8 @@ from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
+import pytest
+
 from support.commit_hashes import CommitExists, commits_problem, git_commit_exists
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -21,10 +23,12 @@ THIS_FILE = Path(__file__).resolve()
 KINDS = {"spec", "code", "tooling", "decision", "feature", "data"}
 SECTIONS = ("Open", "Done")
 REQUIRED = {
-    "Open": ("kind", "trigger", "origin", "why", "added"),
+    "Open": ("kind", "trigger", "origin", "why", "added", "estimate"),
     "Done": ("kind", "closed", "date"),
 }
-KNOWN_FIELDS = {"kind", "trigger", "origin", "why", "added", "closed", "date", "commits"}
+KNOWN_FIELDS = {*REQUIRED["Open"], *REQUIRED["Done"], "commits"}
+ESTIMATE = re.compile(r"(?:small|medium|large), \$(\d+)-(\d+), (\d+)-(\d+) min(?:; \S.*)?")
+ESTIMATE_EXAMPLE = "medium, $12-22, 25-50 min"
 COMMITS_EXEMPT = frozenset(
     {
         "B-06", "B-12", "B-17", "B-18", "B-22", "B-23", "B-24", "B-25", "B-26", "B-27",
@@ -99,6 +103,15 @@ def _iso_date(value: str) -> bool:
     return True
 
 
+def _estimate_ok(value: str) -> bool:
+    """Say whether an estimate has a size, a cost range and a time range, each low <= high."""
+    match = ESTIMATE.fullmatch(value)
+    if match is None:
+        return False
+    cost_low, cost_high, time_low, time_high = (int(part) for part in match.groups())
+    return cost_low <= cost_high and time_low <= time_high
+
+
 def _closed_problem(value: str, archived: list[str]) -> str | None:
     """Return what is wrong with a ``closed`` value, or ``None`` if it is fine."""
     if value.startswith("dropped:"):
@@ -134,6 +147,9 @@ def check_item(
     for key in ("added", "date"):
         if item.fields.get(key) and not _iso_date(item.fields[key]):
             problems.append(f"{where}: '{key}' must be a date like 2026-11-24")
+    estimate = item.fields.get("estimate")
+    if estimate and not _estimate_ok(estimate):
+        problems.append(f"{where}: estimate must look like '{ESTIMATE_EXAMPLE}'")
     return problems + _section_problems(item, where, archived, commit_exists, exempt)
 
 
@@ -230,6 +246,7 @@ def _entry(
             "origin": "a review",
             "why": "it matters",
             "added": "2026-11-24",
+            "estimate": "medium, $12-22, 25-50 min",
         }
     else:
         fields = {"kind": "spec", "closed": f"dropped: {NO_WORK_TEXT}", "date": "2026-11-25"}
@@ -273,6 +290,55 @@ def test_duplicate_ids_are_reported_across_sections() -> None:
 def test_a_missing_field_names_the_item_and_the_field() -> None:
     problems, _ = check_backlog(_backlog(_entry("B-02", trigger=None)), [])
     assert any("B-02" in p and "missing 'trigger'" in p for p in problems)
+
+
+def _estimate_problems(section: str, estimate: str | None) -> list[str]:
+    entry = _entry("B-02", section, estimate=estimate)
+    text = _backlog(entry) if section == "Open" else _backlog(done_items=entry)
+    return check_backlog(text, [])[0]
+
+
+@pytest.mark.parametrize(
+    "estimate",
+    [
+        "medium, $12-22, 25-50 min",
+        "small, $1-1, 5-5 min",
+        "large, $100-300, 120-480 min",
+        "small, $2-4, 10-20 min; little to count, widened by half",
+    ],
+)
+def test_a_well_formed_estimate_is_accepted(estimate: str) -> None:
+    assert _estimate_problems("Open", estimate) == []
+
+
+@pytest.mark.parametrize(
+    "estimate",
+    [
+        "huge, $12-22, 25-50 min",  # unknown size
+        "medium, 12-22, 25-50 min",  # missing $
+        "medium, $22-12, 25-50 min",  # cost low above high
+        "medium, $12-22, 50-25 min",  # time low above high
+        "medium, $12-22, 25-50",  # missing min
+        "medium, $12-22, 25-50 min; ",  # empty note
+    ],
+)
+def test_a_malformed_estimate_is_one_problem(estimate: str) -> None:
+    found = _estimate_problems("Open", estimate)
+    assert len(found) == 1
+    assert found[0].endswith(": estimate must look like 'medium, $12-22, 25-50 min'")
+    assert found[0].startswith("B-02 (line ")
+
+
+def test_an_open_item_needs_an_estimate() -> None:
+    found = _estimate_problems("Open", None)
+    assert len(found) == 1
+    assert found[0].endswith(": missing 'estimate'")
+
+
+def test_a_done_item_may_lack_an_estimate_or_keep_one() -> None:
+    assert _estimate_problems("Done", None) == []
+    assert _estimate_problems("Done", "small, $1-2, 5-10 min") == []
+    assert len(_estimate_problems("Done", "small, 1-2, 5-10 min")) == 1
 
 
 def test_a_typo_in_a_field_name_is_reported() -> None:

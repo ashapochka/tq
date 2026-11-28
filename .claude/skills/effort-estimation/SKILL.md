@@ -1,6 +1,6 @@
 ---
 name: effort-estimation
-description: How the Lead estimates a change at PROPOSE - size from counted drivers, a cost and time range from comparable past changes in the estimates record - and compares the estimate with the actuals at acceptance. Use when proposing a change and when writing its acceptance report.
+description: How the Lead estimates a change at PROPOSE, a backlog item and a planned change - size from counted drivers, a cost and time range from comparable past changes in the estimates record - and compares the estimate with the actuals at acceptance. Use when proposing a change, adding a backlog item, grooming the plan and writing an acceptance report.
 ---
 
 # Effort estimation
@@ -44,6 +44,24 @@ introduction defines them:
 - In the design, `## Estimate`: the counts, the size, the range, and the comparable
   changes by name.
 - In the G1 brief, the Size line with the range.
+
+## Estimate a backlog item or a planned change
+
+Every open backlog item and every planned change in the work plan carries an estimate
+(L-39), made before any design exists:
+
+- Count what the item's text names: scenarios to add or change, files or modules it
+  touches, a decision draft, a guard or gate script, the reviewers it will need. Size it
+  by the rules above, reading "task groups" as the groups the work would most likely need.
+- Take the range from the three closest changes in the estimates record, as above. With
+  little in the text to count, widen the range by half and say so in the item.
+- Write it as `<size>, $<low>-<high>, <low>-<high> min`: in the item's `estimate` line,
+  and in the plan row's Size, Cost USD and Time min cells. The time is from G1 to G2,
+  like the estimates record.
+- A planned change that holds several items gets its own estimate, not the sum of its
+  items': the shared PROPOSE, reviews and QA are paid once.
+- At PROPOSE, the design's estimate replaces the plan row's; the items keep theirs, so a
+  retro can compare both with the actuals.
 
 ## Clock
 

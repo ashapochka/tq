@@ -361,3 +361,15 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - applied in:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (VERIFY, the second round; Findings policy, minor findings are fixed before G2)
   - adapter: `CLAUDE.md` (Workflow, the findings line); on a new project: the project instructions say that minor findings are fixed before acceptance; measure: at each retro, count the minor findings listed in G2 as open or deferred (target none, except those belonging to another change)
+
+## L-39 Every open backlog item and every planned change carries an estimate
+- kind: user-correction
+- status: applied
+- since: 2026-11-28, the grooming of that day
+- evidence: the user, asking for the grooming of 2026-11-28: "groom the backlog and update the plan, both in the backlog and in the plan start setting estimates for the items (size, cost, time) - that's a rule"; before this, a change was estimated only at PROPOSE (L-28), so the plan's order was chosen without knowing what each change would cost, and the 15 open items carried no size at all
+- applied in:
+  - core: `.claude/skills/effort-estimation/SKILL.md` (Estimate a backlog item or a planned change)
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (PROPOSE step 4, the plan row; Findings policy, the backlog row; CLOSE step 5; section 7, steps 4 to 6)
+  - adapter: `BACKLOG.md` (the format's estimate line) and `tests/unit/test_backlog.py`; on a new project: every open item has an `estimate` line of size, cost range and time range, checked by the backlog's format test
+  - adapter: `PLAN.md` (How the plan is kept; the Size, Cost USD and Time min columns) and `tests/unit/test_plan.py`; on a new project: every planned change in the plan shows a size, a cost range and a time range, checked by the plan's test; measure: at each retro, count how many changes' actuals fell inside the plan's estimate made at grooming, beside the one made at PROPOSE
+  - adapter: `CLAUDE.md` (Workflow, the backlog line); on a new project: the project instructions say a new backlog item gets a trigger and an estimate
