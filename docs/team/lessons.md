@@ -373,3 +373,12 @@ Format, checked by `tests/unit/test_team_docs.py`:
   - adapter: `BACKLOG.md` (the format's estimate line) and `tests/unit/test_backlog.py`; on a new project: every open item has an `estimate` line of size, cost range and time range, checked by the backlog's format test
   - adapter: `PLAN.md` (How the plan is kept; the Size, Cost USD and Time min columns) and `tests/unit/test_plan.py`; on a new project: every planned change in the plan shows a size, a cost range and a time range, checked by the plan's test; measure: at each retro, count how many changes' actuals fell inside the plan's estimate made at grooming, beside the one made at PROPOSE
   - adapter: `CLAUDE.md` (Workflow, the backlog line); on a new project: the project instructions say a new backlog item gets a trigger and an estimate
+
+## L-40 Time-box every agent run and chase an overrun's cause
+- kind: user-correction
+- status: applied
+- since: 2026-11-28, the VERIFY phase of close-qa-runner-gaps
+- evidence: close-qa-runner-gaps was estimated at 30-75 min from G1 to G2 and had used about 230 min by the end of its fix round; one resumed test-engineer run for a one-line import fix reported 4 tool uses but about 78 minutes of wall time, and the Lead only waited for it; the user asked "what's taking so long this time", then: "make it a rule to keep work of the subagents time boxed, if it takes more than expected, proactively find and try to fix the reason"; the cost ledger records no run durations, so the first time boxes are per-role defaults (10 min for makers and reviewers, 20 for QA, about twice the runs of that change: makers 2-5 min, reviewers 1-6, QA 12)
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting agents, the time-box rule, which also lists every overrun with its cause in G2)
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (LEARN step 2: count the overruns per role and set each role's time box)

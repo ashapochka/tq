@@ -6,7 +6,8 @@ import os
 import subprocess
 from pathlib import Path
 
-from qa_lib.transcript import Scenario, ScenarioError, parse_scenarios
+from qa_lib.model import Scenario, ScenarioError
+from qa_lib.transcript import parse_scenarios
 
 
 def load_scenarios(qa_dir: Path) -> list[Scenario]:

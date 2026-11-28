@@ -71,7 +71,7 @@ roles are agents listed in `docs/team/roster.md`.
 - `tests/unit/`: unit tests, plus the doc and fitness tests that keep the team files, the backlog, the gates and this map honest.
 - `tests/features/`: behavior tests, one Gherkin feature per capability, run in-process through pytest-bdd with an injected clock.
 - `tests/e2e/`: end-to-end tests that run the installed `tq` as a subprocess.
-- `tests/support/`: shared steps, helpers and builders (for example old database versions).
+- `tests/support/`: shared steps, helpers and builders.
 - `tests/fixtures/`: sample spec trees for the spec-review candidate tests and the spec-review calibration (`/spec-review calibrate`); the seeded tree's planted defects are listed in `docs/reviews/spec-review/calibration-key.md`, which a test checks against the fixture (every quoted phrase of the key is in it).
 - `tests/conftest.py`: registers the shared steps and pins `TZ` and `XDG_DATA_HOME`.
 - `qa/`: the QA engineer's black-box records.
@@ -98,7 +98,8 @@ roles are agents listed in `docs/team/roster.md`.
 
 - `scripts/`: project tools, held to the same gates as the product.
 - `scripts/qa_run.py`: the QA runner; every scenario gets a throwaway data directory.
-- `scripts/qa_lib/`: the QA runner's library.
+- `scripts/qa_lib/`: the QA runner's library, with the builders of old database versions
+  (`scripts/qa_lib/old_database.py`) that the upgrade tests use too.
 - `scripts/review_diff.py`: writes a change's diff for the reviewers, and later only the diff since that review.
 - `scripts/agent_costs.py`: harvests agent runs into the cost ledger and the work records, and reports costs and work per backlog item.
 - `scripts/team_lib/`: the cost tool's library (transcripts, prices, ledger, work records with their grammar and report cells, the shared CSV file helper).

@@ -12,6 +12,7 @@ rules are in `qa/README.md`; `tests/unit/test_qa_files.py` checks them.
 - actual: a Python traceback ending in `OverflowError: Python int too large to convert to SQLite INTEGER`, exit 1. Same for `tq rm` and `tq restore`, and for any ID from 9223372036854775808 up; 9223372036854775807 gives the proper one-line error. Nothing is changed (checked with `tq done 1 99999999999999999999`, after which #1 is still active). Hypothesis: the ID is passed to SQLite without a range check.
 - scenario: QA-031
 - fixed-in: fix-database-errors
+- commits: 8fe0610181c4abf4ddc9dc073171f978099c99ed
 
 
 ### D-02 A read-only data directory ends in a traceback
@@ -23,6 +24,7 @@ rules are in `qa/README.md`; `tests/unit/test_qa_files.py` checks them.
 - actual: a Python traceback ending in `sqlite3.OperationalError: attempt to write a readonly database`, exit 1, for every command that opens the database, including `tq list`. When the `tq` folder does not exist yet and its parent is read-only, the traceback ends in `PermissionError: [Errno 13] Permission denied: '.../tq'` instead (QA-044). `tq when` is unaffected.
 - scenario: QA-043
 - fixed-in: fix-database-errors
+- commits: 8fe0610181c4abf4ddc9dc073171f978099c99ed
 
 
 ### D-03 A corrupt database file ends in a traceback
@@ -34,6 +36,7 @@ rules are in `qa/README.md`; `tests/unit/test_qa_files.py` checks them.
 - actual: a Python traceback ending in `sqlite3.DatabaseError: file is not a database`, exit 1, for `tq list` and `tq add`
 - scenario: QA-045
 - fixed-in: fix-database-errors
+- commits: 8fe0610181c4abf4ddc9dc073171f978099c99ed
 
 
 ### D-04 The last day of year 9999 is called "not a real date"
@@ -81,6 +84,7 @@ rules are in `qa/README.md`; `tests/unit/test_qa_files.py` checks them.
 - actual: a Python traceback ending in `sqlite3.OperationalError: too many SQL variables`, exit 1. Same for `tq rm` and `tq restore`. Hypothesis: all IDs go into one SQL statement, which SQLite limits to about 32000 values. Found in a manual pass and reproduced by the main session; the stand-in QA run could not build such a command until `<RANGE:a-b>` existed.
 - scenario: QA-046
 - fixed-in: fix-database-errors
+- commits: 8fe0610181c4abf4ddc9dc073171f978099c99ed
 
 
 ### D-08 A closed output pipe leaves a stack message and exit status 120
@@ -92,19 +96,20 @@ rules are in `qa/README.md`; `tests/unit/test_qa_files.py` checks them.
 - actual: `Exception ignored on flushing sys.stdout: BrokenPipeError: [Errno 32] Broken pipe` on standard error and exit status 120. With `head -1` and a short list there is no message, because the reader had not yet gone. Found in a manual pass and reproduced by the main session.
 - scenario: QA-047
 - fixed-in: fix-database-errors
+- commits: 8fe0610181c4abf4ddc9dc073171f978099c99ed
 
 
 ### D-09 A write lock held past the busy timeout ends in a traceback
 - severity: crash
-- status: fixed
+- status: verified
 - found: pre-existing
 - repro: in one terminal hold a write lock for 10 seconds on the database (`python3 -c "import sqlite3,time; c=sqlite3.connect('$XDG_DATA_HOME/tq/tq.db'); c.execute('begin immediate'); time.sleep(10)"`); within that time run `tq add call dentist`
 - expected: after about 5 seconds, one line starting `tq: ` that names the database file, says the task database is busy and asks the user to try again, a non-zero exit status; after the lock is released `tq list` shows no task "call dentist" (failure-reporting: database busy for too long)
-- actual: a Python traceback from the database library (reported by the architecture audit H-01 and by the main session; the QA engineer has not reproduced it: the runner cannot hold a lock, and the pre-fix build is not available to it). The fix in the working tree could not be verified by QA for the same reason.
-- scenario: QA-052
-- note: QA-052 is the closest the runner allows: ordinary contention from 16 commands at once, which never reaches the timeout; it is not tagged `@known` because it passes before and after the fix. The fix is verified by tests/e2e/test_failures_e2e.py with a real 6-second lock.
+- actual: a Python traceback from the database library (reported by the architecture audit H-01 and by the main session). Before the fix QA could not reproduce it, because the runner could not hold a lock. Verified in R-17 with `@lock 6` (QA-083) on the installed command: one `tq: ` line naming the database file, asking to try again, exit 1; `tq list` afterwards shows no "call dentist".
+- scenario: QA-083
+- note: QA-052 is ordinary contention from 16 commands at once, which never reaches the timeout; it passes before and after the fix and is not tagged `@known`.
 - fixed-in: fix-database-errors
-- deferred: B-20
+- commits: 8fe0610181c4abf4ddc9dc073171f978099c99ed
 
 ### D-10 An ID of several thousand digits gets an internal-sounding usage error, not "no such task"
 - severity: wrong
@@ -116,3 +121,14 @@ rules are in `qa/README.md`; `tests/unit/test_qa_files.py` checks them.
 - scenario: QA-051
 - fixed-in: settle-add-and-due-behavior
 - commits: 369e591db86f834c6af957682975103d9c2965a2
+
+
+### D-11 A database from a newer tq is refused without naming the file
+- severity: rough
+- status: open
+- found: bb4afca
+- repro: `mkdir -p "$XDG_DATA_HOME/tq" && python3 -c "import sqlite3; sqlite3.connect('$XDG_DATA_HOME/tq/tq.db').execute('PRAGMA user_version = 1000')" && tq list` (QA-085 holds the same starting state as `@db newer`)
+- expected: one line starting `tq: ` that names the database file and says it was made by a newer tq and must not be used, a non-zero exit status, and the file left as it is (failure-reporting: a failure to open the task database is reported in one line that names the folder or file concerned; README: a database made by a newer `tq` is refused, never modified)
+- actual: `tq: This task database was made by a newer version of tq (schema 1000; this version understands up to 3). Upgrade this program instead of using the file.`, exit 1, for list, add, done, rm and restore. The line names no file or folder, so with another file in the way the user cannot tell which one. `tq when` is unaffected. The text is otherwise accurate and clear.
+- scenario: QA-085
+- deferred: B-68

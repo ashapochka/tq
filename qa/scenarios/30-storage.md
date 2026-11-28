@@ -286,6 +286,105 @@ $ tq add x --due 2099-01-02 09:00 -p high
 $ tq add some title
 ! tq: Cannot write the task data in <ANY>: check that you may write to that folder and the files in it.
 [exit 1]
+@stdout-closed
 $ tq list
 ! tq: Cannot write the task data in <ANY>: check that you may write to that folder and the files in it.
 [exit 1]
+
+## QA-083 A write lock held past the busy timeout gives a one-line busy error [storage, errors, concurrency]
+- origin: R-17, defect D-09 (a traceback when another program holds the database past the timeout; QA could not hold a lock before this runner directive); specs failure-reporting (database busy for too long); charter "Interruption and concurrency"
+@db v2
+@lock 6
+$ tq add call dentist
+! tq: <ANY>tq.db is busy<ANY>Try again.
+[exit 1]
+$ tq list
+#2  -  <ANY>  earlier task two
+#1  -  -<ANY>  earlier task one
+
+## QA-084 A zero-byte database file is an empty database [storage, list, add]
+- origin: R-17, qa/README.md (`@db empty`), charter "Storage" (empty file); the specs do not say what an empty file means, so this pins that it is a new, empty database, as it is for a fresh data location
+@db empty
+$ tq list
+No tasks.
+$ tq add after empty
+added #1  after empty
+$ tq list
+#1  -  -  after empty
+
+## QA-085 A database from a newer tq is refused by a one-line error that names the file [storage, errors, upgrade]
+- origin: R-17, qa/README.md (`@db newer`); README ("A database made by a newer `tq` is refused, never modified"); specs failure-reporting (a failure to open the task database is one line that names the folder or file concerned)
+@db newer
+@known D-11
+$ tq list
+! tq: <ANY>tq.db<ANY>
+[exit 1]
+$ tq add x
+! tq: <ANY>tq.db<ANY>
+[exit 1]
+$ tq when +1h
+<TIME>
+
+## QA-086 A folder where the database file should be gives a one-line error that names the file [storage, errors]
+- origin: R-17, qa/README.md (`@db directory`), charter "Storage" (a directory where the file should be); specs failure-reporting (storage failures are reported in one line that names the file)
+@db directory
+$ tq list
+! tq: <ANY>tq.db<ANY>
+[exit 1]
+$ tq add x
+! tq: <ANY>tq.db<ANY>
+[exit 1]
+$ tq when +1h
+<TIME>
+
+## QA-087 A write left in the write-ahead log is read back by the next command [storage, add, list]
+- origin: R-17, qa/README.md (`@keep-wal`: writes left in the write-ahead log, as a crash would); specs task-capture (stored tasks survive interrupts and crashes)
+@db new
+$ tq add first
+added #1  first
+@keep-wal
+$ tq add crashed write
+added #2  crashed write
+$ tq list
+#1  -  -  first
+#2  -  -  crashed write
+
+## QA-088 A data location under /mnt is refused by add and by list [storage, errors, add, list]
+- origin: R-17, qa/README.md (`@data-under-mnt`); specs failure-reporting (a data location under /mnt is refused, one line, nothing created there)
+@data-under-mnt
+$ tq add first task
+! tq: The data directory <ANY>is under /mnt<ANY>Set XDG_DATA_HOME to a folder on the Linux filesystem<ANY>
+[exit 1]
+$ tq list
+! tq: The data directory <ANY>is under /mnt<ANY>Set XDG_DATA_HOME to a folder on the Linux filesystem<ANY>
+[exit 1]
+
+## QA-089 Mistakes typed to add under /mnt are reported before the refusal [storage, errors, add]
+- origin: R-17, qa/README.md (`@data-under-mnt`); specs failure-reporting (a mistake typed to add is reported first)
+@data-under-mnt
+$ tq add "   "
+! tq: A title is required.
+[exit 1]
+$ tq add x --due blah
+! tq: Unrecognized due time 'blah'. <ANY>
+[exit 1]
+$ tq add y -p urgent
+! tq: Unknown priority 'urgent'. <ANY>
+[exit 1]
+
+## QA-091 An add killed while it waits for a lock stores nothing, and later adds work [add, storage, concurrency]
+- origin: R-17, task 6.1 of close-qa-runner-gaps ("an interrupted add"), charter "Interruption and concurrency" (a killed process mid-command); specs task-capture (command interrupted during add: the complete task or no trace of it, and later adds still work)
+@db new
+$ tq add seed
+added #1  seed
+@lock 6
+@signal KILL 2
+$ tq add interrupted add
+[exit 137]
+$ tq list
+#1  -  -  seed
+$ tq add after the kill
+added #2  after the kill
+$ tq list
+#1  -  -  seed
+#2  -  -  after the kill

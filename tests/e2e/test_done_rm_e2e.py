@@ -5,7 +5,7 @@ import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from support.old_database import EARLIER_TITLES, build_version_2_database
+from qa_lib.old_database import EARLIER_TITLES, build_version_2_database
 
 TIME = r"[A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2}( \d{4})? \d{2}:\d{2}"
 

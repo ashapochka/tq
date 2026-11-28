@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
+from qa_lib.model import Scenario
 from qa_lib.selection import Areas, SelectionError, select
-from qa_lib.transcript import Scenario
 
 
 def make(id: str, *tags: str) -> Scenario:

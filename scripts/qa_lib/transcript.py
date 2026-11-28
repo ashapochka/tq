@@ -13,70 +13,33 @@ ignored). Expected text may contain ``<TIME>`` (a displayed date and time such a
 ``Wed 25 Nov 09:00``) and ``<ANY>`` (any text); a line ``...`` matches any number of
 lines.
 
-Directives: ``@db v1|v2|new|corrupt`` (the starting database), ``@readonly`` (no write
-permission on the data directory), ``@env KEY=value``, ``@known D-nn`` (expected to fail
-until that defect is fixed), ``@stdin text`` (input for the next command) and
-``@parallel N`` (run the next N commands at the same time; only their exit status is
-checked, so follow them with a command that checks the result) and ``@stdout-closed``
-(run the next command with its standard output already closed, as in ``tq list | head -0``).
-A line ``[exit any]`` accepts any exit status. In a command, ``<RANGE:1-5>`` stands for
-``1 2 3 4 5``.
+Directives: ``@db v1|v2|new|corrupt|empty|newer|directory`` (the starting database),
+``@readonly`` (no write permission on the data directory), ``@data-under-mnt`` (the data
+directory is a path under /mnt; not with @db or @readonly), ``@env KEY=value`` (before
+the first command it applies to all of them, after a command only to the later ones),
+``@known D-nn`` (expected to fail until that defect is fixed), ``@stdin text`` (input for
+the next command; ``\\n``, ``\\t``, ``\\\\`` and ``\\xHH`` are escapes), ``@lock N`` (hold a
+write lock on the database for N seconds), ``@keep-wal`` (leave the next command's writes
+in the write-ahead log), ``@signal NAME N`` (send INT, TERM, HUP or KILL to the next
+command after N seconds), ``@parallel N`` (run the next N commands at the same time; only
+their exit status is checked, so follow them with a command that checks the result; no
+@lock, @keep-wal or @signal on them) and ``@stdout-closed`` (run the next command with its
+standard output already closed, as in ``tq list | head -0``).
+A line ``[exit any]`` accepts any exit status. An empty standard-error line is ``!``,
+``! `` or ``! <BLANK>``. In a command, ``<RANGE:1-5>`` stands for ``1 2 3 4 5``.
 """
 
 from __future__ import annotations
 
 import re
 import shlex
-from dataclasses import dataclass, field
+
+from qa_lib.directives import apply_directive
+from qa_lib.model import Command, Pending, Scenario, ScenarioError
 
 HEADING = re.compile(r"^## (QA-\d{3,}) (.+?)\s*\[([A-Za-z0-9_, -]+)\]\s*$")
 METADATA = re.compile(r"^- ([a-z-]+): ?(.*)$")
 EXIT_LINE = re.compile(r"^\[exit (\d+|any)\]$")
-DB_KINDS = {"v1", "v2", "new", "corrupt"}
-
-
-class ScenarioError(ValueError):
-    """A scenario file is malformed; the message says where."""
-
-
-@dataclass
-class Command:
-    """One ``tq`` command of a scenario and what it is expected to print."""
-
-    text: str
-    line: int
-    stdin: str | None = None
-    parallel: bool = False
-    stdout_closed: bool = False
-    expected_out: list[str] = field(default_factory=list)
-    expected_err: list[str] = field(default_factory=list)
-    exit_code: int | None = 0
-
-
-@dataclass
-class Scenario:
-    """A scenario: identity, tags, setup and commands."""
-
-    id: str
-    title: str
-    tags: list[str]
-    source: str
-    line: int
-    meta: dict[str, str] = field(default_factory=dict)
-    env: dict[str, str] = field(default_factory=dict)
-    db: str | None = None
-    readonly: bool = False
-    known: str | None = None
-    commands: list[Command] = field(default_factory=list)
-
-
-@dataclass
-class Pending:
-    """Directives that apply to the next command(s) of the scenario being read."""
-
-    parallel: int = 0
-    stdin: str | None = None
-    stdout_closed: bool = False
 
 
 def parse_scenarios(text: str, source: str) -> list[Scenario]:
@@ -113,22 +76,37 @@ def parse_scenarios(text: str, source: str) -> list[Scenario]:
 def _read_line(scenario: Scenario, line: str, where: str, pending: Pending) -> None:
     """Apply one line to the current scenario, updating what is pending for the next command."""
     if line.startswith("$ "):
-        words = _split(line[2:], where)
-        if not words or words[0] != "tq":
-            raise ScenarioError(f"{where}: a scenario may only run tq, not {line[2:]!r}")
-        number = int(where.rsplit(":", 1)[1])
-        command = Command(line[2:].strip(), number, pending.stdin, pending.parallel > 0)
-        command.stdout_closed = pending.stdout_closed
-        scenario.commands.append(command)
+        scenario.commands.append(_command(line, where, pending))
         pending.parallel = max(pending.parallel - 1, 0)
         pending.stdin, pending.stdout_closed = None, False
+        pending.lock_seconds, pending.keep_wal = None, False
+        pending.signal, pending.signal_after = None, 0.0
     elif line.startswith("@"):
-        _directive(scenario, line, where, pending)
+        apply_directive(scenario, line, where, pending)
     elif scenario.commands:
         _expected(scenario.commands[-1], line, where)
     elif METADATA.match(line):
         key, _, value = line[2:].partition(":")
         scenario.meta[key.strip()] = value.strip()
+
+
+def _command(line: str, where: str, pending: Pending) -> Command:
+    """The command of a ``$`` line, with the directives pending for it."""
+    words = _split(line[2:], where)
+    if not words or words[0] != "tq":
+        raise ScenarioError(f"{where}: a scenario may only run tq, not {line[2:]!r}")
+    number = int(where.rsplit(":", 1)[1])
+    command = Command(line[2:].strip(), number, pending.stdin, pending.parallel > 0)
+    command.stdout_closed = pending.stdout_closed
+    command.lock_seconds = pending.lock_seconds
+    command.keep_wal = pending.keep_wal
+    command.signal, command.signal_after = pending.signal, pending.signal_after
+    command.env = dict(pending.env)
+    if command.parallel and (command.lock_seconds or command.keep_wal or command.signal):
+        raise ScenarioError(
+            f"{where}: @lock, @keep-wal and @signal cannot apply to a command run with @parallel"
+        )
+    return command
 
 
 def _expected(command: Command, line: str, where: str) -> None:
@@ -138,35 +116,13 @@ def _expected(command: Command, line: str, where: str) -> None:
         if match is None:
             raise ScenarioError(f"{where}: bad exit line {line!r}; write [exit N] or [exit any]")
         command.exit_code = None if match.group(1) == "any" else int(match.group(1))
-    elif line.startswith("! "):
-        command.expected_err.append(line[2:])
+    elif line == "!" or line.startswith("! "):
+        text = line[2:]
+        command.expected_err.append("" if text == "<BLANK>" else text)
     elif line == "<BLANK>":
         command.expected_out.append("")
     elif line.strip():
         command.expected_out.append(line)
-
-
-def _directive(scenario: Scenario, line: str, where: str, pending: Pending) -> None:
-    """Apply an ``@directive`` line."""
-    name, _, value = line[1:].partition(" ")
-    value = value.strip()
-    if name == "parallel" and value.isdigit():
-        pending.parallel = int(value)
-    elif name == "stdin":
-        pending.stdin = value.replace("\\n", "\n") + "\n"
-    elif name == "stdout-closed":
-        pending.stdout_closed = True
-    elif name == "readonly":
-        scenario.readonly = True
-    elif name == "known":
-        scenario.known = value
-    elif name == "db" and value in DB_KINDS:
-        scenario.db = value
-    elif name == "env" and "=" in value:
-        key, _, setting = value.partition("=")
-        scenario.env[key] = setting
-    else:
-        raise ScenarioError(f"{where}: unknown directive or bad value: {line!r}")
 
 
 def _split(command: str, where: str) -> list[str]:

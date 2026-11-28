@@ -72,6 +72,22 @@ test engineer writes a test that reproduces the defect, the software engineer fi
   one runs by its name as loaded, and G2 says that its edit takes effect from the next
   session. A new one that cannot be started yet: when the change needs its run, stop at
   that phase and tell the user that the change resumes in a new session.
+- Time-box every run (L-40). Start each agent in the background (the Agent tool's
+  background option) and, in the same message, a timer: a background shell command
+  `sleep <seconds>`, whose end wakes you while the agent still runs. The time box is
+  about twice the role's usual run: 10 minutes for a maker or a checker (roster: Tiers,
+  kind), 20 for the QA engineer and any other run, until a retro sets other figures. When
+  the timer ends and the run has not reported, find the reason before waiting longer: a
+  command it left running (`ps -ef` for the product command (profile: Product), a gate's
+  tool (profile: Gates), or a `sleep` that is not one of your timers, which are the
+  background shell tasks your own tool results name, and how long each has run), a
+  permission question waiting for the user, or a test that waits out a real timeout. Fix
+  what you can: stop the hung process, tell the user about a waiting question, or stop the
+  run (TaskStop) and start it again with a brief that avoids the cause (for a maker: check
+  the stopped run's fingerprint first, restore if it changed (BUILD step 4), and save a new
+  one before the rerun). Then start a new timer. Do not read the run's transcript file to
+  find out. List every overrun with its cause in G2 under Findings, as a minor process
+  finding.
 - Tell every agent which backlog items its run serves (`Backlog items this run serves: B-nn`,
   IDs only, separated by commas, with no trailing full stop).
   Take them from the proposal's Impact "Backlog" line: the items the change completes, not
@@ -357,7 +373,10 @@ Due when 4 or more archived changes are not listed in `docs/team/.retro`.
 2. Read the `acceptance.md` of each change since the last retro. Per agent, collect: runs,
    cost, cost per run, findings accepted, dismissed, and **escaped** (a defect in its lane
    found later by QA, the user or another reviewer). From the `work` output, add per
-   agent: findings raised per backlog item, and runs without a record.
+   agent: findings raised per backlog item, and runs without a record. From each report's
+   Findings, count the runs that passed their time box, per role, with their causes; set
+   each role's time box (Starting agents) to about twice its typical run, and record the
+   figures in the retro-log entry (L-40).
 3. Apply the retro rules in `docs/team/roster.md` (trial down, step up, revert). Change the
    agent frontmatter and the roster table together; `tests/unit/test_team_docs.py` checks
    they agree and that the guardrails hold. Anything outside the guardrails is escalated.

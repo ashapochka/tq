@@ -9,6 +9,7 @@ uv run python scripts/qa_run.py --all                 # every scenario
 uv run python scripts/qa_run.py --since HEAD~1        # what covers files changed since a commit
 uv run python scripts/qa_run.py --ids QA-001,QA-007   # chosen scenarios
 uv run python scripts/qa_run.py --explore qa/scratch/try.md   # try commands, no checks
+uv run python scripts/qa_run.py --list                # every scenario with its file, nothing run
 uv run python scripts/qa_run.py --check-defects       # fail on an open, undeferred crash defect
 ```
 
@@ -31,18 +32,53 @@ your real tasks are never touched.
 ```
 ## QA-012 Title of the scenario [tag, tag]
 - origin: where it came from (a change, a defect, a session)
-@db v2                         starting database: v1, v2, new, corrupt
+@db v2                         starting database: v1, v2, new, corrupt, empty, newer, directory
 @readonly                      no write permission on the data directory
+@data-under-mnt                the data location is under /mnt (not with @db or @readonly)
 @env TZ=Asia/Tokyo             an environment variable (not PATH, HOME, XDG_*, UV_*, PYTHON*)
 @known D-03                    expected to fail until that defect is fixed
-@stdin buy milk                input for the next command (\n for a new line)
+@stdin buy milk                input for the next command (escapes below)
 @parallel 4                    run the next 4 commands at the same time (only exit status is checked)
 @stdout-closed                 run the next command with its output already closed, as in `tq list | head -0`
+@lock 6                        hold a write lock on the task database for 6 seconds, from the next command's start
+@keep-wal                      leave the next command's writes in the write-ahead log, as a crash would
+@signal INT 0.5                send the next command INT (or TERM, HUP, KILL) 0.5 seconds after it starts
 $ tq add buy milk              a command: it must be tq, and it runs without a shell
 added #1  buy milk             expected standard output, one line each
 ! tq: some error               expected standard error ("!" and a space)
 [exit 1]                       expected exit status (default 0; `[exit any]` accepts any status)
 ```
+
+What the directives mean in detail:
+
+- `@db`: `empty` is a zero-byte file, `newer` a database a far later `tq` made (version
+  1000, no tables), `directory` a directory where the database file should be.
+- `@data-under-mnt`: the data location is a path directly under `/mnt` that does not exist
+  (`/mnt/tq-qa-<name>`). The scenario fails if `tq` creates it. The runner never deletes
+  anything there.
+- `@env`: a line before the first command applies to every command (and to `@db new`). A
+  line after a command applies from the next command on, and a later line for the same
+  name replaces the earlier one from there. So a time zone can change partway through a
+  scenario.
+- `@stdin`: the value is trimmed, then `\n` is a new line, `\t` a tab, `\\` a backslash
+  and `\xHH` the character with hexadecimal code HH (`\x07`, or `\x20` for a space, which
+  is how a whitespace-only line is written). Any other backslash is an error. A final new
+  line is added.
+- `@lock N` (seconds, above 0): the lock is taken just before the next command starts and
+  released N seconds later, even while that command is still waiting for it, so a lock
+  shorter than `tq`'s busy timeout is waited out. The command after the locked one starts
+  only once the lock is released.
+- `@lock` and `@keep-wal` need a task database: start with `@db`, or a command that
+  creates one. `@keep-wal` also needs it in write-ahead-log mode (`@db v1`, `v2` or `new`,
+  or one a `tq` command made); on any other file, `@db empty` included, the scenario fails
+  at that line.
+- `@signal NAME N`: sent only if the command is still running. A command ended by a signal
+  has exit status 128 plus the signal's number, as in a shell (INT 130, TERM 143, KILL
+  137). Timing depends on the machine, so expect `[exit any]` and check the result with a
+  later command.
+- `@lock`, `@keep-wal` and `@signal` cannot apply to a command run with `@parallel`.
+- An empty standard-error line is written `!`, `! <BLANK>` or `! ` (the last with a
+  trailing space, which editors tend to remove).
 
 In a command, `<RANGE:1-5>` stands for `1 2 3 4 5`. An empty output line is written `<BLANK>` (blank lines in the file are ignored). In expected
 text, `<TIME>` matches a displayed date and time such as `Wed 25 Nov 09:00`,

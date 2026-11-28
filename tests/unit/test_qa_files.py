@@ -17,8 +17,8 @@ import pytest
 
 from qa_lib.defects import Defect, blocking, parse_defects
 from qa_lib.files import install_tq, load_scenarios
-from qa_lib.selection import Areas
-from qa_lib.transcript import Scenario, ScenarioError
+from qa_lib.model import Scenario, ScenarioError
+from qa_lib.selection import Areas, select
 from support.commit_hashes import CommitExists, commits_problem, git_commit_exists
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -29,13 +29,6 @@ REQUIRED = ("severity", "status", "found", "repro", "expected", "actual", "scena
 LOG_HEADING = re.compile(r"^## (R-\d{2,}) (\d{4}-\d{2}-\d{2}) \| trigger: (.+) \| commit: (\S+)$")
 
 
-COMMITS_EXEMPT = frozenset({"D-01", "D-02", "D-03", "D-07", "D-08", "D-09"})
-"""The fixed or verified defects of changes archived before the ``commits`` rule (L-30).
-
-The set is frozen: a defect fixed from now on is never added to it.
-"""
-
-
 def check_defects(
     defects: list[Defect],
     scenarios: list[Scenario],
@@ -43,13 +36,11 @@ def check_defects(
     open_backlog: Mapping[str, str],
     commit_exists: CommitExists = git_commit_exists,
     in_progress: list[str] | None = None,
-    exempt: frozenset[str] = COMMITS_EXEMPT,
 ) -> list[str]:
     """List what is wrong with the defect log.
 
     ``archived`` names the archived changes and ``in_progress`` the changes not yet archived:
     a fix is recorded before its archive, but only an archived change's fix needs ``commits``.
-    ``exempt`` holds the IDs of defects that may have no ``commits`` line.
     """
     by_id = {scenario.id: scenario for scenario in scenarios}
     problems: list[str] = []
@@ -59,7 +50,7 @@ def check_defects(
             problems.append(f"{defect.id}: duplicate ID")
         seen.add(defect.id)
         problems += _defect_problems(
-            defect, by_id, (archived, in_progress or []), open_backlog, commit_exists, exempt
+            defect, by_id, (archived, in_progress or []), open_backlog, commit_exists
         )
     return problems
 
@@ -70,7 +61,6 @@ def _defect_problems(
     changes: tuple[list[str], list[str]],
     open_backlog: Mapping[str, str],
     commit_exists: CommitExists,
-    exempt: frozenset[str],
 ) -> list[str]:
     archived, in_progress = changes
     where = defect.id
@@ -85,7 +75,7 @@ def _defect_problems(
     if scenario is not None:
         problems += _known_problems(defect, scenario)
     problems += _status_problems(defect, archived + in_progress)
-    problems += _commits_problems(defect, commit_exists, _is_archived(defect, archived), exempt)
+    problems += _commits_problems(defect, commit_exists, _is_archived(defect, archived))
     problems += _link_problems(defect, archived, in_progress, open_backlog)
     return problems
 
@@ -158,13 +148,13 @@ def _is_archived(defect: Defect, archived: list[str]) -> bool:
 
 
 def _commits_problems(
-    defect: Defect, commit_exists: CommitExists, change_archived: bool, exempt: frozenset[str]
+    defect: Defect, commit_exists: CommitExists, change_archived: bool
 ) -> list[str]:
     """Only a fixed or verified defect may have ``commits``; one of an archived change needs it."""
     value = defect.fields.get("commits")
     fixed = defect.status in ("fixed", "verified")
     if value is None:
-        if fixed and change_archived and defect.id not in exempt:
+        if fixed and change_archived:
             return [f"{defect.id}: a defect fixed in an archived change needs 'commits' (L-30)"]
         return []
     if not fixed:
@@ -263,13 +253,11 @@ def problems_of(
     known: str | None = "D-01",
     open_backlog: Mapping[str, str] | None = None,
     every_hash_exists: bool = False,
-    exempt: frozenset[str] = frozenset(),
 ) -> list[str]:
     """Check defects.
 
     The change ``a-fix`` is archived; ``new-fix`` is in progress. Only two hashes name a
-    commit, unless ``every_hash_exists``. ``exempt`` is the set of defect IDs allowed to
-    have no ``commits`` line.
+    commit, unless ``every_hash_exists``.
     """
     exists: CommitExists = (lambda _name: True) if every_hash_exists else KNOWN_COMMITS.__contains__
     return check_defects(
@@ -279,7 +267,6 @@ def problems_of(
         dict(open_backlog or {}),
         exists,
         in_progress=["new-fix"],
-        exempt=exempt,
     )
 
 
@@ -337,19 +324,6 @@ def test_a_defect_fixed_in_a_change_still_in_progress_may_have_no_commits(status
     assert problems_of(none, known=None) == []
     named = defect(status=status, commits=FULL_A, **{"fixed-in": "new-fix"})
     assert problems_of(named, known=None) == []
-
-
-def test_an_exempt_defect_may_have_no_commits_but_may_have_them() -> None:
-    none = defect(status="verified", **{"fixed-in": "a-fix"})
-    assert problems_of(none, known=None, exempt=frozenset({"D-01"})) == []
-    named = defect(status="verified", commits=FULL_A, **{"fixed-in": "a-fix"})
-    assert problems_of(named, known=None, exempt=frozenset({"D-01"})) == []
-
-
-def test_an_exemption_covers_only_the_defect_it_names() -> None:
-    none = defect(status="fixed", **{"fixed-in": "a-fix"})
-    found = problems_of(none, known=None, exempt=frozenset({"D-02"}))
-    assert any("D-01" in p and "needs 'commits'" in p for p in found), found
 
 
 def test_commits_on_a_defect_that_is_not_fixed_or_verified_is_refused() -> None:
@@ -559,6 +533,35 @@ def test_the_real_defect_log_is_consistent() -> None:
         in_progress=changes_in_progress(),
     )
     assert problems == []
+
+
+def tracked_files() -> list[str]:
+    """Every file git tracks, as paths from the repository root."""
+    done = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True)
+    return done.stdout.splitlines()
+
+
+def test_every_tracked_file_is_covered_by_areas_json() -> None:
+    areas = Areas.load(QA / "areas.json")
+    uncovered = [
+        path
+        for path in tracked_files()
+        if any("is not in areas.json" in reason for reason in select([path], [], areas).reasons)
+    ]
+    assert not uncovered, "not covered by qa/areas.json:\n" + "\n".join(uncovered)
+
+
+def test_every_spec_capability_has_an_entry_in_areas_json() -> None:
+    areas = Areas.load(QA / "areas.json")
+    capabilities = sorted(p.name for p in (ROOT / "openspec" / "specs").iterdir() if p.is_dir())
+    assert capabilities, "openspec/specs has no capability"
+    assert [name for name in capabilities if name not in areas.capabilities] == []
+
+
+def test_a_path_that_no_rule_covers_is_reported_by_the_coverage_check() -> None:
+    areas = Areas({"src/**": ["add"]}, {}, ["smoke"], {})
+    reasons = select(["PLAN.md"], [], areas).reasons
+    assert any("PLAN.md is not in areas.json" in reason for reason in reasons)
 
 
 def test_the_real_run_log_is_consistent() -> None:

@@ -52,8 +52,6 @@ convention = "google"
 strict = true
 python_version = "3.11"  # check against the floor in requires-python (ADR-22)
 files = ["src", "scripts"]
-# The QA sandbox imports the old-database builders from tests/support.
-mypy_path = "tests"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

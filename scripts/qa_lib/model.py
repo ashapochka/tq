@@ -1,0 +1,60 @@
+"""The parts of a parsed QA scenario: its commands, its setup and what is pending."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+
+class ScenarioError(ValueError):
+    """A scenario file is malformed; the message says where."""
+
+
+@dataclass
+class Command:
+    """One ``tq`` command of a scenario and what it is expected to print."""
+
+    text: str
+    line: int
+    stdin: str | None = None
+    parallel: bool = False
+    stdout_closed: bool = False
+    expected_out: list[str] = field(default_factory=list)
+    expected_err: list[str] = field(default_factory=list)
+    exit_code: int | None = 0
+    env: dict[str, str] = field(default_factory=dict)  # @env settings in force for it
+    lock_seconds: float | None = None  # @lock N
+    keep_wal: bool = False  # @keep-wal
+    signal: str | None = None  # @signal NAME N: one of the names in directives.SIGNALS
+    signal_after: float = 0.0  # ... and N
+
+
+@dataclass
+class Scenario:
+    """A scenario: identity, tags, setup and commands."""
+
+    id: str
+    title: str
+    tags: list[str]
+    source: str
+    line: int
+    meta: dict[str, str] = field(default_factory=dict)
+    env: dict[str, str] = field(default_factory=dict)  # only the settings before the first command
+    db: str | None = None
+    readonly: bool = False
+    data_under_mnt: bool = False
+    known: str | None = None
+    commands: list[Command] = field(default_factory=list)
+
+
+@dataclass
+class Pending:
+    """What is in force for the next command(s) of the scenario being read."""
+
+    parallel: int = 0
+    stdin: str | None = None
+    stdout_closed: bool = False
+    lock_seconds: float | None = None
+    keep_wal: bool = False
+    signal: str | None = None
+    signal_after: float = 0.0
+    env: dict[str, str] = field(default_factory=dict)  # lasts until the next heading

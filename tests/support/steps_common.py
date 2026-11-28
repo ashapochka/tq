@@ -88,18 +88,6 @@ def _then_exit_zero(world: World) -> None:
     assert world.exit_code == 0, world.stderr
 
 
-@then(
-    parsers.re(
-        r"the command prints an error telling the user to set `XDG_DATA_HOME` to a folder on "
-        r"the Linux filesystem and exits with a non-zero status$"
-    )
-)
-def _then_asks_for_linux_location(world: World) -> None:
-    assert world.exit_code not in (None, 0)
-    assert "XDG_DATA_HOME" in world.stderr, world.stderr
-    assert "Linux filesystem" in world.stderr, world.stderr
-
-
 @then(parsers.re(r"nothing is created at that location$"))
 def _then_nothing_created_at_location(world: World) -> None:
     assert not Path(WINDOWS_MOUNT_LOCATION).exists()

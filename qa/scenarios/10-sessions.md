@@ -287,3 +287,21 @@ $ tq done 1 3
 done #3  three
 $ tq list
 No tasks.
+
+## QA-090 Travel: a due time added in one time zone is read in others as the same moment [due, list, add]
+- origin: R-17, charter "Travel" (add in one zone, view in another); qa/README.md (`@env` after a command applies from the next command on); specs task-capture (due time keeps its meaning when the time zone changes)
+@db new
+@env TZ=Europe/Berlin
+$ tq add review --due 2099-03-05 09:00
+added #1  review  (due Thu 5 Mar 2099 09:00)
+@env TZ=Asia/Tokyo
+$ tq list
+#1  -  Thu 5 Mar 2099 17:00  review
+@env TZ=America/New_York
+$ tq list
+#1  -  Thu 5 Mar 2099 03:00  review
+$ tq add call --due 2099-03-05 17:00
+added #2  call  (due Thu 5 Mar 2099 17:00)
+$ tq list
+#1  -  Thu 5 Mar 2099 03:00  review
+#2  -  Thu 5 Mar 2099 17:00  call

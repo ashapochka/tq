@@ -119,6 +119,16 @@ def test_more_than_a_thousand_ids(tq: Run) -> None:
     assert "first" in tq("list").stdout
 
 
+def test_listing_from_a_data_location_under_mnt_is_refused(tq: Run, tq_env: dict[str, str]) -> None:
+    location = Path("/mnt/tq-test-nonexistent-list")
+    assert not location.exists()
+    line = assert_one_clean_line(tq("list", env={**tq_env, "XDG_DATA_HOME": str(location)}))
+    assert str(location / SETTINGS.data_directory) in line
+    assert "XDG_DATA_HOME" in line
+    assert "Linux filesystem" in line
+    assert not location.exists()
+
+
 def test_an_id_too_large_to_store(tq: Run) -> None:
     assert tq("add", "first").returncode == 0
     line = assert_one_clean_line(tq("done", "1", "99999999999999999999"))

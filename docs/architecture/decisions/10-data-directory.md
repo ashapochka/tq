@@ -10,7 +10,8 @@ weaker locking and fsync behavior, a known source of SQLite corruption.
 
 ## Decision
 
-The data directory is `$XDG_DATA_HOME/tq/` when that variable is set, otherwise
+The data directory is `$XDG_DATA_HOME/tq/` when that variable is set to an absolute path
+(a relative value is ignored, as the XDG convention says), otherwise
 `~/.local/share/tq/`. A resolved location under `/mnt` is refused with a message,
 and nothing is created there. The tool never moves or migrates the file.
 
@@ -27,3 +28,7 @@ No alternatives were recorded.
 - 2026-11-27: the folder name `tq` and the file name `tq.db` are configured values
   (`src/tq/config.toml`), and `XDG_DATA_HOME` is read through `storage.environment`
   (ADR-22).
+- 2026-11-28: the absolute-path condition, which the code always had, is written down
+  (B-50, close-qa-runner-gaps). The QA runner can now set up a data path under `/mnt`
+  (`@data-under-mnt`), and the refusal is specified for every command that reads or
+  changes the tasks in failure-reporting.

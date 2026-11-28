@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
+from qa_lib.old_database import EARLIER_TITLES, build_version_1_database
 from support.configuration import configured_settings
-from support.old_database import EARLIER_TITLES, build_version_1_database
 from tq.domain.errors import TqError
 from tq.domain.priority import Priority
 from tq.storage.schema import DatabaseVersionError

@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
+from qa_lib.old_database import EARLIER_TITLES, build_version_2_database
 from support import crash_writer
 from support.configuration import configured_settings
-from support.old_database import EARLIER_TITLES, build_version_2_database
 from tq.domain.errors import TaskInBinError, UnknownTaskError
 from tq.domain.priority import Priority
 from tq.domain.task import Task

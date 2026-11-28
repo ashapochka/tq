@@ -1,9 +1,9 @@
-"""Tests of the test helpers that build databases as earlier versions of tq made them."""
+"""Tests of the QA library's builders of databases as earlier versions of tq made them."""
 
 import sqlite3
 from pathlib import Path
 
-from support.old_database import (
+from qa_lib.old_database import (
     EARLIER_TITLES,
     build_version_1_database,
     build_version_2_database,

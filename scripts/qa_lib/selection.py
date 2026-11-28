@@ -8,7 +8,7 @@ import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from qa_lib.transcript import Scenario
+from qa_lib.model import Scenario
 
 SPEC_PATH = re.compile(r"^openspec/(?:specs|changes/[^/]+/specs)/([^/]+)/")
 

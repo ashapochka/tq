@@ -6,35 +6,51 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from qa_lib.sandbox import build_env, check_location, destroy, prepare, run_command
-from qa_lib.transcript import Scenario
+from qa_lib.locations import SandboxError
+from qa_lib.model import Command, Scenario
+from qa_lib.process import run_command
+from qa_lib.sandbox import (
+    build_env,
+    check_location,
+    created_under_mnt,
+    data_home,
+    destroy,
+    prepare,
+)
 
 
 def explore(scenario: Scenario, tq: Path, workdir: Path, timeout: float) -> list[str]:
     """Run a scenario's commands and describe the actual results, with no assertions.
 
     Returns:
-        Lines to print: each command, what it printed, and its exit status.
+        Lines to print: each command, what it printed, and its exit status; a problem with
+        a command or with the data location is shown in square brackets.
     """
     check_location(workdir)
     workdir.mkdir(parents=True, exist_ok=True)
     root = Path(tempfile.mkdtemp(dir=workdir))
     lines = [f"## {scenario.id} {scenario.title}"]
     try:
-        env = build_env(root, scenario)
-        prepare(scenario, root / "data", tq, env)
+        data = data_home(root, scenario)
+        prepare(scenario, data, tq, build_env(root, data, scenario.env))
         for command in scenario.commands:
             lines.append(f"$ {command.text}")
-            try:
-                code, out, err = run_command(
-                    command.text, tq, env, root, command.stdin, timeout, command.stdout_closed
-                )
-            except subprocess.TimeoutExpired:
-                lines.append(f"[timed out after {timeout:g}s]")
-                continue
-            lines += out
-            lines += [f"! {line}" for line in err]
-            lines.append(f"[exit {code}]")
+            lines += _show(command, tq, root, data, timeout)
+        problem = created_under_mnt(scenario, data)
+        if problem:
+            lines.append(f"[{problem}]")
     finally:
         destroy(root)
     return lines
+
+
+def _show(command: Command, tq: Path, root: Path, data: Path, timeout: float) -> list[str]:
+    """Run one command and describe what came of it."""
+    try:
+        env = build_env(root, data, command.env)
+        code, out, err = run_command(command, tq, env, root, data, timeout)
+    except subprocess.TimeoutExpired:
+        return [f"[timed out after {timeout:g}s]"]
+    except SandboxError as error:
+        return [f"[{error}]"]
+    return [*out, *(f"! {line}" for line in err), f"[exit {code}]"]

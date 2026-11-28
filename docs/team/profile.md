@@ -74,7 +74,7 @@ software engineer) are set by the guard script, not by this file (ADR-19).
 
 ## Scripts
 
-- QA runner: `uv run python scripts/qa_run.py` (`--all`, `--since REV`, `--ids QA-001,…`, `--explore FILE`, `--check-defects`)
+- QA runner: `uv run python scripts/qa_run.py` (`--all`, `--since REV`, `--ids QA-001,…`, `--explore FILE`, `--list`, `--check-defects`)
 - spec-review candidates: `uv run python scripts/spec_review_candidates.py` (`--change NAME` for one change, `--root DIR` for another tree such as a calibration fixture, `--mark` after a full review)
 - architecture candidates: `uv run python scripts/architecture_candidates.py` (`--since REV`, `--no-git`, `--mark`; prints `TRIGGER` lines when a change is structural)
 - traceability check: `uv run python scripts/check_traceability.py`

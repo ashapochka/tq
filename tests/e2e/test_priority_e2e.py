@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from support.old_database import EARLIER_TITLES, build_version_1_database
+from qa_lib.old_database import EARLIER_TITLES, build_version_1_database
 
 
 def stored(data_home: Path) -> list[sqlite3.Row]:

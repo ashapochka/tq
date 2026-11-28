@@ -1,7 +1,7 @@
-"""Test helper: build a task database exactly as the first version of tq made it.
+"""Build a task database exactly as an earlier version of tq made it.
 
-The first version had no ``priority`` column and schema version 1. Upgrade tests
-need such a file, made by hand, so they do not depend on the current code.
+The QA runner's ``@db v1`` and ``@db v2`` and the upgrade tests use these files, made by
+hand, so that neither depends on the current code.
 """
 
 import sqlite3

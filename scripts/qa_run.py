@@ -3,6 +3,7 @@
 Usage:
     uv run python scripts/qa_run.py [--all | --since REV | --ids QA-001,QA-002]
     uv run python scripts/qa_run.py --explore qa/scratch/try.md
+    uv run python scripts/qa_run.py --list
     uv run python scripts/qa_run.py --check-defects
 
 ``--since REV`` (the default, with ``HEAD``) runs the scenarios that cover the files
@@ -20,10 +21,11 @@ from pathlib import Path
 from qa_lib.defects import blocking, parse_defects
 from qa_lib.explore import explore
 from qa_lib.files import install_tq, load_scenarios
+from qa_lib.locations import SandboxError
+from qa_lib.model import Scenario, ScenarioError
 from qa_lib.runner import run_scenarios, summarize
-from qa_lib.sandbox import SandboxError
 from qa_lib.selection import Areas, git_changed_paths, select
-from qa_lib.transcript import Scenario, ScenarioError, parse_scenarios
+from qa_lib.transcript import parse_scenarios
 
 REPO = Path(__file__).resolve().parents[1]
 TIMEOUT = 60.0
@@ -41,10 +43,13 @@ def main(argv: list[str]) -> int:
     modes.add_argument("--ids", help="comma-separated scenario IDs")
     modes.add_argument("--explore", type=Path, help="run a scratch scenario and show the results")
     modes.add_argument("--check-defects", action="store_true", help="fail on open crash defects")
+    modes.add_argument("--list", action="store_true", help="list every scenario and its file")
     args = parser.parse_args(argv)
     try:
         if args.check_defects:
             return _check_defects(args.qa_dir)
+        if args.list:
+            return _list(args.qa_dir)
         return _run(args)
     except (ScenarioError, SandboxError) as error:
         print(f"qa_run: {error}", file=sys.stderr)
@@ -64,16 +69,42 @@ def _check_defects(qa_dir: Path) -> int:
     return 1 if stop else 0
 
 
+def _list(qa_dir: Path) -> int:
+    """Print one line per scenario and a count; install nothing."""
+    scenarios = load_scenarios(qa_dir)
+    for scenario in scenarios:
+        tags = ", ".join(scenario.tags)
+        print(f"{scenario.source}: {scenario.id} {scenario.title} [{tags}]")
+    files = len({scenario.source for scenario in scenarios})
+    print(f"{len(scenarios)} scenarios in {files} files")
+    return 0
+
+
+def _explore(args: argparse.Namespace) -> int:
+    """Run a scratch file's scenarios unjudged; read the file first, so a bad one is quick."""
+    explored = parse_scenarios(args.explore.read_text("utf-8"), args.explore.name)
+    if not explored:
+        print(
+            f"qa_run: no scenarios found in {args.explore}; a scenario starts with "
+            'a heading such as "## QA-900 Title [tag]"',
+            file=sys.stderr,
+        )
+        return 2
+    with tempfile.TemporaryDirectory(prefix="qa-run-") as temp:
+        work = Path(temp)
+        tq = args.tq or install_tq(args.repo, work / "install")
+        for scenario in explored:
+            print("\n".join(explore(scenario, tq, work / "sandboxes", TIMEOUT)))
+    return 0
+
+
 def _run(args: argparse.Namespace) -> int:
+    if args.explore:
+        return _explore(args)
     scenarios = load_scenarios(args.qa_dir)
     with tempfile.TemporaryDirectory(prefix="qa-run-") as temp:
         work = Path(temp)
         tq = args.tq or install_tq(args.repo, work / "install")
-        if args.explore:
-            explored = parse_scenarios(args.explore.read_text("utf-8"), args.explore.name)
-            for scenario in explored:
-                print("\n".join(explore(scenario, tq, work / "sandboxes", TIMEOUT)))
-            return 0
         chosen = _choose(args, scenarios)
         if chosen is None:
             return 2

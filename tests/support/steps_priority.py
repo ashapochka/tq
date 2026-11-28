@@ -6,8 +6,8 @@ from datetime import timedelta
 
 from pytest_bdd import given, parsers, then, when
 
+from qa_lib.old_database import EARLIER_TITLES, build_version_1_database
 from support import crash_writer
-from support.old_database import EARLIER_TITLES, build_version_1_database
 from support.world import World
 
 PRIORITY_NUMBER = {"high": 1, "medium": 2, "low": 3}

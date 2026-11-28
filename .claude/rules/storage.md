@@ -22,8 +22,8 @@ paths:
   numbered `_MIGRATIONS` list: a step only adds, and runs in the same
   transaction as the version bump. A database from a newer `tq` is refused,
   never modified.
-- The data directory (ADR-10) is `$XDG_DATA_HOME/<data folder>/` or
-  `~/.local/share/<data folder>/`, the names coming from `Settings` (ADR-22), and must
+- The data directory (ADR-10) is `$XDG_DATA_HOME/<data folder>/` when that is an absolute
+  path, otherwise `~/.local/share/<data folder>/`, the names coming from `Settings` (ADR-22), and must
   not be under `/mnt/` (weak locking). `announced_utc` is reserved for
   notifications and unused.
 - Close the connection if opening fails; tests treat any warning as an error.

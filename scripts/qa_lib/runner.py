@@ -8,9 +8,18 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from qa_lib.locations import SandboxError
 from qa_lib.matching import match_lines
-from qa_lib.sandbox import SandboxError, build_env, check_location, destroy, prepare, run_command
-from qa_lib.transcript import Command, Scenario
+from qa_lib.model import Command, Scenario
+from qa_lib.process import run_command
+from qa_lib.sandbox import (
+    build_env,
+    check_location,
+    created_under_mnt,
+    data_home,
+    destroy,
+    prepare,
+)
 
 
 @dataclass
@@ -47,9 +56,10 @@ def _run_one(scenario: Scenario, tq: Path, workdir: Path, timeout: float) -> Res
     root = Path(tempfile.mkdtemp(dir=workdir))
     outputs: list[list[str]] = []
     try:
-        env = build_env(root, scenario)
-        prepare(scenario, root / "data", tq, env)
-        problem = _run_commands(scenario, tq, env, root, timeout, outputs)
+        data = data_home(root, scenario)
+        prepare(scenario, data, tq, build_env(root, data, scenario.env))
+        problem = _run_commands(scenario, tq, root, data, timeout, outputs)
+        problem = problem or created_under_mnt(scenario, data)
     except SandboxError as error:
         problem = str(error)
     finally:
@@ -73,17 +83,17 @@ def _result(scenario: Scenario, problem: str | None, outputs: list[list[str]]) -
 def _run_commands(
     scenario: Scenario,
     tq: Path,
-    env: dict[str, str],
     root: Path,
+    data: Path,
     timeout: float,
     outputs: list[list[str]],
 ) -> str | None:
     """Run the commands in order, grouping parallel ones; return the first problem or None."""
     for group in _groups(scenario.commands):
         if group[0].parallel:
-            problem = _run_group(group, tq, env, root, timeout, outputs)
+            problem = _run_group(group, tq, root, data, timeout, outputs)
         else:
-            problem = _run_checked(group[0], tq, env, root, timeout, outputs)
+            problem = _run_checked(group[0], tq, root, data, timeout, outputs)
         if problem:
             return problem
     return None
@@ -103,17 +113,16 @@ def _groups(commands: list[Command]) -> list[list[Command]]:
 def _run_group(
     group: list[Command],
     tq: Path,
-    env: dict[str, str],
     root: Path,
+    data: Path,
     timeout: float,
     outputs: list[list[str]],
 ) -> str | None:
     """Run commands at the same time; each must finish with its expected exit status."""
 
     def run(command: Command) -> tuple[int, list[str], list[str]]:
-        return run_command(
-            command.text, tq, env, root, command.stdin, timeout, command.stdout_closed
-        )
+        env = build_env(root, data, command.env)
+        return run_command(command, tq, env, root, data, timeout)
 
     try:
         with ThreadPoolExecutor(max_workers=len(group)) as pool:
@@ -131,17 +140,16 @@ def _run_group(
 def _run_checked(
     command: Command,
     tq: Path,
-    env: dict[str, str],
     root: Path,
+    data: Path,
     timeout: float,
     outputs: list[list[str]],
 ) -> str | None:
     """Run one command and compare its output, error output and exit status."""
     where = f"`{command.text}` (line {command.line})"
+    env = build_env(root, data, command.env)
     try:
-        code, out, err = run_command(
-            command.text, tq, env, root, command.stdin, timeout, command.stdout_closed
-        )
+        code, out, err = run_command(command, tq, env, root, data, timeout)
     except subprocess.TimeoutExpired:
         return f"{where}: timed out after {timeout:g}s"
     outputs.append(out)

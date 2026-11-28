@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from qa_lib.transcript import ScenarioError
+from qa_lib.model import ScenarioError
 
 RANGE = re.compile(r"<RANGE:(\d+)-(\d+)>")
 

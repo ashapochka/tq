@@ -230,7 +230,7 @@ Feature: Task capture
     And the user runs `tq list`
     Then the due column of the task reads `Wed 25 Nov 07:00`
 
-  # Requirement: Durable and atomic storage
+  # Requirement: Stored tasks survive interrupts and crashes
 
   Scenario: Command interrupted during add
     When `tq add` is interrupted before it prints its confirmation
@@ -246,10 +246,3 @@ Feature: Task capture
     Given the data location does not exist yet
     When the user runs `tq add first task`
     Then the data location is created and the task is stored
-
-  Scenario: Data location on a Windows mount refused
-    Given the data location is under `/mnt/c`
-    When the user runs `tq add first task`
-    Then the command prints an error telling the user to set `XDG_DATA_HOME` to a folder on the Linux filesystem and exits with a non-zero status
-    And no task is created
-    And nothing is created at that location

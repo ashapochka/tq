@@ -4,8 +4,8 @@ import re
 
 from pytest_bdd import given, parsers, then, when
 
+from qa_lib.old_database import EARLIER_TITLES, build_version_2_database
 from support import crash_writer
-from support.old_database import EARLIER_TITLES, build_version_2_database
 from support.world import World
 
 # --- Given -------------------------------------------------------------------

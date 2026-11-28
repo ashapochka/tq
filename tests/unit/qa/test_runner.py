@@ -10,9 +10,11 @@ from pathlib import Path
 import pytest
 
 from qa_lib.explore import explore
+from qa_lib.locations import SandboxError
+from qa_lib.model import Scenario
 from qa_lib.runner import Result, run_scenarios, summarize
-from qa_lib.sandbox import SandboxError, check_location, make_writable, prepare
-from qa_lib.transcript import Scenario, parse_scenarios
+from qa_lib.sandbox import check_location, make_writable, prepare
+from qa_lib.transcript import parse_scenarios
 
 FAKE_TQ = """\
 #!{python}

@@ -31,3 +31,22 @@ $ tq done 99
 [exit 1]
 $ tq done 1
 done #1  first
+
+## QA-092 A tab and a backslash typed at the prompt are kept, and the tab becomes a space [add, list]
+- origin: R-17, qa/README.md (`@stdin` escapes `\t` and `\\`); specs task-capture (control characters in a title become spaces; the prompt reads the line as typed)
+@db new
+@stdin x\ty\\z
+$ tq add
+Title: added #1  x y\z
+$ tq list
+#1  -  -  x y\z
+
+## QA-093 A whitespace-only answer at the title prompt is refused [add, errors]
+- origin: R-17, qa/README.md (`@stdin` escape `\x20` writes a whitespace-only line); specs task-capture (prompt answered with an empty line; reject an empty title)
+@stdin \x20\x20
+$ tq add
+Title: <ANY>
+! tq: A title is required.
+[exit 1]
+$ tq list
+No tasks.

@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+import qa_run
 from qa_lib.selection import git_changed_paths
 
 REPO = Path(__file__).resolve().parents[3]
@@ -148,6 +149,86 @@ def test_a_deferred_crash_defect_does_not_block_but_is_still_listed(qa, fake_tq)
     assert result.returncode == 0
     assert "D-01" in result.stdout
     assert "deferred" in result.stdout
+
+
+def test_list_prints_one_line_per_scenario_and_a_count_without_installing_anything(
+    qa, tmp_path: Path
+) -> None:
+    (qa / "scenarios" / "b.md").write_text("## QA-004 More [list, upgrade]\n$ tq echo x\nx\n")
+    empty_repo = tmp_path / "empty-repo"  # installing from here would fail
+    empty_repo.mkdir()
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT), "--qa-dir", str(qa), "--repo", str(empty_repo), "--list"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert result.stdout.splitlines() == [
+        "a.md: QA-001 Echo [smoke, add]",
+        "a.md: QA-002 Another [list]",
+        "a.md: QA-003 A known defect [add]",
+        "b.md: QA-004 More [list, upgrade]",
+        "4 scenarios in 2 files",
+    ]
+    assert result.stderr == ""
+
+
+def test_list_cannot_be_combined_with_another_mode(qa, fake_tq) -> None:
+    result = run(qa, fake_tq, "--list", "--all")
+    assert result.returncode == 2
+    assert "not allowed with argument --list" in result.stderr
+
+
+def test_the_help_describes_the_list_mode(qa, fake_tq) -> None:
+    result = run(qa, fake_tq, "--help")
+    assert "list every scenario and its file" in " ".join(result.stdout.split())
+
+
+def test_the_usage_in_the_module_docstring_lists_the_list_mode() -> None:
+    assert "--list" in (qa_run.__doc__ or "")
+
+
+def test_explore_on_a_file_without_a_scenario_says_what_a_scenario_starts_with(
+    qa, fake_tq, tmp_path: Path
+) -> None:
+    trial = tmp_path / "empty-try.md"
+    trial.write_text("# Notes\n\nNothing to run here.\n")
+    result = run(qa, fake_tq, "--explore", str(trial))
+    assert result.returncode == 2
+    assert result.stdout == ""
+    assert result.stderr == (
+        f"qa_run: no scenarios found in {trial}; "
+        'a scenario starts with a heading such as "## QA-900 Title [tag]"\n'
+    )
+
+
+def test_explore_on_a_file_without_a_scenario_installs_nothing(qa, tmp_path: Path) -> None:
+    trial = tmp_path / "empty-try.md"
+    trial.write_text("# Notes\n\nNothing to run here.\n")
+    empty_repo = tmp_path / "empty-repo"  # installing from here would fail
+    empty_repo.mkdir()
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPT),
+            "--qa-dir",
+            str(qa),
+            "--repo",
+            str(empty_repo),
+            "--explore",
+            str(trial),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 2, result.stdout + result.stderr
+    assert result.stdout == ""
+    assert result.stderr == (
+        f"qa_run: no scenarios found in {trial}; "
+        'a scenario starts with a heading such as "## QA-900 Title [tag]"\n'
+    )
 
 
 def test_explore_prints_what_happened_without_judging_it(qa, fake_tq, tmp_path: Path) -> None:

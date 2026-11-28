@@ -1,9 +1,10 @@
 # tq
 
 A minimalist command-line task tracker. Tasks are stored in a SQLite database
-under `~/.local/share/tq/` (or `$XDG_DATA_HOME/tq/`). Keep that location on the
-Linux filesystem, not under `/mnt/c`: the Windows mount has weaker file locking
-and `tq` refuses to use it. `tq` needs Python 3.11 or newer.
+under `~/.local/share/tq/` (or `$XDG_DATA_HOME/tq/` when that is an absolute path).
+Keep that location on the Linux filesystem, not under `/mnt` (where WSL mounts Windows
+drives, such as `/mnt/c`), directly or through a symbolic link: the Windows mounts have
+weaker file locking and `tq` refuses to use them. `tq` needs Python 3.11 or newer.
 
 The version, the names and a few tuning values (the default due time, the wait for a
 busy database, the most task IDs one command takes) come from a configuration file that

@@ -24,6 +24,7 @@ import pytest
 from pytest_bdd import given, parsers, then, when
 
 from support.configuration import configured_settings
+from support.steps_common import WINDOWS_MOUNT_LOCATION
 from support.world import World, set_time_zone
 
 SHORT_BUSY_TIMEOUT = 0.2
@@ -132,6 +133,18 @@ def _given_more_than_a_pipe(world: World) -> None:
 def _given_active_tasks(world: World, count: str) -> None:
     world.db_path.parent.mkdir(parents=True, exist_ok=True)
     seed_active_tasks(world.db_path, int(count))
+
+
+@given(parsers.re(r"the data location is a symbolic link to a folder under `/mnt/c`$"))
+def _given_data_location_links_to_windows_mount(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Point the data home at a link in the test's folder that leads under ``/mnt/c``."""
+    target = Path(WINDOWS_MOUNT_LOCATION)
+    assert not target.exists(), f"{target} exists; the scenario needs it to be absent"
+    link = tmp_path / "link-to-windows-mount"
+    link.symlink_to(target)
+    monkeypatch.setenv("XDG_DATA_HOME", str(link))
 
 
 @given(parsers.re(r"the line `(?P<line>[^`]+)` is waiting on standard input$"))
@@ -333,6 +346,30 @@ def _then_not_a_database(world: World) -> None:
     line = _one_tq_line(world)
     assert str(world.db_path) in line, line
     _says(line, r"not a tq task database", r"move it aside")
+
+
+@then(
+    parsers.re(
+        r"the command prints one line starting `tq: ` that names the data location and tells "
+        r"the user to set `XDG_DATA_HOME` to a folder on the Linux filesystem$"
+    )
+)
+def _then_windows_mount_refused(world: World) -> None:
+    line = _one_tq_line(world)
+    location = Path(os.environ["XDG_DATA_HOME"]) / world.settings.data_directory
+    assert str(location) in line, line
+    _says(line, r"XDG_DATA_HOME", r"Linux filesystem")
+
+
+@then(parsers.re(r"nothing is created at the folder the link points to$"))
+def _then_nothing_at_link_target(world: World) -> None:
+    assert world.stderr != "", "the command should have said what is wrong"
+    assert not Path(WINDOWS_MOUNT_LOCATION).exists()
+
+
+@then(parsers.re(r"the command prints `tq: A title is required\.` on standard error$"))
+def _then_title_required_line(world: World) -> None:
+    assert world.stderr == "tq: A title is required.\n"
 
 
 @then(parsers.re(r"the file's content is unchanged$"))
