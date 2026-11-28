@@ -186,3 +186,13 @@ One entry per QA run, oldest first. Heading shape:
 - not tried: the team tooling itself (the flow tasks, the search guard, the guard list), which QA may not read or run; storage, concurrency and time-zone edges (no product file changed)
 - final `--all`: 93 scenarios, 92 passed, 1 known (QA-085, D-11), 0 failed, 0 fixed?
 
+## R-20 2026-11-28 | trigger: review-test-suite (review of the test suite: a report under docs/reviews/test-suite and the change's records; no product change; not yet committed; backlog item served: B-67) | commit: working-tree
+- scope: confirmation run. `git diff --stat HEAD -- src tests/e2e README.md pyproject.toml uv.lock qa scripts/qa_run.py scripts/qa_lib` prints nothing: no change to the product, its docs, its dependencies or the QA runner. Scripted pass: `--since HEAD`, 3 of 93 selected (smoke only; the report, the change's files, PLAN.md and STRUCTURE.md map to "no area"), 3 passed, 0 known, 0 failed, 0 fixed?
+- charter: smoke-test the everyday session on a new database to discover any output the records-only change could have moved. Explored (qa/scratch/r20-smoke.md): a title with accents, an em dash, CJK and an emoji; `add --due 2026-11-30 17:30 pay rent` (the due words swallow the title, refused); `--due today 23:59`; `done` repeated across commands; `rm 1 3` with an unknown ID (nothing moved to the bin); `list --bin` when empty; `restore` of an active task; `when 2026-12-31 23:59`; an unknown command; `list extra`; `done abc`
+- results: no defect. Every line matched README.md and the specs (task-completion: `already done` and the unknown-ID error; task-removal: all-or-nothing `rm`, `is not in the bin`; task-list: `Nothing in the bin.`, the done and bin views; due-preview: the weekday of 31 Dec 2026)
+- observations: (1) the swallowed-title due error quotes all the words after `--due` as the "Unrecognized due time" value (`'2026-11-30 17:30 pay rent'`) and then says only the date and time read as a due time; the wording is clear, so not logged. Covered in part by the due-word scenarios of R-09 and R-12
+- defects: none new; `--check-defects`: 1 open, 0 blocking (D-11, deferred B-68)
+- added: none (the behavior seen is covered by the handler and settle scenarios, QA-057 to QA-075)
+- not tried: storage, concurrency and time-zone edges (no product file changed); the gate and fitness tests and the review files (QA may not read them)
+- final `--all`: 93 scenarios, 92 passed, 1 known (QA-085, D-11), 0 failed, 0 fixed?
+

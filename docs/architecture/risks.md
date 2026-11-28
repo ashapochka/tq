@@ -92,3 +92,14 @@ says `without a commit` in its mitigation and needs no commits line.
 - owner: Lead
 - review: when `pytest` is upgraded in `uv.lock`
 - links: ADR-19, ADR-23, B-72
+
+## RK-08 Gate time grows with every change
+- status: open
+- likelihood: high
+- impact: medium
+- since: 2026-11-28, review-test-suite
+- statement: If each change keeps adding about 200 tests and 3 s to a serial suite, then the gate passes 90 s within about a dozen changes, and makers and the Lead overrun their time boxes, for the lifecycle's turnaround.
+- mitigation: reduce: parallel workers (B-78), lowest-layer assignment (B-75), scripts tested in-process (B-80)
+- owner: solution architect
+- review: when the gate's pytest line exceeds 60 s, or a maker run overruns on the gate
+- links: ADR-18, B-67

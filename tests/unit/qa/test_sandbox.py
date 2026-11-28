@@ -94,7 +94,18 @@ def test_build_env_uses_the_data_it_is_given_not_a_fixed_folder(tmp_path: Path) 
     assert build_env(tmp_path, elsewhere, {})["XDG_DATA_HOME"] == str(elsewhere)
 
 
-@pytest.mark.parametrize("key", ["PATH", "HOME", "XDG_DATA_HOME", "UV_TOOL_DIR", "PYTHONPATH"])
+@pytest.mark.parametrize(
+    "key",
+    [
+        "PATH",
+        "HOME",
+        "XDG_DATA_HOME",
+        "XDG_CONFIG_HOME",
+        "XDG_CACHE_HOME",
+        "UV_TOOL_DIR",
+        "PYTHONPATH",
+    ],
+)
 def test_build_env_refuses_a_variable_that_isolates_the_sandbox(tmp_path: Path, key: str) -> None:
     with pytest.raises(SandboxError, match="may not set"):
         build_env(tmp_path, tmp_path / "data", {key: "/x"})

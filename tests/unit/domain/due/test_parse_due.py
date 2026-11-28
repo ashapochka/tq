@@ -74,6 +74,7 @@ def utc(*args: int) -> datetime:
         ("2026-11-25 09:00", utc(2026, 11, 25, 9, 0)),  # the first-version form still works
         ("09:00", utc(2026, 11, 24, 9, 0)),
         ("+2h", TUESDAY_8AM + timedelta(hours=2)),
+        ("today", utc(2026, 11, 24, 9, 0)),
     ],
 )
 def test_accepted_forms_from_a_tuesday_morning(text: str, expected: datetime) -> None:

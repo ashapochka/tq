@@ -57,7 +57,7 @@ roles are agents listed in `docs/team/roster.md`.
 - `STRUCTURE.md`: this map of the repository.
 - `docs/`: project documentation that is not user docs: `docs/architecture/` (below),
   `docs/reviews/` (below) and `docs/team/` (see Team).
-- `docs/reviews/`: saved review reports: `docs/reviews/spec-review/` holds one file per spec-review report with the decisions taken on it, and `docs/reviews/spec-review/calibration-key.md`, the planted defects the calibration checks for (the /spec-review command). Checked by `tests/unit/test_spec_review_records.py`.
+- `docs/reviews/`: saved review reports: `docs/reviews/spec-review/` holds one file per spec-review report with the decisions taken on it, and `docs/reviews/spec-review/calibration-key.md`, the planted defects the calibration checks for (the /spec-review command). Checked by `tests/unit/test_spec_review_records.py`. `docs/reviews/test-suite/` holds one report per review of the test suite (its measurements, findings, ranked proposals and the decisions taken on them), with its appendix `<date>-cuts.md` (each proposed cut's remaining test and mutations; the change review-test-suite).
 - `docs/architecture/`: architecture records: `docs/architecture/decisions/` (one ADR per file), `docs/architecture/README.md` (the decision index), `docs/architecture/drivers.md` (quality drivers and scenarios), `docs/architecture/risks.md` (the risk register), `docs/architecture/health-log.md` (audit results), and `docs/architecture/.audited` (the archives covered by the last audit).
 
 ## Planning

@@ -191,6 +191,94 @@ not work in progress (that is an OpenSpec change).
 - why: starting makers with `claude -p --agent <maker> --output-format json` and chaining a phase would save about 4 to 6 more Lead calls per change (the stack evaluator's estimate, about $0.25 to $0.6), but harvest counts a headless session as a Lead session (`scripts/team_lib/transcripts.py`), permission prompts become denials, and that frontmatter hooks fire under `--agent` rests on one source; spike first on a throwaway branch and data directory (`--max-budget-usd 1`, a trivial task that also tries one write outside its lane): does the hook deny it, do `effort` and `skills` apply, is `total_cost_usd` present, where does the transcript land; then record how the Lead's red confirmation (ADR-19), the time boxes (L-40) and the risk of a maker running outside the Lead's view carry over
 - added: 2026-11-28
 
+### B-74 Brief the test engineer with the files, design sections and signatures it needs
+- kind: tooling
+- trigger: the change tune-test-engineer-briefs (wave 2 of the plan, placed at the CLOSE of review-test-suite, 2026-11-28)
+- estimate: medium, $6-12, 20-45 min; instruction files only, with a prompt audit
+- origin: review-test-suite (P1: TE-F01, TE-F03 to TE-F06), 2026-11-28
+- why: the costly test-engineer runs held 127k to 133k tokens of context before their first edit, against 21k to 33k for runs whose brief named Relevant / Not relevant files; the Lead's BUILD brief names the test and helper files, the design sections and the signatures, and the agent file says to read only those, run only its own files (`-q --tb=line -rf`), list the commands the hook denies with a working replacement each, batch the edits to one file, and lint before handing back; about $0.50 per change ($1-2 on a `src/tq` change); see `docs/reviews/test-suite/2026-11-28.md`
+- added: 2026-11-28
+
+### B-75 Assign each check to the lowest layer that can make it, and cut the duplicated end-to-end tests
+- kind: tooling
+- trigger: the change slim-test-layers (wave 2 of the plan, placed at the CLOSE of review-test-suite, 2026-11-28)
+- estimate: large, $12-22, 25-50 min; a rule change and 73 test cuts, each proven by a mutation
+- origin: review-test-suite (P2: AR-F01, C-F01, C-F04, C-F06 to C-F09), 2026-11-28
+- why: `.claude/rules/testing.md` says how each layer runs, not what it must check, so feature changes wrote their scenarios again end-to-end (flexible due 24 tests, priority 16); add the layer rule (end-to-end checks only what the installed process adds), then cut the 72 duplicated end-to-end tests and one concurrency subset, fix the vacuous end-to-end checks and share their helpers; each cut's remaining test and mutation are in `docs/reviews/test-suite/2026-11-28-cuts.md`; about $0.10-0.40 per change and 4.4 s per gate run; `test_cli.py`'s one-for-one copies of behavior scenarios belong here too
+- added: 2026-11-28
+
+### B-76 Cap a test-engineer run at about 8 test files and split a mechanical migration by layer
+- kind: tooling
+- trigger: the change tune-test-engineer-briefs (wave 2 of the plan, placed at the CLOSE of review-test-suite, 2026-11-28)
+- estimate: small, $2-5, 10-20 min; a grouping rule in the lifecycle
+- origin: review-test-suite (P3: TE-F02), 2026-11-28
+- why: one task group of 37 files cost $3.55 as its context grew from 13k to 302k tokens, and the 9 merged-group runs cost $7.75 (30% of the test engineer's spend); the lifecycle's PROPOSE step 3 and BUILD step 2 merge groups only up to about 8 test files and split a mechanical migration into one run per layer; about $0.10 per change ($0.6-0.7 on a large one)
+- added: 2026-11-28
+
+### B-77 Shared test support: a CLI runner, one git-repository helper, the QA fakes and the hook payloads
+- kind: tooling
+- trigger: the change tidy-structure-and-tests (wave 2 of the plan, placed at the CLOSE of review-test-suite, 2026-11-28)
+- estimate: medium, $6-12, 15-30 min; a refactoring of test helpers
+- origin: review-test-suite (P4: AR-F04, AR-F05, A-F10, B-F13), 2026-11-28
+- why: the CLI runner helper is written six times, `git()` three times with three environments, `run_one()` and the hook payloads twice; one git helper must shut out the developer's git configuration (`HOME`, `GIT_CONFIG_NOSYSTEM`, `GIT_CONFIG_GLOBAL`), which `tests/unit/test_review_diff.py` does not today (QS-05), with a fitness test that every git-writing test goes through it; `testing.md` names the helpers so briefs can point to them; also `os.system("chmod -R …")` in `tests/unit/qa/test_runner.py` and the checker logic inside `tests/unit/test_qa_files.py`
+- added: 2026-11-28
+
+### B-78 Run the gate's pytest in parallel workers (pytest-xdist, development only)
+- kind: decision
+- trigger: the change speed-up-test-suite (wave 2 of the plan, placed at the CLOSE of review-test-suite, 2026-11-28), after B-79
+- estimate: medium, $8-15, 20-40 min; `/architect decide`, then adoption
+- origin: review-test-suite (P5: AR-F02), 2026-11-28
+- why: the suite runs on one of 16 CPUs; workers in the gate command only (not in `addopts`, which `flow_red.py`'s `-rA` reading needs, RK-07) would bound a gate run by its slowest test, about 30-35 s faster (estimate); it needs an ADR, `pyproject.toml` and `uv.lock`, `scripts/run_gates.py` (Lead-only), the profile and `CLAUDE.md`, the timing upper bounds widened (A-F08's `< 0.6` first), and a fitness test that the gate keeps `--cov`; RK-08's main mitigation
+- added: 2026-11-28
+
+### B-79 Shorten the tests' real waits, keeping each check
+- kind: tooling
+- trigger: the change speed-up-test-suite (wave 2 of the plan, placed at the CLOSE of review-test-suite, 2026-11-28)
+- estimate: medium, $5-10, 15-30 min; test edits with a mutation each
+- origin: review-test-suite (P6: A-F02, A-F03, A-F04, A-F06, A-F08, C-F02), 2026-11-28
+- why: the QA runner's lock, signal and timeout tests and the gate-order test wait real time, and the real-timeout end-to-end test waits 2 s past `tq`'s 5 s (the user kept that test at G2, shortened); the waits, the cut and the mutations are in `docs/reviews/test-suite/2026-11-28-cuts.md`; about 9 s per gate run
+- added: 2026-11-28
+
+### B-80 Test a script through `main(argv)` in-process, with one subprocess test per script
+- kind: tooling
+- trigger: the change speed-up-test-suite (wave 2 of the plan, placed at the CLOSE of review-test-suite, 2026-11-28)
+- estimate: medium, $6-12, 15-30 min; a rule in `testing.md` and three watched test files
+- origin: review-test-suite (P7: AR-F06, A-F01, A-F05, B-F01), 2026-11-28
+- why: coverage adds about 13 s, about 6 s of it in tests that start scripts as measured subprocesses (`test_lane_fingerprint.py`, `test_review_diff.py`, `test_claude_guard.py`); in-process calls keep every check and let coverage contexts see those arcs; about 6 s per gate run
+- added: 2026-11-28
+
+### B-81 Small cuts in the QA and workflow tests
+- kind: tooling
+- trigger: the change speed-up-test-suite (wave 2 of the plan, placed at the CLOSE of review-test-suite, 2026-11-28)
+- estimate: small, $1-3, 5-15 min
+- origin: review-test-suite (P8: A-F07, A-F11, and A-F09's second half), 2026-11-28
+- why: six venv start-up cases whose set is checked in-process, three tests whose checks another test makes in full, and the runner-level sandbox-variable cases now that the sandbox test holds every refused variable (closed at review-test-suite); 7 to 10 tests, about 0.75 s
+- added: 2026-11-28
+
+### B-82 Trim the guard tables: values checked twice and cases that cannot fail on their rule
+- kind: tooling
+- trigger: the change slim-test-layers (wave 2 of the plan, placed at the CLOSE of review-test-suite, 2026-11-28)
+- estimate: medium, $5-10, 15-30 min; watched test files
+- origin: review-test-suite (P9: B-F02, B-F04 to B-F08, B-F10 to B-F12), 2026-11-28
+- why: 815 guard tests are 23% of the suite; every distinct value of an allowlist keeps its case, but 159 ids repeat a value in a second mode or a second table, or are denied by another rule; the user declined B-F03 (the protected-script cases stay); rows and mutations in `docs/reviews/test-suite/2026-11-28-cuts.md`
+- added: 2026-11-28
+
+### B-83 Make the weak guard and sandbox tests able to fail
+- kind: tooling
+- trigger: the change slim-test-layers (wave 2 of the plan, placed at the CLOSE of review-test-suite, 2026-11-28)
+- estimate: small, $2-4, 10-20 min
+- origin: review-test-suite (P10: B-F09, B-F14, A-F12), 2026-11-28
+- why: operator rows other rules deny anyway, ruff option rows whose value reads as a path outside the lane (adding `--config` would pass every test), and a schema-version test that pins a literal; each fix has a mutation that survives today
+- added: 2026-11-28
+
+### B-84 Allow `git ls-files` and `pytest --collect-only` in the maker guard
+- kind: tooling
+- trigger: the first change after tune-test-engineer-briefs whose test-engineer runs still average more than one denied call per run
+- estimate: small, $2-5, 10-20 min; a guard script change (Lead lane) and its tests
+- origin: review-test-suite (TE-F04, question Q2; the user: not now), 2026-11-28
+- why: the hook denied 26 Bash calls in six test-engineer runs; B-74 first gives the agent working replacements, and widening a security guard is worth it only if denials stay
+- added: 2026-11-28
+
 ## Done
 
 ### B-72 Adopt ADR-23: run the lifecycle's scripted steps as named tasks in one guard script
