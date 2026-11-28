@@ -183,14 +183,6 @@ not work in progress (that is an OpenSpec change).
 - why: with another program holding a write lock on the task database, `tq list` waits and then fails with the busy line after about 5 seconds (QA-956 in exploration); `tq when` is unaffected; in write-ahead-log mode a reader need not wait for a writer, so opening the database probably takes a write lock every time (perhaps the schema check); no spec says whether reading commands wait for a writer; decide it, then specify it (a failure-reporting or task-list scenario) and, if reads should go on, make opening read-only until a change is needed
 - added: 2026-11-28
 
-### B-72 Adopt ADR-23: run the lifecycle's scripted steps as named tasks in one guard script
-- kind: tooling
-- trigger: the change add-workflow-script (wave 2, placed right after choose-workflow-engine by the user's acceptance at its G2, 2026-11-28)
-- estimate: medium, $15-25, 20-50 min; resized at PROPOSE (3 task groups, about 18 files); comparables fix-lead-commands ($17.85, 24 min), improve-review-tooling ($15.32, 18 min) and close-qa-runner-gaps ($22.29, its time left out as an overrun's)
-- origin: choose-workflow-engine (ADR-23), 2026-11-28
-- why: the Lead is 68% of the team's cost (R-04), and 25 to 56 of its 92 to 177 calls per change run a repository script or a test; ADR-23 chooses one standard-library script in `scripts/` that runs named step sequences (after a red run, after a green run, the VERIFY preparation, the QA pass, the G2 report), prints one line per step and a total, and stops at the first step whose result is not the expected one: the red run expects every red test id to fail and prints each id with its failure line, so the Lead still confirms red (ADR-19); the design fixes the step names and exact output; the script joins `PROTECTED_SCRIPTS` and the profile's guard list (with `tests/unit/test_maker_lanes.py`, which pins the list, and `tests/unit/test_guard_makers.py`); the profile's Scripts, the lifecycle's BUILD, VERIFY, G2 and CLOSE steps and `.claude/commands/qa.md` name the tasks, which needs a prompt audit; the Lead may need an allow rule for the new command, which only the user can ask for; measure the Lead's scripted calls per change and BUILD's Lead calls per task group, before and after (the counts in ADR-23's Context; B-73's trigger reads the second)
-- added: 2026-11-28
-
 ### B-73 Decide level 2 of ADR-23: an engine that also starts agents headlessly
 - kind: decision
 - trigger: parked until the first retro after the change that closes B-72 (add-workflow-script) is archived, if it shows BUILD still above level 1's floor of four Lead calls per task group (two agent starts and two steps)
@@ -200,6 +192,12 @@ not work in progress (that is an OpenSpec change).
 - added: 2026-11-28
 
 ## Done
+
+### B-72 Adopt ADR-23: run the lifecycle's scripted steps as named tasks in one guard script
+- kind: tooling
+- closed: change 2026-11-28-add-workflow-script
+- commits: 12a08b8ff9fadedd1c771819bccea24e12f55617
+- date: 2026-11-28
 
 ### B-66 Choose a lightweight CI/CD engine that runs the team's workflow instead of the Lead
 - kind: decision

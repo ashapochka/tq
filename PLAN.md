@@ -5,7 +5,7 @@ backlog (`BACKLOG.md`) says what is open and why; this file says what comes next
 Lead takes the next change from here at INTAKE and updates this file at every CLOSE and
 after every grooming (L-32).
 
-Last updated: 2026-11-28, at the CLOSE of choose-workflow-engine.
+Last updated: 2026-11-28, at the CLOSE of add-workflow-script.
 
 ## How the plan is kept
 
@@ -33,7 +33,7 @@ Last updated: 2026-11-28, at the CLOSE of choose-workflow-engine.
 - Every open backlog item appears exactly once, in a row, under "Parked" or under
   "Not yet placed".
 
-Planned changes still to do (rows 9 to 18): $168-311 and 220-550 minutes from G1
+Planned changes still to do (rows 10 to 18): $153-286 and 200-500 minutes from G1
 to G2, PROPOSE not included (grooming after retro R-04, 2026-11-28; the time ranges lowered
 by R-04's comparison of estimates with actuals, L-28).
 
@@ -54,8 +54,8 @@ by R-04's comparison of estimates with actuals, L-28).
 | 6 | retro R-03 | none (the LEARN phase) | done (2026-11-27, c9bb443) | – | – | – | QA's medium trial confirmed, then QA to haiku / high on trial by the user's choice; eight lesson trials applied, L-18 and L-28 extended to R-04 |
 | 7 | retro R-04 | none (the LEARN phase) | done (2026-11-28, 20842d1) | – | – | – | QA's haiku / high trial confirmed; the test engineer to sonnet / low on trial by the user's choice; L-18, L-28, L-31 and L-34 applied; the test engineer's time box 15 min |
 | 8 | choose-workflow-engine | B-66 | done (2026-11-28, 875a64f) | medium | 8-16 | 20-45 | A `/stack` evaluation of a lightweight CI/CD engine that runs the gates and the lifecycle's scripted steps instead of the Lead, ending in a proposed ADR; adopting it is a later change |
-| 9 | add-workflow-script | B-72 | in progress (2026-11-28) | medium | 15-25 | 20-50 | ADR-23's level 1: one standard-library guard script runs the lifecycle's scripted steps as named sequences (the red run expecting failure), and the lifecycle, the QA command and the profile name its tasks; the Lead's scripted calls and BUILD's calls per task group measured before and after |
-| 10 | review-test-suite | B-67 | planned | medium | 10-20 | 20-45 | A code-review and architecture pass over the tests and a look at the test engineer's runs, proposing cuts to testing time, test count and cost that keep coverage and every scenario's test; the cuts themselves are a later change |
+| 9 | add-workflow-script | B-72 | done (2026-11-28, 12a08b8) | medium | 15-25 | 20-50 | ADR-23's level 1: one standard-library guard script runs the lifecycle's scripted steps as named sequences (the red run expecting failure), and the lifecycle, the QA command and the profile name its tasks; the Lead's scripted calls and BUILD's calls per task group measured before and after |
+| 10 | review-test-suite | B-67 | next | medium | 10-20 | 20-45 | A code-review and architecture pass over the tests and a look at the test engineer's runs, proposing cuts to testing time, test count and cost that keep coverage and every scenario's test; the cuts themselves are a later change |
 | 11 | tidy-structure-and-tests | B-40, B-48, B-62 | planned | large | 18-32 | 20-45 | One description of the repository's structure; layer tests by allowed edges; one way to add a task in the service |
 
 ## Wave 3: spec gaps and defects
@@ -157,6 +157,13 @@ One defect is open: D-11 (minor), deferred to B-68 in settle-database-failures.
   the recommended placement at G2: B-72 becomes add-workflow-script, right after this change
   and before review-test-suite, since it cuts the Lead's share (68% at R-04) directly; B-73
   (level 2) is parked until the first retro after it.
+- 2026-11-28, CLOSE of add-workflow-script: the user ran it in the same session as
+  choose-workflow-engine ("closely related"), chose at PROPOSE that the software engineer
+  builds the script and the Lead then protects it, and that the lifecycle requires the tasks.
+  During BUILD the user had the makers allowed to search (L-41); at G2 the user accepted and
+  had every hooked agent search (the QA engineer too) and the real-data guard stop asking about
+  prose (L-43, "fix it now" for its second-round gap). No backlog item was added; review-test-suite
+  is now `next`.
 
 ## Done
 
@@ -169,3 +176,4 @@ One defect is open: D-11 (minor), deferred to B-68 in settle-database-failures.
 | improve-review-tooling | 2026-11-28 | 46cdd6a | B-11, B-60 |
 | close-qa-runner-gaps | 2026-11-28 | 3b40103 | B-20 |
 | choose-workflow-engine | 2026-11-28 | 875a64f | B-66 |
+| add-workflow-script | 2026-11-28 | 12a08b8 | B-72 |

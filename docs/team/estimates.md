@@ -31,3 +31,4 @@ estimate either.
 | 2026-11-28-improve-review-tooling | 2026-11-28 | large | 3 | 26 | 14-22 | 15.32 | 20-45 | 18 |
 | 2026-11-28-close-qa-runner-gaps | 2026-11-28 | large | 5 | 54 | 20-40 | 22.29 | 30-75 | 239 |
 | 2026-11-28-choose-workflow-engine | 2026-11-28 | medium | 2 | 8 | 8-16 | 7.99 | 20-45 | 14 |
+| 2026-11-28-add-workflow-script | 2026-11-28 | large | 6 | 30 | 15-25 | 30.30 | 20-50 | 68 |
