@@ -10,11 +10,12 @@ import re
 import stat
 import subprocess
 import sys
+from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
 
-from qa_lib.defects import Defect, parse_defects
+from qa_lib.defects import Defect, blocking, parse_defects
 from qa_lib.files import install_tq, load_scenarios
 from qa_lib.selection import Areas
 from qa_lib.transcript import Scenario, ScenarioError
@@ -39,7 +40,7 @@ def check_defects(
     defects: list[Defect],
     scenarios: list[Scenario],
     archived: list[str],
-    open_backlog: set[str],
+    open_backlog: Mapping[str, str],
     commit_exists: CommitExists = git_commit_exists,
     in_progress: list[str] | None = None,
     exempt: frozenset[str] = COMMITS_EXEMPT,
@@ -67,7 +68,7 @@ def _defect_problems(
     defect: Defect,
     scenarios: dict[str, Scenario],
     changes: tuple[list[str], list[str]],
-    open_backlog: set[str],
+    open_backlog: Mapping[str, str],
     commit_exists: CommitExists,
     exempt: frozenset[str],
 ) -> list[str]:
@@ -85,10 +86,57 @@ def _defect_problems(
         problems += _known_problems(defect, scenario)
     problems += _status_problems(defect, archived + in_progress)
     problems += _commits_problems(defect, commit_exists, _is_archived(defect, archived), exempt)
-    deferred = defect.fields.get("deferred")
-    if deferred and deferred not in open_backlog:
-        problems.append(f"{where}: 'deferred' must name an open backlog item, not '{deferred}'")
+    problems += _link_problems(defect, archived, in_progress, open_backlog)
     return problems
+
+
+def _names_change(name: str, changes: list[str]) -> bool:
+    """Tell whether ``name`` is one of ``changes``, exactly or without its date prefix."""
+    return bool(name) and any(
+        c == name or re.fullmatch(r"\d{4}-\d{2}-\d{2}-" + re.escape(name), c) for c in changes
+    )
+
+
+def _link_problems(
+    defect: Defect, archived: list[str], in_progress: list[str], open_backlog: Mapping[str, str]
+) -> list[str]:
+    """Every outstanding defect names the work that will settle it (B-36)."""
+    where = defect.id
+    deferred = defect.fields.get("deferred")
+    fixing = defect.fields.get("fixing")
+    problems = []
+    if defect.status == "open":
+        if not deferred and not fixing:
+            problems.append(
+                f"{where}: an open defect needs 'deferred: B-nn' or "
+                "'fixing: <change in progress>' (B-36)"
+            )
+        if deferred and fixing:
+            problems.append(f"{where}: an open defect has 'deferred' or 'fixing', not both")
+        if fixing and not _names_change(fixing, in_progress):
+            problems.append(f"{where}: 'fixing' must name a change in progress, not '{fixing}'")
+    elif fixing:
+        problems.append(f"{where}: 'fixing' belongs on an open defect, not '{defect.status}'")
+    waits_for_qa = defect.status == "fixed" and _is_archived(defect, archived)
+    if waits_for_qa and not deferred:
+        problems.append(
+            f"{where}: a fixed defect of an archived change waits for QA and needs "
+            "'deferred: B-nn' (B-36)"
+        )
+    return problems + _deferred_problems(where, deferred, open_backlog)
+
+
+def _deferred_problems(
+    where: str, deferred: str | None, open_backlog: Mapping[str, str]
+) -> list[str]:
+    """``deferred`` names an open backlog item whose text mentions the defect."""
+    if not deferred:
+        return []
+    if deferred not in open_backlog:
+        return [f"{where}: 'deferred' must name an open backlog item, not '{deferred}'"]
+    if not re.search(rf"{re.escape(where)}(?!\d)", open_backlog[deferred]):
+        return [f"{where}: backlog item {deferred} does not mention {where}"]
+    return []
 
 
 def _status_problems(defect: Defect, archived: list[str]) -> list[str]:
@@ -96,7 +144,7 @@ def _status_problems(defect: Defect, archived: list[str]) -> list[str]:
     problems = []
     if defect.status in ("fixed", "verified"):
         name = defect.fields.get("fixed-in", "")
-        if not name or not any(a == name or a.endswith("-" + name) for a in archived):
+        if not _names_change(name, archived):
             problems.append(f"{defect.id}: 'fixed-in' must name an archived change, not '{name}'")
     if defect.status == "wontfix" and not defect.fields.get("reason"):
         problems.append(f"{defect.id}: a wontfix defect needs a 'reason'")
@@ -106,7 +154,7 @@ def _status_problems(defect: Defect, archived: list[str]) -> list[str]:
 def _is_archived(defect: Defect, archived: list[str]) -> bool:
     """Tell whether the change named by ``fixed-in`` is archived."""
     name = defect.fields.get("fixed-in", "")
-    return bool(name) and any(a == name or a.endswith("-" + name) for a in archived)
+    return _names_change(name, archived)
 
 
 def _commits_problems(
@@ -213,7 +261,7 @@ KNOWN_COMMITS = {FULL_A, FULL_B}
 def problems_of(
     *defects: Defect,
     known: str | None = "D-01",
-    open_backlog=frozenset(),
+    open_backlog: Mapping[str, str] | None = None,
     every_hash_exists: bool = False,
     exempt: frozenset[str] = frozenset(),
 ) -> list[str]:
@@ -228,15 +276,16 @@ def problems_of(
         list(defects),
         [scenario("QA-001", known)],
         ["2026-11-25-a-fix"],
-        set(open_backlog),
+        dict(open_backlog or {}),
         exists,
-        in_progress=["2026-11-27-new-fix"],
+        in_progress=["new-fix"],
         exempt=exempt,
     )
 
 
 def test_a_well_formed_open_defect_has_no_problems() -> None:
-    assert problems_of(defect()) == []
+    assert problems_of(defect(fixing="new-fix")) == []
+    assert problems_of(defect(deferred="B-18"), open_backlog=B18_MENTIONS) == []
 
 
 def test_missing_fields_and_bad_values_are_reported() -> None:
@@ -256,21 +305,23 @@ def test_the_scenario_must_exist_and_must_be_known_while_the_defect_is_open() ->
 
 
 def test_a_fixed_defect_names_an_archived_change_and_drops_the_known_tag() -> None:
-    fixed = defect(status="fixed", commits=FULL_A, **{"fixed-in": "a-fix"})
-    assert problems_of(fixed, known=None) == []
+    fixed = defect(status="fixed", commits=FULL_A, deferred="B-18", **{"fixed-in": "a-fix"})
+    assert problems_of(fixed, known=None, open_backlog=B18_MENTIONS) == []
     assert any("fixed-in" in p for p in problems_of(defect(status="verified"), known=None))
     assert any(
         "fixed-in" in p
         for p in problems_of(defect(status="fixed", **{"fixed-in": "nope"}), known=None)
     )
-    assert any("still carries" in p for p in problems_of(fixed, known="D-01"))
+    assert any(
+        "still carries" in p for p in problems_of(fixed, known="D-01", open_backlog=B18_MENTIONS)
+    )
 
 
 def test_a_fixed_or_verified_defect_names_its_commits_as_full_hashes() -> None:
     for status in ("fixed", "verified"):
         for commits in (FULL_A, f"{FULL_A}, {FULL_B}"):
-            named = defect(status=status, commits=commits, **{"fixed-in": "a-fix"})
-            assert problems_of(named, known=None) == []
+            named = defect(status=status, commits=commits, deferred="B-18", **{"fixed-in": "a-fix"})
+            assert problems_of(named, known=None, open_backlog=B18_MENTIONS) == []
 
 
 @pytest.mark.parametrize("status", ["fixed", "verified"])
@@ -330,7 +381,108 @@ def test_wontfix_needs_a_reason_and_keeps_its_known_tag() -> None:
 
 def test_deferred_names_an_open_backlog_item() -> None:
     assert any("deferred" in p for p in problems_of(defect(deferred="B-18")))
-    assert problems_of(defect(deferred="B-18"), open_backlog={"B-18"}) == []
+    assert problems_of(defect(deferred="B-18"), open_backlog=B18_MENTIONS) == []
+
+
+# --- every outstanding defect names its work (B-36) -----------------------------------------
+
+B18_MENTIONS = {"B-18": "Fix the thing that D-01 shows"}
+NEITHER = "D-01: an open defect needs 'deferred: B-nn' or 'fixing: <change in progress>' (B-36)"
+ARCHIVED_NEEDS_DEFERRED = (
+    "D-01: a fixed defect of an archived change waits for QA and needs 'deferred: B-nn' (B-36)"
+)
+
+
+def archived_fix(**fields: str) -> Defect:
+    """A fixed defect of the archived change ``a-fix``, with commits."""
+    return defect(status="fixed", commits=FULL_A, **{"fixed-in": "a-fix"}, **fields)
+
+
+def test_an_open_defect_with_neither_deferred_nor_fixing_is_refused() -> None:
+    assert problems_of(defect()) == [NEITHER]
+
+
+def test_an_open_defect_with_both_deferred_and_fixing_is_refused() -> None:
+    both = defect(deferred="B-18", fixing="new-fix")
+    assert problems_of(both, open_backlog=B18_MENTIONS) == [
+        "D-01: an open defect has 'deferred' or 'fixing', not both"
+    ]
+
+
+def test_an_open_defect_may_name_a_change_in_progress() -> None:
+    assert problems_of(defect(fixing="new-fix")) == []
+
+
+@pytest.mark.parametrize("name", ["a-fix", "nope", "fix", "new", "ew-fix"])
+def test_fixing_must_name_a_change_in_progress(name: str) -> None:
+    assert problems_of(defect(fixing=name)) == [
+        f"D-01: 'fixing' must name a change in progress, not '{name}'"
+    ]
+
+
+@pytest.mark.parametrize("status", ["fixed", "wontfix"])
+def test_fixing_belongs_on_an_open_defect(status: str) -> None:
+    other = defect(status=status, fixing="new-fix", reason="by design", **{"fixed-in": "new-fix"})
+    assert problems_of(other, known="D-01" if status == "wontfix" else None) == [
+        f"D-01: 'fixing' belongs on an open defect, not '{status}'"
+    ]
+
+
+def test_a_fixed_defect_of_an_archived_change_needs_deferred() -> None:
+    assert problems_of(archived_fix(), known=None) == [ARCHIVED_NEEDS_DEFERRED]
+    kept = archived_fix(deferred="B-18")
+    assert problems_of(kept, known=None, open_backlog=B18_MENTIONS) == []
+
+
+@pytest.mark.parametrize("name", ["a-fix", "2026-11-25-a-fix"])
+def test_fixed_in_names_an_archived_change_exactly_or_after_its_date(name: str) -> None:
+    fixed = defect(status="fixed", commits=FULL_A, deferred="B-18", **{"fixed-in": name})
+    assert problems_of(fixed, known=None, open_backlog=B18_MENTIONS) == []
+
+
+@pytest.mark.parametrize("name", ["fix", "a", "-fix", "5-a-fix"])
+@pytest.mark.parametrize("status", ["fixed", "verified"])
+def test_fixed_in_naming_only_a_part_of_an_archived_change_is_refused(
+    status: str, name: str
+) -> None:
+    # F-05: a suffix match accepted `fix` for `2026-11-25-a-fix`.
+    part = defect(status=status, commits=FULL_A, **{"fixed-in": name})
+    found = problems_of(part, known=None)
+    assert f"D-01: 'fixed-in' must name an archived change, not '{name}'" in found
+
+
+def test_a_verified_defect_of_an_archived_change_needs_no_deferred() -> None:
+    verified = defect(status="verified", commits=FULL_A, **{"fixed-in": "a-fix"})
+    assert problems_of(verified, known=None) == []
+
+
+def test_deferred_names_an_open_backlog_item_that_mentions_the_defect() -> None:
+    elsewhere = {"B-18": "Something about D-02 only"}
+    assert problems_of(defect(deferred="B-18"), open_backlog=elsewhere) == [
+        "D-01: backlog item B-18 does not mention D-01"
+    ]
+    assert problems_of(defect(deferred="B-18"), open_backlog=B18_MENTIONS) == []
+
+
+@pytest.mark.parametrize("text", ["Only D-010 is named here", "Only D-011 and D-100"])
+def test_an_item_naming_only_a_longer_defect_id_does_not_mention_the_defect(text: str) -> None:
+    found = problems_of(defect(deferred="B-18"), open_backlog={"B-18": text})
+    assert found == ["D-01: backlog item B-18 does not mention D-01"]
+
+
+@pytest.mark.parametrize("text", ["D-01", "see D-01.", "(D-01)", "D-01, D-02", "D-01\nnext"])
+def test_an_item_naming_the_defect_as_a_whole_id_mentions_it(text: str) -> None:
+    assert problems_of(defect(deferred="B-18"), open_backlog={"B-18": text}) == []
+
+
+def test_a_deferred_item_that_is_not_open_gets_only_the_not_open_problem() -> None:
+    assert problems_of(defect(deferred="B-99"), open_backlog=B18_MENTIONS) == [
+        "D-01: 'deferred' must name an open backlog item, not 'B-99'"
+    ]
+
+
+def test_an_open_crash_defect_with_only_fixing_still_blocks_archive() -> None:
+    assert [d.id for d in blocking([defect(fixing="new-fix")])] == ["D-01"]
 
 
 AREAS = Areas(
@@ -378,10 +530,12 @@ def changes_in_progress() -> list[str]:
     return [p.name for p in changes.iterdir() if p.is_dir() and p.name != "archive"]
 
 
-def open_backlog_items() -> set[str]:
+def open_backlog_items() -> dict[str, str]:
+    """Each open backlog item's ID and its whole block of text."""
     text = (ROOT / "BACKLOG.md").read_text(encoding="utf-8")
     open_part = text.split("## Open", 1)[1].split("## Done", 1)[0]
-    return set(re.findall(r"^### (B-\d+) ", open_part, re.MULTILINE))
+    blocks = re.split(r"^(?=### B-\d+ )", open_part, flags=re.MULTILINE)
+    return {m[1]: block for block in blocks if (m := re.match(r"### (B-\d+) ", block))}
 
 
 @pytest.mark.parametrize("name", ["README.md", "charters.md", "areas.json", "DEFECTS.md", "LOG.md"])

@@ -523,6 +523,22 @@ def test_each_estimates_rule_has_a_sample_that_breaks_it(
     assert any(expected in p for p in problems), problems
 
 
+@pytest.mark.parametrize(
+    ("change", "name"),
+    [
+        (("| 2026-11-26 |", "| 26 Nov |"), "2026-11-26-a-change"),  # no date before it
+        (("| 2026-11-27 |", "| 11 Nov |"), "2026-11-27-b-change"),  # sorts before the row above
+    ],
+)
+def test_a_date_that_is_not_a_date_gives_exactly_one_problem(
+    change: tuple[str, str], name: str
+) -> None:
+    # Boundary guard (D8): each `_is_date(day)` guard in `_row_problems` keeps the other
+    # two row rules quiet. Mutation: drop either guard and an extra problem appears.
+    problems = estimates_problems(GOOD_ESTIMATES.replace(*change, 1), SAMPLE_ARCHIVED)
+    assert problems == [f"{name}: Archived must be a date"]
+
+
 def test_a_row_with_an_earlier_date_than_the_row_before_is_found() -> None:
     lines = GOOD_ESTIMATES.splitlines()
     swapped = "\n".join([*lines[:-2], lines[-1], lines[-2]]) + "\n"

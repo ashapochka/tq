@@ -377,6 +377,33 @@ def test_a_save_outside_a_git_repository_exits_2_without_a_traceback(tmp_path: P
     assert not (folder / "test.sums").exists()
 
 
+@pytest.mark.parametrize("command", ["save", "check", "restore"])
+def test_a_git_failure_prints_gits_own_reason_and_exits_2(
+    command: str, project: Path, tmp_path: Path
+) -> None:
+    folder = tmp_path / "out"
+    folder.mkdir()
+    if command != "save":
+        assert run(project, "save", "test", str(folder)).returncode == 0
+    fake = tmp_path / "bin"
+    fake.mkdir()
+    git_script = fake / "git"
+    git_script.write_text("#!/bin/sh\nprintf 'boom \\303\\274 here\\n\\n' >&2\nexit 7\n")
+    git_script.chmod(0o755)
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT), command, "test", str(folder)],
+        cwd=project,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+        env={**os.environ, "PATH": f"{fake}{os.pathsep}{os.environ['PATH']}"},
+    )
+    assert result.returncode == 2
+    assert result.stderr == f"cannot {command}: git failed (exit 7): boom ü here\n"
+    assert "Traceback" not in result.stderr
+
+
 def test_each_lane_has_its_own_fingerprint_in_one_folder(project: Path, tmp_path: Path) -> None:
     assert run(project, "save", "code", str(tmp_path)).returncode == 0
     assert run(project, "save", "test", str(tmp_path)).returncode == 0

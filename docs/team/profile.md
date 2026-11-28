@@ -34,8 +34,8 @@ script in Scripts exists. Detailed conventions stay in `CLAUDE.md` and
 
 - source: `src/tq/`
 - scripts: `scripts/`
-- guard and gate scripts (outside the software engineer's lane): `scripts/claude_guard.py`, `scripts/guard_makers.py`, `scripts/guard_shell.py`, `scripts/check_traceability.py`, `scripts/run_gates.py`, `scripts/lane_fingerprint.py`, `scripts/guard_moves.py`
-- guard roles: the maker guard is `scripts/guard_makers.py` with `scripts/guard_moves.py`; the real-data guard's shell reading is `scripts/guard_shell.py`
+- guard and gate scripts (outside the software engineer's lane): `scripts/claude_guard.py`, `scripts/guard_makers.py`, `scripts/guard_shell.py`, `scripts/check_traceability.py`, `scripts/run_gates.py`, `scripts/lane_fingerprint.py`, `scripts/guard_moves.py`, `scripts/guard_embedded.py`
+- guard roles: the maker guard is `scripts/guard_makers.py` with `scripts/guard_moves.py`; the real-data guard's shell reading is `scripts/guard_shell.py` with `scripts/guard_embedded.py`
 - user-visible text (what the UX reviewer checks): `src/tq/cli/`, `src/tq/render.py`, `src/tq/domain/errors.py`, `src/tq/domain/due/`, `src/tq/storage/failures.py`, `README.md`
 - tests: `tests/`
 - architecture tests: `tests/unit/test_architecture.py`
@@ -64,7 +64,7 @@ script in Scripts exists. Detailed conventions stay in `CLAUDE.md` and
 - QA scratch space: `qa/scratch/`
 - team folder: `docs/team/`
 - estimates record: `docs/team/estimates.md`
-- watched at G2 (maker edits listed, B-37): `tests/unit/test_architecture.py`, `tests/unit/test_architecture_rules.py`, `tests/unit/test_coverage_gate.py`, `tests/unit/test_maker_lanes.py`, `tests/unit/test_guard_makers.py`, `tests/unit/test_claude_guard.py`, `tests/unit/test_team_docs.py`, `tests/unit/test_team_profile.py`, `tests/unit/test_traceability.py`, `tests/unit/test_arch_docs.py`, `tests/unit/test_backlog.py`, `tests/unit/test_qa_files.py`, `tests/unit/test_run_gates.py`, `tests/unit/test_lane_fingerprint.py`, `tests/unit/test_review_diff.py`, `scripts/architecture_candidates.py`, `scripts/arch_lib/`, `scripts/spec_review_candidates.py`, `scripts/qa_run.py`, `scripts/qa_lib/`, `scripts/agent_costs.py`, `scripts/team_lib/`, `scripts/review_diff.py`
+- watched at G2 (maker edits listed, B-37): `tests/unit/test_architecture.py`, `tests/unit/test_architecture_rules.py`, `tests/unit/test_coverage_gate.py`, `tests/unit/test_maker_lanes.py`, `tests/unit/test_guard_makers.py`, `tests/unit/test_claude_guard.py`, `tests/unit/test_team_docs.py`, `tests/unit/test_team_profile.py`, `tests/unit/test_traceability.py`, `tests/unit/test_arch_docs.py`, `tests/unit/test_backlog.py`, `tests/unit/test_plan.py`, `tests/unit/test_guard_embedded.py`, `tests/unit/test_qa_files.py`, `tests/unit/test_run_gates.py`, `tests/unit/test_lane_fingerprint.py`, `tests/unit/test_review_diff.py`, `scripts/architecture_candidates.py`, `scripts/arch_lib/`, `scripts/spec_review_candidates.py`, `scripts/qa_run.py`, `scripts/qa_lib/`, `scripts/agent_costs.py`, `scripts/team_lib/`, `scripts/review_diff.py`
 
 The QA engineer is black-box: it must not read the source or the tests above (ADR-12).
 The maker agents' write lanes (tests for the test engineer; source and scripts for the
@@ -79,7 +79,7 @@ software engineer) are set by the guard script, not by this file (ADR-19).
 - agent costs and work: `uv run python scripts/agent_costs.py` (`harvest`; `report` and `work` with `--change NAME`, `--since YYYY-MM-DD`; `report --run ID`; `work --item B-nn`)
 - gate command: `uv run python scripts/run_gates.py` (`--logs DIR`; makers run it with no options)
 - lane fingerprint: `uv run python scripts/lane_fingerprint.py` (`save`, `check` or `restore`, then `test` or `code`, then a folder)
-- review diff: `uv run python scripts/review_diff.py` (`full BASE OUT SNAPSHOT`; `since SNAPSHOT OUT`)
+- review diff: `uv run python scripts/review_diff.py` (`full BASE OUT SNAPSHOT`; `since SNAPSHOT OUT`; either with `-- PATH...` to limit it)
 - QA guard (a hook, not run by hand): `scripts/claude_guard.py`
 
 ## Test layers

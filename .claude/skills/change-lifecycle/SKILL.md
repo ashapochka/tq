@@ -192,9 +192,10 @@ Run these, in parallel where they do not depend on each other:
 - **Prompt audit.** When the change edits agent, skill or command files, or the team
   records agents read as instructions (roster, profile, lessons record), or the project
   instructions, conventions and workflow configuration the profile lists under Paths: a
-  general-purpose
-  agent on opus / high, named `[<change-name>] prompt-audit`, given the diff of those files
-  and their paths, told that it is read-only and may edit no file, to read them as
+  general-purpose agent on opus / high, named `[<change-name>] prompt-audit`, given the
+  diff of those files (written with the review-diff command's `full`, those paths after
+  `--`, and a snapshot file of its own in the scratchpad) and their paths, told that it is
+  read-only and may edit no file, to read them as
   `.claude/skills/diff-first-reading/SKILL.md` says, and to end with a work record.
 - **Mutations.** Run each mutation the code reviewer proposed, as `mutation-spot-check`
   describes. A surviving mutation is a `test-weakness` finding confirmed.
@@ -202,8 +203,13 @@ Run these, in parallel where they do not depend on each other:
 Then triage every finding from every agent by the **findings policy**, fix the auto-fix
 ones, rerun the gates, and rerun only the reviewer whose finding changed code, once. Every
 rerun reviewer, the prompt audit included, gets the review-diff command's diff since the
-snapshot (the prompt audit: of its files only, built by hand until the command can filter
-paths) and the list of findings fixed, not the whole diff again (L-15). The code reviewer's
+snapshot (the prompt audit: `since` that snapshot, with the same paths) and the list of
+findings fixed, not the whole diff again (L-15). As you triage QA's report, give each new
+open defect one field: `fixing: <change-name>` when this change fixes it, or while it waits
+for the user under "Decisions for you"; `deferred: B-nn` when it is classed backlog, naming
+a new backlog item that mentions the defect's ID. A dismissed defect becomes `wontfix` with
+a `reason`. The defect log's check refuses an open defect with neither field, and an open
+crash defect with only `fixing` still blocks archive. The code reviewer's
 rerun is told again whether an architecture review runs. When a fix changed code, also rerun
 the QA runner's scripted pass over every scenario (profile: Scripts, `--all`) and its defect
 check, and report both in G2: QA's exploration ran before the fixes (L-34). A second round of
@@ -291,7 +297,9 @@ a further request:
    change closes gets a `commits` line with the full 40-character hash of the commit from
    step 1, preceded by any earlier commit of this change's work (made on the user's
    request before CLOSE): each backlog item moved to Done, each defect it fixed, each
-   register entry it closed (profile: Paths; L-30).
+   register entry it closed (profile: Paths; L-30). A fixed defect QA has not verified also
+   gets `deferred: B-nn`, naming a new backlog item that mentions the defect, triggered by
+   the next QA run.
 3. Harvest with the agent costs script (profile: Scripts), and append the change's row to
    the estimates record (profile: Paths).
 4. Record in the lessons record every workflow correction the user gave during this change

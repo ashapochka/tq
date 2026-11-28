@@ -7,8 +7,9 @@ Four modes, routed here by ``claude_guard.decide``:
   and ``scripts/``, except the guard and gate scripts.
 * ``test-bash`` and ``code-bash``: each maker's Bash. Only the gates, each with an
   allow-list of reading options (selection, verbosity, reporting to the terminal), the gate
-  command with no options, read-only ``git``, and moves and deletes inside the maker's own
-  lane (``guard_moves``), without shell operators. Any other option is denied, whatever
+  command with no options, read-only ``git``, and moves, deletes and ruff's fixes and
+  formatting on paths inside the maker's own lane (``guard_moves.path_in_lane``), without
+  shell operators. Any other option is denied, whatever
   its spelling.
 
 The roots are written here, not read from the project profile: the profile grants no
@@ -22,7 +23,7 @@ from __future__ import annotations
 import shlex
 from pathlib import Path
 
-from guard_moves import move_allowed, shadows_standard_library
+from guard_moves import move_allowed, path_in_lane, shadows_standard_library
 from guard_shell import SHELL_OPERATORS, is_read_only_git
 
 MAKER_MODES = ("test-write", "code-write", "test-bash", "code-bash")
@@ -36,13 +37,15 @@ PROTECTED_SCRIPTS = (
     "scripts/run_gates.py",
     "scripts/lane_fingerprint.py",
     "scripts/guard_moves.py",
+    "scripts/guard_embedded.py",
 )
 GATE_COMMAND = ("uv", "run", "python", "scripts/run_gates.py")
 _BASH = (
     "may only run the gates with their reading options (uv run pytest with "
     "-q, -v, -x, -s, -l, -k, -m, -r..., --tb=, --maxfail=, --durations=, --cov, --no-cov, "
     "--lf, --ff; uv run ruff check --no-cache; uv run ruff format --check or --diff; "
-    "uv run mypy; uv run python scripts/check_traceability.py --all or --change), "
+    "uv run mypy; uv run ruff check --fix or uv run ruff format on paths inside the lane; "
+    "uv run python scripts/check_traceability.py --all or --change), "
     "uv run python scripts/run_gates.py with no options, read-only git, and git mv, "
     "git rm (-q, -r, -f, --) or rm (no options) on paths inside "
 )
@@ -64,6 +67,12 @@ REASONS = {
 # fixes code or installs packages cannot slip through under another spelling.
 # Words that do not start with "-" (paths, test ids, option values) are allowed.
 _FORMAT = ("uv", "run", "ruff", "format")
+_CHECK = ("uv", "run", "ruff", "check")
+# Ruff's writing forms (design D4): each with its only options; every path must be in the lane.
+_RUFF_WRITES: dict[tuple[str, ...], tuple[frozenset[str], tuple[str, ...]]] = {
+    _CHECK: (frozenset({"--fix", "--no-cache", "--show-fixes", "--statistics"}), ("--select=",)),
+    _FORMAT: (frozenset({"--no-cache"}), ()),
+}
 _GATES: dict[tuple[str, ...], tuple[frozenset[str], tuple[str, ...]]] = {
     ("uv", "run", "pytest"): (
         frozenset(
@@ -85,7 +94,7 @@ _GATES: dict[tuple[str, ...], tuple[frozenset[str], tuple[str, ...]]] = {
         ),
         ("-r", "--tb=", "--maxfail=", "--durations="),
     ),
-    ("uv", "run", "ruff", "check"): (
+    _CHECK: (
         frozenset({"--no-cache", "--statistics", "--show-fixes"}),
         ("--output-format=",),
     ),
@@ -146,7 +155,8 @@ def _command_allowed(
         return False
     if tuple(words) == GATE_COMMAND:
         return True
-    if move_allowed(words, project, roots, protected):
+    lane = (project, roots, protected)
+    if move_allowed(words, *lane) or _ruff_writes_in_lane(words, *lane):
         return True
     for gate, (flags, prefixes) in _GATES.items():
         if tuple(words[: len(gate)]) != gate:
@@ -160,3 +170,23 @@ def _command_allowed(
 def _options_allowed(words: list[str], flags: frozenset[str], prefixes: tuple[str, ...]) -> bool:
     """True if every option among ``words`` is one of ``flags`` or starts with a prefix."""
     return all(word in flags or word.startswith(prefixes) for word in words if word.startswith("-"))
+
+
+def _ruff_writes_in_lane(
+    words: list[str], project: Path, roots: tuple[str, ...], protected: tuple[str, ...]
+) -> bool:
+    """True for ``ruff check --fix`` or ``ruff format`` (without ``--check`` or ``--diff``)
+    with only its allowed options and at least one path, every path inside the lane."""
+    form = tuple(words[:4])
+    if form == _CHECK and "--fix" not in words:
+        return False
+    if form not in _RUFF_WRITES:
+        return False
+    flags, prefixes = _RUFF_WRITES[form]
+    rest = words[4:]
+    paths = [word for word in rest if not word.startswith("-")]
+    return (
+        bool(paths)
+        and _options_allowed(rest, flags, prefixes)
+        and all(path_in_lane(path, project, roots, protected) for path in paths)
+    )

@@ -30,7 +30,10 @@ def shadows_standard_library(target: Path, project: Path) -> bool:
 
     The guard and gate scripts run with ``scripts/`` first on ``sys.path``, so a file
     ``scripts/hashlib.py`` or a folder ``scripts/json/`` would be imported instead of the
-    real module in the Lead's own runs.
+    real module in the Lead's own runs. The name's stem counts, whatever follows its first
+    dot: ``scripts/json.py``, ``scripts/json.pyc``,
+    ``scripts/json.cpython-311-x86_64-linux-gnu.so`` and a folder ``scripts/json/`` are all
+    refused, since Python imports each of them as ``json``.
     """
     scripts = (project / SCRIPTS_ROOT).resolve()
     if not target.is_relative_to(scripts) or target == scripts:
@@ -51,9 +54,7 @@ def move_allowed(
         protected: Scripts inside the roots that the maker may not touch.
     """
     paths = _paths(words)
-    if any(GLOB_CHARACTERS & set(path) for path in paths):
-        return False
-    return bool(paths) and all(_in_lane(path, project, roots, protected) for path in paths)
+    return bool(paths) and all(path_in_lane(path, project, roots, protected) for path in paths)
 
 
 def _paths(words: list[str]) -> list[str]:
@@ -83,8 +84,17 @@ def _git_rm_paths(words: list[str]) -> list[str]:
     return paths
 
 
-def _in_lane(path: str, project: Path, roots: tuple[str, ...], protected: tuple[str, ...]) -> bool:
-    """True if ``path`` is strictly inside a root and holds no protected script."""
+def path_in_lane(
+    path: str, project: Path, roots: tuple[str, ...], protected: tuple[str, ...]
+) -> bool:
+    """True if a maker may move, delete or let ruff rewrite ``path`` (design D4).
+
+    ``path`` is relative to ``project`` (or absolute). It must have no glob character, be
+    strictly inside one of ``roots``, hold no ``protected`` script and not shadow a
+    standard-library module.
+    """
+    if GLOB_CHARACTERS & set(path):
+        return False
     target = (project / path).resolve()
     if any((project / name).resolve().is_relative_to(target) for name in protected):
         return False

@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from claude_guard import decide
+from guard_shell import runs_tq_without_sandbox
 
 PROJECT = Path(__file__).resolve().parents[2]
 SCRIPT = PROJECT / "scripts" / "claude_guard.py"
@@ -158,6 +159,75 @@ HEREDOC = "cat > src/tq/cli/x.py <<'EOF'\nit's the file\nsee src/tq/\nfrom tq im
 )
 def test_an_unsplittable_command_that_only_names_tq_does_not_ask(command: str) -> None:
     assert decide("real-database", bash(command), PROJECT).kind == "none", command
+
+
+@pytest.mark.parametrize(
+    ("command", "runs_tq"),
+    [
+        ("cat > notes.md <<'EOF'\ntq add milk\nit's here\nEOF", False),
+        ("cat > notes.md <<EOF\ntq list\nEOF\ntq list", True),
+        ("bash <<'EOF'\ntq list\nEOF", True),
+        ('uv run python - <<\'EOF\'\nimport subprocess; subprocess.run(["tq", "list"])\nEOF', True),
+        ("git commit -m \"$(cat <<'EOF'\nRun tq list to see it\nEOF\n)\"", False),
+        ("echo 'tq list'", False),
+        ('echo "tq list"', False),
+        ("grep -n 'tq add' README.md", False),
+        ("bash -c 'tq list'", True),
+        ('sh -c "cd /x && tq list"', True),
+        ("eval 'tq list'", True),
+        ("python3 -c 'import subprocess; subprocess.run([\"tq\"])'", True),
+        ("python3 -c 'print(\"src/tq/x.py\")'", False),
+        ('echo "$(tq list)"', True),
+        ("echo '$(tq list)'", False),
+        ('echo "today: `tq list`"', True),
+        (r'echo "today: \`tq list\`"', False),
+        ("ls | xargs -n1 tq rm", True),
+        ("timeout 5 tq list", True),
+        (r"find . -name x -exec tq list \;", True),
+        ("XDG_DATA_HOME=/tmp/x bash -c 'tq list'", False),
+        # the edge rows of D3
+        ('cat <<EOF "unclosed\ntq list\nEOF', True),
+        ("cat > f <<-EOF\n\ttq list\n\tEOF\necho done", False),
+        ('echo "a <<EOF"\ntq list', True),
+        ('echo "$( (tq list) )"', True),
+        ('echo "$(tq list"', True),
+        ('echo "`tq list"', True),
+        ("FOO=1", False),
+        ("bash -x script.sh", False),
+        ("bash -x -c 'tq list'", True),
+        ("bash -lc 'tq list'", True),
+        ("bash -c", False),
+        ("timeout 5", False),
+        ("xargs -n 1 tq rm", True),
+        ("timeout -s KILL 5 tq list", True),
+        # corrected during apply (F-01 to F-04)
+        ("cat > f <<EOF\ntoday: $(tq list)\nEOF", True),
+        ("cat > f <<EOF\ntoday: `tq list`\nEOF", True),
+        ("cat > f <<'EOF'\ntoday: $(tq list)\nEOF", False),
+        ('cat > f <<"EOF"\ntoday: $(tq list)\nEOF', False),
+        ("# note\ntq list", True),
+        ("echo a#b; tq list", True),
+        ("timeout --signal KILL 5 tq list", True),
+        ("xargs --max-args 1 tq rm", True),
+        ("nice -n 10 tq list", True),
+        ("sudo -u me tq list", True),
+        ("env -u HOME tq list", True),
+        ("exec -a name tq list", True),
+        (r"find . -execdir tq list \;", True),
+        (r"find . -ok tq rm {} \;", True),
+        (r"find . -okdir tq rm {} \;", True),
+        # corrected again after the G2 report (F-10, F-11)
+        ("cat > notes.md <<EOF\nIt's done: $(tq list)\nEOF", True),
+        ("cat > f <<EOF\necho '$(tq list)'\nEOF", True),
+        ("cat > f <<EOF\nIt's done: \\$(tq list)\nEOF", False),
+        ("tq list  # not XDG_DATA_HOME=/tmp/x", True),
+        ("XDG_DATA_HOME=/tmp/x tq list  # sandboxed", False),
+    ],
+)
+def test_the_real_data_guard_reads_quoted_text_and_here_documents_as_data(
+    command: str, runs_tq: bool
+) -> None:
+    assert runs_tq_without_sandbox(command) is runs_tq, command
 
 
 def test_other_tools_are_left_alone_by_the_project_hook() -> None:

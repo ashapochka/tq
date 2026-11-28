@@ -5,6 +5,7 @@ subprocess. The tests give fake gates (small ``python -c`` commands) to ``run_al
 ``report``; ``main`` is tested with ``GATES`` replaced, and the real gates are never run.
 """
 
+import locale
 import re
 import shlex
 import sys
@@ -131,6 +132,18 @@ def test_the_output_of_a_gate_is_decoded_with_replacement(tmp_path: Path) -> Non
     found = run_gate(py("g", code), tmp_path, tmp_path / "g.log")
     assert found.status == "ok"
     assert found.output == "ok�\n"
+
+
+def test_the_output_of_a_gate_is_read_as_utf8_whatever_the_locale(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(locale, "getpreferredencoding", lambda do_setlocale=True: "ascii")
+    monkeypatch.setattr(locale, "getencoding", lambda: "ascii")
+    log = tmp_path / "g.log"
+    code = "import sys; sys.stdout.buffer.write('✓ é\\n'.encode('utf-8'))"
+    found = run_gate(py("g", code), tmp_path, log)
+    assert (found.status, found.output) == ("ok", "✓ é\n")
+    assert log.read_text(encoding="utf-8") == "✓ é\n"
 
 
 # --- all gates --------------------------------------------------------------------

@@ -66,10 +66,12 @@ def run_gate(gate: Gate, cwd: Path, log: Path) -> Result:
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
+            encoding="utf-8",
             errors="replace",
             check=False,
         )
-        status, output = ("ok" if done.returncode == 0 else "FAIL"), done.stdout
+        status = "ok" if done.returncode == 0 else "FAIL"
+        output = done.stdout
     except OSError as error:  # the program is missing or cannot be started
         status, output = "FAIL", f"cannot run {gate.argv[0]}: {error}\n"
     seconds = time.monotonic() - start

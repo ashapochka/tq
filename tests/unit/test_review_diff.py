@@ -198,6 +198,104 @@ def test_since_leaves_out_openspec_changes_and_the_real_index_alone(
     assert git(repo, "diff", "--cached", "--name-only") == ""
 
 
+# --- the path filter --------------------------------------------------------------------
+
+
+def test_full_with_paths_limits_the_diff_and_the_counts_to_them(repo: Path, tmp_path: Path) -> None:
+    edit(repo)
+    out, snap = tmp_path / "d.diff", tmp_path / "snap"
+    result = run(repo, "full", "HEAD", str(out), str(snap), "--", "a.txt")
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == f"wrote {out}: 1 files, +2 -1"
+    diff = out.read_text(encoding="utf-8")
+    assert "+TWO" in diff
+    assert "new.txt" not in diff
+
+
+def test_full_with_paths_still_leaves_out_openspec_changes(repo: Path, tmp_path: Path) -> None:
+    edit(repo)
+    out, snap = tmp_path / "d.diff", tmp_path / "snap"
+    result = run(repo, "full", "HEAD", str(out), str(snap), "--", "a.txt", "openspec")
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == f"wrote {out}: 1 files, +2 -1"
+    diff = out.read_text(encoding="utf-8")
+    assert "a.txt" in diff
+    assert "openspec/changes" not in diff
+
+
+def test_full_with_paths_snapshots_the_whole_tree(repo: Path, tmp_path: Path) -> None:
+    edit(repo)
+    out, snap = tmp_path / "d.diff", tmp_path / "snap"
+    result = run(repo, "full", "HEAD", str(out), str(snap), "--", "a.txt")
+    assert result.returncode == 0, result.stderr
+    tree = snap.read_text(encoding="utf-8").strip()
+    assert "new.txt" in git(repo, "ls-tree", "-r", "--name-only", tree).split()
+    assert "new.txt" not in out.read_text(encoding="utf-8")  # the diff is limited, the tree is not
+
+
+def test_since_with_paths_limits_the_diff_and_the_counts_to_them(
+    repo: Path, tmp_path: Path
+) -> None:
+    snap = tmp_path / "snap"
+    run(repo, "full", "HEAD", str(tmp_path / "first.diff"), str(snap), "--", "a.txt")
+    put(repo, "a.txt", "one\ntwo\nthree\n")
+    put(repo, "later.txt", "late\n")
+    put(repo, "openspec/changes/c/tasks.md", "- [x] later\n")
+    out = tmp_path / "fix.diff"
+    result = run(repo, "since", str(snap), str(out), "--", "later.txt", "openspec")
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == f"wrote {out}: 1 files, +1 -0"
+    diff = out.read_text(encoding="utf-8")
+    assert "+late" in diff
+    assert "three" not in diff
+    assert "openspec/changes" not in diff
+
+
+def test_since_may_use_other_paths_than_full_did(repo: Path, tmp_path: Path) -> None:
+    edit(repo)
+    snap = tmp_path / "snap"
+    run(repo, "full", "HEAD", str(tmp_path / "first.diff"), str(snap), "--", "a.txt")
+    put(repo, "new.txt", "x\ny\nz\n")
+    out = tmp_path / "fix.diff"
+    result = run(repo, "since", str(snap), str(out), "--", "new.txt")
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == f"wrote {out}: 1 files, +1 -0"
+    assert "+z" in out.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("mode", ["full", "since"])
+def test_a_path_matching_nothing_gives_an_empty_diff(repo: Path, tmp_path: Path, mode: str) -> None:
+    edit(repo)
+    out, snap = tmp_path / "d.diff", tmp_path / "snap"
+    if mode == "full":
+        args = ["full", "HEAD", str(out), str(snap), "--", "no/such/path"]
+    else:
+        run(repo, "full", "HEAD", str(tmp_path / "first.diff"), str(snap))
+        put(repo, "b.txt", "b\n")
+        args = ["since", str(snap), str(out), "--", "no/such/path"]
+    result = run(repo, *args)
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == f"wrote {out}: 0 files, +0 -0"
+    assert out.read_text(encoding="utf-8") == ""
+
+
+def test_pathspec_without_paths_is_the_whole_tree_less_openspec_changes() -> None:
+    assert review_diff.pathspec(()) == ("--", ".", ":!openspec/changes")
+
+
+def test_pathspec_with_paths_names_them_and_still_excludes_openspec_changes() -> None:
+    assert review_diff.pathspec(["a.txt", "src"]) == ("--", "a.txt", "src", ":!openspec/changes")
+
+
+def test_write_diff_with_paths_counts_only_those_paths(repo: Path, tmp_path: Path) -> None:
+    old = review_diff.snapshot_tree(repo)
+    put(repo, "a.txt", "one\nTWO\nthree\n")
+    put(repo, "new.txt", "x\ny\n")
+    out = tmp_path / "d.diff"
+    counts = review_diff.write_diff(repo, old, review_diff.snapshot_tree(repo), out, ["new.txt"])
+    assert counts == (1, 2, 0)
+
+
 # --- exit status 2 ----------------------------------------------------------------------
 
 

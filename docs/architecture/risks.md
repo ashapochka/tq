@@ -70,3 +70,14 @@ says `without a commit` in its mitigation and needs no commits line.
 - owner: Lead
 - review: when the build backend, the package layout or the install method changes, or a user reports the message
 - links: QS-04, ADR-22, ADR-01
+
+## RK-06 The real-data guard knows a fixed list of ways one command runs another
+- status: open
+- likelihood: low
+- impact: high
+- since: 2026-11-27, fix-lead-commands
+- statement: If an agent runs `tq` through a command runner the guard does not list (such as `parallel`, `watch`, `env -S` or `ssh localhost`), then the guard lets it through and the run opens, and may upgrade, the user's real task database.
+- mitigation: reduce: the guard reads wrappers, shells' `-c`, `eval`, `python -c`, `xargs`, `timeout`, `find -exec` and command substitutions (fix-lead-commands); CLAUDE.md's rule and the throwaway data directory are the real protection, the guard catches accidents
+- owner: Lead
+- review: when a session shows a new way of running a command, or after any near miss against the real database
+- links: ADR-19, B-46

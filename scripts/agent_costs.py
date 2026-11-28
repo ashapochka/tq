@@ -81,8 +81,7 @@ def harvest(args: argparse.Namespace) -> int:
     new: list[csvfile.Row] = []
     new_records: list[csvfile.Row] = []
     unpriced: set[str] = set()
-    runs = 0
-    skipped = 0
+    runs = skipped = 0
     for run in transcripts.runs(project, args.repo):
         rows, missing = ledger.rows_for(run, prices)
         new += rows
@@ -91,8 +90,19 @@ def harvest(args: argparse.Namespace) -> int:
             new_records.append(work.row_for(run))
         runs += 1
         skipped += run.skipped
-    ledger.write_ledger(args.ledger, ledger.merge(existing, new))
-    work.write_records(args.records, work.merge(existing_records, new_records))
+    try:
+        ledger.write_ledger(args.ledger, ledger.merge(existing, new))
+    except OSError as error:
+        print(f"cannot write the ledger: {error}; nothing was written")
+        return 3
+    try:
+        work.write_records(args.records, work.merge(existing_records, new_records))
+    except OSError as error:
+        print(
+            f"cannot write the work records: {error}; "
+            "the ledger was written, so run harvest again to finish"
+        )
+        return 3
     print(
         f"harvested {runs} runs into {len(new)} rows; skipped {skipped} unreadable lines or blocks"
     )

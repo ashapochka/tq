@@ -76,7 +76,8 @@ heading.
 - scenario: QA-031
 - fixed-in: <change name>              (fixed or verified; archived, or in progress)
 - commits: <hash>[, <hash>]            (fixed or verified: the full 40-character hashes of the commits with the fix, added at the change's CLOSE; required once that change is archived)
-- deferred: B-18                       (an open defect knowingly postponed: needs a backlog item)
+- fixing: <change name>                (an open defect being fixed in a change in progress; replaced by fixed-in once fixed)
+- deferred: B-18                       (an open defect knowingly postponed, or a fixed one whose change is archived and which QA has not verified: an open backlog item that names this defect)
 - reason: why                          (wontfix)
 ```
 
@@ -85,6 +86,14 @@ message; `rough` is cosmetic or ergonomic. IDs are never reused. An open or wont
 scenario carries `@known D-nn`; once fixed, the tag is removed. A fix starts with a failing
 automated test in the project's test layers; QA verifies it on the installed command.
 An open `crash` defect that is not deferred blocks archive (`--check-defects`).
+
+Every outstanding defect names where its work is (B-36): an open one has `deferred` or
+`fixing` (not both), and a fixed one whose change is archived has `deferred` while it
+waits for QA. The QA engineer logs a new defect with neither; the Lead adds one when it
+triages QA's report. When QA verifies a fix, it sets `verified` and removes the
+`deferred` line; the Lead then closes that backlog item, or drops the defect from it, when
+it reads QA's report. `tests/unit/test_qa_files.py` checks these fields, and
+that the backlog item each `deferred` names mentions the defect.
 
 ## What the QA engineer does and does not do
 

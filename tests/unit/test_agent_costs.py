@@ -1005,6 +1005,39 @@ def test_the_harvest_message_counts_unreadable_lines_or_blocks(
 # --- the first call of a run -----------------------------------------------------
 
 
+def test_a_failed_ledger_write_says_nothing_was_written_and_exits_with_3(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    args = setup_home(tmp_path)
+
+    def fail(path: Path, rows: list[dict[str, str]]) -> None:
+        raise OSError(f"{path}: disk full")
+
+    monkeypatch.setattr(ledger, "write_ledger", fail)
+    assert script.main(["harvest", *args]) == 3
+    assert capsys.readouterr().out.splitlines() == [
+        f"cannot write the ledger: {tmp_path / 'runs.csv'}: disk full; nothing was written"
+    ]
+    assert not (tmp_path / "work.csv").exists()
+
+
+def test_a_failed_work_records_write_says_to_run_harvest_again_and_exits_with_3(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    args = setup_home(tmp_path)
+
+    def fail(path: Path, rows: list[dict[str, str]]) -> None:
+        raise OSError(f"{path}: disk full")
+
+    monkeypatch.setattr(work, "write_records", fail)
+    assert script.main(["harvest", *args]) == 3
+    assert capsys.readouterr().out.splitlines() == [
+        f"cannot write the work records: {tmp_path / 'work.csv'}: disk full; "
+        "the ledger was written, so run harvest again to finish"
+    ]
+    assert (tmp_path / "runs.csv").exists()
+
+
 def test_first_call_tokens_adds_input_cache_read_and_cache_writes_of_the_first_response(
     tmp_path: Path,
 ) -> None:

@@ -9,9 +9,10 @@ from pathlib import Path
 
 import pytest
 
+import guard_moves
 from claude_guard import decide
-from guard_makers import CODE_ROOTS, MAKER_MODES, PROTECTED_SCRIPTS, REASONS
-from guard_moves import move_allowed
+from guard_makers import CODE_ROOTS, MAKER_MODES, PROTECTED_SCRIPTS, REASONS, TEST_ROOTS
+from guard_moves import move_allowed, shadows_standard_library
 
 PROJECT = Path(__file__).resolve().parents[2]
 BASH_MODES = ["test-bash", "code-bash"]
@@ -76,6 +77,7 @@ def test_the_software_engineer_may_write_source_and_scripts(path: str) -> None:
         "scripts/run_gates.py",
         "scripts/lane_fingerprint.py",
         "scripts/guard_moves.py",
+        "scripts/guard_embedded.py",
         "src",
         "src/other.py",
     ],
@@ -164,7 +166,6 @@ def test_a_maker_may_run_the_gates_and_read_only_git(mode: str, command: str) ->
         "uv run ruff check --unsafe-fixes",
         "uv run ruff check --add-noqa",
         "uv run ruff format",
-        "uv run ruff format src/tq/service.py",
         "uv add requests",
         "uv sync",
         "uv run --with requests pytest",
@@ -441,3 +442,174 @@ def test_a_folder_that_holds_a_protected_script_is_not_deletable_directly() -> N
 )
 def test_malformed_input_is_denied(mode: str, payload: object) -> None:
     assert kind(mode, payload) == "deny"
+
+
+# --- D4: ruff's writing forms on the maker's own paths ----------------------------------
+
+TEST_RUFF_WRITES = [
+    "uv run ruff check --fix tests/unit/test_a.py",
+    "uv run ruff check --fix --no-cache --show-fixes --statistics tests/unit tests/support/a.py",
+    "uv run ruff check --fix --select=E,F tests/unit/test_a.py",
+    "uv run ruff format tests/unit/test_a.py",
+    "uv run ruff format --no-cache tests/unit/test_a.py tests/support/b.py",
+]
+CODE_RUFF_WRITES = [
+    "uv run ruff check --fix src/tq/service.py",
+    "uv run ruff check --fix --no-cache --show-fixes --statistics src/tq/cli scripts/qa_run.py",
+    "uv run ruff check --fix --select=I scripts/qa_lib",
+    "uv run ruff format src/tq/service.py",
+    "uv run ruff format --no-cache scripts/qa_run.py src/tq/cli",
+]
+
+
+@pytest.mark.parametrize("command", TEST_RUFF_WRITES)
+def test_the_test_engineer_may_run_ruffs_writing_forms_on_test_paths(command: str) -> None:
+    assert kind("test-bash", bash(command)) == "allow", command
+
+
+@pytest.mark.parametrize("command", CODE_RUFF_WRITES)
+def test_the_software_engineer_may_run_ruffs_writing_forms_on_code_paths(command: str) -> None:
+    assert kind("code-bash", bash(command)) == "allow", command
+
+
+@pytest.mark.parametrize("command", CODE_RUFF_WRITES)
+def test_the_test_engineer_may_not_run_ruffs_writing_forms_on_code_paths(command: str) -> None:
+    assert kind("test-bash", bash(command)) == "deny", command
+
+
+@pytest.mark.parametrize("command", TEST_RUFF_WRITES)
+def test_the_software_engineer_may_not_run_ruffs_writing_forms_on_test_paths(command: str) -> None:
+    assert kind("code-bash", bash(command)) == "deny", command
+
+
+@pytest.mark.parametrize(
+    ("mode", "command"),
+    [
+        ("test-bash", "uv run ruff check --fix"),
+        ("test-bash", "uv run ruff check --fix --no-cache"),
+        ("test-bash", "uv run ruff format"),
+        ("test-bash", "uv run ruff format --no-cache"),
+        ("test-bash", "uv run ruff check --fix src/tq/service.py"),
+        ("test-bash", "uv run ruff format src/tq/service.py"),
+        ("test-bash", "uv run ruff format tests/unit/a.py scripts/a.py"),
+        ("test-bash", "uv run ruff format ../a.py"),
+        ("test-bash", "uv run ruff check --fix tests"),
+        ("test-bash", "uv run ruff format tests/"),
+        ("test-bash", "uv run ruff check --fix tests/unit/*.py"),
+        ("test-bash", "uv run ruff format tests/unit/test_?.py"),
+        ("test-bash", "uv run ruff format tests/unit/test_[ab].py"),
+        ("test-bash", "uv run ruff check --fix --unsafe-fixes tests/unit/a.py"),
+        ("test-bash", "uv run ruff check --fix --preview tests/unit/a.py"),
+        ("test-bash", "uv run ruff check --fix --select ALL tests/unit/a.py"),
+        ("test-bash", "uv run ruff check --fix --output-format=concise tests/unit/a.py"),
+        ("test-bash", "uv run ruff check --fix --config fix=true tests/unit/a.py"),
+        ("test-bash", "uv run ruff check --fix --add-noqa tests/unit/a.py"),
+        ("test-bash", "uv run ruff format --preview tests/unit/a.py"),
+        ("test-bash", "uv run ruff format --config x tests/unit/a.py"),
+        ("test-bash", "uv run ruff format --output-file x tests/unit/a.py"),
+        ("test-bash", "uv run ruff format tests/unit/a.py; rm x"),
+        ("code-bash", "uv run ruff check --fix"),
+        ("code-bash", "uv run ruff format"),
+        ("code-bash", "uv run ruff format --no-cache"),
+        ("code-bash", "uv run ruff check --fix tests/unit/a.py"),
+        ("code-bash", "uv run ruff format src/tq/a.py tests/unit/a.py"),
+        ("code-bash", "uv run ruff check --fix src/tq"),
+        ("code-bash", "uv run ruff format scripts"),
+        ("code-bash", "uv run ruff format src"),
+        ("code-bash", "uv run ruff check --fix scripts/guard_shell.py"),
+        ("code-bash", "uv run ruff format scripts/claude_guard.py"),
+        ("code-bash", "uv run ruff format src/tq/a.py scripts/run_gates.py"),
+        ("code-bash", "uv run ruff format scripts/json.pyc"),
+        ("code-bash", "uv run ruff check --fix src/tq/*.py"),
+        ("code-bash", "uv run ruff format scripts/qa_?.py"),
+        ("code-bash", "uv run ruff check --fix --unsafe-fixes src/tq/a.py"),
+        ("code-bash", "uv run ruff check --fix --preview src/tq/a.py"),
+        ("code-bash", "uv run ruff check --fix --select ALL src/tq/a.py"),
+        ("code-bash", "uv run ruff format --preview src/tq/a.py"),
+    ],
+)
+def test_ruffs_writing_forms_are_denied_without_a_path_in_the_lane_or_with_other_options(
+    mode: str, command: str
+) -> None:
+    decision = decide(mode, bash(command), PROJECT)
+    assert decision.kind == "deny", command
+    assert "gates" in decision.reason
+
+
+@pytest.mark.parametrize("mode", BASH_MODES)
+@pytest.mark.parametrize(
+    "command",
+    [
+        "uv run ruff format --check --no-cache tests/unit/a.py",
+        "uv run ruff format --diff src/tq/a.py",
+        "uv run ruff format --check src",
+        "uv run ruff check --no-cache tests/unit/a.py",
+        "uv run ruff check --statistics --show-fixes src/tq/service.py",
+    ],
+)
+def test_ruffs_reading_forms_are_unchanged_and_take_any_path(mode: str, command: str) -> None:
+    assert kind(mode, bash(command)) == "allow", command
+
+
+@pytest.mark.parametrize("mode", ["test-bash", "code-bash"])
+def test_the_bash_reason_names_ruffs_writing_forms(mode: str) -> None:
+    assert (
+        "uv run mypy; uv run ruff check --fix or uv run ruff format on paths inside the lane; "
+        "uv run python scripts/check_traceability.py"
+    ) in REASONS[mode]
+
+
+def test_path_in_lane_is_public_and_takes_a_path_inside_a_root() -> None:
+    assert guard_moves.path_in_lane("tests/unit/a.py", PROJECT, TEST_ROOTS, ())
+    assert guard_moves.path_in_lane("src/tq/a.py", PROJECT, CODE_ROOTS, PROTECTED_SCRIPTS)
+    assert guard_moves.path_in_lane(str(PROJECT / "scripts/a.py"), PROJECT, CODE_ROOTS, ())
+
+
+@pytest.mark.parametrize(
+    ("path", "roots", "protected"),
+    [
+        ("tests", TEST_ROOTS, ()),
+        ("src/tq", CODE_ROOTS, ()),
+        ("src/tq/a.py", TEST_ROOTS, ()),
+        ("tests/unit/a.py", CODE_ROOTS, ()),
+        ("../a.py", TEST_ROOTS, ()),
+        ("scripts/guard_shell.py", CODE_ROOTS, PROTECTED_SCRIPTS),
+        ("scripts", CODE_ROOTS, PROTECTED_SCRIPTS),
+        ("tests/unit/*.py", TEST_ROOTS, ()),
+        ("src/tq/a?.py", CODE_ROOTS, ()),
+        ("tests/unit/[ab].py", TEST_ROOTS, ()),
+        ("scripts/json.pyc", CODE_ROOTS, ()),
+    ],
+)
+def test_path_in_lane_refuses_the_root_other_lanes_protected_scripts_globs_and_shadows(
+    path: str, roots: tuple[str, ...], protected: tuple[str, ...]
+) -> None:
+    assert not guard_moves.path_in_lane(path, PROJECT, roots, protected)
+
+
+# --- D5: any extension counts for a standard-library name in scripts/ --------------------
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "json.pyc",
+        "json.cpython-311-x86_64-linux-gnu.so",
+        "json",
+        "hashlib.pyd",
+        "hashlib.cpython-312-darwin.so",
+    ],
+)
+def test_a_stdlib_name_with_any_extension_in_scripts_is_refused(name: str) -> None:
+    # Boundary guard; the mutation first.split(".", 1)[0] -> first.removesuffix(".py") fails it.
+    target = PROJECT / "scripts" / name
+    assert shadows_standard_library(target, PROJECT)
+    assert kind("code-write", write(str(target))) == "deny", name
+    assert kind("code-bash", bash(f"rm scripts/{name}")) == "deny", name
+    assert kind("code-bash", bash(f"git mv src/tq/a.py scripts/{name}")) == "deny", name
+
+
+@pytest.mark.parametrize("name", ["jsonx.pyc", "qa_run.cpython-311-x86_64-linux-gnu.so"])
+def test_a_name_that_is_not_a_stdlib_stem_is_not_a_shadow(name: str) -> None:
+    assert not shadows_standard_library(PROJECT / "scripts" / name, PROJECT)
+    assert kind("code-write", write(str(PROJECT / "scripts" / name))) == "allow", name

@@ -85,7 +85,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         return _run(args.command, args.lane, args.dir, Path.cwd())
-    except (OSError, subprocess.CalledProcessError) as error:
+    except subprocess.CalledProcessError as error:
+        reason = error.stderr.decode("utf-8", errors="replace").strip()
+        print(
+            f"cannot {args.command}: git failed (exit {error.returncode}): {reason}",
+            file=sys.stderr,
+        )
+        return 2
+    except OSError as error:
         print(f"cannot {args.command}: {error}", file=sys.stderr)
         return 2
 
