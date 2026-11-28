@@ -33,7 +33,7 @@ Last updated: 2026-11-28, at the CLOSE of review-test-suite.
 - Every open backlog item appears exactly once, in a row, under "Parked" or under
   "Not yet placed".
 
-Planned changes still to do (rows 11 to 21): $193-354 and 260-645 minutes from G1
+Planned changes still to do (rows 11 to 21): $200-368 and 270-670 minutes from G1
 to G2, PROPOSE not included (grooming after retro R-04, 2026-11-28; the time ranges lowered
 by R-04's comparison of estimates with actuals, L-28; rows 11 to 14 set at the CLOSE of
 review-test-suite).
@@ -70,8 +70,8 @@ One defect is open: D-11 (minor), deferred to B-68 in settle-database-failures.
 |---|---|---|---|---|---|---|---|
 | 15 | split-due-expressions | B-01 | planned | large | 25-45 | 25-70 | The due-expression grammar becomes its own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
 | 16 | close-spec-gaps | B-52, B-69 | planned | large | 18-34 | 25-60 | The rm/restore boundaries, multi-ID cases, ID non-reuse and priority Purpose; the views' tie order, rules stated twice and error-message checks from the review of 2026-11-28 |
-| 17 | settle-database-failures | B-68, B-71 | planned | medium | 12-26 | 20-50 | A damaged, newer or blocked task database gets its scenario and advice and names its file (D-11); whether a reading command waits for another program's write lock is decided and specified |
-| 18 | polish-cli-wording | B-61, B-63 | planned | medium | 15-28 | 20-45 | The command-line wording polish left by settle-add-and-due-behavior, and its five minor code points |
+| 17 | settle-database-failures | B-68, B-71, B-85 | planned | medium | 16-34 | 25-65 | A damaged, newer or blocked task database gets its scenario and advice and names its file (D-11); whether a reading command waits for another program's write lock is decided and specified; the data location defined and its `/mnt` refusal completed |
+| 18 | polish-cli-wording | B-61, B-63, B-86 | planned | medium | 18-34 | 25-55 | The command-line wording polish left by settle-add-and-due-behavior, and its five minor code points; `tq --help`, an unknown command and a bare `tq when` specified |
 
 ## Wave 4: features
 
@@ -180,6 +180,14 @@ One defect is open: D-11 (minor), deferred to B-68 in settle-database-failures.
   - B-84 (the guard allowance, "not now") is parked.
 
   tune-test-engineer-briefs is now `next`.
+- 2026-11-28, after the second whole-spec review of that day: the user approved deferring its
+  six minor findings:
+  - B-85 (F-03 to F-06, the data location and its `/mnt` refusal) joins
+    settle-database-failures, which changes how storage opens that location; re-estimated
+    $16-34, 25-65 min;
+  - B-86 (F-01, F-02: `tq --help`, an unknown command, a bare `tq when`) joins
+    polish-cli-wording, the command-line change, rather than close-spec-gaps, which would
+    then pass the costliest change so far; re-estimated $18-34, 25-55 min.
 
 ## Done
 

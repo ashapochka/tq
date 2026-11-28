@@ -271,6 +271,28 @@ not work in progress (that is an OpenSpec change).
 - why: the hook denied 26 Bash calls in six test-engineer runs; B-74 first gives the agent working replacements, and widening a security guard is worth it only if denials stay
 - added: 2026-11-28
 
+### B-85 The data location and its `/mnt` refusal: define the term, name the stream, cover every command, update the Purpose
+- kind: spec
+- trigger: the change settle-database-failures (wave 3 of the plan, placed after the whole-spec review of 2026-11-28)
+- estimate: small, $4-8, 10-25 min; wording in two specs, two scenarios and their tests
+- origin: the whole-spec review of 2026-11-28 (second run, `docs/reviews/spec-review/2026-11-28-all-2.md`, F-03 to F-06)
+- why: these are gaps in the failure-reporting and task-capture specs:
+  - F-04: "the data location" is never defined, nor how `XDG_DATA_HOME` sets it, so a test writer guesses how to make the GIVEN true; define it once (the folder `tq` under `XDG_DATA_HOME`, or under `~/.local/share`) with a scenario that finds the stored task there;
+  - F-03: the `/mnt` requirement and its three scenarios do not say their line goes to standard error;
+  - F-06: only `add` and `list` have a `/mnt` scenario; add one for a changing command such as `done`;
+  - F-05: failure-reporting's Purpose does not mention the `/mnt` refusal.
+- added: 2026-11-28
+
+### B-86 Command-level spec gaps: `tq --help`, an unknown command, and `tq when` with no words
+- kind: spec
+- trigger: the change polish-cli-wording (wave 3 of the plan, placed after the whole-spec review of 2026-11-28)
+- estimate: small, $3-6, 10-20 min; one requirement and two scenarios in two specs
+- origin: the whole-spec review of 2026-11-28 (second run, `docs/reviews/spec-review/2026-11-28-all-2.md`, F-01, F-02)
+- why: these commands have no specified behavior:
+  - F-01: program-help never states the stream or exit status of `tq --help`, and no spec covers a mistyped command such as `tq lsit`;
+  - F-02: due-preview does not say what `tq when` with no words does; add, for example, a usage error with exit status 2, as the code does today, which QA can confirm.
+- added: 2026-11-28
+
 ## Done
 
 ### B-67 Review the test suite and the test engineer's work to cut testing time, test count and cost without losing quality or coverage
