@@ -52,7 +52,7 @@ No defect is open: D-09 is fixed and waits only for QA's verification, in change
 | # | Change | Items | Status | What it gives |
 |---|---|---|---|---|
 | 9 | split-due-expressions | B-01 | planned | The due-expression grammar becomes its own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
-| 10 | close-spec-gaps | B-52, B-61, B-63, B-68 | planned | The rm/restore boundaries, multi-ID cases, ID non-reuse and priority Purpose; the command-line wording polish; five minor code points |
+| 10 | close-spec-gaps | B-52, B-61, B-63, B-68, B-69 | planned | The rm/restore boundaries, multi-ID cases, ID non-reuse and priority Purpose; the command-line wording polish; five minor code points; the views' tie order, rules stated twice and error-message checks from the review of 2026-11-28 |
 
 ## Wave 4: features
 
@@ -103,6 +103,10 @@ No defect is open: D-09 is fixed and waits only for QA's verification, in change
   accepting, and made it a rule that minor findings are fixed before acceptance (L-38).
   QA R-16's two records gaps went into B-20, close-qa-runner-gaps, now `next`. No backlog
   item was added; B-67 still waits under "Not yet placed".
+- 2026-11-28, after the whole-spec review of that day: the user accepted all 14 findings
+  into the backlog. F-01, F-07, F-09, F-12 and F-13 joined B-01 (split-due-expressions),
+  and F-03 to F-06 and F-14 joined B-52. F-02, F-08, F-10 and F-11 became B-69, placed in
+  close-spec-gaps beside B-52. The user will groom the backlog in a clean session.
 
 ## Done
 

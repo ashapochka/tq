@@ -19,6 +19,10 @@
 2026-11-27-add-team-profile
 2026-11-27-add-work-records
 2026-11-27-gate-script-coverage
+2026-11-27-route-external-reads-through-storage
 2026-11-27-settle-add-and-due-behavior
 2026-11-27-speed-up-change-turnaround
 2026-11-27-split-cli-service-store
+2026-11-27-use-sqlite-error-codes
+2026-11-28-fix-lead-commands
+2026-11-28-improve-review-tooling
