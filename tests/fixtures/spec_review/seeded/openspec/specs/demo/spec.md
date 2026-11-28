@@ -42,3 +42,11 @@ The system SHALL show a reminder when a note's due time has passed, and mark not
 #### Scenario: Reminder shown
 - **WHEN** a note's due time has passed
 - **THEN** the system prints the reminder
+
+### Requirement: Archive old notes
+The system SHALL move a note to the archive when it is more than 30 days old.
+
+#### Scenario: Old note archived
+- **GIVEN** a note was added 40 days ago
+- **WHEN** the user lists notes
+- **THEN** the note is shown under "Archived"

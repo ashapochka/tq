@@ -14,7 +14,13 @@ from support.team_files import AGENTS, ROOT, frontmatter, frontmatter_block
 PROFILE = ROOT / "docs" / "team" / "profile.md"
 SKILLS = ROOT / ".claude" / "skills"
 PROFILE_SECTIONS = ("Product", "Running safely", "Gates", "Paths", "Scripts", "Test layers")
-REVIEWERS = ("code-reviewer", "spec-reviewer", "solution-architect", "qa-engineer")
+REVIEWERS = (
+    "code-reviewer",
+    "spec-reviewer",
+    "solution-architect",
+    "qa-engineer",
+    "prompt-auditor",
+)
 FINDINGS_WORDS = (
     "blocker", "major", "minor", "auto-fix", "backlog", "escalate", "crash", "wrong", "rough",
 )  # fmt: skip

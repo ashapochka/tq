@@ -30,7 +30,11 @@ failed on a fresh checkout. Report test results with exact counts.
 - Specs are the contract. Changes go through OpenSpec and the `change-lifecycle` skill: ask the
   user only in the PROPOSE interview, at G1 (approve a proposal), at G2 (accept) and to approve the plan at a
   grooming. After "accept", commit, archive and
-  commit; fix in-scope findings yourself, escalate the rest. Otherwise commit or push only on
+  commit; fix in-scope findings yourself, escalate the rest. Minor findings are fixed before
+  acceptance, in every review round, unless the fix belongs to another module or a later
+  change; ask about one only when its fix needs the contract changed, on serious doubt
+  whether or how to fix it, or when it is really major or worse (L-38, `change-lifecycle`,
+  Findings policy). Otherwise commit or push only on
   request.
 - Contract-first and test-first: see each test fail for the right reason before the code. Never
   edit a scenario to make a test pass; if the contract looks wrong, stop and ask.

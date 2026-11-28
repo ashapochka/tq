@@ -646,23 +646,29 @@ def test_commands_that_start_agents_name_the_lifecycle() -> None:
 
 # --- the diff-first-reading skill -------------------------------------------------
 
-DIFF_FIRST_AGENTS = ("code-reviewer", "spec-reviewer", "ux-reviewer", "solution-architect")
+DIFF_FIRST_AGENTS = (
+    "code-reviewer",
+    "spec-reviewer",
+    "ux-reviewer",
+    "solution-architect",
+    "prompt-auditor",
+)
 
 
-def test_the_four_reviewers_list_the_diff_first_skill() -> None:
+def test_the_reviewers_list_the_diff_first_skill() -> None:
     files = agent_files()
     lists = {name: listed_skills(files[name]) for name in DIFF_FIRST_AGENTS}
     assert missing_skill("diff-first-reading", lists) == []
     assert (ROOT / ".claude" / "skills" / "diff-first-reading" / "SKILL.md").is_file()
 
 
-def test_the_rosters_skills_table_lists_the_diff_first_skill_for_the_four_reviewers() -> None:
+def test_the_rosters_skills_table_lists_the_diff_first_skill_for_the_reviewers() -> None:
     rows = roster_skill_rows((TEAM / "roster.md").read_text(encoding="utf-8"))
     lists = {name: rows.get(name, []) for name in DIFF_FIRST_AGENTS}
     assert missing_skill("diff-first-reading", lists) == []
 
 
-def test_only_the_four_reviewers_list_the_diff_first_skill() -> None:
+def test_only_the_reviewers_list_the_diff_first_skill() -> None:
     others = {n: listed_skills(t) for n, t in agent_files().items() if n not in DIFF_FIRST_AGENTS}
     assert [n for n, skills in others.items() if "diff-first-reading" in skills] == []
 

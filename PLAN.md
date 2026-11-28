@@ -34,7 +34,7 @@ Last updated: 2026-11-28, at the CLOSE of fix-lead-commands.
 | 1 | route-external-reads-through-storage | B-64 (with B-59) | done (2026-11-27, 2698bda) | Environment, zone database and a new configuration file (version, names, tuning values) are read only through storage classes; Python 3.11 becomes the floor; an ADR extends ADR-04's wording; a fitness test keeps it so |
 | 2 | use-sqlite-error-codes | B-65 | done (2026-11-27, 271ad18) | Storage failures recognized by SQLite's error codes instead of message text; RK-02 closed |
 | 3 | fix-lead-commands | B-46, B-36 | done (2026-11-28, c1faaab) | The review-diff path filter; small fixes to the gate, fingerprint and move-guard scripts; the half-done harvest; the estimates test; the plan test; the real-data guard reads quoted text as data; every outstanding defect names its backlog item |
-| 4 | improve-review-tooling | B-11, B-60 | next | Spec-review noise, a known-and-accepted list, the calibration bar, saved reports; a decision on a dedicated prompt-audit agent; the L-31 brief wording in the lifecycle |
+| 4 | improve-review-tooling | B-11, B-60 | in progress (2026-11-28) | Spec-review noise, a known-and-accepted list, the calibration bar, saved reports; a decision on a dedicated prompt-audit agent; the L-31 brief wording in the lifecycle |
 | 5 | close-qa-runner-gaps | B-20 | planned | The QA runner can hold a write lock (QA verifies D-09), test the data path and `/mnt`, and stop importing test helpers |
 
 ## Wave 2: optimization

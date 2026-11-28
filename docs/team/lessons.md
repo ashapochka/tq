@@ -292,7 +292,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - since: 2026-11-27, the G2 of settle-add-and-due-behavior
 - evidence: the user: "double check the agent properly localize their work (maybe you should hint agents when using them which areas of project are relevant and which are likely irrelevant to the task you give them"; a count of tool calls across the 22 runs of settle-add-and-due-behavior found no run straying into unrelated areas, but the test engineer's three main runs took 104, 122 and 112 calls, 43 to 47 of them reads, mostly finding the step libraries in `tests/support` and the source; the four review reruns briefed with "Relevant: … Not relevant: …" lines took 2 to 10 calls each; at R-04, compare the test engineer's calls and cost per run with these figures
 - applied in:
-  - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting agents; the wording lands with the review-tooling change, B-11; until then the Lead applies it in its briefs)
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting agents, the `Relevant: …` and `Not relevant: …` lines; written in improve-review-tooling)
   - adapter: `docs/team/profile.md` (Paths, which the briefs name); on a new project: the brief names the relevant and the irrelevant folders, and for a test-writing agent the feature file and step module of each capability; measure: tool calls per run before and after
 
 ## L-32 Keep an explicit work plan and take the next change from it
@@ -324,3 +324,40 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - evidence: settle-add-and-due-behavior added a check that refuses attached short options (`-p3`, `-phigh`, `-pp`) in its review fixes, after its last QA run (R-12: 75 of 75 passed); the next change's first scripted pass found QA-021 and QA-026 failing on code it had not touched; the user accepted the recommendation that VERIFY reruns the scripted pass after fixes; in route-external-reads-through-storage the reruns after two fix passes gave 79 of 79 both times; at R-04, count the scripted-pass failures that a later change finds on code it did not touch
 - applied in:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (VERIFY, after the triage: the scripted QA rerun)
+
+## L-35 Calibrate the spec reviewer when its instructions change
+- kind: practice
+- status: trial until R-05
+- since: 2026-11-28, the PROPOSE of improve-review-tooling
+- evidence: the spec reviewer was calibrated once, when it was built (add-spec-review-agent, 2026-11-24), and its instructions changed several times after that with no new calibration; the bar was never written down (B-09: three low-confidence findings on the clean fixture, a working bar of "no high or medium findings"); the user chose at PROPOSE to write the bar into the key and run it in this change and on every edit of the reviewer's instructions; at R-05, count the calibrations run, their cost and any that failed
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (VERIFY, Calibration)
+  - adapter: `.claude/commands/spec-review.md` (step 6, calibrate) and `docs/reviews/spec-review/calibration-key.md` (the planted defects and the bar); on a new project: a seeded fixture with one planted defect per rubric category, a clean companion, and a key the reviewer never sees; measure: the result line of each calibration report
+
+## L-36 Record declined spec-review findings and keep every report
+- kind: practice
+- status: trial until R-05
+- since: 2026-11-28, the PROPOSE of improve-review-tooling
+- evidence: spec-review reports were returned in chat only, so a declined finding was reported again at every review (B-08) and no review could be read later (B-13); the candidate script's `no-failure-scenario` heuristic flagged 37 of 68 requirements and the reviewer dismissed nearly all, so the user dropped it at PROPOSE; at R-05, count the findings per spec review and how many repeat an earlier declined one
+- applied in:
+  - core: `.claude/agents/spec-reviewer.md` (the known-and-accepted list in its inputs)
+  - adapter: `.claude/commands/spec-review.md` (steps 3 and 4), `openspec/spec-review-accepted.md` (the list) and `docs/reviews/spec-review/` (the reports); on a new project: a list keyed by spec, requirement and category with a quote that a test checks still stands, and one saved report per review with its decisions; measure: repeated findings per review
+
+## L-37 A recurring review gets its own read-only agent and skill
+- kind: practice
+- status: trial until R-05
+- since: 2026-11-28, the PROPOSE of improve-review-tooling
+- evidence: the prompt audit ran as a general-purpose agent on opus / high in 11 changes ($0.46-2.62 per change, 3-21 findings each, nearly all auto-fixed, majors in most), with its brief retyped from the lifecycle every time, its tools not limited and no roster row (B-60); the user chose a `prompt-auditor` agent with Read, Grep and Glob only and a `prompt-audit` skill; agent definitions are not reloaded at once: in add-builder-agents a new agent could not be started by its name, and in this change the edited spec reviewer ran its old text in both calibration runs (its transcripts hold the old coverage-gap line, not the new one) while the new prompt auditor became available only later in the session, so such a run is a stand-in that reads the agent's file, its skills and its tools line; a maker or the QA engineer has no stand-in, since its lane is enforced by hooks in its own frontmatter (the prompt audit's F-01); at R-05, compare the cost per run and the findings per change with these figures
+- applied in:
+  - core: `.claude/agents/prompt-auditor.md` and `.claude/skills/prompt-audit/SKILL.md` (the agent and its rubric)
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting agents, the stand-in; VERIFY, Prompt audit)
+  - core: `docs/team/roster.md` (Roles, Skills, RASI and Tiers rows)
+
+## L-38 Fix minor findings before acceptance; ask only on serious doubt or real severity
+- kind: user-correction
+- status: applied
+- since: 2026-11-28, the G2 of improve-review-tooling
+- evidence: the user, answering the G2 of improve-review-tooling, which asked whether to fix 9 minor second-round findings first or put them in the backlog: "fix then accept and make it rule that minor issues are typically fixed before acceptance, ask about them only if there is a serious doubt on whether and how to fix, or they are truly major or critical"; before this, the lifecycle sent a second round of findings to G2 as it was, and nice-to-have findings went to the backlog
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (VERIFY, the second round; Findings policy, minor findings are fixed before G2)
+  - adapter: `CLAUDE.md` (Workflow, the findings line); on a new project: the project instructions say that minor findings are fixed before acceptance; measure: at each retro, count the minor findings listed in G2 as open or deferred (target none, except those belonging to another change)

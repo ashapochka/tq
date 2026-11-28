@@ -67,10 +67,17 @@ def test_implementation_term_is_flagged_with_its_line() -> None:
     assert [line.split("  ")[0] for line in found] == [_line_of("SQLite table")]
 
 
-def test_requirements_without_a_failure_scenario_are_flagged() -> None:
-    found = _report(SEEDED)["no-failure-scenario"]
-    flagged = [line.split("  ")[0] for line in found]
-    assert flagged == [_line_of("Requirement: Pin a note"), _line_of("Requirement: Remind about")]
+def test_the_report_has_exactly_the_five_headings_in_order() -> None:
+    result = _run("--root", str(SEEDED))
+    assert result.returncode == 0, result.stderr
+    headings = [line for line in result.stdout.splitlines() if line.startswith("## ")]
+    assert headings == [
+        "## negative-only-outcome",
+        "## implementation-term",
+        "## terminology",
+        "## sizes",
+        "## archives-since-last-review",
+    ]
 
 
 def test_competing_terms_are_counted_and_flagged() -> None:
@@ -85,8 +92,8 @@ def test_competing_terms_are_counted_and_flagged() -> None:
 def test_sizes_count_requirements_and_scenarios_per_spec() -> None:
     (line,) = _report(SEEDED)["sizes"]
     assert line.startswith(str(DEMO))
-    assert "requirements=3" in line
-    assert "scenarios=6" in line
+    assert "requirements=4" in line
+    assert "scenarios=7" in line
 
 
 def test_a_clean_spec_produces_no_candidates() -> None:
@@ -94,7 +101,6 @@ def test_a_clean_spec_produces_no_candidates() -> None:
     for heading in (
         "negative-only-outcome",
         "implementation-term",
-        "no-failure-scenario",
         "terminology",
     ):
         assert report[heading] == [], heading

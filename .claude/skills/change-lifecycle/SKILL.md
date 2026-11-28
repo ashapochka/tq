@@ -57,6 +57,21 @@ test engineer writes a test that reproduces the defect, the software engineer fi
   spawn only as the roster's "Raised by the Lead" column says, effort before model.
 - Give an agent the inputs its command or this skill names, never your opinion of the work: a reviewer
   handed a conclusion tends to confirm it.
+- Name in each brief the areas that matter to the run and those that do not, as
+  `Relevant: …` and `Not relevant: …` lines with folders from the profile's Paths; for a
+  test-writing agent, name the feature file and step module of each capability it
+  touches (L-31).
+- An agent defined or edited during this session may not be loaded yet: a new one may be
+  missing from the agent types you can start, and an edited one may still run its old
+  text (L-37). For such an agent whose frontmatter has no hooks, start a general-purpose
+  stand-in on the agent's tier, told to read and follow the agent's file and each skill
+  on its `skills:` line (`.claude/skills/<name>/SKILL.md`), to use only the tools its
+  `tools:` line lists (where a listed search tool is missing, read-only shell commands
+  that do the same search: `ls`, `grep`, `find`, `sed -n`), and to keep to its write lane;
+  say so in G2. An agent with hooks (a maker, the QA engineer) has no stand-in. An edited
+  one runs by its name as loaded, and G2 says that its edit takes effect from the next
+  session. A new one that cannot be started yet: when the change needs its run, stop at
+  that phase and tell the user that the change resumes in a new session.
 - Tell every agent which backlog items its run serves (`Backlog items this run serves: B-nn`,
   IDs only, separated by commas, with no trailing full stop).
   Take them from the proposal's Impact "Backlog" line: the items the change completes, not
@@ -64,7 +79,7 @@ test engineer writes a test that reproduces the defect, the software engineer fi
   assigns items per group. In the fast lane, use the item the defect is deferred to, if
   any; outside a change, `none`. The agent copies them into the work record that ends its
   report (`work-record`); harvest collects the records. An agent outside the roster (for
-  example a general-purpose run for a prompt audit) does not load the skill: tell it to end
+  example such a stand-in) does not load the skill: tell it to end
   with a work record as `.claude/skills/work-record/SKILL.md` describes.
 
 ## 1. INTAKE and PROPOSE
@@ -191,12 +206,19 @@ Run these, in parallel where they do not depend on each other:
   paths of the change's proposal, delta specs and tasks.
 - **Prompt audit.** When the change edits agent, skill or command files, or the team
   records agents read as instructions (roster, profile, lessons record), or the project
-  instructions, conventions and workflow configuration the profile lists under Paths: a
-  general-purpose agent on opus / high, named `[<change-name>] prompt-audit`, given the
-  diff of those files (written with the review-diff command's `full`, those paths after
-  `--`, and a snapshot file of its own in the scratchpad) and their paths, told that it is
-  read-only and may edit no file, to read them as
-  `.claude/skills/diff-first-reading/SKILL.md` says, and to end with a work record.
+  instructions, conventions and workflow configuration the profile lists under Paths:
+  start the `prompt-auditor` with the change name, the diff of those files (written with
+  the review-diff command's `full`, those paths after `--`, and a snapshot file of its own
+  in the scratchpad), their paths, the path of the change's design, and the tests that
+  check the formats those files describe.
+- **Calibration.** When the change edits the spec reviewer's agent file, a skill it names,
+  or the spec-review command, run `/spec-review calibrate` after the prompt audit's fixes
+  are made (L-35). When the agent file was edited during this session, its two runs are
+  stand-ins (Starting agents). Hold the prompt audit's rerun until the calibration has a
+  Result, so that a fix after a failed calibration joins that rerun (its diff since the
+  snapshot) before the second calibration. A later fix to the spec reviewer's files or the
+  calibration key recalibrates only when it changes what the spec reviewer is told or
+  reads; that run counts as the second calibration.
 - **Mutations.** Run each mutation the code reviewer proposed, as `mutation-spot-check`
   describes. A surviving mutation is a `test-weakness` finding confirmed.
 
@@ -213,7 +235,10 @@ crash defect with only `fixing` still blocks archive. The code reviewer's
 rerun is told again whether an architecture review runs. When a fix changed code, also rerun
 the QA runner's scripted pass over every scenario (profile: Scripts, `--all`) and its defect
 check, and report both in G2: QA's exploration ran before the fixes (L-34). A second round of
-new findings goes to G2 as it is.
+new findings is triaged the same way, but only its minor findings are fixed before G2 (L-38),
+with no third review: prove each test fix by the mutation its finding proposes, or one you
+write. Its blocker and major findings are not fixed; they go under "Decisions for you" as
+they are.
 
 ### Findings format
 
@@ -225,10 +250,17 @@ Every reviewer reports in `findings-format`. The Lead records each finding in
 | Class | When | Action |
 |---|---|---|
 | auto-fix | Mechanical, reversible, inside the change's scope: a weak test, an unhandled error the spec already covers, a rule violation, readability | Fix it by lane: a test or behavior fix goes to the test engineer, then the software engineer; a pure code fix to the software engineer; docs and configuration you fix yourself. Rerun the gates, list it in G2 |
-| backlog | Real but outside the scope: another module, a later stage, a nice-to-have | Add a backlog item with a trigger, list its ID in G2 |
+| backlog | Real but outside the scope: another module or a later stage (a minor nice-to-have is fixed: see below) | Add a backlog item with a trigger, list its ID in G2 |
 | escalate | Needs a scenario or spec changed, contradicts an ADR or the user's stated intent, is irreversible or outward-facing, or the agents disagree on something that matters. Always: deferring a crash defect, and dismissing a finding rated blocker or major | Do not act; put it under "Decisions for you" with a recommendation |
 
 Dismissed findings (wrong on inspection, rated minor) are listed in G2 with a one-line reason.
+
+**Minor findings are fixed before G2, in every round (L-38).** Treat a minor finding as
+auto-fix, even when it is a nice-to-have, unless it is dismissed (wrong on inspection). It
+goes to the backlog only when its fix belongs to another module or a later change. It goes
+to the user only when the escalate row applies to it, when there is a serious doubt whether
+or how to fix it, or when it turns out to be major or worse. G2 lists what was fixed and
+asks only about the minor findings sent to the user this way.
 
 ## 4. G2: the acceptance report
 

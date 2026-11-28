@@ -50,12 +50,14 @@ roles are agents listed in `docs/team/roster.md`.
 - `openspec/specs/`: one folder per capability, each with `openspec/specs/<capability>/spec.md`, the contract for `tq`'s behavior. Every scenario has a Gherkin scenario of the same name.
 - `openspec/changes/`: changes in progress, one folder each, and `openspec/changes/archive/` with every finished change; those archived since the lifecycle (ADR-15) also hold their acceptance report.
 - `openspec/.spec-review`: the archives covered by the last whole-spec review (the /spec-review command).
+- `openspec/spec-review-accepted.md`: the spec-review findings the user declined, which the spec reviewer does not report again. Checked by `tests/unit/test_spec_review_records.py`.
 
 ## Documentation and decisions
 
 - `STRUCTURE.md`: this map of the repository.
-- `docs/`: project documentation that is not user docs: `docs/architecture/` (below) and
-  `docs/team/` (see Team).
+- `docs/`: project documentation that is not user docs: `docs/architecture/` (below),
+  `docs/reviews/` (below) and `docs/team/` (see Team).
+- `docs/reviews/`: saved review reports: `docs/reviews/spec-review/` holds one file per spec-review report with the decisions taken on it, and `docs/reviews/spec-review/calibration-key.md`, the planted defects the calibration checks for (the /spec-review command). Checked by `tests/unit/test_spec_review_records.py`.
 - `docs/architecture/`: architecture records: `docs/architecture/decisions/` (one ADR per file), `docs/architecture/README.md` (the decision index), `docs/architecture/drivers.md` (quality drivers and scenarios), `docs/architecture/risks.md` (the risk register), `docs/architecture/health-log.md` (audit results), and `docs/architecture/.audited` (the archives covered by the last audit).
 
 ## Planning
@@ -70,7 +72,7 @@ roles are agents listed in `docs/team/roster.md`.
 - `tests/features/`: behavior tests, one Gherkin feature per capability, run in-process through pytest-bdd with an injected clock.
 - `tests/e2e/`: end-to-end tests that run the installed `tq` as a subprocess.
 - `tests/support/`: shared steps, helpers and builders (for example old database versions).
-- `tests/fixtures/`: sample spec trees for the spec-review candidate tests.
+- `tests/fixtures/`: sample spec trees for the spec-review candidate tests and the spec-review calibration (`/spec-review calibrate`); the seeded tree's planted defects are listed in `docs/reviews/spec-review/calibration-key.md`, which a test checks against the fixture (every quoted phrase of the key is in it).
 - `tests/conftest.py`: registers the shared steps and pins `TZ` and `XDG_DATA_HOME`.
 - `qa/`: the QA engineer's black-box records.
 - `qa/README.md`: the QA formats: scenarios, defects, the run log.
@@ -84,7 +86,7 @@ roles are agents listed in `docs/team/roster.md`.
 ## Team (agents and process)
 
 - `.claude/`: the Claude Code project setup.
-- `.claude/agents/`: the agent definitions: code reviewer, spec reviewer, solution architect, stack evaluator, QA engineer, test engineer, software engineer, UX reviewer (the reusable core, ADR-17).
+- `.claude/agents/`: the agent definitions: code reviewer, spec reviewer, solution architect, stack evaluator, QA engineer, test engineer, software engineer, UX reviewer, prompt auditor (the reusable core, ADR-17).
 - `.claude/skills/`: shared procedures, one folder with a SKILL.md file each; `.claude/skills/change-lifecycle/` is the team's process (ADR-15, ADR-19).
 - `.claude/commands/`: slash commands that start agents: /architect, /deliver, /qa, /spec-review and /stack.
 - `.claude/rules/`: conventions that load when matching files are touched.

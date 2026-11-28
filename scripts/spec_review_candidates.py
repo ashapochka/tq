@@ -2,8 +2,8 @@
 
 The ``spec-reviewer`` agent reads specs for quality. This script finds what a
 script can: scenarios whose outcome only says something is absent, words that
-point at implementation, requirements without a failure scenario, competing
-terms, sizes, and how many archived changes came after the last full review.
+point at implementation, competing terms, sizes, and how many archived
+changes came after the last full review.
 
 Everything printed is a *candidate*: each heuristic has legitimate matches, and
 the agent decides. The report has one ``## heading`` per heuristic, then lines
@@ -25,10 +25,6 @@ REQUIREMENT = re.compile(r"^###\s+Requirement:")
 SCENARIO = re.compile(r"^####\s+Scenario:")
 OUTCOME = re.compile(r"^- \*\*(THEN|AND)\*\*\s*(.*)$")
 NEGATION = re.compile(r"\b(no|not|never|nothing|unchanged|without|none)\b|n't", re.IGNORECASE)
-FAILURE = re.compile(
-    r"\b(error|refus\w*|reject\w*|invalid|fail\w*)\b|exits? with (status [1-9]|a non-zero status)",
-    re.IGNORECASE,
-)
 QUOTED = re.compile(r'"[^"]*"|`[^`]*`')
 IMPLEMENTATION = re.compile(
     r"\b(sqlite|sql|schema|class|function|module|argparse|json)\b|\.py\b|\b[a-z]+_[a-z_]+\b",
@@ -93,21 +89,6 @@ def implementation_terms(rel: str, lines: list[str]) -> list[str]:
     ]
 
 
-def without_failure_scenario(rel: str, lines: list[str]) -> list[str]:
-    """List requirements none of whose scenarios mention an error, refusal or failure."""
-    blocks: list[tuple[int, list[str]]] = []
-    for number, line in enumerate(lines, 1):
-        if REQUIREMENT.match(line):
-            blocks.append((number, []))
-        elif blocks and (SCENARIO.match(line) or line.startswith(("- ", "  "))):
-            blocks[-1][1].append(line)
-    return [
-        f"{rel}:{number}  {lines[number - 1].strip()}"
-        for number, body in blocks
-        if not any(FAILURE.search(text) for text in body)
-    ]
-
-
 def size_line(rel: str, lines: list[str]) -> str:
     """Summarize one spec's size."""
     reqs = sum(1 for line in lines if REQUIREMENT.match(line))
@@ -151,7 +132,6 @@ def report(root: Path, change: str | None) -> list[str]:
     sections: dict[str, list[str]] = {
         "negative-only-outcome": [],
         "implementation-term": [],
-        "no-failure-scenario": [],
         "terminology": [],
         "sizes": [],
     }
@@ -162,7 +142,6 @@ def report(root: Path, change: str | None) -> list[str]:
         texts.append("\n".join(lines))
         sections["negative-only-outcome"] += negative_only(rel, lines)
         sections["implementation-term"] += implementation_terms(rel, lines)
-        sections["no-failure-scenario"] += without_failure_scenario(rel, lines)
         sections["sizes"].append(size_line(rel, lines))
     sections["terminology"] = terminology(texts)
     sections["archives-since-last-review"] = [archives_since_review(root)]

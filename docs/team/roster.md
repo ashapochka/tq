@@ -20,6 +20,7 @@ team has learned, with its evidence, is in `lessons.md` (ADR-20).
 | Test engineer | Red tests from scenarios and tasks, in the test lane only | `test-engineer` agent (maker) |
 | Software engineer | Smallest code to green, in the source lane only | `software-engineer` agent (maker) |
 | UX reviewer | Wording, help, errors, prompts, exit codes | `ux-reviewer` agent |
+| Prompt auditor | Contradictions, unfollowable steps, core leaks and format drift in the team's instructions | `prompt-auditor` agent |
 | Tech writer | Docs in sync with the code | Definition-of-done item |
 | Process coach | Retro on cost, value and escaped defects | The retro procedure in the skill |
 
@@ -41,30 +42,32 @@ report with a `work-record`, which the agent costs script's `harvest` collects (
 | `solution-architect` | `findings-format`, `architecture-decisions`, `diff-first-reading`, `work-record`; by mode (read by path, ADR-21): `architecture-evaluation`, `risk-assessment` (review); `architecture-evaluation`, `architecture-views`, `risk-assessment` (audit); `architecture-design`, `architecture-evaluation` (decide) |
 | `stack-evaluator` | `architecture-decisions`, `work-record` |
 | `qa-engineer` | `findings-format`, `exploratory-testing`, `work-record` |
+| `prompt-auditor` | `findings-format`, `prompt-audit`, `diff-first-reading`, `work-record` |
 
 ## RASI
 
 R does it, A is accountable (one per row), S supports, I is informed.
 
-| Activity | User | Lead | SpecRev | Arch | CodeRev | QA | TestEng | SwEng | UX |
-|---|---|---|---|---|---|---|---|---|---|
-| Intent, priority, scope | A | R | – | S | – | – | – | – | – |
-| Backlog hygiene | I | A/R | – | S | – | S | – | – | – |
-| Backlog grooming and the work plan's order | A | R | – | – | – | – | – | – | – |
-| Proposal and spec delta | I | A/R | – | S | – | – | – | – | – |
-| Spec quality review | I | A | R | – | – | – | – | – | – |
-| Technology or ADR decision | A | S | – | R | – | – | – | – | – |
-| Approve the proposal (G1) | A/R | S | I | I | – | – | – | – | – |
-| Red tests (scenarios, coverage gaps, review fixes) | I | A | – | – | – | – | R | I | – |
-| Code to green | I | A | – | S | – | – | S | R | – |
-| Code review | I | A | – | – | R | – | – | – | – |
-| Wording and CLI review | I | A | – | – | – | – | – | – | R |
-| Structural check | I | A | – | R | – | – | – | – | – |
-| Exploratory QA and defects | I | A | – | – | – | R | – | – | – |
-| Triage of findings | S | A/R | S | S | S | S | S | S | S |
-| Accept the result (G2) | A/R | S | – | – | – | S | – | – | – |
-| Commit and archive | A | R | – | I | – | I | – | – | – |
-| Retro and tier changes | I | A/R | S | S | S | S | S | S | S |
+| Activity | User | Lead | SpecRev | Arch | CodeRev | QA | TestEng | SwEng | UX | PromptAud |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Intent, priority, scope | A | R | – | S | – | – | – | – | – | – |
+| Backlog hygiene | I | A/R | – | S | – | S | – | – | – | – |
+| Backlog grooming and the work plan's order | A | R | – | – | – | – | – | – | – | – |
+| Proposal and spec delta | I | A/R | – | S | – | – | – | – | – | – |
+| Spec quality review | I | A | R | – | – | – | – | – | – | – |
+| Technology or ADR decision | A | S | – | R | – | – | – | – | – | – |
+| Approve the proposal (G1) | A/R | S | I | I | – | – | – | – | – | – |
+| Red tests (scenarios, coverage gaps, review fixes) | I | A | – | – | – | – | R | I | – | – |
+| Code to green | I | A | – | S | – | – | S | R | – | – |
+| Code review | I | A | – | – | R | – | – | – | – | – |
+| Wording and CLI review | I | A | – | – | – | – | – | – | R | – |
+| Prompt audit of instruction edits | I | A | – | – | – | – | – | – | – | R |
+| Structural check | I | A | – | R | – | – | – | – | – | – |
+| Exploratory QA and defects | I | A | – | – | – | R | – | – | – | – |
+| Triage of findings | S | A/R | S | S | S | S | S | S | S | S |
+| Accept the result (G2) | A/R | S | – | – | – | S | – | – | – | – |
+| Commit and archive | A | R | – | I | – | I | – | – | – | – |
+| Retro and tier changes | I | A/R | S | S | S | S | S | S | S | S |
 
 ## Tiers
 
@@ -81,6 +84,7 @@ produces it. The Lead (main session) is set by the user; today opus / high.
 | `test-engineer` | maker | sonnet | medium | high for a complex task group or after a red loop; never above sonnet (the user's decision of 2026-11-27) |
 | `software-engineer` | maker | sonnet | medium | high for a complex task group or after a red loop; never above sonnet (the user's decision of 2026-11-27) |
 | `ux-reviewer` | checker | opus | medium | – |
+| `prompt-auditor` | checker | opus | high | – |
 
 ## Guardrails
 
