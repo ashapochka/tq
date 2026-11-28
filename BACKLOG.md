@@ -73,15 +73,6 @@ not work in progress (that is an OpenSpec change).
 
 
 
-### B-36 Every outstanding defect names its backlog item
-- kind: tooling
-- trigger: with B-46 in the change fix-lead-commands (its first trigger fired in settle-add-and-due-behavior, which edited `qa/README.md`'s defect format and `tests/unit/test_qa_files.py`, and was missed at its PROPOSE)
-- origin: defect log review, 2026-11-27 (user request: all outstanding work in the backlog)
-- why: open and fixed-but-unverified defects should never exist only in `qa/DEFECTS.md`; the link is now written by hand (`deferred: B-nn` on D-04, D-05, D-06, D-09 and D-10); make `deferred: B-nn` required on every defect whose status is `open` or `fixed`, naming an open backlog item that mentions the defect ID, check it in `test_qa_files.py`, and have the QA engineer fill it in when it logs a defect
-- added: 2026-11-27
-
-
-
 ### B-40 One place to describe the repository's structure: merge the profile's paths with `STRUCTURE.md`
 - kind: decision
 - trigger: the change tidy-structure-and-tests (wave 2 of the grooming plan of 2026-11-27), or the next change that edits `docs/team/profile.md`'s Paths or `STRUCTURE.md` (add-work-records edited both); B-23 (split-cli-service-store) moved modules without editing either, so it was kept separate at that change's G1 (2026-11-27), whichever comes first
@@ -96,15 +87,6 @@ not work in progress (that is an OpenSpec change).
 - trigger: the first copy of the team core to another project, or packaging it as a plugin, whichever comes first
 - origin: `/architect decide` for speed-up-change-turnaround (F-02), 2026-11-27
 - why: ADR-17 puts per-project records in the core (the cost ledger, the work records, `.retro`, the retro log) and says the core is copied unchanged, so a copy would bring this project's runs and retros along; the retro log already names the product, and the project-term check covers only agents, skills and (from ADR-20) the lessons record; decide which `docs/team` files are copied and which start empty, in a record that names the ADR-17 sentence it changes
-- added: 2026-11-27
-
-
-
-### B-46 Fix the Lead's commands: review-diff path filter, small script fixes, half-done harvest, estimates test, backlog listing, guard false positives
-- kind: tooling
-- trigger: the change fix-lead-commands (wave 1 of the grooming plan of 2026-11-27)
-- origin: prompt audit of speed-up-change-turnaround (PA-11), 2026-11-27
-- why: the lifecycle gives the prompt audit the diff of the agent, skill, command and team-record files only, but `review_diff.py full` has no path filter, so the Lead builds that diff by hand with `git diff` plus `git diff --no-index` for each new file; add `-- <paths>` to `full` and `since`, and name it in the lifecycle; merged from B-47 (Four small fixes to the Lead's new commands, from the fixes-pass review): (1) `run_gates.py` decodes gate output with the locale's encoding, so under a non-UTF-8 locale a test and UTF-8 output break: add `encoding="utf-8"`; (2) the standard-library-name rule in `guard_moves.py` refuses any extension (`scripts/json.pyc`, a `.so`), which is safer but unstated and untested: the mutation `first.split(".", 1)[0]` to `first.removesuffix(".py")` survived all 340 guard tests; add the cases and say so in the guard's docstring; (3) `lane_fingerprint.py` reports a git failure without git's own reason: append its stderr; (4) `run_gate`'s tuple assignment with an inline conditional reads better as two lines; merged from B-42 (A failed records write after a successful ledger write leaves harvest half done): harvest writes the ledger, then the work records; an OSError on the second write (a full disk, a locked file) leaves the ledger updated without the records and ends in a traceback; a rerun repairs it because both merges are idempotent, and the unguarded ledger write predates add-work-records; catch the write errors, say which file was not written, and exit 3; merged from B-51 (Pin the estimates checker's date guards with an exact-list test): the two `_is_date` guards keep a malformed Archived cell from also raising a name-date or ordering problem, but the samples only assert that the expected text is among the problems, so dropping either guard survives; add a test that a sample with `26 Nov` as its Archived date gives exactly one problem, "Archived must be a date"; merged from B-14 (A listing script for the backlog): the format already parses, so a script could group items by trigger; until the list is long, reading the file is enough; added at grooming: the real-data guard (`scripts/guard_shell.py`) asks the user about a shell command whose quoted text or here-document only mentions the program name, as when the Lead writes a file through a shell here-document (settle-add-and-due-behavior's CLOSE); read quoted text and here-documents as data, with tests for both, and keep refusing a real run; added with the work plan (L-32): a test that `PLAN.md` names every open backlog item exactly once and no closed one, and that exactly one change is `next` or `in progress`; added during route-external-reads-through-storage: the maker guard refuses `ruff check --fix`, `ruff format` (without `--check`) and pytest's `-p`, `--ignore` and `--continue-on-collection-errors` in a maker's own lane, so the 3.11 floor's 63 mechanical `datetime.UTC` rewrites were made by hand (one extra test-engineer run); allow ruff's fix and format on the maker's own lane paths, with guard tests
 - added: 2026-11-27
 
 
@@ -194,6 +176,18 @@ not work in progress (that is an OpenSpec change).
 - added: 2026-11-27
 
 ## Done
+
+### B-46 Fix the Lead's commands: review-diff path filter, small script fixes, half-done harvest, estimates test, backlog listing, guard false positives
+- kind: tooling
+- closed: change 2026-11-28-fix-lead-commands
+- commits: c1faaaba4cea20a0ac2879a70b8891278edf2101
+- date: 2026-11-28
+
+### B-36 Every outstanding defect names its backlog item
+- kind: tooling
+- closed: change 2026-11-28-fix-lead-commands
+- commits: c1faaaba4cea20a0ac2879a70b8891278edf2101
+- date: 2026-11-28
 
 ### B-65 Recognize storage failures by SQLite's error codes once Python 3.11 is the floor
 - kind: code
