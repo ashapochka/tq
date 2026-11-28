@@ -182,9 +182,12 @@ a2844d605f2af810d,2026-11-28,improve-review-tooling,general-purpose,claude-opus-
 a363693638f129d57,2026-11-28,close-qa-runner-gaps,software-engineer,claude-sonnet-5-5,medium,18,38,66564,0,861656,14144,0,0.394092
 a36a62799ffd6fc35,2026-11-28,close-qa-runner-gaps,test-engineer,claude-sonnet-5-5,medium,34,72,140795,0,3165103,36589,0,1.034532
 a3d73b96c5fc55226,2026-11-28,improve-review-tooling,spec-reviewer,claude-opus-5-5,medium,2,6,15513,0,10809,4537,0,0.170491
+a44328a2c4e3cca1e,2026-11-28,choose-workflow-engine,stack-evaluator,claude-opus-5-5,high,26,56,132841,0,2136822,31396,0,1.719713
 a536fa331b26d7bc8,2026-11-28,close-qa-runner-gaps,test-engineer,claude-sonnet-5-5,medium,22,46,76005,0,1215030,28048,0,0.592087
 a560a18539bedb2a7,2026-11-28,improve-review-tooling,general-purpose,claude-opus-5-5,medium,4,8,38290,0,97047,4408,0,0.299051
+a5c62c18c3322afcd,2026-11-28,choose-workflow-engine,qa-engineer,claude-haiku-5-5,high,22,46,85740,0,1256899,17772,0,0.032177
 a64461874ab351c9f,2026-11-28,improve-review-tooling,general-purpose,claude-opus-5-5,high,15,36,62248,0,856608,13461,0,0.751926
+a6c8d19c60500e243,2026-11-28,choose-workflow-engine,code-reviewer,claude-opus-5-5,high,20,44,65655,0,896946,19389,0,0.895620
 a6ff0727cb11ad63d,2026-11-28,close-qa-runner-gaps,code-reviewer,claude-opus-5-5,high,8,18,53265,0,290269,11790,0,0.560251
 a74ba173116193e31,2026-11-28,improve-review-tooling,spec-reviewer,claude-opus-5-5,medium,2,6,15283,0,10678,1949,0,0.117555
 a7aca0f3c325c42a9,2026-11-28,close-qa-runner-gaps,test-engineer,claude-sonnet-5-5,medium,20,44,152461,0,969548,14121,0,0.619405
@@ -203,4 +206,4 @@ ac08ec5b560e43743,2026-11-28,close-qa-runner-gaps,qa-engineer,claude-haiku-5-5,h
 af7d7d5eab7b3eb4b,2026-11-28,improve-review-tooling,code-reviewer,claude-opus-5-5,high,11,24,71364,0,581792,16960,0,0.812474
 b2ac858d-0c51-403b-8eed-2b4ecba1e1d7,2026-11-28,session,lead,claude-opus-5-5,high,177,400,0,795572,39936287,148504,0,17.323513
 bbd4e883-2fc4-4110-a48a-b620cf89bbb2,2026-11-28,session,lead,claude-opus-5-5,high,33,72,0,87545,3032266,33773,0,1.982561
-fb9f945a-a110-4825-b843-e9bd6630d3d8,2026-11-28,session,lead,claude-opus-5-5,high,4,10,0,32015,193181,1054,0,0.315876
+fb9f945a-a110-4825-b843-e9bd6630d3d8,2026-11-28,session,lead,claude-opus-5-5,high,93,208,0,392375,13405885,83696,0,7.494929

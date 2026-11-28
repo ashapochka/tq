@@ -143,14 +143,6 @@ not work in progress (that is an OpenSpec change).
 
 
 
-### B-66 Choose a lightweight CI/CD engine that runs the team's workflow instead of the Lead
-- kind: decision
-- trigger: the change choose-workflow-engine (wave 2 of the grooming plan of 2026-11-28, first placed at the grooming after retro R-03), or when the user asks for the stack evaluation, whichever comes first; the change ends with a proposed ADR, and adopting the engine becomes a new backlog item
-- estimate: medium, $8-16, 20-45 min; no stack evaluation recorded yet, widened by half; raised at PROPOSE for the two-level comparison
-- origin: the user, during the PROPOSE of route-external-reads-through-storage, 2026-11-27
-- why: the user: "exploration work for the tech stack agent - I want to pick a lightweight ci/cd engine, which would automate the workflow, be minimalistic, proferably installed as a project dependency, easily configured, started and controlled by you (ai), its primary intent to take off the burden of running the project workflow from you, making you more cost effective"; today the Lead runs every gate, fingerprint, harvest and script step itself, and each of those calls re-reads the Lead's context; run `/stack` with these drivers: minimal, preferably a project dependency managed by uv, configured in a file in the repository, started and controlled by the AI from the command line with machine-readable results, able to run the gate command and the lifecycle's scripted steps, and measured by the Lead's cost per change (the cost ledger); the result is a proposed ADR, and adopting the engine is its own change
-- added: 2026-11-27
-
 ### B-68 Give a damaged task database its own scenario and advice
 - kind: spec
 - trigger: the change settle-database-failures (wave 3 of the grooming plan after retro R-04, 2026-11-28; first placed in close-spec-gaps), or when a user or QA meets a damaged database, whichever comes first
@@ -193,7 +185,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-72 Adopt ADR-23: run the lifecycle's scripted steps as named tasks in one guard script
 - kind: tooling
-- trigger: the next change after choose-workflow-engine, if ADR-23 is accepted and the user places it there at that change's G2; otherwise the next grooming
+- trigger: the change add-workflow-script (wave 2, placed right after choose-workflow-engine by the user's acceptance at its G2, 2026-11-28)
 - estimate: large, $15-25, 20-50 min; comparables fix-lead-commands ($17.85, 24 min), improve-review-tooling ($15.32, 18 min) and close-qa-runner-gaps ($22.29, its time left out as an overrun's)
 - origin: choose-workflow-engine (ADR-23), 2026-11-28
 - why: the Lead is 68% of the team's cost (R-04), and 25 to 56 of its 92 to 177 calls per change run a repository script or a test; ADR-23 chooses one standard-library script in `scripts/` that runs named step sequences (after a red run, after a green run, the VERIFY preparation, the QA pass, the G2 report), prints one line per step and a total, and stops at the first step whose result is not the expected one: the red run expects every red test id to fail and prints each id with its failure line, so the Lead still confirms red (ADR-19); the design fixes the step names and exact output; the script joins `PROTECTED_SCRIPTS` and the profile's guard list (with `tests/unit/test_maker_lanes.py`, which pins the list, and `tests/unit/test_guard_makers.py`); the profile's Scripts, the lifecycle's BUILD, VERIFY, G2 and CLOSE steps and `.claude/commands/qa.md` name the tasks, which needs a prompt audit; the Lead may need an allow rule for the new command, which only the user can ask for; measure the Lead's scripted calls per change and BUILD's Lead calls per task group, before and after (the counts in ADR-23's Context; B-73's trigger reads the second)
@@ -201,13 +193,19 @@ not work in progress (that is an OpenSpec change).
 
 ### B-73 Decide level 2 of ADR-23: an engine that also starts agents headlessly
 - kind: decision
-- trigger: the first retro after the change that closes B-72 is archived, if it shows BUILD still above level 1's floor of four Lead calls per task group (two agent starts and two steps)
+- trigger: parked until the first retro after the change that closes B-72 (add-workflow-script) is archived, if it shows BUILD still above level 1's floor of four Lead calls per task group (two agent starts and two steps)
 - estimate: medium, $8-16, 20-45 min; a spike and a decision, like choose-workflow-engine
 - origin: choose-workflow-engine (ADR-23, deferred), 2026-11-28
 - why: starting makers with `claude -p --agent <maker> --output-format json` and chaining a phase would save about 4 to 6 more Lead calls per change (the stack evaluator's estimate, about $0.25 to $0.6), but harvest counts a headless session as a Lead session (`scripts/team_lib/transcripts.py`), permission prompts become denials, and that frontmatter hooks fire under `--agent` rests on one source; spike first on a throwaway branch and data directory (`--max-budget-usd 1`, a trivial task that also tries one write outside its lane): does the hook deny it, do `effort` and `skills` apply, is `total_cost_usd` present, where does the transcript land; then record how the Lead's red confirmation (ADR-19), the time boxes (L-40) and the risk of a maker running outside the Lead's view carry over
 - added: 2026-11-28
 
 ## Done
+
+### B-66 Choose a lightweight CI/CD engine that runs the team's workflow instead of the Lead
+- kind: decision
+- closed: change 2026-11-28-choose-workflow-engine
+- commits: 875a64f962db5ad056f2fb858797059ce572a2e7
+- date: 2026-11-28
 
 ### B-20 Close the QA runner's gaps: lock holding (verifies D-09), the data path and `/mnt`, sandbox imports
 - kind: tooling

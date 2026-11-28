@@ -5,7 +5,7 @@ backlog (`BACKLOG.md`) says what is open and why; this file says what comes next
 Lead takes the next change from here at INTAKE and updates this file at every CLOSE and
 after every grooming (L-32).
 
-Last updated: 2026-11-28, at the grooming after retro R-04.
+Last updated: 2026-11-28, at the CLOSE of choose-workflow-engine.
 
 ## How the plan is kept
 
@@ -33,7 +33,7 @@ Last updated: 2026-11-28, at the grooming after retro R-04.
 - Every open backlog item appears exactly once, in a row, under "Parked" or under
   "Not yet placed".
 
-Planned changes still to do (rows 8 to 17): $161-302 and 220-545 minutes from G1
+Planned changes still to do (rows 9 to 18): $168-311 and 220-550 minutes from G1
 to G2, PROPOSE not included (grooming after retro R-04, 2026-11-28; the time ranges lowered
 by R-04's comparison of estimates with actuals, L-28).
 
@@ -53,9 +53,10 @@ by R-04's comparison of estimates with actuals, L-28).
 |---|---|---|---|---|---|---|---|
 | 6 | retro R-03 | none (the LEARN phase) | done (2026-11-27, c9bb443) | – | – | – | QA's medium trial confirmed, then QA to haiku / high on trial by the user's choice; eight lesson trials applied, L-18 and L-28 extended to R-04 |
 | 7 | retro R-04 | none (the LEARN phase) | done (2026-11-28, 20842d1) | – | – | – | QA's haiku / high trial confirmed; the test engineer to sonnet / low on trial by the user's choice; L-18, L-28, L-31 and L-34 applied; the test engineer's time box 15 min |
-| 8 | choose-workflow-engine | B-66 | in progress (2026-11-28) | medium | 8-16 | 20-45 | A `/stack` evaluation of a lightweight CI/CD engine that runs the gates and the lifecycle's scripted steps instead of the Lead, ending in a proposed ADR; adopting it is a later change |
-| 9 | review-test-suite | B-67 | planned | medium | 10-20 | 20-45 | A code-review and architecture pass over the tests and a look at the test engineer's runs, proposing cuts to testing time, test count and cost that keep coverage and every scenario's test; the cuts themselves are a later change |
-| 10 | tidy-structure-and-tests | B-40, B-48, B-62 | planned | large | 18-32 | 20-45 | One description of the repository's structure; layer tests by allowed edges; one way to add a task in the service |
+| 8 | choose-workflow-engine | B-66 | done (2026-11-28, 875a64f) | medium | 8-16 | 20-45 | A `/stack` evaluation of a lightweight CI/CD engine that runs the gates and the lifecycle's scripted steps instead of the Lead, ending in a proposed ADR; adopting it is a later change |
+| 9 | add-workflow-script | B-72 | next | large | 15-25 | 20-50 | ADR-23's level 1: one standard-library guard script runs the lifecycle's scripted steps as named sequences (the red run expecting failure), and the lifecycle, the QA command and the profile name its tasks; the Lead's scripted calls and BUILD's calls per task group measured before and after |
+| 10 | review-test-suite | B-67 | planned | medium | 10-20 | 20-45 | A code-review and architecture pass over the tests and a look at the test engineer's runs, proposing cuts to testing time, test count and cost that keep coverage and every scenario's test; the cuts themselves are a later change |
+| 11 | tidy-structure-and-tests | B-40, B-48, B-62 | planned | large | 18-32 | 20-45 | One description of the repository's structure; layer tests by allowed edges; one way to add a task in the service |
 
 ## Wave 3: spec gaps and defects
 
@@ -63,31 +64,27 @@ One defect is open: D-11 (minor), deferred to B-68 in settle-database-failures.
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 11 | split-due-expressions | B-01 | planned | large | 25-45 | 25-70 | The due-expression grammar becomes its own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
-| 12 | close-spec-gaps | B-52, B-69 | planned | large | 18-34 | 25-60 | The rm/restore boundaries, multi-ID cases, ID non-reuse and priority Purpose; the views' tie order, rules stated twice and error-message checks from the review of 2026-11-28 |
-| 13 | settle-database-failures | B-68, B-71 | planned | medium | 12-26 | 20-50 | A damaged, newer or blocked task database gets its scenario and advice and names its file (D-11); whether a reading command waits for another program's write lock is decided and specified |
-| 14 | polish-cli-wording | B-61, B-63 | planned | medium | 15-28 | 20-45 | The command-line wording polish left by settle-add-and-due-behavior, and its five minor code points |
+| 12 | split-due-expressions | B-01 | planned | large | 25-45 | 25-70 | The due-expression grammar becomes its own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
+| 13 | close-spec-gaps | B-52, B-69 | planned | large | 18-34 | 25-60 | The rm/restore boundaries, multi-ID cases, ID non-reuse and priority Purpose; the views' tie order, rules stated twice and error-message checks from the review of 2026-11-28 |
+| 14 | settle-database-failures | B-68, B-71 | planned | medium | 12-26 | 20-50 | A damaged, newer or blocked task database gets its scenario and advice and names its file (D-11); whether a reading command waits for another program's write lock is decided and specified |
+| 15 | polish-cli-wording | B-61, B-63 | planned | medium | 15-28 | 20-45 | The command-line wording polish left by settle-add-and-due-behavior, and its five minor code points |
 
 ## Wave 4: features
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 15 | reopen-and-purge | B-16, B-15, B-49 | planned | large | 25-45 | 25-70 | Undo a mistaken `done`; erase from the bin for good (with a confirmation); task-state rules in the domain. First feature, by the user's choice |
-| 16 | decide-notifications | B-70 | planned | medium | 8-16 | 20-45 | ADR-14's start-up spike measured (RK-01, QS-06), and ADR-14 accepted or revised: whether and how the prompt hook is built |
-| 17 | add-task-notifications | B-07 | planned | large | 22-40 | 25-70 | Terminal notifications for due tasks: `tq watch` and, if ADR-14 keeps it, the prompt hook; resized after change 16 |
+| 16 | reopen-and-purge | B-16, B-15, B-49 | planned | large | 25-45 | 25-70 | Undo a mistaken `done`; erase from the bin for good (with a confirmation); task-state rules in the domain. First feature, by the user's choice |
+| 17 | decide-notifications | B-70 | planned | medium | 8-16 | 20-45 | ADR-14's start-up spike measured (RK-01, QS-06), and ADR-14 accepted or revised: whether and how the prompt hook is built |
+| 18 | add-task-notifications | B-07 | planned | large | 22-40 | 25-70 | Terminal notifications for due tasks: `tq watch` and, if ADR-14 keeps it, the prompt hook; resized after change 17 |
 
 ## Parked
 
 | Item | Why parked | Comes back when |
 |---|---|---|
 | B-45 | Separating the team core from this project's records matters only when the core is copied | the first copy of the team core to another project, or packaging it as a plugin |
+| B-73 | ADR-23's level 2 (agents started headlessly) is worth deciding only if level 1 leaves BUILD above four Lead calls per task group | the first retro after add-workflow-script is archived |
 
 ## Not yet placed
-
-- B-72: adopt ADR-23, the scripted steps as named tasks in one guard script (added by
-  choose-workflow-engine; large, $15-25, 20-50 min); placed at its G2 or the next grooming.
-- B-73: decide ADR-23's level 2, agents started headlessly (added by choose-workflow-engine;
-  medium, $8-16, 20-45 min); waits for the first retro after B-72's change.
 
 ## Changes to this plan
 
@@ -155,6 +152,11 @@ One defect is open: D-11 (minor), deferred to B-68 in settle-database-failures.
     choose-workflow-engine stays first, since the Lead is 68% of the team's cost and B-66
     aims at that, and B-67's trigger now names only its change.
   - The user kept the test engineer off haiku but moved it to sonnet / low on trial (roster).
+- 2026-11-28, CLOSE of choose-workflow-engine: the user chose to compare both levels and to
+  stay local at PROPOSE, and accepted ADR-23 (no engine: one standard-library script) and
+  the recommended placement at G2: B-72 becomes add-workflow-script, right after this change
+  and before review-test-suite, since it cuts the Lead's share (68% at R-04) directly; B-73
+  (level 2) is parked until the first retro after it.
 
 ## Done
 
@@ -166,3 +168,4 @@ One defect is open: D-11 (minor), deferred to B-68 in settle-database-failures.
 | fix-lead-commands | 2026-11-28 | c1faaab | B-46, B-36 |
 | improve-review-tooling | 2026-11-28 | 46cdd6a | B-11, B-60 |
 | close-qa-runner-gaps | 2026-11-28 | 3b40103 | B-20 |
+| choose-workflow-engine | 2026-11-28 | 875a64f | B-66 |
