@@ -9,26 +9,27 @@ commit; `all` means every scenario; `since <rev>` means what changed since that 
 other word is the name of a change: the QA engineer reads its proposal and specs, and the
 scripted pass covers what the change touched since the commit before its first commit).
 
-1. Record the baseline: `git status --short -- . ':!qa'` (what is changed outside `qa/`).
-2. Run the scripted pass and keep its output:
-   - `all`: `uv run python scripts/qa_run.py --all`
-   - `since <rev>`: `uv run python scripts/qa_run.py --since <rev>`
-   - empty: `uv run python scripts/qa_run.py --since HEAD`
-   - a change name: find its first commit with
-     `git log --reverse --format=%h -- openspec/changes/<name> 'openspec/changes/archive/*-<name>'`
-     and run `uv run python scripts/qa_run.py --since <that commit>~1`; if the change has no
-     commit yet, use `--since HEAD`
-   It prints which scenarios it selected and why, then the results.
-3. Start the `qa-engineer` agent, with the run description `[<change-name>] qa` (`[adhoc]`
+1. Record the baseline and run the scripted pass in one call, with a new folder in the
+   session scratchpad, which the task creates (ADR-23, L-42):
+   - `all`: `uv run python scripts/flow.py qa-start <folder> --all`
+   - `since <rev>`: `uv run python scripts/flow.py qa-start <folder> --since <rev>`
+   - empty: `uv run python scripts/flow.py qa-start <folder>` (since `HEAD`)
+   - a change name: `uv run python scripts/flow.py qa-start <folder> --change <name>` (since
+     the commit before the change's first commit, or `HEAD` when it has none)
+   It saves `git status --short -- . ':!qa'` (what is changed outside `qa/`) to the folder,
+   then shows the scripted pass in full: which scenarios it selected and why, then the
+   results. Keep that output for step 2.
+2. Start the `qa-engineer` agent, with the run description `[<change-name>] qa` (`[adhoc]`
    without a change). Give it: the scope, the change name if there is one (its
-   `openspec/changes/<name>/` or the archived folder holds the intent), the full output of step 2,
+   `openspec/changes/<name>/` or the archived folder holds the intent), the scripted pass's full output,
    and the instruction to explore the touched areas, add scenarios, log defects, append to
    `qa/LOG.md` and report, and the backlog line (`Backlog items this run serves: <IDs>`, see `change-lifecycle`, Starting agents; `none` without a change). Do not give it your opinions of the code or this conversation.
-4. When it returns, repeat the command of step 1 and confirm the result is identical: the agent
-   may change only `qa/`. If anything else changed, say so first and stop.
-5. Run `uv run python scripts/qa_run.py --all` and `uv run python scripts/qa_run.py --check-defects`,
-   and show their summaries.
-6. Show the agent's report as it is, then add a short list: defects to triage (with severity),
+3. When it returns, run `uv run python scripts/flow.py qa-end <folder>`. It confirms
+   that nothing outside `qa/` changed since the baseline (the agent may change only `qa/`), then
+   runs `uv run python scripts/qa_run.py --all` and `--check-defects`; a failing scripted pass
+   shows `FAIL` but the defect check still runs. If its baseline check fails, say what changed
+   first and stop; otherwise show the summaries.
+4. Show the agent's report as it is, then add a short list: defects to triage (with severity),
    and whether the archive gate (`--check-defects`) passes. Outside a change, apply nothing;
    inside one, the Lead triages by the `change-lifecycle` skill (ADR-15). Each defect is fixed
    through an OpenSpec change, starting with a failing automated test, and the QA engineer

@@ -168,18 +168,23 @@ Per task group, in order:
 2. **Red.** Start the `test-engineer` with the change name, the task group (or the merged
    groups of one test-engineer run; then green, guarding and the loop count go per group) and the paths
    of the proposal, delta specs, tasks and design. It returns test ids with the failure
-   each expects. Check the fingerprint. Then run those ids yourself and compare each
-   failure with the stated reason: a test that passes, or fails for another reason, goes
-   back with the output. Two kinds pass on the current code by design: a boundary guard,
-   and a test that closes a coverage gap or fixes a weak test. For the second kind, red
-   means it fails under a mutation of the line it covers, which you run
+   each expects. Then run the workflow tasks' `red` task (profile: Scripts; L-42): in one
+   call it checks the run's fingerprint, runs those ids expecting each to fail, and saves
+   the other lane for the next maker (step 1). Compare each failure line it prints with
+   the stated reason: a test that passes, or fails for another reason, goes back with the
+   output. Two kinds pass on the current code by design, named with `--passing`: a
+   boundary guard, and a test that closes a coverage gap or fixes a weak test. For the
+   second kind, red means it fails under a mutation of the line it covers, which you run
    (`mutation-spot-check`). Do not go on until every test is red for the right reason or
-   accepted as one of these.
-3. **Green.** Guard again (step 1), then start the `software-engineer` with the change
+   accepted as one of these. When the red run stops the task before its save (its
+   fingerprint check passed), save with the fingerprint command once the tests are settled;
+   a failed fingerprint check is step 4.
+3. **Green.** With the other lane guarded (step 1), start the `software-engineer` with the change
    name, the task group, the red test ids with their failures, and the paths of the
-   proposal, delta specs, design and tasks. Check the fingerprint when it returns, then
-   run the gate command (profile: Scripts), which runs every gate (profile: Gates) and
-   prints one line each with exact counts (L-17). With merged groups, a green run passes
+   proposal, delta specs, design and tasks. When it returns, run the `green` task: it checks
+   the fingerprint, then runs the gate command (profile: Scripts), which runs every gate
+   (profile: Gates) and prints one line each with exact counts (L-17); with `--save-test`
+   it also saves the test lane for the next group's test engineer. With merged groups, a green run passes
    when its group's red tests pass and every gate passes except the other merged groups'
    red tests; the gate command must pass in full after the last of them.
 4. **A changed fingerprint voids the run.** Run the fingerprint command's restore: it
@@ -209,15 +214,16 @@ passes.
 
 Run these, in parallel where they do not depend on each other:
 
-- **Code review.** Write the full diff and its snapshot with the review-diff command
-  (profile: Scripts), both files in the session scratchpad. `<base>` is the
-  commit before the change's first commit, or `HEAD` if it has none. Start the
-  `code-reviewer` agent with the change name, base, diff path, the paths of the change's
-  proposal, delta specs and tasks, and whether an architecture review runs (the
-  candidates script below printed a `TRIGGER` or not; run it first). Every reviewer reads
-  diff-first (`diff-first-reading`, L-14).
-- **Architecture.** Run the architecture candidates script (profile: Scripts); if it
-  prints a TRIGGER, run `/architect review <change-name>`.
+- **Code review.** Run the `verify` task (profile: Scripts, workflow tasks) with `<base>`
+  and a folder in the session scratchpad (the task creates it): in one call it writes the full diff and its
+  snapshot there with the review-diff command and runs the architecture candidates script.
+  `<base>` is the commit before the change's first commit, or `HEAD` if it has none. Start
+  the `code-reviewer` agent with the change name, base, diff path, the paths of the change's
+  proposal, delta specs and tasks, and whether an architecture review runs (the `verify`
+  task listed a `TRIGGER` or not). Every reviewer reads diff-first (`diff-first-reading`,
+  L-14).
+- **Architecture.** If the `verify` task listed a TRIGGER, run `/architect review
+  <change-name>`.
 - **QA.** `/qa <change-name>`.
 - **UX.** When the diff touches the user-visible text paths (profile: Paths), start the
   `ux-reviewer` with the change name, the diff file written for the code review, and the
@@ -241,7 +247,7 @@ Run these, in parallel where they do not depend on each other:
   describes. A surviving mutation is a `test-weakness` finding confirmed.
 
 Then triage every finding from every agent by the **findings policy**, fix the auto-fix
-ones, rerun the gates, and rerun only the reviewer whose finding changed code, once. Every
+ones, rerun the gates (the `fixes` task below does, when a fix changed code), and rerun only the reviewer whose finding changed code, once. Every
 rerun reviewer, the prompt audit included, gets the review-diff command's diff since the
 snapshot (the prompt audit: `since` that snapshot, with the same paths) and the list of
 findings fixed, not the whole diff again (L-15). As you triage QA's report, give each new
@@ -250,9 +256,13 @@ for the user under "Decisions for you"; `deferred: B-nn` when it is classed back
 a new backlog item that mentions the defect's ID. A dismissed defect becomes `wontfix` with
 a `reason`. The defect log's check refuses an open defect with neither field, and an open
 crash defect with only `fixing` still blocks archive. The code reviewer's
-rerun is told again whether an architecture review runs. When a fix changed code, also rerun
-the QA runner's scripted pass over every scenario (profile: Scripts, `--all`) and its defect
-check, and report both in G2: QA's exploration ran before the fixes (L-34). A second round of
+rerun is told again whether an architecture review runs. When a fix changed code, run the `fixes`
+task with the code review's snapshot: in one call it runs the gates, the QA runner's scripted
+pass over every scenario and its defect check, and writes the diff since that snapshot for the
+code reviewer's rerun (the prompt audit's rerun still gets the review-diff command's `since` with
+its own snapshot and paths). A failing QA pass shows `FAIL` but does not stop the task, so the
+defect check and the diff still come. Report the QA results in G2: QA's exploration ran before
+the fixes (L-34). A second round of
 new findings is triaged the same way, but only its minor findings are fixed before G2 (L-38),
 with no third review: prove each test fix by the mutation its finding proposes, or one you
 write. Its blocker and major findings are not fixed; they go under "Decisions for you" as
@@ -306,9 +316,8 @@ feeds the retro), show it, and stop:
 <the findings format, one line each; dismissed ones with a reason>
 
 ## Maker edits to watched paths
-<for the profile's watched paths (Paths): `git diff --stat <base> -- <paths>` for changed
-files and `git ls-files --others --exclude-standard -- <paths>` for new ones (listed as
-new), or "None".
+<the `report` task's two watched-paths steps (the profile's watched paths): changed files
+(`git diff --stat <base>`) and new ones (listed as new), or "None".
 The lanes make every edit there a maker's: list each, so a loosened gate test or a changed
 lifecycle tool is seen>
 
@@ -319,10 +328,11 @@ proposed is listed here as its RK draft, and every proposed change to an existin
 (status, rating, mitigation) as a one-line diff: "accept" applies them>
 
 ## Team cost
-<output of the agent costs script (profile: Scripts) `report --change <change-name>`, after a
-`harvest`, plus `report --run <this session's id>` for the Lead (a session total, not a
-per-change figure; the id is the name of the newest `<session>.jsonl` in the transcript folder)>
-<then `work --change <change-name>`: each agent's runs, tasks, findings and files per backlog item;
+<the `report` task (profile: Scripts, workflow tasks) with the change name and `<base>` runs, in
+one call, the agent costs script's `harvest`, `report --change <change-name>`, `report --run`
+for this session (the Lead: a session total, not a per-change figure; the newest session
+transcript unless `--session` names one) and `work --change <change-name>`: show its tables>
+<from `work --change`: each agent's runs, tasks, findings and files per backlog item;
 if its footer counts runs without a record, name each run (agent, missing or malformed) under
 Findings as a minor process finding; a run you started without the work-record instruction is
 your finding, not the agent's>

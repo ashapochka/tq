@@ -66,9 +66,9 @@ A hook limits your Bash to the gates (profile: Gates) with their reading options
 the test run with a selection (paths, test ids, `-k`, `-m`) and terminal options (`-q`,
 `-v`, `-x`, `-r...`, `--tb=`, `--cov`, `--no-cov`, `--lf`), the linter with `--no-cache`,
 the formatter with `--check`, the type checker, and the traceability check, plus
-read-only `git` (`diff`, `log`, `show`, `status`). Any other option is denied. The dependency sync and the spec validation are the Lead's. Run each as one
+read-only `git` (`diff`, `log`, `show`, `status`), and one read-only search command: `grep`, `find` (without `-exec`, `-delete` or `-fprint`), `ls`, `cat`, `head`, `tail` (without `-f`) or `wc`, with every shell character of a pattern (`|`, `(`, `)`, `{`, `}`, `$`, `;`, `&`, `<`, `>`, a backtick, `"` or `\`) inside single quotes, as in `grep -rn 'def \|class' <folder>`. Any other option is denied. The dependency sync and the spec validation are the Lead's. Run each command as one
 plain command from the project directory, with no pipes, redirects, `&&`, `;`, `$` or
-parentheses: no `| tail`, no `2>&1`, no `cd`. Fix what the linter or formatter reports by
+parentheses outside a search's single-quoted pattern: no `| tail`, no `2>&1`, no `cd`. Fix what the linter or formatter reports by
 editing the file, never with a fixing option.
 
 ## Report

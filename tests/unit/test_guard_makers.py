@@ -13,6 +13,7 @@ import guard_moves
 from claude_guard import decide
 from guard_makers import CODE_ROOTS, MAKER_MODES, PROTECTED_SCRIPTS, REASONS, TEST_ROOTS
 from guard_moves import move_allowed, shadows_standard_library
+from guard_search import SEARCH_REASON
 
 PROJECT = Path(__file__).resolve().parents[2]
 BASH_MODES = ["test-bash", "code-bash"]
@@ -205,7 +206,16 @@ def test_the_old_shared_bash_mode_no_longer_exists() -> None:
 
 
 def test_the_new_guard_scripts_are_protected() -> None:
-    for script in ("scripts/run_gates.py", "scripts/lane_fingerprint.py", "scripts/guard_moves.py"):
+    for script in (
+        "scripts/run_gates.py",
+        "scripts/lane_fingerprint.py",
+        "scripts/guard_moves.py",
+        "scripts/flow.py",
+        "scripts/flow_steps.py",
+        "scripts/flow_red.py",
+        "scripts/guard_search.py",
+        "scripts/guard_python.py",
+    ):
         assert script in PROTECTED_SCRIPTS, script
         assert kind("code-write", write(str(PROJECT / script))) == "deny", script
 
@@ -557,6 +567,31 @@ def test_the_bash_reason_names_ruffs_writing_forms(mode: str) -> None:
         "uv run mypy; uv run ruff check --fix or uv run ruff format on paths inside the lane; "
         "uv run python scripts/check_traceability.py"
     ) in REASONS[mode]
+
+
+# --- D10: one read-only search ----------------------------------------------------------
+
+
+@pytest.mark.parametrize("mode", BASH_MODES)
+@pytest.mark.parametrize(
+    "command", ["grep -rn 'a|b' src", "find tests -name '*.py'", "ls scripts", "wc -l x"]
+)
+def test_a_maker_may_run_one_read_only_search(mode: str, command: str) -> None:
+    assert kind(mode, bash(command)) == "allow", command
+
+
+@pytest.mark.parametrize("mode", BASH_MODES)
+@pytest.mark.parametrize(
+    "command", ["grep a | head", "grep a > f", "find . -delete", "tail -f x", "grep 'a"]
+)
+def test_a_maker_may_not_pipe_or_act_in_a_search(mode: str, command: str) -> None:
+    assert kind(mode, bash(command)) == "deny", command
+
+
+@pytest.mark.parametrize("mode", BASH_MODES)
+def test_the_bash_reason_ends_with_the_search_text(mode: str) -> None:
+    assert REASONS[mode].endswith(f"; or {SEARCH_REASON}.")
+    assert "as one plain command without shell operators; or " in REASONS[mode]
 
 
 def test_path_in_lane_is_public_and_takes_a_path_inside_a_root() -> None:

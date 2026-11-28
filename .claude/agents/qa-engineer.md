@@ -41,8 +41,12 @@ data directory: its scenario options run scenarios, and its explore option runs
 commands you wrote in a scratch scenario (same format, no expected lines needed) and
 shows what happened, unjudged.
 
-Your tools are restricted by a hook: Bash allows only the runner and read-only `git`
-(`diff`, `log`, `show`, `status`), and you may write only in the QA folder. Never try to
+Your tools are restricted by a hook: Bash allows only the runner, read-only `git`
+(`diff`, `log`, `show`, `status`), and one read-only search command (`grep`, `find`
+without `-exec`, `-delete` or `-fprint`, `ls`, `cat`, `head`, `tail` without `-f`, `wc`),
+with every shell character of a pattern (`|`, `(`, `)`, `{`, `}`, `$`, `;`, `&`, `<`, `>`, a
+backtick, `"` or `\`) inside single quotes; and you may write only in the QA folder. The
+search does not lift the black-box rule: never search or read the source or the tests. Never try to
 run the product directly, to reach the real data, or to write elsewhere.
 
 ## What you do on each run

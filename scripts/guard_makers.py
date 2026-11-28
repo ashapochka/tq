@@ -9,8 +9,8 @@ Four modes, routed here by ``claude_guard.decide``:
   allow-list of reading options (selection, verbosity, reporting to the terminal), the gate
   command with no options, read-only ``git``, and moves, deletes and ruff's fixes and
   formatting on paths inside the maker's own lane (``guard_moves.path_in_lane``), without
-  shell operators. Any other option is denied, whatever
-  its spelling.
+  shell operators; or one read-only search (``guard_search``, L-41). Any other option is
+  denied, whatever its spelling.
 
 The roots are written here, not read from the project profile: the profile grants no
 write path (ADR-17). A unit test checks that they equal the profile's source and test
@@ -24,6 +24,7 @@ import shlex
 from pathlib import Path
 
 from guard_moves import move_allowed, path_in_lane, shadows_standard_library
+from guard_search import SEARCH_REASON, is_read_only_search
 from guard_shell import SHELL_OPERATORS, is_read_only_git
 
 MAKER_MODES = ("test-write", "code-write", "test-bash", "code-bash")
@@ -38,6 +39,11 @@ PROTECTED_SCRIPTS = (
     "scripts/lane_fingerprint.py",
     "scripts/guard_moves.py",
     "scripts/guard_embedded.py",
+    "scripts/flow.py",
+    "scripts/flow_steps.py",
+    "scripts/flow_red.py",
+    "scripts/guard_search.py",
+    "scripts/guard_python.py",
 )
 GATE_COMMAND = ("uv", "run", "python", "scripts/run_gates.py")
 _BASH = (
@@ -49,16 +55,17 @@ _BASH = (
     "uv run python scripts/run_gates.py with no options, read-only git, and git mv, "
     "git rm (-q, -r, -f, --) or rm (no options) on paths inside "
 )
+_PLAIN = f", as one plain command without shell operators; or {SEARCH_REASON}."
 REASONS = {
     "test-write": "The test engineer may only write files under tests/ in the project.",
     "code-write": (
         "The software engineer may only write files under src/tq/ and scripts/, never tests, "
         "specs, configuration, or the guard and gate scripts."
     ),
-    "test-bash": f"The test engineer {_BASH}tests/, as one plain command without shell operators.",
+    "test-bash": f"The test engineer {_BASH}tests/{_PLAIN}",
     "code-bash": (
-        f"The software engineer {_BASH}src/tq/ and scripts/ (never the guard and gate "
-        "scripts), as one plain command without shell operators."
+        f"The software engineer {_BASH}src/tq/ and scripts/ (never the guard and gate scripts)"
+        f"{_PLAIN}"
     ),
 }
 
@@ -115,6 +122,8 @@ def maker_allows(mode: str, tool_input: dict[str, object], project: Path) -> boo
         tool_input: The hook input's ``tool_input``.
         project: The project directory.
     """
+    if mode.endswith("-bash") and is_read_only_search(tool_input.get("command")):
+        return True  # reading crosses no lane (L-41)
     if mode == "test-bash":
         return _command_allowed(tool_input.get("command"), project, TEST_ROOTS, ())
     if mode == "code-bash":
@@ -178,9 +187,7 @@ def _ruff_writes_in_lane(
     """True for ``ruff check --fix`` or ``ruff format`` (without ``--check`` or ``--diff``)
     with only its allowed options and at least one path, every path inside the lane."""
     form = tuple(words[:4])
-    if form == _CHECK and "--fix" not in words:
-        return False
-    if form not in _RUFF_WRITES:
+    if form not in _RUFF_WRITES or (form == _CHECK and "--fix" not in words):
         return False
     flags, prefixes = _RUFF_WRITES[form]
     rest = words[4:]

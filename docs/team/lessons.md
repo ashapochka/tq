@@ -382,3 +382,35 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - applied in:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting agents, the time-box rule, which also lists every overrun with its cause in G2, and the per-role figures, set at R-04)
   - core: `.claude/skills/change-lifecycle/SKILL.md` (LEARN step 2: count the overruns per role and set each role's time box)
+
+## L-41 The makers may search read-only through their shell
+- kind: user-correction
+- status: applied
+- since: 2026-11-28, the BUILD of add-workflow-script
+- evidence: this Claude Code version has no Grep or Glob tool, so searching goes through Bash, and the maker guard allowed only the gates, read-only git and moves in the lane, and refused any command holding `|`, `(` or `$`, so a maker could not search at all and read whole files instead; at R-04 the test engineer's runs took 9 to 104 tool calls with 2 to 32 reads; the user: "it looks like test engineer is not permitted to use grep and glob due to bash denied to this agent. This makes the agent inefficient, likely the same is true about software engineer. That should be changed to make them more efficient"; at the G2 of add-workflow-script the Lead had left the QA engineer out (ADR-12, black-box), and the user: "by all means make all agent be able to search efficiently, there is no extra security risk, since all the agents are still the same claude code on my box"; so the QA engineer's shell gets the same one search, and its black-box rule stays an instruction (its Read tool was never hooked); the read-only reviewers have no Bash hook and keep their own search tools
+- applied in:
+  - adapter: `scripts/guard_search.py` and `scripts/guard_makers.py` (the `test-bash` and `code-bash` modes); on a new project: let the maker modes allow one read-only search command (grep, find without actions, ls, cat, head, tail without -f, wc) with shell characters only inside single quotes; measure: tool calls and reads per maker run before and after
+  - adapter: `docs/architecture/decisions/19-maker-lanes.md` (the dated amendment); on a new project: the lane decision states that the makers may search
+  - core: `.claude/agents/test-engineer.md` and `.claude/agents/software-engineer.md` (the Bash paragraph: the one read-only search)
+  - core: `.claude/agents/qa-engineer.md` (the hook paragraph: the one read-only search, never in the source or the tests)
+  - adapter: `docs/team/profile.md` (Scripts, the QA guard: its `qa-bash` mode); on a new project: every agent whose shell is hooked gets the same one read-only search
+  - adapter: `docs/architecture/decisions/12-advisory-agents.md` (the dated amendment); on a new project: the black-box decision says the QA agent may search outside the source and the tests
+
+## L-42 Run the scripted steps through the workflow tasks
+- kind: practice
+- status: trial until R-05
+- since: 2026-11-28, add-workflow-script
+- evidence: at R-04 the Lead was 68% of the team's cost, and 25, 50, 37 and 56 of its 59 to 122 Bash calls per change ran a repository script or a test (fingerprint, pytest and gate calls per task group: 26, 17, 11 and 9); ADR-23 chose one standard-library script whose tasks (`red`, `green`, `verify`, `fixes`, `qa-start`, `qa-end`, `report`) do in one call what several calls did; at R-05, count the same calls per change and per task group, with level 1's floor at four Lead calls per task group (two agent starts, `red`, `green`), and feed B-73's trigger
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (BUILD steps 2 and 3, VERIFY's code review, architecture and fixes, the G2 report's watched paths and Team cost)
+  - adapter: `docs/team/profile.md` (Scripts, workflow tasks: the script and its two helper modules, which are guard scripts); on a new project: one small script whose named tasks run that project's scripted steps, stopping at the first unexpected result, with a red step that expects failure and prints each failure line, named in the profile for the core skill; measure: the Lead's scripted calls per change before and after
+  - adapter: `.claude/commands/qa.md` (steps 1 and 3: `qa-start` and `qa-end`); on a new project: the QA command brackets the QA agent's run with the baseline and the full pass
+
+## L-43 The real-data guard reads Python code by its tokens, and the Lead edits with the file tools
+- kind: user-correction
+- status: applied
+- since: 2026-11-28, the G2 of add-workflow-script
+- evidence: in one session the real-data guard asked the user three times about Lead edits run as `python3 - <<'EOF'` whose string text named the product command in prose; the guard counted any word equal to the product command in Python code as running it; the Lead had been told before (L-20) to edit with the file tools, and the user: "please fix this, I dont want to constantly say yes where it should go by default"; now the product command in Python counts only as a name or at the start of a string, so prose that names it passes and a `subprocess.run([...])` of it still asks
+- applied in:
+  - adapter: `scripts/guard_embedded.py` (`python_code_runs_tq`); on a new project: the real-data guard reads embedded code by its tokens, so a product name inside prose does not ask; measure: the guard's asks per session that were not real runs
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting a change: edit files with the file tools, not shell heredocs, L-20)

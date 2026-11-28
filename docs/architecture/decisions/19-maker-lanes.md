@@ -147,3 +147,8 @@ procedure) and does not make the hooks a security boundary.
   project's virtual environment unseen (backlog B-38).
 - **Deferred:** a fingerprint helper script, if the hand command proves error-prone. The
   trigger is the first BUILD where the Lead misreads a fingerprint.
+- **2026-11-28 (add-workflow-script, the user's request, L-41):** the maker Bash modes also
+  allow one read-only search command (`scripts/guard_search.py`: grep, find without
+  actions, ls, cat, head, tail without -f, wc, with shell characters only inside single
+  quotes), since this Claude Code version has no Grep or Glob tool and the makers could not
+  search at all. Reading crosses no lane, so both makers get the same search.

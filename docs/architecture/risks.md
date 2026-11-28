@@ -81,3 +81,14 @@ says `without a commit` in its mitigation and needs no commits line.
 - owner: Lead
 - review: when a session shows a new way of running a command, or after any near miss against the real database
 - links: ADR-19, B-46
+
+## RK-07 The workflow script's red step reads pytest's summary format
+- status: open
+- likelihood: low
+- impact: medium
+- since: 2026-11-28, add-workflow-script
+- statement: If a pytest upgrade changes the `-rA` short-summary lines, then the workflow script's `red` task reports correct red tests as missing or unexpected, or reads a wrong outcome that the Lead relies on to confirm red, for the maker lanes' check (ADR-19).
+- mitigation: reduce: one unit test runs the real pytest through the red step and fails on a format change; the detail lines show pytest's own text and the step's log keeps the full output
+- owner: Lead
+- review: when `pytest` is upgraded in `uv.lock`
+- links: ADR-19, ADR-23, B-72

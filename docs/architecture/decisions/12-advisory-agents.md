@@ -32,3 +32,6 @@ that asks before any `tq` command runs without a throwaway data directory.
 - An open crash defect that is not deferred blocks archive.
 - The runner cannot control the clock of the real binary, so QA uses relative times.
 - The project hook is a safety net for accidents, not a security boundary.
+- 2026-11-28 (add-workflow-script, the user's request, L-41): the QA agent's Bash also allows
+  one read-only search command (`scripts/guard_search.py`), the same as the makers'. The
+  black-box rule stays an instruction: QA never searches or reads the source or the tests.

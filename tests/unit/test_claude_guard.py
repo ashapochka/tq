@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from claude_guard import decide
+from guard_search import SEARCH_REASON
 from guard_shell import runs_tq_without_sandbox
 
 PROJECT = Path(__file__).resolve().parents[2]
@@ -168,6 +169,9 @@ def test_an_unsplittable_command_that_only_names_tq_does_not_ask(command: str) -
         ("cat > notes.md <<EOF\ntq list\nEOF\ntq list", True),
         ("bash <<'EOF'\ntq list\nEOF", True),
         ('uv run python - <<\'EOF\'\nimport subprocess; subprocess.run(["tq", "list"])\nEOF', True),
+        ("python3 - <<'EOF'\nprint(\"every tq run\")\nEOF", False),
+        ("python3 -c 'x = \"see tq here\"'", False),
+        ("python3 -c 'import tq'", True),
         ("git commit -m \"$(cat <<'EOF'\nRun tq list to see it\nEOF\n)\"", False),
         ("echo 'tq list'", False),
         ('echo "tq list"', False),
@@ -230,6 +234,11 @@ def test_the_real_data_guard_reads_quoted_text_and_here_documents_as_data(
     assert runs_tq_without_sandbox(command) is runs_tq, command
 
 
+def test_a_python_string_that_runs_tq_asks_for_the_real_database() -> None:
+    command = "python3 - <<'EOF'\nimport os; os.system(\"uv run tq list\")\nEOF"
+    assert decide("real-database", bash(command), PROJECT).kind == "ask"
+
+
 def test_other_tools_are_left_alone_by_the_project_hook() -> None:
     assert decide("real-database", write("/x/y"), PROJECT).kind == "none"
 
@@ -268,7 +277,7 @@ def test_the_qa_agent_may_run_the_runner_and_read_only_git(command: str) -> None
         "XDG_DATA_HOME=/tmp/x tq list",
         "sqlite3 ~/.local/share/tq/tq.db .dump",
         "rm -rf qa",
-        "cat ~/.local/share/tq/tq.db",
+        "sed -i s/a/b/ ~/.local/share/tq/tq.db",
         "python3 -c 'print(1)'",
         "uv run python scripts/qa_run.py --all; tq list",
         "uv run python scripts/qa_run.py --all && rm x",
@@ -290,7 +299,8 @@ def test_the_qa_agent_may_run_the_runner_and_read_only_git(command: str) -> None
         "git -c core.pager=sh log",
         "git log; rm x",
         "git config user.name x",
-        "ls",
+        "sed -i s/a/b/ x",
+        "grep a | head",
         "",
     ],
 )
@@ -298,6 +308,17 @@ def test_the_qa_agent_is_denied_everything_else(command: str) -> None:
     decision = decide("qa-bash", bash(command), PROJECT)
     assert decision.kind == "deny", command
     assert "qa_run.py" in decision.reason
+
+
+@pytest.mark.parametrize("command", ["grep -rn 'x|y' qa", "ls qa"])
+def test_the_qa_agent_may_run_one_read_only_search(command: str) -> None:
+    assert decide("qa-bash", bash(command), PROJECT).kind == "allow", command
+
+
+def test_the_qa_agent_deny_reason_ends_with_the_search_text() -> None:
+    reason = decide("qa-bash", bash("grep a | head"), PROJECT).reason
+    assert reason.endswith(f"; or {SEARCH_REASON}.")
+    assert "qa_run.py" in reason
 
 
 # --- the QA agent: writes only under qa/ ----------------------------------------
@@ -392,7 +413,7 @@ def test_the_script_says_nothing_when_there_is_nothing_to_decide() -> None:
 
 def test_the_script_answers_allow_and_deny_for_the_qa_agent() -> None:
     allowed = output_of(run_script("qa-bash", json.dumps(bash("git status --short"))))
-    denied = output_of(run_script("qa-bash", json.dumps(bash("ls"))))
+    denied = output_of(run_script("qa-bash", json.dumps(bash("sed -i s/a/b/ x"))))
     assert allowed["permissionDecision"] == "allow"
     assert denied["permissionDecision"] == "deny"
 
@@ -407,7 +428,7 @@ def test_garbage_input_asks_for_the_project_hook_and_denies_for_the_agent(stdin:
 @pytest.mark.parametrize("mode", ["test-bash", "code-bash"])
 def test_the_script_answers_allow_and_deny_for_the_maker_bash_modes(mode: str) -> None:
     gates = output_of(run_script(mode, json.dumps(bash("uv run python scripts/run_gates.py"))))
-    denied = output_of(run_script(mode, json.dumps(bash("ls"))))
+    denied = output_of(run_script(mode, json.dumps(bash("sed -i s/a/b/ x"))))
     assert gates["permissionDecision"] == "allow"
     assert denied["permissionDecision"] == "deny"
     assert "gates" in denied["permissionDecisionReason"]

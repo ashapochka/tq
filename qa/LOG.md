@@ -176,3 +176,13 @@ One entry per QA run, oldest first. Heading shape:
 - not tried: storage, concurrency and time-zone edges (no product file changed); the gate and fitness tests (QA may not read them)
 - final `--all`: 93 scenarios, 92 passed, 1 known (QA-085, D-11), 0 failed, 0 fixed?
 
+## R-19 2026-11-28 | trigger: add-workflow-script (workflow script scripts/flow.py with its two helpers, guard entries, the search guard, lifecycle, QA command and profile; team tooling, no product change; not yet committed; backlog item served: B-72) | commit: working-tree
+- scope: confirmation run. `git status --short -- src tests/e2e qa scripts/qa_run.py scripts/qa_lib README.md` and `git diff --stat HEAD -- src README.md pyproject.toml uv.lock qa` print nothing: no change to the product, its docs, its dependencies or the QA runner. Scripted pass: `--since HEAD`, 3 of 93 selected (smoke only; all 24 changed files map to "no area"), 3 passed, 0 known, 0 failed, 0 fixed?. QA did not run the `flow.py` tasks itself (QA runs the QA runner only); the scripted pass went through `qa-start`.
+- charter: explore the everyday session and the option edges on a new database to discover any output the tooling-only change could have moved. Explored (qa/scratch/r19-smoke.md): `list` and `list --done`/`--bin` when empty; bare `add` at the prompt; `add` with `-p h` and `--due tomorrow 9am`; `-p` with no value; `add -- buy -pizza tonight`; bare `when` and `when sat 9am` on a Saturday after 19:00 (reads Sat 5 Dec); bare `done` and `rm`; `done 1 #2`; `rm 3 3`, `restore 3` and `restore 1` (a done task that is not in the bin); `--version`; `--help`
+- results: no defect. Every line matched README.md and the specs (task-removal: `restore` on a task not in the bin prints `#1 is not in the bin` and exits 0; unknown IDs exit 1; usage errors exit 2).
+- observations: (1) two tasks finished in the same minute list the higher ID first (`#2` then `#1` in `list --done`); README says "latest first" and does not say how ties are ordered. Not logged: no documented expectation is violated.
+- defects: none new; `--check-defects`: 1 open, 0 blocking (D-11, deferred B-68)
+- added: none (the behavior seen is covered by QA-002, QA-008, QA-009, QA-027 and QA-057 to QA-060)
+- not tried: the team tooling itself (the flow tasks, the search guard, the guard list), which QA may not read or run; storage, concurrency and time-zone edges (no product file changed)
+- final `--all`: 93 scenarios, 92 passed, 1 known (QA-085, D-11), 0 failed, 0 fixed?
+

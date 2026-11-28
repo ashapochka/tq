@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from guard_makers import MAKER_MODES, REASONS, maker_allows
+from guard_search import SEARCH_REASON, is_read_only_search
 from guard_shell import SHELL_OPERATORS, is_read_only_git, runs_tq_without_sandbox
 
 REAL_DATA = "~/.local/share/tq/tq.db"
@@ -36,7 +37,8 @@ ASK_REASON = (
 )
 QA_BASH_REASON = (
     "The QA engineer may only run 'uv run python scripts/qa_run.py ...' and read-only "
-    "git commands (diff, log, show, status), without shell operators."
+    "git commands (diff, log, show, status), without shell operators; "
+    f"or {SEARCH_REASON}."
 )
 QA_WRITE_REASON = "The QA engineer may only write files under qa/ in the project."
 
@@ -100,7 +102,9 @@ def _check_real_database(command: str) -> Decision:
 
 
 def _check_qa_bash(command: object) -> Decision:
-    """Allow only the QA runner (without ``--tq``, explore files under qa/) and read-only git."""
+    """Allow the QA runner (no ``--tq``, explore files under qa/), read-only git, or one search."""
+    if is_read_only_search(command):
+        return Decision("allow", "a read-only search")
     if not isinstance(command, str) or SHELL_OPERATORS & set(command):
         return Decision("deny", QA_BASH_REASON)
     try:

@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import os
-import re
 import shlex
 
-from guard_embedded import WRAPPERS, command_words, split_here_documents, substitutions
+from guard_embedded import command_words, split_here_documents, substitutions
+from guard_python import TQ_COMMAND, TQ_MODULE, python_code_runs_tq
 
 _PUNCTUATION = set("();<>|&")
 _SHELLS = {"sh", "bash", "dash", "zsh", "ksh"}
@@ -20,24 +20,6 @@ def is_read_only_git(words: list[str]) -> bool:
     """Whether split command words are a ``git`` command that only reads (no output file)."""
     reads = len(words) > 1 and words[0] == "git" and words[1] in _GIT_READ_ONLY
     return reads and not any(word.startswith("--output") for word in words)
-
-
-# For a command that cannot be split: tq as a command word, at a line start or after a shell
-# operator, optionally after assignments and with a path prefix (design 4b).
-# Wrappers may come before it, each with its options, as in the splittable reading.
-_WRAPPER_WORDS = "|".join(sorted({*WRAPPERS, "uvx"})) + r"|uv\s+run"
-_SETTINGS = r"(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*"
-_TQ_COMMAND = re.compile(
-    r"(?:^|[;&|(`]|\$\()\s*"
-    + _SETTINGS
-    + rf"(?:(?:{_WRAPPER_WORDS})\s+(?:-\S*\s+)*"
-    + _SETTINGS
-    + r")*(?:\S*/)?tq(?=\s|$|[;&|)`])",
-    re.MULTILINE,
-)
-_TQ_MODULE = re.compile(r"tq\.cli|-m\s+tq\b")
-# In Python code: tq as a word of its own, not part of a path or a longer name.
-_TQ_IN_CODE = re.compile(r"(?<![\w/.-])tq(?![\w/-])")
 
 
 def runs_tq_without_sandbox(command: str) -> bool:
@@ -58,12 +40,12 @@ def runs_tq_without_sandbox(command: str) -> bool:
     tokens = _tokens(text)
     if tokens is not None and any(_sets_data_home(token) for token in _without_comments(tokens)):
         return False
-    if any(_TQ_IN_CODE.search(code) for code in python_bodies):
+    if any(python_code_runs_tq(code) for code in python_bodies):
         return True
     if any(runs_tq_without_sandbox(inner) for inner in shell_bodies + substitutions(text)):
         return True
     if tokens is None:
-        return bool(_TQ_COMMAND.search(text) or _TQ_MODULE.search(text))
+        return bool(TQ_COMMAND.search(text) or TQ_MODULE.search(text))
     return any(_runs_tq(segment) for segment in _segments(tokens))
 
 
@@ -183,6 +165,6 @@ def _python_runs_tq(words: list[str]) -> bool:
         following = words[index + 1] if index + 1 < len(words) else ""
         if "tq.cli" in word or (word == "-m" and following.startswith("tq")):
             return True
-        if word == "-c" and _TQ_IN_CODE.search(following):
+        if word == "-c" and python_code_runs_tq(following):
             return True
     return False

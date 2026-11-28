@@ -114,6 +114,11 @@ roles are agents listed in `docs/team/roster.md`.
 - `scripts/guard_moves.py`: which moves and deletes a maker may run in its own lane (ADR-19).
 - `scripts/run_gates.py`: the gate command: every gate in one run, one summary line each (ADR-19).
 - `scripts/lane_fingerprint.py`: saves, checks and restores everything outside a maker's lane (ADR-19).
+- `scripts/guard_search.py`: the one read-only search command a maker or the QA agent may run (ADR-19, L-41).
+- `scripts/guard_python.py`: the real-data guard's tq patterns, and whether embedded Python code runs tq (L-43).
+- `scripts/flow.py`: the workflow tasks: the lifecycle's scripted steps as named sequences, one call each (ADR-23).
+- `scripts/flow_steps.py`: running a task's steps in order, judging each result, and the one-line-per-step report.
+- `scripts/flow_red.py`: the red step: reads pytest's summary and expects each red test to fail (ADR-19).
 
 ## Configuration
 
