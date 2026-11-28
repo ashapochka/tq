@@ -5,7 +5,7 @@ backlog (`BACKLOG.md`) says what is open and why; this file says what comes next
 Lead takes the next change from here at INTAKE and updates this file at every CLOSE and
 after every grooming (L-32).
 
-Last updated: 2026-11-28, at the CLOSE of fix-lead-commands.
+Last updated: 2026-11-28, at the CLOSE of improve-review-tooling.
 
 ## How the plan is kept
 
@@ -34,8 +34,8 @@ Last updated: 2026-11-28, at the CLOSE of fix-lead-commands.
 | 1 | route-external-reads-through-storage | B-64 (with B-59) | done (2026-11-27, 2698bda) | Environment, zone database and a new configuration file (version, names, tuning values) are read only through storage classes; Python 3.11 becomes the floor; an ADR extends ADR-04's wording; a fitness test keeps it so |
 | 2 | use-sqlite-error-codes | B-65 | done (2026-11-27, 271ad18) | Storage failures recognized by SQLite's error codes instead of message text; RK-02 closed |
 | 3 | fix-lead-commands | B-46, B-36 | done (2026-11-28, c1faaab) | The review-diff path filter; small fixes to the gate, fingerprint and move-guard scripts; the half-done harvest; the estimates test; the plan test; the real-data guard reads quoted text as data; every outstanding defect names its backlog item |
-| 4 | improve-review-tooling | B-11, B-60 | in progress (2026-11-28) | Spec-review noise, a known-and-accepted list, the calibration bar, saved reports; a decision on a dedicated prompt-audit agent; the L-31 brief wording in the lifecycle |
-| 5 | close-qa-runner-gaps | B-20 | planned | The QA runner can hold a write lock (QA verifies D-09), test the data path and `/mnt`, and stop importing test helpers |
+| 4 | improve-review-tooling | B-11, B-60 | done (2026-11-28, 46cdd6a) | Spec-review noise, a known-and-accepted list, the calibration bar, saved reports; a decision on a dedicated prompt-audit agent; the L-31 brief wording in the lifecycle |
+| 5 | close-qa-runner-gaps | B-20 | next | The QA runner can hold a write lock (QA verifies D-09), test the data path and `/mnt`, and stop importing test helpers; the missing `commits:` lines of D-01 to D-08 and their check; the area map for the plan and the accepted list |
 
 ## Wave 2: optimization
 
@@ -97,6 +97,12 @@ No defect is open: D-09 is fixed and waits only for QA's verification, in change
   PROPOSE (the plan and its new test do the grouping); after the G2 report the user had the
   guard regressions F-10 and F-11 fixed before accepting. No backlog item was added; B-67
   still waits under "Not yet placed".
+- 2026-11-28, CLOSE of improve-review-tooling: the user chose all four recommendations at
+  PROPOSE (drop the heuristic, one accepted list, a prompt-auditor agent, calibrate now);
+  at G2 the user had the second-round findings and a seventh planted defect done before
+  accepting, and made it a rule that minor findings are fixed before acceptance (L-38).
+  QA R-16's two records gaps went into B-20, close-qa-runner-gaps, now `next`. No backlog
+  item was added; B-67 still waits under "Not yet placed".
 
 ## Done
 
@@ -106,3 +112,4 @@ No defect is open: D-09 is fixed and waits only for QA's verification, in change
 | route-external-reads-through-storage | 2026-11-27 | 2698bda | B-64 |
 | use-sqlite-error-codes | 2026-11-27 | 271ad18 | B-65 |
 | fix-lead-commands | 2026-11-28 | c1faaab | B-46, B-36 |
+| improve-review-tooling | 2026-11-28 | 46cdd6a | B-11, B-60 |

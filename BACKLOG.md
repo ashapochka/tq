@@ -37,15 +37,6 @@ not work in progress (that is an OpenSpec change).
 
 
 
-### B-11 Spec-review tooling: the noisy heuristic, a known-and-accepted list, the calibration bar, saved reports
-- kind: tooling
-- trigger: the change improve-review-tooling (wave 1 of the grooming plan of 2026-11-27)
-- origin: first real run of the candidate script 2026-11-24
-- why: it listed 23 of 38 requirements and the reviewer dismissed nearly all of them; merged from B-08 (A "known and accepted" list for the spec reviewer): without it a declined finding is re-reported every review; merged from B-09 (Decide the pass bar for the clean calibration fixture): the real agent gave three low-confidence findings on the clean fixture; the working bar is "no high or medium findings"; merged from B-13 (Save spec-review reports in the repository): reports are returned in chat only; three reviews have now run
-- added: 2026-11-24
-
-
-
 ### B-15 `purge`: delete from the bin for good
 - kind: feature
 - trigger: the change reopen-and-purge, the first feature of wave 4 (the user's choice, 2026-11-27), or when you want a task gone for good, or the bin passes about 100 items, whichever comes first
@@ -118,15 +109,6 @@ not work in progress (that is an OpenSpec change).
 
 
 
-### B-60 Decide whether the prompt audit gets its own agent and skills
-- kind: decision
-- trigger: with B-11 in the change improve-review-tooling (wave 1 of the grooming plan of 2026-11-27); its retro R-03 condition fired, and the grooming after R-03 kept it there, with R-03's figures for the decision (8 prompt-audit runs, 6.63 USD, 65 findings, majors in every change)
-- origin: the user, during the VERIFY of settle-add-and-due-behavior, 2026-11-27
-- why: the user: "evaluate the need to create a specializad agent and skills for prompt-audit which is currently run by a general purpose agent"; today the lifecycle's VERIFY starts a general-purpose agent on opus / high and spells out its whole brief in the skill (read-only, diff-first, findings format, work record), so the brief is retyped per run, its tools are not limited by a definition, it has no roster row or retro rules, and its checks (contradictions, steps an agent cannot follow, project terms in core files, formats against their tests) live in no skill; weigh a `prompt-auditor` agent (read-only tools, a tier in the roster) and a `prompt-audit` checklist skill against the current setup, using the cost and findings of the prompt-audit runs in the ledger (settle-add-and-due-behavior's included), and record the choice (an ADR if it changes ADR-17's team core)
-- added: 2026-11-27
-
-
-
 ### B-61 Polish the command-line wording that settle-add-and-due-behavior moved or touched
 - kind: spec
 - trigger: the change close-spec-gaps (wave 3 of the grooming plan of 2026-11-27), retargeted there by the user so that B-64 stays focused
@@ -176,6 +158,18 @@ not work in progress (that is an OpenSpec change).
 - added: 2026-11-27
 
 ## Done
+
+### B-11 Spec-review tooling: the noisy heuristic, a known-and-accepted list, the calibration bar, saved reports
+- kind: tooling
+- closed: change 2026-11-28-improve-review-tooling
+- commits: 46cdd6a3b6414af6b6c7c74c0ec91847d2411498
+- date: 2026-11-28
+
+### B-60 Decide whether the prompt audit gets its own agent and skills
+- kind: decision
+- closed: change 2026-11-28-improve-review-tooling
+- commits: 46cdd6a3b6414af6b6c7c74c0ec91847d2411498
+- date: 2026-11-28
 
 ### B-46 Fix the Lead's commands: review-diff path filter, small script fixes, half-done harvest, estimates test, backlog listing, guard false positives
 - kind: tooling
