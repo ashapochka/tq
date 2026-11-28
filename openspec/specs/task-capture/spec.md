@@ -143,8 +143,8 @@ The system SHALL show due times to the user in the user's local time zone, and S
 - **AND** the user runs `tq list`
 - **THEN** the due column of the task reads `Wed 25 Nov 07:00`
 
-### Requirement: Durable and atomic storage
-The system SHALL persist each task so that an interrupted or crashing command leaves either the complete task or no trace of it, never a partial record, and SHALL refuse to use a data location under `/mnt`, where WSL mounts Windows drives and file locking is unreliable.
+### Requirement: Stored tasks survive interrupts and crashes
+The system SHALL persist each task so that an interrupted or crashing command leaves either the complete task or no trace of it, never a partial record. Two `add` commands run at the same time SHALL both store their task, each with its own ID, and on the first run the system SHALL create the data location.
 
 #### Scenario: Command interrupted during add
 - **WHEN** `tq add` is interrupted at any point before it prints its confirmation
@@ -160,13 +160,6 @@ The system SHALL persist each task so that an interrupted or crashing command le
 - **GIVEN** the data location does not exist yet
 - **WHEN** the user runs `tq add first task`
 - **THEN** the data location is created and the task is stored
-
-#### Scenario: Data location on a Windows mount refused
-- **GIVEN** the data location is under `/mnt/c`
-- **WHEN** the user runs `tq add first task`
-- **THEN** the command prints an error telling the user to set `XDG_DATA_HOME` to a folder on the Linux filesystem and exits with a non-zero status
-- **AND** no task is created
-- **AND** nothing is created at that location
 
 ### Requirement: Named days as dates
 The system SHALL accept `today`, `tomorrow` and weekday names (full or three-letter, such as `friday` or `fri`) as the date part of a due time, optionally followed by a time of day.

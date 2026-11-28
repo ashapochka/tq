@@ -5,7 +5,7 @@ backlog (`BACKLOG.md`) says what is open and why; this file says what comes next
 Lead takes the next change from here at INTAKE and updates this file at every CLOSE and
 after every grooming (L-32).
 
-Last updated: 2026-11-28, at the grooming of that day.
+Last updated: 2026-11-28, at the CLOSE of close-qa-runner-gaps.
 
 ## How the plan is kept
 
@@ -33,8 +33,8 @@ Last updated: 2026-11-28, at the grooming of that day.
 - Every open backlog item appears exactly once, in a row, under "Parked" or under
   "Not yet placed".
 
-Planned changes still to do (rows 5 and 7 to 15): $175-320 and 330-755 minutes from G1
-to G2, PROPOSE not included (grooming of 2026-11-28).
+Planned changes still to do (rows 7 to 15): $153-282 and 295-670 minutes from G1
+to G2, PROPOSE not included (grooming of 2026-11-28, revised at the CLOSE of close-qa-runner-gaps).
 
 ## Wave 1: tooling
 
@@ -44,14 +44,14 @@ to G2, PROPOSE not included (grooming of 2026-11-28).
 | 2 | use-sqlite-error-codes | B-65 | done (2026-11-27, 271ad18) | small | 7-13 | 25-60 | Storage failures recognized by SQLite's error codes instead of message text; RK-02 closed |
 | 3 | fix-lead-commands | B-46, B-36 | done (2026-11-28, c1faaab) | large | 18-35 | 45-100 | The review-diff path filter; small fixes to the gate, fingerprint and move-guard scripts; the half-done harvest; the estimates test; the plan test; the real-data guard reads quoted text as data; every outstanding defect names its backlog item |
 | 4 | improve-review-tooling | B-11, B-60 | done (2026-11-28, 46cdd6a) | large | 14-22 | 20-45 | Spec-review noise, a known-and-accepted list, the calibration bar, saved reports; a decision on a dedicated prompt-audit agent; the L-31 brief wording in the lifecycle |
-| 5 | close-qa-runner-gaps | B-20 | next | large | 25-45 | 40-100 | The QA runner can hold a write lock (QA verifies D-09), test the data path and `/mnt`, and stop importing test helpers; the missing `commits:` lines of D-01 to D-08 and their check; the area map for the plan and the accepted list |
+| 5 | close-qa-runner-gaps | B-20 | done (2026-11-28, 3b40103) | large | 20-40 | 30-75 | The QA runner can hold a write lock (QA verifies D-09), test the data path and `/mnt`, and stop importing test helpers; the missing `commits:` lines of D-01 to D-08 and their check; the area map for the plan and the accepted list |
 
 ## Wave 2: optimization
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
 | 6 | retro R-03 | none (the LEARN phase) | done (2026-11-27, c9bb443) | – | – | – | QA's medium trial confirmed, then QA to haiku / high on trial by the user's choice; eight lesson trials applied, L-18 and L-28 extended to R-04 |
-| 7 | choose-workflow-engine | B-66 | planned | medium | 6-14 | 15-40 | A `/stack` evaluation of a lightweight CI/CD engine that runs the gates and the lifecycle's scripted steps instead of the Lead, ending in a proposed ADR; adopting it is a later change |
+| 7 | choose-workflow-engine | B-66 | next | medium | 6-14 | 15-40 | A `/stack` evaluation of a lightweight CI/CD engine that runs the gates and the lifecycle's scripted steps instead of the Lead, ending in a proposed ADR; adopting it is a later change |
 | 8 | review-test-suite | B-67 | planned | medium | 10-20 | 20-45 | A code-review and architecture pass over the tests and a look at the test engineer's runs, proposing cuts to testing time, test count and cost that keep coverage and every scenario's test; the cuts themselves are a later change |
 | 9 | tidy-structure-and-tests | B-40, B-48, B-62 | planned | large | 18-32 | 30-70 | One description of the repository's structure; layer tests by allowed edges; one way to add a task in the service |
 
@@ -62,8 +62,8 @@ No defect is open: D-09 is fixed and waits only for QA's verification, in change
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
 | 10 | split-due-expressions | B-01 | planned | large | 25-45 | 45-100 | The due-expression grammar becomes its own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
-| 11 | close-spec-gaps | B-52, B-68, B-69 | planned | large | 22-38 | 40-90 | The rm/restore boundaries, multi-ID cases, ID non-reuse and priority Purpose; a damaged database's scenario and advice; the views' tie order, rules stated twice and error-message checks from the review of 2026-11-28 |
-| 12 | polish-cli-wording | B-61, B-63 | planned | medium | 14-25 | 25-55 | The command-line wording polish left by settle-add-and-due-behavior, and its five minor code points |
+| 11 | close-spec-gaps | B-52, B-68, B-69 | planned | large | 24-42 | 45-100 | The rm/restore boundaries, multi-ID cases, ID non-reuse and priority Purpose; a damaged database's scenario and advice; the views' tie order, rules stated twice and error-message checks from the review of 2026-11-28 |
+| 12 | polish-cli-wording | B-61, B-63 | planned | medium | 15-28 | 25-60 | The command-line wording polish left by settle-add-and-due-behavior, and its five minor code points |
 
 ## Wave 4: features
 
@@ -81,7 +81,8 @@ No defect is open: D-09 is fixed and waits only for QA's verification, in change
 
 ## Not yet placed
 
-None.
+- B-71: decide whether a reader waits for another program's write lock (added by QA R-17
+  of close-qa-runner-gaps; small, $5-16, 10-45 min).
 
 ## Changes to this plan
 
@@ -132,6 +133,13 @@ None.
   - B-67 placed as review-test-suite in wave 2, after choose-workflow-engine and before
     tidy-structure-and-tests, which rewrites the layer tests and should follow the
     review's proposals.
+- 2026-11-28, CLOSE of close-qa-runner-gaps: the user chose all of B-20 and the move of the
+  `/mnt` refusal to failure-reporting at PROPOSE, and during VERIFY made it a rule that
+  every agent run is time-boxed and an overrun's cause is chased (L-40). QA verified D-09.
+  New items: D-11 and two QA observations joined B-68 (close-spec-gaps, re-estimated
+  $24-42, 45-100 min); a UX finding and a QA observation joined B-61 (polish-cli-wording,
+  re-estimated $15-28, 25-60 min); B-71 (does a reader wait for a write lock) waits under
+  "Not yet placed". choose-workflow-engine is now `next`.
 
 ## Done
 
@@ -142,3 +150,4 @@ None.
 | use-sqlite-error-codes | 2026-11-27 | 271ad18 | B-65 |
 | fix-lead-commands | 2026-11-28 | c1faaab | B-46, B-36 |
 | improve-review-tooling | 2026-11-28 | 46cdd6a | B-11, B-60 |
+| close-qa-runner-gaps | 2026-11-28 | 3b40103 | B-20 |

@@ -63,16 +63,6 @@ not work in progress (that is an OpenSpec change).
 
 
 
-### B-20 Close the QA runner's gaps: lock holding (verifies D-09), the data path and `/mnt`, sandbox imports
-- kind: tooling
-- trigger: the change close-qa-runner-gaps (wave 1 of the grooming plan of 2026-11-28), or when a QA run needs one of them, whichever comes first
-- estimate: large, $25-45, 40-100 min
-- origin: first QA run, 2026-11-26
-- why: the runner cannot yet set up an empty database file, a database from a newer version, left-over WAL files, a directory where the file should be, or a data path under /mnt; cannot change the time zone partway through a scenario; cannot interrupt or kill a command; and `@stdin` cannot carry a tab, a control character or a whitespace-only line; also, from the QA smoke run of add-team-profile: `--explore` prints nothing (exit 0) when a scratch heading is not `## QA-nnn title [tags]` (say "no scenarios found"), and the QA engineer cannot list the scenario files (name them in `qa/README.md` or let the runner print them); from R-05 (gate-script-coverage): `@env` applies to the whole scenario, commands before its line included, and the last line for a name wins, which `qa/README.md` does not say; so the charter's "Travel" session and the spec scenario "Due time keeps its meaning when the time zone changes" cannot be scripted (document the scope, or add a per-command form); from R-12 (settle-add-and-due-behavior): a blank standard-error line is written `! ` with a trailing space, which a whitespace-trimming editor breaks, and `<BLANK>` does not work after `!`; merged from B-35 (QA-verify the fix of D-09 (a write lock held past the busy timeout)): D-09 is `fixed` (fix-database-errors) but not `verified`: the QA runner cannot hold a write lock, so QA could not reproduce it before or after the fix (QA-052 covers only ordinary contention); an end-to-end test with a real 6-second lock passes, but the defect log's rule is that QA verifies each fix; add a runner directive that holds a lock for a set time, a scenario for D-09, and mark it verified; merged from B-32 (The QA sandbox imports test helpers from `tests/support`): `scripts/qa_lib/sandbox.py` puts `tests/` on `sys.path` to import the old-database builders, so a script depends on test code; `mypy_path = "tests"` in `pyproject.toml` now makes that dependency part of the type-check gate; move the builders to a place both can import (for example `scripts/qa_lib`), or say why test code is the right home; merged from B-56 (The `/mnt` refusal for every command, in the failure-reporting format): the refusal of a data location under `/mnt` applies to every command but only `tq add` has a scenario, and its THEN says only "prints an error", so it is undecided whether it follows failure-reporting's one line starting `tq: `; add a `tq list` variant and state the format (or move the requirement into failure-reporting); merged from B-50 (Say that the data directory follows `XDG_DATA_HOME` only when it is absolute): ADR-10 and `.claude/rules/storage.md` say the data directory is `$XDG_DATA_HOME/tq/` "when that variable is set", but the code (rightly, per the XDG convention) ignores a relative value and falls back to the default, so a relative path set for an experiment would reach the real database; state "set to an absolute path" in both; added by QA R-14 (use-sqlite-error-codes): `PLAN.md`, like `STRUCTURE.md` (R-08), is not in `qa/areas.json`, so a change that edits only the plan makes `--since` run the whole pack; map both to no area; seen by the code review of use-sqlite-error-codes: QA-082 says the pipe is closed, but `@stdout-closed` covers only its first command, so its second (`tq list`) repeats QA-080; added by QA R-16 (improve-review-tooling): map `openspec/spec-review-accepted.md` to no area too, and D-01, D-02, D-03, D-07 and D-08 (fixed in fix-database-errors, archived) have no `commits:` line though `qa/README.md` requires one, which neither `--check-defects` nor the defect-log test catches (also seen at R-15); add the lines and the check
-- added: 2026-11-26
-
-
-
 ### B-40 One place to describe the repository's structure: merge the profile's paths with `STRUCTURE.md`
 - kind: decision
 - trigger: the change tidy-structure-and-tests (wave 2 of the grooming plan of 2026-11-28), or the next change that edits `docs/team/profile.md`'s Paths or `STRUCTURE.md` (add-work-records edited both); B-23 (split-cli-service-store) moved modules without editing either, so it was kept separate at that change's G1 (2026-11-27), whichever comes first
@@ -126,7 +116,7 @@ not work in progress (that is an OpenSpec change).
 ### B-61 Polish the command-line wording that settle-add-and-due-behavior moved or touched
 - kind: spec
 - trigger: the change polish-cli-wording (wave 3 of the grooming plan of 2026-11-28, split out of close-spec-gaps), first retargeted to close-spec-gaps by the user so that B-64 stays focused
-- estimate: medium, $12-22, 25-50 min
+- estimate: medium, $13-25, 25-55 min
 - origin: UX review and QA run R-12 of settle-add-and-due-behavior, 2026-11-27
 - why: ADR-16 rule 5 keeps wording changes out of a move, so these wait for a spec change: (1) with several IDs, `done`'s restore hint glues the sentence's full stop to the command (`tq restore 1.` is not a task ID) and gives one restore per task, though `restore` takes several; one hint `Restore them first with: tq restore 1 2` reads better; (2) `add`'s "give a time" example is an option fragment (`--due today 17:00`) while `when`'s is a whole command, and it shows for `--due 2026-11-24` too; (3) `tq --versoin` or `tq -V` gets "unknown command", calling an option a command; (4) QA saw `tq --version x` and `tq --version --help` print the version, and `13 pm` or `0 am` get "is not a real date and time" without the accepted forms (QA also saw `-p=high` accepted, which the fixes pass of the same change now refuses); (5) the UX rerun: `-phigh` and `-p=high` are now refused with the title hint only, so add a second line such as `tq add: for a priority, write -p high (with a space).`, built in `render`, with a scenario; (6) the architecture rerun: reading `add`'s arguments is split between `cli/parsers.py` and `cli/capture.py` (`_parse_add_arguments`, `_short_option_lookalike`); move both to `parsers.py` as `read_add_arguments`, next to `read_when_words`, with no behavior change, and cover `add x --priority -hot`, which the tests skip; (7) the UX review of close-qa-runner-gaps (F-01): when the data location reaches `/mnt` through a symbolic link, the refusal names only the path the user gave (`The data directory /home/u/.local/share/tq is under /mnt`), which looks false; name both, as `The data directory {directory} leads to {resolved}, which is under /mnt, ...`, when they differ; (8) QA R-17 (close-qa-runner-gaps): Ctrl-C (INT) while a command waits ends with exit 130 and one blank line on standard error, no message, and no spec says what an interrupt prints; decide each, then specify it
 - added: 2026-11-27
@@ -164,7 +154,7 @@ not work in progress (that is an OpenSpec change).
 ### B-68 Give a damaged task database its own scenario and advice
 - kind: spec
 - trigger: the change close-spec-gaps (wave 3 of the grooming plan of 2026-11-28), or when a user or QA meets a damaged database, whichever comes first
-- estimate: medium, $7-14, 15-35 min
+- estimate: medium, $9-18, 20-45 min
 - origin: UX review F-01 and code review F-01 of use-sqlite-error-codes, 2026-11-27
 - why: a database file with a valid header but damaged pages (`SQLITE_CORRUPT`, "database disk image is malformed") used to end in a traceback; use-sqlite-error-codes reports it with `DatabaseFailedError`'s "could not be used ... Check the file and the disk it is on, then try again", but trying again will not mend a damaged file; failure-reporting has no scenario for it, so no end-to-end or QA check covers it (QA's `@db corrupt` writes a text file, which is `SQLITE_NOTADB`); add a scenario and decide the advice, perhaps like `NotADatabaseError`'s "It has not been changed; move it aside to start a new one"; added by QA R-17 (close-qa-runner-gaps), with the runner's new `@db` kinds: D-11, a database from a newer `tq` is refused by a line that names no file (`tq: This task database was made by a newer version of tq (schema 1000; ...)`), against failure-reporting's "names the folder or file concerned", so name the path; a directory where the database file should be gets SQLite's "could not be used: unable to open database file. Check the file and the disk it is on", which says nothing about a folder being in the way (QA-086); and no spec says what a zero-byte database file is (`tq` treats it as a new database, QA-084), so state it
 - added: 2026-11-27
@@ -202,6 +192,12 @@ not work in progress (that is an OpenSpec change).
 - added: 2026-11-28
 
 ## Done
+
+### B-20 Close the QA runner's gaps: lock holding (verifies D-09), the data path and `/mnt`, sandbox imports
+- kind: tooling
+- closed: change 2026-11-28-close-qa-runner-gaps
+- commits: 3b401039d73941a8d952d083fed05d2042d22185
+- date: 2026-11-28
 
 ### B-11 Spec-review tooling: the noisy heuristic, a known-and-accepted list, the calibration bar, saved reports
 - kind: tooling

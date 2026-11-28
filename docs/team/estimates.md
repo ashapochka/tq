@@ -29,3 +29,4 @@ estimate either.
 | 2026-11-27-use-sqlite-error-codes | 2026-11-27 | small | 1 | 17 | 7-13 | 7.12 | 25-60 | 14 |
 | 2026-11-28-fix-lead-commands | 2026-11-28 | large | 3 | 26 | 18-35 | 17.85 | 45-100 | 24 |
 | 2026-11-28-improve-review-tooling | 2026-11-28 | large | 3 | 26 | 14-22 | 15.32 | 20-45 | 18 |
+| 2026-11-28-close-qa-runner-gaps | 2026-11-28 | large | 5 | 54 | 20-40 | 22.29 | 30-75 | 239 |
