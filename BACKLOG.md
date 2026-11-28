@@ -26,7 +26,7 @@ not work in progress (that is an OpenSpec change).
 ### B-01 The due-expression capability: split task-capture, settle the wording, move the time-zone scenario, decide the autumn overlap
 - kind: spec
 - trigger: the change split-due-expressions (wave 3 of the grooming plan of 2026-11-28), or before adding or changing any due-time form, whichever comes first
-- estimate: large, $25-45, 45-100 min
+- estimate: large, $25-45, 25-70 min; time lowered at the grooming after retro R-04 (L-28)
 - origin: spec-review 2026-11-24 (cohesion)
 - why: 14 of its 22 requirements are due-expression grammar, shared with `tq when`; a grammar change edits the 320-line add spec; the whole-spec review of 2026-11-27 (F-05) found it again at 340 lines and also proposed moving "Durable and atomic storage" next to failure-reporting; the user chose to keep it in the backlog rather than split during the B-21 + B-19 + B-31 change; merged from B-02 (Settle store and due-input wording across the specs): the store is called storage, task database and data location; the typed due text is called due value and due expression; merged from B-55 (Move the time-zone-change scenario to task-list): task-capture's "Due time keeps its meaning when the time zone changes" checks `tq list` output, which task-list owns; the date format ("adding the year only when it is not the current year") is also stated three times (confirmation, list, `when`); move the scenario under task-list and consider one shared statement of the format; merged from B-58 (Say which instant a repeated local time means (the autumn daylight-saving overlap)): settle-add-and-due-behavior specifies the spring gap (a skipped time moves forward) but not the autumn overlap: `2027-10-31 02:30` in Europe/Berlin happens twice, and no scenario says whether the first or the second instant is stored; decide, then add a requirement and a scenario; the whole-spec review of 2026-11-28 (`docs/reviews/spec-review/2026-11-28-all.md`, accepted by the user and deferred here): F-01 found the split again at 489 lines (29 requirements, about 17 of them grammar), with the list of what moves and what stays in task-capture; F-07 found the due-time display format stated three times again, and task-capture's "Display times in local time" overlapping task-list's "Show due times in local time"; F-09: "An offset of zero is read like any other time that is not in the future" but its scenario expects "must be in the future" while past dates get "is in the past", so make the two agree or say the zero offset has its own message; F-12: "Future absolute due time", "Slash separated year-first date", "T separator between date and time" and "One-digit hour" set no local date and turn false after 5 March 2027, so give each a GIVEN date; F-13: "accepted forms" against "accepted due formats", and "storage" against "the task database"
 - added: 2026-11-24
@@ -36,7 +36,7 @@ not work in progress (that is an OpenSpec change).
 ### B-07 Terminal notifications: prompt hook and `tq watch`
 - kind: feature
 - trigger: the change add-task-notifications, the last change of wave 4 of the grooming plan of 2026-11-28, after decide-notifications (B-70) settles ADR-14 (B-06, its first trigger, is done)
-- estimate: large, $22-40, 45-100 min; to be resized when B-70's spike and decision are in
+- estimate: large, $22-40, 25-70 min; time lowered at the grooming after retro R-04 (L-28); to be resized when B-70's spike and decision are in
 - origin: first exploration of the stack, deferred
 - why: the original requirement was notifications on the terminal; the `announced_utc` column is already reserved for it; the stack evaluator's first run proposed an approach (ADR-14, status proposed): a shared claim step, a foreground `tq watch` first and an opt-in prompt hook, after a 2-hour spike; at the grooming of 2026-11-28 the decision and the spike moved to B-70, which comes first, so this item builds what ADR-14 decides
 - added: 2026-11-24
@@ -153,7 +153,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-68 Give a damaged task database its own scenario and advice
 - kind: spec
-- trigger: the change close-spec-gaps (wave 3 of the grooming plan of 2026-11-28), or when a user or QA meets a damaged database, whichever comes first
+- trigger: the change settle-database-failures (wave 3 of the grooming plan after retro R-04, 2026-11-28; first placed in close-spec-gaps), or when a user or QA meets a damaged database, whichever comes first
 - estimate: medium, $9-18, 20-45 min
 - origin: UX review F-01 and code review F-01 of use-sqlite-error-codes, 2026-11-27
 - why: a database file with a valid header but damaged pages (`SQLITE_CORRUPT`, "database disk image is malformed") used to end in a traceback; use-sqlite-error-codes reports it with `DatabaseFailedError`'s "could not be used ... Check the file and the disk it is on, then try again", but trying again will not mend a damaged file; failure-reporting has no scenario for it, so no end-to-end or QA check covers it (QA's `@db corrupt` writes a text file, which is `SQLITE_NOTADB`); add a scenario and decide the advice, perhaps like `NotADatabaseError`'s "It has not been changed; move it aside to start a new one"; added by QA R-17 (close-qa-runner-gaps), with the runner's new `@db` kinds: D-11, a database from a newer `tq` is refused by a line that names no file (`tq: This task database was made by a newer version of tq (schema 1000; ...)`), against failure-reporting's "names the folder or file concerned", so name the path; a directory where the database file should be gets SQLite's "could not be used: unable to open database file. Check the file and the disk it is on", which says nothing about a folder being in the way (QA-086); and no spec says what a zero-byte database file is (`tq` treats it as a new database, QA-084), so state it
@@ -161,7 +161,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-67 Review the test suite and the test engineer's work to cut testing time, test count and cost without losing quality or coverage
 - kind: tooling
-- trigger: the change review-test-suite (wave 2 of the grooming plan of 2026-11-28), or retro R-04, whichever comes first
+- trigger: the change review-test-suite (wave 2 of the grooming plan of 2026-11-28, kept after choose-workflow-engine at the grooming after retro R-04, when its retro R-04 condition fired)
 - estimate: medium, $10-20, 20-45 min; no review-only change recorded yet, widened by half
 - origin: the user, during the BUILD of use-sqlite-error-codes, 2026-11-27
 - why: the user: "run review of the tests with code reviewer and architect, review the performance and internal workflow of the test engineer, the intent being to optimize testing time, number of tests, cost of the test engineer without loosing testing quality and completeness of the coverage"; the suite is at 2786 tests and about 44 s for the pytest gate, and the test engineer was the largest agent cost at R-03 (its L-31 trial runs to R-04); a code-reviewer pass and a solution-architect audit over the tests (duplicated and overlapping tests across the unit, behavior and end-to-end layers, slow tests, tests that cannot fail), plus a look at the test engineer's runs in the cost ledger and work records (runs, tokens, tool calls per task group, re-reads), proposing changes that keep 100% branch coverage, every scenario's Gherkin test and the mutation checks passing
@@ -185,7 +185,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-71 Decide whether a reader waits for another program's write lock
 - kind: spec
-- trigger: the next change that edits how the task database is opened (`src/tq/storage/connection.py` or `schema.py`), or when a user meets a busy `tq list`, whichever comes first
+- trigger: the change settle-database-failures (wave 3 of the grooming plan after retro R-04, 2026-11-28), or the next change that edits how the task database is opened (`src/tq/storage/connection.py` or `schema.py`), or when a user meets a busy `tq list`, whichever comes first
 - estimate: small, $5-16, 10-45 min; little to count, widened by half
 - origin: QA run R-17 (close-qa-runner-gaps), observation 2, 2026-11-28
 - why: with another program holding a write lock on the task database, `tq list` waits and then fails with the busy line after about 5 seconds (QA-956 in exploration); `tq when` is unaffected; in write-ahead-log mode a reader need not wait for a writer, so opening the database probably takes a write lock every time (perhaps the schema check); no spec says whether reading commands wait for a writer; decide it, then specify it (a failure-reporting or task-list scenario) and, if reads should go on, make opening read-only until a change is needed
