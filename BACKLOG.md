@@ -151,14 +151,6 @@ not work in progress (that is an OpenSpec change).
 - why: a database file with a valid header but damaged pages (`SQLITE_CORRUPT`, "database disk image is malformed") used to end in a traceback; use-sqlite-error-codes reports it with `DatabaseFailedError`'s "could not be used ... Check the file and the disk it is on, then try again", but trying again will not mend a damaged file; failure-reporting has no scenario for it, so no end-to-end or QA check covers it (QA's `@db corrupt` writes a text file, which is `SQLITE_NOTADB`); add a scenario and decide the advice, perhaps like `NotADatabaseError`'s "It has not been changed; move it aside to start a new one"; added by QA R-17 (close-qa-runner-gaps), with the runner's new `@db` kinds: D-11, a database from a newer `tq` is refused by a line that names no file (`tq: This task database was made by a newer version of tq (schema 1000; ...)`), against failure-reporting's "names the folder or file concerned", so name the path; a directory where the database file should be gets SQLite's "could not be used: unable to open database file. Check the file and the disk it is on", which says nothing about a folder being in the way (QA-086); and no spec says what a zero-byte database file is (`tq` treats it as a new database, QA-084), so state it
 - added: 2026-11-27
 
-### B-67 Review the test suite and the test engineer's work to cut testing time, test count and cost without losing quality or coverage
-- kind: tooling
-- trigger: the change review-test-suite (wave 2 of the grooming plan of 2026-11-28, kept after choose-workflow-engine at the grooming after retro R-04, when its retro R-04 condition fired)
-- estimate: medium, $10-20, 20-45 min; no review-only change recorded yet, widened by half
-- origin: the user, during the BUILD of use-sqlite-error-codes, 2026-11-27
-- why: the user: "run review of the tests with code reviewer and architect, review the performance and internal workflow of the test engineer, the intent being to optimize testing time, number of tests, cost of the test engineer without loosing testing quality and completeness of the coverage"; the suite is at 2786 tests and about 44 s for the pytest gate, and the test engineer was the largest agent cost at R-03 (its L-31 trial runs to R-04); a code-reviewer pass and a solution-architect audit over the tests (duplicated and overlapping tests across the unit, behavior and end-to-end layers, slow tests, tests that cannot fail), plus a look at the test engineer's runs in the cost ledger and work records (runs, tokens, tool calls per task group, re-reads), proposing changes that keep 100% branch coverage, every scenario's Gherkin test and the mutation checks passing
-- added: 2026-11-27
-
 ### B-69 Spec gaps from the whole-spec review of 2026-11-28: view tie order, duplicated rules, error messages
 - kind: spec
 - trigger: the change close-spec-gaps (wave 3 of the grooming plan of 2026-11-28), or the next change that edits the task-list, task-capture or task-priority spec, whichever comes first
@@ -280,6 +272,13 @@ not work in progress (that is an OpenSpec change).
 - added: 2026-11-28
 
 ## Done
+
+### B-67 Review the test suite and the test engineer's work to cut testing time, test count and cost without losing quality or coverage
+- kind: tooling
+- estimate: medium, $12-24, 30-60 min
+- closed: change 2026-11-28-review-test-suite
+- commits: 2829b78c9c9aa7e7d917bb77ea822f9a2d107da8
+- date: 2026-11-28
 
 ### B-72 Adopt ADR-23: run the lifecycle's scripted steps as named tasks in one guard script
 - kind: tooling

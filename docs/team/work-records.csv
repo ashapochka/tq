@@ -160,6 +160,7 @@ afd3d34d3fcd4b9d9,2026-11-27,gate-script-coverage,code-reviewer,,,,,missing
 a0012a06a3649e346,2026-11-28,improve-review-tooling,general-purpose,B-11 B-60,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
 a027e6dcd4288579e,2026-11-28,add-workflow-script,test-engineer,B-72,7.1,,tests/unit/test_claude_guard.py tests/unit/test_guard_embedded.py tests/unit/test_guard_makers.py tests/unit/test_guard_python.py,yes
 a028d5bceaf668e7c,2026-11-28,close-qa-runner-gaps,prompt-auditor,B-20,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor,,yes
+a03396eaf43bfa5e6,2026-11-28,review-test-suite,code-reviewer,B-67,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor,,yes
 a07bd7498b9c2de2b,2026-11-28,improve-review-tooling,code-reviewer,B-11 B-60,,F-10:minor F-11:minor F-12:minor F-13:minor F-14:minor F-15:minor,,yes
 a113dad125c18888c,2026-11-28,close-qa-runner-gaps,software-engineer,B-20,4.2,,scripts/qa_lib/explore.py scripts/qa_lib/locations.py scripts/qa_lib/process.py scripts/qa_lib/runner.py scripts/qa_lib/sandbox.py,yes
 a18559cf41062dc79,2026-11-28,improve-review-tooling,general-purpose,B-11,,F-01:major F-02:major F-03:major F-04:major F-05:major F-06:major F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor,,yes
@@ -167,6 +168,7 @@ a18ae3896c077cef6,2026-11-28,improve-review-tooling,test-engineer,B-11 B-60,1.1 
 a1b58e3796bde998c,2026-11-28,improve-review-tooling,qa-engineer,B-11 B-60,,,qa/LOG.md qa/scratch/r16-long.md qa/scratch/r16-smoke.md,yes
 a25854bbf30d6a791,2026-11-28,add-workflow-script,code-reviewer,B-72,,R-01:major R-02:minor,,yes
 a2844d605f2af810d,2026-11-28,improve-review-tooling,general-purpose,B-11,,,,yes
+a329906f2a6f76175,2026-11-28,review-test-suite,code-reviewer,B-67,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor F-13:minor F-14:minor,,yes
 a34c3bdde6cc884fb,2026-11-28,add-workflow-script,test-engineer,B-72,5.1,,tests/unit/test_claude_guard.py tests/unit/test_guard_makers.py tests/unit/test_guard_search.py,yes
 a363693638f129d57,2026-11-28,close-qa-runner-gaps,software-engineer,B-20,3 4,,scripts/qa_lib/directives.py scripts/qa_lib/expand.py scripts/qa_lib/explore.py scripts/qa_lib/files.py scripts/qa_lib/process.py scripts/qa_lib/runner.py scripts/qa_lib/sandbox.py scripts/qa_lib/selection.py scripts/qa_lib/transcript.py scripts/qa_run.py,yes
 a36a62799ffd6fc35,2026-11-28,close-qa-runner-gaps,test-engineer,B-20,1.1 2.1 3.1 5.1,F-01:minor F-02:minor,tests/e2e/test_done_rm_e2e.py tests/e2e/test_failures_e2e.py tests/e2e/test_priority_e2e.py tests/features/failure_reporting.feature tests/features/task_capture.feature tests/support/old_database.py tests/support/steps_common.py tests/support/steps_failures.py tests/support/steps_lifecycle.py tests/support/steps_priority.py tests/unit/qa/test_qa_run_cli.py tests/unit/qa/test_transcript.py tests/unit/storage/test_old_database.py tests/unit/storage/test_task_store.py tests/unit/storage/test_task_store_lifecycle.py tests/unit/storage/test_task_store_migration.py tests/unit/test_qa_files.py,yes
@@ -175,6 +177,8 @@ a3fefc128671c86ba,2026-11-28,add-workflow-script,qa-engineer,B-72,,,qa/LOG.md qa
 a44328a2c4e3cca1e,2026-11-28,choose-workflow-engine,stack-evaluator,B-66,,,,yes
 a536fa331b26d7bc8,2026-11-28,close-qa-runner-gaps,test-engineer,B-20,4.1,,tests/unit/qa/test_run_directives.py tests/unit/qa/test_sandbox.py tests/unit/qa/test_transcript.py,yes
 a560a18539bedb2a7,2026-11-28,improve-review-tooling,general-purpose,B-11,,F-01:major F-02:major F-03:major F-04:major F-05:major F-06:major F-07:major F-08:minor F-09:minor,,yes
+a58b2b30d3bae84bf,2026-11-28,review-test-suite,code-reviewer,B-67,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:major F-06:minor F-07:minor F-08:minor F-09:minor,,yes
+a58d98ee8df46c45d,2026-11-28,review-test-suite,qa-engineer,B-67,,,qa/LOG.md qa/scratch/r20-smoke.md,yes
 a5c62c18c3322afcd,2026-11-28,choose-workflow-engine,qa-engineer,B-66,2.3,,qa/LOG.md qa/scratch/r18-explore.md qa/scratch/r18-repeat.md,yes
 a64461874ab351c9f,2026-11-28,improve-review-tooling,general-purpose,B-11 B-60,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,,yes
 a6c8d19c60500e243,2026-11-28,choose-workflow-engine,code-reviewer,B-66,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
@@ -184,11 +188,13 @@ a7779a2efd416f0c4,2026-11-28,add-workflow-script,prompt-auditor,B-72,,F-01:minor
 a7aca0f3c325c42a9,2026-11-28,close-qa-runner-gaps,test-engineer,B-20,3 4,,tests/unit/qa/test_qa_run_cli.py tests/unit/qa/test_run_directives.py tests/unit/qa/test_runner.py tests/unit/qa/test_sandbox.py tests/unit/qa/test_selection.py tests/unit/qa/test_transcript.py tests/unit/test_qa_files.py,yes
 a7bc1725ecf2855c2,2026-11-28,add-workflow-script,code-reviewer,B-72,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 a7e49170de6460982,2026-11-28,close-qa-runner-gaps,code-reviewer,B-20,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor,,yes
+a7fcc45a9ba2b2e63,2026-11-28,review-test-suite,solution-architect,B-67,,F-01:major F-02:minor F-03:minor F-04:minor F-05:major F-06:minor F-07:minor,,yes
 a80a66f07c16521f3,2026-11-28,adhoc,general-purpose,,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor F-13:minor F-14:minor,,yes
 a81877439ab70d5f0,2026-11-28,add-workflow-script,software-engineer,B-72,1.2,,scripts/flow.py scripts/flow_red.py scripts/flow_steps.py,yes
 a861fd095403a5e2a,2026-11-28,close-qa-runner-gaps,spec-reviewer,B-20,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
 a8ada422be58b7325,2026-11-28,improve-review-tooling,general-purpose,B-11 B-60,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
 a9c8966a7c9ac7163,2026-11-28,close-qa-runner-gaps,software-engineer,B-20,2.2 3.2,,scripts/qa_lib/directives.py scripts/qa_lib/model.py scripts/qa_lib/old_database.py scripts/qa_lib/sandbox.py scripts/qa_lib/transcript.py scripts/qa_run.py,yes
+a9ec0d84859b13b10,2026-11-28,review-test-suite,test-engineer,B-67,4.1 4.2,,tests/unit/domain/due/test_parse_due.py tests/unit/qa/test_sandbox.py,yes
 a9f02a9bbd9c6be14,2026-11-28,add-workflow-script,test-engineer,B-72,1.1 2.1,,tests/unit/test_flow.py tests/unit/test_flow_red.py tests/unit/test_guard_makers.py,yes
 aaa6ffe60dbc4a14b,2026-11-28,improve-review-tooling,test-engineer,B-11,,,tests/fixtures/spec_review/seeded/openspec/specs/demo/spec.md tests/unit/test_spec_review_candidates.py tests/unit/test_spec_review_records.py,yes
 aad7da4b2d8151398,2026-11-28,improve-review-tooling,test-engineer,B-11,,,tests/unit/test_spec_review_records.py,yes
@@ -200,6 +206,9 @@ ab497dfd1233439c3,2026-11-28,adhoc,test-engineer,,,,tests/unit/test_backlog.py t
 abeaebebecfc060d6,2026-11-28,improve-review-tooling,software-engineer,B-11,1.2,,scripts/spec_review_candidates.py,yes
 ac08ec5b560e43743,2026-11-28,close-qa-runner-gaps,qa-engineer,B-20,6.1,D-11:minor,qa/DEFECTS.md qa/LOG.md qa/scenarios/10-sessions.md qa/scenarios/30-storage.md qa/scenarios/50-runner.md qa/scratch/r17-a-lock.md qa/scratch/r17-b-lock.md qa/scratch/r17-c-lock.md qa/scratch/r17-d-lock.md qa/scratch/r17-e-lock-time.md qa/scratch/r17-f-lock-signal.md qa/scratch/r17-g-lock-signal.md qa/scratch/r17-h-lock-signal.md qa/scratch/r17-i-lock-after.md qa/scratch/r17-j-db-kinds.md qa/scratch/r17-k-mnt.md qa/scratch/r17-l-travel-signal.md qa/scratch/r17-m-signals.md qa/scratch/r17-n-directives.md qa/scratch/r17-o1.md qa/scratch/r17-o2.md qa/scratch/r17-o3.md qa/scratch/r17-o4.md qa/scratch/r17-o5.md qa/scratch/r17-p-noheading.md qa/scratch/r17-q-headingnoid.md qa/scratch/r17-r-plan.md qa/scratch/r17-s1.md qa/scratch/r17-s2.md qa/scratch/r17-s3.md qa/scratch/r17-s4.md qa/scratch/r17-t-read-under-lock.md qa/scratch/r17-u-read-busy.md,yes
 adb3581991a221b4b,2026-11-28,add-workflow-script,test-engineer,B-72,6.1,,tests/unit/test_claude_guard.py,yes
+adf93994b617e99fa,2026-11-28,review-test-suite,code-reviewer,B-67,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor,,yes
 ae9496b7f53bd95ec,2026-11-28,add-workflow-script,code-reviewer,B-72,,F-01:major F-02:blocker F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor,,yes
+af34fe322682f6a77,2026-11-28,review-test-suite,code-reviewer,B-67,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:major F-10:minor F-11:minor F-12:minor,,yes
 af7d7d5eab7b3eb4b,2026-11-28,improve-review-tooling,code-reviewer,B-11 B-60,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor,,yes
+af80c5fa41e076275,2026-11-28,review-test-suite,general-purpose,B-67,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 afe87dce6d27ca23f,2026-11-28,add-workflow-script,test-engineer,B-72,,,tests/unit/test_flow.py tests/unit/test_flow_red.py tests/unit/test_guard_search.py,yes
