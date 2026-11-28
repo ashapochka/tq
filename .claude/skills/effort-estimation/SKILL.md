@@ -36,7 +36,8 @@ introduction defines them:
 1. Take the three changes in the estimates record closest in size and drivers.
 2. The cost range runs from their lowest to their highest actual cost, widened by the
    agents this change adds or drops (the cost ledger's per-run figures, profile: Scripts).
-3. The time range is built the same way from their actual minutes.
+3. The time range is built the same way from their actual minutes. Leave out a time that
+   an overrun listed in that change's acceptance report inflated (L-40), and say so.
 4. With fewer than three comparable changes, say so and widen the range by half.
 
 ## Record

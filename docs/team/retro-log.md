@@ -184,3 +184,83 @@ behavior, not a defect; the gap behind it, review fixes after the last QA run, b
 medium on an escape. The roster names the exception, and `tests/unit/test_team_docs.py` exempts
 the `qa-engineer` alone from the checker-below-a-maker check. B-66 goes to wave 2 as
 choose-workflow-engine. B-60 stays in improve-review-tooling.
+
+## R-04 2026-11-28 | changes: use-sqlite-error-codes, fix-lead-commands, improve-review-tooling, close-qa-runner-gaps | rows: 50
+
+The four changes since R-03. The ledger rows are 46 agent runs (11, 7, 15 and 13) and 4 Lead
+sessions (ba05614c, 66149f75, 324283fd, b2ac858d), each one change, CLOSE included. Three short
+Lead sessions that carried no change (8.45 in all: the whole-spec review, the grooming of
+2026-11-28 and a restart) and the ad-hoc runs are outside the table. Costs are list-price
+equivalents. Every one of the 46 runs ended with a work record.
+
+| Agent | Runs | Cost | Per run | Accepted | Dismissed | Escaped | Accepted rated major or blocker |
+|---|---|---|---|---|---|---|---|
+| code-reviewer | 7 (fix-lead-commands: 3 runs in one record, the third stopped by the user) | 8.16 | 1.17 | 43, 12 of them in second rounds | 0 | 0 | yes, 3 of 4 changes (8 majors) |
+| test-engineer | 11 | 5.53 | 0.50 | 2 spec-doubts | 0 | 0 | – |
+| prompt audit (general-purpose stand-in, then `prompt-auditor`; opus / high) | 8 | 4.78 | 0.60 | 36 | 0 | 0 | yes, 3 of 4 changes (7 majors) |
+| software-engineer | 8 | 1.62 | 0.20 | 0 | 0 | 0 | – |
+| spec-reviewer (1 review, 2 calibration runs, 3 calibration stand-ins) | 6 | 1.23 | 0.21 | 3 | 1 | 0 | yes (close-qa-runner-gaps F-01) |
+| qa-engineer (haiku / high, on trial) | 4 | 0.67 | 0.17 | 1 defect (D-11, minor), 9 observations | 10 observations | 0 | no |
+| ux-reviewer | 2 | 0.49 | 0.25 | 3 | 0 | 0 | yes (use-sqlite-error-codes F-01, the code reviewer's F-01 too) |
+| solution-architect | 0 (no TRIGGER in any change) | – | – | – | – | – | – |
+| Lead (a fresh session per change) | 4 sessions | 47.36 (5.26, 12.18, 12.60, 17.32) | 11.84 per change | – | – | – | – |
+
+The total is about 69.84. **The Lead is about 68%** (58% at R-03). Agents are 22.48: the code
+reviewer 36%, the test engineer 25%, the prompt audit 21%, the software engineer 7%. The
+calibration runs' findings are about the fixture and are judged against the key, not triaged.
+
+**Escapes: none.** No defect was found after a change's G2 in a lane of this window. D-11 (a
+newer database is refused without naming the file), found by QA in close-qa-runner-gaps, is
+older product behavior, rated minor, and moves no tier.
+
+**Time boxes (L-40).** Measured from each run's first and last transcript timestamps: the test
+engineer 0.4 to 11.3 min (its larger groups 7 to 11), the software engineer 0.9 to 4.2, the
+checkers 0.3 to 6.1 (code reviewer 1.0 to 6.1, prompt audit 0.3 to 4.6, spec and UX reviewers
+under 1), QA 2.3 to 11.9. One overrun: close-qa-runner-gaps' resumed test-engineer run, 82 min
+for 4 tool uses, before the rule; its cause stayed unknown (likeliest a pending permission
+question). The fix-lead-commands code-reviewer record spans about 10 hours only because its
+fixes rerun resumed it later. Set: the test engineer 15 min (from 10); the software engineer
+and every checker stay at 10, QA and any other run at 20.
+
+**Tier changes.**
+- **qa-engineer: the haiku / high trial is confirmed.** It ran in all four changes, nothing
+  escaped it, and its one defect and nine accepted observations were minor.
+- **qa-engineer qualifies for a further step (haiku / medium) but is escalated, not moved:** it
+  is outside the guardrails. I recommend no move: it would save under 0.10 per change, and half
+  of its 20 items were dismissed (0 of 6 on sonnet / medium at R-03), so its signal is already
+  thinner.
+- **test-engineer qualifies by the counts for a step down (haiku / high) but is escalated, not
+  moved:** the guardrails keep the makers on sonnet. I recommend no move: it would save about
+  0.30 per change, and its tests are the contract's check.
+- **No move for the others.** The code reviewer, prompt audit, spec reviewer and UX reviewer each
+  had accepted majors; the software engineer had no accepted finding; the architect did not run.
+
+**Lessons (four trials were due).**
+- Applied: L-18, L-28, L-31, L-34, each with its R-04 evidence in the lessons record. L-28's
+  time ranges still ran high (0 of 4 inside, 3 under); `effort-estimation` now leaves a time an
+  overrun inflated out of a range. L-40 gained the measured figures and the 15-min test-engineer
+  box (`change-lifecycle`, Starting agents).
+- Every `applied in` place of the four still states its lesson. No new lesson number.
+- L-33's measure: since R-03 the grooming after R-03 and the grooming of 2026-11-28 ran, and the
+  whole-spec review ran when due (0fa1bc2). This retro ran as the first work after the CLOSE that
+  made it due, in a fresh session.
+
+**Observations.**
+- **The Lead's share rose because the agents got cheaper.** Agents per change fell from 11.75
+  at R-03 to 5.62; the Lead per change fell from 16.00 to 11.84. Its first call held at about
+  43,500 tokens; its median call read 150,000 to 240,000 tokens over 92 to 177 calls. The cost
+  follows the number of calls times the context they carry; there is no long session or re-read
+  file to cut. The next lever is fewer Lead calls per change.
+- **The test engineer's cost per run halved** (0.95 to 0.50) with the L-31 briefs: median 38
+  tool calls per run, against 104 to 122 before.
+- **The estimates' cost ranges work; the time ranges ran high.** See L-28.
+
+**Escalated:** the qa-engineer step to haiku / medium and the test-engineer step to haiku / high
+(recommended: no move for either).
+
+**The user's answers (2026-11-28, at the grooming):** no move to haiku for the test engineer,
+but "try to decrease its effort level on sonnet": the test engineer goes to sonnet / low, below
+the retro rules' medium floor, as a trial for 2 changes, reverted to sonnet / medium on an
+escape or on a red loop caused by a test that departs from its scenario. Its raise is medium,
+then high. The QA engineer stays on haiku / high. Otherwise the grooming's plan and its
+recommendation (choose-workflow-engine before review-test-suite) were approved.

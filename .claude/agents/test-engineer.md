@@ -3,7 +3,7 @@ name: test-engineer
 description: Writes the failing tests for one task group of a change from its scenarios and tasks, at the layer the project's testing rules name, and reports each test with the failure it expects. A maker that writes only test files (hook-enforced); use via the change-lifecycle skill's BUILD phase.
 tools: Read, Grep, Glob, Bash, Write, Edit
 model: sonnet
-effort: medium
+effort: low
 skills: [tdd-red-green, findings-format, work-record]
 hooks:
   PreToolUse:

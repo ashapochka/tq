@@ -201,5 +201,6 @@ ab497dfd1233439c3,2026-11-28,adhoc,test-engineer,claude-sonnet-5-5,medium,13,26,
 abeaebebecfc060d6,2026-11-28,improve-review-tooling,software-engineer,claude-sonnet-5-5,medium,4,8,17130,0,46880,1923,0,0.066759
 ac08ec5b560e43743,2026-11-28,close-qa-runner-gaps,qa-engineer,claude-haiku-5-5,high,48,98,182280,0,5552334,93347,0,0.497720
 af7d7d5eab7b3eb4b,2026-11-28,improve-review-tooling,code-reviewer,claude-opus-5-5,high,11,24,71364,0,581792,16960,0,0.812474
-b2ac858d-0c51-403b-8eed-2b4ecba1e1d7,2026-11-28,session,lead,claude-opus-5-5,high,162,370,0,782714,34795568,140395,0,16.030206
+b2ac858d-0c51-403b-8eed-2b4ecba1e1d7,2026-11-28,session,lead,claude-opus-5-5,high,177,400,0,795572,39936287,148504,0,17.323513
 bbd4e883-2fc4-4110-a48a-b620cf89bbb2,2026-11-28,session,lead,claude-opus-5-5,high,33,72,0,87545,3032266,33773,0,1.982561
+fb9f945a-a110-4825-b843-e9bd6630d3d8,2026-11-28,session,lead,claude-opus-5-5,high,4,10,0,32015,193181,1054,0,0.315876

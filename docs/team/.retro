@@ -23,3 +23,7 @@
 2026-11-27-add-architecture-method-skills
 2026-11-27-settle-add-and-due-behavior
 2026-11-27-route-external-reads-through-storage
+2026-11-27-use-sqlite-error-codes
+2026-11-28-close-qa-runner-gaps
+2026-11-28-fix-lead-commands
+2026-11-28-improve-review-tooling

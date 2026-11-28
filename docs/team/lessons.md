@@ -170,9 +170,9 @@ Format, checked by `tests/unit/test_team_docs.py`:
 
 ## L-18 Keep conclusions in the Lead's context, not raw files
 - kind: practice
-- status: trial until R-04
+- status: applied
 - since: 2026-11-27, speed-up-change-turnaround
-- evidence: in split-cli-service-store about 20,000 tokens of whole modules and archived changes read during the proposal stayed in the Lead's context and were re-read on about 90 later calls; a search agent returns the conclusion instead; R-03: inconclusive: the Lead's first call held at about 43,000 tokens, but its median call read 232,000, 197,000, 311,000 and 272,000 tokens (baseline about 230,000) as changes grew to 75 and 116 files and two sessions also carried rituals; extended once: at R-04, compare the median call against changes of similar size
+- evidence: in split-cli-service-store about 20,000 tokens of whole modules and archived changes read during the proposal stayed in the Lead's context and were re-read on about 90 later calls; a search agent returns the conclusion instead; R-03: inconclusive: the Lead's first call held at about 43,000 tokens, but its median call read 232,000, 197,000, 311,000 and 272,000 tokens (baseline about 230,000) as changes grew to 75 and 116 files and two sessions also carried rituals; extended once: at R-04, compare the median call against changes of similar size; R-04: applied, its effect small but not negative: the median call read 150,000 tokens (17 files), 199,000 and 221,000 (26 files each) and 240,000 (54 files), against 232,000 (30 files) and 197,000 (39 files) at R-03 for changes of similar size, and 240,000 at 54 files sits below settle-add-and-due-behavior's 311,000 at 75; the first call held at 43,500 tokens in all four sessions; the median grows with the change's size, not with re-read files
 - applied in:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (INTAKE and PROPOSE)
 
@@ -257,11 +257,11 @@ Format, checked by `tests/unit/test_team_docs.py`:
 
 ## L-28 Estimate from counted drivers and compare at G2
 - kind: practice
-- status: trial until R-04
+- status: applied
 - since: 2026-11-27, the G1 of add-architecture-method-skills
-- evidence: the G1 brief's size was a guess, and nothing compared it with what a change cost; the nine changes archived under the lifecycle cost 7.75 to 24.84 USD each (agents plus the Lead), and one recorded its G1-to-G2 time (27 min, split-cli-service-store); at R-03, count how many actuals fell inside their range; R-03: 3 of 6 actuals fell inside their ranges: cost inside for add-architecture-method-skills (15.49 in 12-20) and route-external-reads-through-storage (32.98 in 25-50), over for settle-add-and-due-behavior (33.92 against 16-27, scope added after G1); time inside once (67 in 60-120), under twice (21 against 45-90, 57 against 70-160); extended once: at R-04, with six recorded comparables, count again and check whether the time ranges still run high
+- evidence: the G1 brief's size was a guess, and nothing compared it with what a change cost; the nine changes archived under the lifecycle cost 7.75 to 24.84 USD each (agents plus the Lead), and one recorded its G1-to-G2 time (27 min, split-cli-service-store); at R-03, count how many actuals fell inside their range; R-03: 3 of 6 actuals fell inside their ranges: cost inside for add-architecture-method-skills (15.49 in 12-20) and route-external-reads-through-storage (32.98 in 25-50), over for settle-add-and-due-behavior (33.92 against 16-27, scope added after G1); time inside once (67 in 60-120), under twice (21 against 45-90, 57 against 70-160); extended once: at R-04, with six recorded comparables, count again and check whether the time ranges still run high; R-04: applied for cost, 3 of 4 inside (use-sqlite-error-codes 7.12 in 7-13, improve-review-tooling 15.32 in 14-22, close-qa-runner-gaps 22.29 in 20-40) and one 0.15 below (fix-lead-commands 17.85 against 18-35), so 5 of 7 inside over two retros; the time ranges still ran high, 0 of 4 inside: under three times (14 against 25-60, 24 against 45-100, 18 against 20-45) and over once (239 against 30-75, about 78 min of it one stalled run); the recorded times are now 14 to 67 min without the stall, so ranges built from them come down by themselves, and a time an overrun inflated is now left out of a range
 - applied in:
-  - core: `.claude/skills/effort-estimation/SKILL.md`
+  - core: `.claude/skills/effort-estimation/SKILL.md` (Range, step 3: an overrun's time left out since R-04)
   - core: `.claude/skills/change-lifecycle/SKILL.md` (PROPOSE step 4, the G1 brief, G2 Team cost, CLOSE step 3)
   - adapter: `docs/team/estimates.md`; on a new project: start the record empty, with the same header, and widen the first ranges by half until three changes are recorded
 
@@ -288,9 +288,9 @@ Format, checked by `tests/unit/test_team_docs.py`:
 
 ## L-31 Tell each agent which areas are relevant and which are not
 - kind: practice
-- status: trial until R-04
+- status: applied
 - since: 2026-11-27, the G2 of settle-add-and-due-behavior
-- evidence: the user: "double check the agent properly localize their work (maybe you should hint agents when using them which areas of project are relevant and which are likely irrelevant to the task you give them"; a count of tool calls across the 22 runs of settle-add-and-due-behavior found no run straying into unrelated areas, but the test engineer's three main runs took 104, 122 and 112 calls, 43 to 47 of them reads, mostly finding the step libraries in `tests/support` and the source; the four review reruns briefed with "Relevant: … Not relevant: …" lines took 2 to 10 calls each; at R-04, compare the test engineer's calls and cost per run with these figures
+- evidence: the user: "double check the agent properly localize their work (maybe you should hint agents when using them which areas of project are relevant and which are likely irrelevant to the task you give them"; a count of tool calls across the 22 runs of settle-add-and-due-behavior found no run straying into unrelated areas, but the test engineer's three main runs took 104, 122 and 112 calls, 43 to 47 of them reads, mostly finding the step libraries in `tests/support` and the source; the four review reruns briefed with "Relevant: … Not relevant: …" lines took 2 to 10 calls each; at R-04, compare the test engineer's calls and cost per run with these figures; R-04: applied: the test engineer's 11 runs in the four changes took 9 to 104 tool calls, median 38, with 2 to 32 reads (against 104 to 122 calls and 43 to 47 reads for the main runs before), and its cost per run fell from 0.95 to 0.50 USD; its one run of 104 calls wrote the first group of the five-group close-qa-runner-gaps
 - applied in:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting agents, the `Relevant: …` and `Not relevant: …` lines; written in improve-review-tooling)
   - adapter: `docs/team/profile.md` (Paths, which the briefs name); on a new project: the brief names the relevant and the irrelevant folders, and for a test-writing agent the feature file and step module of each capability; measure: tool calls per run before and after
@@ -319,9 +319,9 @@ Format, checked by `tests/unit/test_team_docs.py`:
 
 ## L-34 Rerun the scripted QA pass after review fixes that change code
 - kind: practice
-- status: trial until R-04
+- status: applied
 - since: 2026-11-27, the G2 of route-external-reads-through-storage
-- evidence: settle-add-and-due-behavior added a check that refuses attached short options (`-p3`, `-phigh`, `-pp`) in its review fixes, after its last QA run (R-12: 75 of 75 passed); the next change's first scripted pass found QA-021 and QA-026 failing on code it had not touched; the user accepted the recommendation that VERIFY reruns the scripted pass after fixes; in route-external-reads-through-storage the reruns after two fix passes gave 79 of 79 both times; at R-04, count the scripted-pass failures that a later change finds on code it did not touch
+- evidence: settle-add-and-due-behavior added a check that refuses attached short options (`-p3`, `-phigh`, `-pp`) in its review fixes, after its last QA run (R-12: 75 of 75 passed); the next change's first scripted pass found QA-021 and QA-026 failing on code it had not touched; the user accepted the recommendation that VERIFY reruns the scripted pass after fixes; in route-external-reads-through-storage the reruns after two fix passes gave 79 of 79 both times; at R-04, count the scripted-pass failures that a later change finds on code it did not touch; R-04: applied: the first scripted pass of each of the four later changes found no failure on code it had not touched (QA runs R-14 to R-17: 79 of 79, 82 of 82, 82 of 82, 74 of 74), against 2 before the practice
 - applied in:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (VERIFY, after the triage: the scripted QA rerun)
 
@@ -378,7 +378,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - kind: user-correction
 - status: applied
 - since: 2026-11-28, the VERIFY phase of close-qa-runner-gaps
-- evidence: close-qa-runner-gaps was estimated at 30-75 min from G1 to G2 and had used about 230 min by the end of its fix round; one resumed test-engineer run for a one-line import fix reported 4 tool uses but about 78 minutes of wall time, and the Lead only waited for it; the user asked "what's taking so long this time", then: "make it a rule to keep work of the subagents time boxed, if it takes more than expected, proactively find and try to fix the reason"; the cost ledger records no run durations, so the first time boxes are per-role defaults (10 min for makers and reviewers, 20 for QA, about twice the runs of that change: makers 2-5 min, reviewers 1-6, QA 12)
+- evidence: close-qa-runner-gaps was estimated at 30-75 min from G1 to G2 and had used about 230 min by the end of its fix round; one resumed test-engineer run for a one-line import fix reported 4 tool uses but about 78 minutes of wall time, and the Lead only waited for it; the user asked "what's taking so long this time", then: "make it a rule to keep work of the subagents time boxed, if it takes more than expected, proactively find and try to fix the reason"; the cost ledger records no run durations, so the first time boxes are per-role defaults (10 min for makers and reviewers, 20 for QA, about twice the runs of that change: makers 2-5 min, reviewers 1-6, QA 12); R-04 measured the 51 runs of the four changes from their transcripts' first and last timestamps: test engineer 0.4 to 11.3 min (its larger groups 7 to 11), software engineer 0.9 to 4.2, checkers 0.3 to 6.1, QA 2.3 to 11.9; the one overrun was the stalled 82-min test-engineer run above, before the rule; the test engineer's box became 15 min, the others stay
 - applied in:
-  - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting agents, the time-box rule, which also lists every overrun with its cause in G2)
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting agents, the time-box rule, which also lists every overrun with its cause in G2, and the per-role figures, set at R-04)
   - core: `.claude/skills/change-lifecycle/SKILL.md` (LEARN step 2: count the overruns per role and set each role's time box)
