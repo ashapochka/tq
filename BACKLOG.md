@@ -183,28 +183,12 @@ not work in progress (that is an OpenSpec change).
 - why: starting makers with `claude -p --agent <maker> --output-format json` and chaining a phase would save about 4 to 6 more Lead calls per change (the stack evaluator's estimate, about $0.25 to $0.6), but harvest counts a headless session as a Lead session (`scripts/team_lib/transcripts.py`), permission prompts become denials, and that frontmatter hooks fire under `--agent` rests on one source; spike first on a throwaway branch and data directory (`--max-budget-usd 1`, a trivial task that also tries one write outside its lane): does the hook deny it, do `effort` and `skills` apply, is `total_cost_usd` present, where does the transcript land; then record how the Lead's red confirmation (ADR-19), the time boxes (L-40) and the risk of a maker running outside the Lead's view carry over
 - added: 2026-11-28
 
-### B-74 Brief the test engineer with the files, design sections and signatures it needs
-- kind: tooling
-- trigger: the change tune-test-engineer-briefs (wave 2 of the plan, placed at the CLOSE of review-test-suite, 2026-11-28)
-- estimate: medium, $6-12, 20-45 min; instruction files only, with a prompt audit
-- origin: review-test-suite (P1: TE-F01, TE-F03 to TE-F06), 2026-11-28
-- why: the costly test-engineer runs held 127k to 133k tokens of context before their first edit, against 21k to 33k for runs whose brief named Relevant / Not relevant files; the Lead's BUILD brief names the test and helper files, the design sections and the signatures, and the agent file says to read only those, run only its own files (`-q --tb=line -rf`), list the commands the hook denies with a working replacement each, batch the edits to one file, and lint before handing back; about $0.50 per change ($1-2 on a `src/tq` change); see `docs/reviews/test-suite/2026-11-28.md`
-- added: 2026-11-28
-
 ### B-75 Assign each check to the lowest layer that can make it, and cut the duplicated end-to-end tests
 - kind: tooling
 - trigger: the change slim-test-layers (wave 2 of the plan, placed at the CLOSE of review-test-suite, 2026-11-28)
 - estimate: large, $12-22, 25-50 min; a rule change and 73 test cuts, each proven by a mutation
 - origin: review-test-suite (P2: AR-F01, C-F01, C-F04, C-F06 to C-F09), 2026-11-28
 - why: `.claude/rules/testing.md` says how each layer runs, not what it must check, so feature changes wrote their scenarios again end-to-end (flexible due 24 tests, priority 16); add the layer rule (end-to-end checks only what the installed process adds), then cut the 72 duplicated end-to-end tests and one concurrency subset, fix the vacuous end-to-end checks and share their helpers; each cut's remaining test and mutation are in `docs/reviews/test-suite/2026-11-28-cuts.md`; about $0.10-0.40 per change and 4.4 s per gate run; `test_cli.py`'s one-for-one copies of behavior scenarios belong here too
-- added: 2026-11-28
-
-### B-76 Cap a test-engineer run at about 8 test files and split a mechanical migration by layer
-- kind: tooling
-- trigger: the change tune-test-engineer-briefs (wave 2 of the plan, placed at the CLOSE of review-test-suite, 2026-11-28)
-- estimate: small, $2-5, 10-20 min; a grouping rule in the lifecycle
-- origin: review-test-suite (P3: TE-F02), 2026-11-28
-- why: one task group of 37 files cost $3.55 as its context grew from 13k to 302k tokens, and the 9 merged-group runs cost $7.75 (30% of the test engineer's spend); the lifecycle's PROPOSE step 3 and BUILD step 2 merge groups only up to about 8 test files and split a mechanical migration into one run per layer; about $0.10 per change ($0.6-0.7 on a large one)
 - added: 2026-11-28
 
 ### B-77 Shared test support: a CLI runner, one git-repository helper, the QA fakes and the hook payloads
@@ -310,6 +294,20 @@ not work in progress (that is an OpenSpec change).
 - added: 2026-11-29
 
 ## Done
+
+### B-74 Brief the test engineer with the files, design sections and signatures it needs
+- kind: tooling
+- estimate: medium, $6-12, 20-45 min; instruction files only, with a prompt audit
+- closed: change 2026-11-29-tune-test-engineer-briefs
+- commits: 59cb5f327dee1298fedc76e92032cee583bdc4ce
+- date: 2026-11-29
+
+### B-76 Cap a test-engineer run at about 8 test files and split a mechanical migration by layer
+- kind: tooling
+- estimate: small, $2-5, 10-20 min; a grouping rule in the lifecycle
+- closed: change 2026-11-29-tune-test-engineer-briefs
+- commits: 59cb5f327dee1298fedc76e92032cee583bdc4ce
+- date: 2026-11-29
 
 ### B-67 Review the test suite and the test engineer's work to cut testing time, test count and cost without losing quality or coverage
 - kind: tooling

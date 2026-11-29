@@ -5,7 +5,7 @@ backlog (`BACKLOG.md`) says what is open and why; this file says what comes next
 Lead takes the next change from here at INTAKE and updates this file at every CLOSE and
 after every grooming (L-32).
 
-Last updated: 2026-11-28, at the CLOSE of review-test-suite.
+Last updated: 2026-11-29, at the CLOSE of tune-test-engineer-briefs.
 
 ## How the plan is kept
 
@@ -33,7 +33,7 @@ Last updated: 2026-11-28, at the CLOSE of review-test-suite.
 - Every open backlog item appears exactly once, in a row, under "Parked" or under
   "Not yet placed".
 
-Planned changes still to do (rows 11 to 21): $200-368 and 270-670 minutes from G1
+Planned changes still to do (rows 12 to 21): $190-350 and 250-625 minutes from G1
 to G2, PROPOSE not included (grooming after retro R-04, 2026-11-28; the time ranges lowered
 by R-04's comparison of estimates with actuals, L-28; rows 11 to 14 set at the CLOSE of
 review-test-suite).
@@ -57,8 +57,8 @@ review-test-suite).
 | 8 | choose-workflow-engine | B-66 | done (2026-11-28, 875a64f) | medium | 8-16 | 20-45 | A `/stack` evaluation of a lightweight CI/CD engine that runs the gates and the lifecycle's scripted steps instead of the Lead, ending in a proposed ADR; adopting it is a later change |
 | 9 | add-workflow-script | B-72 | done (2026-11-28, 12a08b8) | medium | 15-25 | 20-50 | ADR-23's level 1: one standard-library guard script runs the lifecycle's scripted steps as named sequences (the red run expecting failure), and the lifecycle, the QA command and the profile name its tasks; the Lead's scripted calls and BUILD's calls per task group measured before and after |
 | 10 | review-test-suite | B-67 | done (2026-11-28, 2829b78) | medium | 12-24 | 30-60 | A code-review and architecture pass over the tests and a look at the test engineer's runs, proposing cuts to testing time, test count and cost that keep coverage and every scenario's test; the cuts themselves are a later change |
-| 11 | tune-test-engineer-briefs | B-74, B-76 | next | medium | 8-15 | 20-45 | The Lead's BUILD brief names the test engineer's files, design sections and signatures; its agent file says what to read and run and lists the denied commands with replacements; a test-engineer run holds about 8 test files at most |
-| 12 | slim-test-layers | B-75, B-82, B-83 | planned | large | 18-32 | 25-60 | A layer-assignment rule in `testing.md`; the 72 duplicated end-to-end tests and 159 duplicated guard cases cut, each proven by a mutation; the weak guard tests made able to fail |
+| 11 | tune-test-engineer-briefs | B-74, B-76 | done (2026-11-29, 59cb5f3) | medium | 10-18 | 20-45 | The Lead's BUILD brief names the test engineer's files, design sections and signatures; its agent file says what to read and run and lists the denied commands with replacements; a test-engineer run holds about 8 test files at most |
+| 12 | slim-test-layers | B-75, B-82, B-83 | next | large | 18-32 | 25-60 | A layer-assignment rule in `testing.md`; the 72 duplicated end-to-end tests and 159 duplicated guard cases cut, each proven by a mutation; the weak guard tests made able to fail |
 | 13 | speed-up-test-suite | B-79, B-80, B-81, B-78 | planned | large | 20-35 | 30-70 | Shorter real waits, scripts tested in-process and small cuts (about 16 s per gate run); then an ADR on parallel workers (pytest-xdist) and its adoption (RK-08) |
 | 14 | tidy-structure-and-tests | B-40, B-48, B-62, B-77 | planned | large | 22-38 | 25-60 | One description of the repository's structure; layer tests by allowed edges; one way to add a task in the service; shared test support with the developer's git configuration shut out |
 
@@ -90,6 +90,9 @@ One defect is open: D-11 (minor), deferred to B-68 in settle-database-failures.
 | B-84 | Allowing two more commands in the maker guard is worth it only if the test engineer is still denied them once B-74 gives it working replacements (the user: not now, at the G2 of review-test-suite) | the first change after tune-test-engineer-briefs whose test-engineer runs still average more than one denied call per run |
 
 ## Not yet placed
+
+- B-87: the red task cannot match a parametrized test id that holds a space (small, $2-5, 10-20 min)
+- B-88: a table of the QA hook's denied commands, with replacements (small, $2-4, 10-15 min)
 
 ## Changes to this plan
 
@@ -188,6 +191,11 @@ One defect is open: D-11 (minor), deferred to B-68 in settle-database-failures.
   - B-86 (F-01, F-02: `tq --help`, an unknown command, a bare `tq when`) joins
     polish-cli-wording, the command-line change, rather than close-spec-gaps, which would
     then pass the costliest change so far; re-estimated $18-34, 25-55 min.
+- 2026-11-29, CLOSE of tune-test-engineer-briefs: at PROPOSE the user chose a test that checks
+  the denied-command tables against the guard and the same brief rules for the software
+  engineer. Two new items fit no row and wait under "Not yet placed": B-87 (the red task
+  and spaced test ids) and B-88 (QA's table of denied commands). slim-test-layers is now
+  `next`; retro R-05 is due first.
 
 ## Done
 
@@ -202,3 +210,4 @@ One defect is open: D-11 (minor), deferred to B-68 in settle-database-failures.
 | choose-workflow-engine | 2026-11-28 | 875a64f | B-66 |
 | add-workflow-script | 2026-11-28 | 12a08b8 | B-72 |
 | review-test-suite | 2026-11-28 | 2829b78 | B-67 |
+| tune-test-engineer-briefs | 2026-11-29 | 59cb5f3 | B-74, B-76 |

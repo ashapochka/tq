@@ -205,6 +205,7 @@ ab452872a1916da4e,2026-11-28,close-qa-runner-gaps,prompt-auditor,B-20,,,,yes
 ab497dfd1233439c3,2026-11-28,adhoc,test-engineer,,,,tests/unit/test_backlog.py tests/unit/test_plan.py,yes
 abeaebebecfc060d6,2026-11-28,improve-review-tooling,software-engineer,B-11,1.2,,scripts/spec_review_candidates.py,yes
 ac08ec5b560e43743,2026-11-28,close-qa-runner-gaps,qa-engineer,B-20,6.1,D-11:minor,qa/DEFECTS.md qa/LOG.md qa/scenarios/10-sessions.md qa/scenarios/30-storage.md qa/scenarios/50-runner.md qa/scratch/r17-a-lock.md qa/scratch/r17-b-lock.md qa/scratch/r17-c-lock.md qa/scratch/r17-d-lock.md qa/scratch/r17-e-lock-time.md qa/scratch/r17-f-lock-signal.md qa/scratch/r17-g-lock-signal.md qa/scratch/r17-h-lock-signal.md qa/scratch/r17-i-lock-after.md qa/scratch/r17-j-db-kinds.md qa/scratch/r17-k-mnt.md qa/scratch/r17-l-travel-signal.md qa/scratch/r17-m-signals.md qa/scratch/r17-n-directives.md qa/scratch/r17-o1.md qa/scratch/r17-o2.md qa/scratch/r17-o3.md qa/scratch/r17-o4.md qa/scratch/r17-o5.md qa/scratch/r17-p-noheading.md qa/scratch/r17-q-headingnoid.md qa/scratch/r17-r-plan.md qa/scratch/r17-s1.md qa/scratch/r17-s2.md qa/scratch/r17-s3.md qa/scratch/r17-s4.md qa/scratch/r17-t-read-under-lock.md qa/scratch/r17-u-read-busy.md,yes
+ad07264968f09a438,2026-11-28,adhoc,spec-reviewer,,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 adb3581991a221b4b,2026-11-28,add-workflow-script,test-engineer,B-72,6.1,,tests/unit/test_claude_guard.py,yes
 adf93994b617e99fa,2026-11-28,review-test-suite,code-reviewer,B-67,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor,,yes
 ae9496b7f53bd95ec,2026-11-28,add-workflow-script,code-reviewer,B-72,,F-01:major F-02:blocker F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor,,yes
@@ -212,3 +213,9 @@ af34fe322682f6a77,2026-11-28,review-test-suite,code-reviewer,B-67,,F-01:minor F-
 af7d7d5eab7b3eb4b,2026-11-28,improve-review-tooling,code-reviewer,B-11 B-60,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor,,yes
 af80c5fa41e076275,2026-11-28,review-test-suite,general-purpose,B-67,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 afe87dce6d27ca23f,2026-11-28,add-workflow-script,test-engineer,B-72,,,tests/unit/test_flow.py tests/unit/test_flow_red.py tests/unit/test_guard_search.py,yes
+a22f04a17363c5825,2026-11-29,tune-test-engineer-briefs,test-engineer,B-74,1.1,,tests/unit/test_maker_commands.py,yes
+a373bd049a76853b3,2026-11-29,tune-test-engineer-briefs,prompt-auditor,B-74 B-76,,F-01:major F-02:major F-03:major F-04:minor F-05:minor,,yes
+a68950d88bd3c9001,2026-11-29,tune-test-engineer-briefs,code-reviewer,B-74 B-76,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
+a877e2c135a604423,2026-11-29,tune-test-engineer-briefs,prompt-auditor,B-74 B-76,,F-01:minor,,yes
+a9ffd87c31bd27209,2026-11-29,tune-test-engineer-briefs,qa-engineer,B-74 B-76,,,qa/LOG.md qa/scratch/r21-smoke.md,yes
+ac2184cc6cd24e187,2026-11-29,tune-test-engineer-briefs,code-reviewer,B-74 B-76,,F-01:minor F-02:minor F-03:minor,,yes

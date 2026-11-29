@@ -33,3 +33,4 @@ estimate either.
 | 2026-11-28-choose-workflow-engine | 2026-11-28 | medium | 2 | 8 | 8-16 | 7.99 | 20-45 | 14 |
 | 2026-11-28-add-workflow-script | 2026-11-28 | large | 6 | 30 | 15-25 | 30.30 | 20-50 | 68 |
 | 2026-11-28-review-test-suite | 2026-11-28 | medium | 4 | 9 | 12-24 | 22.03 | 30-60 | 35 |
+| 2026-11-29-tune-test-engineer-briefs | 2026-11-29 | medium | 2 | 9 | 10-18 | 8.46 | 20-45 | 16 |
