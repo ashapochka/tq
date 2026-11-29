@@ -449,3 +449,11 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - evidence: after L-45's rewrite, the widened real-data ask stopped the user again on the Lead's live check (a `printenv XDG_DATA_HOME` before a guarded product run, a mention of the data home that the new rule asks about); the user: "again the same issue! turn off that hook!!!"; the Lead emptied `.claude/settings.json`; the guard had asked wrongly five times across L-20, L-43, L-45 and this one, and each fix widened the parsing
 - applied in:
   - adapter: `CLAUDE.md` (Safety) and `docs/team/profile.md` (Running safely): every command that runs the product names an absolute data home in front of it; on a new project: protect the user's real data by a rule every product run follows (an explicit test data home), not by a hook that guesses from shell text, and measure: prompts per session and runs against the real data
+
+## L-48 Keep the plan and the backlog short and easy for the user to analyze
+- kind: user-correction
+- status: trial until R-06
+- since: 2026-11-29, the BUILD of reopen-and-purge
+- evidence: the user: "after we are done with this item, groom the backlog and plan, move done items to Done bin, make sure both files up to date, conform to our strategy, easy to analyze by me"; on 2026-11-29 `PLAN.md` held 260 lines, about 110 of them in "Changes to this plan", and `BACKLOG.md` held 31 open items whose `why` lines ran to several hundred words; at R-06, ask the user whether the files read quickly and compare their sizes with these figures
+- applied in:
+  - adapter: `PLAN.md` (How the plan is kept: a short summary first, the open work in order, the history kept short); on a new project: keep the working plan readable by the user in a minute, with the decisions they need first, and measure it by asking at each grooming

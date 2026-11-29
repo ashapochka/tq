@@ -31,7 +31,6 @@ not work in progress (that is an OpenSpec change).
 - why: 14 of its 22 requirements are due-expression grammar, shared with `tq when`; a grammar change edits the 320-line add spec; the whole-spec review of 2026-11-27 (F-05) found it again at 340 lines and also proposed moving "Durable and atomic storage" next to failure-reporting; the user chose to keep it in the backlog rather than split during the B-21 + B-19 + B-31 change; merged from B-02 (Settle store and due-input wording across the specs): the store is called storage, task database and data location; the typed due text is called due value and due expression; merged from B-55 (Move the time-zone-change scenario to task-list): task-capture's "Due time keeps its meaning when the time zone changes" checks `tq list` output, which task-list owns; the date format ("adding the year only when it is not the current year") is also stated three times (confirmation, list, `when`); move the scenario under task-list and consider one shared statement of the format; merged from B-58 (Say which instant a repeated local time means (the autumn daylight-saving overlap)): settle-add-and-due-behavior specifies the spring gap (a skipped time moves forward) but not the autumn overlap: `2027-10-31 02:30` in Europe/Berlin happens twice, and no scenario says whether the first or the second instant is stored; decide, then add a requirement and a scenario; the whole-spec review of 2026-11-28 (`docs/reviews/spec-review/2026-11-28-all.md`, accepted by the user and deferred here): F-01 found the split again at 489 lines (29 requirements, about 17 of them grammar), with the list of what moves and what stays in task-capture; F-07 found the due-time display format stated three times again, and task-capture's "Display times in local time" overlapping task-list's "Show due times in local time"; F-09: "An offset of zero is read like any other time that is not in the future" but its scenario expects "must be in the future" while past dates get "is in the past", so make the two agree or say the zero offset has its own message; F-12: "Future absolute due time", "Slash separated year-first date", "T separator between date and time" and "One-digit hour" set no local date and turn false after 5 March 2027, so give each a GIVEN date; F-13: "accepted forms" against "accepted due formats", and "storage" against "the task database"
 - added: 2026-11-24
 
-
 ### B-07 Terminal notifications: prompt hook and `tq watch`
 - kind: feature
 - trigger: the change add-task-notifications, the last change of wave 4 of the grooming plan of 2026-11-28, after decide-notifications (B-70) settles ADR-14 (B-06, its first trigger, is done)
@@ -39,25 +38,6 @@ not work in progress (that is an OpenSpec change).
 - origin: first exploration of the stack, deferred
 - why: the original requirement was notifications on the terminal; the `announced_utc` column is already reserved for it; the stack evaluator's first run proposed an approach (ADR-14, status proposed): a shared claim step, a foreground `tq watch` first and an opt-in prompt hook, after a 2-hour spike; at the grooming of 2026-11-28 the decision and the spike moved to B-70, which comes first, so this item builds what ADR-14 decides
 - added: 2026-11-24
-
-
-### B-15 `purge`: delete from the bin for good
-- kind: feature
-- trigger: the change reopen-and-purge, the first feature of wave 4 of the grooming plan of 2026-11-28 (the user's choice, 2026-11-27), or when you want a task gone for good, or the bin passes about 100 items, whichever comes first
-- estimate: medium, $12-22, 25-50 min
-- origin: add-done-and-rm exploration 2026-11-25
-- why: `rm` only moves a task to the bin, so nothing can be erased, including a task with something private in it; purge is the one irreversible command, so it needs a confirmation or `--yes`
-- added: 2026-11-25
-
-
-### B-16 Reopen a done task
-- kind: feature
-- trigger: the change reopen-and-purge, the first feature of wave 4 of the grooming plan of 2026-11-28 (the user's choice, 2026-11-27), or when you mark something done by mistake, whichever comes first
-- estimate: medium, $10-18, 20-45 min
-- origin: add-done-and-rm exploration 2026-11-25
-- why: `restore` only takes a task out of the bin and does not undo `done`, so a task marked done by mistake cannot be put back on the active list
-- added: 2026-11-25
-
 
 ### B-40 One place to describe the repository's structure: merge the profile's paths with `STRUCTURE.md`
 - kind: decision
@@ -67,7 +47,6 @@ not work in progress (that is an OpenSpec change).
 - why: `docs/team/profile.md` (Paths, Scripts) and `STRUCTURE.md` both describe where things live, so every new file is described twice and they can drift (add-work-records had to add the work records and the cost script to both); the user likes the `STRUCTURE.md` format and wants one source; keep ADR-17's split: the reusable team core names no project facts and reads them through the profile, so the merged source must still give the agents named keys (source, tests, specs, user-visible text, guard and gate scripts, scripts by role) that `tests/unit/test_team_profile.py` and the maker guard can check; options include the profile pointing into `STRUCTURE.md` by named anchors, `STRUCTURE.md` carrying the named keys itself and the profile keeping only product, gates and safety, or one generated from the other; decide with `/architect decide` (it changes ADR-17's adapter), then fold the test of each into one
 - added: 2026-11-27
 
-
 ### B-45 Separate the team core's tools and formats from this project's team records
 - kind: decision
 - trigger: the first copy of the team core to another project, or packaging it as a plugin, whichever comes first
@@ -75,7 +54,6 @@ not work in progress (that is an OpenSpec change).
 - origin: `/architect decide` for speed-up-change-turnaround (F-02), 2026-11-27
 - why: ADR-17 puts per-project records in the core (the cost ledger, the work records, `.retro`, the retro log) and says the core is copied unchanged, so a copy would bring this project's runs and retros along; the retro log already names the product, and the project-term check covers only agents, skills and (from ADR-20) the lessons record; decide which `docs/team` files are copied and which start empty, in a record that names the ADR-17 sentence it changes
 - added: 2026-11-27
-
 
 ### B-48 Layer tests check the allowed edges, not a list of forbidden imports
 - kind: tooling
@@ -85,25 +63,6 @@ not work in progress (that is an OpenSpec change).
 - why: ADR-04 states the allowed edges (`cli` on `render`, `service` and `domain`; `render` and `storage` on `domain`; `service` on `storage` and `domain`), but the tests list forbidden modules, so a `storage` or `service` import of `tq.render` passes every test today; map each `tq.*` import under the source to its layer and assert every edge is allowed (the root `COMMAND_NAME` allowed from every layer), tried first on a sample "storage imports tq.render"
 - added: 2026-11-27
 
-
-### B-49 Task-state transition rules belong in the domain
-- kind: code
-- trigger: with B-15 and B-16 in the change reopen-and-purge (wave 4 of the grooming plan of 2026-11-28)
-- estimate: small, $5-11, 10-30 min
-- origin: trial architecture audit H-02 (add-architecture-method-skills, F-04), 2026-11-27
-- why: ADR-08's rule that `done` on a task in the bin is refused is enforced only in `storage/transitions.py`; B-15 (purge) and B-16 (reopen) would add more such rules there, giving storage a second reason to change; move the allowed-transition checks into a pure domain function that storage calls inside its transaction (only the predicate moves, not the read-check-write)
-- added: 2026-11-27
-
-
-### B-52 Spec gaps in removal, completion and priority
-- kind: spec
-- trigger: the change reopen-and-purge (wave 4 of the grooming plan of 2026-11-28), by the user's choice at its G1, since it edits the task-removal, task-completion and task-priority specs
-- estimate: medium, $15-28, 30-60 min
-- origin: spec-review 2026-11-27 (F-06, coverage gap)
-- why: `done` has "Exactly 1000 IDs accepted by done" and "Text that is not an ID refused", but `rm` and `restore` are exercised only at 1001 IDs and never with text such as `tq rm milk`, so an off-by-one in their limit would pass; add "Exactly 1000 IDs accepted by rm" and "Text that is not an ID refused by rm" (and the restore equivalents); merged from B-53 (Say what a multi-ID `done`, `rm` or `restore` does when some tasks are already in that state): every "twice is harmless" scenario names one ID; for `tq done 1 2` with #1 already done and #2 active, no scenario says whether #2 is marked done, which line each ID gets or the exit status, and "changes nothing" can be read as covering the whole command; add one mixed scenario per command; merged from B-54 (One owner for ID non-reuse, and what `list --bin` shows of a removed task): task-capture and task-removal both define that IDs are never reused, and task-capture's "tasks that no longer exist" names no state now that removed tasks stay in the bin; task-removal's "which `list --bin` shows" reads as if the bin view shows the due time, but "Show the bin" shows the removal time in its place; keep non-reuse in task-capture, point to it from task-removal, and narrow the phrase to the removal time; merged from B-57 (task-priority's Purpose names reminders, which no spec defines): the Purpose says priority is kept "so later views and reminders can use it"; only the task list uses it; replace with "the task list", or keep "reminders" if B-07 defines them; added at the G2 of route-external-reads-through-storage: a spec scenario for attached priority forms (`-p3`, `-phigh`, `-p=high`, `-pp`), which are refused as usage errors with the title hint since settle-add-and-due-behavior, as the README says (the user kept that behavior); the whole-spec review of 2026-11-28 (`docs/reviews/spec-review/2026-11-28-all.md`, accepted by the user and deferred here) found these again and added: F-03, rm and restore also lack done's scenarios for an ID with leading zeros (`tq rm 007`), an ID of thousands of digits for restore, and a closed output pipe; F-04, for done, rm and restore no scenario says what a repeated ID (`tq done 1 1`, and whether it counts towards the 1000 limit) or ID `0` gives; F-05 and F-06, the bin-view phrase and the duplicated ID non-reuse rule; F-14, the priority Purpose
-- added: 2026-11-27
-
-
 ### B-61 Polish the command-line wording that settle-add-and-due-behavior moved or touched
 - kind: spec
 - trigger: the change polish-cli-wording (wave 3 of the grooming plan of 2026-11-28, split out of close-spec-gaps), first retargeted to close-spec-gaps by the user so that B-64 stays focused
@@ -112,16 +71,6 @@ not work in progress (that is an OpenSpec change).
 - why: ADR-16 rule 5 keeps wording changes out of a move, so these wait for a spec change: (1) with several IDs, `done`'s restore hint glues the sentence's full stop to the command (`tq restore 1.` is not a task ID) and gives one restore per task, though `restore` takes several; one hint `Restore them first with: tq restore 1 2` reads better; (2) `add`'s "give a time" example is an option fragment (`--due today 17:00`) while `when`'s is a whole command, and it shows for `--due 2026-11-24` too; (3) `tq --versoin` or `tq -V` gets "unknown command", calling an option a command; (4) QA saw `tq --version x` and `tq --version --help` print the version, and `13 pm` or `0 am` get "is not a real date and time" without the accepted forms (QA also saw `-p=high` accepted, which the fixes pass of the same change now refuses); (5) the UX rerun: `-phigh` and `-p=high` are now refused with the title hint only, so add a second line such as `tq add: for a priority, write -p high (with a space).`, built in `render`, with a scenario; (6) the architecture rerun: reading `add`'s arguments is split between `cli/parsers.py` and `cli/capture.py` (`_parse_add_arguments`, `_short_option_lookalike`); move both to `parsers.py` as `read_add_arguments`, next to `read_when_words`, with no behavior change, and cover `add x --priority -hot`, which the tests skip; (7) the UX review of close-qa-runner-gaps (F-01): when the data location reaches `/mnt` through a symbolic link, the refusal names only the path the user gave (`The data directory /home/u/.local/share/tq is under /mnt`), which looks false; name both, as `The data directory {directory} leads to {resolved}, which is under /mnt, ...`, when they differ; (8) QA R-17 (close-qa-runner-gaps): Ctrl-C (INT) while a command waits ends with exit 130 and one blank line on standard error, no message, and no spec says what an interrupt prints; decide each, then specify it; added at reopen-and-purge (QA run R-23, 2026-11-29): the same glued form now also comes from `undo`'s bin refusal and from `purge`'s not-in-bin refusal (`... remove it first with: tq rm 3. Task #1 is not in the bin; ...`), so one fix covers all three; and `tq add call mom -p` with no value gets argparse's `expected one argument` with no title hint; and, by the user's choice at the G2 of reopen-and-purge: whether the prompts (`add`'s `Title:`, `purge`'s list and question) go to standard error, so that `tq purge 1 > out.txt` at a terminal still shows the question
 - added: 2026-11-27
 
-
-### B-62 One way to add a task in the service
-- kind: code
-- trigger: the change reopen-and-purge (wave 4 of the grooming plan of 2026-11-28), moved there at its PROPOSE, since its service methods need the room in `service/tasks.py`
-- estimate: small, $5-11, 10-30 min
-- origin: architecture review and code review of settle-add-and-due-behavior, 2026-11-27
-- why: `add_command` now calls `check_new_task` and then `TaskService.store_new_task`, so `TaskService.add_task` has no caller under `src/` and survives for 34 test calls; a later change to adding a task has to keep both paths in step, and a test of `add_task` does not show what users get; remove it and point its tests at the two steps (test engineer first), or record why it stays
-- added: 2026-11-27
-
-
 ### B-63 Five minor points from the fixes-pass code review of settle-add-and-due-behavior
 - kind: code
 - trigger: the change polish-cli-wording (wave 3 of the grooming plan of 2026-11-28, split out of close-spec-gaps), first retargeted to close-spec-gaps by the user so that B-64 stays focused
@@ -129,7 +78,6 @@ not work in progress (that is an OpenSpec change).
 - origin: code review rerun of settle-add-and-due-behavior, 2026-11-27 (second-round findings, sent to G2 as they were)
 - why: (1) the "is in the past or now" sentence is built in two places with two date forms: `_at` writes `0001-01-01 00:30`, `require_future` writes `DISPLAY_FORMAT`, which shows year 999 as `999-01-01`; one `_past_error(moment)` helper for both, a `0999-01-01 09:00` case, and the design's "as typed" corrected; (2) `_short_option_lookalike` skips the word after `-p`, but no test can tell the skip from its removal (mutation `is_value_of_priority = False` survives): pin `add call -p -hot` or remove the skip; (3) the fitness checker's bare-`--` pattern misses a quoted `'--'` or `(--)`: use `(?<![\w-])--(?![\w-])` with those samples; (4) `run_probe` in the start-up fitness test discards the child's stderr when it crashes: assert the return code with stderr first; (5) `tests/unit/test_qa_files.py` writes the archive match twice (`_is_archived`, `_status_problems`): use one
 - added: 2026-11-27
-
 
 ### B-68 Give a damaged task database its own scenario and advice
 - kind: spec
@@ -290,6 +238,41 @@ not work in progress (that is an OpenSpec change).
 - added: 2026-11-29
 
 ## Done
+
+### B-16 Reopen a done task
+- kind: feature
+- estimate: medium, $10-18, 20-45 min
+- closed: change 2026-11-29-reopen-and-purge
+- commits: 5c87601a10e11b218945ca205536ab505695eb03
+- date: 2026-11-29
+
+### B-15 `purge`: delete from the bin for good
+- kind: feature
+- estimate: medium, $12-22, 25-50 min
+- closed: change 2026-11-29-reopen-and-purge
+- commits: 5c87601a10e11b218945ca205536ab505695eb03
+- date: 2026-11-29
+
+### B-49 Task-state transition rules belong in the domain
+- kind: code
+- estimate: small, $5-11, 10-30 min
+- closed: change 2026-11-29-reopen-and-purge
+- commits: 5c87601a10e11b218945ca205536ab505695eb03
+- date: 2026-11-29
+
+### B-62 One way to add a task in the service
+- kind: code
+- estimate: small, $5-11, 10-30 min
+- closed: change 2026-11-29-reopen-and-purge
+- commits: 5c87601a10e11b218945ca205536ab505695eb03
+- date: 2026-11-29
+
+### B-52 Spec gaps in removal, completion and priority
+- kind: spec
+- estimate: medium, $15-28, 30-60 min
+- closed: change 2026-11-29-reopen-and-purge
+- commits: 5c87601a10e11b218945ca205536ab505695eb03
+- date: 2026-11-29
 
 ### B-87 The red task cannot match a parametrized test id that holds a space
 - kind: tooling

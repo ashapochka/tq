@@ -232,7 +232,7 @@ b2ac858d-0c51-403b-8eed-2b4ecba1e1d7,2026-11-28,session,lead,claude-opus-5-5,hig
 bbd4e883-2fc4-4110-a48a-b620cf89bbb2,2026-11-28,session,lead,claude-opus-5-5,high,33,72,0,87545,3032266,33773,0,1.982561
 fb9f945a-a110-4825-b843-e9bd6630d3d8,2026-11-28,session,lead,claude-opus-5-5,high,305,676,0,704936,96320187,264597,0,30.198169
 138b54ef-fd71-4ad4-9e2f-999838b4756c,2026-11-29,session,lead,claude-opus-5-5,high,136,298,0,392988,17818995,108661,0,8.882115
-4a6f6dfb-e377-45ea-a9c4-e6fc1c27b6c4,2026-11-29,session,lead,claude-opus-5-5,high,194,452,0,446302,58035211,220058,0,19.580426
+4a6f6dfb-e377-45ea-a9c4-e6fc1c27b6c4,2026-11-29,session,lead,claude-opus-5-5,high,209,484,0,472983,65569387,239186,0,21.683397
 a1454e42fe5954b71,2026-11-29,fix-red-ids-and-qa-commands,test-engineer,claude-sonnet-5-5,low,3,6,31662,0,40293,3530,0,0.118496
 a1743b1666c64b4d6,2026-11-29,reopen-and-purge,solution-architect,claude-opus-5-5,medium,4,10,40895,0,87293,13691,0,0.495794
 a1e3a73f030bd5ef3,2026-11-29,reopen-and-purge,software-engineer,claude-sonnet-5-5,medium,9,18,29948,0,230659,4743,0,0.145402

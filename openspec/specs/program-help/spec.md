@@ -11,7 +11,7 @@ The system SHALL print the same help as `tq --help`, which lists every command, 
 
 #### Scenario: No command given
 - **WHEN** the user runs `tq` with no arguments
-- **THEN** standard error holds the text that `tq --help` prints, with the lines for the commands `add`, `list`, `done`, `rm`, `restore` and `when`
+- **THEN** standard error holds the text that `tq --help` prints, with the lines for the commands `add`, `list`, `done`, `undo`, `rm`, `restore`, `purge` and `when`
 - **AND** the command exits with status 2
 
 ### Requirement: Show the installed version

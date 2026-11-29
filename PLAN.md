@@ -5,7 +5,7 @@ backlog (`BACKLOG.md`) says what is open and why; this file says what comes next
 Lead takes the next change from here at INTAKE and updates this file at every CLOSE and
 after every grooming (L-32).
 
-Last updated: 2026-11-29, at the CLOSE of fix-red-ids-and-qa-commands.
+Last updated: 2026-11-29, at the CLOSE of reopen-and-purge.
 
 ## How the plan is kept
 
@@ -33,7 +33,7 @@ Last updated: 2026-11-29, at the CLOSE of fix-red-ids-and-qa-commands.
 - Every open backlog item appears exactly once, in a row, under "Parked" or under
   "Not yet placed".
 
-Planned changes still to do (rows 15 to 22): $149-273 and 210-505 minutes from G1
+Planned changes still to do (rows 15 to 19, 21 and 22): $114-215 and 155-395 minutes from G1
 to G2, PROPOSE not included (rows 13 and 14 parked at the CLOSE of
 fix-red-ids-and-qa-commands; the earlier ranges from the grooming after retro R-04,
 2026-11-28, lowered by R-04's comparison of estimates with actuals, L-28).
@@ -67,7 +67,7 @@ One defect is open: D-11 (minor), deferred to B-68 in settle-database-failures.
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 16 | split-due-expressions | B-01 | planned | large | 25-45 | 25-70 | The due-expression grammar becomes its own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
+| 16 | split-due-expressions | B-01 | next | large | 25-45 | 25-70 | The due-expression grammar becomes its own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
 | 17 | close-spec-gaps | B-69 | planned | medium | 8-16 | 15-40 | The views' tie order, rules stated twice and error-message checks from the review of 2026-11-28 |
 | 18 | settle-database-failures | B-68, B-71, B-85 | planned | medium | 16-34 | 25-65 | A damaged, newer or blocked task database gets its scenario and advice and names its file (D-11); whether a reading command waits for another program's write lock is decided and specified; the data location defined and its `/mnt` refusal completed |
 | 19 | polish-cli-wording | B-61, B-63, B-86 | planned | medium | 18-34 | 25-55 | The command-line wording polish left by settle-add-and-due-behavior, and its five minor code points; `tq --help`, an unknown command and a bare `tq when` specified |
@@ -76,7 +76,7 @@ One defect is open: D-11 (minor), deferred to B-68 in settle-database-failures.
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 20 | reopen-and-purge | B-16, B-15, B-49, B-62, B-52 | in progress (2026-11-29) | large | 35-58 | 55-110 | Undo a mistaken `done`; erase from the bin for good (with a confirmation); task-state rules in the domain. First feature, by the user's choice |
+| 20 | reopen-and-purge | B-16, B-15, B-49, B-62, B-52 | done (2026-11-29, 5c87601) | large | 35-58 | 55-110 | Undo a mistaken `done`; erase from the bin for good (with a confirmation); task-state rules in the domain. First feature, by the user's choice |
 | 21 | decide-notifications | B-70 | planned | medium | 8-16 | 20-45 | ADR-14's start-up spike measured (RK-01, QS-06), and ADR-14 accepted or revised: whether and how the prompt hook is built |
 | 22 | add-task-notifications | B-07 | planned | large | 22-40 | 25-70 | Terminal notifications for due tasks: `tq watch` and, if ADR-14 keeps it, the prompt hook; resized after change 21 |
 
@@ -229,6 +229,12 @@ One defect is open: D-11 (minor), deferred to B-68 in settle-database-failures.
   fired because this change edits the task-completion and task-removal specs. B-52 left
   close-spec-gaps (now B-69 alone: medium, $8-16, 15-40 min); this change re-estimated
   large, $35-58, 55-110 min, above the costliest change so far ($33.92) by the user's choice.
+- 2026-11-29, CLOSE of reopen-and-purge: the user accepted ADR-24 (purge, superseding
+  ADR-07), ADR-25 (a command's own texts may live in its `cli` module) with RK-12, and moved
+  the prompts-on-stderr question to B-61. New items: B-92 (QA runner directives, not yet
+  placed); B-61 and B-78 extended (B-78 with the user's per-area test sets). The user asked
+  for a grooming right after this CLOSE (L-48). split-due-expressions is `next` by the
+  strategy of L-46 (spec gaps and defects before more tooling).
 
 ## Done
 
@@ -245,3 +251,4 @@ One defect is open: D-11 (minor), deferred to B-68 in settle-database-failures.
 | review-test-suite | 2026-11-28 | 2829b78 | B-67 |
 | tune-test-engineer-briefs | 2026-11-29 | 59cb5f3 | B-74, B-76 |
 | fix-red-ids-and-qa-commands | 2026-11-29 | 6f1ba0e | B-87, B-88, B-89 |
+| reopen-and-purge | 2026-11-29 | 5c87601 | B-16, B-15, B-49, B-62, B-52 |

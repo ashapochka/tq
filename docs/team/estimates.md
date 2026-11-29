@@ -35,3 +35,4 @@ estimate either.
 | 2026-11-28-review-test-suite | 2026-11-28 | medium | 4 | 9 | 12-24 | 22.03 | 30-60 | 35 |
 | 2026-11-29-tune-test-engineer-briefs | 2026-11-29 | medium | 2 | 9 | 10-18 | 8.46 | 20-45 | 16 |
 | 2026-11-29-fix-red-ids-and-qa-commands | 2026-11-29 | medium | 4 | 23 | 10-18 | 14.40 | 25-50 | 35 |
+| 2026-11-29-reopen-and-purge | 2026-11-29 | large | 5 | 63 | 35-58 | 28.87 | 55-110 | 65 |
