@@ -115,6 +115,52 @@ def test_covers_takes_a_folder_id_with_or_without_the_slash() -> None:
     assert not covers("tests/unit", "tests/unitx/test_a.py::t")
 
 
+def test_a_passed_line_with_a_spaced_parameter_id_is_read_whole() -> None:
+    spaced = f"{Y}[no heading]"
+    verdict = red_judge([X], [spaced])(1, f"{SUMMARY}FAILED {X} - a\nPASSED {spaced}\n")
+    assert verdict.ok
+    assert verdict.summary == "2 of 2 tests as expected"
+    assert norm(verdict.details)[1] == f"PASSED {spaced}"
+
+
+def test_a_failed_line_with_a_spaced_parameter_id_keeps_its_message() -> None:
+    spaced = f"{X}[a b]"
+    verdict = red_judge([spaced], [])(1, f"{SUMMARY}FAILED {spaced} - assert 1 == 2\n")
+    assert verdict.ok
+    assert norm(verdict.details) == [f"FAILED {spaced} assert 1 == 2"]
+
+
+def test_a_spaced_id_and_a_message_with_brackets_split_at_the_first_bracket_and_dash() -> None:
+    spaced = f"{X}[a b]"
+    verdict = red_judge([spaced], [])(1, f"{SUMMARY}FAILED {spaced} - assert [1] == [2]\n")
+    assert verdict.ok
+    assert norm(verdict.details) == [f"FAILED {spaced} assert [1] == [2]"]
+
+
+def test_an_id_without_parameters_keeps_a_message_with_brackets_and_a_dash() -> None:
+    verdict = red_judge([X], [])(1, f"{SUMMARY}FAILED {X} - assert [1] == [2] - extra\n")
+    assert verdict.ok
+    assert norm(verdict.details) == [f"FAILED {X} assert [1] == [2] - extra"]
+
+
+def test_the_real_pytest_run_reads_a_parametrized_test_whose_id_has_a_space(
+    tmp_path: Path,
+) -> None:
+    sample = tmp_path / "test_spaced.py"
+    sample.write_text(
+        "import pytest\n\n\n"
+        "@pytest.mark.parametrize('value', ['a b'])\n"
+        "def test_spaced(value):\n    assert value == 'a b'\n",
+        encoding="utf-8",
+    )
+    passing = f"{sample}::test_spaced[a b]"
+    logs = tmp_path / "logs"
+    logs.mkdir()
+    (result,) = run_steps([red_step([], [passing])], ROOT, logs)
+    assert result.status == "ok", result.verdict
+    assert result.verdict.summary == "1 of 1 tests as expected"
+
+
 def test_the_real_pytest_summary_reads_as_expected(tmp_path: Path) -> None:
     sample = tmp_path / "test_sample.py"
     sample.write_text(

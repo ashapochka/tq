@@ -1,8 +1,8 @@
-"""Checks the table of denied commands in the maker agents' files.
+"""Checks the table of denied commands in the hooked agents' files (makers and QA).
 
-Each maker agent file lists commands its hook denies, each with a replacement the
+Each hooked agent file lists commands its hook denies, each with a replacement the
 hook allows. These tests run every listed command through the real guard
-(``maker_allows``), so the table cannot drift from the guard. Like
+(``maker_allows`` or ``decide``), so the table cannot drift from the guard. Like
 ``test_team_docs.py``, this file holds the checker, tests of the checker on small
 samples, and tests of the repository's files.
 """
@@ -11,13 +11,19 @@ import re
 
 import pytest
 
+from claude_guard import decide
 from guard_makers import maker_allows
 from support.team_files import AGENTS, ROOT
 
 HEADING = "## Commands the hook denies"
 HEADER = "| Denied | Use instead |"
 SEPARATOR = "|---|---|"
-REQUIRED_FORMS = ("git ls-files", "--collect-only", "sed -n", '"', "|", "2>&1", "cd ")
+MAKER_FORMS = ("git ls-files", "--collect-only", "sed -n", '"', "|", "2>&1", "cd ")
+REQUIRED_FORMS: dict[str, tuple[str, ...]] = {
+    "test-bash": MAKER_FORMS,
+    "code-bash": MAKER_FORMS,
+    "qa-bash": ("git -C", "cd ", '"', "|", "2>&1", "sed -n"),
+}
 SPAN = re.compile(r"`([^`]+)`")
 # Stands in for a Markdown-escaped `\|` while the row is split on `|`.
 PLACEHOLDER = "\x00"
@@ -99,10 +105,18 @@ def command_table_problems(text: str, mode: str) -> list[str]:
     problems += guard_problems(denied, replacements, mode)
     problems += [
         f"no denied example of: {form}"
-        for form in REQUIRED_FORMS
+        for form in REQUIRED_FORMS[mode]
         if not any(form in command for command in denied)
     ]
     return problems
+
+
+def guard_allows(mode: str, command: str) -> bool:
+    """Whether the real guard of ``mode`` allows ``command`` (a maker mode or ``qa-bash``)."""
+    if mode == "qa-bash":
+        decision = decide("qa-bash", {"tool_input": {"command": command}}, ROOT)
+        return decision.kind == "allow"
+    return maker_allows(mode, {"command": command}, ROOT)
 
 
 def guard_problems(denied: list[str], replacements: list[str], mode: str) -> list[str]:
@@ -110,12 +124,12 @@ def guard_problems(denied: list[str], replacements: list[str], mode: str) -> lis
     problems = [
         f"listed as denied, but the guard allows it: {command}"
         for command in denied
-        if maker_allows(mode, {"command": command}, ROOT)
+        if guard_allows(mode, command)
     ]
     problems += [
         f"listed as a replacement, but the guard denies it: {command}"
         for command in replacements
-        if not maker_allows(mode, {"command": command}, ROOT)
+        if not guard_allows(mode, command)
     ]
     return problems
 
@@ -225,7 +239,35 @@ def test_the_read_tool_replacement_is_not_checked() -> None:
     assert command_table_problems(sample(rows), "test-bash") == []
 
 
-@pytest.mark.parametrize("agent", ["test-engineer", "software-engineer"])
+QA_ROWS = [
+    "| `git -C /home/user/project diff --stat HEAD` | `git diff --stat HEAD -- qa` |",
+    "| `cd qa && ls scenarios` | `ls qa/scenarios` |",
+    "| `grep -rn \"Given\" qa/scenarios` | `grep -rn 'Given' qa/scenarios` |",
+    "| `grep -rn 'Given' qa/scenarios \\| head` | `grep -rn -m 5 'Given' qa/scenarios` |",
+    "| `grep -rn 'Given' qa/scenarios 2>&1` | `grep -rn 'Given' qa/scenarios` |",
+    "| `cat qa/LOG.md \\| tail -30` | `tail -n 30 qa/LOG.md` |",
+    "| `sed -n 10,40p qa/LOG.md` | the Read tool, with `offset` and `limit` |",
+]
+
+
+def test_a_good_qa_table_has_no_problems() -> None:
+    assert command_table_problems(sample(QA_ROWS), "qa-bash") == []
+
+
+def test_a_qa_table_without_a_git_c_row_misses_that_form() -> None:
+    assert command_table_problems(sample(QA_ROWS[1:]), "qa-bash") == [
+        "no denied example of: git -C"
+    ]
+
+
+def test_a_qa_table_row_the_guard_allows_is_reported() -> None:
+    rows = [*QA_ROWS, "| `ls qa` | `ls qa/scenarios` |"]
+    assert command_table_problems(sample(rows), "qa-bash") == [
+        "listed as denied, but the guard allows it: ls qa"
+    ]
+
+
+@pytest.mark.parametrize("agent", ["test-engineer", "software-engineer", "qa-engineer"])
 def test_the_agent_file_table_matches_the_guard(agent: str) -> None:
     text = (AGENTS / f"{agent}.md").read_text(encoding="utf-8")
     # The hook command is a YAML double-quoted string, so its inner quotes appear as \" in

@@ -33,10 +33,10 @@ Last updated: 2026-11-29, at the grooming after retro R-05.
 - Every open backlog item appears exactly once, in a row, under "Parked" or under
   "Not yet placed".
 
-Planned changes still to do (rows 12 to 22): $195-360 and 265-655 minutes from G1
+Planned changes still to do (rows 12 to 22): $200-368 and 275-675 minutes from G1
 to G2, PROPOSE not included (grooming after retro R-04, 2026-11-28; the time ranges lowered
 by R-04's comparison of estimates with actuals, L-28; rows 11, 13, 14 and 15 set at the CLOSE of
-review-test-suite; row 12 at the grooming after retro R-05).
+review-test-suite; row 12 at the grooming after retro R-05, revised at its PROPOSE).
 
 ## Wave 1: tooling
 
@@ -58,7 +58,7 @@ review-test-suite; row 12 at the grooming after retro R-05).
 | 9 | add-workflow-script | B-72 | done (2026-11-28, 12a08b8) | medium | 15-25 | 20-50 | ADR-23's level 1: one standard-library guard script runs the lifecycle's scripted steps as named sequences (the red run expecting failure), and the lifecycle, the QA command and the profile name its tasks; the Lead's scripted calls and BUILD's calls per task group measured before and after |
 | 10 | review-test-suite | B-67 | done (2026-11-28, 2829b78) | medium | 12-24 | 30-60 | A code-review and architecture pass over the tests and a look at the test engineer's runs, proposing cuts to testing time, test count and cost that keep coverage and every scenario's test; the cuts themselves are a later change |
 | 11 | tune-test-engineer-briefs | B-74, B-76 | done (2026-11-29, 59cb5f3) | medium | 10-18 | 20-45 | The Lead's BUILD brief names the test engineer's files, design sections and signatures; its agent file says what to read and run and lists the denied commands with replacements; a test-engineer run holds about 8 test files at most |
-| 12 | fix-red-ids-and-qa-commands | B-87, B-88 | next | small | 5-10 | 15-30 | The `red` task matches parametrized test ids that hold spaces; the QA engineer's agent file gets a table of the commands its hook denies, each with a replacement, checked against its guard |
+| 12 | fix-red-ids-and-qa-commands | B-87, B-88, B-89 | in progress (2026-11-29) | medium | 10-18 | 25-50 | The `red` task matches parametrized test ids that hold spaces; the QA engineer's agent file gets a table of the commands its hook denies, each with a replacement, checked against its guard; the project hook runs `tq` against a test database instead of asking |
 | 13 | slim-test-layers | B-75, B-82, B-83 | planned | large | 18-32 | 25-60 | A layer-assignment rule in `testing.md`; the 72 duplicated end-to-end tests and 159 duplicated guard cases cut, each proven by a mutation; the weak guard tests made able to fail |
 | 14 | speed-up-test-suite | B-79, B-80, B-81, B-78 | planned | large | 20-35 | 30-70 | Shorter real waits, scripts tested in-process and small cuts (about 16 s per gate run); then an ADR on parallel workers (pytest-xdist) and its adoption (RK-08) |
 | 15 | tidy-structure-and-tests | B-40, B-48, B-62, B-77 | planned | large | 22-38 | 25-60 | One description of the repository's structure; layer tests by allowed edges; one way to add a task in the service; shared test support with the developer's git configuration shut out |
@@ -204,6 +204,10 @@ None.
   - B-73 is parked again until retro R-06, the first that can measure the Lead's calls per
     task group with both makers (L-42);
   - the QA engineer stays on haiku / high (no move to haiku / medium).
+- 2026-11-29, PROPOSE of fix-red-ids-and-qa-commands: the user asked for a separate test
+  database instead of the real-data guard's questions ("Can you just create a separate
+  database solely for testing purposes!?"); that is B-89, added to row 12, whose estimate
+  rose from small, $5-10, 15-30 min to medium, $10-18, 25-50 min.
 
 ## Done
 

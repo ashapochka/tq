@@ -58,10 +58,14 @@ failed on a fresh checkout. Report test results with exact counts.
 
 ## Safety: the real database
 
-`~/.local/share/tq/tq.db` holds the user's real tasks. Do not run `tq` against it
-unless asked: every command opens the file, and the first run after an upgrade
-changes its schema, even `tq list`. For experiments use a throwaway data
-directory: `XDG_DATA_HOME=$(mktemp -d) tq ...`.
+`~/.local/share/tq/tq.db` holds the user's real tasks. No hook guards it: the user turned
+the real-data hook off on 2026-11-29 (L-47), so this rule is the protection. Every command
+that runs `tq` names its data home in front: `XDG_DATA_HOME=$HOME/.local/share/tq-test tq
+...` for the test database (`~/.local/share/tq-test/tq/tq.db`, kept between sessions), or
+`XDG_DATA_HOME=$(mktemp -d) tq ...` for a throwaway one. The value must be an absolute
+path: `tq` uses the real data for an empty or relative value. Run `tq` against the real
+database only when the user asks: every command opens the file, and the first run after
+an upgrade changes its schema, even `tq list`.
 
 ## Lessons learned
 

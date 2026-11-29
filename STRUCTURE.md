@@ -90,7 +90,7 @@ roles are agents listed in `docs/team/roster.md`.
 - `.claude/skills/`: shared procedures, one folder with a SKILL.md file each; `.claude/skills/change-lifecycle/` is the team's process (ADR-15, ADR-19).
 - `.claude/commands/`: slash commands that start agents: /architect, /deliver, /qa, /spec-review and /stack.
 - `.claude/rules/`: conventions that load when matching files are touched.
-- `.claude/settings.json`: the project hook that asks before `tq` touches the real database.
+- `.claude/settings.json`: project settings; empty since the user turned the real-data hook off (L-47).
 - `docs/team/`: the team's records: `docs/team/profile.md` (project facts), `docs/team/roster.md` (roles, RASI, tiers, guardrails), `docs/team/agent-runs.csv` (the cost ledger), `docs/team/work-records.csv` (the work records), `docs/team/prices.json` (list prices), `docs/team/retro-log.md` and `docs/team/.retro` (retros and the archives they covered), `docs/team/lessons.md` (what the team learned, ADR-20), `docs/team/estimates.md` (estimated and actual size, cost and time per change).
 - `CLAUDE.md`: the project instructions every session reads: gates, workflow, safety, lessons.
 
@@ -116,6 +116,7 @@ roles are agents listed in `docs/team/roster.md`.
 - `scripts/lane_fingerprint.py`: saves, checks and restores everything outside a maker's lane (ADR-19).
 - `scripts/guard_search.py`: the one read-only search command a maker or the QA agent may run (ADR-19, L-41).
 - `scripts/guard_python.py`: the real-data guard's tq patterns, and whether embedded Python code runs tq (L-43).
+- `scripts/guard_real_data.py`: the real-data guard's texts and its test data home, `~/.local/share/tq-test` (L-45).
 - `scripts/flow.py`: the workflow tasks: the lifecycle's scripted steps as named sequences, one call each (ADR-23).
 - `scripts/flow_steps.py`: running a task's steps in order, judging each result, and the one-line-per-step report.
 - `scripts/flow_red.py`: the red step: reads pytest's summary and expects each red test to fail (ADR-19).

@@ -423,4 +423,29 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - applied in:
   - core: `.claude/agents/test-engineer.md` and `.claude/agents/software-engineer.md` (What you read: the brief's lists and the `Widened` line; running only their own files; lint with the in-lane fixing options; the table of denied commands)
   - core: `.claude/skills/change-lifecycle/SKILL.md` (PROPOSE step 3: each task group lists the lines the briefs copy, and the cap of about 8 test files per test-engineer run; BUILD steps 2 and 3: the `Tests:`, `Code:`, `Reuse:`, `Design:`, `Signatures:` and `Run:` lines; step 5: a follow-up goes to a fresh run; after the last group: the `Widened` lines)
-  - adapter: `tests/unit/test_maker_commands.py` and `docs/team/profile.md` (watched at G2); on a new project: test each maker's denied-command table against its guard; measure: context before the first edit, tool calls and denied calls per maker run before and after
+  - core: `.claude/agents/qa-engineer.md` (the table of denied commands, fix-red-ids-and-qa-commands)
+  - adapter: `tests/unit/test_maker_commands.py` and `docs/team/profile.md` (watched at G2); on a new project: test each hooked agent's denied-command table (the makers', the QA engineer's) against its guard; measure: context before the first edit, tool calls and denied calls per maker run, and denied calls per QA run, before and after
+
+## L-45 The real-data guard sends the product to a test database instead of asking
+- kind: user-correction
+- status: applied
+- since: 2026-11-29, the PROPOSE of fix-red-ids-and-qa-commands
+- evidence: a third time after L-20 and L-43, the real-data guard asked the user about a Lead command that did not run the product (a `python -c` check whose strings began with the product command); each earlier fix narrowed what counts as a run, and the asks kept coming; the user: "I keep asking you to fix this hook so that it does not ask my permission everytime. Can you just create a separate database solely for testing purposes!?"; now a command the guard reads as running the product runs with the data home set to a dedicated test database, and the guard asks only when a command points the data home at the real one or unsets it
+- applied in:
+  - adapter: `scripts/guard_real_data.py` and `scripts/guard_shell.py`, used by the project hook's guard (profile: Paths, guard roles; its real-database mode rewrites the command and asks only for the real data home); `CLAUDE.md` (Safety); `docs/team/profile.md` (Running safely); on a new project: a guard that protects real data sends the product to a test copy by default and asks only when a command reaches for the real data on purpose; measure: the guard's asks per session, and runs against the real data
+
+## L-46 Keep the harness from crowding out the product
+- kind: user-correction
+- status: trial until R-06
+- since: 2026-11-29, the VERIFY of fix-red-ids-and-qa-commands
+- evidence: the user: "we are working productively but not on the product, for the last couple of days we are trying to fix the harness you are building, that is pure tech debt with the backlog of it growing and not giving us opportunity to get done with major tech debt issues and get back to new features and product fixes (and our product is extremely small to that matter), you should think and come up with a sound strategy on overcoming this stalemate"; on 2026-11-29 the source held 3,284 lines, the scripts 5,054 and the tests 24,527; about 3 of the last 14 archived changes touched the product; 31 backlog items were open; fix-red-ids-and-qa-commands grew from small to medium in one session, and its own review found two more guard holes; at R-06, compare the share of product changes and of the cost spent on them with these figures
+- applied in:
+  - adapter: `PLAN.md` (the order of work and the tooling budget the user chooses at the next grooming); on a new project: cap the harness's share of the work and put the product first, and measure it as the share of changes and cost that reach the product
+
+## L-47 No hook guards the real data; every product run names its data home
+- kind: user-correction
+- status: applied
+- since: 2026-11-29, the VERIFY of fix-red-ids-and-qa-commands
+- evidence: after L-45's rewrite, the widened real-data ask stopped the user again on the Lead's live check (a `printenv XDG_DATA_HOME` before a guarded product run, a mention of the data home that the new rule asks about); the user: "again the same issue! turn off that hook!!!"; the Lead emptied `.claude/settings.json`; the guard had asked wrongly five times across L-20, L-43, L-45 and this one, and each fix widened the parsing
+- applied in:
+  - adapter: `CLAUDE.md` (Safety) and `docs/team/profile.md` (Running safely): every command that runs the product names an absolute data home in front of it; on a new project: protect the user's real data by a rule every product run follows (an explicit test data home), not by a hook that guesses from shell text, and measure: prompts per session and runs against the real data

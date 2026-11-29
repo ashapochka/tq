@@ -44,6 +44,7 @@ PROTECTED_SCRIPTS = (
     "scripts/flow_red.py",
     "scripts/guard_search.py",
     "scripts/guard_python.py",
+    "scripts/guard_real_data.py",
 )
 GATE_COMMAND = ("uv", "run", "python", "scripts/run_gates.py")
 _BASH = (

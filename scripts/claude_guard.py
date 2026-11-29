@@ -1,11 +1,14 @@
-"""Decide what a Claude Code ``PreToolUse`` hook should answer: ask, allow or deny.
+"""Decide what a Claude Code ``PreToolUse`` hook should answer: ask, allow, deny or rewrite.
 
 Three modes, chosen by the first command-line argument; the hook input is JSON on
 standard input and the answer is JSON on standard output (nothing means "no
 opinion"):
 
 * ``real-database``: for the Bash tool in every session. Running ``tq`` without a
-  sandbox data directory would touch the user's real tasks, so ask first.
+  data directory of its own would touch the user's real tasks, so the command is
+  rewritten to export ``XDG_DATA_HOME`` to a test data home first (``updatedInput``, with
+  no permission decision, so the normal permission flow still decides; L-45). A command
+  that points ``XDG_DATA_HOME`` at the real data on purpose asks.
 * ``qa-bash``: for the QA agent's Bash tool. Only the QA runner and read-only
   ``git`` commands are allowed; everything else is denied.
 * ``qa-write``: for the QA agent's Write and Edit tools. Only files under ``qa/``.
@@ -26,15 +29,15 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from guard_makers import MAKER_MODES, REASONS, maker_allows
+from guard_real_data import ASK_REASON, REAL_HOME_REASON, sandbox_data_home, sandboxed
 from guard_search import SEARCH_REASON, is_read_only_search
-from guard_shell import SHELL_OPERATORS, is_read_only_git, runs_tq_without_sandbox
-
-REAL_DATA = "~/.local/share/tq/tq.db"
-ASK_REASON = (
-    f"This command runs tq, which would use your real task database ({REAL_DATA}). "
-    "For experiments put XDG_DATA_HOME=$(mktemp -d) in front of it; approve only if you "
-    "mean your real data."
+from guard_shell import (
+    SHELL_OPERATORS,
+    is_read_only_git,
+    points_tq_at_real_data,
+    runs_tq,
 )
+
 QA_BASH_REASON = (
     "The QA engineer may only run 'uv run python scripts/qa_run.py ...' and read-only "
     "git commands (diff, log, show, status), without shell operators; "
@@ -47,10 +50,12 @@ _RUNNER = ["uv", "run", "python", "scripts/qa_run.py"]
 
 @dataclass(frozen=True)
 class Decision:
-    """What the hook answers: ``kind`` is allow, ask, deny, or none (no opinion)."""
+    """What the hook answers: ``kind`` is allow, ask, deny, none (no opinion), or rewrite
+    (run ``updated_input`` instead of the tool input)."""
 
     kind: str
     reason: str = ""
+    updated_input: dict[str, object] | None = None
 
 
 def decide(mode: str, payload: object, project: Path) -> Decision:
@@ -75,8 +80,7 @@ def decide(mode: str, payload: object, project: Path) -> Decision:
             else fail_safe
         )
     if mode == "real-database":
-        command = tool_input.get("command")
-        return _check_real_database(command) if isinstance(command, str) else Decision("none")
+        return _check_real_database(tool_input)
     if mode == "qa-bash":
         return _check_qa_bash(tool_input.get("command"))
     if mode == "qa-write":
@@ -93,9 +97,18 @@ def _deny(mode: str) -> Decision:
 # --- real database ----------------------------------------------------------------
 
 
-def _check_real_database(command: str) -> Decision:
-    """Ask when ``command`` runs tq and sets no sandbox data directory."""
-    return Decision("ask", ASK_REASON) if runs_tq_without_sandbox(command) else Decision("none")
+def _check_real_database(tool_input: dict[str, object]) -> Decision:
+    """Ask when the command may point tq at the real data; rewrite any other command that runs
+    tq to the test data home (its own data home, set later, still wins); else no opinion."""
+    command = tool_input.get("command")
+    if not isinstance(command, str):
+        return Decision("none")
+    if points_tq_at_real_data(command, Path.home()):
+        return Decision("ask", REAL_HOME_REASON)
+    if runs_tq(command):
+        rewritten = {**tool_input, "command": sandboxed(command, sandbox_data_home())}
+        return Decision("rewrite", updated_input=rewritten)
+    return Decision("none")
 
 
 # --- the QA agent -----------------------------------------------------------------
@@ -156,12 +169,13 @@ def main(argv: list[str]) -> int:
         decision = decide(mode, json.loads(sys.stdin.read()), project)
     except Exception:  # fail safe: a broken guard must never silently allow
         decision = Decision("ask", ASK_REASON) if mode == "real-database" else _deny(mode)
+    answer: dict[str, object] = {"hookEventName": "PreToolUse"}
+    if decision.kind == "rewrite":
+        answer["updatedInput"] = decision.updated_input
+    elif decision.kind != "none":
+        answer["permissionDecision"] = decision.kind
+        answer["permissionDecisionReason"] = decision.reason
     if decision.kind != "none":
-        answer = {
-            "hookEventName": "PreToolUse",
-            "permissionDecision": decision.kind,
-            "permissionDecisionReason": decision.reason,
-        }
         print(json.dumps({"hookSpecificOutput": answer}))
     return 0
 

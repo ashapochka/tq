@@ -293,6 +293,14 @@ not work in progress (that is an OpenSpec change).
 - why: the QA hook refused `git -C <dir> diff` and a `cd` chained with `&&` before a read-only command; plain `git diff --stat HEAD -- <paths>` worked; the makers got such a table in this change (L-44), and the same table, tested against the QA guard, would save QA's denied calls
 - added: 2026-11-29
 
+### B-89 The real-data guard runs the product against a test database instead of asking
+- kind: tooling
+- trigger: the change fix-red-ids-and-qa-commands (added at its PROPOSE, 2026-11-29, on the user's request)
+- estimate: small, $3-6, 10-20 min; the real-database mode rewrites the command instead of asking, asks only for the real data home, with its tests and the safety docs
+- origin: fix-red-ids-and-qa-commands, PROPOSE (the user), 2026-11-29
+- why: the guard asked the user again about a Lead command that only held the product command inside Python strings, a third time after L-20 and L-43; the user: "Can you just create a separate database solely for testing purposes!?" (L-45); a command the guard reads as running the product now runs with `XDG_DATA_HOME` set to a dedicated test data home, so the real database is never reached by default and nothing asks
+- added: 2026-11-29
+
 ## Done
 
 ### B-74 Brief the test engineer with the files, design sections and signatures it needs

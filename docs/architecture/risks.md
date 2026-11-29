@@ -103,3 +103,14 @@ says `without a commit` in its mitigation and needs no commits line.
 - owner: solution architect
 - review: when the gate's pytest line exceeds 60 s, or a maker run overruns on the gate
 - links: ADR-18, B-67
+
+## RK-09 The real-data guard relies on Claude Code applying a hook's rewritten command
+- status: open
+- likelihood: low
+- impact: high
+- since: 2026-11-29, fix-red-ids-and-qa-commands
+- statement: If a Claude Code release stops applying a `PreToolUse` hook's `updatedInput` when the hook gives no permission decision, then a command that runs `tq` without a data directory runs unchanged and without a question, and opens, and may upgrade, the user's real task database.
+- mitigation: reduce: the guard's tests pin the answer's shape as the hooks reference gives it (2026-11-29); each acceptance report's demo runs the product once through the live hook and shows the test data home it used; the Lead reads Claude Code's release notes for hook changes at each retro
+- owner: Lead
+- review: at every retro, and when Claude Code's release notes mention `PreToolUse`, `updatedInput` or hook output
+- links: B-89

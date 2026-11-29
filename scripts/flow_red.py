@@ -13,7 +13,9 @@ from flow_steps import TAIL, Judge, Step, Verdict
 
 RED_ARGV = ("uv", "run", "pytest", "-q", "-rA")
 RED_ENV = (("COLUMNS", "250"),)  # pytest cuts summary lines to the terminal width
-OUTCOME = re.compile(r"^(PASSED|FAILED|ERROR|SKIPPED|XFAIL|XPASS) (\S+)(?: - (.*))?$")
+# An id is a run of non-space characters, or one whose bracketed parameter part may hold
+# spaces: up to the first "]" that ends the line or comes before " - " and the message.
+OUTCOME = re.compile(r"^(PASSED|FAILED|ERROR|SKIPPED|XFAIL|XPASS) (\S*\[.*?\]|\S+)(?: - (.*))?$")
 
 
 def red_step(ids: Sequence[str], passing: Sequence[str]) -> Step:

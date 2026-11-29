@@ -215,6 +215,7 @@ def test_the_new_guard_scripts_are_protected() -> None:
         "scripts/flow_red.py",
         "scripts/guard_search.py",
         "scripts/guard_python.py",
+        "scripts/guard_real_data.py",
     ):
         assert script in PROTECTED_SCRIPTS, script
         assert kind("code-write", write(str(PROJECT / script))) == "deny", script

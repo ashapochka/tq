@@ -47,7 +47,23 @@ without `-exec`, `-delete` or `-fprint`, `ls`, `cat`, `head`, `tail` without `-f
 with every shell character of a pattern (`|`, `(`, `)`, `{`, `}`, `$`, `;`, `&`, `<`, `>`, a
 backtick, `"` or `\`) inside single quotes; and you may write only in the QA folder. The
 search does not lift the black-box rule: never search or read the source or the tests. Never try to
-run the product directly, to reach the real data, or to write elsewhere.
+run the product directly, to reach the real data, or to write elsewhere. Run each command
+as one plain command from the project directory: no `cd`, no `git -C`, no pipes or
+redirects. The table below lists commands the hook denies, each with one that works.
+
+## Commands the hook denies
+
+Each command on the left is denied; the one on the right does the same and is allowed.
+
+| Denied | Use instead |
+|---|---|
+| `git -C /home/user/project diff --stat HEAD` | `git diff --stat HEAD -- qa` |
+| `cd qa && ls scenarios` | `ls qa/scenarios` |
+| `grep -rn "Given" qa/scenarios` | `grep -rn 'Given' qa/scenarios` |
+| `grep -rn 'Given' qa/scenarios \| head` | `grep -rn -m 5 'Given' qa/scenarios` |
+| `grep -rn 'Given' qa/scenarios 2>&1` | `grep -rn 'Given' qa/scenarios` |
+| `cat qa/LOG.md \| tail -30` | `tail -n 30 qa/LOG.md` |
+| `sed -n 10,40p qa/LOG.md` | the Read tool, with `offset` and `limit` |
 
 ## What you do on each run
 

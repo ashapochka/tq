@@ -16,8 +16,9 @@ script in Scripts exists. Detailed conventions stay in `CLAUDE.md` and
 
 ## Running safely
 
-- The user's real data is `~/.local/share/tq/tq.db`. Never run the product against it unless the user asks: every command opens the file, and the first run after an upgrade changes its schema.
-- For any experiment, use a throwaway data directory: `XDG_DATA_HOME=$(mktemp -d) tq ...`.
+- The user's real data is `~/.local/share/tq/tq.db`. Never run the product against it unless the user asks: every command opens the file, and the first run after an upgrade changes its schema. No hook guards it (turned off by the user, L-47): every command that runs the product names an absolute data home in front of it. The product uses the real data for an empty or relative value.
+- The test database is `~/.local/share/tq-test/tq/tq.db`, kept between sessions: `XDG_DATA_HOME=$HOME/.local/share/tq-test tq ...`.
+- For a clean experiment, use a throwaway data directory: `XDG_DATA_HOME=$(mktemp -d) tq ...`.
 - The QA engineer runs the product only through the QA runner (Scripts), which gives every scenario its own throwaway data directory; a hook enforces it.
 
 ## Gates
@@ -34,8 +35,8 @@ script in Scripts exists. Detailed conventions stay in `CLAUDE.md` and
 
 - source: `src/tq/`
 - scripts: `scripts/`
-- guard and gate scripts (outside the software engineer's lane): `scripts/claude_guard.py`, `scripts/guard_makers.py`, `scripts/guard_shell.py`, `scripts/check_traceability.py`, `scripts/run_gates.py`, `scripts/lane_fingerprint.py`, `scripts/guard_moves.py`, `scripts/guard_embedded.py`, `scripts/flow.py`, `scripts/flow_steps.py`, `scripts/flow_red.py`, `scripts/guard_search.py`, `scripts/guard_python.py`
-- guard roles: the maker guard is `scripts/guard_makers.py` with `scripts/guard_moves.py` and `scripts/guard_search.py`; the QA guard's qa-bash mode also uses `scripts/guard_search.py`; the real-data guard's shell reading is `scripts/guard_shell.py` with `scripts/guard_embedded.py` and `scripts/guard_python.py`
+- guard and gate scripts (outside the software engineer's lane): `scripts/claude_guard.py`, `scripts/guard_makers.py`, `scripts/guard_shell.py`, `scripts/check_traceability.py`, `scripts/run_gates.py`, `scripts/lane_fingerprint.py`, `scripts/guard_moves.py`, `scripts/guard_embedded.py`, `scripts/flow.py`, `scripts/flow_steps.py`, `scripts/flow_red.py`, `scripts/guard_search.py`, `scripts/guard_python.py`, `scripts/guard_real_data.py`
+- guard roles: the maker guard is `scripts/guard_makers.py` with `scripts/guard_moves.py` and `scripts/guard_search.py`; the QA guard's qa-bash mode also uses `scripts/guard_search.py`; the real-data guard's shell reading is `scripts/guard_shell.py` with `scripts/guard_embedded.py` and `scripts/guard_python.py`, and its texts and test data home are `scripts/guard_real_data.py`
 - user-visible text (what the UX reviewer checks): `src/tq/cli/`, `src/tq/render.py`, `src/tq/domain/errors.py`, `src/tq/domain/due/`, `src/tq/storage/failures.py`, `README.md`
 - tests: `tests/`
 - architecture tests: `tests/unit/test_architecture.py`

@@ -20,6 +20,16 @@ through a sandboxed runner that gives every scenario a fresh data directory, and
 write only under `qa/`, enforced by hooks. Real-database safety is a project hook
 that asks before any `tq` command runs without a throwaway data directory.
 
+Note, 2026-11-29 (fix-red-ids-and-qa-commands, L-45): the hook no longer asks for such a
+command. It rewrites the command to export `XDG_DATA_HOME` to a test data home
+(`~/.local/share/tq-test`). It asks only when a command may reach the real data anyway: it
+clears the environment, or sets `XDG_DATA_HOME` to the real, an empty or a relative value,
+or unsets it. Real-database safety stays a project hook.
+
+Note, later on 2026-11-29 (L-47): the user turned the project hook off after it asked again.
+Real-database safety is now the rule in `CLAUDE.md` alone: every command that runs `tq`
+names an absolute data home. The QA and maker hooks are unchanged.
+
 ## Options considered
 
 | Option | Why not |

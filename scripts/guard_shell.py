@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import os
 import shlex
+from pathlib import Path
 
 from guard_embedded import command_words, split_here_documents, substitutions
 from guard_python import TQ_COMMAND, TQ_MODULE, python_code_runs_tq
+from guard_real_data import may_reach_real_data
 
 _PUNCTUATION = set("();<>|&")
 _SHELLS = {"sh", "bash", "dash", "zsh", "ksh"}
@@ -47,6 +49,18 @@ def runs_tq_without_sandbox(command: str) -> bool:
     if tokens is None:
         return bool(TQ_COMMAND.search(text) or TQ_MODULE.search(text))
     return any(_runs_tq(segment) for segment in _segments(tokens))
+
+
+def runs_tq(command: str) -> bool:
+    """Whether a command runs ``tq``, whatever data home it sets itself (L-45)."""
+    # Renamed, the data home's assignments no longer count as a sandbox; quoted text stays data.
+    return runs_tq_without_sandbox(command.replace("XDG_DATA_HOME=", "_GUARD_DATA_HOME="))
+
+
+def points_tq_at_real_data(command: str, home: Path) -> bool:
+    """Whether a command that runs ``tq`` may reach the real data (L-45): it clears the
+    environment or handles ``XDG_DATA_HOME`` unsafely (``guard_real_data``)."""
+    return runs_tq(command) and may_reach_real_data(command, home)
 
 
 def _here_document_bodies(command: str) -> tuple[str, list[str], list[str]]:

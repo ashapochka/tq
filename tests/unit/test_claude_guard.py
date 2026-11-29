@@ -8,12 +8,36 @@ from pathlib import Path
 
 import pytest
 
+import claude_guard
+import guard_shell
 from claude_guard import decide
 from guard_search import SEARCH_REASON
 from guard_shell import runs_tq_without_sandbox
 
 PROJECT = Path(__file__).resolve().parents[2]
 SCRIPT = PROJECT / "scripts" / "claude_guard.py"
+
+
+@pytest.fixture
+def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A pinned home folder, so no test depends on the machine's home."""
+    pinned = tmp_path / "home"
+    pinned.mkdir()
+    monkeypatch.setenv("HOME", str(pinned))
+    return pinned
+
+
+def sandbox_command(command: str, home: Path) -> str:
+    """The command as the hook rewrites it, for the pinned ``home``."""
+    return f"export XDG_DATA_HOME={home}/.local/share/tq-test\n{command}"
+
+
+def rewrite_of(command: str) -> object:
+    """The rewritten command of a ``real-database`` decision (checks the kind first)."""
+    decision = decide("real-database", bash(command), PROJECT)
+    assert decision.kind == "rewrite", command
+    assert decision.updated_input is not None
+    return decision.updated_input["command"]
 
 
 def bash(command: str) -> dict[str, object]:
@@ -44,11 +68,11 @@ def write(file_path: str, tool: str = "Write") -> dict[str, object]:
         "echo it's; uv run --quiet tq list",
     ],
 )
-def test_a_wrapped_tq_in_a_command_that_cannot_be_split_still_asks(command: str) -> None:
+def test_a_wrapped_tq_in_a_command_that_cannot_be_split_is_rewritten(
+    command: str, home: Path
+) -> None:
     # F-02: the unsplittable fallback accepts wrapper words between the anchor and tq.
-    decision = decide("real-database", bash(command), PROJECT)
-    assert decision.kind == "ask", command
-    assert "XDG_DATA_HOME" in decision.reason
+    assert rewrite_of(command) == sandbox_command(command, home), command
 
 
 @pytest.mark.parametrize(
@@ -72,26 +96,18 @@ def test_a_wrapped_tq_in_a_command_that_cannot_be_split_still_asks(command: str)
         "x=$(tq list)",
         "echo `tq list`",
         "(tq list)",
-        "XDG_DATA_HOME= tq list",
         "python3 -c 'from tq.cli import run; run()'",
         "python3 -m tq",
         "tq add 'unbalanced",
     ],
 )
-def test_running_tq_without_a_sandbox_asks(command: str) -> None:
-    decision = decide("real-database", bash(command), PROJECT)
-    assert decision.kind == "ask", command
-    assert "XDG_DATA_HOME" in decision.reason
+def test_running_tq_without_a_data_directory_is_rewritten(command: str, home: Path) -> None:
+    assert rewrite_of(command) == sandbox_command(command, home), command
 
 
 @pytest.mark.parametrize(
     "command",
     [
-        "XDG_DATA_HOME=$(mktemp -d) tq list",
-        "XDG_DATA_HOME=/tmp/x uv run tq add y",
-        "export XDG_DATA_HOME=/tmp/x; tq list",
-        "env XDG_DATA_HOME=/tmp/x tq list",
-        "cd /x && XDG_DATA_HOME=/tmp/x tq done 1",
         'grep -r "tq add" src',
         'git commit -m "tq add; tq list"',
         "uv run pytest tests/unit",
@@ -105,7 +121,7 @@ def test_running_tq_without_a_sandbox_asks(command: str) -> None:
         "",
     ],
 )
-def test_other_commands_and_sandboxed_tq_are_left_alone(command: str) -> None:
+def test_commands_that_do_not_run_tq_are_left_alone(command: str) -> None:
     assert decide("real-database", bash(command), PROJECT).kind == "none", command
 
 
@@ -135,10 +151,10 @@ def test_other_commands_and_sandboxed_tq_are_left_alone(command: str) -> None:
         "echo it's; python3 -m tq list",
     ],
 )
-def test_an_unsplittable_command_that_runs_tq_as_a_command_still_asks(command: str) -> None:
-    decision = decide("real-database", bash(command), PROJECT)
-    assert decision.kind == "ask", command
-    assert "XDG_DATA_HOME" in decision.reason
+def test_an_unsplittable_command_that_runs_tq_as_a_command_is_rewritten(
+    command: str, home: Path
+) -> None:
+    assert rewrite_of(command) == sandbox_command(command, home), command
 
 
 HEREDOC = "cat > src/tq/cli/x.py <<'EOF'\nit's the file\nsee src/tq/\nfrom tq import y\nEOF"
@@ -234,18 +250,186 @@ def test_the_real_data_guard_reads_quoted_text_and_here_documents_as_data(
     assert runs_tq_without_sandbox(command) is runs_tq, command
 
 
-def test_a_python_string_that_runs_tq_asks_for_the_real_database() -> None:
+def test_a_python_string_that_runs_tq_is_rewritten(home: Path) -> None:
     command = "python3 - <<'EOF'\nimport os; os.system(\"uv run tq list\")\nEOF"
-    assert decide("real-database", bash(command), PROJECT).kind == "ask"
+    assert rewrite_of(command) == sandbox_command(command, home)
 
 
 def test_other_tools_are_left_alone_by_the_project_hook() -> None:
     assert decide("real-database", write("/x/y"), PROJECT).kind == "none"
 
 
-def test_the_ask_reason_names_the_real_data_directory() -> None:
-    decision = decide("real-database", bash("tq list"), PROJECT)
-    assert ".local/share/tq" in decision.reason
+def test_the_real_home_reason_names_the_real_data_directory() -> None:
+    reason = claude_guard.REAL_HOME_REASON
+    assert "~/.local/share/tq/tq.db" in reason
+    assert "~/.local/share/tq-test/tq/tq.db" in reason
+
+
+# --- the project hook: tq runs against a test database ----------------------------
+
+
+def test_the_sandbox_data_home_is_under_the_home(home: Path) -> None:
+    assert claude_guard.sandbox_data_home() == home / ".local" / "share" / "tq-test"
+
+
+def test_sandboxed_puts_an_export_line_in_front(tmp_path: Path) -> None:
+    assert (
+        claude_guard.sandboxed("tq list", tmp_path) == f"export XDG_DATA_HOME={tmp_path}\ntq list"
+    )
+
+
+def test_sandboxed_quotes_a_data_home_with_a_space(tmp_path: Path) -> None:
+    spaced = tmp_path / "my home"
+    assert claude_guard.sandboxed("tq list", spaced) == f"export XDG_DATA_HOME='{spaced}'\ntq list"
+
+
+def test_the_rewrite_keeps_the_other_tool_input_fields(home: Path) -> None:
+    payload = {
+        "tool_name": "Bash",
+        "tool_input": {"command": "tq list", "description": "list", "timeout": 5000},
+    }
+    decision = decide("real-database", payload, PROJECT)
+    assert decision.kind == "rewrite"
+    assert decision.updated_input == {
+        "command": sandbox_command("tq list", home),
+        "description": "list",
+        "timeout": 5000,
+    }
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "XDG_DATA_HOME= tq list",
+        "XDG_DATA_HOME='' tq list",
+        'XDG_DATA_HOME="" tq list',
+        "XDG_DATA_HOME=~/.local/share tq list",
+        "XDG_DATA_HOME=$HOME/.local/share tq list",
+        "XDG_DATA_HOME=${HOME}/.local/share tq list",
+        "XDG_DATA_HOME=@HOME@/.local/share tq list",
+        "XDG_DATA_HOME=@HOME@/.local/share/ tq list",
+        "XDG_DATA_HOME='@HOME@/.local/share' tq list",
+        'XDG_DATA_HOME="$HOME/.local/share" tq list',
+        "export XDG_DATA_HOME=@HOME@/.local/share\ntq list",
+        "export XDG_DATA_HOME=~/.local/share; tq list",
+        "unset XDG_DATA_HOME; tq list",
+        "env -u XDG_DATA_HOME tq list",
+        "env --unset=XDG_DATA_HOME tq list",
+        'env -i HOME="$HOME" PATH="$PATH" tq list',
+        "env --ignore-environment tq list",
+        "export -n XDG_DATA_HOME; tq list",
+        'unset "XDG_DATA_HOME"; tq list',
+        "unset 'XDG_DATA_HOME'; tq list",
+        "declare +x XDG_DATA_HOME; tq list",
+        "typeset +x XDG_DATA_HOME; tq list",
+        "python3 - <<'EOF'\nimport subprocess\n"
+        'subprocess.run(["tq", "list"], env={"PATH": "/usr/bin"})\nEOF',
+        'XDG_DATA_HOME="~/.local/share/tq-test" tq list',
+        "XDG_DATA_HOME=data tq list",
+        'XDG_DATA_HOME="$HOME"/.local/share tq list',
+        'env "XDG_DATA_HOME=$HOME/.local/share" tq list',
+        'env "XDG_DATA_HOME=~/.local/share/tq-test" tq list',
+        "XDG_DATA_HOME= bash -c 'tq list'",
+        "XDG_DATA_HOME=~/.local/share&&tq list",
+        "unset -v XDG_DATA_HOME; tq list",
+        "unset XDG_CONFIG_HOME XDG_DATA_HOME; tq list",
+    ],
+)
+def test_a_command_that_points_tq_at_the_real_data_asks(command: str, home: Path) -> None:
+    command = command.replace("@HOME@", str(home))
+    decision = decide("real-database", bash(command), PROJECT)
+    assert decision.kind == "ask", command
+    assert decision.reason == claude_guard.REAL_HOME_REASON
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "XDG_DATA_HOME=~/.local/share/tq-test tq list",
+        "XDG_DATA_HOME=@HOME@/.local/share/tq-test tq list",
+        "XDG_DATA_HOME=$(mktemp -d) tq list",
+        "XDG_DATA_HOME=/tmp/x tq list",
+        'XDG_DATA_HOME="/tmp/a b" tq list',
+        "XDG_DATA_HOME=$D tq list",
+        "XDG_DATA_HOME=/tmp/x uv run tq add y",
+        "export XDG_DATA_HOME=/tmp/x; tq list",
+        "env XDG_DATA_HOME=/tmp/x tq list",
+        "cd /x && XDG_DATA_HOME=/tmp/x tq done 1",
+        "tq list; export XDG_DATA_HOME=/tmp/x",
+    ],
+)
+def test_a_command_with_its_own_data_home_is_still_rewritten(command: str, home: Path) -> None:
+    command = command.replace("@HOME@", str(home))
+    assert rewrite_of(command) == sandbox_command(command, home), command
+
+
+def test_runs_tq_whatever_data_home_the_command_sets() -> None:
+    for command in [
+        "tq list",
+        "XDG_DATA_HOME=/tmp/x tq list",
+        "tq list; export XDG_DATA_HOME=/tmp/x",
+    ]:
+        assert guard_shell.runs_tq(command), command
+    for command in ["ls", 'grep -r "tq add" src', "uv run pytest 'tests/x.py::t[tq list]'"]:
+        assert not guard_shell.runs_tq(command), command
+
+
+@pytest.mark.parametrize(
+    "command",
+    ['echo "$XDG_DATA_HOME"; tq list', "echo ${XDG_DATA_HOME}; tq list"],
+)
+def test_a_command_that_only_reads_the_data_home_is_rewritten(command: str, home: Path) -> None:
+    assert rewrite_of(command) == sandbox_command(command, home), command
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "uv run pytest 'tests/unit/test_x.py::test_y[unset XDG_DATA_HOME; tq list]'",
+        "git commit -m 'XDG_DATA_HOME= tq list'",
+    ],
+)
+def test_quoted_text_holding_a_real_data_command_neither_asks_nor_rewrites(
+    command: str, home: Path
+) -> None:
+    assert decide("real-database", bash(command), PROJECT).kind == "none", command
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "XDG_DATA_HOME=~/.local/share ls",
+        "unset XDG_DATA_HOME; ls",
+        "env -u XDG_DATA_HOME ls",
+    ],
+)
+def test_a_real_home_assignment_in_a_command_without_tq_is_left_alone(command: str) -> None:
+    assert decide("real-database", bash(command), PROJECT).kind == "none", command
+
+
+def test_points_tq_at_real_data_reads_the_forms(tmp_path: Path) -> None:
+    assert guard_shell.points_tq_at_real_data("XDG_DATA_HOME= tq list", tmp_path)
+    assert guard_shell.points_tq_at_real_data(
+        f"XDG_DATA_HOME={tmp_path}/.local/share tq list", tmp_path
+    )
+    assert guard_shell.points_tq_at_real_data("env -uXDG_DATA_HOME tq list", tmp_path)
+    assert not guard_shell.points_tq_at_real_data("XDG_DATA_HOME=/tmp/x tq list", tmp_path)
+    assert not guard_shell.points_tq_at_real_data("tq list", tmp_path)
+
+
+def test_a_rewritten_command_runs_with_the_test_data_home(home: Path, tmp_path: Path) -> None:
+    data_home = claude_guard.sandbox_data_home()
+    command = "cat > /dev/null <<'EOF'\nnote\nEOF\ncd /\nprintenv XDG_DATA_HOME"
+    result = subprocess.run(
+        ["bash", "-c", claude_guard.sandboxed(command, data_home)],
+        capture_output=True,
+        text=True,
+        check=False,
+        cwd=tmp_path,
+        env={k: v for k, v in os.environ.items() if k != "XDG_DATA_HOME"},
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == f"{data_home}\n"
 
 
 # --- the QA agent: Bash allowlist ---------------------------------------------
@@ -381,15 +565,18 @@ def test_a_missing_or_relative_path_is_denied() -> None:
 # --- failing safe -----------------------------------------------------------------
 
 
-def run_script(mode: str, stdin: str) -> subprocess.CompletedProcess[str]:
+def run_script(mode: str, stdin: str, home: Path | None = None) -> subprocess.CompletedProcess[str]:
+    # The rest of the environment is kept so that coverage can follow the run (ADR-18).
+    env = {**os.environ, "CLAUDE_PROJECT_DIR": str(PROJECT), "PATH": "/usr/bin:/bin"}
+    if home is not None:
+        env["HOME"] = str(home)
     return subprocess.run(
         [sys.executable, str(SCRIPT), mode],
         input=stdin,
         capture_output=True,
         text=True,
         check=False,
-        # The rest of the environment is kept so that coverage can follow the run (ADR-18).
-        env={**os.environ, "CLAUDE_PROJECT_DIR": str(PROJECT), "PATH": "/usr/bin:/bin"},
+        env=env,
     )
 
 
@@ -398,12 +585,22 @@ def output_of(result: subprocess.CompletedProcess[str]) -> dict[str, str]:
     return json.loads(result.stdout)["hookSpecificOutput"]
 
 
-def test_the_script_answers_ask_in_the_documented_shape() -> None:
-    result = run_script("real-database", json.dumps(bash("tq list")))
-    answer = output_of(result)
+def test_the_script_prints_the_rewrite_in_the_documented_shape(home: Path) -> None:
+    result = run_script("real-database", json.dumps(bash("tq list")), home)
+    assert result.returncode == 0, result.stderr
+    answer = json.loads(result.stdout)["hookSpecificOutput"]
+    assert answer == {
+        "hookEventName": "PreToolUse",
+        "updatedInput": {"command": sandbox_command("tq list", home)},
+    }
+
+
+def test_the_script_prints_the_real_home_ask_in_the_documented_shape(home: Path) -> None:
+    command = "XDG_DATA_HOME= tq list"
+    answer = output_of(run_script("real-database", json.dumps(bash(command)), home))
     assert answer["hookEventName"] == "PreToolUse"
     assert answer["permissionDecision"] == "ask"
-    assert answer["permissionDecisionReason"]
+    assert answer["permissionDecisionReason"] == claude_guard.REAL_HOME_REASON
 
 
 def test_the_script_says_nothing_when_there_is_nothing_to_decide() -> None:
