@@ -48,6 +48,17 @@ def test_a_task_goes_through_done_rm_restore_and_the_views(tq) -> None:
     assert tq("list", "--bin").stdout == "Nothing in the bin.\n"
 
 
+def test_a_done_task_is_undone_and_listed_again(tq, data_home: Path) -> None:
+    add_three(tq)
+    assert tq("done", "1").stdout == "done #1  first\n"
+    undone = tq("undo", "1")
+    assert (undone.returncode, undone.stdout, undone.stderr) == (0, "undone #1  first\n", "")
+    assert tq("list").stdout == "#1  -  -  first\n#2  -  -  second\n#3  -  -  third\n"
+    assert tq("list", "--done").stdout == "No done tasks.\n"
+    assert tq("undo", "1").stdout == "#1 is not done\n"
+    assert states(data_home)[0] == (1, False, False)
+
+
 def test_nothing_is_ever_erased(tq, data_home: Path) -> None:
     add_three(tq)
     tq("rm", "1", "2", "3")

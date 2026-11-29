@@ -1,7 +1,8 @@
 # ADR-07 IDs are never reused and removing a task moves it to a bin
-- status: accepted
+- status: superseded
 - date: 2026-11-25
 - origin: add-task-command, add-done-and-rm
+- superseded-by: ADR-24
 
 ## Context
 

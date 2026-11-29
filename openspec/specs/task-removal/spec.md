@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Lets a user take tasks off the active list without losing them: a removed task goes to a bin where it can be reviewed or restored, so removing needs no confirmation and the active list stays uncluttered.
+Lets a user take tasks off the active list without losing them: a removed task goes to a bin where it can be reviewed or restored, so removing needs no confirmation and the active list stays uncluttered. Only `purge` erases, from the bin and after a confirmation.
 
 ## Requirements
 

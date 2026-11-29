@@ -4,13 +4,14 @@ This package is the only code that touches the terminal: command-line arguments,
 standard input, standard output and error, and the process exit status. It
 turns what the user typed into calls on ``TaskService`` and turns the results
 and any ``TqError`` into text. This module dispatches; the commands are in
-``capture``, ``listing`` and ``changes``.
+``capture``, ``listing``, ``changes`` and ``purge``.
 
 Exit codes: 0 success, 1 the request was refused (a ``TqError``), 2 the command
 line itself was wrong, 130 interrupted with Ctrl-C, 141 the reader of the output
 went away (see ``exits``).
 """
 
+import io
 import sys
 from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
@@ -18,10 +19,11 @@ from typing import TextIO
 
 from tq.cli import exits
 from tq.cli.capture import add_command, when_command
-from tq.cli.changes import done_command, restore_command, rm_command
+from tq.cli.changes import done_command, restore_command, rm_command, undo_command
 from tq.cli.exits import EXIT_INTERRUPTED, EXIT_OK, EXIT_REFUSED, EXIT_USAGE
 from tq.cli.listing import list_command
 from tq.cli.parsers import top_parser
+from tq.cli.purge import purge_command
 from tq.domain.errors import TqError
 from tq.domain.settings import Settings
 from tq.render import format_unknown_time_zone, format_unreadable_configuration, format_version
@@ -35,8 +37,10 @@ def run() -> None:
     Reads the real arguments, standard input and clock, and loads the settings.
     Exits the process with the status ``main`` returns, with 1 and one line on
     standard error when the configuration file cannot be used, or with 141 if the
-    reader of the output left.
+    reader of the output left. A closed standard input (``sys.stdin`` is ``None``)
+    is passed as an empty stream: not a terminal, and at end of input.
     """
+    stdin = sys.stdin if sys.stdin is not None else io.StringIO("")
     now = datetime.now(UTC)
     try:
         settings = load_settings()
@@ -46,7 +50,7 @@ def run() -> None:
         print(format_unreadable_configuration(program, package, str(error)), file=sys.stderr)
         sys.exit(EXIT_REFUSED)
     status = exits.finish(
-        lambda: main(sys.argv[1:], sys.stdin, now, settings), sys.stdout, settings.command
+        lambda: main(sys.argv[1:], stdin, now, settings), sys.stdout, settings.command
     )
     sys.exit(status)
 
@@ -110,6 +114,8 @@ _COMMANDS: dict[str, Callable[[list[str], TextIO, datetime, Settings], int]] = {
     "when": when_command,
     "list": list_command,
     "done": done_command,
+    "undo": undo_command,
     "rm": rm_command,
     "restore": restore_command,
+    "purge": purge_command,
 }

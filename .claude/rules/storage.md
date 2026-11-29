@@ -16,8 +16,10 @@ paths:
   or `failures.is_locked`: not by `sqlite_errorcode` directly (extended codes would not
   match) and never by its message text, which can change between versions. An error
   without a code is left alone (ADR-16 rule 3).
-- `AUTOINCREMENT` on task IDs so IDs are never reused (ADR-07): removing a task only moves it
-  to the bin (`removed_utc`), nothing is deleted.
+- `AUTOINCREMENT` on task IDs, so IDs are never reused, not even after a purge (ADR-24 rule
+  1). `rm` only sets `removed_utc`. Only `erasure.py` deletes rows, and only tasks in the
+  bin, after `check_all_in_bin` inside the transaction (ADR-24 rules 3 and 5; fitness test
+  in `tests/unit/test_architecture_rules.py`).
 - Schema version (ADR-06) is `PRAGMA user_version`, set from `SCHEMA_VERSION`. Migrations are the
   numbered `_MIGRATIONS` list: a step only adds, and runs in the same
   transaction as the version bump. A database from a newer `tq` is refused,

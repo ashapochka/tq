@@ -33,6 +33,12 @@ Feature: Task removal
     When the user runs `tq rm 1`
     Then the command prints the line `removed #1  buy milk  (restore with: tq restore 1)`
 
+  Scenario: A repeated ID is removed once
+    Given the user has added `tq add buy milk`
+    When the user runs `tq rm 1 1`
+    Then standard output holds exactly the line `removed #1  buy milk  (restore with: tq restore 1)`
+    And the command exits with status 0
+
   # Requirement: Removed tasks stay recorded
 
   Scenario: A removed task keeps its ID
@@ -73,6 +79,13 @@ Feature: Task removal
     When the user runs `tq restore "#1"`
     Then the command prints the line `restored #1  buy milk`
 
+  Scenario: A repeated ID is restored once
+    Given the user has added `tq add buy milk`
+    And the user has run `tq rm 1`
+    When the user runs `tq restore 1 1`
+    Then standard output holds exactly the line `restored #1  buy milk`
+    And the command exits with status 0
+
   # Requirement: Removing or restoring twice is harmless
 
   Scenario: Remove twice
@@ -90,6 +103,27 @@ Feature: Task removal
     When the user runs `tq restore 1`
     Then the command prints the line `#1 is not in the bin` and exits with status 0
     And `tq list` prints the line `#1  -  -  buy milk`
+
+  Scenario: Remove of a removed and an active task
+    Given the local date is Tuesday 24 November 2026
+    And the local time is now 08:00
+    And the user has added `tq add first`
+    And the user has added `tq add second`
+    And the user has run `tq rm 1`
+    And the local time is now 09:00
+    When the user runs `tq rm 1 2`
+    Then the command prints the line `#1 is already in the bin` and then the line `removed #2  second  (restore with: tq restore 2)`
+    And the command exits with status 0
+    And `tq list --bin` prints the lines `#2  -  Tue 24 Nov 09:00  second` and `#1  -  Tue 24 Nov 08:00  first`
+
+  Scenario: Restore of a removed and an active task
+    Given the user has added `tq add first`
+    And the user has added `tq add second`
+    And the user has run `tq rm 1`
+    When the user runs `tq restore 1 2`
+    Then the command prints the line `restored #1  first` and then the line `#2 is not in the bin`
+    And the command exits with status 0
+    And `tq list` prints the lines `#1  -  -  first` and `#2  -  -  second`
 
   # Requirement: Refuse unknown task IDs for rm and restore
 
@@ -145,6 +179,73 @@ Feature: Task removal
     When the user runs `tq rm` with the ID made of `1234567890` written 440 times (4400 digits)
     Then the command prints `tq: There is no task #` followed by those 4400 digits and `.`, and exits with status 1
     And `tq list` prints the line `#1  -  -  first`
+
+  Scenario: Text that is not an ID refused by rm
+    Given the user has added `tq add buy milk`
+    When the user runs `tq rm milk`
+    Then the command prints a usage error and exits with status 2
+    And `tq list` prints the line `#1  -  -  buy milk`
+
+  Scenario: Text that is not an ID refused by restore
+    Given the local date is Tuesday 24 November 2026
+    And the local time is now 08:00
+    And the user has added `tq add buy milk`
+    And the user has run `tq rm 1`
+    When the user runs `tq restore milk`
+    Then the command prints a usage error and exits with status 2
+    And `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  buy milk`
+
+  Scenario: An ID with leading zeros is named without them by rm
+    When the user runs `tq rm 007`
+    Then the command prints `tq: There is no task #7.` and exits with status 1
+
+  Scenario: An ID with leading zeros is named without them by restore
+    When the user runs `tq restore 007`
+    Then the command prints `tq: There is no task #7.` and exits with status 1
+
+  Scenario: An ID of thousands of digits is an unknown ID for restore
+    Given the local date is Tuesday 24 November 2026
+    And the local time is now 08:00
+    And the user has added `tq add first`
+    And the user has run `tq rm 1`
+    When the user runs `tq restore` with the ID made of `1234567890` written 440 times (4400 digits)
+    Then the command prints `tq: There is no task #` followed by those 4400 digits and `.`, and exits with status 1
+    And `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  first`
+
+  Scenario: ID 0 is an unknown ID for rm
+    When the user runs `tq rm 0`
+    Then the command prints `tq: There is no task #0.` and exits with status 1
+
+  Scenario: ID 0 is an unknown ID for restore
+    When the user runs `tq restore 0`
+    Then the command prints `tq: There is no task #0.` and exits with status 1
+
+  Scenario: Exactly 1000 IDs accepted by rm
+    Given 1000 active tasks with IDs 1 to 1000
+    When the user runs `tq rm` with the 1000 IDs 1 to 1000
+    Then the command exits with status 0
+    And `tq list` prints `No tasks.`
+
+  Scenario: Exactly 1000 IDs accepted by restore
+    Given 1000 tasks in the bin with IDs 1 to 1000
+    When the user runs `tq restore` with the 1000 IDs 1 to 1000
+    Then the command exits with status 0
+    And `tq list --bin` prints `Nothing in the bin.`
+
+  Scenario: Repeated IDs count towards the limit for rm
+    Given the user has added `tq add first`
+    When the user runs `tq rm` with the ID 1 given 1001 times
+    Then the command prints an error saying at most 1000 task IDs can be given at once and exits with a non-zero status
+    And `tq list` prints the line `#1  -  -  first`
+
+  Scenario: Repeated IDs count towards the limit for restore
+    Given the local date is Tuesday 24 November 2026
+    And the local time is now 08:00
+    And the user has added `tq add first`
+    And the user has run `tq rm 1`
+    When the user runs `tq restore` with the ID 1 given 1001 times
+    Then the command prints an error saying at most 1000 task IDs can be given at once and exits with a non-zero status
+    And `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  first`
 
   Scenario: More than 1000 IDs refused by rm
     Given the user has added `tq add first`

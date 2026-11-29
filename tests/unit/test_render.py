@@ -237,6 +237,20 @@ def test_format_done_says_what_was_done() -> None:
     assert format_done(Outcome(stamped(completed=NOW), True)) == "done #3  buy milk"
 
 
+def test_format_undone_says_what_was_put_back() -> None:
+    from tq.render import format_undone
+
+    task = replace(stamped(), id=1, title="buy milk")
+    assert format_undone(Outcome(task, True)) == "undone #1  buy milk"
+
+
+def test_format_undone_says_so_when_the_task_was_not_done() -> None:
+    from tq.render import format_undone
+
+    task = replace(stamped(), id=1, title="buy milk")
+    assert format_undone(Outcome(task, False)) == "#1 is not done"
+
+
 def test_format_done_says_so_when_it_was_already_done() -> None:
     assert format_done(Outcome(stamped(completed=NOW), False)) == "#3 is already done"
 

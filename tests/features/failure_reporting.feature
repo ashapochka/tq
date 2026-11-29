@@ -57,6 +57,51 @@ Feature: Failure reporting
     And the command exits with status 141
     And `tq list` prints `No tasks.`
 
+  Scenario: Reader of undo output goes away
+    Given the user has added `tq add first`
+    And the user has added `tq add second`
+    And the user has run `tq done 1 2`
+    When the user runs `tq undo 1 2` and the program reading its output has already closed the pipe
+    Then nothing is written to standard error
+    And the command exits with status 141
+    And `tq list` prints the lines `#1  -  -  first` and `#2  -  -  second`
+
+  Scenario: Reader of rm output goes away
+    Given the user has added `tq add first`
+    And the user has added `tq add second`
+    When the user runs `tq rm 1 2` and the program reading its output has already closed the pipe
+    Then nothing is written to standard error
+    And the command exits with status 141
+    And `tq list` prints `No tasks.`
+
+  Scenario: Reader of restore output goes away
+    Given the user has added `tq add first`
+    And the user has added `tq add second`
+    And the user has run `tq rm 1 2`
+    When the user runs `tq restore 1 2` and the program reading its output has already closed the pipe
+    Then nothing is written to standard error
+    And the command exits with status 141
+    And `tq list` prints the lines `#1  -  -  first` and `#2  -  -  second`
+
+  Scenario: Reader of purge output goes away
+    Given the user has added `tq add first`
+    And the user has added `tq add second`
+    And the user has run `tq rm 1 2`
+    When the user runs `tq purge --yes 1 2` and the program reading its output has already closed the pipe
+    Then nothing is written to standard error
+    And the command exits with status 141
+    And `tq list --bin` prints `Nothing in the bin.`
+
+  Scenario: Reader goes away before purge asks
+    Given the local date is Tuesday 24 November 2026
+    And the local time is now 08:00
+    And the user has added `tq add first`
+    And the user has run `tq rm 1`
+    When the user runs `tq purge 1` at a terminal and the program reading its output has already closed the pipe
+    Then nothing is written to standard error
+    And the command exits with status 141
+    And `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  first`
+
   # Requirement: Mistakes in an add command are reported before the database is used
 
   Scenario: Empty title reported although the database is unusable

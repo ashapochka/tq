@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Lets a user say how important a task is at the moment they add it, with a single short option, and keeps that priority with the task so later views and reminders can use it.
+Lets a user say how important a task is at the moment they add it, with a single short option, and keeps that priority with the task so the task list can order by it.
 
 ## Requirements
 

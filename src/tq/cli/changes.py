@@ -1,4 +1,4 @@
-"""Presentation layer: the commands that change tasks, ``done``, ``rm`` and ``restore``.
+"""Presentation layer: the commands that change tasks, ``done``, ``undo``, ``rm`` and ``restore``.
 
 Every command handler in this module has the same contract:
 
@@ -23,11 +23,17 @@ from datetime import datetime
 from typing import TextIO
 
 from tq.cli.exits import EXIT_OK
-from tq.cli.parsers import done_parser, restore_parser, rm_parser
+from tq.cli.parsers import done_parser, restore_parser, rm_parser, undo_parser
 from tq.domain.errors import TaskInBinError, TqError
 from tq.domain.settings import Settings
 from tq.domain.task import Outcome
-from tq.render import format_done, format_removed, format_restored, format_task_in_bin
+from tq.render import (
+    format_done,
+    format_removed,
+    format_restored,
+    format_task_in_bin,
+    format_undone,
+)
 from tq.service.opening import open_task_service
 from tq.service.tasks import TaskService
 
@@ -40,6 +46,22 @@ def done_command(argv: list[str], stdin: TextIO, now: datetime, settings: Settin
     parser = done_parser(settings.command)
     try:
         return _change_tasks(parser, argv, now, settings, TaskService.complete_tasks, format_done)
+    except TaskInBinError as error:
+        raise TqError(format_task_in_bin(settings.command, error.ids)) from error
+
+
+def undo_command(argv: list[str], stdin: TextIO, now: datetime, settings: Settings) -> int:
+    """Run ``undo``: put the named done tasks back on the list.
+
+    See the module docstring for the Args, Returns and Raises of a handler.
+    """
+
+    def undo(service: TaskService, ids: Sequence[int], moment: datetime) -> list[Outcome]:
+        return service.undo_done_tasks(ids)
+
+    parser = undo_parser(settings.command)
+    try:
+        return _change_tasks(parser, argv, now, settings, undo, format_undone)
     except TaskInBinError as error:
         raise TqError(format_task_in_bin(settings.command, error.ids)) from error
 

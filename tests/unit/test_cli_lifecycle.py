@@ -134,7 +134,18 @@ def test_both_views_at_once_is_a_usage_error(run, three) -> None:
     assert result.out == ""
 
 
+def test_undo_command_refuses_a_task_in_the_bin(three) -> None:
+    from tq.cli.changes import undo_command
+    from tq.domain.errors import TqError
+
+    cli.main(["done", "1"], io.StringIO(""), NOW, SETTINGS)
+    cli.main(["rm", "1"], io.StringIO(""), NOW, SETTINGS)
+    with pytest.raises(TqError) as caught:
+        undo_command(["1"], io.StringIO(""), NOW, SETTINGS)
+    assert str(caught.value) == "Task #1 is in the bin; restore it first with: tq restore 1"
+
+
 def test_the_help_lists_the_new_commands(run) -> None:
     out = run("--help").out
-    for command in ("done", "rm", "restore"):
+    for command in ("done", "undo", "rm", "restore", "purge"):
         assert f"  {command} " in out

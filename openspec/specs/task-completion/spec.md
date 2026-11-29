@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Lets a user mark tasks finished so they stop cluttering the list, while keeping a record of what was completed and when, and without risk to the tasks already stored.
+Lets a user mark tasks finished so they stop cluttering the list, while keeping a record of what was completed and when, and without risk to the tasks already stored; a task marked done by mistake can be put back on the list with `undo`.
 
 ## Requirements
 

@@ -216,6 +216,67 @@ def test_restore_with_an_unknown_id_changes_nothing(store: TaskStore) -> None:
     assert by_id(store)[1].is_removed
 
 
+# --- undo_done ---------------------------------------------------------------
+
+
+def test_undo_done_clears_only_the_completion(store: TaskStore) -> None:
+    before = by_id(store)[2]
+    store.changes.complete([2], NOW)
+    (outcome,) = store.changes.undo_done([2])
+    assert outcome.changed is True
+    assert outcome.task.completed is None
+    after = by_id(store)[2]
+    # The whole task is compared, so any field the undo touched besides the completion shows.
+    assert after == before
+
+
+def test_undo_done_of_a_task_that_is_not_done_changes_nothing(store: TaskStore) -> None:
+    (outcome,) = store.changes.undo_done([1])
+    assert outcome.changed is False
+    assert by_id(store)[1].is_active
+
+
+def test_undo_done_reports_each_task_in_the_order_given(store: TaskStore) -> None:
+    store.changes.complete([1, 3], NOW)
+    outcomes = store.changes.undo_done([3, 2, 1])
+    assert [(o.task.id, o.changed) for o in outcomes] == [(3, True), (2, False), (1, True)]
+
+
+def test_undo_done_counts_a_repeated_id_once(store: TaskStore) -> None:
+    store.changes.complete([1], NOW)
+    outcomes = store.changes.undo_done([1, 1])
+    assert [o.task.id for o in outcomes] == [1]
+
+
+def test_undo_done_with_an_unknown_id_changes_nothing(store: TaskStore) -> None:
+    store.changes.complete([1], NOW)
+    with pytest.raises(UnknownTaskError) as caught:
+        store.changes.undo_done([1, 7])
+    assert caught.value.ids == [7]
+    assert by_id(store)[1].completed == NOW
+
+
+def test_undo_done_with_a_task_in_the_bin_changes_nothing(store: TaskStore) -> None:
+    store.changes.complete([1, 2], NOW)
+    store.changes.remove([2], LATER)
+    with pytest.raises(TaskInBinError) as caught:
+        store.changes.undo_done([1, 2])
+    assert caught.value.ids == [2]
+    assert by_id(store)[1].completed == NOW
+    assert by_id(store)[2].completed == NOW
+
+
+def test_complete_still_refuses_a_task_in_the_bin_through_the_domain_check(
+    store: TaskStore,
+) -> None:
+    """Passes by design: a boundary guard on the refusal that D1 moves into state_rules."""
+    store.changes.remove([3], NOW)
+    with pytest.raises(TaskInBinError) as caught:
+        store.changes.complete([3, 1], LATER)
+    assert caught.value.ids == [3]
+    assert by_id(store)[1].is_active
+
+
 # --- all or nothing ----------------------------------------------------------
 
 

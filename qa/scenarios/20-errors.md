@@ -118,7 +118,7 @@ $ tq list
 No tasks.
 
 ## QA-028 Usage mistakes are refused with a usage line [args, errors, list]
-- origin: R-01, charter "Fat-finger day"; specs task-list (only a view option), task-completion and task-removal (no ID given)
+- origin: R-01, charter "Fat-finger day"; specs task-list (only a view option), task-completion and task-removal (no ID given); R-23, program-help (the command list names undo and purge)
 $ tq add buy milk
 added #1  buy milk
 $ tq frob
@@ -140,8 +140,10 @@ $ tq
 !   add      add a task (see 'tq add --help')
 !   list     show the active tasks, most urgent first (--done, --bin for the others)
 !   done     mark tasks done; they leave the list and are kept
+!   undo     put done tasks back on the list
 !   rm       move tasks to the bin; nothing is erased
 !   restore  take tasks out of the bin
+!   purge    erase tasks in the bin for good; asks first
 !   when     show how a due time would be read, without adding a task
 [exit 2]
 $ tq list soon

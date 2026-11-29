@@ -1,5 +1,7 @@
 """Gherkin steps for the command line itself: titles, usage errors, help, version, long IDs."""
 
+import re
+
 from pytest_bdd import parsers, then, when
 
 from support.configuration import configured_settings
@@ -46,14 +48,16 @@ def _when_run_with_no_arguments(world: World) -> None:
 
 @when(
     parsers.re(
-        r"the user runs `tq (?P<command>done|rm|restore)` with the ID made of `(?P<block>\d+)` "
-        r"written (?P<times>\d+) times \((?P<digits>\d+) digits\)$"
+        r"the user runs `tq (?P<command>done|undo|rm|restore|purge)(?P<yes> --yes)?` with the "
+        r"ID made of `(?P<block>\d+)` written (?P<times>\d+) times \((?P<digits>\d+) digits\)$"
     )
 )
-def _when_run_with_long_id(world: World, command: str, block: str, times: str, digits: str) -> None:
+def _when_run_with_long_id(
+    world: World, command: str, yes: str | None, block: str, times: str, digits: str
+) -> None:
     world.long_id = block * int(times)
     assert len(world.long_id) == int(digits)
-    world.run([command, world.long_id])
+    world.run([command, *(yes or "").split(), world.long_id])
 
 
 # --- Then: usage errors and prompts ------------------------------------------
@@ -69,6 +73,15 @@ def _then_usage_error_with_line(world: World, line: str) -> None:
     assert world.exit_code == 2, world.stderr
     assert "usage" in world.stderr.lower(), world.stderr
     assert line in world.stderr.splitlines(), world.stderr
+
+
+@then(parsers.re(r"the command prints the usage error `(?P<line>[^`]+)` and exits with status 2$"))
+def _then_usage_error_line(world: World, line: str) -> None:
+    assert world.exit_code == 2, world.stderr
+    assert "usage" in world.stderr.lower(), world.stderr
+    # argparse prints the message as "tq <command>: error: <message>" after the usage line.
+    accepted = re.compile(rf"(tq [\w-]+: error: )?{re.escape(line)}")
+    assert any(accepted.fullmatch(one) for one in world.stderr.splitlines()), world.stderr
 
 
 @then(

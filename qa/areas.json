@@ -1,10 +1,11 @@
 {
   "paths": {
-    "src/tq/cli/**": ["add", "list", "done", "rm", "restore", "when", "args", "errors"],
+    "src/tq/cli/**": ["add", "list", "done", "rm", "restore", "when", "args", "errors", "undo", "purge"],
     "src/tq/__init__.py": ["args"],
     "src/tq/domain/__init__.py": [],
-    "src/tq/render.py": ["add", "list", "done", "rm", "restore"],
-    "src/tq/service/**": ["add", "list", "done", "rm", "restore", "when"],
+    "src/tq/domain/state_rules.py": ["undo", "purge", "done", "rm", "restore"],
+    "src/tq/render.py": ["add", "list", "done", "rm", "restore", "undo", "purge"],
+    "src/tq/service/**": ["add", "list", "done", "rm", "restore", "when", "undo", "purge"],
     "src/tq/domain/due/**": ["due", "add", "when"],
     "src/tq/domain/priority.py": ["priority", "add"],
     "src/tq/domain/task.py": ["add", "list", "done", "rm", "restore"],
@@ -12,10 +13,10 @@
     "src/tq/domain/views.py": ["list", "done", "rm", "restore"],
     "src/tq/domain/digits.py": ["args", "done", "rm", "restore"],
     "src/tq/domain/task_ids.py": ["args", "done", "rm", "restore"],
-    "src/tq/domain/errors.py": ["errors"],
+    "src/tq/domain/errors.py": ["errors", "undo", "purge"],
     "src/tq/domain/settings.py": ["args", "errors", "storage"],
     "src/tq/config.toml": ["args", "errors", "storage"],
-    "src/tq/storage/**": ["storage"],
+    "src/tq/storage/**": ["storage", "undo", "purge", "done", "rm", "restore"],
     "pyproject.toml": [],
     "uv.lock": [],
     "scripts/**": [],
@@ -36,14 +37,15 @@
     "openspec/changes/**": []
   },
   "capabilities": {
-    "task-capture": ["add", "due", "errors"],
+    "task-capture": ["add", "due", "errors", "priority"],
     "task-priority": ["priority", "add", "upgrade"],
     "task-list": ["list"],
     "due-preview": ["when", "due"],
-    "task-completion": ["done", "upgrade", "list"],
+    "task-completion": ["done", "undo", "upgrade", "list"],
     "task-removal": ["rm", "restore", "list"],
-    "failure-reporting": ["errors", "storage"],
-    "program-help": ["args"]
+    "task-purge": ["purge", "rm", "errors", "storage"],
+    "failure-reporting": ["errors", "storage", "undo", "purge"],
+    "program-help": ["args", "undo", "purge"]
   },
   "always": ["smoke"],
   "widen": {

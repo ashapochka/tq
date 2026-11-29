@@ -5,55 +5,14 @@ store) but nothing about how the command line looks or how the database works.
 """
 
 from collections.abc import Sequence
-from dataclasses import dataclass
 from datetime import datetime
 
-from tq.domain.priority import DEFAULT_PRIORITY, Priority, parse_priority
 from tq.domain.settings import Settings
-from tq.domain.task import Outcome, Task, validate_title
+from tq.domain.task import Outcome, Task
 from tq.domain.task_ids import check_id_count
 from tq.domain.views import View, select
-from tq.service.due_text import check_due_text
+from tq.service.new_task import NewTask
 from tq.storage.task_store import TaskStore
-
-
-@dataclass(frozen=True)
-class NewTask:
-    """A task checked and ready to store: clean title, due moment in UTC or None, priority."""
-
-    title: str
-    due: datetime | None
-    priority: Priority
-
-
-def check_new_task(
-    title: str,
-    due_text: str | None,
-    now: datetime,
-    priority_text: str | None,
-    settings: Settings,
-) -> NewTask:
-    """Check the title, priority and due text in that order; raise the first error.
-
-    Args:
-        title: The title as typed.
-        due_text: The text of the ``--due`` option, or ``None`` for no due time.
-        now: The current time. Must be timezone-aware.
-        priority_text: The text of the ``--priority`` option, or ``None`` for medium.
-        settings: The configured default due time and command name.
-
-    Returns:
-        The task, ready for ``TaskService.store_new_task``.
-
-    Raises:
-        InvalidTitleError: If the title is empty.
-        InvalidPriorityError: If the priority text is not accepted.
-        DueTimeError: If the due text is not accepted or not in the future.
-    """
-    clean_title = validate_title(title)
-    priority = DEFAULT_PRIORITY if priority_text is None else parse_priority(priority_text)
-    due = None if due_text is None else check_due_text(due_text, now, settings)
-    return NewTask(clean_title, due, priority)
 
 
 class TaskService:
@@ -72,40 +31,6 @@ class TaskService:
         """
         self._store = store
         self._settings = settings
-
-    def add_task(
-        self,
-        title: str,
-        due_text: str | None,
-        now: datetime,
-        priority_text: str | None = None,
-    ) -> Task:
-        """Create a task, checking the title, priority and due text first.
-
-        Nothing is stored unless all three are valid. They are checked in that
-        order, so a request with several things wrong reports the first one.
-
-        Args:
-            title: The title as typed. Surrounding whitespace is removed.
-            due_text: The text of the ``--due`` option, or ``None`` for a task
-                with no due time.
-            now: The current time. Must be timezone-aware. It is also the task's
-                creation time and the reference for relative due times.
-            priority_text: The text of the ``--priority`` option, or ``None`` for
-                the default (medium).
-
-        Returns:
-            The stored task, with its newly assigned ID.
-
-        Raises:
-            InvalidTitleError: If the title is empty.
-            InvalidPriorityError: If the priority text is not accepted.
-            DueTimeError: If the due text is not accepted or not in the future.
-            ValueError: If ``now`` is not timezone-aware.
-        """
-        return self.store_new_task(
-            check_new_task(title, due_text, now, priority_text, self._settings), now
-        )
 
     def store_new_task(self, new: NewTask, now: datetime) -> Task:
         """Store a task that ``check_new_task`` has accepted.
@@ -187,6 +112,62 @@ class TaskService:
         """
         check_id_count(ids, self._settings.max_ids_per_command)
         return self._store.changes.restore(ids)
+
+    def undo_done_tasks(self, ids: Sequence[int]) -> list[Outcome]:
+        """Put done tasks back on the active list, all or none.
+
+        Args:
+            ids: The IDs of the tasks. A repeated ID counts once.
+
+        Returns:
+            One outcome per distinct ID, in the order first given; ``changed`` is
+            ``False`` for a task that was not done.
+
+        Raises:
+            TooManyTaskIdsError: If more IDs than the configured limit are given.
+                Nothing is read.
+            UnknownTaskError: If a task does not exist. Nothing is changed.
+            TaskInBinError: If a task is in the bin. Nothing is changed.
+        """
+        check_id_count(ids, self._settings.max_ids_per_command)
+        return self._store.changes.undo_done(ids)
+
+    def tasks_to_purge(self, ids: Sequence[int] | None) -> list[Task]:
+        """Return the tasks a purge would erase, checked. Nothing is changed.
+
+        Args:
+            ids: The IDs of the tasks, or ``None`` for every task in the bin.
+
+        Returns:
+            The named tasks in the order first given, or the bin in the order
+            ``list --bin`` shows it; an empty list for an empty bin.
+
+        Raises:
+            TooManyTaskIdsError: If more IDs than the configured limit are given.
+                Nothing is read.
+            UnknownTaskError: If a task does not exist.
+            TaskNotInBinError: If a task is not in the bin.
+        """
+        if ids is None:
+            return self.list_tasks(View.BIN)
+        check_id_count(ids, self._settings.max_ids_per_command)
+        return self._store.changes.bin_tasks(ids)
+
+    def purge_tasks(self, ids: Sequence[int]) -> list[Task]:
+        """Erase tasks from the bin for good, all or none.
+
+        Args:
+            ids: The IDs ``tasks_to_purge`` returned. No limit is checked: ``--all``
+                may name more tasks than one command may type.
+
+        Returns:
+            The erased tasks, in the order given.
+
+        Raises:
+            UnknownTaskError: If a task no longer exists. Nothing is erased.
+            TaskNotInBinError: If a task is no longer in the bin. Nothing is erased.
+        """
+        return self._store.changes.purge(ids)
 
     def close(self) -> None:
         """Release the store. The service cannot be used afterwards."""

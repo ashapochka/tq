@@ -10,7 +10,7 @@ import os
 import re
 import subprocess
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 
 import pytest
@@ -339,7 +339,7 @@ def test_a_message_that_names_the_program_is_not_found() -> None:
 
 
 def test_every_command_of_the_program_is_a_command_name() -> None:
-    assert command_names() == ["add", "done", "list", "restore", "rm", "when"]
+    assert command_names() == ["add", "done", "list", "purge", "restore", "rm", "undo", "when"]
 
 
 def test_the_layers_below_the_command_line_name_no_command_and_no_option() -> None:
@@ -555,6 +555,7 @@ def test_the_service_reaches_storage_only_through_its_boundary() -> None:
     assert imported == {
         "__init__.py": {},
         "due_text.py": {},
+        "new_task.py": {},
         "opening.py": {
             "tq.storage.environment": {"Environment"},
             "tq.storage.paths": {"database_path"},
@@ -940,3 +941,73 @@ def test_the_state_changes_constructor_only_keeps_its_arguments() -> None:
     source = (SRC / "storage" / "task_changes.py").read_text()
     assert "def __init__" in source
     assert not_plain_attribute_stores(source) == []
+
+
+# --- only the erasure module deletes rows (ADR-24 rule 8) ----------------------
+
+DELETE_FROM_TASKS = re.compile(r"DELETE\s+FROM\s+tasks", re.IGNORECASE)
+
+
+def delete_statements(paths: Iterable[Path]) -> list[str]:
+    """Each string constant that deletes task rows, as ``"<path relative to src/tq>:<line>"``.
+
+    The parser joins adjacent string literals into one constant, so a statement split over
+    several literals is seen (ADR-24). SQL built at run time is not seen.
+    """
+    found = []
+    for path in paths:
+        for node in ast.walk(ast.parse(path.read_text())):
+            if (
+                isinstance(node, ast.Constant)
+                and isinstance(node.value, str)
+                and DELETE_FROM_TASKS.search(node.value)
+            ):
+                found.append(f"{path.relative_to(SRC).as_posix()}:{node.lineno}")
+    return found
+
+
+def test_a_delete_of_task_rows_is_found_in_every_module(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """ADR-24 rule 8: the checker lists each module with a delete line, whatever the case."""
+    sample = tmp_path / "tq"
+    (sample / "storage").mkdir(parents=True)
+    first = sample / "storage" / "a.py"
+    second = sample / "b.py"
+    clean = sample / "c.py"
+    first.write_text('x = 1\nconnection.execute("DELETE FROM tasks WHERE id = 1")\n')
+    second.write_text('"delete   from  TASKS"\n')
+    clean.write_text('"DELETE FROM other"\n')
+    monkeypatch.setitem(globals(), "SRC", sample)
+    assert delete_statements([first, second, clean]) == ["storage/a.py:2", "b.py:1"]
+
+
+def test_a_delete_split_into_adjacent_literals_is_found(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """ADR-24 rule 8: adjacent string literals form one statement, on one line or several."""
+    one_line = tmp_path / "one.py"
+    several = tmp_path / "several.py"
+    one_line.write_text('sql = "DELETE FROM " "tasks"\n')
+    several.write_text('sql = (\n    "DELETE FROM "\n    "tasks WHERE id = 1"\n)\n')
+    monkeypatch.setitem(globals(), "SRC", tmp_path)
+    found = delete_statements([one_line, several])
+    assert [entry.split(":")[0] for entry in found] == ["one.py", "several.py"]
+
+
+def test_two_deletes_in_one_module_name_one_module(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """ADR-24 rule 8: the modules are counted, not the lines."""
+    twice = tmp_path / "twice.py"
+    twice.write_text('a = "DELETE FROM tasks"\nb = "DELETE FROM tasks WHERE id = 2"\n')
+    monkeypatch.setitem(globals(), "SRC", tmp_path)
+    found = delete_statements([twice])
+    assert len(found) == 2
+    assert {entry.split(":")[0] for entry in found} == {"twice.py"}
+
+
+def test_only_the_erasure_module_deletes_task_rows() -> None:
+    """ADR-24 rule 8: exactly one module deletes rows, ``storage/erasure.py``."""
+    found = delete_statements(modules())
+    assert {entry.split(":")[0] for entry in found} == {"storage/erasure.py"}

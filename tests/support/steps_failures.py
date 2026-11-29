@@ -19,13 +19,14 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import TextIO
 
 import pytest
 from pytest_bdd import given, parsers, then, when
 
 from support.configuration import configured_settings
 from support.steps_common import WINDOWS_MOUNT_LOCATION
-from support.world import World, set_time_zone
+from support.world import TerminalInput, World, set_time_zone
 
 SHORT_BUSY_TIMEOUT = 0.2
 NOT_A_DATABASE = b"These are my notes, not a database.\n"
@@ -61,8 +62,17 @@ def _make_read_only(folder: Path, surroundings: Surroundings) -> None:
     surroundings.read_only.append(folder)
 
 
-def seed_active_tasks(db_path: Path, count: int) -> None:
-    """Store ``count`` active tasks with IDs 1 to ``count`` in one transaction."""
+def seed_active_tasks(
+    db_path: Path,
+    count: int,
+    completed_utc: int | None = None,
+    removed_utc: int | None = None,
+) -> None:
+    """Store ``count`` tasks with IDs 1 to ``count`` in one transaction.
+
+    The tasks are active, done at ``completed_utc`` when that is given, or in the bin
+    since ``removed_utc`` when that is given.
+    """
     from tq.storage.task_store import TaskStore  # creates the file and the schema
 
     TaskStore(db_path, configured_settings()).close()
@@ -70,10 +80,14 @@ def seed_active_tasks(db_path: Path, count: int) -> None:
     try:
         with connection:
             connection.executemany(
-                "INSERT INTO tasks (title, created_utc) VALUES (?, ?)",
+                "INSERT INTO tasks (title, created_utc, completed_utc, removed_utc) "
+                "VALUES (?, ?, ?, ?)",
                 # Long titles: 200 tasks print about 12 KB, three times the smallest pipe,
                 # so a reader that leaves early always finds tq still writing.
-                [(f"task {number} " + "." * 40, 1_795_000_000) for number in range(1, count + 1)],
+                [
+                    (f"task {number} " + "." * 40, 1_795_000_000, completed_utc, removed_utc)
+                    for number in range(1, count + 1)
+                ],
             )
     finally:
         connection.close()
@@ -133,6 +147,18 @@ def _given_more_than_a_pipe(world: World) -> None:
 def _given_active_tasks(world: World, count: str) -> None:
     world.db_path.parent.mkdir(parents=True, exist_ok=True)
     seed_active_tasks(world.db_path, int(count))
+
+
+@given(parsers.re(r"(?P<count>\d+) done tasks with IDs 1 to (?P=count)$"))
+def _given_done_tasks(world: World, count: str) -> None:
+    world.db_path.parent.mkdir(parents=True, exist_ok=True)
+    seed_active_tasks(world.db_path, int(count), completed_utc=1_795_000_100)
+
+
+@given(parsers.re(r"(?P<count>\d+) tasks in the bin with IDs 1 to (?P=count)$"))
+def _given_tasks_in_bin(world: World, count: str) -> None:
+    world.db_path.parent.mkdir(parents=True, exist_ok=True)
+    seed_active_tasks(world.db_path, int(count), removed_utc=1_795_000_100)
 
 
 @given(parsers.re(r"the data location is a symbolic link to a folder under `/mnt/c`$"))
@@ -208,17 +234,33 @@ def _given_configuration_without_version(
 
 @when(
     parsers.re(
-        r"the user runs `tq (?P<command>done|rm|restore)` with the (?P<count>\d+) IDs "
-        r"(?P<first>\d+) to (?P<last>\d+)$"
+        r"the user runs `tq (?P<command>done|undo|rm|restore|purge)(?P<yes> --yes)?` with the "
+        r"(?P<count>\d+) IDs (?P<first>\d+) to (?P<last>\d+)$"
     )
 )
-def _when_many_ids(world: World, command: str, count: str, first: str, last: str) -> None:
+def _when_many_ids(
+    world: World, command: str, yes: str | None, count: str, first: str, last: str
+) -> None:
     ids = [str(number) for number in range(int(first), int(last) + 1)]
     assert len(ids) == int(count)
-    world.run([command, *ids])
+    world.run([command, *(yes or "").split(), *ids])
 
 
-def _run_into_pipe(world: World, argv: list[str], read_first_line: bool) -> None:
+@when(
+    parsers.re(
+        r"the user runs `tq (?P<command>done|undo|rm|restore|purge)(?P<yes> --yes)?` with the "
+        r"ID (?P<task_id>\d+) given (?P<count>\d+) times$"
+    )
+)
+def _when_one_id_many_times(
+    world: World, command: str, yes: str | None, task_id: str, count: str
+) -> None:
+    world.run([command, *(yes or "").split(), *[task_id] * int(count)])
+
+
+def _run_into_pipe(
+    world: World, argv: list[str], read_first_line: bool, stdin: TextIO | None = None
+) -> None:
     """Run a command whose standard output is a pipe, as ``cli.run`` would.
 
     With ``read_first_line`` the reader reads exactly the first line, byte by byte,
@@ -237,7 +279,12 @@ def _run_into_pipe(world: World, argv: list[str], read_first_line: bool) -> None
     err = io.StringIO()
     with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(err):
         code = exits.finish(
-            lambda: main(argv, io.StringIO(world.waiting_input), world.now, world.settings),
+            lambda: main(
+                argv,
+                stdin if stdin is not None else io.StringIO(world.waiting_input),
+                world.now,
+                world.settings,
+            ),
             stdout,
             world.settings.command,
         )
@@ -266,12 +313,22 @@ def _when_list_reader_goes_away(world: World) -> None:
 
 @when(
     parsers.re(
-        r"the user runs `tq (?P<words>done [\d ]+)` and the program reading its output has "
-        r"already closed the pipe$"
+        r"the user runs `tq (?P<words>(?:done|undo|rm|restore|purge --yes) [\d ]+)` and the "
+        r"program reading its output has already closed the pipe$"
     )
 )
-def _when_done_reader_gone(world: World, words: str) -> None:
+def _when_ids_reader_gone(world: World, words: str) -> None:
     _run_into_pipe(world, words.split(), read_first_line=False)
+
+
+@when(
+    parsers.re(
+        r"the user runs `tq (?P<words>purge [\d ]+)` at a terminal and the program reading its "
+        r"output has already closed the pipe$"
+    )
+)
+def _when_purge_at_terminal_reader_gone(world: World, words: str) -> None:
+    _run_into_pipe(world, words.split(), read_first_line=False, stdin=TerminalInput(at_end=True))
 
 
 @when(
@@ -484,9 +541,9 @@ def _then_exit_141(world: World, code: str) -> None:
     assert world.exit_code == int(code)
 
 
-@then(parsers.re(r"`tq list --done` lists (?P<count>\d+) tasks$"))
-def _then_done_count(world: World, count: str) -> None:
-    assert world.run(["list", "--done"]) == 0, world.stderr
+@then(parsers.re(r"`tq list(?P<view>| --done| --bin)` lists (?P<count>\d+) tasks$"))
+def _then_list_count(world: World, view: str, count: str) -> None:
+    assert world.run(["list", *view.split()]) == 0, world.stderr
     assert len(world.stdout.splitlines()) == int(count)
 
 

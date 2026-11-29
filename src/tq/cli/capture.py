@@ -33,8 +33,8 @@ from tq.render import (
     format_give_a_time,
 )
 from tq.service.due_text import check_due_text
+from tq.service.new_task import check_new_task
 from tq.service.opening import open_task_service
-from tq.service.tasks import check_new_task
 
 
 def add_command(argv: list[str], stdin: TextIO, now: datetime, settings: Settings) -> int:

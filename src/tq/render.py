@@ -66,7 +66,7 @@ def format_unreadable_configuration(program: str, package: str, error: str) -> s
 
 
 def format_task_in_bin(program: str, ids: Sequence[int]) -> str:
-    """The refusal of ``done`` for tasks in the bin, with the command that restores each."""
+    """The refusal of ``done`` and ``undo`` for tasks in the bin, with the restoring command."""
     return ". ".join(
         f"Task #{task_id} is in the bin; restore it first with: {program} restore {task_id}"
         for task_id in ids
@@ -116,6 +116,12 @@ def format_done(outcome: Outcome) -> str:
     """Describe the result of marking one task done, or that it already was."""
     task = outcome.task
     return f"done #{task.id}  {task.title}" if outcome.changed else f"#{task.id} is already done"
+
+
+def format_undone(outcome: Outcome) -> str:
+    """Describe the result of putting one done task back on the list, or that it was not done."""
+    task = outcome.task
+    return f"undone #{task.id}  {task.title}" if outcome.changed else f"#{task.id} is not done"
 
 
 def format_removed(program: str, outcome: Outcome) -> str:

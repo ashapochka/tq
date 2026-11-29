@@ -168,6 +168,13 @@ Feature: Task capture
     Then no task is created
     And the command prints a usage error with the line `tq add: if '-x' is part of the title, write -- before the title words.` and exits with status 2
 
+  # Requirement: A priority attached to its option is a dash word
+
+  Scenario: Attached priority forms refused
+    When the user runs each of `tq add call mom -p3`, `tq add call mom -phigh`, `tq add call mom -p=high` and `tq add call mom -pp`
+    Then each prints a usage error whose last line is `tq add: if '<word>' is part of the title, write -- before the title words.`, with `<word>` the attached form, and exits with status 2
+    And `tq list` prints `No tasks.`
+
   # Requirement: Control characters in a title become spaces
 
   Scenario: Tab in a title

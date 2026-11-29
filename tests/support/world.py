@@ -10,9 +10,11 @@ import shlex
 import sqlite3
 import sys
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
+from typing import TextIO
 from unittest import mock
 
 import pytest
@@ -21,6 +23,40 @@ from support.configuration import configured_settings
 from tq.domain.settings import Settings
 
 DEFAULT_WALL_CLOCK = datetime(2026, 11, 24, 8, 0)  # a Tuesday, local wall time
+
+
+class TerminalInput(io.StringIO):
+    """Standard input that is a terminal: ``isatty()`` is true and an answer is echoed.
+
+    Reading an answer first runs ``before_answer`` (another command in another terminal), then
+    prints the line break the user's Enter key would print. ``at_end`` is the end of input
+    (Ctrl-D): no echo. ``interrupt`` is Ctrl-C at the question.
+    """
+
+    def __init__(
+        self,
+        answer: str = "",
+        *,
+        at_end: bool = False,
+        interrupt: bool = False,
+        before_answer: Callable[[], None] | None = None,
+    ) -> None:
+        super().__init__("")
+        self._answer, self._at_end, self._interrupt = answer, at_end, interrupt
+        self._before_answer = before_answer
+
+    def isatty(self) -> bool:
+        return True
+
+    def readline(self, size: int = -1, /) -> str:
+        if self._before_answer is not None:
+            self._before_answer()
+        if self._interrupt:
+            raise KeyboardInterrupt
+        if self._at_end:
+            return ""
+        print()  # the terminal echoes the Enter key
+        return self._answer + "\n"
 
 
 @dataclass
@@ -55,8 +91,11 @@ class World:
         """Where the task database is expected to be."""
         return self.data_home / self.settings.data_directory / self.settings.database_file
 
-    def run(self, argv: list[str], stdin_text: str = "") -> int:
-        """Run ``cli.main`` in-process and record its exit code and output."""
+    def run(self, argv: list[str], stdin_text: str = "", stdin: TextIO | None = None) -> int:
+        """Run ``cli.main`` in-process and record its exit code and output.
+
+        Standard input is ``stdin`` when given, otherwise a plain stream holding ``stdin_text``.
+        """
         from tq import cli  # imported late so a missing implementation fails the step
 
         out, err = io.StringIO(), io.StringIO()
@@ -64,11 +103,22 @@ class World:
             if self.through_entry_point:
                 code = self._run_entry_point(argv)
             else:
-                code = cli.main(argv, io.StringIO(stdin_text), self.now, self.settings)
+                source = stdin if stdin is not None else io.StringIO(stdin_text)
+                code = cli.main(argv, source, self.now, self.settings)
         self.exit_code, self.stdout, self.stderr = code, out.getvalue(), err.getvalue()
         self.exit_codes.append(code)
         self.outputs.append(self.stdout)
         return code
+
+    def run_aside(self, command_line: str) -> None:
+        """Run a command in 'another terminal': it does not become the last result."""
+        from tq import cli
+
+        words = shlex.split(command_line)
+        assert words[0] == "tq", f"scenario command must start with tq: {command_line}"
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            code = cli.main(words[1:], io.StringIO(""), self.now, self.settings)
+        assert code == 0, f"the command in the other terminal failed: {command_line}"
 
     def _run_entry_point(self, argv: list[str]) -> int:
         """Run ``cli.run``, the installed command's entry point, and return its exit status."""

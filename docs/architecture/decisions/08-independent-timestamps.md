@@ -25,5 +25,6 @@ nothing for errors.
 
 ## Consequences
 
-- There is no command to reopen a done task (B-16).
+- `undo` (reopen-and-purge) clears only `completed_utc`, so a task done by mistake returns
+  as it was; the two timestamps stay independent.
 - A later `watch` for notifications must announce only active tasks (B-07).

@@ -6,8 +6,8 @@ from datetime import datetime
 from pathlib import Path
 
 from tq.domain.settings import Settings
-from tq.domain.task import Outcome
-from tq.storage import transitions
+from tq.domain.task import Outcome, Task
+from tq.storage import erasure, transitions
 from tq.storage.failures import reported_as_tq_errors
 
 
@@ -100,3 +100,66 @@ class TaskChanges:
         """
         with reported_as_tq_errors(self._db_path, self._settings):
             return transitions.restore(self._connection, ids)
+
+    def undo_done(self, ids: Sequence[int]) -> list[Outcome]:
+        """Put done tasks back on the active list, all or none.
+
+        Only the completion is undone. A task that is not done is left alone. An ID
+        given twice counts once.
+
+        Args:
+            ids: The IDs of the tasks.
+
+        Returns:
+            One outcome per distinct ID, in the order first given.
+
+        Raises:
+            UnknownTaskError: If any ID has no task. Nothing is changed.
+            TaskInBinError: If any task is in the bin. Nothing is changed.
+            DataNotWritableError: If this user may not write the data. Nothing is changed.
+            NotADatabaseError: If the file is not a tq database. Nothing is changed.
+            DatabaseBusyError: If another program keeps it locked. Nothing is changed.
+            DatabaseFailedError: If the file cannot be read or written. Nothing is changed.
+        """
+        with reported_as_tq_errors(self._db_path, self._settings):
+            return transitions.undo_done(self._connection, ids)
+
+    def bin_tasks(self, ids: Sequence[int]) -> list[Task]:
+        """Read tasks and check that every one is in the bin. Nothing is changed.
+
+        Args:
+            ids: The IDs of the tasks. An ID given twice counts once.
+
+        Returns:
+            The tasks, in the order each ID first appears.
+
+        Raises:
+            UnknownTaskError: If any ID has no task.
+            TaskNotInBinError: If any task is not in the bin.
+            DataNotWritableError: If this user may not write the data.
+            NotADatabaseError: If the file is not a tq database.
+            DatabaseBusyError: If another program keeps it locked.
+            DatabaseFailedError: If the file cannot be read or written.
+        """
+        with reported_as_tq_errors(self._db_path, self._settings):
+            return erasure.bin_tasks(self._connection, ids)
+
+    def purge(self, ids: Sequence[int]) -> list[Task]:
+        """Erase tasks from the bin for good, all or none.
+
+        Args:
+            ids: The IDs of the tasks. An ID given twice counts once.
+
+        Returns:
+            The erased tasks, in the order each ID first appears.
+
+        Raises:
+            UnknownTaskError: If any ID has no task. Nothing is erased.
+            TaskNotInBinError: If any task is not in the bin. Nothing is erased.
+            DataNotWritableError: If this user may not write the data. Nothing is erased.
+            NotADatabaseError: If the file is not a tq database. Nothing is erased.
+            DatabaseBusyError: If another program keeps it locked. Nothing is erased.
+            DatabaseFailedError: If the file cannot be read or written. Nothing is erased.
+        """
+        with reported_as_tq_errors(self._db_path, self._settings):
+            return erasure.purge(self._connection, ids)

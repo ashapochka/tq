@@ -21,8 +21,10 @@ In rough order of weight:
   time matters; it was measured at about 28 to 43 ms under WSL (add-task-command,
   flexible-due-input; B-07).
 - **Recoverable by default.** Nothing a single everyday command does is
-  unrecoverable; the one irreversible command, `purge`, is deferred and would ask
-  first (add-done-and-rm; B-15).
+  unrecoverable: `undo` takes back `done`, and `restore` takes back `rm`. The one
+  irreversible command, `purge`, erases only tasks already in the bin, lists them and
+  asks first, unless `--yes` is given, and refuses to read an answer that does not come
+  from a terminal (add-done-and-rm; reopen-and-purge, ADR-24).
 
 ## Quality scenarios
 
@@ -105,7 +107,7 @@ has not been confirmed says "assumed".
 - artifact: the task database
 - environment: normal operation
 - response: one command brings the task back as it was
-- measure: a removed task is restored by one command; the one irreversible command asks first; completing a task has no undo until B-16 (it is kept, not lost)
+- measure: a removed task is restored by one command, and a task done by mistake is put back by `undo`; the one irreversible command, `purge`, erases only tasks in the bin and asks first unless given `--yes`, and refuses without a terminal
 - rating: H/L
 - origin: add-done-and-rm
 

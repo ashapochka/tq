@@ -1,5 +1,6 @@
 """Gherkin steps for task completion, removal and the list views."""
 
+import itertools
 import re
 
 from pytest_bdd import given, parsers, then, when
@@ -84,6 +85,28 @@ def _then_prints_two_lines(world: World, one: str, two: str) -> None:
 def _then_prints_line_and_succeeds(world: World, line: str) -> None:
     assert world.exit_code == 0, world.stderr
     assert line in _lines(world), f"{line!r} not in {_lines(world)!r}"
+
+
+@then(parsers.re(r"standard output holds exactly the line `(?P<line>[^`]+)`$"))
+def _then_stdout_is_exactly_line(world: World, line: str) -> None:
+    assert world.stdout == line + "\n", world.stdout
+
+
+@then(
+    parsers.re(
+        r"the command prints the line `(?P<first>[^`]+)` and then the line `(?P<second>[^`]+)`$"
+    )
+)
+def _then_prints_two_lines_in_order(world: World, first: str, second: str) -> None:
+    # Adjacent lines: a command that shows tasks and asks first prints other lines around them.
+    lines = _lines(world)
+    assert (first, second) in itertools.pairwise(lines), lines
+
+
+@then(parsers.re(r"the command prints a usage error and exits with status 2$"))
+def _then_usage_error_status_2(world: World) -> None:
+    assert world.exit_code == 2, world.stderr
+    assert "usage" in world.stderr.lower(), world.stderr
 
 
 @then(parsers.re(r"the command prints a line starting `(?P<start>[^`]+)`$"))

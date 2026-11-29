@@ -63,6 +63,25 @@ def test_empty_title_at_the_prompt_is_refused(tq, data_home: Path) -> None:
     assert stored(data_home) == []
 
 
+def test_add_without_words_and_with_standard_input_closed_asks_for_a_title(
+    tq_executable: Path, tq_env: dict[str, str], data_home: Path
+) -> None:
+    # `<&-` closes file descriptor 0, so Python sets sys.stdin to None.
+    result = subprocess.run(
+        ["sh", "-c", 'exec "$0" "$@" <&-', str(tq_executable), "add"],
+        capture_output=True,
+        text=True,
+        env=tq_env,
+        timeout=60,
+        check=False,
+    )
+    assert "Traceback" not in result.stderr
+    assert result.returncode == 1
+    assert result.stderr == "tq: A title is required.\n"
+    assert result.stdout == "Title: "
+    assert stored(data_home) == []
+
+
 # --- due times (built from the real clock) ---------------------------------
 
 

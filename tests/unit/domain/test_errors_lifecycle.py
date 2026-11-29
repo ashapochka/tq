@@ -36,3 +36,25 @@ def test_several_tasks_in_the_bin_are_all_named() -> None:
 def test_an_error_without_ids_is_not_allowed(error: type[TqError]) -> None:
     with pytest.raises(ValueError, match="at least one"):
         error([])
+
+
+def test_a_task_not_in_the_bin_is_named_without_a_command_line_hint() -> None:
+    from tq.domain.errors import TaskNotInBinError
+
+    assert issubclass(TaskNotInBinError, TqError)
+    assert str(TaskNotInBinError([4])) == "Task #4 is not in the bin."
+
+
+def test_several_tasks_not_in_the_bin_are_all_named_in_the_order_given() -> None:
+    from tq.domain.errors import TaskNotInBinError
+
+    error = TaskNotInBinError([5, 2])
+    assert error.ids == [5, 2]
+    assert str(error) == "Task #5 is not in the bin. Task #2 is not in the bin."
+
+
+def test_a_task_not_in_the_bin_error_without_ids_is_not_allowed() -> None:
+    from tq.domain.errors import TaskNotInBinError
+
+    with pytest.raises(ValueError, match="a TaskNotInBinError needs at least one ID"):
+        TaskNotInBinError([])

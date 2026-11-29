@@ -42,7 +42,7 @@ rewritten.
 | [ADR-04](decisions/04-layered-package.md) | A layered package with dependencies pointing inward only | accepted | 2026-11-24 |
 | [ADR-05](decisions/05-spec-first.md) | Specs are the contract; tests come first, in three layers | superseded | 2026-11-24 |
 | [ADR-06](decisions/06-schema-versioning.md) | The schema version lives in the database; migrations only add | accepted | 2026-11-24 |
-| [ADR-07](decisions/07-ids-and-bin.md) | IDs are never reused and removing a task moves it to a bin | accepted | 2026-11-25 |
+| [ADR-07](decisions/07-ids-and-bin.md) | IDs are never reused and removing a task moves it to a bin | superseded | 2026-11-25 |
 | [ADR-08](decisions/08-independent-timestamps.md) | Done and removed are independent timestamps | accepted | 2026-11-25 |
 | [ADR-09](decisions/09-pure-due-parser.md) | Due-time parsing is a pure function with an injected clock | accepted | 2026-11-24 |
 | [ADR-10](decisions/10-data-directory.md) | The data directory follows XDG and refuses /mnt | accepted | 2026-11-24 |
@@ -59,3 +59,5 @@ rewritten.
 | [ADR-21](decisions/21-architect-method-records.md) | The architect keeps quality scenarios and a risk register, and reads its method skills by mode | accepted | 2026-11-27 |
 | [ADR-22](decisions/22-surroundings-through-storage.md) | Only storage reads the process's surroundings; the configuration is one packaged file read into a Settings value; Python 3.11 is the floor | accepted | 2026-11-27 |
 | [ADR-23](decisions/23-workflow-engine.md) | The workflow's scripted steps run as named tasks in one repository script; the Lead still starts the agents | accepted | 2026-11-28 |
+| [ADR-24](decisions/24-purge-from-bin.md) | Purge erases tasks in the bin for good, after a question or --yes; IDs are never reused and rm still moves to the bin | accepted | 2026-11-29 |
+| [ADR-25](decisions/25-command-texts-in-cli.md) | A command's own parser and texts may live in its `cli` module; texts shared by several commands stay in `render` | accepted | 2026-11-29 |

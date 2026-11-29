@@ -91,3 +91,5 @@ The constraint is ADR-04's import rules.
   text; an error without a code is left alone (rule 3). RK-02 closed. A damaged file
   (`SQLITE_CORRUPT`, raised as `DatabaseError`), which the old text check missed and left
   as a traceback, is now reported in one line.
+- Rule 2 amended by ADR-25 (reopen-and-purge): a hint that only one command uses may be
+  built by a pure function in that command's own `cli` module instead of in `render`.

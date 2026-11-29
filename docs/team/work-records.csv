@@ -214,19 +214,44 @@ af7d7d5eab7b3eb4b,2026-11-28,improve-review-tooling,code-reviewer,B-11 B-60,,F-0
 af80c5fa41e076275,2026-11-28,review-test-suite,general-purpose,B-67,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 afe87dce6d27ca23f,2026-11-28,add-workflow-script,test-engineer,B-72,,,tests/unit/test_flow.py tests/unit/test_flow_red.py tests/unit/test_guard_search.py,yes
 a1454e42fe5954b71,2026-11-29,fix-red-ids-and-qa-commands,test-engineer,B-89,3.4,,tests/unit/test_claude_guard.py,yes
+a1743b1666c64b4d6,2026-11-29,reopen-and-purge,solution-architect,B-16 B-15 B-49 B-62,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
+a1e3a73f030bd5ef3,2026-11-29,reopen-and-purge,software-engineer,B-16,3.3,F-01:major,src/tq/cli/__init__.py src/tq/cli/changes.py src/tq/cli/parsers.py src/tq/render.py,yes
+a2220f5a884793e63,2026-11-29,reopen-and-purge,software-engineer,B-49 B-16 B-15,2.3,,src/tq/domain/errors.py src/tq/domain/state_rules.py src/tq/service/tasks.py src/tq/storage/erasure.py src/tq/storage/task_changes.py src/tq/storage/transitions.py,yes
 a22f04a17363c5825,2026-11-29,tune-test-engineer-briefs,test-engineer,B-74,1.1,,tests/unit/test_maker_commands.py,yes
+a2737d576a5df392f,2026-11-29,reopen-and-purge,ux-reviewer,B-16 B-15 B-49 B-62 B-52,,F-01:minor F-02:minor F-03:minor,,yes
+a2858184f914adf1f,2026-11-29,reopen-and-purge,spec-reviewer,B-16 B-15 B-49 B-62,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor,,yes
 a318ee8235497e87c,2026-11-29,fix-red-ids-and-qa-commands,test-engineer,B-89,3.4,,tests/unit/test_claude_guard.py,yes
 a343d64c1eb0295fa,2026-11-29,fix-red-ids-and-qa-commands,test-engineer,B-87 B-88 B-89,1.1 2.1 3.1,,tests/unit/test_claude_guard.py tests/unit/test_flow_red.py tests/unit/test_maker_commands.py,yes
+a359088fe804ab78d,2026-11-29,reopen-and-purge,test-engineer,B-15,,,tests/unit/test_cli_purge.py,yes
+a369a37597568c47a,2026-11-29,reopen-and-purge,qa-engineer,B-16 B-15 B-49 B-62 B-52,,,qa/LOG.md qa/areas.json qa/scenarios/00-seed.md qa/scenarios/20-errors.md qa/scenarios/80-undo-purge.md qa/scratch/r23-a-help-undo.md qa/scratch/r23-b-purge.md qa/scratch/r23-c-states.md qa/scratch/r23-d-limits.md qa/scratch/r23-e-attached.md qa/scratch/r23-f-attached.md qa/scratch/r23-g-order.md qa/scratch/r23-h-sessions.md qa/scratch/r23-i-forms.md qa/scratch/r23-j-digits.md qa/scratch/r23-k-storage.md qa/scratch/r23-l-thousand.md,yes
 a373bd049a76853b3,2026-11-29,tune-test-engineer-briefs,prompt-auditor,B-74 B-76,,F-01:major F-02:major F-03:major F-04:minor F-05:minor,,yes
+a4692478158a2356c,2026-11-29,reopen-and-purge,code-reviewer,B-16 B-15 B-49 B-62 B-52,,F-01:minor F-02:minor F-03:minor,,yes
 a46efa48869f80d57,2026-11-29,fix-red-ids-and-qa-commands,test-engineer,B-88 B-89,3.3,,tests/unit/test_guard_makers.py tests/unit/test_maker_commands.py,yes
+a4cbc38b14211c03a,2026-11-29,reopen-and-purge,spec-reviewer,B-16 B-15 B-49 B-62 B-52,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
+a4f85b60bbd87b522,2026-11-29,reopen-and-purge,solution-architect,B-16 B-15 B-49 B-62 B-52,,,,yes
+a500dbe2171015f74,2026-11-29,reopen-and-purge,test-engineer,B-16,3.2,,tests/e2e/test_done_rm_e2e.py tests/features/program_help.feature tests/features/task_completion.feature tests/support/steps_command_line.py tests/support/steps_failures.py tests/support/steps_lifecycle.py tests/unit/test_cli_lifecycle.py tests/unit/test_render.py,yes
+a5f16727f8d2b9562,2026-11-29,reopen-and-purge,test-engineer,B-15,4.2,,tests/conftest.py tests/e2e/test_purge_e2e.py tests/features/task_purge.feature tests/features/test_task_purge.py tests/support/steps_command_line.py tests/support/steps_failures.py tests/support/steps_lifecycle.py tests/support/steps_purge.py tests/support/world.py tests/unit/test_architecture_rules.py tests/unit/test_cli_purge.py,yes
 a646c77089f2c2b5c,2026-11-29,fix-red-ids-and-qa-commands,code-reviewer,B-87 B-88 B-89,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
 a68950d88bd3c9001,2026-11-29,tune-test-engineer-briefs,code-reviewer,B-74 B-76,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
+a69f2affcc5c3a9c6,2026-11-29,reopen-and-purge,test-engineer,B-62,1.2,,tests/unit/test_new_task.py tests/unit/test_service.py,yes
 a877e2c135a604423,2026-11-29,tune-test-engineer-briefs,prompt-auditor,B-74 B-76,,F-01:minor,,yes
+a8bf63f08036cbff0,2026-11-29,reopen-and-purge,code-reviewer,B-16 B-15 B-49 B-62 B-52,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
+a977a6a4cc44573b8,2026-11-29,reopen-and-purge,test-engineer,B-15,4.2,,tests/support/steps_command_line.py tests/unit/test_cli_purge.py,yes
+a9ff3a74b0d116d2b,2026-11-29,reopen-and-purge,software-engineer,B-15 B-16,,,src/tq/cli/__init__.py src/tq/render.py,yes
 a9ffd87c31bd27209,2026-11-29,tune-test-engineer-briefs,qa-engineer,B-74 B-76,,,qa/LOG.md qa/scratch/r21-smoke.md,yes
+aa9dd4bd4b3544456,2026-11-29,reopen-and-purge,software-engineer,B-15,4.3,F-01:major F-02:major F-03:minor,src/tq/cli/__init__.py src/tq/cli/purge.py,yes
 ab6dbf3dd970edf5a,2026-11-29,fix-red-ids-and-qa-commands,prompt-auditor,B-88 B-89,,F-01:minor,,yes
+ab75ea578b3ecfec5,2026-11-29,reopen-and-purge,test-engineer,B-15 B-16,,,tests/e2e/test_add_e2e.py tests/e2e/test_purge_e2e.py tests/unit/storage/test_task_store_lifecycle.py tests/unit/test_architecture_rules.py tests/unit/test_service.py,yes
+abd0e3889edf88b10,2026-11-29,reopen-and-purge,prompt-auditor,B-15,,,,yes
 abe78d4cff5fcca70,2026-11-29,adhoc,claude-code-guide,,,,,missing
 ac2184cc6cd24e187,2026-11-29,tune-test-engineer-briefs,code-reviewer,B-74 B-76,,F-01:minor F-02:minor F-03:minor,,yes
 acd4a3abc08da75c3,2026-11-29,fix-red-ids-and-qa-commands,qa-engineer,B-88 B-89,,F-01:minor,qa/LOG.md qa/scratch/r22-cleanup.md qa/scratch/r22-smoke.md,yes
+ace71ef2ca5835001,2026-11-29,reopen-and-purge,software-engineer,B-62,1.3,,src/tq/cli/capture.py src/tq/service/new_task.py src/tq/service/tasks.py,yes
+ad092613aa079a90b,2026-11-29,reopen-and-purge,test-engineer,B-15 B-16,,,tests/e2e/test_add_e2e.py tests/unit/test_cli_purge.py,yes
+adabb2b460242ab1d,2026-11-29,reopen-and-purge,test-engineer,,,,tests/unit/domain/test_errors_lifecycle.py tests/unit/domain/test_state_rules.py tests/unit/storage/test_task_store_lifecycle.py tests/unit/storage/test_task_store_purge.py tests/unit/test_architecture_rules.py tests/unit/test_service.py,missing
 adf4282ff9f457a3f,2026-11-29,fix-red-ids-and-qa-commands,code-reviewer,B-89,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 aeb74aea2909fafcd,2026-11-29,fix-red-ids-and-qa-commands,prompt-auditor,B-88 B-89,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 aed948da0d3acf584,2026-11-29,fix-red-ids-and-qa-commands,test-engineer,B-89,3.4,,tests/unit/test_claude_guard.py,yes
+aeeffe6740d83c92a,2026-11-29,reopen-and-purge,solution-architect,B-16 B-15 B-49 B-62 B-52,,F-01:major F-02:minor F-03:minor,,yes
+af731289fb835a557,2026-11-29,reopen-and-purge,test-engineer,B-62,1.2,,tests/unit/test_architecture_rules.py,yes
+afa2fafd8ff9515e0,2026-11-29,reopen-and-purge,test-engineer,B-52,5.1,,tests/features/failure_reporting.feature tests/features/task_capture.feature tests/features/task_completion.feature tests/features/task_removal.feature tests/support/steps_capture.py tests/support/steps_failures.py tests/support/steps_lifecycle.py,yes

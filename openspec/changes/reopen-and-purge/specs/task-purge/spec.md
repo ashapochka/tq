@@ -1,0 +1,303 @@
+## ADDED Requirements
+
+### Requirement: Erase tasks from the bin for good
+The system SHALL provide a `purge` command that takes one or more task IDs, written `3` or `#3`, or `--all` for every task in the bin. It SHALL first print on standard output the tasks it would erase, in the line format of `list --bin`, and then the question `Erase <n> task for good? [y/N]` (`tasks` when there is more than one); on the answer `y` or `yes`, in any letter case, it SHALL erase them, print one line `erased #<id>  <title>` per task, and exit with status 0. A repeated ID counts once.
+
+#### Scenario: Purge after confirming
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 08:00
+- **AND** the user has added `tq add buy milk`
+- **AND** the user has run `tq rm 1`
+- **WHEN** the user runs `tq purge 1` at a terminal and answers `y`
+- **THEN** the command prints the line `#1  -  Tue 24 Nov 08:00  buy milk`
+- **AND** the command asks `Erase 1 task for good? [y/N]` on standard output
+- **AND** the command prints the line `erased #1  buy milk`
+- **AND** the command exits with status 0
+- **AND** `tq list --bin` prints `Nothing in the bin.`
+
+#### Scenario: Purge accepts yes in any letter case
+- **GIVEN** the user has added `tq add buy milk`
+- **AND** the user has run `tq rm 1`
+- **WHEN** the user runs `tq purge 1` at a terminal and answers `Yes`
+- **THEN** the command prints the line `erased #1  buy milk`
+- **AND** `tq list --bin` prints `Nothing in the bin.`
+
+#### Scenario: Purge the whole bin
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the user has added `tq add first`, then `tq add second`, then `tq add third`
+- **AND** the local time is now 08:00
+- **AND** the user has run `tq rm 1`
+- **AND** the local time is now 09:00
+- **AND** the user has run `tq rm 3`
+- **WHEN** the user runs `tq purge --all` at a terminal and answers `y`
+- **THEN** the command asks `Erase 2 tasks for good? [y/N]`
+- **AND** the command prints the line `erased #3  third` and then the line `erased #1  first`
+- **AND** `tq list --bin` prints `Nothing in the bin.`
+- **AND** `tq list` prints the line `#2  -  -  second`
+
+#### Scenario: A repeated ID is purged once
+- **GIVEN** the user has added `tq add buy milk`
+- **AND** the user has run `tq rm 1`
+- **WHEN** the user runs `tq purge --yes 1 1`
+- **THEN** standard output holds exactly the line `erased #1  buy milk`
+- **AND** the command exits with status 0
+
+### Requirement: Purge keeps the order of its tasks
+The system SHALL print the tasks of a `purge` command and its `erased` lines in the order the IDs were given, or for `--all` in the order `list --bin` shows them.
+
+#### Scenario: Purge lists the tasks in the order the IDs were given
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 08:00
+- **AND** the user has added `tq add first`, then `tq add second`
+- **AND** the user has run `tq rm 1 2`
+- **WHEN** the user runs `tq purge 2 1` at a terminal and answers `y`
+- **THEN** the command prints the line `#2  -  Tue 24 Nov 08:00  second` and then the line `#1  -  Tue 24 Nov 08:00  first`
+- **AND** the command prints the line `erased #2  second` and then the line `erased #1  first`
+
+#### Scenario: Purge erases in the order the IDs were given
+- **GIVEN** the user has added `tq add first`, then `tq add second`
+- **AND** the user has run `tq rm 1 2`
+- **WHEN** the user runs `tq purge --yes 2 1`
+- **THEN** the command prints the line `erased #2  second` and then the line `erased #1  first`
+
+### Requirement: Purge with --yes erases without asking
+The system SHALL erase the tasks of a `purge` command given `--yes` (or `-y`) without printing them or asking, and print only the `erased` lines.
+
+#### Scenario: Purge without asking
+- **GIVEN** the user has added `tq add buy milk`
+- **AND** the user has run `tq rm 1`
+- **WHEN** the user runs `tq purge --yes 1`
+- **THEN** standard output holds exactly the line `erased #1  buy milk`
+- **AND** the command exits with status 0
+- **AND** `tq list --bin` prints `Nothing in the bin.`
+
+#### Scenario: Purge with the short form of yes
+- **GIVEN** the user has added `tq add buy milk`
+- **AND** the user has run `tq rm 1`
+- **WHEN** the user runs `tq purge -y 1`
+- **THEN** standard output holds exactly the line `erased #1  buy milk`
+- **AND** `tq list --bin` prints `Nothing in the bin.`
+
+#### Scenario: Purge the whole bin without asking
+- **GIVEN** the user has added `tq add first`, then `tq add second`
+- **AND** the user has run `tq rm 2`
+- **WHEN** the user runs `tq purge --yes --all`
+- **THEN** standard output holds exactly the line `erased #2  second`
+- **AND** `tq list` prints the line `#1  -  -  first`
+
+### Requirement: An erased task is gone for good
+The system SHALL treat an erased task as one that no longer exists, for every command; its ID stays used, as task-capture's "Task identifiers are never reused" says.
+
+#### Scenario: A purged task no longer exists
+- **GIVEN** the user has added `tq add buy milk`
+- **AND** the user has run `tq rm 1`
+- **AND** the user has run `tq purge --yes 1`
+- **WHEN** the user runs `tq restore 1`
+- **THEN** the command prints `tq: There is no task #1.` and exits with status 1
+
+#### Scenario: A purged task's ID is not given again
+- **GIVEN** the user has added `tq add first`
+- **AND** the user has run `tq rm 1`
+- **AND** the user has run `tq purge --yes 1`
+- **WHEN** the user runs `tq add second`
+- **THEN** the command prints a line starting `added #2  second`
+
+### Requirement: Purge erases nothing unless the user agrees
+The system SHALL erase nothing when the user answers the question with anything other than `y` or `yes`, with an empty line, or with the end of input: it SHALL then print the error `Nothing erased.` and exit with status 1. When interrupted at the question it SHALL erase nothing and exit with status 130.
+
+#### Scenario: Purge declined
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 08:00
+- **AND** the user has added `tq add buy milk`
+- **AND** the user has run `tq rm 1`
+- **WHEN** the user runs `tq purge 1` at a terminal and answers `n`
+- **THEN** the command prints `tq: Nothing erased.` and exits with status 1
+- **AND** `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  buy milk`
+
+#### Scenario: An empty answer declines purge
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 08:00
+- **AND** the user has added `tq add buy milk`
+- **AND** the user has run `tq rm 1`
+- **WHEN** the user runs `tq purge 1` at a terminal and answers with an empty line
+- **THEN** the command prints `tq: Nothing erased.` and exits with status 1
+- **AND** `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  buy milk`
+
+#### Scenario: End of input declines purge
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 08:00
+- **AND** the user has added `tq add buy milk`
+- **AND** the user has run `tq rm 1`
+- **WHEN** the user runs `tq purge 1` at a terminal and ends the input without answering
+- **THEN** the command prints `tq: Nothing erased.` and exits with status 1
+- **AND** `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  buy milk`
+
+#### Scenario: Purge interrupted at the question
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 08:00
+- **AND** the user has added `tq add buy milk`
+- **AND** the user has run `tq rm 1`
+- **WHEN** the user runs `tq purge 1` at a terminal and presses Ctrl-C at the question
+- **THEN** the command exits with status 130
+- **AND** `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  buy milk`
+
+### Requirement: Purge asks only at a terminal
+The system SHALL, when a `purge` command has something to erase, `--yes` is not given and standard input is not a terminal, ask nothing, erase nothing, print an error saying it asks before erasing and that `--yes` erases without asking, and exit with status 1. The command line, the ID limit, unknown IDs and tasks not in the bin are checked before standard input is.
+
+#### Scenario: Purge without a terminal refused
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 08:00
+- **AND** the user has added `tq add buy milk`
+- **AND** the user has run `tq rm 1`
+- **WHEN** the user runs `tq purge 1` with standard input that is not a terminal
+- **THEN** the command prints `tq: Nothing erased: purge asks before it erases, and standard input is not a terminal. Add --yes to erase without asking.` and exits with status 1
+- **AND** the command prints nothing on standard output
+- **AND** `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  buy milk`
+
+#### Scenario: Unknown ID refused by purge before the terminal check
+- **WHEN** the user runs `tq purge 7` with standard input that is not a terminal
+- **THEN** the command prints `tq: There is no task #7.` and exits with status 1
+
+#### Scenario: Task not in the bin refused by purge before the terminal check
+- **GIVEN** the user has added `tq add buy milk`
+- **WHEN** the user runs `tq purge 1` with standard input that is not a terminal
+- **THEN** the command prints `tq: Task #1 is not in the bin; remove it first with: tq rm 1` and exits with status 1
+
+### Requirement: Purge erases only tasks in the bin
+The system SHALL refuse a `purge` command that names a task that is not in the bin, with an error that says to remove it first and a non-zero exit status, and SHALL NOT erase any task when any named task is not in the bin, including a task taken out of the bin while the question waits for the answer.
+
+#### Scenario: Purge of a task not in the bin refused
+- **GIVEN** the user has added `tq add buy milk`
+- **WHEN** the user runs `tq purge --yes 1`
+- **THEN** the command prints `tq: Task #1 is not in the bin; remove it first with: tq rm 1` and exits with status 1
+- **AND** `tq list` prints the line `#1  -  -  buy milk`
+
+#### Scenario: One task not in the bin changes nothing for purge
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 08:00
+- **AND** the user has added `tq add first`, then `tq add second`
+- **AND** the user has run `tq rm 1`
+- **WHEN** the user runs `tq purge --yes 1 2`
+- **THEN** the command prints an error saying task #2 is not in the bin and to remove it first, and exits with a non-zero status
+- **AND** `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  first`
+
+#### Scenario: A task restored while purge asks is not erased
+- **GIVEN** the user has added `tq add buy milk`
+- **AND** the user has run `tq rm 1`
+- **WHEN** the user runs `tq purge 1` at a terminal, `tq restore 1` runs in another terminal before the answer, and the user answers `y`
+- **THEN** the command prints `tq: Task #1 is not in the bin; remove it first with: tq rm 1` and exits with status 1
+- **AND** `tq list` prints the line `#1  -  -  buy milk`
+
+### Requirement: Purge of the whole bin erases only what it listed
+The system SHALL erase, for `purge --all`, only the tasks it listed: nothing when one of them has left the bin before the answer, and never a task that reached the bin after the list was printed. With an empty bin it SHALL print `Nothing in the bin.`, ask nothing and exit with status 0, whether or not standard input is a terminal.
+
+#### Scenario: A task restored while purge of the whole bin asks keeps the bin
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 08:00
+- **AND** the user has added `tq add first`, then `tq add second`
+- **AND** the user has run `tq rm 1 2`
+- **WHEN** the user runs `tq purge --all` at a terminal, `tq restore 1` runs in another terminal before the answer, and the user answers `y`
+- **THEN** the command prints `tq: Task #1 is not in the bin; remove it first with: tq rm 1` and exits with status 1
+- **AND** `tq list --bin` prints the line `#2  -  Tue 24 Nov 08:00  second`
+
+#### Scenario: A task removed while purge of the whole bin asks is kept
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 08:00
+- **AND** the user has added `tq add first`, then `tq add second`
+- **AND** the user has run `tq rm 1`
+- **WHEN** the user runs `tq purge --all` at a terminal, `tq rm 2` runs in another terminal before the answer, and the user answers `y`
+- **THEN** the command prints the line `erased #1  first` and exits with status 0
+- **AND** `tq list --bin` prints the line `#2  -  Tue 24 Nov 08:00  second`
+
+#### Scenario: Purge of an empty bin
+- **GIVEN** the user has added `tq add buy milk`
+- **WHEN** the user runs `tq purge --all` at a terminal
+- **THEN** the command prints `Nothing in the bin.` and exits with status 0
+- **AND** the command asks nothing
+- **AND** `tq list` prints the line `#1  -  -  buy milk`
+
+#### Scenario: Purge of an empty bin without a terminal
+- **WHEN** the user runs `tq purge --all` with standard input that is not a terminal
+- **THEN** the command prints `Nothing in the bin.` and exits with status 0
+
+### Requirement: Refuse unknown task IDs and bad command lines for purge
+The system SHALL refuse a `purge` command that names a task that does not exist, with an error naming the missing ID and a non-zero exit status, and SHALL NOT erase any task when any named task is missing. An ID of any length that names no task is refused this way, and the error names it as a number without leading zeros. Text that is not a task ID, no ID and no `--all`, and IDs together with `--all` are usage errors.
+
+#### Scenario: Unknown ID refused by purge
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 08:00
+- **AND** the user has added `tq add first`
+- **AND** the user has run `tq rm 1`
+- **WHEN** the user runs `tq purge --yes 1 7`
+- **THEN** the command prints an error saying there is no task #7 and exits with a non-zero status
+- **AND** `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  first`
+
+#### Scenario: A very long ID is an unknown ID for purge
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 08:00
+- **AND** the user has added `tq add first`
+- **AND** the user has run `tq rm 1`
+- **WHEN** the user runs `tq purge --yes 1 99999999999999999999`
+- **THEN** the command prints an error saying there is no task #99999999999999999999 and exits with a non-zero status
+- **AND** `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  first`
+
+#### Scenario: An ID with leading zeros is named without them by purge
+- **WHEN** the user runs `tq purge --yes 007`
+- **THEN** the command prints `tq: There is no task #7.` and exits with status 1
+
+#### Scenario: ID 0 is an unknown ID for purge
+- **WHEN** the user runs `tq purge --yes 0`
+- **THEN** the command prints `tq: There is no task #0.` and exits with status 1
+
+#### Scenario: An ID of thousands of digits is an unknown ID for purge
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 08:00
+- **AND** the user has added `tq add first`
+- **AND** the user has run `tq rm 1`
+- **WHEN** the user runs `tq purge --yes` with the ID made of `1234567890` written 440 times (4400 digits)
+- **THEN** the command prints `tq: There is no task #` followed by those 4400 digits and `.`, and exits with status 1
+- **AND** `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  first`
+
+#### Scenario: Text that is not an ID refused by purge
+- **WHEN** the user runs `tq purge --yes milk`
+- **THEN** the command prints the usage error `tq purge: error: argument ID: 'milk' is not a task ID. Write the number, like 3 or #3.` and exits with status 2
+
+#### Scenario: No ID given to purge
+- **WHEN** the user runs `tq purge --yes`
+- **THEN** the command prints the usage error `give task IDs, or --all for every task in the bin` and exits with status 2
+
+#### Scenario: IDs and all together refused by purge
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 08:00
+- **AND** the user has added `tq add buy milk`
+- **AND** the user has run `tq rm 1`
+- **WHEN** the user runs `tq purge --yes --all 1`
+- **THEN** the command prints the usage error `give task IDs or --all, not both` and exits with status 2
+- **AND** `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  buy milk`
+
+### Requirement: At most 1000 task IDs per purge command
+The system SHALL accept up to 1000 task IDs in one `purge` command, and SHALL refuse a `purge` command with more, before reading or changing any task, with an error saying that at most 1000 task IDs can be given at once and a non-zero exit status. A repeated ID counts towards the limit each time it is given.
+
+#### Scenario: More than 1000 IDs refused by purge
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 08:00
+- **AND** the user has added `tq add first`
+- **AND** the user has run `tq rm 1`
+- **WHEN** the user runs `tq purge --yes` with the 1001 IDs 1 to 1001
+- **THEN** the command prints an error saying at most 1000 task IDs can be given at once and exits with a non-zero status
+- **AND** `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  first`
+
+#### Scenario: Exactly 1000 IDs accepted by purge
+- **GIVEN** 1000 tasks in the bin with IDs 1 to 1000
+- **WHEN** the user runs `tq purge --yes` with the 1000 IDs 1 to 1000
+- **THEN** the command exits with status 0
+- **AND** `tq list --bin` prints `Nothing in the bin.`
+
+#### Scenario: Repeated IDs count towards the limit for purge
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 08:00
+- **AND** the user has added `tq add first`
+- **AND** the user has run `tq rm 1`
+- **WHEN** the user runs `tq purge --yes` with the ID 1 given 1001 times
+- **THEN** the command prints an error saying at most 1000 task IDs can be given at once and exits with a non-zero status
+- **AND** `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  first`

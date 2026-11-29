@@ -16,7 +16,7 @@ $ tq list
 #1  -  -  buy milk
 
 ## QA-003 The help lists every command [smoke, args]
-- origin: seed; expectation extended by settle-add-and-due-behavior (program-help: the help lists --version)
+- origin: seed; expectation extended by settle-add-and-due-behavior (program-help: the help lists --version) and by reopen-and-purge (program-help: the list names undo and purge)
 $ tq --help
 usage: tq <command> [options]
 <BLANK>
@@ -30,8 +30,10 @@ commands:
   add      add a task (see 'tq add --help')
   list     show the active tasks, most urgent first (--done, --bin for the others)
   done     mark tasks done; they leave the list and are kept
+  undo     put done tasks back on the list
   rm       move tasks to the bin; nothing is erased
   restore  take tasks out of the bin
+  purge    erase tasks in the bin for good; asks first
   when     show how a due time would be read, without adding a task
 
 ## QA-004 Priority is shown and ordered [priority, add, list]

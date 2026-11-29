@@ -1,6 +1,7 @@
 """Gherkin steps specific to the task-capture feature."""
 
 import re
+import shlex
 import sqlite3
 import threading
 
@@ -10,6 +11,23 @@ from support import crash_writer
 from support.world import World
 
 # --- When ------------------------------------------------------------------
+
+
+@when(
+    parsers.re(
+        r"the user runs each of "
+        r"(?P<commands>`tq add [^`]+`(?:, `tq add [^`]+`)* and `tq add [^`]+`)$"
+    ),
+    target_fixture="each_run",
+)
+def _when_user_runs_each(world: World, commands: str) -> list[tuple[str, int, str]]:
+    """Run every quoted command in turn; keep its last word, exit code and standard error."""
+    runs: list[tuple[str, int, str]] = []
+    for command in re.findall(r"`(tq [^`]+)`", commands):
+        words = shlex.split(command)
+        code = world.run(words[1:])
+        runs.append((words[-1], code, world.stderr))
+    return runs
 
 
 @when(parsers.re(r"the user adds two tasks one after the other$"))
@@ -55,6 +73,20 @@ def _then_task_created(world: World, title: str) -> None:
 @then(parsers.re(r"no task is created$"))
 def _then_no_task(world: World) -> None:
     assert world.tasks() == []
+
+
+@then(
+    parsers.re(
+        r"each prints a usage error whose last line is `(?P<template>[^`]+)`, with `<word>` the "
+        r"attached form, and exits with status 2$"
+    )
+)
+def _then_each_usage_error_last_line(each_run: list[tuple[str, int, str]], template: str) -> None:
+    assert len(each_run) >= 2, each_run
+    for word, code, stderr in each_run:
+        assert code == 2, (word, stderr)
+        assert "usage" in stderr.lower(), (word, stderr)
+        assert stderr.splitlines()[-1] == template.replace("<word>", word), (word, stderr)
 
 
 @then(parsers.re(r"the task is created with no due time$"))

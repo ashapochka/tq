@@ -26,8 +26,10 @@ tq add                                   # asks "Title:" and reads the line as t
 tq when fri 5pm                          # shows how a due time is read; adds nothing
 tq list                                  # shows the active tasks, most urgent first
 tq done 3                                # marks task 3 done; it leaves the list
+tq undo 3                                # puts done task 3 back on the list
 tq rm 2 4                                # moves tasks 2 and 4 to the bin; nothing is erased
 tq restore 2                             # takes task 2 out of the bin
+tq purge 4                               # erases task 4 from the bin for good, after asking
 tq list --done                           # the done tasks, latest first
 tq list --bin                            # the tasks in the bin, latest first
 tq --version                             # the installed version: "tq <version>"
@@ -116,22 +118,39 @@ $ tq list
 - With no active task it prints `No tasks.`. `list` changes nothing. It accepts
   only `--done` or `--bin`, one at a time.
 
-**Finishing and removing (`done`, `rm`, `restore`).** Each takes one or more task
+**Finishing and removing (`done`, `undo`, `rm`, `restore`).** Each takes one or more task
 IDs, written `3` or `#3` (the second needs quotes in most shells, because `#`
-starts a comment). A command that names an unknown ID changes nothing and says
-which one; repeating a command is harmless and says so.
+starts a comment), at most 1000 at once; an ID given twice counts once. A command
+that names an unknown ID changes nothing and says which one; repeating a command is
+harmless and says so.
 
 - `tq done 1 3` marks tasks done. They leave `tq list` and are kept, with the
   time they were finished: `tq list --done` shows them, latest first, with that
   time in place of the due time.
+- `tq undo 3` puts a task marked done by mistake back on the list, with its own
+  priority and due time; marking it done again records the new time. A task that
+  is not done gets `#3 is not done`, and a task in the bin must be restored first.
 - `tq rm 2` moves a task to the **bin**. It asks nothing, because nothing is
-  erased: the answer says how to undo it (`restore with: tq restore 2`), and
+  erased: the answer says how to take it back (`restore with: tq restore 2`), and
   `tq list --bin` shows what is there, latest first, with the time it was removed
-  (and `(done)` for a task that was also done). There is no command yet to erase
-  a task for good.
+  (and `(done)` for a task that was also done). Only `purge` erases.
 - `tq restore 2` takes a task out of the bin. It does not change whether the task
-  was done: a task that was done stays done. There is no command yet to undo `done`.
+  was done: a task that was done stays done (`tq undo` takes back `done`).
 - A task in the bin cannot be marked done until it is restored.
+
+**Erasing for good (`purge`).** `tq purge 4 5` erases tasks that are in the bin;
+`tq purge --all` empties the whole bin. It first lists the tasks in the line format of
+`tq list --bin`, in the order given (for `--all`, the order `tq list --bin` shows), and
+asks `Erase 2 tasks for good? [y/N]`: only
+`y` or `yes`, in any letter case, erases, and any other answer, an empty line or Ctrl-D
+prints `Nothing erased.` and exits with status 1. `--yes` (`-y`) erases without asking,
+for scripts. Without `--yes`, purge asks only at a terminal: with input from a pipe it
+refuses and erases nothing. A task that is not in the bin is refused (`remove it first
+with: tq rm 3`), and then nothing is erased. `tq purge --all` with an empty bin prints
+`Nothing in the bin.`; it erases only the tasks it listed, not one removed while it asks.
+At most 1000 IDs can be typed at once, as for the other commands. An erased task cannot
+be restored, and its number is never given to a new task. The file is not scrubbed: an
+erased title can stay readable in `tq.db` until SQLite reuses the space.
 
 **Priority (`-p` / `--priority`).** One value: `high`, `medium` or `low`, or the
 first letter (`h`, `m`, `l`), or a number (`1`, `2`, `3`, where 1 is the most
@@ -203,13 +222,15 @@ src/tq/
     exits.py             the exit codes; finish(): flushes output; a closed output pipe ends silently with status 141
     capture.py           add and when: the "Title:" prompt, storing a task, previewing a due time
     listing.py           list: the active tasks, the done tasks or the bin
-    changes.py           done, rm and restore: one all-or-nothing step, one line per task
+    changes.py           done, undo, rm and restore: one all-or-nothing step, one line per task
+    purge.py             purge: its parser, the question, its texts and the command
   render.py            PRESENTATION helpers: pure text builders (format_due, format_confirmation,
-                       format_task_table, format_done, format_removed, format_restored, and the
+                       format_task_table, format_done, format_undone, format_removed, format_restored, and the
                        command-line hints and the time-zone warning, ADR-16); no printing
   service/             APPLICATION: the sequence of steps for each user action
     __init__.py          package marker and the layer's docstring; re-exports nothing
     tasks.py             TaskService: one method per user action
+    new_task.py          NewTask, check_new_task(): the checks of a new task before it is stored
     due_text.py          check_due_text(): reads --due text, explaining a likely slip
     opening.py           open_task_service(): the service on the user's real database
     settings.py          load_settings(): the configuration file, read once at every start
@@ -222,6 +243,7 @@ src/tq/
     task_ids.py          parse_task_id(): "3" or "#3" to a number
     digits.py            int_from_digits(), digits_of(): numbers of any length to and from digits
     views.py             View (active, done, bin) and select(): which tasks a view shows
+    state_rules.py       check_none_in_bin(), check_all_in_bin(): which state changes the tasks allow (B-49)
     priority.py          Priority (high=1, medium=2, low=3) and parse_priority()
     ordering.py          sort_by_urgency(), sort_by_completion(), sort_by_removal(): list orders
     due/                 parse_due(): pure function from text and "now" to a UTC moment
@@ -243,9 +265,10 @@ src/tq/
     schema.py            schema version, table creation, migrations, refusing a newer database
     epoch.py             to_epoch(), from_epoch(): moments to and from the stored whole seconds
     rows.py              task_from_row(), load_tasks(): reading tasks, refusing unknown IDs (in chunks)
-    transitions.py       complete(), remove(), restore(): changing the state of tasks, all or none
+    transitions.py       complete(), undo_done(), remove(), restore(): changing the state of tasks, all or none
+    erasure.py           bin_tasks(), purge(): erasing tasks from the bin for good, the only module that deletes rows (ADR-24)
     task_store.py        TaskStore: owns the SQLite connection; add(), all_tasks(), close(), and .changes
-    task_changes.py      TaskChanges: complete(), remove(), restore() on the store's connection
+    task_changes.py      TaskChanges: complete(), undo_done(), remove(), restore(), bin_tasks(), purge() on the store's connection
 ```
 
 Dependency rules (checked by `tests/unit/test_architecture.py`):

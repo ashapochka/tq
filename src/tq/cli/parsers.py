@@ -35,8 +35,10 @@ def top_parser(program: str) -> argparse.ArgumentParser:
             f"  add      add a task (see '{program} add --help')\n"
             f"  list     show the active tasks, most urgent first (--done, --bin for the others)\n"
             f"  done     mark tasks done; they leave the list and are kept\n"
+            f"  undo     put done tasks back on the list\n"
             f"  rm       move tasks to the bin; nothing is erased\n"
             f"  restore  take tasks out of the bin\n"
+            f"  purge    erase tasks in the bin for good; asks first\n"
             f"  when     show how a due time would be read, without adding a task"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -143,6 +145,13 @@ def done_parser(program: str) -> argparse.ArgumentParser:
     )
 
 
+def undo_parser(program: str) -> argparse.ArgumentParser:
+    """Build the parser for ``undo``, named after the configured ``program``."""
+    return _ids_parser(
+        program, "undo", "Put done tasks back on the list, as they were before 'done'."
+    )
+
+
 def rm_parser(program: str) -> argparse.ArgumentParser:
     """Build the parser for ``rm``, named after the configured ``program``."""
     return _ids_parser(
@@ -167,15 +176,19 @@ def _ids_parser(program: str, command: str, description: str) -> argparse.Argume
     parser.add_argument(
         "ids",
         nargs="+",
-        type=_task_id,
+        type=task_id_argument,
         metavar="ID",
         help="the task IDs, as '3' or '#3' (the second needs quotes in most shells)",
     )
     return parser
 
 
-def _task_id(text: str) -> int:
-    """Read one task ID for argparse, turning a bad one into a usage error."""
+def task_id_argument(text: str) -> int:
+    """Read one task ID (``3`` or ``#3``) for argparse; a bad one is a usage error.
+
+    Raises:
+        argparse.ArgumentTypeError: The word is not a valid task ID.
+    """
     try:
         return parse_task_id(text)
     except InvalidTaskIdError as error:

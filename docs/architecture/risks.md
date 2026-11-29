@@ -115,3 +115,35 @@ says `without a commit` in its mitigation and needs no commits line.
 - review: at every retro, and when Claude Code's release notes mention `PreToolUse`, `updatedInput` or hook output
 - links: B-89
 - commits: 6f1ba0e482cddb1bc8b3286fc9f3155cd0058fee
+## RK-10 An erased task's ID can return if a migration rebuilds the tasks table
+- status: open
+- likelihood: low
+- impact: medium
+- since: 2026-11-29, reopen-and-purge
+- statement: If a migration recreates or copies the tasks table, then SQLite's sequence restarts at the highest remaining ID and a new task can take an erased task's ID, against ADR-24 rule 1 for the user.
+- mitigation: avoid: ADR-06's add-only migrations; the scenario "A purged task's ID is not given again" erases the highest ID and must stay green through any migration test
+- owner: solution architect
+- review: when a migration recreates, renames or copies the tasks table
+- links: QS-07, ADR-24, ADR-06
+
+## RK-11 Erased text may stay readable in the database file
+- status: accepted
+- likelihood: medium
+- impact: low
+- since: 2026-11-29, reopen-and-purge
+- statement: If a task holding private text is purged with a plain delete, then its text can stay in the database file's free pages and in the write-ahead log until they are overwritten, for the user who purged it to remove that text.
+- mitigation: accept: the user chose a plain delete at G1 of reopen-and-purge; ADR-24 names scrubbing as out of reach; `PRAGMA secure_delete` is the known reduction if the user asks
+- owner: solution architect
+- review: when the user asks for scrubbing, or the threat model changes (a shared machine, backups)
+- links: QS-07, ADR-24, B-15
+
+## RK-12 The presentation modules have no room left, so new texts land outside them
+- status: open
+- likelihood: high
+- impact: low
+- since: 2026-11-29, reopen-and-purge
+- statement: If `render.py` (198/200) and `cli/parsers.py` (195/200) stay at the limit, then each new text or parser is put wherever there is room, and a reviewer can no longer tell where a command's wording lives, against QS-03 for the user who reviews the code.
+- mitigation: reduce: ADR-25 says where a single command's texts go; split `render.py` by job before polish-cli-wording (plan row 19)
+- owner: solution architect
+- review: the PROPOSE of the next change that adds user-visible text or a parser
+- links: QS-03, ADR-16, ADR-25

@@ -14,6 +14,7 @@ pytest_plugins = [
     "support.steps_lifecycle",
     "support.steps_failures",
     "support.steps_command_line",
+    "support.steps_purge",
 ]
 
 # Folder name -> marker, so tests need no per-test decorators.

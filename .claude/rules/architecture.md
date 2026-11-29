@@ -30,7 +30,9 @@ checks the files match).
   Adding a value to the file, or keeping a new name or limit as a code constant, is a
   decision: stop and raise it.
 - `service`: one method per user action; never imports `cli`, `argparse`, `sys`.
-- `render`: pure text builders; returns strings, never prints.
+- `render`: pure text builders; returns strings, never prints. A parser or text that only
+  one command uses may instead live, as a pure function or constant, in that command's
+  `cli` module (ADR-25).
 - `cli`: the only module that reads arguments or stdin, prints, or exits.
   It never imports `sqlite3` or `tq.storage`.
 - If a change needs a forbidden import, stop and raise it. Do not add it.

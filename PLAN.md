@@ -33,7 +33,7 @@ Last updated: 2026-11-29, at the CLOSE of fix-red-ids-and-qa-commands.
 - Every open backlog item appears exactly once, in a row, under "Parked" or under
   "Not yet placed".
 
-Planned changes still to do (rows 15 to 22): $154-286 and 195-495 minutes from G1
+Planned changes still to do (rows 15 to 22): $149-273 and 210-505 minutes from G1
 to G2, PROPOSE not included (rows 13 and 14 parked at the CLOSE of
 fix-red-ids-and-qa-commands; the earlier ranges from the grooming after retro R-04,
 2026-11-28, lowered by R-04's comparison of estimates with actuals, L-28).
@@ -59,7 +59,7 @@ fix-red-ids-and-qa-commands; the earlier ranges from the grooming after retro R-
 | 10 | review-test-suite | B-67 | done (2026-11-28, 2829b78) | medium | 12-24 | 30-60 | A code-review and architecture pass over the tests and a look at the test engineer's runs, proposing cuts to testing time, test count and cost that keep coverage and every scenario's test; the cuts themselves are a later change |
 | 11 | tune-test-engineer-briefs | B-74, B-76 | done (2026-11-29, 59cb5f3) | medium | 10-18 | 20-45 | The Lead's BUILD brief names the test engineer's files, design sections and signatures; its agent file says what to read and run and lists the denied commands with replacements; a test-engineer run holds about 8 test files at most |
 | 12 | fix-red-ids-and-qa-commands | B-87, B-88, B-89 | done (2026-11-29, 6f1ba0e) | medium | 10-18 | 25-50 | The `red` task matches parametrized test ids that hold spaces; the QA engineer's agent file gets a table of the commands its hook denies, each with a replacement, checked against its guard; the project hook runs `tq` against a test database instead of asking |
-| 15 | tidy-structure-and-tests | B-40, B-48, B-62, B-77 | planned | large | 22-38 | 25-60 | One description of the repository's structure; layer tests by allowed edges; one way to add a task in the service; shared test support with the developer's git configuration shut out |
+| 15 | tidy-structure-and-tests | B-40, B-48, B-77 | planned | large | 17-30 | 20-50 | One description of the repository's structure; layer tests by allowed edges; one way to add a task in the service; shared test support with the developer's git configuration shut out |
 
 ## Wave 3: spec gaps and defects
 
@@ -68,7 +68,7 @@ One defect is open: D-11 (minor), deferred to B-68 in settle-database-failures.
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
 | 16 | split-due-expressions | B-01 | planned | large | 25-45 | 25-70 | The due-expression grammar becomes its own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
-| 17 | close-spec-gaps | B-52, B-69 | planned | large | 18-34 | 25-60 | The rm/restore boundaries, multi-ID cases, ID non-reuse and priority Purpose; the views' tie order, rules stated twice and error-message checks from the review of 2026-11-28 |
+| 17 | close-spec-gaps | B-69 | planned | medium | 8-16 | 15-40 | The views' tie order, rules stated twice and error-message checks from the review of 2026-11-28 |
 | 18 | settle-database-failures | B-68, B-71, B-85 | planned | medium | 16-34 | 25-65 | A damaged, newer or blocked task database gets its scenario and advice and names its file (D-11); whether a reading command waits for another program's write lock is decided and specified; the data location defined and its `/mnt` refusal completed |
 | 19 | polish-cli-wording | B-61, B-63, B-86 | planned | medium | 18-34 | 25-55 | The command-line wording polish left by settle-add-and-due-behavior, and its five minor code points; `tq --help`, an unknown command and a bare `tq when` specified |
 
@@ -76,7 +76,7 @@ One defect is open: D-11 (minor), deferred to B-68 in settle-database-failures.
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 20 | reopen-and-purge | B-16, B-15, B-49 | next | large | 25-45 | 25-70 | Undo a mistaken `done`; erase from the bin for good (with a confirmation); task-state rules in the domain. First feature, by the user's choice |
+| 20 | reopen-and-purge | B-16, B-15, B-49, B-62, B-52 | in progress (2026-11-29) | large | 35-58 | 55-110 | Undo a mistaken `done`; erase from the bin for good (with a confirmation); task-state rules in the domain. First feature, by the user's choice |
 | 21 | decide-notifications | B-70 | planned | medium | 8-16 | 20-45 | ADR-14's start-up spike measured (RK-01, QS-06), and ADR-14 accepted or revised: whether and how the prompt hook is built |
 | 22 | add-task-notifications | B-07 | planned | large | 22-40 | 25-70 | Terminal notifications for due tasks: `tq watch` and, if ADR-14 keeps it, the prompt hook; resized after change 21 |
 
@@ -88,12 +88,13 @@ One defect is open: D-11 (minor), deferred to B-68 in settle-database-failures.
 | B-73 | ADR-23's level 2 (agents started headlessly) is worth deciding only if level 1 leaves BUILD above four Lead calls per task group; R-05 could not measure it, since no change ran both makers with the tasks in place | retro R-06 |
 | B-84 | Allowing two more commands in the maker guard is worth it only if the test engineer is still denied them once B-74 gives it working replacements (the user: not now, at the G2 of review-test-suite) | the first change after tune-test-engineer-briefs whose test-engineer runs still average more than one denied call per run |
 | B-75, B-82, B-83 | The change slim-test-layers (large, $18-32, 25-60 min): testing improvements wait while the product comes first (the user, at the G2 of fix-red-ids-and-qa-commands) | the gate's `pytest --cov` run reaches 60 s (53 s on 2026-11-29) |
-| B-78, B-79, B-80, B-81 | The change speed-up-test-suite (large, $20-35, 30-70 min): the same | the gate's `pytest --cov` run reaches 60 s |
+| B-78, B-79, B-80, B-81 | The change speed-up-test-suite (large, $26-46, 40-90 min, after B-78 gained the user's per-area test sets on 2026-11-29): the same | the gate's `pytest --cov` run reaches 60 s |
 | B-90 | Whether the code reviewer's over-reading comes from its brief, the diff or its reading rules needs the run figures of a retro (the user's note at the G2 of fix-red-ids-and-qa-commands) | retro R-06, or a code review above 1 USD per run |
 
 ## Not yet placed
 
 - B-91 (delete the real-data guard that no hook runs; medium, $6-12, 20-40 min): accepted at the G2 of fix-red-ids-and-qa-commands, for the first light-lane slot after the next product change
+- B-92 (the QA runner's pseudo-terminal, many-task database and long-ID tokens; medium, $6-12, 20-40 min): from QA run R-23 of reopen-and-purge, for the first light-lane slot after it
 
 ## Changes to this plan
 
@@ -218,6 +219,16 @@ One defect is open: D-11 (minor), deferred to B-68 in settle-database-failures.
   tooling fixes, rituals every 8 archives, and dropping tooling items with no blocking
   trigger, which the next grooming applies. New: B-90 (parked to R-06) and B-91 (not yet
   placed).
+- 2026-11-29, PROPOSE of reopen-and-purge: the user named the command `undo` (not
+  `reopen`) and chose purge by IDs or `--all` with a `[y/N]` question and `--yes`. B-62 moved
+  from tidy-structure-and-tests (re-estimated $17-30, 20-50 min) into this change, since the
+  new service methods would pass the 200-line limit of `service/tasks.py` and B-62's own
+  trigger fires; this change re-estimated $25-40, 40-80 min.
+- 2026-11-29, G1 of reopen-and-purge: the user chose a plain delete for purge (option a of
+  the architect's F-01; RK-11 accepted), kept B-62 here, and included B-52, whose trigger
+  fired because this change edits the task-completion and task-removal specs. B-52 left
+  close-spec-gaps (now B-69 alone: medium, $8-16, 15-40 min); this change re-estimated
+  large, $35-58, 55-110 min, above the costliest change so far ($33.92) by the user's choice.
 
 ## Done
 
