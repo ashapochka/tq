@@ -264,3 +264,78 @@ the retro rules' medium floor, as a trial for 2 changes, reverted to sonnet / me
 escape or on a red loop caused by a test that departs from its scenario. Its raise is medium,
 then high. The QA engineer stays on haiku / high. Otherwise the grooming's plan and its
 recommendation (choose-workflow-engine before review-test-suite) were approved.
+
+## R-05 2026-11-29 | changes: choose-workflow-engine, add-workflow-script, review-test-suite, tune-test-engineer-briefs | rows: 34
+
+The four changes since R-04. The ledger rows are 31 agent runs (3, 13, 9 and 6) and 3 Lead
+sessions (fb9f945a carried choose-workflow-engine and add-workflow-script, after R-04 and its
+grooming; 810dbb5f; 138b54ef). The Lead's share per change is the change's total in the
+estimates record less its agents. Costs are list-price equivalents. The work report lists no
+run without a work record.
+
+| Agent | Runs | Cost | Per run | Accepted | Dismissed | Escaped | Accepted rated major or blocker |
+|---|---|---|---|---|---|---|---|
+| code-reviewer (4 changes; 3 of review-test-suite's 5 runs reviewed whole test areas) | 11 | 15.23 | 1.38 | all but one, fixed or turned into backlog proposals | 1 (add-workflow-script's third run, F-03) | 0 | yes, 3 of 4 changes (1 blocker, at least 8 majors) |
+| prompt-auditor (2 changes) | 4 | 2.79 | 0.70 | 15 | 0 | 0 | yes, both changes (5 majors) |
+| test-engineer (sonnet / low, on trial) | 8 | 1.86 | 0.23 | 0 disputes | 0 | 0 | – |
+| stack-evaluator | 1 | 1.72 | 1.72 | the proposed ADR-23 (accepted) | 0 | 0 | – |
+| solution-architect (an audit scoped to the tests) | 1 | 1.02 | 1.02 | 7 | 0 | 0 | yes (2 majors) |
+| transcript reviewer (general-purpose, opus / medium) | 1 | 1.00 | 1.00 | 6 | 0 | 0 | yes (2 majors) |
+| software-engineer | 1 | 0.67 | 0.67 | 0 | 0 | 0 | – |
+| qa-engineer (haiku / high) | 4 | 0.09 | 0.02 | 0 defects, 5 observations | 2 observations | 0 | no |
+| spec-reviewer, ux-reviewer | 0 (no delta specs, no user-visible text path) | – | – | – | – | – | – |
+| Lead (3 sessions) | 3 | 44.42 (5.34, 23.25, 9.80, 6.03) | 11.11 per change | – | – | – | – |
+
+The total is about 68.78. **The Lead is about 65%** (68% at R-04). Agents are 24.36: the code
+reviewer 63% (review-test-suite's three area reviews alone 7.20), the prompt auditor 11%, the
+test engineer 8%. The two whole-spec reviews of 2026-11-28 ran outside the changes and are not
+in the table.
+
+**Escapes: none.** No defect was found after a change's G2 in a lane of this window; D-11 is
+still the only open defect and predates it.
+
+**Time boxes (L-40).** From the reports: the test engineer 0.6 to 2.9 min, the software engineer
+6.4, the checkers 1.0 to 6.5 on a change's diff (the stack evaluator 6.5), QA 1.4 to 2. One
+overrun: review-test-suite's area-B code reviewer, 13.5 min against 10, a review of a whole
+1,637-line test area with no hung command or question. Set: a checker reviewing a whole area or
+auditing gets 20 min, like any other run; the test engineer stays at 15 (its larger groups ran
+7 to 11 min at R-04, and slim-test-layers is next), every other maker and a checker of a diff at
+10, QA at 20.
+
+**Tier changes.**
+- **test-engineer: the sonnet / low trial is confirmed.** It ran in add-workflow-script (6 runs)
+  and tune-test-engineer-briefs (1 run, resumed twice), plus one tiny run in review-test-suite;
+  nothing escaped, and no red loop came from a test that departed from its scenario. Its cost
+  per run fell from 0.50 to 0.23. No further step: it had no accepted finding, and below low the
+  model would move to haiku, which the guardrails rule out.
+- **qa-engineer qualifies again for haiku / medium** (4 changes, accepted observations all
+  minor, nothing escaped), which is outside the guardrails, so it is escalated, not moved. I
+  recommend no move: it costs 0.02 a run, and the user kept it on haiku / high at R-04.
+- **No move for the others.** The code reviewer, prompt auditor and solution architect had
+  accepted majors; the software engineer, stack evaluator and solution architect ran in one
+  change each; the spec and UX reviewers did not run in a change.
+
+**Lessons (five trials were due).**
+- Applied: L-36 (the second whole-spec review repeated none of the first's 14 findings) and
+  L-37 (the prompt auditor's cost and findings per change sit inside the stand-in's range).
+- Extended once to R-06: L-35 (no calibration was due), L-42 (no change ran a maker pair with
+  the tasks in place, so the per-group floor is unmeasured) and L-44 (the edited makers load
+  only from the next session).
+- L-40 gained the R-05 figures and the 20-min box for a whole-area review or audit
+  (`change-lifecycle`, Starting agents). Every `applied in` place of L-36 and L-37 still states
+  its lesson. No new lesson number.
+- L-33's measure: since R-04 its grooming and the second whole-spec review ran when due; this
+  retro ran at the CLOSE that made it due.
+
+**Observations.**
+- **The Lead per change fell a little** (11.84 to 11.11) and its first call held at about 44,000
+  tokens. add-workflow-script is the outlier (23.25), from the three groups the user added after
+  G1. Without it, the Lead was 5.34 to 9.80 a change.
+- **The scripted calls did not fall yet.** The Lead's scripted Bash calls were 12 of 28, 115 of
+  154, 44 of 94 and 38 of 80, against 25 to 56 of 59 to 122 at R-04. Only add-workflow-script and
+  tune-test-engineer-briefs had BUILD groups, and both were mostly the Lead's own; the tasks'
+  saving per maker group shows only once a change runs both makers (L-42, B-73).
+- **Whole-area reviews are the code reviewer's cost.** Its diff reviews cost 0.49 to 1.07 a run;
+  the three area reviews cost 2.40 each.
+
+**Escalated:** the qa-engineer step to haiku / medium (recommended: no move).

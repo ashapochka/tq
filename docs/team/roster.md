@@ -81,7 +81,7 @@ produces it. The Lead (main session) is set by the user; today opus / high.
 | `solution-architect` | checker | opus | medium | fable / xhigh for `audit` only; `decide` stays at the default with a reading list |
 | `stack-evaluator` | checker | opus | high | – (stays high: its one medium run mis-added its score totals) |
 | `qa-engineer` | checker | haiku | high | opus for a pre-release audit; haiku / high from the grooming after retro R-03 (the user's decision of 2026-11-27), confirmed at R-04 (four changes, nothing escaped) |
-| `test-engineer` | maker | sonnet | low | medium, then high, for a complex task group or after a red loop; never above sonnet (the user's decision of 2026-11-27); low on trial from the grooming after retro R-04 (the user's decision of 2026-11-28, instead of haiku) for 2 changes, reverted to sonnet / medium on an escape or a red loop caused by a test that departs from its scenario |
+| `test-engineer` | maker | sonnet | low | medium, then high, for a complex task group or after a red loop; never above sonnet (the user's decision of 2026-11-27); low from the grooming after retro R-04 (the user's decision of 2026-11-28, instead of haiku), confirmed at R-05 (two changes, nothing escaped, no red loop from a test that departed from its scenario) |
 | `software-engineer` | maker | sonnet | medium | high for a complex task group or after a red loop; never above sonnet (the user's decision of 2026-11-27) |
 | `ux-reviewer` | checker | opus | medium | – |
 | `prompt-auditor` | checker | opus | high | – |
@@ -90,9 +90,9 @@ produces it. The Lead (main session) is set by the user; today opus / high.
 
 - A checker's default tier is never below a maker's. The makers stay on sonnet (never
   above, by the user's decision of 2026-11-27); a move that puts a checker below a maker
-  is escalated. The `test-engineer` runs on sonnet / low on trial, below the retro rules'
+  is escalated. The `test-engineer` runs on sonnet / low, below the retro rules'
   medium floor: the user's decision at the grooming after R-04 (2026-11-28), in place of
-  a move to haiku. The `qa-engineer` is the one user-approved exception: sonnet at the G1 of
+  a move to haiku, confirmed at R-05. The `qa-engineer` is the one user-approved exception: sonnet at the G1 of
   add-team-lifecycle, confirmed at R-01; haiku from the grooming after R-03 (the user's
   decision of 2026-11-27, an experiment below the makers), confirmed at R-04.
 - Every checker except the `qa-engineer` defaults to opus or above: reviewers stay on the

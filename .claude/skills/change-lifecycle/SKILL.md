@@ -76,8 +76,9 @@ test engineer writes a test that reproduces the defect, the software engineer fi
   background option) and, in the same message, a timer: a background shell command
   `sleep <seconds>`, whose end wakes you while the agent still runs. The time box is
   about twice the role's usual run: 15 minutes for the test engineer, 10 for any other
-  maker or a checker (roster: Tiers, kind), 20 for the QA engineer and any other run (set
-  at retro R-04; a later retro may set other figures). When
+  maker or a checker reviewing a change's diff (roster: Tiers, kind), 20 for the QA
+  engineer, a checker reviewing a whole area or auditing, and any other run (set at retros
+  R-04 and R-05; a later retro may set other figures). When
   the timer ends and the run has not reported, find the reason before waiting longer: a
   command it left running (`ps -ef` for the product command (profile: Product), a gate's
   tool (profile: Gates), or a `sleep` that is not one of your timers, which are the
