@@ -177,7 +177,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-73 Decide level 2 of ADR-23: an engine that also starts agents headlessly
 - kind: decision
-- trigger: parked until the first retro after the change that closes B-72 (add-workflow-script) is archived, if it shows BUILD still above level 1's floor of four Lead calls per task group (two agent starts and two steps)
+- trigger: parked until retro R-06 (re-parked at the grooming after R-05, which could not measure it: no change ran both makers with the workflow tasks in place), if it shows BUILD still above level 1's floor of four Lead calls per task group (two agent starts and two steps)
 - estimate: medium, $8-16, 20-45 min; a spike and a decision, like choose-workflow-engine
 - origin: choose-workflow-engine (ADR-23, deferred), 2026-11-28
 - why: starting makers with `claude -p --agent <maker> --output-format json` and chaining a phase would save about 4 to 6 more Lead calls per change (the stack evaluator's estimate, about $0.25 to $0.6), but harvest counts a headless session as a Lead session (`scripts/team_lib/transcripts.py`), permission prompts become denials, and that frontmatter hooks fire under `--agent` rests on one source; spike first on a throwaway branch and data directory (`--max-budget-usd 1`, a trivial task that also tries one write outside its lane): does the hook deny it, do `effort` and `skills` apply, is `total_cost_usd` present, where does the transcript land; then record how the Lead's red confirmation (ADR-19), the time boxes (L-40) and the risk of a maker running outside the Lead's view carry over
@@ -279,7 +279,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-87 The red task cannot match a parametrized test id that holds a space
 - kind: tooling
-- trigger: the next change whose red run names a parametrized test with spaces in its id, or the next grooming, whichever comes first
+- trigger: the change fix-red-ids-and-qa-commands (wave 2 of the grooming plan of 2026-11-29)
 - estimate: small, $2-5, 10-20 min; a fix to the red judge's reading of pytest's summary, with its test
 - origin: tune-test-engineer-briefs, BUILD (Lead), 2026-11-29
 - why: `flow.py red` reported `MISSING (no test ran)` for each `test_each_problem_is_reported_alone[no heading]`-style id passed with `--passing`, although pytest ran and passed them: the judge seems to split the summary lines on spaces; the Lead had to check those tests by hand and run the mutations outside the task, which ADR-23 meant to save (RK-07 is the related risk)
@@ -287,7 +287,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-88 Give the QA engineer a table of the commands its hook denies, with replacements
 - kind: tooling
-- trigger: the next change that edits `.claude/agents/qa-engineer.md`, or retro R-05, whichever comes first
+- trigger: the change fix-red-ids-and-qa-commands (wave 2 of the grooming plan of 2026-11-29), or the next change that edits `.claude/agents/qa-engineer.md`, whichever comes first
 - estimate: small, $2-4, 10-15 min; a table in the QA agent file, and the `qa-bash` mode in `tests/unit/test_maker_commands.py`
 - origin: tune-test-engineer-briefs, VERIFY (QA engineer, run R-21), 2026-11-29
 - why: the QA hook refused `git -C <dir> diff` and a `cd` chained with `&&` before a read-only command; plain `git diff --stat HEAD -- <paths>` worked; the makers got such a table in this change (L-44), and the same table, tested against the QA guard, would save QA's denied calls

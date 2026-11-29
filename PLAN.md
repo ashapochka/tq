@@ -5,7 +5,7 @@ backlog (`BACKLOG.md`) says what is open and why; this file says what comes next
 Lead takes the next change from here at INTAKE and updates this file at every CLOSE and
 after every grooming (L-32).
 
-Last updated: 2026-11-29, at the CLOSE of tune-test-engineer-briefs.
+Last updated: 2026-11-29, at the grooming after retro R-05.
 
 ## How the plan is kept
 
@@ -33,10 +33,10 @@ Last updated: 2026-11-29, at the CLOSE of tune-test-engineer-briefs.
 - Every open backlog item appears exactly once, in a row, under "Parked" or under
   "Not yet placed".
 
-Planned changes still to do (rows 12 to 21): $190-350 and 250-625 minutes from G1
+Planned changes still to do (rows 12 to 22): $195-360 and 265-655 minutes from G1
 to G2, PROPOSE not included (grooming after retro R-04, 2026-11-28; the time ranges lowered
-by R-04's comparison of estimates with actuals, L-28; rows 11 to 14 set at the CLOSE of
-review-test-suite).
+by R-04's comparison of estimates with actuals, L-28; rows 11, 13, 14 and 15 set at the CLOSE of
+review-test-suite; row 12 at the grooming after retro R-05).
 
 ## Wave 1: tooling
 
@@ -58,9 +58,10 @@ review-test-suite).
 | 9 | add-workflow-script | B-72 | done (2026-11-28, 12a08b8) | medium | 15-25 | 20-50 | ADR-23's level 1: one standard-library guard script runs the lifecycle's scripted steps as named sequences (the red run expecting failure), and the lifecycle, the QA command and the profile name its tasks; the Lead's scripted calls and BUILD's calls per task group measured before and after |
 | 10 | review-test-suite | B-67 | done (2026-11-28, 2829b78) | medium | 12-24 | 30-60 | A code-review and architecture pass over the tests and a look at the test engineer's runs, proposing cuts to testing time, test count and cost that keep coverage and every scenario's test; the cuts themselves are a later change |
 | 11 | tune-test-engineer-briefs | B-74, B-76 | done (2026-11-29, 59cb5f3) | medium | 10-18 | 20-45 | The Lead's BUILD brief names the test engineer's files, design sections and signatures; its agent file says what to read and run and lists the denied commands with replacements; a test-engineer run holds about 8 test files at most |
-| 12 | slim-test-layers | B-75, B-82, B-83 | next | large | 18-32 | 25-60 | A layer-assignment rule in `testing.md`; the 72 duplicated end-to-end tests and 159 duplicated guard cases cut, each proven by a mutation; the weak guard tests made able to fail |
-| 13 | speed-up-test-suite | B-79, B-80, B-81, B-78 | planned | large | 20-35 | 30-70 | Shorter real waits, scripts tested in-process and small cuts (about 16 s per gate run); then an ADR on parallel workers (pytest-xdist) and its adoption (RK-08) |
-| 14 | tidy-structure-and-tests | B-40, B-48, B-62, B-77 | planned | large | 22-38 | 25-60 | One description of the repository's structure; layer tests by allowed edges; one way to add a task in the service; shared test support with the developer's git configuration shut out |
+| 12 | fix-red-ids-and-qa-commands | B-87, B-88 | next | small | 5-10 | 15-30 | The `red` task matches parametrized test ids that hold spaces; the QA engineer's agent file gets a table of the commands its hook denies, each with a replacement, checked against its guard |
+| 13 | slim-test-layers | B-75, B-82, B-83 | planned | large | 18-32 | 25-60 | A layer-assignment rule in `testing.md`; the 72 duplicated end-to-end tests and 159 duplicated guard cases cut, each proven by a mutation; the weak guard tests made able to fail |
+| 14 | speed-up-test-suite | B-79, B-80, B-81, B-78 | planned | large | 20-35 | 30-70 | Shorter real waits, scripts tested in-process and small cuts (about 16 s per gate run); then an ADR on parallel workers (pytest-xdist) and its adoption (RK-08) |
+| 15 | tidy-structure-and-tests | B-40, B-48, B-62, B-77 | planned | large | 22-38 | 25-60 | One description of the repository's structure; layer tests by allowed edges; one way to add a task in the service; shared test support with the developer's git configuration shut out |
 
 ## Wave 3: spec gaps and defects
 
@@ -68,31 +69,30 @@ One defect is open: D-11 (minor), deferred to B-68 in settle-database-failures.
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 15 | split-due-expressions | B-01 | planned | large | 25-45 | 25-70 | The due-expression grammar becomes its own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
-| 16 | close-spec-gaps | B-52, B-69 | planned | large | 18-34 | 25-60 | The rm/restore boundaries, multi-ID cases, ID non-reuse and priority Purpose; the views' tie order, rules stated twice and error-message checks from the review of 2026-11-28 |
-| 17 | settle-database-failures | B-68, B-71, B-85 | planned | medium | 16-34 | 25-65 | A damaged, newer or blocked task database gets its scenario and advice and names its file (D-11); whether a reading command waits for another program's write lock is decided and specified; the data location defined and its `/mnt` refusal completed |
-| 18 | polish-cli-wording | B-61, B-63, B-86 | planned | medium | 18-34 | 25-55 | The command-line wording polish left by settle-add-and-due-behavior, and its five minor code points; `tq --help`, an unknown command and a bare `tq when` specified |
+| 16 | split-due-expressions | B-01 | planned | large | 25-45 | 25-70 | The due-expression grammar becomes its own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
+| 17 | close-spec-gaps | B-52, B-69 | planned | large | 18-34 | 25-60 | The rm/restore boundaries, multi-ID cases, ID non-reuse and priority Purpose; the views' tie order, rules stated twice and error-message checks from the review of 2026-11-28 |
+| 18 | settle-database-failures | B-68, B-71, B-85 | planned | medium | 16-34 | 25-65 | A damaged, newer or blocked task database gets its scenario and advice and names its file (D-11); whether a reading command waits for another program's write lock is decided and specified; the data location defined and its `/mnt` refusal completed |
+| 19 | polish-cli-wording | B-61, B-63, B-86 | planned | medium | 18-34 | 25-55 | The command-line wording polish left by settle-add-and-due-behavior, and its five minor code points; `tq --help`, an unknown command and a bare `tq when` specified |
 
 ## Wave 4: features
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 19 | reopen-and-purge | B-16, B-15, B-49 | planned | large | 25-45 | 25-70 | Undo a mistaken `done`; erase from the bin for good (with a confirmation); task-state rules in the domain. First feature, by the user's choice |
-| 20 | decide-notifications | B-70 | planned | medium | 8-16 | 20-45 | ADR-14's start-up spike measured (RK-01, QS-06), and ADR-14 accepted or revised: whether and how the prompt hook is built |
-| 21 | add-task-notifications | B-07 | planned | large | 22-40 | 25-70 | Terminal notifications for due tasks: `tq watch` and, if ADR-14 keeps it, the prompt hook; resized after change 20 |
+| 20 | reopen-and-purge | B-16, B-15, B-49 | planned | large | 25-45 | 25-70 | Undo a mistaken `done`; erase from the bin for good (with a confirmation); task-state rules in the domain. First feature, by the user's choice |
+| 21 | decide-notifications | B-70 | planned | medium | 8-16 | 20-45 | ADR-14's start-up spike measured (RK-01, QS-06), and ADR-14 accepted or revised: whether and how the prompt hook is built |
+| 22 | add-task-notifications | B-07 | planned | large | 22-40 | 25-70 | Terminal notifications for due tasks: `tq watch` and, if ADR-14 keeps it, the prompt hook; resized after change 21 |
 
 ## Parked
 
 | Item | Why parked | Comes back when |
 |---|---|---|
 | B-45 | Separating the team core from this project's records matters only when the core is copied | the first copy of the team core to another project, or packaging it as a plugin |
-| B-73 | ADR-23's level 2 (agents started headlessly) is worth deciding only if level 1 leaves BUILD above four Lead calls per task group | the first retro after add-workflow-script is archived |
+| B-73 | ADR-23's level 2 (agents started headlessly) is worth deciding only if level 1 leaves BUILD above four Lead calls per task group; R-05 could not measure it, since no change ran both makers with the tasks in place | retro R-06 |
 | B-84 | Allowing two more commands in the maker guard is worth it only if the test engineer is still denied them once B-74 gives it working replacements (the user: not now, at the G2 of review-test-suite) | the first change after tune-test-engineer-briefs whose test-engineer runs still average more than one denied call per run |
 
 ## Not yet placed
 
-- B-87: the red task cannot match a parametrized test id that holds a space (small, $2-5, 10-20 min)
-- B-88: a table of the QA hook's denied commands, with replacements (small, $2-4, 10-15 min)
+None.
 
 ## Changes to this plan
 
@@ -196,6 +196,14 @@ One defect is open: D-11 (minor), deferred to B-68 in settle-database-failures.
   engineer. Two new items fit no row and wait under "Not yet placed": B-87 (the red task
   and spaced test ids) and B-88 (QA's table of denied commands). slim-test-layers is now
   `next`; retro R-05 is due first.
+- 2026-11-29, grooming after retro R-05 (nothing dropped or merged), approved by the user with
+  its two recommendations:
+  - B-87 and B-88 became fix-red-ids-and-qa-commands, placed before slim-test-layers, since
+    `tests/unit/test_guard_makers.py` alone holds 363 test ids with spaces and slim-test-layers'
+    red runs name guard cases that the `red` task cannot match yet;
+  - B-73 is parked again until retro R-06, the first that can measure the Lead's calls per
+    task group with both makers (L-42);
+  - the QA engineer stays on haiku / high (no move to haiku / medium).
 
 ## Done
 
