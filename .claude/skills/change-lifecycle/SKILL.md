@@ -120,9 +120,14 @@ test engineer writes a test that reproduces the defect, the software engineer fi
    function its signature and every new output, error and help text its exact wording,
    labels and order (L-16). Group tasks by who makes them green (software engineer or
    Lead); merge small groups with the same implementer whose tests need none of each
-   other's code, and split only when one group's tests need another's code first or one
-   maker run would grow past about five test files. One test-engineer run may serve
-   several groups.
+   other's code. Each task group lists, as lines the BUILD briefs copy: `Tests:` its test
+   files; `Reuse:` the helper and step modules and fixtures its tests reuse; `Design:` its
+   design sections; `Signatures:` each public name its tests call, with its signature;
+   `Run:` the test command for those files, with `-q --tb=line -rf`; and, for the software engineer, `Code:` the
+   source and script files it changes. A test-engineer run holds about 8 test
+   files at most, whether one group or merged ones: split a larger group, and split a
+   mechanical migration (the same edit across many files) into one run per test layer
+   (L-44). One test-engineer run may serve several groups.
 4. Estimate the change with `effort-estimation` and rate its risks with
    `risk-assessment`: put both in the design (`## Estimate`, `## Risks`), write the
    estimate into the change's row of the work plan (L-39), and add each risk that
@@ -166,8 +171,10 @@ Per task group, in order:
    scratchpad folder for each maker run. After the run,
    its check lists the files the run changed, added or removed outside its lane. A maker may move and delete files in its own lane; its own lane is not guarded.
 2. **Red.** Start the `test-engineer` with the change name, the task group (or the merged
-   groups of one test-engineer run; then green, guarding and the loop count go per group) and the paths
-   of the proposal, delta specs, tasks and design. It returns test ids with the failure
+   groups of one test-engineer run; then green, guarding and the loop count go per group),
+   the paths of the proposal, delta specs, tasks and design, and the task group's
+   `Tests:`, `Reuse:`, `Design:`, `Signatures:` and `Run:` lines (PROPOSE step 3; L-44).
+   It returns test ids with the failure
    each expects. Then run the workflow tasks' `red` task (profile: Scripts; L-42): in one
    call it checks the run's fingerprint, runs those ids expecting each to fail, and saves
    the other lane for the next maker (step 1). Compare each failure line it prints with
@@ -180,8 +187,9 @@ Per task group, in order:
    fingerprint check passed), save with the fingerprint command once the tests are settled;
    a failed fingerprint check is step 4.
 3. **Green.** With the other lane guarded (step 1), start the `software-engineer` with the change
-   name, the task group, the red test ids with their failures, and the paths of the
-   proposal, delta specs, design and tasks. When it returns, run the `green` task: it checks
+   name, the task group, the red test ids with their failures, the paths of the
+   proposal, delta specs, design and tasks, and the task group's `Code:`, `Design:` and
+   `Signatures:` lines. When it returns, run the `green` task: it checks
    the fingerprint, then runs the gate command (profile: Scripts), which runs every gate
    (profile: Gates) and prints one line each with exact counts (L-17); with `--save-test`
    it also saves the test lane for the next group's test engineer. With merged groups, a green run passes
@@ -201,13 +209,17 @@ Per task group, in order:
      scenario has no test and its task stays unticked.
    - Lines the software engineer reports as needing a test go to the test engineer (step
      2), then back to the software engineer.
+   - A rerun or follow-up goes to a fresh maker run with the brief and what went wrong.
+     Resume a finished run only when it took fewer than about 20 tool calls: a resumed
+     run re-reads its whole context on every call (L-44).
 6. **Loops.** A gate loop is one maker run ending in your check (step 2 or 3). After two
    red loops on one task group, rerun that maker one step up, as far as the roster's
    "Raised by the Lead" column allows. Still red: escalate. Start a maker one step up
    from the first run when the task group is evidently complex and the roster allows it.
 
 After the last group: review the whole diff once with `review-checklist`, and do the
-docs and configuration the change needs (`docs-sync`). Tick each task as its group
+docs and configuration the change needs (`docs-sync`). Read each maker report's
+`Widened` line: name what a brief should have named in the next brief (L-44). Tick each task as its group
 passes.
 
 ## 3. VERIFY

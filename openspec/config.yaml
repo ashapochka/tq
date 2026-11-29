@@ -31,7 +31,7 @@ rules:
     - Order work contract-first. Gherkin features for a capability come before its implementation tasks, and each implementation task writes its failing tests first.
     - Each implementation task must say which tests it makes pass and how to run them.
     - Never leave tests, lint fixes or documentation for a final group. The final group is for integration checks only.
-    - Group tasks by who makes them green (software engineer or Lead). Merge small groups with the same implementer whose tests need none of each other's code; split only when one group's tests need another's code first, or one maker run would grow past about five test files.
+    - Group tasks as the change-lifecycle skill's PROPOSE step 3 says: by who makes them green, merging small groups only up to its cap of test files per test-engineer run, each group listing the lines the BUILD briefs copy (`Tests:`, `Reuse:`, `Design:`, `Signatures:`, `Run:`, and `Code:` for the software engineer).
     - "Number task groups 1, 2, 3 and tasks 1.1, 1.2: a task id is numbers joined by dots, because the work records read it (a group added later takes the next number, not 1b)."
     - Name the backlog items each task group serves, or say once that every group serves the change's items (the Lead passes them to each agent for its work record).
 

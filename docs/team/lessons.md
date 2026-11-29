@@ -414,3 +414,13 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - applied in:
   - adapter: `scripts/guard_embedded.py` (`python_code_runs_tq`); on a new project: the real-data guard reads embedded code by its tokens, so a product name inside prose does not ask; measure: the guard's asks per session that were not real runs
   - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting a change: edit files with the file tools, not shell heredocs, L-20)
+
+## L-44 Brief the makers with their files, sections and signatures, and cap a test-engineer run at about 8 test files
+- kind: practice
+- status: trial until R-05
+- since: 2026-11-28, tune-test-engineer-briefs
+- evidence: the review of the test suite (2026-11-28) found the test engineer's costly runs held 127k to 133k tokens of context before their first edit, against 21k to 33k for runs whose briefs named the files; one 37-file task group cost $3.55 and the 9 merged-group runs cost $7.75, 30% of the role's $25.58; the hook denied 26 commands in 6 runs with no replacement known; lint was not rerun before handing back, and a follow-up resumed a 300k-token run; at the PROPOSE interview the user extended the brief rule to the software engineer ("Both makers") and had the denied-command tables tested against the guard; at R-05, compare each maker's context before the first edit, tool calls, denied calls and cost per run with these figures, count the `Widened` lines, and feed B-84's trigger (denied calls per test-engineer run)
+- applied in:
+  - core: `.claude/agents/test-engineer.md` and `.claude/agents/software-engineer.md` (What you read: the brief's lists and the `Widened` line; running only their own files; lint with the in-lane fixing options; the table of denied commands)
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (PROPOSE step 3: each task group lists the lines the briefs copy, and the cap of about 8 test files per test-engineer run; BUILD steps 2 and 3: the `Tests:`, `Code:`, `Reuse:`, `Design:`, `Signatures:` and `Run:` lines; step 5: a follow-up goes to a fresh run; after the last group: the `Widened` lines)
+  - adapter: `tests/unit/test_maker_commands.py` and `docs/team/profile.md` (watched at G2); on a new project: test each maker's denied-command table against its guard; measure: context before the first edit, tool calls and denied calls per maker run before and after

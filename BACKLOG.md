@@ -293,6 +293,22 @@ not work in progress (that is an OpenSpec change).
   - F-02: due-preview does not say what `tq when` with no words does; add, for example, a usage error with exit status 2, as the code does today, which QA can confirm.
 - added: 2026-11-28
 
+### B-87 The red task cannot match a parametrized test id that holds a space
+- kind: tooling
+- trigger: the next change whose red run names a parametrized test with spaces in its id, or the next grooming, whichever comes first
+- estimate: small, $2-5, 10-20 min; a fix to the red judge's reading of pytest's summary, with its test
+- origin: tune-test-engineer-briefs, BUILD (Lead), 2026-11-29
+- why: `flow.py red` reported `MISSING (no test ran)` for each `test_each_problem_is_reported_alone[no heading]`-style id passed with `--passing`, although pytest ran and passed them: the judge seems to split the summary lines on spaces; the Lead had to check those tests by hand and run the mutations outside the task, which ADR-23 meant to save (RK-07 is the related risk)
+- added: 2026-11-29
+
+### B-88 Give the QA engineer a table of the commands its hook denies, with replacements
+- kind: tooling
+- trigger: the next change that edits `.claude/agents/qa-engineer.md`, or retro R-05, whichever comes first
+- estimate: small, $2-4, 10-15 min; a table in the QA agent file, and the `qa-bash` mode in `tests/unit/test_maker_commands.py`
+- origin: tune-test-engineer-briefs, VERIFY (QA engineer, run R-21), 2026-11-29
+- why: the QA hook refused `git -C <dir> diff` and a `cd` chained with `&&` before a read-only command; plain `git diff --stat HEAD -- <paths>` worked; the makers got such a table in this change (L-44), and the same table, tested against the QA guard, would save QA's denied calls
+- added: 2026-11-29
+
 ## Done
 
 ### B-67 Review the test suite and the test engineer's work to cut testing time, test count and cost without losing quality or coverage

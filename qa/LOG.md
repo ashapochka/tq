@@ -196,3 +196,13 @@ One entry per QA run, oldest first. Heading shape:
 - not tried: storage, concurrency and time-zone edges (no product file changed); the gate and fitness tests and the review files (QA may not read them)
 - final `--all`: 93 scenarios, 92 passed, 1 known (QA-085, D-11), 0 failed, 0 fixed?
 
+## R-21 2026-11-29 | trigger: tune-test-engineer-briefs (agent instructions, the lifecycle skill, the command-table unit test and records; no product change; not yet committed; backlog items served: B-74, B-76) | commit: working-tree
+- scope: confirmation run. `git diff --stat HEAD -- src tests/e2e README.md pyproject.toml uv.lock qa scripts/qa_run.py scripts/qa_lib` and `git status --short` on the same paths print nothing: no change to the product, its docs, its dependencies or the QA runner. Scripted pass: `--since HEAD`, 3 of 93 selected (smoke only; every changed file maps to "no area"), 3 passed, 0 known, 0 failed, 0 fixed?
+- run by ID after the scripted pass: QA-001, QA-002, QA-003, 3 passed
+- charter: smoke-test the everyday session on a new database to discover any output the instruction-only change could have moved. Explored (qa/scratch/r21-smoke.md): list when empty; add with a plain title, with `--due` and `-p high` (the due time and the priority shown); `done 1 2 99` (refused as a whole, the valid IDs untouched); `rm` and the bin view; `restore`; `when fri 5pm` on a Sunday (reads Fri 4 Dec); `--version`; `--help`; `list --don` (refused, exit 2); `add -- -1 dash title`; `add -p` with no value (usage line, exit 2)
+- results: no defect. Every line matched README.md and the specs, and the all-or-nothing rule of task-removal and task-completion (QA-030)
+- defects: none new; `--check-defects`: 1 open, 0 blocking (D-11, deferred B-68)
+- added: none (the behavior seen is covered by QA-002, QA-008, QA-009, QA-027, QA-030, QA-057, QA-059 to QA-061 and QA-064)
+- not tried: storage, concurrency and time-zone edges (no product file changed); the new unit test and the instruction files, which QA may not read or run
+- final `--all`: 93 scenarios, 92 passed, 1 known (QA-085, D-11), 0 failed, 0 fixed?
+
