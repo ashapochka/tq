@@ -457,3 +457,11 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - evidence: the user: "after we are done with this item, groom the backlog and plan, move done items to Done bin, make sure both files up to date, conform to our strategy, easy to analyze by me"; on 2026-11-29 `PLAN.md` held 260 lines, about 110 of them in "Changes to this plan", and `BACKLOG.md` held 31 open items whose `why` lines ran to several hundred words; at R-06, ask the user whether the files read quickly and compare their sizes with these figures
 - applied in:
   - adapter: `PLAN.md` (How the plan is kept: a short summary first, the open work in order, the history kept short); on a new project: keep the working plan readable by the user in a minute, with the decisions they need first, and measure it by asking at each grooming
+
+## L-49 Park a low-priority backlog item instead of dropping it
+- kind: user-correction
+- status: applied
+- since: 2026-11-29, the grooming after reopen-and-purge
+- evidence: the Lead's grooming brief dropped six tooling items with no blocking trigger (B-40, B-48, B-73, B-84, B-90, B-92), by the course L-46 set; the user: "do not drop entirely the backlog items, just deprioritize (park) them, reorder waves ... make testing improvement items, which are not part of other waves into wave 4"
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (section 7, GROOM, step 2: drop only an item whose trigger can no longer fire or that later work settled; park the rest); on a new project: keep every deferred idea in the backlog, parked with a "comes back when", unless it can no longer apply

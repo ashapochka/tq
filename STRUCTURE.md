@@ -63,7 +63,7 @@ roles are agents listed in `docs/team/roster.md`.
 ## Planning
 
 - `BACKLOG.md`: everything deferred, one item per ID with a kind and a trigger; Done items name the change that closed them and its commits. Checked by `tests/unit/test_backlog.py`.
-- `PLAN.md`: the working plan: the backlog's open items grouped into planned changes, in the order the team works on them (four waves: tooling, optimization, spec gaps, features), with each change's status; the Lead takes the next change from here and updates it at every CLOSE and grooming (L-32). Checked by `tests/unit/test_plan.py`.
+- `PLAN.md`: the working plan: the backlog's open items grouped into planned changes, in the order the team works on them (four waves: features, the light lane for small tooling fixes, spec gaps and defects, testing improvements), with each change's status; the Lead takes the next change from here and updates it at every CLOSE and grooming (L-32). Checked by `tests/unit/test_plan.py`.
 
 ## Quality
 

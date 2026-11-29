@@ -26,14 +26,23 @@ are due and run them before the next INTAKE, in this table's order.
 | Ritual | When it is due | Procedure |
 |---|---|---|
 | Keep the work plan | At every INTAKE (take the `next` change, set it `in progress`), at every CLOSE, and at the end of every grooming | INTAKE step 1; CLOSE step 5; section 7, step 6; the plan's "How the plan is kept" (profile: Paths, work plan) |
-| Retro | When 4 or more archived changes are not listed in `docs/team/.retro` | Section 6 (LEARN) |
-| Whole-spec review | When `/spec-review`'s "archives since the last review" reaches 4, or before modifying a large spec | The spec-review command |
+| Retro | When 8 or more archived changes are not listed in `docs/team/.retro` (the user's choice, 2026-11-29; it was 4) | Section 6 (LEARN) |
+| Whole-spec review | When `/spec-review`'s "archives since the last review" reaches 8, or before modifying a large spec | The spec-review command |
 | Groom the backlog | Right after every retro; when the plan has no `planned` change left; when 3 or more items wait under the plan's "Not yet placed"; or when the user asks | Section 7 (GROOM) |
 
 **Fast lane:** a defect fix under an existing spec (no scenario changes) skips PROPOSE
 and G1: the
 test engineer writes a test that reproduces the defect, the software engineer fixes it
 (the BUILD loop below), then VERIFY and G2.
+
+**Light lane:** a small tooling fix (scripts, hooks, the team's tools; no product behavior and
+no spec) placed in the plan's light-lane wave skips PROPOSE, G1, QA and the cost harvest:
+the test engineer writes the failing test, the fix is made in its lane (the software
+engineer, or the Lead for the guard and gate scripts), the gate command passes, one
+`code-reviewer` run reviews the diff, its findings are fixed by the findings policy, and the
+Lead commits it, moves its backlog item to Done with the commit and marks the plan row
+done. It needs no acceptance report; the commit message lists the fix, the gates and the
+review's findings (the user's choice, 2026-11-29, L-46).
 
 ## Starting a change
 
@@ -389,7 +398,7 @@ Push only when asked. Then check which rituals are due (Rituals) and run them.
 
 ## 6. LEARN: the retro
 
-Due when 4 or more archived changes are not listed in `docs/team/.retro`.
+Due when 8 or more archived changes are not listed in `docs/team/.retro`.
 
 1. Harvest with the agent costs script (profile: Scripts), then `report --since <date of last
    retro>` and `work --since <same date>`. Ledger dates are UTC days; a run is dated by
@@ -424,10 +433,11 @@ answers. Read the records named below, not the code.
 1. Read the backlog's open items, the work plan, the open and deferred defects of the
    defect log, the open entries of the risk register and the estimates record (profile:
    Paths).
-2. **Drop** each item whose trigger can no longer fire, or never fired over many archives
+2. **Drop** only an item whose trigger can no longer fire, or never fired over many archives
    while a gate already catches what it feared: `closed: dropped: <reason>; no work in
    this repository`. An item that later work already settled closes with the commits
-   that did it (L-30).
+   that did it (L-30). An item that is real but low in priority is never dropped: it is
+   parked, with when it comes back (L-49).
 3. **Merge** items that one change would do together into the broadest of them: carry each
    merged item's title and why into it (`merged from B-nn (<title>): ...`) and close the
    merged one as `closed: dropped: merged into B-nn at grooming; no work in this

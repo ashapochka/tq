@@ -41,7 +41,7 @@ failed on a fresh checkout. Report test results with exact counts.
 - Three test layers: unit, behavior (Gherkin), end-to-end. See `.claude/rules/testing.md`.
 - Spec quality: run `/spec-review <change-name>` on a change's delta before writing its
   tests, and `/spec-review` (all specs) when the report's "archives since the last
-  review" reaches 4, or before modifying a large spec. Findings are proposals only.
+  review" reaches 8, or before modifying a large spec. Findings are proposals only.
 - Rituals (the lifecycle's Rituals table): after every CLOSE, run what is due. Plan:
   `PLAN.md` is the working plan; take the next change from it, and keep it current at
   every CLOSE and grooming. Grooming: after every retro, when the plan runs out of planned

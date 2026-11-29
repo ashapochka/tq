@@ -2,7 +2,8 @@
 
 Everything deferred lives here, so nothing exists only in a conversation. This is
 work to do later, not rules (those are in `CLAUDE.md` and `.claude/rules/`) and
-not work in progress (that is an OpenSpec change).
+not work in progress (that is an OpenSpec change). `PLAN.md` is the one-page index of these
+items: which change each one goes to, in what order, and which are parked.
 
 - Every open item has a **trigger**: the moment it should be picked up, never
   "someday". An item whose trigger never fires is dropped, with one line saying why.
@@ -25,7 +26,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-01 The due-expression capability: split task-capture, settle the wording, move the time-zone scenario, decide the autumn overlap
 - kind: spec
-- trigger: the change split-due-expressions (wave 3 of the grooming plan of 2026-11-28), or before adding or changing any due-time form, whichever comes first
+- trigger: the change split-due-expressions (wave 3 of the grooming plan of 2026-11-29), or before adding or changing any due-time form, whichever comes first
 - estimate: large, $25-45, 25-70 min; time lowered at the grooming after retro R-04 (L-28)
 - origin: spec-review 2026-11-24 (cohesion)
 - why: 14 of its 22 requirements are due-expression grammar, shared with `tq when`; a grammar change edits the 320-line add spec; the whole-spec review of 2026-11-27 (F-05) found it again at 340 lines and also proposed moving "Durable and atomic storage" next to failure-reporting; the user chose to keep it in the backlog rather than split during the B-21 + B-19 + B-31 change; merged from B-02 (Settle store and due-input wording across the specs): the store is called storage, task database and data location; the typed due text is called due value and due expression; merged from B-55 (Move the time-zone-change scenario to task-list): task-capture's "Due time keeps its meaning when the time zone changes" checks `tq list` output, which task-list owns; the date format ("adding the year only when it is not the current year") is also stated three times (confirmation, list, `when`); move the scenario under task-list and consider one shared statement of the format; merged from B-58 (Say which instant a repeated local time means (the autumn daylight-saving overlap)): settle-add-and-due-behavior specifies the spring gap (a skipped time moves forward) but not the autumn overlap: `2027-10-31 02:30` in Europe/Berlin happens twice, and no scenario says whether the first or the second instant is stored; decide, then add a requirement and a scenario; the whole-spec review of 2026-11-28 (`docs/reviews/spec-review/2026-11-28-all.md`, accepted by the user and deferred here): F-01 found the split again at 489 lines (29 requirements, about 17 of them grammar), with the list of what moves and what stays in task-capture; F-07 found the due-time display format stated three times again, and task-capture's "Display times in local time" overlapping task-list's "Show due times in local time"; F-09: "An offset of zero is read like any other time that is not in the future" but its scenario expects "must be in the future" while past dates get "is in the past", so make the two agree or say the zero offset has its own message; F-12: "Future absolute due time", "Slash separated year-first date", "T separator between date and time" and "One-digit hour" set no local date and turn false after 5 March 2027, so give each a GIVEN date; F-13: "accepted forms" against "accepted due formats", and "storage" against "the task database"
@@ -33,7 +34,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-07 Terminal notifications: prompt hook and `tq watch`
 - kind: feature
-- trigger: the change add-task-notifications, the last change of wave 4 of the grooming plan of 2026-11-28, after decide-notifications (B-70) settles ADR-14 (B-06, its first trigger, is done)
+- trigger: the change add-task-notifications (wave 1 of the grooming plan of 2026-11-29), after decide-notifications (B-70) settles ADR-14 (B-06, its first trigger, is done)
 - estimate: large, $22-40, 25-70 min; time lowered at the grooming after retro R-04 (L-28); to be resized when B-70's spike and decision are in
 - origin: first exploration of the stack, deferred
 - why: the original requirement was notifications on the terminal; the `announced_utc` column is already reserved for it; the stack evaluator's first run proposed an approach (ADR-14, status proposed): a shared claim step, a foreground `tq watch` first and an opt-in prompt hook, after a 2-hour spike; at the grooming of 2026-11-28 the decision and the spike moved to B-70, which comes first, so this item builds what ADR-14 decides
@@ -41,7 +42,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-40 One place to describe the repository's structure: merge the profile's paths with `STRUCTURE.md`
 - kind: decision
-- trigger: the change tidy-structure-and-tests (wave 2 of the grooming plan of 2026-11-28), or the next change that edits `docs/team/profile.md`'s Paths or `STRUCTURE.md` (add-work-records edited both); B-23 (split-cli-service-store) moved modules without editing either, so it was kept separate at that change's G1 (2026-11-27), whichever comes first
+- trigger: parked at the grooming of 2026-11-29 (L-49); comes back when a change has to edit both `docs/team/profile.md`'s Paths and `STRUCTURE.md` for the same path
 - estimate: medium, $12-22, 25-50 min
 - origin: user request during add-work-records, 2026-11-27
 - why: `docs/team/profile.md` (Paths, Scripts) and `STRUCTURE.md` both describe where things live, so every new file is described twice and they can drift (add-work-records had to add the work records and the cost script to both); the user likes the `STRUCTURE.md` format and wants one source; keep ADR-17's split: the reusable team core names no project facts and reads them through the profile, so the merged source must still give the agents named keys (source, tests, specs, user-visible text, guard and gate scripts, scripts by role) that `tests/unit/test_team_profile.py` and the maker guard can check; options include the profile pointing into `STRUCTURE.md` by named anchors, `STRUCTURE.md` carrying the named keys itself and the profile keeping only product, gates and safety, or one generated from the other; decide with `/architect decide` (it changes ADR-17's adapter), then fold the test of each into one
@@ -49,7 +50,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-45 Separate the team core's tools and formats from this project's team records
 - kind: decision
-- trigger: the first copy of the team core to another project, or packaging it as a plugin, whichever comes first
+- trigger: parked: the first copy of the team core to another project, or packaging it as a plugin, whichever comes first
 - estimate: medium, $10-18, 20-45 min
 - origin: `/architect decide` for speed-up-change-turnaround (F-02), 2026-11-27
 - why: ADR-17 puts per-project records in the core (the cost ledger, the work records, `.retro`, the retro log) and says the core is copied unchanged, so a copy would bring this project's runs and retros along; the retro log already names the product, and the project-term check covers only agents, skills and (from ADR-20) the lessons record; decide which `docs/team` files are copied and which start empty, in a record that names the ADR-17 sentence it changes
@@ -57,7 +58,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-48 Layer tests check the allowed edges, not a list of forbidden imports
 - kind: tooling
-- trigger: the change tidy-structure-and-tests (wave 2 of the grooming plan of 2026-11-28), or the next change that edits `tests/unit/test_architecture.py`, whichever comes first
+- trigger: the change tidy-test-support (wave 4 of the grooming plan of 2026-11-29), or the next change that edits `tests/unit/test_architecture.py`, whichever comes first
 - estimate: small, $5-11, 10-30 min
 - origin: trial architecture audit H-02 (add-architecture-method-skills, F-03), 2026-11-27
 - why: ADR-04 states the allowed edges (`cli` on `render`, `service` and `domain`; `render` and `storage` on `domain`; `service` on `storage` and `domain`), but the tests list forbidden modules, so a `storage` or `service` import of `tq.render` passes every test today; map each `tq.*` import under the source to its layer and assert every edge is allowed (the root `COMMAND_NAME` allowed from every layer), tried first on a sample "storage imports tq.render"
@@ -65,7 +66,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-61 Polish the command-line wording that settle-add-and-due-behavior moved or touched
 - kind: spec
-- trigger: the change polish-cli-wording (wave 3 of the grooming plan of 2026-11-28, split out of close-spec-gaps), first retargeted to close-spec-gaps by the user so that B-64 stays focused
+- trigger: the change polish-cli-wording (wave 3 of the grooming plan of 2026-11-29), after B-93 in the same change
 - estimate: medium, $13-25, 25-55 min
 - origin: UX review and QA run R-12 of settle-add-and-due-behavior, 2026-11-27
 - why: ADR-16 rule 5 keeps wording changes out of a move, so these wait for a spec change: (1) with several IDs, `done`'s restore hint glues the sentence's full stop to the command (`tq restore 1.` is not a task ID) and gives one restore per task, though `restore` takes several; one hint `Restore them first with: tq restore 1 2` reads better; (2) `add`'s "give a time" example is an option fragment (`--due today 17:00`) while `when`'s is a whole command, and it shows for `--due 2026-11-24` too; (3) `tq --versoin` or `tq -V` gets "unknown command", calling an option a command; (4) QA saw `tq --version x` and `tq --version --help` print the version, and `13 pm` or `0 am` get "is not a real date and time" without the accepted forms (QA also saw `-p=high` accepted, which the fixes pass of the same change now refuses); (5) the UX rerun: `-phigh` and `-p=high` are now refused with the title hint only, so add a second line such as `tq add: for a priority, write -p high (with a space).`, built in `render`, with a scenario; (6) the architecture rerun: reading `add`'s arguments is split between `cli/parsers.py` and `cli/capture.py` (`_parse_add_arguments`, `_short_option_lookalike`); move both to `parsers.py` as `read_add_arguments`, next to `read_when_words`, with no behavior change, and cover `add x --priority -hot`, which the tests skip; (7) the UX review of close-qa-runner-gaps (F-01): when the data location reaches `/mnt` through a symbolic link, the refusal names only the path the user gave (`The data directory /home/u/.local/share/tq is under /mnt`), which looks false; name both, as `The data directory {directory} leads to {resolved}, which is under /mnt, ...`, when they differ; (8) QA R-17 (close-qa-runner-gaps): Ctrl-C (INT) while a command waits ends with exit 130 and one blank line on standard error, no message, and no spec says what an interrupt prints; decide each, then specify it; added at reopen-and-purge (QA run R-23, 2026-11-29): the same glued form now also comes from `undo`'s bin refusal and from `purge`'s not-in-bin refusal (`... remove it first with: tq rm 3. Task #1 is not in the bin; ...`), so one fix covers all three; and `tq add call mom -p` with no value gets argparse's `expected one argument` with no title hint; and, by the user's choice at the G2 of reopen-and-purge: whether the prompts (`add`'s `Title:`, `purge`'s list and question) go to standard error, so that `tq purge 1 > out.txt` at a terminal still shows the question
@@ -73,7 +74,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-63 Five minor points from the fixes-pass code review of settle-add-and-due-behavior
 - kind: code
-- trigger: the change polish-cli-wording (wave 3 of the grooming plan of 2026-11-28, split out of close-spec-gaps), first retargeted to close-spec-gaps by the user so that B-64 stays focused
+- trigger: the change polish-cli-wording (wave 3 of the grooming plan of 2026-11-29)
 - estimate: medium, $8-15, 15-35 min
 - origin: code review rerun of settle-add-and-due-behavior, 2026-11-27 (second-round findings, sent to G2 as they were)
 - why: (1) the "is in the past or now" sentence is built in two places with two date forms: `_at` writes `0001-01-01 00:30`, `require_future` writes `DISPLAY_FORMAT`, which shows year 999 as `999-01-01`; one `_past_error(moment)` helper for both, a `0999-01-01 09:00` case, and the design's "as typed" corrected; (2) `_short_option_lookalike` skips the word after `-p`, but no test can tell the skip from its removal (mutation `is_value_of_priority = False` survives): pin `add call -p -hot` or remove the skip; (3) the fitness checker's bare-`--` pattern misses a quoted `'--'` or `(--)`: use `(?<![\w-])--(?![\w-])` with those samples; (4) `run_probe` in the start-up fitness test discards the child's stderr when it crashes: assert the return code with stderr first; (5) `tests/unit/test_qa_files.py` writes the archive match twice (`_is_archived`, `_status_problems`): use one
@@ -81,7 +82,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-68 Give a damaged task database its own scenario and advice
 - kind: spec
-- trigger: the change settle-database-failures (wave 3 of the grooming plan after retro R-04, 2026-11-28; first placed in close-spec-gaps), or when a user or QA meets a damaged database, whichever comes first
+- trigger: the change settle-database-failures (wave 3 of the grooming plan of 2026-11-29), or when a user or QA meets a damaged database, whichever comes first
 - estimate: medium, $9-18, 20-45 min
 - origin: UX review F-01 and code review F-01 of use-sqlite-error-codes, 2026-11-27
 - why: a database file with a valid header but damaged pages (`SQLITE_CORRUPT`, "database disk image is malformed") used to end in a traceback; use-sqlite-error-codes reports it with `DatabaseFailedError`'s "could not be used ... Check the file and the disk it is on, then try again", but trying again will not mend a damaged file; failure-reporting has no scenario for it, so no end-to-end or QA check covers it (QA's `@db corrupt` writes a text file, which is `SQLITE_NOTADB`); add a scenario and decide the advice, perhaps like `NotADatabaseError`'s "It has not been changed; move it aside to start a new one"; added by QA R-17 (close-qa-runner-gaps), with the runner's new `@db` kinds: D-11, a database from a newer `tq` is refused by a line that names no file (`tq: This task database was made by a newer version of tq (schema 1000; ...)`), against failure-reporting's "names the folder or file concerned", so name the path; a directory where the database file should be gets SQLite's "could not be used: unable to open database file. Check the file and the disk it is on", which says nothing about a folder being in the way (QA-086); and no spec says what a zero-byte database file is (`tq` treats it as a new database, QA-084), so state it
@@ -89,7 +90,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-69 Spec gaps from the whole-spec review of 2026-11-28: view tie order, duplicated rules, error messages
 - kind: spec
-- trigger: the change close-spec-gaps (wave 3 of the grooming plan of 2026-11-28), or the next change that edits the task-list, task-capture or task-priority spec, whichever comes first
+- trigger: the change close-spec-gaps (wave 3 of the grooming plan of 2026-11-29), or the next change that edits the task-list, task-capture or task-priority spec, whichever comes first (it fired at reopen-and-purge, which edited task-capture; the grooming of 2026-11-29 kept it in close-spec-gaps by the user's wave order)
 - estimate: medium, $8-16, 15-40 min
 - origin: spec-review 2026-11-28 (`docs/reviews/spec-review/2026-11-28-all.md`), accepted by the user and deferred
 - why: F-02 (major, coverage gap): task-list's done and bin views order "most recently completed first and then highest ID first" (and the same for removal), but the tie-break is never exercised, though every `tq done 1 2` or `tq rm 1 2` hits it; add one scenario per view; F-08: when the priority shows in the confirmation is defined in both task-capture ("followed by `  [<priority>]` when the priority is not medium") and task-priority; keep it in task-priority; F-10: the empty prompt answer is defined under both "Prompt for a missing title" and "Reject an empty title"; keep it under the second; F-11: "Impossible calendar value", "Priority number out of range" and "Priority option without a value" check only the exit status, though their requirements say the error lists the accepted forms or values; add the message to each, and say which error `-p` without a value gives
@@ -97,7 +98,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-70 Decide terminal notifications: run ADR-14's start-up spike, then accept or revise ADR-14
 - kind: decision
-- trigger: the change decide-notifications (wave 4 of the grooming plan of 2026-11-28), after reopen-and-purge and before add-task-notifications (B-07)
+- trigger: the change decide-notifications (wave 1 of the grooming plan of 2026-11-29), the next change by the user's wave order, before add-task-notifications (B-07)
 - estimate: medium, $8-16, 20-45 min; no spike change recorded yet, widened by half
 - origin: the grooming of 2026-11-28, split out of B-07 with the user's approval
 - why: B-07 was estimated at $30-55, above the costliest change so far ($33.92), and its size depends on the spike: ADR-14 (proposed) plans a shared claim step, a foreground `tq watch` and an opt-in prompt hook after a 2-hour spike, and RK-01 says a prompt hook must meet QS-06's 50 ms at every prompt; run ADR-14's spike step 1 (installed command, 50 runs, median and p95), record the figure in QS-06's measure and RK-01, decide whether the prompt hook is built and how, accept or revise ADR-14 with `/architect decide`, then resize B-07
@@ -105,7 +106,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-71 Decide whether a reader waits for another program's write lock
 - kind: spec
-- trigger: the change settle-database-failures (wave 3 of the grooming plan after retro R-04, 2026-11-28), or the next change that edits how the task database is opened (`src/tq/storage/connection.py` or `schema.py`), or when a user meets a busy `tq list`, whichever comes first
+- trigger: the change settle-database-failures (wave 3 of the grooming plan of 2026-11-29), or the next change that edits how the task database is opened (`src/tq/storage/connection.py` or `schema.py`), or when a user meets a busy `tq list`, whichever comes first
 - estimate: small, $5-16, 10-45 min; little to count, widened by half
 - origin: QA run R-17 (close-qa-runner-gaps), observation 2, 2026-11-28
 - why: with another program holding a write lock on the task database, `tq list` waits and then fails with the busy line after about 5 seconds (QA-956 in exploration); `tq when` is unaffected; in write-ahead-log mode a reader need not wait for a writer, so opening the database probably takes a write lock every time (perhaps the schema check); no spec says whether reading commands wait for a writer; decide it, then specify it (a failure-reporting or task-list scenario) and, if reads should go on, make opening read-only until a change is needed
@@ -113,7 +114,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-73 Decide level 2 of ADR-23: an engine that also starts agents headlessly
 - kind: decision
-- trigger: parked until retro R-06 (re-parked at the grooming after R-05, which could not measure it: no change ran both makers with the workflow tasks in place), if it shows BUILD still above level 1's floor of four Lead calls per task group (two agent starts and two steps)
+- trigger: parked until retro R-06 (re-parked at the groomings after R-05 and of 2026-11-29), if it shows BUILD still above level 1's floor of four Lead calls per task group (two agent starts and two steps)
 - estimate: medium, $8-16, 20-45 min; a spike and a decision, like choose-workflow-engine
 - origin: choose-workflow-engine (ADR-23, deferred), 2026-11-28
 - why: starting makers with `claude -p --agent <maker> --output-format json` and chaining a phase would save about 4 to 6 more Lead calls per change (the stack evaluator's estimate, about $0.25 to $0.6), but harvest counts a headless session as a Lead session (`scripts/team_lib/transcripts.py`), permission prompts become denials, and that frontmatter hooks fire under `--agent` rests on one source; spike first on a throwaway branch and data directory (`--max-budget-usd 1`, a trivial task that also tries one write outside its lane): does the hook deny it, do `effort` and `skills` apply, is `total_cost_usd` present, where does the transcript land; then record how the Lead's red confirmation (ADR-19), the time boxes (L-40) and the risk of a maker running outside the Lead's view carry over
@@ -121,7 +122,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-75 Assign each check to the lowest layer that can make it, and cut the duplicated end-to-end tests
 - kind: tooling
-- trigger: the gate's `pytest --cov` run reaches 60 s (parked at the G2 of fix-red-ids-and-qa-commands, 2026-11-29; then the change slim-test-layers)
+- trigger: the change slim-test-layers (wave 4 of the grooming plan of 2026-11-29), or the gate's `pytest --cov` run reaches 60 s, whichever comes first
 - estimate: large, $12-22, 25-50 min; a rule change and 73 test cuts, each proven by a mutation
 - origin: review-test-suite (P2: AR-F01, C-F01, C-F04, C-F06 to C-F09), 2026-11-28
 - why: `.claude/rules/testing.md` says how each layer runs, not what it must check, so feature changes wrote their scenarios again end-to-end (flexible due 24 tests, priority 16); add the layer rule (end-to-end checks only what the installed process adds), then cut the 72 duplicated end-to-end tests and one concurrency subset, fix the vacuous end-to-end checks and share their helpers; each cut's remaining test and mutation are in `docs/reviews/test-suite/2026-11-28-cuts.md`; about $0.10-0.40 per change and 4.4 s per gate run; `test_cli.py`'s one-for-one copies of behavior scenarios belong here too
@@ -129,7 +130,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-77 Shared test support: a CLI runner, one git-repository helper, the QA fakes and the hook payloads
 - kind: tooling
-- trigger: the change tidy-structure-and-tests (wave 2 of the plan, placed at the CLOSE of review-test-suite, 2026-11-28)
+- trigger: the change tidy-test-support (wave 4 of the grooming plan of 2026-11-29)
 - estimate: medium, $6-12, 15-30 min; a refactoring of test helpers
 - origin: review-test-suite (P4: AR-F04, AR-F05, A-F10, B-F13), 2026-11-28
 - why: the CLI runner helper is written six times, `git()` three times with three environments, `run_one()` and the hook payloads twice; one git helper must shut out the developer's git configuration (`HOME`, `GIT_CONFIG_NOSYSTEM`, `GIT_CONFIG_GLOBAL`), which `tests/unit/test_review_diff.py` does not today (QS-05), with a fitness test that every git-writing test goes through it; `testing.md` names the helpers so briefs can point to them; also `os.system("chmod -R …")` in `tests/unit/qa/test_runner.py` and the checker logic inside `tests/unit/test_qa_files.py`
@@ -137,7 +138,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-78 Run the gate's pytest faster: parallel workers (pytest-xdist, development only) and test sets that run only when their own area changes
 - kind: decision
-- trigger: the gate's `pytest --cov` run reaches 60 s (parked at the G2 of fix-red-ids-and-qa-commands, 2026-11-29; then the change speed-up-test-suite, after B-79)
+- trigger: the change speed-up-test-suite (wave 4 of the grooming plan of 2026-11-29), or the gate's `pytest --cov` run reaches 60 s (57-58 s on 2026-11-29), whichever comes first
 - estimate: large, $14-26, 30-60 min; `/architect decide`, then adoption; the area sets add the test layout move and per-area coverage
 - origin: review-test-suite (P5: AR-F02), 2026-11-28; the user's request of 2026-11-29 (area sets)
 - why: the suite runs on one of 16 CPUs; workers in the gate command only (not in `addopts`, which `flow_red.py`'s `-rA` reading needs, RK-07) would bound a gate run by its slowest test, about 30-35 s faster (estimate); it needs an ADR, `pyproject.toml` and `uv.lock`, `scripts/run_gates.py` (Lead-only), the profile and `CLAUDE.md`, the timing upper bounds widened (A-F08's `< 0.6` first), and a fitness test that the gate keeps `--cov`; RK-08's main mitigation; added at the user's request during reopen-and-purge, 2026-11-29: the tests of the tooling (scripts, hooks and the other team tools), the tests of the product and the tests of the docs and records are kept apart, and each set runs only when its own area changes (product tests on a change under `src/`, tooling tests on a change to `scripts/`, the hooks or `.claude/`, doc tests on a change to the docs and records); the decision must say how the 100% branch coverage gate of `src/` and `scripts/` (ADR-18) holds when a run skips a set (per-area coverage, or a full run before archive), which tests belong to two areas (the architecture and traceability checks), and how the red and green tasks (ADR-23) pick the sets
@@ -145,7 +146,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-79 Shorten the tests' real waits, keeping each check
 - kind: tooling
-- trigger: the gate's `pytest --cov` run reaches 60 s (parked at the G2 of fix-red-ids-and-qa-commands, 2026-11-29; then the change speed-up-test-suite)
+- trigger: the change speed-up-test-suite (wave 4 of the grooming plan of 2026-11-29), or the gate's `pytest --cov` run reaches 60 s, whichever comes first
 - estimate: medium, $5-10, 15-30 min; test edits with a mutation each
 - origin: review-test-suite (P6: A-F02, A-F03, A-F04, A-F06, A-F08, C-F02), 2026-11-28
 - why: the QA runner's lock, signal and timeout tests and the gate-order test wait real time, and the real-timeout end-to-end test waits 2 s past `tq`'s 5 s (the user kept that test at G2, shortened); the waits, the cut and the mutations are in `docs/reviews/test-suite/2026-11-28-cuts.md`; about 9 s per gate run
@@ -153,7 +154,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-80 Test a script through `main(argv)` in-process, with one subprocess test per script
 - kind: tooling
-- trigger: the gate's `pytest --cov` run reaches 60 s (parked at the G2 of fix-red-ids-and-qa-commands, 2026-11-29; then the change speed-up-test-suite)
+- trigger: the change speed-up-test-suite (wave 4 of the grooming plan of 2026-11-29), or the gate's `pytest --cov` run reaches 60 s, whichever comes first
 - estimate: medium, $6-12, 15-30 min; a rule in `testing.md` and three watched test files
 - origin: review-test-suite (P7: AR-F06, A-F01, A-F05, B-F01), 2026-11-28
 - why: coverage adds about 13 s, about 6 s of it in tests that start scripts as measured subprocesses (`test_lane_fingerprint.py`, `test_review_diff.py`, `test_claude_guard.py`); in-process calls keep every check and let coverage contexts see those arcs; about 6 s per gate run
@@ -161,7 +162,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-81 Small cuts in the QA and workflow tests
 - kind: tooling
-- trigger: the gate's `pytest --cov` run reaches 60 s (parked at the G2 of fix-red-ids-and-qa-commands, 2026-11-29; then the change speed-up-test-suite)
+- trigger: the change speed-up-test-suite (wave 4 of the grooming plan of 2026-11-29), or the gate's `pytest --cov` run reaches 60 s, whichever comes first
 - estimate: small, $1-3, 5-15 min
 - origin: review-test-suite (P8: A-F07, A-F11, and A-F09's second half), 2026-11-28
 - why: six venv start-up cases whose set is checked in-process, three tests whose checks another test makes in full, and the runner-level sandbox-variable cases now that the sandbox test holds every refused variable (closed at review-test-suite); 7 to 10 tests, about 0.75 s
@@ -169,7 +170,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-82 Trim the guard tables: values checked twice and cases that cannot fail on their rule
 - kind: tooling
-- trigger: the gate's `pytest --cov` run reaches 60 s (parked at the G2 of fix-red-ids-and-qa-commands, 2026-11-29; then the change slim-test-layers)
+- trigger: the change slim-test-layers (wave 4 of the grooming plan of 2026-11-29), or the gate's `pytest --cov` run reaches 60 s, whichever comes first
 - estimate: medium, $5-10, 15-30 min; watched test files
 - origin: review-test-suite (P9: B-F02, B-F04 to B-F08, B-F10 to B-F12), 2026-11-28
 - why: 815 guard tests are 23% of the suite; every distinct value of an allowlist keeps its case, but 159 ids repeat a value in a second mode or a second table, or are denied by another rule; the user declined B-F03 (the protected-script cases stay); rows and mutations in `docs/reviews/test-suite/2026-11-28-cuts.md`
@@ -177,7 +178,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-83 Make the weak guard and sandbox tests able to fail
 - kind: tooling
-- trigger: the gate's `pytest --cov` run reaches 60 s (parked at the G2 of fix-red-ids-and-qa-commands, 2026-11-29; then the change slim-test-layers)
+- trigger: the change slim-test-layers (wave 4 of the grooming plan of 2026-11-29), or the gate's `pytest --cov` run reaches 60 s, whichever comes first
 - estimate: small, $2-4, 10-20 min
 - origin: review-test-suite (P10: B-F09, B-F14, A-F12), 2026-11-28
 - why: operator rows other rules deny anyway, ruff option rows whose value reads as a path outside the lane (adding `--config` would pass every test), and a schema-version test that pins a literal; each fix has a mutation that survives today
@@ -185,7 +186,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-84 Allow `git ls-files` and `pytest --collect-only` in the maker guard
 - kind: tooling
-- trigger: the first change after tune-test-engineer-briefs whose test-engineer runs still average more than one denied call per run
+- trigger: parked at the grooming of 2026-11-29 (L-49); comes back with the first change whose test-engineer runs average more than one denied call per run
 - estimate: small, $2-5, 10-20 min; a guard script change (Lead lane) and its tests
 - origin: review-test-suite (TE-F04, question Q2; the user: not now), 2026-11-28
 - why: the hook denied 26 Bash calls in six test-engineer runs; B-74 first gives the agent working replacements, and widening a security guard is worth it only if denials stay
@@ -193,7 +194,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-85 The data location and its `/mnt` refusal: define the term, name the stream, cover every command, update the Purpose
 - kind: spec
-- trigger: the change settle-database-failures (wave 3 of the plan, placed after the whole-spec review of 2026-11-28)
+- trigger: the change settle-database-failures (wave 3 of the grooming plan of 2026-11-29)
 - estimate: small, $4-8, 10-25 min; wording in two specs, two scenarios and their tests
 - origin: the whole-spec review of 2026-11-28 (second run, `docs/reviews/spec-review/2026-11-28-all-2.md`, F-03 to F-06)
 - why: these are gaps in the failure-reporting and task-capture specs:
@@ -205,7 +206,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-86 Command-level spec gaps: `tq --help`, an unknown command, and `tq when` with no words
 - kind: spec
-- trigger: the change polish-cli-wording (wave 3 of the plan, placed after the whole-spec review of 2026-11-28)
+- trigger: the change polish-cli-wording (wave 3 of the grooming plan of 2026-11-29)
 - estimate: small, $3-6, 10-20 min; one requirement and two scenarios in two specs
 - origin: the whole-spec review of 2026-11-28 (second run, `docs/reviews/spec-review/2026-11-28-all-2.md`, F-01, F-02)
 - why: these commands have no specified behavior:
@@ -215,7 +216,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-90 The code reviewer reads far more than the diff it reviews
 - kind: tooling
-- trigger: retro R-06 (measure the code reviewer's context and files read per run), or the first change whose code review passes 1 USD per run, whichever comes first
+- trigger: parked until retro R-06 (L-49), which measures the code reviewer's context and files read per run; its other condition fired at reopen-and-purge (a code review at 1.39 USD per run)
 - estimate: small, $3-6, 15-30 min; the reviewer's brief and agent file (what to read, when to widen), measured against its runs
 - origin: fix-red-ids-and-qa-commands, G2 (the user), 2026-11-29
 - why: the user: "it looks like code reviewer still reaches for far more content that it actually needs to review (still inefficient localization instructions or diffs?)"; in this change its two runs used 1,167,721 tokens ($2.05, $1.02 per run), against 441,679 for the prompt auditor's two runs, and each listed several widenings (whole files, other tests) beyond the diff; find whether the brief, the diff (full files instead of hunks) or the agent file's reading rules cause it
@@ -223,7 +224,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-91 Delete the real-data guard that no hook runs
 - kind: tooling
-- trigger: the first light-lane slot after the product change that follows fix-red-ids-and-qa-commands (accepted at its G2, 2026-11-29)
+- trigger: the change delete-real-data-guard (wave 2 of the grooming plan of 2026-11-29, the light lane)
 - estimate: medium, $6-12, 20-40 min; a deletion: the real-database mode of `scripts/claude_guard.py`, `scripts/guard_real_data.py`, `scripts/guard_embedded.py`, `scripts/guard_python.py`, the product reading in `scripts/guard_shell.py`, and their tests (about 500 script and 700 test lines), with the profile, `STRUCTURE.md` and the protected-scripts list
 - origin: fix-red-ids-and-qa-commands, G2 (the user accepted the Lead's recommendation), 2026-11-29
 - why: the user turned the real-data hook off (L-47), so this code is dead; the code review's rerun left one major finding in it (an empty variable used as the data home passes as safe), which goes with it
@@ -231,10 +232,18 @@ not work in progress (that is an OpenSpec change).
 
 ### B-92 Give the QA runner a pseudo-terminal, a many-task database and long-ID tokens
 - kind: tooling
-- trigger: the first light-lane slot after reopen-and-purge, or the next change whose QA run reports the terminal question as not covered, whichever comes first
+- trigger: the change improve-qa-runner (wave 4 of the grooming plan of 2026-11-29), or the next change whose QA run reports the terminal question as not covered, whichever comes first
 - estimate: medium, $6-12, 20-40 min; runner directives in `scripts/qa_lib/` and their tests, with `qa/README.md`
 - origin: QA run R-23 of reopen-and-purge, 2026-11-29 (observation 2 and "Not covered")
 - why: the QA runner cannot give a command a terminal, so purge's question, its answers, Ctrl-D and Ctrl-C at the question, the `--all` table and the races while it asks are covered only by the behavior tests; it has no cheap way to make 1000 tasks (exactly 1000 IDs for undo and purge, the SQLite parameter limit) or a 4400-digit ID (D-10 for undo and purge); a `pty` directive, a `@db` fixture with N tasks and a `<DIGITS:n>` token would close these
+- added: 2026-11-29
+
+### B-93 Split `render.py` and `cli/parsers.py` by job before the next wording change
+- kind: code
+- trigger: the change polish-cli-wording (wave 3 of the grooming plan of 2026-11-29), first in it, before B-61's wording changes
+- estimate: small, $4-8, 10-25 min; a move of functions into one or two new presentation modules, with the README tree and the layer tests
+- origin: architecture review of reopen-and-purge (F-01, RK-12), 2026-11-29
+- why: `render.py` is at 198 of 200 lines and `cli/parsers.py` at 195, so the next text or parser lands wherever there is room (RK-12); ADR-25 lets a single command's texts live in its `cli` module, but shared texts stay in `render`, which has no room for polish-cli-wording's changes; split `render.py` by job (for example the task table and its cells apart from the one-line messages) and `parsers.py` likewise, changing no text (ADR-16 rule 5)
 - added: 2026-11-29
 
 ## Done
