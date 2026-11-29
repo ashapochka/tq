@@ -72,16 +72,16 @@ says `without a commit` in its mitigation and needs no commits line.
 - links: QS-04, ADR-22, ADR-01
 
 ## RK-06 The real-data guard knows a fixed list of ways one command runs another
-- status: open
+- status: closed
 - likelihood: low
 - impact: high
 - since: 2026-11-27, fix-lead-commands
 - statement: If an agent runs `tq` through a command runner the guard does not list (such as `parallel`, `watch`, `env -S` or `ssh localhost`), then the guard lets it through and the run opens, and may upgrade, the user's real task database.
-- mitigation: reduce: the guard reads wrappers, shells' `-c`, `eval`, `python -c`, `xargs`, `timeout`, `find -exec` and command substitutions (fix-lead-commands); CLAUDE.md's rule and the throwaway data directory are the real protection, the guard catches accidents
+- mitigation: reduce: the guard reads wrappers, shells' `-c`, `eval`, `python -c`, `xargs`, `timeout`, `find -exec` and command substitutions (fix-lead-commands); CLAUDE.md's rule and the throwaway data directory are the real protection, the guard catches accidents; closed by fix-red-ids-and-qa-commands: the user turned the real-data hook off (L-47), the rule in `CLAUDE.md` (every product run names an absolute data home) replaces it, and the unhooked code goes in B-91
 - owner: Lead
 - review: when a session shows a new way of running a command, or after any near miss against the real database
 - links: ADR-19, B-46
-
+- commits: 6f1ba0e482cddb1bc8b3286fc9f3155cd0058fee
 ## RK-07 The workflow script's red step reads pytest's summary format
 - status: open
 - likelihood: low
@@ -105,12 +105,13 @@ says `without a commit` in its mitigation and needs no commits line.
 - links: ADR-18, B-67
 
 ## RK-09 The real-data guard relies on Claude Code applying a hook's rewritten command
-- status: open
+- status: closed
 - likelihood: low
 - impact: high
 - since: 2026-11-29, fix-red-ids-and-qa-commands
 - statement: If a Claude Code release stops applying a `PreToolUse` hook's `updatedInput` when the hook gives no permission decision, then a command that runs `tq` without a data directory runs unchanged and without a question, and opens, and may upgrade, the user's real task database.
-- mitigation: reduce: the guard's tests pin the answer's shape as the hooks reference gives it (2026-11-29); each acceptance report's demo runs the product once through the live hook and shows the test data home it used; the Lead reads Claude Code's release notes for hook changes at each retro
+- mitigation: reduce: the guard's tests pin the answer's shape as the hooks reference gives it (2026-11-29); each acceptance report's demo runs the product once through the live hook and shows the test data home it used; the Lead reads Claude Code's release notes for hook changes at each retro; closed by fix-red-ids-and-qa-commands: the user turned the real-data hook off (L-47), so no hook relies on `updatedInput`
 - owner: Lead
 - review: at every retro, and when Claude Code's release notes mention `PreToolUse`, `updatedInput` or hook output
 - links: B-89
+- commits: 6f1ba0e482cddb1bc8b3286fc9f3155cd0058fee

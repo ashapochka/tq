@@ -32,7 +32,6 @@ not work in progress (that is an OpenSpec change).
 - added: 2026-11-24
 
 
-
 ### B-07 Terminal notifications: prompt hook and `tq watch`
 - kind: feature
 - trigger: the change add-task-notifications, the last change of wave 4 of the grooming plan of 2026-11-28, after decide-notifications (B-70) settles ADR-14 (B-06, its first trigger, is done)
@@ -40,7 +39,6 @@ not work in progress (that is an OpenSpec change).
 - origin: first exploration of the stack, deferred
 - why: the original requirement was notifications on the terminal; the `announced_utc` column is already reserved for it; the stack evaluator's first run proposed an approach (ADR-14, status proposed): a shared claim step, a foreground `tq watch` first and an opt-in prompt hook, after a 2-hour spike; at the grooming of 2026-11-28 the decision and the spike moved to B-70, which comes first, so this item builds what ADR-14 decides
 - added: 2026-11-24
-
 
 
 ### B-15 `purge`: delete from the bin for good
@@ -52,7 +50,6 @@ not work in progress (that is an OpenSpec change).
 - added: 2026-11-25
 
 
-
 ### B-16 Reopen a done task
 - kind: feature
 - trigger: the change reopen-and-purge, the first feature of wave 4 of the grooming plan of 2026-11-28 (the user's choice, 2026-11-27), or when you mark something done by mistake, whichever comes first
@@ -60,7 +57,6 @@ not work in progress (that is an OpenSpec change).
 - origin: add-done-and-rm exploration 2026-11-25
 - why: `restore` only takes a task out of the bin and does not undo `done`, so a task marked done by mistake cannot be put back on the active list
 - added: 2026-11-25
-
 
 
 ### B-40 One place to describe the repository's structure: merge the profile's paths with `STRUCTURE.md`
@@ -72,7 +68,6 @@ not work in progress (that is an OpenSpec change).
 - added: 2026-11-27
 
 
-
 ### B-45 Separate the team core's tools and formats from this project's team records
 - kind: decision
 - trigger: the first copy of the team core to another project, or packaging it as a plugin, whichever comes first
@@ -80,7 +75,6 @@ not work in progress (that is an OpenSpec change).
 - origin: `/architect decide` for speed-up-change-turnaround (F-02), 2026-11-27
 - why: ADR-17 puts per-project records in the core (the cost ledger, the work records, `.retro`, the retro log) and says the core is copied unchanged, so a copy would bring this project's runs and retros along; the retro log already names the product, and the project-term check covers only agents, skills and (from ADR-20) the lessons record; decide which `docs/team` files are copied and which start empty, in a record that names the ADR-17 sentence it changes
 - added: 2026-11-27
-
 
 
 ### B-48 Layer tests check the allowed edges, not a list of forbidden imports
@@ -92,7 +86,6 @@ not work in progress (that is an OpenSpec change).
 - added: 2026-11-27
 
 
-
 ### B-49 Task-state transition rules belong in the domain
 - kind: code
 - trigger: with B-15 and B-16 in the change reopen-and-purge (wave 4 of the grooming plan of 2026-11-28)
@@ -100,7 +93,6 @@ not work in progress (that is an OpenSpec change).
 - origin: trial architecture audit H-02 (add-architecture-method-skills, F-04), 2026-11-27
 - why: ADR-08's rule that `done` on a task in the bin is refused is enforced only in `storage/transitions.py`; B-15 (purge) and B-16 (reopen) would add more such rules there, giving storage a second reason to change; move the allowed-transition checks into a pure domain function that storage calls inside its transaction (only the predicate moves, not the read-check-write)
 - added: 2026-11-27
-
 
 
 ### B-52 Spec gaps in removal, completion and priority
@@ -112,7 +104,6 @@ not work in progress (that is an OpenSpec change).
 - added: 2026-11-27
 
 
-
 ### B-61 Polish the command-line wording that settle-add-and-due-behavior moved or touched
 - kind: spec
 - trigger: the change polish-cli-wording (wave 3 of the grooming plan of 2026-11-28, split out of close-spec-gaps), first retargeted to close-spec-gaps by the user so that B-64 stays focused
@@ -120,7 +111,6 @@ not work in progress (that is an OpenSpec change).
 - origin: UX review and QA run R-12 of settle-add-and-due-behavior, 2026-11-27
 - why: ADR-16 rule 5 keeps wording changes out of a move, so these wait for a spec change: (1) with several IDs, `done`'s restore hint glues the sentence's full stop to the command (`tq restore 1.` is not a task ID) and gives one restore per task, though `restore` takes several; one hint `Restore them first with: tq restore 1 2` reads better; (2) `add`'s "give a time" example is an option fragment (`--due today 17:00`) while `when`'s is a whole command, and it shows for `--due 2026-11-24` too; (3) `tq --versoin` or `tq -V` gets "unknown command", calling an option a command; (4) QA saw `tq --version x` and `tq --version --help` print the version, and `13 pm` or `0 am` get "is not a real date and time" without the accepted forms (QA also saw `-p=high` accepted, which the fixes pass of the same change now refuses); (5) the UX rerun: `-phigh` and `-p=high` are now refused with the title hint only, so add a second line such as `tq add: for a priority, write -p high (with a space).`, built in `render`, with a scenario; (6) the architecture rerun: reading `add`'s arguments is split between `cli/parsers.py` and `cli/capture.py` (`_parse_add_arguments`, `_short_option_lookalike`); move both to `parsers.py` as `read_add_arguments`, next to `read_when_words`, with no behavior change, and cover `add x --priority -hot`, which the tests skip; (7) the UX review of close-qa-runner-gaps (F-01): when the data location reaches `/mnt` through a symbolic link, the refusal names only the path the user gave (`The data directory /home/u/.local/share/tq is under /mnt`), which looks false; name both, as `The data directory {directory} leads to {resolved}, which is under /mnt, ...`, when they differ; (8) QA R-17 (close-qa-runner-gaps): Ctrl-C (INT) while a command waits ends with exit 130 and one blank line on standard error, no message, and no spec says what an interrupt prints; decide each, then specify it
 - added: 2026-11-27
-
 
 
 ### B-62 One way to add a task in the service
@@ -132,7 +122,6 @@ not work in progress (that is an OpenSpec change).
 - added: 2026-11-27
 
 
-
 ### B-63 Five minor points from the fixes-pass code review of settle-add-and-due-behavior
 - kind: code
 - trigger: the change polish-cli-wording (wave 3 of the grooming plan of 2026-11-28, split out of close-spec-gaps), first retargeted to close-spec-gaps by the user so that B-64 stays focused
@@ -140,7 +129,6 @@ not work in progress (that is an OpenSpec change).
 - origin: code review rerun of settle-add-and-due-behavior, 2026-11-27 (second-round findings, sent to G2 as they were)
 - why: (1) the "is in the past or now" sentence is built in two places with two date forms: `_at` writes `0001-01-01 00:30`, `require_future` writes `DISPLAY_FORMAT`, which shows year 999 as `999-01-01`; one `_past_error(moment)` helper for both, a `0999-01-01 09:00` case, and the design's "as typed" corrected; (2) `_short_option_lookalike` skips the word after `-p`, but no test can tell the skip from its removal (mutation `is_value_of_priority = False` survives): pin `add call -p -hot` or remove the skip; (3) the fitness checker's bare-`--` pattern misses a quoted `'--'` or `(--)`: use `(?<![\w-])--(?![\w-])` with those samples; (4) `run_probe` in the start-up fitness test discards the child's stderr when it crashes: assert the return code with stderr first; (5) `tests/unit/test_qa_files.py` writes the archive match twice (`_is_archived`, `_status_problems`): use one
 - added: 2026-11-27
-
 
 
 ### B-68 Give a damaged task database its own scenario and advice
@@ -185,7 +173,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-75 Assign each check to the lowest layer that can make it, and cut the duplicated end-to-end tests
 - kind: tooling
-- trigger: the change slim-test-layers (wave 2 of the plan, placed at the CLOSE of review-test-suite, 2026-11-28)
+- trigger: the gate's `pytest --cov` run reaches 60 s (parked at the G2 of fix-red-ids-and-qa-commands, 2026-11-29; then the change slim-test-layers)
 - estimate: large, $12-22, 25-50 min; a rule change and 73 test cuts, each proven by a mutation
 - origin: review-test-suite (P2: AR-F01, C-F01, C-F04, C-F06 to C-F09), 2026-11-28
 - why: `.claude/rules/testing.md` says how each layer runs, not what it must check, so feature changes wrote their scenarios again end-to-end (flexible due 24 tests, priority 16); add the layer rule (end-to-end checks only what the installed process adds), then cut the 72 duplicated end-to-end tests and one concurrency subset, fix the vacuous end-to-end checks and share their helpers; each cut's remaining test and mutation are in `docs/reviews/test-suite/2026-11-28-cuts.md`; about $0.10-0.40 per change and 4.4 s per gate run; `test_cli.py`'s one-for-one copies of behavior scenarios belong here too
@@ -201,7 +189,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-78 Run the gate's pytest in parallel workers (pytest-xdist, development only)
 - kind: decision
-- trigger: the change speed-up-test-suite (wave 2 of the plan, placed at the CLOSE of review-test-suite, 2026-11-28), after B-79
+- trigger: the gate's `pytest --cov` run reaches 60 s (parked at the G2 of fix-red-ids-and-qa-commands, 2026-11-29; then the change speed-up-test-suite, after B-79)
 - estimate: medium, $8-15, 20-40 min; `/architect decide`, then adoption
 - origin: review-test-suite (P5: AR-F02), 2026-11-28
 - why: the suite runs on one of 16 CPUs; workers in the gate command only (not in `addopts`, which `flow_red.py`'s `-rA` reading needs, RK-07) would bound a gate run by its slowest test, about 30-35 s faster (estimate); it needs an ADR, `pyproject.toml` and `uv.lock`, `scripts/run_gates.py` (Lead-only), the profile and `CLAUDE.md`, the timing upper bounds widened (A-F08's `< 0.6` first), and a fitness test that the gate keeps `--cov`; RK-08's main mitigation
@@ -209,7 +197,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-79 Shorten the tests' real waits, keeping each check
 - kind: tooling
-- trigger: the change speed-up-test-suite (wave 2 of the plan, placed at the CLOSE of review-test-suite, 2026-11-28)
+- trigger: the gate's `pytest --cov` run reaches 60 s (parked at the G2 of fix-red-ids-and-qa-commands, 2026-11-29; then the change speed-up-test-suite)
 - estimate: medium, $5-10, 15-30 min; test edits with a mutation each
 - origin: review-test-suite (P6: A-F02, A-F03, A-F04, A-F06, A-F08, C-F02), 2026-11-28
 - why: the QA runner's lock, signal and timeout tests and the gate-order test wait real time, and the real-timeout end-to-end test waits 2 s past `tq`'s 5 s (the user kept that test at G2, shortened); the waits, the cut and the mutations are in `docs/reviews/test-suite/2026-11-28-cuts.md`; about 9 s per gate run
@@ -217,7 +205,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-80 Test a script through `main(argv)` in-process, with one subprocess test per script
 - kind: tooling
-- trigger: the change speed-up-test-suite (wave 2 of the plan, placed at the CLOSE of review-test-suite, 2026-11-28)
+- trigger: the gate's `pytest --cov` run reaches 60 s (parked at the G2 of fix-red-ids-and-qa-commands, 2026-11-29; then the change speed-up-test-suite)
 - estimate: medium, $6-12, 15-30 min; a rule in `testing.md` and three watched test files
 - origin: review-test-suite (P7: AR-F06, A-F01, A-F05, B-F01), 2026-11-28
 - why: coverage adds about 13 s, about 6 s of it in tests that start scripts as measured subprocesses (`test_lane_fingerprint.py`, `test_review_diff.py`, `test_claude_guard.py`); in-process calls keep every check and let coverage contexts see those arcs; about 6 s per gate run
@@ -225,7 +213,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-81 Small cuts in the QA and workflow tests
 - kind: tooling
-- trigger: the change speed-up-test-suite (wave 2 of the plan, placed at the CLOSE of review-test-suite, 2026-11-28)
+- trigger: the gate's `pytest --cov` run reaches 60 s (parked at the G2 of fix-red-ids-and-qa-commands, 2026-11-29; then the change speed-up-test-suite)
 - estimate: small, $1-3, 5-15 min
 - origin: review-test-suite (P8: A-F07, A-F11, and A-F09's second half), 2026-11-28
 - why: six venv start-up cases whose set is checked in-process, three tests whose checks another test makes in full, and the runner-level sandbox-variable cases now that the sandbox test holds every refused variable (closed at review-test-suite); 7 to 10 tests, about 0.75 s
@@ -233,7 +221,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-82 Trim the guard tables: values checked twice and cases that cannot fail on their rule
 - kind: tooling
-- trigger: the change slim-test-layers (wave 2 of the plan, placed at the CLOSE of review-test-suite, 2026-11-28)
+- trigger: the gate's `pytest --cov` run reaches 60 s (parked at the G2 of fix-red-ids-and-qa-commands, 2026-11-29; then the change slim-test-layers)
 - estimate: medium, $5-10, 15-30 min; watched test files
 - origin: review-test-suite (P9: B-F02, B-F04 to B-F08, B-F10 to B-F12), 2026-11-28
 - why: 815 guard tests are 23% of the suite; every distinct value of an allowlist keeps its case, but 159 ids repeat a value in a second mode or a second table, or are denied by another rule; the user declined B-F03 (the protected-script cases stay); rows and mutations in `docs/reviews/test-suite/2026-11-28-cuts.md`
@@ -241,7 +229,7 @@ not work in progress (that is an OpenSpec change).
 
 ### B-83 Make the weak guard and sandbox tests able to fail
 - kind: tooling
-- trigger: the change slim-test-layers (wave 2 of the plan, placed at the CLOSE of review-test-suite, 2026-11-28)
+- trigger: the gate's `pytest --cov` run reaches 60 s (parked at the G2 of fix-red-ids-and-qa-commands, 2026-11-29; then the change slim-test-layers)
 - estimate: small, $2-4, 10-20 min
 - origin: review-test-suite (P10: B-F09, B-F14, A-F12), 2026-11-28
 - why: operator rows other rules deny anyway, ruff option rows whose value reads as a path outside the lane (adding `--config` would pass every test), and a schema-version test that pins a literal; each fix has a mutation that survives today
@@ -277,31 +265,44 @@ not work in progress (that is an OpenSpec change).
   - F-02: due-preview does not say what `tq when` with no words does; add, for example, a usage error with exit status 2, as the code does today, which QA can confirm.
 - added: 2026-11-28
 
-### B-87 The red task cannot match a parametrized test id that holds a space
+### B-90 The code reviewer reads far more than the diff it reviews
 - kind: tooling
-- trigger: the change fix-red-ids-and-qa-commands (wave 2 of the grooming plan of 2026-11-29)
-- estimate: small, $2-5, 10-20 min; a fix to the red judge's reading of pytest's summary, with its test
-- origin: tune-test-engineer-briefs, BUILD (Lead), 2026-11-29
-- why: `flow.py red` reported `MISSING (no test ran)` for each `test_each_problem_is_reported_alone[no heading]`-style id passed with `--passing`, although pytest ran and passed them: the judge seems to split the summary lines on spaces; the Lead had to check those tests by hand and run the mutations outside the task, which ADR-23 meant to save (RK-07 is the related risk)
+- trigger: retro R-06 (measure the code reviewer's context and files read per run), or the first change whose code review passes 1 USD per run, whichever comes first
+- estimate: small, $3-6, 15-30 min; the reviewer's brief and agent file (what to read, when to widen), measured against its runs
+- origin: fix-red-ids-and-qa-commands, G2 (the user), 2026-11-29
+- why: the user: "it looks like code reviewer still reaches for far more content that it actually needs to review (still inefficient localization instructions or diffs?)"; in this change its two runs used 1,167,721 tokens ($2.05, $1.02 per run), against 441,679 for the prompt auditor's two runs, and each listed several widenings (whole files, other tests) beyond the diff; find whether the brief, the diff (full files instead of hunks) or the agent file's reading rules cause it
 - added: 2026-11-29
 
-### B-88 Give the QA engineer a table of the commands its hook denies, with replacements
+### B-91 Delete the real-data guard that no hook runs
 - kind: tooling
-- trigger: the change fix-red-ids-and-qa-commands (wave 2 of the grooming plan of 2026-11-29), or the next change that edits `.claude/agents/qa-engineer.md`, whichever comes first
-- estimate: small, $2-4, 10-15 min; a table in the QA agent file, and the `qa-bash` mode in `tests/unit/test_maker_commands.py`
-- origin: tune-test-engineer-briefs, VERIFY (QA engineer, run R-21), 2026-11-29
-- why: the QA hook refused `git -C <dir> diff` and a `cd` chained with `&&` before a read-only command; plain `git diff --stat HEAD -- <paths>` worked; the makers got such a table in this change (L-44), and the same table, tested against the QA guard, would save QA's denied calls
-- added: 2026-11-29
-
-### B-89 The real-data guard runs the product against a test database instead of asking
-- kind: tooling
-- trigger: the change fix-red-ids-and-qa-commands (added at its PROPOSE, 2026-11-29, on the user's request)
-- estimate: small, $3-6, 10-20 min; the real-database mode rewrites the command instead of asking, asks only for the real data home, with its tests and the safety docs
-- origin: fix-red-ids-and-qa-commands, PROPOSE (the user), 2026-11-29
-- why: the guard asked the user again about a Lead command that only held the product command inside Python strings, a third time after L-20 and L-43; the user: "Can you just create a separate database solely for testing purposes!?" (L-45); a command the guard reads as running the product now runs with `XDG_DATA_HOME` set to a dedicated test data home, so the real database is never reached by default and nothing asks
+- trigger: the first light-lane slot after the product change that follows fix-red-ids-and-qa-commands (accepted at its G2, 2026-11-29)
+- estimate: medium, $6-12, 20-40 min; a deletion: the real-database mode of `scripts/claude_guard.py`, `scripts/guard_real_data.py`, `scripts/guard_embedded.py`, `scripts/guard_python.py`, the product reading in `scripts/guard_shell.py`, and their tests (about 500 script and 700 test lines), with the profile, `STRUCTURE.md` and the protected-scripts list
+- origin: fix-red-ids-and-qa-commands, G2 (the user accepted the Lead's recommendation), 2026-11-29
+- why: the user turned the real-data hook off (L-47), so this code is dead; the code review's rerun left one major finding in it (an empty variable used as the data home passes as safe), which goes with it
 - added: 2026-11-29
 
 ## Done
+
+### B-87 The red task cannot match a parametrized test id that holds a space
+- kind: tooling
+- estimate: small, $2-5, 10-20 min; a fix to the red judge's reading of pytest's summary, with its test
+- closed: change 2026-11-29-fix-red-ids-and-qa-commands
+- commits: 6f1ba0e482cddb1bc8b3286fc9f3155cd0058fee
+- date: 2026-11-29
+
+### B-88 Give the QA engineer a table of the commands its hook denies, with replacements
+- kind: tooling
+- estimate: small, $2-4, 10-15 min; a table in the QA agent file, and the `qa-bash` mode in `tests/unit/test_maker_commands.py`
+- closed: change 2026-11-29-fix-red-ids-and-qa-commands
+- commits: 6f1ba0e482cddb1bc8b3286fc9f3155cd0058fee
+- date: 2026-11-29
+
+### B-89 The real-data guard runs the product against a test database instead of asking
+- kind: tooling
+- estimate: small, $3-6, 10-20 min; the real-database mode rewrites the command instead of asking, asks only for the real data home, with its tests and the safety docs
+- closed: change 2026-11-29-fix-red-ids-and-qa-commands
+- commits: 6f1ba0e482cddb1bc8b3286fc9f3155cd0058fee
+- date: 2026-11-29
 
 ### B-74 Brief the test engineer with the files, design sections and signatures it needs
 - kind: tooling

@@ -249,4 +249,4 @@ acd4a3abc08da75c3,2026-11-29,fix-red-ids-and-qa-commands,qa-engineer,claude-haik
 adf4282ff9f457a3f,2026-11-29,fix-red-ids-and-qa-commands,code-reviewer,claude-opus-5-5,high,7,18,53963,0,223686,16697,0,0.648564
 aeb74aea2909fafcd,2026-11-29,fix-red-ids-and-qa-commands,prompt-auditor,claude-opus-5-5,high,8,20,49263,0,252004,9305,0,0.482896
 aed948da0d3acf584,2026-11-29,fix-red-ids-and-qa-commands,test-engineer,claude-sonnet-5-5,low,5,12,21869,0,65492,2663,0,0.087876
-cf47f03c-0e64-44c5-b3b6-94ee262bebd1,2026-11-29,session,lead,claude-opus-5-5,high,140,318,0,292912,28491606,147912,0,11.001129
+cf47f03c-0e64-44c5-b3b6-94ee262bebd1,2026-11-29,session,lead,claude-opus-5-5,high,158,358,0,317846,34641410,166198,0,12.796442
