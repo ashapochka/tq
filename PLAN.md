@@ -2,22 +2,21 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-11-30,
-at the close of settle-database-failures.
+at the close of speed-up-test-suite.
 
 ## At a glance
 
-- **Next:** speed-up-test-suite (B-78 to B-81), brought ahead of its wave by the watch rule
-  below. Waves 1 and 2 are done, and so is settle-database-failures.
+- **Next:** slim-test-layers (B-75, B-82, B-83). The user asked for all of wave 4 in one
+  unattended run (L-51), so the rest of wave 4 comes before the rest of wave 3. Waves 1
+  and 2 are done, and so are settle-database-failures and speed-up-test-suite.
 - **Then:**
-  1. the rest of wave 3 (spec gaps), from polish-cli-wording;
-  2. the rest of wave 4 (testing improvements).
-- **To do:** 7 changes, $123-227 and 197-460 minutes from G1 to G2, PROPOSE not included.
-- **Open defect:** D-13 (wrong), fixed in settle-database-failures; QA verifies it at the
-  next QA run (B-97, in polish-cli-wording at the latest).
+  1. the rest of wave 4: tidy-test-support, improve-qa-runner;
+  2. the rest of wave 3 (spec gaps), from polish-cli-wording.
+- **To do:** 6 changes, $96-179 and 155-365 minutes from G1 to G2, PROPOSE not included.
+- **Open defects:** none (QA verified D-13 in speed-up-test-suite).
 - **Parked:** 6 items, each with when it comes back.
-- **Watch:** the gate's `pytest --cov` run reached 60 to 66 s in settle-database-failures,
-  so the rule fired: speed-up-test-suite is next, ahead of the rest of wave 3. The other
-  wave 4 rows keep their place.
+- **Watch:** the gate's `pytest --cov` run is about 15 s on parallel workers (ADR-26).
+  B-98 (area test sets) comes back if it passes 30 s.
 
 ## How the plan is kept
 
@@ -50,18 +49,19 @@ Small tooling fixes: a failing test, the gates, one code review and a commit
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
 | 4 | settle-database-failures | B-68, B-71, B-85 | done (2026-11-30, a0ff641) | medium | 20-38 | 40-80 | A damaged, newer or blocked database gets its scenario and advice and names its file (fixes D-11); whether a reader waits for a write lock is decided; the data location and its `/mnt` refusal completed |
-| 5 | polish-cli-wording | B-93, B-61, B-63, B-86, B-97 | planned | large | 23-44 | 32-70 | `render.py` and `cli/parsers.py` split by job first (RK-12); then the wording polish, the prompts on standard error, five small code points, and `tq --help`, an unknown command and a bare `tq when` specified |
+| 5 | polish-cli-wording | B-93, B-61, B-63, B-86 | planned | large | 22-42 | 30-65 | `render.py` and `cli/parsers.py` split by job first (RK-12); then the wording polish, the prompts on standard error, five small code points, and `tq --help`, an unknown command and a bare `tq when` specified |
 | 6 | close-spec-gaps | B-69 | planned | medium | 8-16 | 15-40 | The views' tie order, rules stated twice and error-message checks from the review of 2026-11-28 |
 | 7 | split-due-expressions | B-01 | planned | large | 25-45 | 25-70 | The due-expression grammar becomes its own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
 
 ## Wave 4: testing improvements
 
-Each row also starts early if the gate's `pytest --cov` run reaches 60 s.
+The user asked on 2026-11-30 for this whole wave in one unattended run (L-51), ahead of
+the rest of wave 3.
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 8 | speed-up-test-suite | B-78, B-79, B-80, B-81 | in progress (2026-11-30) | large | 26-46 | 40-90 | Parallel test workers in a full gate (ADR-26; area sets parked as B-98), shorter real waits, scripts tested in-process |
-| 9 | slim-test-layers | B-75, B-82, B-83 | planned | large | 18-32 | 25-60 | Each check at the lowest layer that can make it, the duplicated end-to-end tests cut, the guard tables trimmed, the weak tests made able to fail |
+| 8 | speed-up-test-suite | B-78, B-79, B-80, B-81 | done (2026-11-30, 1b93b3f) | large | 26-46 | 40-90 | Parallel test workers in a full gate (ADR-26; area sets parked as B-98), shorter real waits, scripts tested in-process |
+| 9 | slim-test-layers | B-75, B-82, B-83 | next | large | 18-32 | 25-60 | Each check at the lowest layer that can make it, the duplicated end-to-end tests cut, the guard tables trimmed, the weak tests made able to fail |
 | 10 | tidy-test-support | B-77, B-48, B-96 | planned | medium | 13-26 | 30-70 | One shared CLI runner, git helper, QA fakes and hook payloads; layer tests that check the allowed edges |
 | 11 | improve-qa-runner | B-92 | planned | medium | 10-18 | 30-60 | The QA runner gives a command a pseudo-terminal, makes a database of N tasks and writes IDs of N digits |
 
@@ -86,6 +86,12 @@ Each row also starts early if the gate's `pytest --cov` run reaches 60 s.
 The latest first. Earlier entries, from 2026-11-27 on, are in the version of this file at
 commit d68597a (`git show d68597a:PLAN.md`).
 
+- 2026-11-30, CLOSE of speed-up-test-suite (1b93b3f), accepted by the Lead under L-51:
+  - B-78 to B-81 done, and B-97 (QA verified D-13); $13.31 and 46 minutes against $26-46
+    and 40-90; the gate's pytest went from 66.7 s to about 15 s (ADR-26);
+  - B-98 (the area test sets, ADR-26 step 2) is new and parked until the gate passes 30 s;
+  - the user asked for the whole of wave 4 in one run, so slim-test-layers is next, ahead
+    of polish-cli-wording, whose row lost B-97 ($1-2 and 2-5 minutes less).
 - 2026-11-30, CLOSE of settle-database-failures (a0ff641):
   - B-68, B-71 and B-85 done, with D-11; $17.17 and 115 minutes against $20-38 and 40-80;
   - D-13, found and fixed in the change, waits for QA's verification: B-97, placed in
@@ -144,3 +150,4 @@ commit d68597a (`git show d68597a:PLAN.md`).
 | add-task-notifications | 2026-11-30 | f072391 | B-70, B-07 |
 | delete-real-data-guard | 2026-11-30 | 9df6c09 | B-91 |
 | settle-database-failures | 2026-11-30 | a0ff641 | B-68, B-71, B-85 |
+| speed-up-test-suite | 2026-11-30 | 1b93b3f | B-78, B-79, B-80, B-81, B-97 |

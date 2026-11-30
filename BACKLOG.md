@@ -104,38 +104,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the CLI runner helper is written six times, `git()` three times with three environments, `run_one()` and the hook payloads twice; one git helper must shut out the developer's git configuration (`HOME`, `GIT_CONFIG_NOSYSTEM`, `GIT_CONFIG_GLOBAL`), which `tests/unit/test_review_diff.py` does not today (QS-05), with a fitness test that every git-writing test goes through it; `testing.md` names the helpers so briefs can point to them; also `os.system("chmod -R …")` in `tests/unit/qa/test_runner.py` and the checker logic inside `tests/unit/test_qa_files.py`
 - added: 2026-11-28
 
-### B-78 Run the gate's pytest faster: parallel workers (pytest-xdist, development only) and test sets that run only when their own area changes
-- kind: decision
-- trigger: the change speed-up-test-suite (wave 4 of the grooming plan of 2026-11-29), or the gate's `pytest --cov` run reaches 60 s (57-58 s on 2026-11-29), whichever comes first
-- estimate: large, $14-26, 30-60 min; `/architect decide`, then adoption; the area sets add the test layout move and per-area coverage
-- origin: review-test-suite (P5: AR-F02), 2026-11-28; the user's request of 2026-11-29 (area sets)
-- why: the suite runs on one of 16 CPUs; workers in the gate command only (not in `addopts`, which `flow_red.py`'s `-rA` reading needs, RK-07) would bound a gate run by its slowest test, about 30-35 s faster (estimate); it needs an ADR, `pyproject.toml` and `uv.lock`, `scripts/run_gates.py` (Lead-only), the profile and `CLAUDE.md`, the timing upper bounds widened (A-F08's `< 0.6` first), and a fitness test that the gate keeps `--cov`; RK-08's main mitigation; added at the user's request during reopen-and-purge, 2026-11-29: the tests of the tooling (scripts, hooks and the other team tools), the tests of the product and the tests of the docs and records are kept apart, and each set runs only when its own area changes (product tests on a change under `src/`, tooling tests on a change to `scripts/`, the hooks or `.claude/`, doc tests on a change to the docs and records); the decision must say how the 100% branch coverage gate of `src/` and `scripts/` (ADR-18) holds when a run skips a set (per-area coverage, or a full run before archive), which tests belong to two areas (the architecture and traceability checks), and how the red and green tasks (ADR-23) pick the sets
-- added: 2026-11-28
-
-### B-79 Shorten the tests' real waits, keeping each check
-- kind: tooling
-- trigger: the change speed-up-test-suite (wave 4 of the grooming plan of 2026-11-29), or the gate's `pytest --cov` run reaches 60 s, whichever comes first
-- estimate: medium, $5-10, 15-30 min; test edits with a mutation each
-- origin: review-test-suite (P6: A-F02, A-F03, A-F04, A-F06, A-F08, C-F02), 2026-11-28
-- why: the QA runner's lock, signal and timeout tests and the gate-order test wait real time, and the real-timeout end-to-end test waits 2 s past `tq`'s 5 s (the user kept that test at G2, shortened); the waits, the cut and the mutations are in `docs/reviews/test-suite/2026-11-28-cuts.md`; about 9 s per gate run
-- added: 2026-11-28
-
-### B-80 Test a script through `main(argv)` in-process, with one subprocess test per script
-- kind: tooling
-- trigger: the change speed-up-test-suite (wave 4 of the grooming plan of 2026-11-29), or the gate's `pytest --cov` run reaches 60 s, whichever comes first
-- estimate: medium, $6-12, 15-30 min; a rule in `testing.md` and three watched test files
-- origin: review-test-suite (P7: AR-F06, A-F01, A-F05, B-F01), 2026-11-28
-- why: coverage adds about 13 s, about 6 s of it in tests that start scripts as measured subprocesses (`test_lane_fingerprint.py`, `test_review_diff.py`, `test_claude_guard.py`); in-process calls keep every check and let coverage contexts see those arcs; about 6 s per gate run
-- added: 2026-11-28
-
-### B-81 Small cuts in the QA and workflow tests
-- kind: tooling
-- trigger: the change speed-up-test-suite (wave 4 of the grooming plan of 2026-11-29), or the gate's `pytest --cov` run reaches 60 s, whichever comes first
-- estimate: small, $1-3, 5-15 min
-- origin: review-test-suite (P8: A-F07, A-F11, and A-F09's second half), 2026-11-28
-- why: six venv start-up cases whose set is checked in-process, three tests whose checks another test makes in full, and the runner-level sandbox-variable cases now that the sandbox test holds every refused variable (closed at review-test-suite); 7 to 10 tests, about 0.75 s
-- added: 2026-11-28
-
 ### B-82 Trim the guard tables: values checked twice and cases that cannot fail on their rule
 - kind: tooling
 - trigger: the change slim-test-layers (wave 4 of the grooming plan of 2026-11-29), or the gate's `pytest --cov` run reaches 60 s, whichever comes first
@@ -218,14 +186,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: `WINDOWS_MOUNT_LOCATION` is `/mnt/c/tq-test-data-must-never-be-created`, a real folder on the Windows drive that the user may create; when the Lead's mutation turned the `/mnt` refusal off, the scenarios created `C:\tq-test-data-must-never-be-created\tq\tq.db`, which the user had to remove by hand (Claude Code refuses to remove a folder at the top of a drive); a location directly under `/mnt` that is not a drive (such as `/mnt/tq-test-no-such-drive/data`) cannot be created by the user, since `/mnt` belongs to root, so a broken refusal still fails the tests without writing anything
 - added: 2026-11-30
 
-### B-97 QA verifies the fix of D-13 (a newer database under another program's write lock)
-- kind: code
-- trigger: the next QA run (`/qa`), at the latest in the change polish-cli-wording (wave 3 of the grooming plan of 2026-11-29)
-- estimate: small, $1-2, 2-5 min; one scenario (QA-149) in the next QA run's pack
-- origin: settle-database-failures, CLOSE, 2026-11-30
-- why: D-13 was found by QA R-25 and fixed in settle-database-failures (the schema version is now checked before the switch to write-ahead-log mode); its scenario QA-149 passed in the scripted pass of the fixes task, but the QA engineer has not yet verified the fix; the next QA run checks QA-149 and marks D-13 `verified`, then this item closes
-- added: 2026-11-30
-
 ### B-98 Area test sets in the `green` task, with a full gate at VERIFY (ADR-26 step 2)
 - kind: tooling
 - trigger: parked at speed-up-test-suite (L-49); comes back when the gate's pytest line is above 30 s as the median of 3 runs, or a time box overruns on the gate (ADR-26, decision 3)
@@ -235,6 +195,41 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-11-30
 
 ## Done
+
+### B-78 Run the gate's pytest faster: parallel workers (pytest-xdist, development only) and test sets that run only when their own area changes
+- kind: decision
+- estimate: large, $14-26, 30-60 min; `/architect decide`, then adoption; the area sets add the test layout move and per-area coverage
+- closed: change 2026-11-30-speed-up-test-suite
+- commits: 1b93b3f78a327df2b18507ad6390d4ba390b375f
+- date: 2026-11-30
+
+### B-79 Shorten the tests' real waits, keeping each check
+- kind: tooling
+- estimate: medium, $5-10, 15-30 min; test edits with a mutation each
+- closed: change 2026-11-30-speed-up-test-suite
+- commits: 1b93b3f78a327df2b18507ad6390d4ba390b375f
+- date: 2026-11-30
+
+### B-80 Test a script through `main(argv)` in-process, with one subprocess test per script
+- kind: tooling
+- estimate: medium, $6-12, 15-30 min; a rule in `testing.md` and three watched test files
+- closed: change 2026-11-30-speed-up-test-suite
+- commits: 1b93b3f78a327df2b18507ad6390d4ba390b375f
+- date: 2026-11-30
+
+### B-81 Small cuts in the QA and workflow tests
+- kind: tooling
+- estimate: small, $1-3, 5-15 min
+- closed: change 2026-11-30-speed-up-test-suite
+- commits: 1b93b3f78a327df2b18507ad6390d4ba390b375f
+- date: 2026-11-30
+
+### B-97 QA verifies the fix of D-13 (a newer database under another program's write lock)
+- kind: code
+- estimate: small, $1-2, 2-5 min; one scenario (QA-149) in the next QA run's pack
+- closed: change 2026-11-30-speed-up-test-suite
+- commits: 1b93b3f78a327df2b18507ad6390d4ba390b375f
+- date: 2026-11-30
 
 ### B-68 Give a damaged task database its own scenario and advice
 - kind: spec
