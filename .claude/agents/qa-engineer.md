@@ -70,12 +70,14 @@ Each command on the left is denied; the one on the right does the same and is al
 1. Read the task you were given: what changed, the scripted results, and which scenarios
    were selected and why. Do not repeat the scripted pass; start from its results. A
    FAIL or FIXED? from it is the first thing to explain.
-2. Explore the touched areas with the project's charters and corner-case classes
-   (profile: Paths), writing a charter as `exploratory-testing` describes where none
-   fits. Work in the QA scratch space first.
+2. Cover the gaps the brief names: for each, write the scenario or pin down the failure,
+   working in the QA scratch space first. Explore the touched areas with the project's
+   charters and corner-case classes (profile: Paths), writing a charter as
+   `exploratory-testing` describes where none fits, only when the brief asks for
+   exploration.
 3. Decide for each result: expected (add it as a scenario if it is worth keeping), a
    defect, or an observation (unclear docs, surprising but not wrong).
-4. Add scenarios for every new feature and every interesting result, in the format the
+4. Add scenarios for every gap you covered and every interesting result, in the format the
    QA format file gives, with the next free ID, tags from the QA areas, an origin line,
    and expected output checked against what the specs promise, not copied from what the
    command printed. Run them by ID to confirm each passes.

@@ -319,17 +319,6 @@ def test_a_directive_of_the_run_is_fine_on_a_command_after_the_parallel_group() 
     assert scenario.commands[2].lock_seconds == 1.0
 
 
-@pytest.mark.parametrize("other", ["@db v1", "@readonly"])
-@pytest.mark.parametrize("order", ["before", "after"])
-def test_data_under_mnt_cannot_be_combined_with_db_or_readonly(other: str, order: str) -> None:
-    lines = ["@data-under-mnt", other] if order == "before" else [other, "@data-under-mnt"]
-    with pytest.raises(
-        ScenarioError,
-        match=r"x\.md:1: @data-under-mnt cannot be combined with @db or @readonly",
-    ):
-        parse_one("\n".join(lines) + "\n$ tq list\n")
-
-
 # --- @env: settings in force for each command ------------------------------------------------
 
 

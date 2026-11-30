@@ -11,7 +11,8 @@ NUMBER = re.compile(r"\d+(\.\d+)?")
 # the value, so every bad escape (a lone trailing backslash included) is found and refused.
 ESCAPE = re.compile(r"\\(x(?P<hex>[0-9a-fA-F]{2})|.?)", re.DOTALL)
 SIMPLE_ESCAPES = {"n": "\n", "t": "\t", "\\": "\\"}
-DB_KINDS = {"v1", "v2", "new", "corrupt", "empty", "newer", "directory"}
+DB_KINDS = {"v1", "v2", "new", "corrupt", "empty", "newer", "directory", "damaged"}
+TASKS = re.compile(r"tasks ([1-9][0-9]*)")  # the value of @db tasks N
 SIGNALS = ("INT", "TERM", "HUP", "KILL")
 
 
@@ -31,9 +32,7 @@ def apply_directive(scenario: Scenario, line: str, where: str, pending: Pending)
     )
     if not known:
         raise ScenarioError(f"{where}: unknown directive or bad value: {line!r}")
-    if scenario.data_under_mnt and (scenario.db or scenario.readonly):
-        heading = f"{scenario.source}:{scenario.line}"
-        raise ScenarioError(f"{heading}: @data-under-mnt cannot be combined with @db or @readonly")
+    _check_clashes(scenario)
 
 
 def _input_directive(
@@ -62,6 +61,8 @@ def _run_directive(name: str, value: str, pending: Pending) -> bool:
         pending.lock_seconds = float(value)
     elif name == "keep-wal" and not value:
         pending.keep_wal = True
+    elif name == "tty" and not value:
+        pending.tty = True
     elif name == "signal":
         words = value.split(" ")
         if len(words) != 2 or words[0] not in SIGNALS or not NUMBER.fullmatch(words[1]):
@@ -73,18 +74,55 @@ def _run_directive(name: str, value: str, pending: Pending) -> bool:
 
 
 def _setup_directive(scenario: Scenario, name: str, value: str) -> bool:
-    """Apply ``@known``, ``@db``, ``@readonly`` or ``@data-under-mnt``; False if none."""
+    """Apply a directive that sets up the scenario's world; False if it is none."""
     if name == "known":
         scenario.known = value
-    elif name == "db" and value in DB_KINDS:
-        scenario.db = value
+    elif name == "db":
+        return _db_directive(scenario, value)
+    elif name == "fake-powershell" and value in ("", "fail"):
+        scenario.fake_powershell = value or "ok"
     elif name == "readonly" and not value:
         scenario.readonly = True
+    elif name == "noenter" and not value:
+        scenario.noenter = True
     elif name == "data-under-mnt" and not value:
         scenario.data_under_mnt = True
+    elif name == "data-link-to-mnt" and not value:
+        scenario.data_link_to_mnt = True
     else:
         return False
     return True
+
+
+def _db_directive(scenario: Scenario, value: str) -> bool:
+    """Apply ``@db <kind>`` or ``@db tasks N``; False if the value is neither."""
+    tasks = TASKS.fullmatch(value)
+    if value in DB_KINDS:
+        scenario.db = value
+    elif tasks:
+        scenario.db, scenario.db_tasks = "tasks", int(tasks.group(1))
+    else:
+        return False
+    return True
+
+
+def _check_clashes(scenario: Scenario) -> None:
+    """Refuse the setups that cannot go together.
+
+    Raises:
+        ScenarioError: Naming the scenario's heading.
+    """
+    heading = f"{scenario.source}:{scenario.line}"
+    other_setup = bool(scenario.db or scenario.readonly or scenario.noenter)
+    if scenario.data_under_mnt and (other_setup or scenario.data_link_to_mnt):
+        raise ScenarioError(
+            f"{heading}: @data-under-mnt cannot be combined with "
+            "@db, @readonly, @noenter or @data-link-to-mnt"
+        )
+    if scenario.data_link_to_mnt and other_setup:
+        raise ScenarioError(
+            f"{heading}: @data-link-to-mnt cannot be combined with @db, @readonly or @noenter"
+        )
 
 
 def unescape_stdin(value: str, where: str) -> str:

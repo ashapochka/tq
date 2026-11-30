@@ -24,9 +24,14 @@ in the write-ahead log), ``@signal NAME N`` (send INT, TERM, HUP or KILL to the 
 command after N seconds), ``@parallel N`` (run the next N commands at the same time; only
 their exit status is checked, so follow them with a command that checks the result; no
 @lock, @keep-wal or @signal on them) and ``@stdout-closed`` (run the next command with its
-standard output already closed, as in ``tq list | head -0``).
+standard output already closed, as in ``tq list | head -0``). Also ``@tty`` (the next
+command's standard input is a terminal), ``@db tasks N`` and ``@db damaged``, ``@noenter``
+(no search permission on the data directory), ``@data-link-to-mnt`` (the data directory is
+a link to a missing path under /mnt) and ``@fake-powershell [fail]`` (a fake powershell.exe
+first on PATH).
 A line ``[exit any]`` accepts any exit status. An empty standard-error line is ``!``,
-``! `` or ``! <BLANK>``. In a command, ``<RANGE:1-5>`` stands for ``1 2 3 4 5``.
+``! `` or ``! <BLANK>``. In a command, ``<RANGE:1-5>`` stands for ``1 2 3 4 5`` and
+``<DIGITS:n>`` for a number of n digits.
 """
 
 from __future__ import annotations
@@ -35,6 +40,7 @@ import re
 import shlex
 
 from qa_lib.directives import apply_directive
+from qa_lib.expand import expand_command
 from qa_lib.model import Command, Pending, Scenario, ScenarioError
 
 HEADING = re.compile(r"^## (QA-\d{3,}) (.+?)\s*\[([A-Za-z0-9_, -]+)\]\s*$")
@@ -81,6 +87,7 @@ def _read_line(scenario: Scenario, line: str, where: str, pending: Pending) -> N
         pending.stdin, pending.stdout_closed = None, False
         pending.lock_seconds, pending.keep_wal = None, False
         pending.signal, pending.signal_after = None, 0.0
+        pending.tty = False
     elif line.startswith("@"):
         apply_directive(scenario, line, where, pending)
     elif scenario.commands:
@@ -95,6 +102,10 @@ def _command(line: str, where: str, pending: Pending) -> Command:
     words = _split(line[2:], where)
     if not words or words[0] != "tq":
         raise ScenarioError(f"{where}: a scenario may only run tq, not {line[2:]!r}")
+    try:
+        expand_command(line[2:])  # a bad token is refused now, not when the command runs
+    except ScenarioError as error:
+        raise ScenarioError(f"{where}: {error}") from error
     number = int(where.rsplit(":", 1)[1])
     command = Command(line[2:].strip(), number, pending.stdin, pending.parallel > 0)
     command.stdout_closed = pending.stdout_closed
@@ -102,6 +113,11 @@ def _command(line: str, where: str, pending: Pending) -> Command:
     command.keep_wal = pending.keep_wal
     command.signal, command.signal_after = pending.signal, pending.signal_after
     command.env = dict(pending.env)
+    command.tty = pending.tty
+    if command.tty and (command.parallel or command.stdout_closed):
+        raise ScenarioError(
+            f"{where}: @tty cannot apply to a command run with @parallel or @stdout-closed"
+        )
     if command.parallel and (command.lock_seconds or command.keep_wal or command.signal):
         raise ScenarioError(
             f"{where}: @lock, @keep-wal and @signal cannot apply to a command run with @parallel"

@@ -10,6 +10,7 @@ from qa_lib.locations import SandboxError
 from qa_lib.model import Command, Scenario
 from qa_lib.process import run_command
 from qa_lib.sandbox import (
+    add_fake_powershell,
     build_env,
     check_location,
     created_under_mnt,
@@ -32,6 +33,7 @@ def explore(scenario: Scenario, tq: Path, workdir: Path, timeout: float) -> list
     lines = [f"## {scenario.id} {scenario.title}"]
     try:
         data = data_home(root, scenario)
+        add_fake_powershell(root, scenario)
         prepare(scenario, data, tq, build_env(root, data, scenario.env))
         for command in scenario.commands:
             lines.append(f"$ {command.text}")

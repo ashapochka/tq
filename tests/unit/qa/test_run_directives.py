@@ -2,8 +2,6 @@
 
 import shutil
 import sqlite3
-import stat
-import sys
 import time
 from pathlib import Path
 
@@ -15,7 +13,7 @@ from qa_lib.model import Command, Scenario
 from qa_lib.old_database import build_version_2_database
 from qa_lib.process import run_command
 from qa_lib.sandbox import build_env
-from support.qa_fakes import run_one, scenario
+from support.qa_fakes import fake_command, run_one, scenario
 
 FAKE_TQ = """\
 #!{python}
@@ -67,10 +65,7 @@ elif args[:1] == ["mkdata"]:
 
 @pytest.fixture
 def tq(tmp_path: Path) -> Path:
-    path = tmp_path / "fake-tq"
-    path.write_text(FAKE_TQ.format(python=sys.executable))
-    path.chmod(path.stat().st_mode | stat.S_IEXEC)
-    return path
+    return fake_command(tmp_path / "fake-tq", FAKE_TQ)
 
 
 def sandbox(tmp_path: Path) -> tuple[Path, Path, dict[str, str]]:

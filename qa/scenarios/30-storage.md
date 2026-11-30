@@ -620,3 +620,74 @@ $ tq done 0
 $ tq rm 1 2 3
 ! tq: The data directory <ANY>is under /mnt<ANY>Set XDG_DATA_HOME to a folder on the Linux filesystem<ANY>
 [exit 1]
+
+## QA-176 A damaged task database is reported by every command that reads or changes tasks [storage, errors, list, add, done, rm, undo, purge]
+- origin: R-30, specs failure-reporting (requirement "A damaged task database is reported with the ways to save it": one `tq: ` line that names the file, says it is damaged and unchanged, names `.recover`, a backup and moving it aside; exit 1). The runner makes it with `@db damaged` (the first page intact, the tasks' page overwritten). SQLite's own words are not checked
+@db damaged
+$ tq list
+! tq: The task database <ANY>tq.db is damaged<ANY>It has not been changed.<ANY>.recover<ANY>backup<ANY>aside<ANY>
+[exit 1]
+$ tq add after damage
+! tq: The task database <ANY>tq.db is damaged<ANY>It has not been changed.<ANY>.recover<ANY>backup<ANY>aside<ANY>
+[exit 1]
+$ tq done 1
+! tq: The task database <ANY>tq.db is damaged<ANY>It has not been changed.<ANY>.recover<ANY>backup<ANY>aside<ANY>
+[exit 1]
+$ tq rm 1
+! tq: The task database <ANY>tq.db is damaged<ANY>It has not been changed.<ANY>.recover<ANY>backup<ANY>aside<ANY>
+[exit 1]
+$ tq undo 1
+! tq: The task database <ANY>tq.db is damaged<ANY>It has not been changed.<ANY>.recover<ANY>backup<ANY>aside<ANY>
+[exit 1]
+$ tq purge --yes 1
+! tq: The task database <ANY>tq.db is damaged<ANY>It has not been changed.<ANY>.recover<ANY>backup<ANY>aside<ANY>
+[exit 1]
+
+## QA-177 A damaged task database is reported by the quick check and by the watch loop [storage, errors, watch]
+- origin: R-30, specs failure-reporting (damaged database) and task-reminders (a database watch cannot use is reported as every command reports it, with status 1). The loop prints its start line first here, because the damaged page is found by its first check, not when the file is opened (observation in R-30)
+@db damaged
+$ tq watch --once
+! tq: The task database <ANY>tq.db is damaged<ANY>It has not been changed.<ANY>.recover<ANY>backup<ANY>aside<ANY>
+[exit 1]
+@signal INT 5
+$ tq watch
+! Watching for due tasks every 30 seconds. Press Ctrl-C to stop.
+! tq: The task database <ANY>tq.db is damaged<ANY>It has not been changed.<ANY>.recover<ANY>backup<ANY>aside<ANY>
+[exit 1]
+
+## QA-178 A data folder that cannot be entered is reported by list, add, done and both watch checks [storage, errors, list, add, done, watch]
+- origin: R-30, specs failure-reporting (requirement "A data location that cannot be entered is reported": the exact line with the data location's path, exit 1). The runner's `@noenter` gives the folder mode 0o600 (no search permission); the scenario checks the messages only, not that nothing changed, since the runner restores the folder only at the end
+@db tasks 3
+@noenter
+$ tq list
+! tq: Cannot open the data folder <ANY>: permission denied. Check that you may open that folder and read and write the files in it.
+[exit 1]
+$ tq add first
+! tq: Cannot open the data folder <ANY>: permission denied. Check that you may open that folder and read and write the files in it.
+[exit 1]
+$ tq done 1
+! tq: Cannot open the data folder <ANY>: permission denied. Check that you may open that folder and read and write the files in it.
+[exit 1]
+$ tq watch --once
+! tq: Cannot open the data folder <ANY>: permission denied. Check that you may open that folder and read and write the files in it.
+[exit 1]
+@signal INT 5
+$ tq watch
+! tq: Cannot open the data folder <ANY>: permission denied. Check that you may open that folder and read and write the files in it.
+[exit 1]
+
+## QA-179 A data location that is a link to /mnt is refused by list, add, done and the quick check [storage, errors, list, add, done, watch]
+- origin: R-30, specs failure-reporting (requirement "A data location under /mnt is refused", scenario "Data location linked to a Windows mount refused": the link is named, nothing is created at the folder it points to). The runner's `@data-link-to-mnt` makes the link to `/mnt/tq-qa-<name>`, which does not exist and must not be created
+@data-link-to-mnt
+$ tq list
+! tq: The data directory <ANY>is under /mnt<ANY>Set XDG_DATA_HOME to a folder on the Linux filesystem<ANY>
+[exit 1]
+$ tq add first
+! tq: The data directory <ANY>is under /mnt<ANY>Set XDG_DATA_HOME to a folder on the Linux filesystem<ANY>
+[exit 1]
+$ tq done 1
+! tq: The data directory <ANY>is under /mnt<ANY>Set XDG_DATA_HOME to a folder on the Linux filesystem<ANY>
+[exit 1]
+$ tq watch --once
+! tq: The data directory <ANY>is under /mnt<ANY>Set XDG_DATA_HOME to a folder on the Linux filesystem<ANY>
+[exit 1]

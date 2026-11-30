@@ -481,3 +481,12 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - evidence: the user: "I want you to cover the entire wave 4 at one run while I am busy with something else. So first do a good interview if needed to ask me about anything relevent and then you will on wave 4 by yourself"; in the interview the user chose: the Lead approves G1 and accepts G2 of each change itself and closes it (commit, archive, commit); an escalation that is reversible and inside the wave takes the Lead's recommendation and is listed under "Decisions made for you"; the architect decides how the coverage gate holds when an area's test set is skipped (B-78); no spending cap; wave 4 held four changes estimated at $67-122 and 125-280 min; at R-06, compare the wave's cost, time and escaped findings with those estimates, and ask the user whether any decision the Lead made alone had to be undone; to reproduce on a new project: when the user asks for an unattended run, interview first, record which gates the Lead may pass alone and how escalations are handled, keep every acceptance report as if the user would read it, and measure decisions the user later reverses
 - applied in:
   - core: `docs/team/roster.md` (Standing authorizations, the wave-4 entry)
+
+## L-52 Do not give the QA engineer on haiku open exploration
+- kind: user-correction
+- status: applied
+- since: 2026-11-30, the VERIFY of improve-qa-runner (wave 4, L-51)
+- evidence: the user: "you seem to have given qa engineer the task of exploration during this run. It's too limited to do fast efficient explorations, you should not charge agents running on haiku with exploration tasks"; in wave 4 every QA brief asked the haiku QA engineer to explore: runs took 13 to 15 minutes in the first three changes, and R-30 (improve-qa-runner) took about 109 minutes and 242 tool calls against a 20-minute time box; the exploration also produced false leads the Lead had to check (R-28 said QA-017 would fail from 1 December; it had checked titles only since R-25) and grew the scripted pack from about 333 s to 541 s
+- applied in:
+  - core: `.claude/agents/qa-engineer.md` (What you do on each run, step 2: cover the gaps the brief names; explore only when the brief asks)
+  - adapter: `.claude/commands/qa.md` (step 2: the Lead names the gaps to cover; no open exploration on haiku); on a new project: the QA command's brief names the gaps for a QA agent on the cheapest tier and asks for exploration only on a tier the roster raises it to; measure: the QA run's minutes and tool calls against its time box

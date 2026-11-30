@@ -2,20 +2,18 @@
 
 from __future__ import annotations
 
-import os
 import shlex
-import signal
 import sqlite3
-import subprocess
 import threading
 import time
 from collections.abc import Iterator
 from contextlib import AbstractContextManager, ExitStack, contextmanager
 from pathlib import Path
 
-from qa_lib.expand import expand_ranges
+from qa_lib.expand import expand_command
 from qa_lib.locations import SandboxError, database_path
 from qa_lib.model import Command
+from qa_lib.spawn import spawn
 
 
 def exit_status(returncode: int) -> int:
@@ -141,59 +139,12 @@ def run_command(
         subprocess.TimeoutExpired: If it does not finish in ``timeout`` seconds.
         SandboxError: If @lock or @keep-wal finds no usable task database.
     """
-    words = [str(tq), *shlex.split(expand_ranges(command.text))[1:]]
+    words = [str(tq), *shlex.split(expand_command(command.text))[1:]]
     db = database_path(data)
     with ExitStack() as stack:
         if command.lock_seconds is not None:
             _hold(stack, held_write_lock(db, command.lock_seconds), command, "@lock", db)
         if command.keep_wal:
             _hold(stack, kept_write_ahead_log(db), command, "@keep-wal", db)
-        return _spawn(words, command, env, cwd, timeout)
-
-
-def _closed_output() -> int:
-    """The write end of a pipe with no reader."""
-    reader, writer = os.pipe()
-    os.close(reader)
-    return writer
-
-
-def _spawn(
-    words: list[str], command: Command, env: dict[str, str], cwd: Path, timeout: float
-) -> tuple[int, list[str], list[str]]:
-    """Start the process, send its signal on time and collect what it printed."""
-    closed = _closed_output() if command.stdout_closed else None
-    try:
-        with subprocess.Popen(
-            words,
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE if closed is None else closed,
-            stderr=subprocess.PIPE,
-            text=True,
-            env=env,
-            cwd=cwd,
-        ) as process:
-            timer = _signal_timer(process, command)
-            try:
-                out, err = process.communicate(command.stdin or "", timeout=timeout)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                process.communicate()
-                raise
-            finally:
-                if timer is not None:
-                    timer.cancel()
-    finally:
-        if closed is not None:
-            os.close(closed)
-    return exit_status(process.returncode), (out or "").splitlines(), err.splitlines()
-
-
-def _signal_timer(process: subprocess.Popen[str], command: Command) -> threading.Timer | None:
-    """A started timer that sends the command's signal, or None when it has none."""
-    if command.signal is None:
-        return None
-    number = getattr(signal, f"SIG{command.signal}")
-    timer = threading.Timer(command.signal_after, process.send_signal, [number])
-    timer.start()
-    return timer
+        code, out, err = spawn(words, command, env, cwd, timeout)
+    return exit_status(code), out, err

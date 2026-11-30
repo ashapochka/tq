@@ -3,7 +3,6 @@
 import os
 import sqlite3
 import stat
-import sys
 from pathlib import Path
 
 import pytest
@@ -13,7 +12,7 @@ from qa_lib.locations import SandboxError
 from qa_lib.runner import Result, run_scenarios, summarize
 from qa_lib.sandbox import check_location, make_writable, prepare
 from qa_lib.transcript import parse_scenarios
-from support.qa_fakes import run_one, scenario
+from support.qa_fakes import fake_command, run_one, scenario
 
 FAKE_TQ = """\
 #!{python}
@@ -77,10 +76,7 @@ elif args[:1] == ["polite-flood"]:
 
 @pytest.fixture
 def tq(tmp_path: Path) -> Path:
-    path = tmp_path / "fake-tq"
-    path.write_text(FAKE_TQ.format(python=sys.executable))
-    path.chmod(path.stat().st_mode | stat.S_IEXEC)
-    return path
+    return fake_command(tmp_path / "fake-tq", FAKE_TQ)
 
 
 def allow_cleanup(folder: Path) -> None:

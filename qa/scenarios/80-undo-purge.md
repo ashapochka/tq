@@ -416,3 +416,277 @@ $ tq undo 1
 $ tq purge --all --yes
 ! tq: The task database <ANY>tq.db was made by a newer version of tq (schema 1000; this version understands up to 3). Upgrade this program instead of using the file.
 [exit 1]
+
+## QA-157 Purge at a terminal: y erases the task after the question [purge]
+- origin: R-30, task-purge (the question, its answer `y`, the `erased` line, the list of the tasks first). The runner gives the command a terminal and types `y`; the captured output has no line end after the typed answer, so the question and the `erased` line share a line, as the `Title:` prompt does in QA-020
+$ tq add buy milk
+added #1  buy milk
+$ tq rm 1
+removed #1  buy milk  (restore with: tq restore 1)
+@tty
+@stdin y
+$ tq purge 1
+#1  -  <TIME>  buy milk
+Erase 1 task for good? [y/N] erased #1  buy milk
+$ tq list --bin
+Nothing in the bin.
+
+## QA-158 Purge at a terminal: Yes in capitals erases [purge]
+- origin: R-30, task-purge ("on the answer `y` or `yes`, in any letter case")
+$ tq add buy milk
+added #1  buy milk
+$ tq rm 1
+removed #1  buy milk  (restore with: tq restore 1)
+@tty
+@stdin Yes
+$ tq purge 1
+#1  -  <TIME>  buy milk
+Erase 1 task for good? [y/N] erased #1  buy milk
+$ tq list --bin
+Nothing in the bin.
+
+## QA-159 Purge at a terminal: n declines and keeps the task [purge, errors]
+- origin: R-30, task-purge ("Purge erases nothing unless the user agrees"): the error `Nothing erased.` and exit status 1
+$ tq add buy milk
+added #1  buy milk
+$ tq rm 1
+removed #1  buy milk  (restore with: tq restore 1)
+@tty
+@stdin n
+$ tq purge 1
+#1  -  <TIME>  buy milk
+Erase 1 task for good? [y/N] <ANY>
+! tq: Nothing erased.
+[exit 1]
+$ tq list --bin
+#1  -  <TIME>  buy milk
+
+## QA-160 Purge at a terminal: an empty answer and Ctrl-D each decline [purge, errors]
+- origin: R-30, task-purge (an empty answer declines; the end of input declines). The Ctrl-D is typed as `\x04` at the start of the line
+$ tq add first
+added #1  first
+$ tq add second
+added #2  second
+$ tq rm 1 2
+removed #1  first  (restore with: tq restore 1)
+removed #2  second  (restore with: tq restore 2)
+@tty
+@stdin \n
+$ tq purge 1
+#1  -  <TIME>  first
+Erase 1 task for good? [y/N] <ANY>
+! tq: Nothing erased.
+[exit 1]
+@tty
+@stdin \x04
+$ tq purge 2
+#2  -  <TIME>  second
+Erase 1 task for good? [y/N] <ANY>
+! tq: Nothing erased.
+[exit 1]
+$ tq purge --yes 1 2
+erased #1  first
+erased #2  second
+
+## QA-161 Purge at a terminal: an answer that is not y or yes declines, even when it starts with y [purge, errors]
+- origin: R-30, task-purge ("the answer `y` or `yes` ... erases"; "nothing ... with anything other than `y` or `yes`"). The typed answer is `y please`
+$ tq add buy milk
+added #1  buy milk
+$ tq rm 1
+removed #1  buy milk  (restore with: tq restore 1)
+@tty
+@stdin y please
+$ tq purge 1
+#1  -  <TIME>  buy milk
+Erase 1 task for good? [y/N] <ANY>
+! tq: Nothing erased.
+[exit 1]
+$ tq list --bin
+#1  -  <TIME>  buy milk
+
+## QA-162 Purge at a terminal: Ctrl-C at the question erases nothing and exits 130 [purge, errors]
+- origin: R-30, task-purge ("When interrupted at the question it SHALL erase nothing and exit with status 130"). The blank standard-error line is what the runner shows for an interrupt (as in QA-127); the spec does not mention standard error
+$ tq add buy milk
+added #1  buy milk
+$ tq rm 1
+removed #1  buy milk  (restore with: tq restore 1)
+@tty
+@signal INT 1
+$ tq purge 1
+#1  -  <TIME>  buy milk
+Erase 1 task for good? [y/N] <ANY>
+! <BLANK>
+[exit 130]
+$ tq list --bin
+#1  -  <TIME>  buy milk
+
+## QA-163 Purge --all at a terminal: y erases the one task in the bin [purge]
+- origin: R-30, task-purge ("Purge the whole bin"); one task only, so the order of the list is not in question
+$ tq add first
+added #1  first
+$ tq rm 1
+removed #1  first  (restore with: tq restore 1)
+@tty
+@stdin y
+$ tq purge --all
+#1  -  <TIME>  first
+Erase 1 task for good? [y/N] erased #1  first
+$ tq list --bin
+Nothing in the bin.
+
+## QA-164 Purge --all at a terminal: n keeps the task [purge, errors]
+- origin: R-30, task-purge ("Purge of the whole bin erases only what it listed"; the decline of QA-159 for --all)
+$ tq add first
+added #1  first
+$ tq rm 1
+removed #1  first  (restore with: tq restore 1)
+@tty
+@stdin n
+$ tq purge --all
+#1  -  <TIME>  first
+Erase 1 task for good? [y/N] <ANY>
+! tq: Nothing erased.
+[exit 1]
+$ tq list --bin
+#1  -  <TIME>  first
+
+## QA-165 Purge at a terminal refuses an unknown ID, a task not in the bin and 1001 IDs before the question [purge, errors, args]
+- origin: R-30, task-purge ("the command line, the ID limit, unknown IDs and tasks not in the bin are checked before standard input is"): each refusal prints its line and no question, although a terminal and `y` are given
+$ tq add first
+added #1  first
+$ tq add second
+added #2  second
+$ tq rm 2
+removed #2  second  (restore with: tq restore 2)
+@tty
+@stdin y
+$ tq purge 7
+! tq: There is no task #7.
+[exit 1]
+@tty
+@stdin y
+$ tq purge 1
+! tq: Task #1 is not in the bin; remove it first with: tq rm 1
+[exit 1]
+@tty
+@stdin y
+$ tq purge <RANGE:1-1001>
+! tq: At most 1000 task IDs can be given at once; <ANY>
+[exit 1]
+$ tq list
+#1  -  -  first
+$ tq list --bin
+#2  -  <TIME>  second
+
+## QA-166 Purge at a terminal of exactly 1000 tasks in the bin: y erases all of them [purge, args]
+- origin: R-30, task-purge ("At most 1000 task IDs per purge command", "Exactly 1000 IDs accepted by purge"), with a question at a terminal; the list and the erased lines are in the order given
+@db tasks 1000
+$ tq rm <RANGE:1-1000>
+...
+@tty
+@stdin y
+$ tq purge <RANGE:1-1000>
+#1     -  <TIME>  task 1
+...
+#1000  -  <TIME>  task 1000
+Erase 1000 tasks for good? [y/N] erased #1  task 1
+...
+erased #1000  task 1000
+$ tq list --bin
+Nothing in the bin.
+
+## QA-167 Purge at a terminal of exactly 1000 tasks in the bin: n keeps all of them [purge, errors, args]
+- origin: R-30, task-purge ("Purge erases nothing unless the user agrees") at the 1000 limit; the bin is checked by purging the same IDs again with --yes
+@db tasks 1000
+$ tq rm <RANGE:1-1000>
+...
+@tty
+@stdin n
+$ tq purge <RANGE:1-1000>
+#1     -  <TIME>  task 1
+...
+#1000  -  <TIME>  task 1000
+Erase 1000 tasks for good? [y/N] <ANY>
+! tq: Nothing erased.
+[exit 1]
+$ tq purge --yes <RANGE:1-1000>
+erased #1  task 1
+...
+erased #1000  task 1000
+
+## QA-168 Purge --all at a terminal of 1000 tasks in the bin erases them all [purge, args]
+- origin: R-30, task-purge ("Purge the whole bin"). The order of the 1000 lines is the order of `list --bin`, which is not pinned here for tasks removed in the same minute; the scenario checks the question's count and the empty bin
+@db tasks 1000
+$ tq rm <RANGE:1-1000>
+...
+@tty
+@stdin y
+$ tq purge --all
+...
+Erase 1000 tasks for good? [y/N] <ANY>
+...
+$ tq list --bin
+Nothing in the bin.
+
+## QA-169 Purge --yes of exactly 1000 IDs erases them, and a second purge finds none [purge, args]
+- origin: R-30, task-purge ("Exactly 1000 IDs accepted by purge"; the error for unknown IDs names them as in QA-100)
+@db tasks 1000
+$ tq rm <RANGE:1-1000>
+...
+$ tq purge --yes <RANGE:1-1000>
+erased #1  task 1
+...
+erased #1000  task 1000
+$ tq list --bin
+Nothing in the bin.
+$ tq list
+No tasks.
+
+## QA-170 Undo of exactly 1000 done tasks puts all of them back on the list [undo, done, list]
+- origin: R-30, task-completion ("Exactly 1000 IDs accepted by undo"); the full 1000-task case that QA-100 could not make
+@db tasks 1000
+$ tq done <RANGE:1-1000>
+...
+$ tq undo <RANGE:1-1000>
+undone #1  task 1
+...
+undone #1000  task 1000
+$ tq list
+#1     -  -  task 1
+...
+#1000  -  -  task 1000
+
+## QA-171 Undo with a 4400-digit ID gives the unknown-ID error and changes nothing [undo, errors, args]
+- origin: R-30, task-completion ("An ID of thousands of digits is an unknown ID for undo", D-10's case for undo); the digits are made by `<DIGITS:4400>` (a 1 and 4399 zeros). The expected line cannot name the digits (no token for them in expected output), so it checks the start and the end and that exit status is 1
+@db tasks 3
+$ tq done 1
+done #1  task 1
+$ tq undo <DIGITS:4400>
+! tq: There is no task #<ANY>.
+[exit 1]
+$ tq list --done
+#1  -  <TIME>  task 1
+
+## QA-172 Purge --yes with a 4400-digit ID refuses the whole command, bin task kept [purge, errors, args]
+- origin: R-30, task-purge ("An ID of thousands of digits is an unknown ID for purge"; the whole command is refused, so the task named before it is not erased). The digits are checked as in QA-171
+@db tasks 3
+$ tq rm 1
+removed #1  task 1  (restore with: tq restore 1)
+$ tq purge --yes 1 <DIGITS:4400>
+! tq: There is no task #<ANY>.
+[exit 1]
+$ tq list --bin
+#1  -  <TIME>  task 1
+
+## QA-173 Purge at a terminal with a 4400-digit ID is refused before the question [purge, errors, args]
+- origin: R-30, task-purge ("the ID limit, unknown IDs ... are checked before standard input is"); D-10's case for purge at a terminal
+@db tasks 3
+$ tq rm 1
+removed #1  task 1  (restore with: tq restore 1)
+@tty
+@stdin y
+$ tq purge <DIGITS:4400>
+! tq: There is no task #<ANY>.
+[exit 1]
+$ tq list --bin
+#1  -  <TIME>  task 1

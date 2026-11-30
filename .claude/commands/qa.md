@@ -1,5 +1,5 @@
 ---
-description: Run the QA engineer: scripted scenarios for what changed, then exploration and a report
+description: Run the QA engineer: scripted scenarios for what changed, then the gaps the Lead names and a report
 argument-hint: [all | since <rev> | <change-name>]
 allowed-tools: Bash(uv run python scripts/qa_run.py *) Bash(git status *) Bash(git diff *) Bash(git log *) Read Grep Glob
 ---
@@ -22,8 +22,15 @@ scripted pass covers what the change touched since the commit before its first c
 2. Start the `qa-engineer` agent, with the run description `[<change-name>] qa` (`[adhoc]`
    without a change). Give it: the scope, the change name if there is one (its
    `openspec/changes/<name>/` or the archived folder holds the intent), the scripted pass's full output,
-   and the instruction to explore the touched areas, add scenarios, log defects, append to
-   `qa/LOG.md` and report, and the backlog line (`Backlog items this run serves: <IDs>`, see `change-lifecycle`, Starting agents; `none` without a change). Do not give it your opinions of the code or this conversation.
+   the gaps to cover, each named by the Lead from the scripted pass and the change: a FAIL
+   or FIXED? to pin down, and each behavior the change adds or changes that no selected
+   scenario covers (a scenario to write); with none, say so, and the agent only logs the
+   run and reports. Give it the instruction to cover only those gaps, with no open
+   exploration, add scenarios, log defects, append to `qa/LOG.md` and report. Do not ask for
+   open exploration while the QA engineer runs on haiku: it is too slow and too loose for it
+   (L-52); exploration is asked for only on a tier the roster's "Raised by the Lead" column
+   allows for the QA engineer (today: opus for a pre-release audit), within its usual time
+   box (`change-lifecycle`, Starting agents). Give it also the backlog line (`Backlog items this run serves: <IDs>`, see `change-lifecycle`, Starting agents; `none` without a change). Do not give it your opinions of the code or this conversation.
 3. When it returns, run `uv run python scripts/flow.py qa-end <folder>`. It confirms
    that nothing outside `qa/` changed since the baseline (the agent may change only `qa/`), then
    runs `uv run python scripts/qa_run.py --all` and `--check-defects`; a failing scripted pass

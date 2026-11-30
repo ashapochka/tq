@@ -283,7 +283,7 @@ task with the code review's snapshot: in one call it runs the gates, the QA runn
 pass over every scenario and its defect check, and writes the diff since that snapshot for the
 code reviewer's rerun (the prompt audit's rerun still gets the review-diff command's `since` with
 its own snapshot and paths). A failing QA pass shows `FAIL` but does not stop the task, so the
-defect check and the diff still come. Report the QA results in G2: QA's exploration ran before
+defect check and the diff still come. Report the QA results in G2: QA's run came before
 the fixes (L-34). A second round of
 new findings is triaged the same way, but only its minor findings are fixed before G2 (L-38),
 with no third review: prove each test fix by the mutation its finding proposes, or one you

@@ -13,6 +13,7 @@ from qa_lib.matching import match_lines
 from qa_lib.model import Command, Scenario
 from qa_lib.process import run_command
 from qa_lib.sandbox import (
+    add_fake_powershell,
     build_env,
     check_location,
     created_under_mnt,
@@ -57,6 +58,7 @@ def _run_one(scenario: Scenario, tq: Path, workdir: Path, timeout: float) -> Res
     outputs: list[list[str]] = []
     try:
         data = data_home(root, scenario)
+        add_fake_powershell(root, scenario)
         prepare(scenario, data, tq, build_env(root, data, scenario.env))
         problem = _run_commands(scenario, tq, root, data, timeout, outputs)
         problem = problem or created_under_mnt(scenario, data)

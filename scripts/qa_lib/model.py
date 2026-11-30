@@ -26,6 +26,7 @@ class Command:
     keep_wal: bool = False  # @keep-wal
     signal: str | None = None  # @signal NAME N: one of the names in directives.SIGNALS
     signal_after: float = 0.0  # ... and N
+    tty: bool = False  # @tty: standard input is a terminal
 
 
 @dataclass
@@ -42,6 +43,10 @@ class Scenario:
     db: str | None = None
     readonly: bool = False
     data_under_mnt: bool = False
+    db_tasks: int = 0  # N of @db tasks N
+    noenter: bool = False
+    data_link_to_mnt: bool = False
+    fake_powershell: str | None = None  # "ok" or "fail"
     known: str | None = None
     commands: list[Command] = field(default_factory=list)
 
@@ -57,4 +62,5 @@ class Pending:
     keep_wal: bool = False
     signal: str | None = None
     signal_after: float = 0.0
+    tty: bool = False
     env: dict[str, str] = field(default_factory=dict)  # lasts until the next heading

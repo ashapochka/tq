@@ -196,3 +196,34 @@ $ tq watch
 $ tq watch
 ! tq: The data directory <ANY>/tq is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
 [exit 1]
+
+## QA-174 A quick check with --toast prints the due tasks, and its notification succeeds [watch, due]
+- origin: R-30, specs task-reminders (watch can show a Windows notification for a check that reminds a task; the due lines are still printed; exit 0). `@fake-powershell` puts a fake `powershell.exe` that succeeds first on PATH, so the scenario sees the notification attempt only as "no failure line": the title and text are not visible black-box. Waits 62 seconds on `tq when`, so both tasks are due at the check
+@db new
+@fake-powershell
+$ tq add call mom --due +1m
+added #1  call mom  (due <TIME>)
+$ tq add pay rent --due +1m
+added #2  pay rent  (due <TIME>)
+@lock 62
+$ tq when 2099-01-01 09:00
+Thu 1 Jan 2099 09:00
+$ tq watch --once --toast
+due #1  call mom  (<TIME>)
+due #2  pay rent  (<TIME>)
+$ tq watch --once --toast
+$ tq watch --once
+
+## QA-175 A quick check with --toast whose notification fails prints one line and still prints the reminder [watch, errors]
+- origin: R-30, specs task-reminders ("A quick check says when PowerShell fails": the exact line, exit 0, the due line still printed); `@fake-powershell fail` makes the fake exit 1. The second check has nothing new to remind, so it prints nothing and no second failure line. Waits 62 seconds on `tq when`
+@db new
+@fake-powershell fail
+$ tq add call mom --due +1m
+added #1  call mom  (due <TIME>)
+@lock 62
+$ tq when 2099-01-01 09:00
+Thu 1 Jan 2099 09:00
+$ tq watch --once --toast
+due #1  call mom  (<TIME>)
+! tq watch: could not show a Windows notification (powershell.exe ended with status 1); reminders still print here.
+$ tq watch --once --toast

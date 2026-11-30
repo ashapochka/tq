@@ -32,9 +32,12 @@ your real tasks are never touched.
 ```
 ## QA-012 Title of the scenario [tag, tag]
 - origin: where it came from (a change, a defect, a session)
-@db v2                         starting database: v1, v2, new, corrupt, empty, newer, directory
+@db v2                         starting database: v1, v2, new, corrupt, empty, newer, directory, damaged, tasks N
 @readonly                      no write permission on the data directory
-@data-under-mnt                the data location is under /mnt (not with @db or @readonly)
+@data-under-mnt                the data location is under /mnt (not with @db, @readonly, @noenter or @data-link-to-mnt)
+@data-link-to-mnt              the data location is a symbolic link to a path under /mnt (not with @db, @readonly or @noenter)
+@noenter                       the data folder has no search permission
+@fake-powershell               a fake powershell.exe first on PATH that succeeds (`@fake-powershell fail`: fails)
 @env TZ=Asia/Tokyo             an environment variable (not PATH, HOME, XDG_*, UV_*, PYTHON*)
 @known D-03                    expected to fail until that defect is fixed
 @stdin buy milk                input for the next command (escapes below)
@@ -43,6 +46,7 @@ your real tasks are never touched.
 @lock 6                        hold a write lock on the task database for 6 seconds, from the next command's start
 @keep-wal                      leave the next command's writes in the write-ahead log, as a crash would
 @signal INT 0.5                send the next command INT (or TERM, HUP, KILL) 0.5 seconds after it starts
+@tty                           the next command's standard input is a terminal; @stdin text is typed into it
 $ tq add buy milk              a command: it must be tq, and it runs without a shell
 added #1  buy milk             expected standard output, one line each
 ! tq: some error               expected standard error ("!" and a space)
@@ -52,14 +56,24 @@ added #1  buy milk             expected standard output, one line each
 What the directives mean in detail:
 
 - `@db`: `empty` is a zero-byte file, `newer` a database a far later `tq` made (version
-  1000, no tables), `directory` a directory where the database file should be.
+  1000, no tables), `directory` a directory where the database file should be, `damaged` a
+  database `tq` made whose tasks table has a damaged page, and `tasks N` (N of 1 or more) a
+  database `tq` made holding active tasks #1 to #N titled `task 1` to `task N` (1000 tasks
+  take well under a second).
 - `@data-under-mnt`: the data location is a path directly under `/mnt` that does not exist
   (`/mnt/tq-qa-<name>`). The scenario fails if `tq` creates it. The runner never deletes
   anything there.
-- `@env`: a line before the first command applies to every command (and to `@db new`). A
-  line after a command applies from the next command on, and a later line for the same
-  name replaces the earlier one from there. So a time zone can change partway through a
-  scenario.
+- `@data-link-to-mnt`: the data location is a symbolic link in the sandbox to
+  `/mnt/tq-qa-<name>`, which does not exist; the scenario fails if `tq` creates it.
+- `@noenter`: the data folder exists (with any `@db`) and has mode `0o600`, so it cannot be
+  entered; the runner restores it before cleaning up.
+- `@fake-powershell`: the commands find a fake `powershell.exe` first on `PATH`. It reads
+  its input and exits 0; with `fail` it prints `fake powershell failed` and exits 1. The
+  real one is never reached.
+- `@env`: a line before the first command applies to every command (and to the `@db` kinds
+  that run `tq`: `new`, `tasks N` and `damaged`). A line after a command applies from the
+  next command on, and a later line for the same name replaces the earlier one from there.
+  So a time zone can change partway through a scenario.
 - `@stdin`: the value is trimmed, then `\n` is a new line, `\t` a tab, `\\` a backslash
   and `\xHH` the character with hexadecimal code HH (`\x07`, or `\x20` for a space, which
   is how a whitespace-only line is written). Any other backslash is an error. A final new
@@ -77,10 +91,17 @@ What the directives mean in detail:
   137). Timing depends on the machine, so expect `[exit any]` and check the result with a
   later command.
 - `@lock`, `@keep-wal` and `@signal` cannot apply to a command run with `@parallel`.
+- `@tty`: the next command's standard input is a terminal (standard output and error are
+  still captured), so `tq` asks its questions; `@stdin` text (with its final new line) is
+  typed into it. The input does not end on its own: Ctrl-D, written `\x04`, ends it only at
+  the start of a line, as in `@stdin y\n\x04`; after other text on the line it does not. A
+  command that reads past the typed text waits until the runner's 60-second timeout. Not
+  with `@parallel` or `@stdout-closed`.
 - An empty standard-error line is written `!`, `! <BLANK>` or `! ` (the last with a
   trailing space, which editors tend to remove).
 
-In a command, `<RANGE:1-5>` stands for `1 2 3 4 5`. An empty output line is written `<BLANK>` (blank lines in the file are ignored). In expected
+In a command, `<RANGE:1-5>` stands for `1 2 3 4 5` and `<DIGITS:4>` for `1000` (a 1 and
+then zeros, n digits in all). An empty output line is written `<BLANK>` (blank lines in the file are ignored). In expected
 text, `<TIME>` matches a displayed date and time such as `Wed 25 Nov 09:00`,
 `<ANY>` matches any text, `<version>` is the version that `src/tq/config.toml` names, and a
 line `...` matches any number of lines. Nothing printed

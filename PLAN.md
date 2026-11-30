@@ -14,7 +14,7 @@ at the close of tidy-test-support.
   the rest of wave 3 (spec gaps), from polish-cli-wording.
 - **To do:** 4 changes, $67-125 and 105-245 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 6 items, each with when it comes back.
+- **Parked:** 7 items, each with when it comes back.
 - **Watch:** the gate's `pytest --cov` run is about 14-16 s on parallel workers (ADR-26),
   3440 tests. B-98 (area test sets) comes back if it passes 30 s.
 
@@ -63,7 +63,7 @@ the rest of wave 3.
 | 8 | speed-up-test-suite | B-78, B-79, B-80, B-81 | done (2026-11-30, 1b93b3f) | large | 26-46 | 40-90 | Parallel test workers in a full gate (ADR-26; area sets parked as B-98), shorter real waits, scripts tested in-process |
 | 9 | slim-test-layers | B-75, B-82, B-83 | done (2026-11-30, 5b4a18d) | large | 18-32 | 25-60 | Each check at the lowest layer that can make it, the duplicated end-to-end tests cut, the guard tables trimmed, the weak tests made able to fail |
 | 10 | tidy-test-support | B-77, B-48, B-96, B-100 | done (2026-11-30, 441ca93) | medium | 16-32 | 40-95 | One shared CLI runner, git helper, QA fakes and hook payloads; layer tests that check the allowed edges |
-| 11 | improve-qa-runner | B-92 | next | medium | 10-18 | 30-60 | The QA runner gives a command a pseudo-terminal, makes a database of N tasks and writes IDs of N digits |
+| 11 | improve-qa-runner | B-92 | in progress (2026-11-30) | large | 18-32 | 45-90 | The QA runner gives a command a pseudo-terminal, makes a database of N tasks and writes IDs of N digits |
 
 ## Parked
 
@@ -74,6 +74,7 @@ the rest of wave 3.
 | B-73 | ADR-23's level 2: an engine that also starts the agents | retro R-06, if BUILD is still above four Lead calls per task group |
 | B-84 | The maker guard allows `git ls-files` and `pytest --collect-only` | a change's test-engineer runs average more than one denied call each |
 | B-90 | The code reviewer reads far more than its diff | retro R-06, with the run figures (its 1 USD trigger fired at reopen-and-purge) |
+| B-101 | QA moves the installed `tq`'s clock; `XDG_DATA_HOME` values | a QA run needs a real-clock wait over 60 s, or reports the data-home cases uncovered again, or the grooming after R-06 |
 | B-98 | Area test sets in the `green` task, with a full gate at VERIFY (ADR-26 step 2) | the gate's pytest line is above 30 s as the median of 3 runs, or a time box overruns on the gate |
 
 ## Not yet placed
