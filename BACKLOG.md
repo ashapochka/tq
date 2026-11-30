@@ -48,14 +48,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: ADR-17 puts per-project records in the core (the cost ledger, the work records, `.retro`, the retro log) and says the core is copied unchanged, so a copy would bring this project's runs and retros along; the retro log already names the product, and the project-term check covers only agents, skills and (from ADR-20) the lessons record; decide which `docs/team` files are copied and which start empty, in a record that names the ADR-17 sentence it changes
 - added: 2026-11-27
 
-### B-48 Layer tests check the allowed edges, not a list of forbidden imports
-- kind: tooling
-- trigger: the change tidy-test-support (wave 4 of the grooming plan of 2026-11-29), or the next change that edits `tests/unit/test_architecture.py`, whichever comes first
-- estimate: small, $5-11, 10-30 min
-- origin: trial architecture audit H-02 (add-architecture-method-skills, F-03), 2026-11-27
-- why: ADR-04 states the allowed edges (`cli` on `render`, `service` and `domain`; `render` and `storage` on `domain`; `service` on `storage` and `domain`), but the tests list forbidden modules, so a `storage` or `service` import of `tq.render` passes every test today; map each `tq.*` import under the source to its layer and assert every edge is allowed (the root `COMMAND_NAME` allowed from every layer), tried first on a sample "storage imports tq.render"
-- added: 2026-11-27
-
 ### B-61 Polish the command-line wording that settle-add-and-due-behavior moved or touched
 - kind: spec
 - trigger: the change polish-cli-wording (wave 3 of the grooming plan of 2026-11-29), after B-93 in the same change
@@ -86,14 +78,6 @@ items: which change each one goes to, in what order, and which are parked.
 - estimate: medium, $8-16, 20-45 min; a spike and a decision, like choose-workflow-engine
 - origin: choose-workflow-engine (ADR-23, deferred), 2026-11-28
 - why: starting makers with `claude -p --agent <maker> --output-format json` and chaining a phase would save about 4 to 6 more Lead calls per change (the stack evaluator's estimate, about $0.25 to $0.6), but harvest counts a headless session as a Lead session (`scripts/team_lib/transcripts.py`), permission prompts become denials, and that frontmatter hooks fire under `--agent` rests on one source; spike first on a throwaway branch and data directory (`--max-budget-usd 1`, a trivial task that also tries one write outside its lane): does the hook deny it, do `effort` and `skills` apply, is `total_cost_usd` present, where does the transcript land; then record how the Lead's red confirmation (ADR-19), the time boxes (L-40) and the risk of a maker running outside the Lead's view carry over
-- added: 2026-11-28
-
-### B-77 Shared test support: a CLI runner, one git-repository helper, the QA fakes and the hook payloads
-- kind: tooling
-- trigger: the change tidy-test-support (wave 4 of the grooming plan of 2026-11-29)
-- estimate: medium, $6-12, 15-30 min; a refactoring of test helpers
-- origin: review-test-suite (P4: AR-F04, AR-F05, A-F10, B-F13), 2026-11-28
-- why: the CLI runner helper is written six times, `git()` three times with three environments, `run_one()` and the hook payloads twice; one git helper must shut out the developer's git configuration (`HOME`, `GIT_CONFIG_NOSYSTEM`, `GIT_CONFIG_GLOBAL`), which `tests/unit/test_review_diff.py` does not today (QS-05), with a fitness test that every git-writing test goes through it; `testing.md` names the helpers so briefs can point to them; also `os.system("chmod -R …")` in `tests/unit/qa/test_runner.py` and the checker logic inside `tests/unit/test_qa_files.py`
 - added: 2026-11-28
 
 ### B-84 Allow `git ls-files` and `pytest --collect-only` in the maker guard
@@ -154,14 +138,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: today a task's due time is fixed once it is added. `tq <task id> --due <new value>` should change it, taking any due value `add` accepts. `tq dup <task id> --due <value>` should add a new task that copies the given one, with its due time set to `<value>`. Questions for the PROPOSE interview: can `--due` clear a due time (for example `--due none`); does `tq <id>` also take `-p` or a new title; may a done task or one in the bin be rescheduled or copied; does `dup` copy the priority and print the new task's ID like `add`; is the reminded mark reset when the due time changes (task-reminders); how the bare `tq <id>` form fits the command parser and `tq --help`
 - added: 2026-11-30
 
-### B-96 Point the `/mnt` tests at a location the user cannot create
-- kind: tooling
-- trigger: the change tidy-test-support (wave 4 of the grooming plan of 2026-11-29), or the next change that edits the `/mnt` steps or runs a mutation of the `/mnt` refusal, whichever comes first
-- estimate: small, $2-5, 5-15 min; one constant in `tests/support/steps_common.py` and the tests that use it
-- origin: settle-database-failures, BUILD, 2026-11-30 (a process finding at G2)
-- why: `WINDOWS_MOUNT_LOCATION` is `/mnt/c/tq-test-data-must-never-be-created`, a real folder on the Windows drive that the user may create; when the Lead's mutation turned the `/mnt` refusal off, the scenarios created `C:\tq-test-data-must-never-be-created\tq\tq.db`, which the user had to remove by hand (Claude Code refuses to remove a folder at the top of a drive); a location directly under `/mnt` that is not a drive (such as `/mnt/tq-test-no-such-drive/data`) cannot be created by the user, since `/mnt` belongs to root, so a broken refusal still fails the tests without writing anything
-- added: 2026-11-30
-
 ### B-98 Area test sets in the `green` task, with a full gate at VERIFY (ADR-26 step 2)
 - kind: tooling
 - trigger: parked at speed-up-test-suite (L-49); comes back when the gate's pytest line is above 30 s as the median of 3 runs, or a time box overruns on the gate (ADR-26, decision 3)
@@ -178,15 +154,35 @@ items: which change each one goes to, in what order, and which are parked.
 - why: `-p 01` is refused while the spec names only 1, 2 and 3, so whether a zero-padded number counts is unstated; `--due Tuesday 2027-01-01` is refused with a clear message but the README does not list the combination; `tq when -p high` says `unrecognized arguments: -p` with no hint, while `add` gives the `--` hint; added at tidy-test-support (QA run R-29, observation 3): under `/mnt`, `tq add` asks for the title and refuses only after it is typed, which costs the user the typing (the spec only orders typed mistakes first); observation 2 (which instant an autumn-overlap time takes) is already B-01
 - added: 2026-11-30
 
+## Done
+
+### B-77 Shared test support: a CLI runner, one git-repository helper, the QA fakes and the hook payloads
+- kind: tooling
+- estimate: medium, $6-12, 15-30 min; a refactoring of test helpers
+- closed: change 2026-11-30-tidy-test-support
+- commits: 441ca93066b97701dbdc2d40376aa2eeaf0b7ffa
+- date: 2026-11-30
+
+### B-48 Layer tests check the allowed edges, not a list of forbidden imports
+- kind: tooling
+- estimate: small, $5-11, 10-30 min
+- closed: change 2026-11-30-tidy-test-support
+- commits: 441ca93066b97701dbdc2d40376aa2eeaf0b7ffa
+- date: 2026-11-30
+
+### B-96 Point the `/mnt` tests at a location the user cannot create
+- kind: tooling
+- estimate: small, $2-5, 5-15 min; one constant in `tests/support/steps_common.py` and the tests that use it
+- closed: change 2026-11-30-tidy-test-support
+- commits: 441ca93066b97701dbdc2d40376aa2eeaf0b7ffa
+- date: 2026-11-30
+
 ### B-100 Find why `tq watch` once did not end within 20 s of Ctrl-C in the gate
 - kind: code
-- trigger: the change tidy-test-support (wave 4 of the grooming plan of 2026-11-29), or the next gate run where `test_watch_says_how_to_stop_and_ends_with_status_0_on_ctrl_c` fails, whichever comes first
 - estimate: small, $3-6, 10-25 min; a stress run under workers, then a fix in the test or a defect for the product
-- origin: slim-test-layers, VERIFY, 2026-11-30 (RK-17's review trigger fired)
-- why: one gate run at 15:49 (pytest 29 s, about twice the usual time) failed `tests/e2e/test_watch_e2e.py::test_watch_says_how_to_stop_and_ends_with_status_0_on_ctrl_c` with `TimeoutExpired ... timed out after 20 seconds`: the installed `tq watch` printed its start line, got SIGINT and did not end; the change touched only that file's database-path helper; the next gate run and 30 runs of the test, ten at a time, all passed; `run_watch` catches `KeyboardInterrupt` around the whole loop, so either the signal landed where it is lost (before the handler is in place, or inside a call that swallows it) or the process stalled under load; the rule is to fix a flaky test, never to retry it (`.claude/rules/testing.md`, RK-17), and a Ctrl-C that does not stop `watch` would be a product defect for QA to log
-- added: 2026-11-30
-
-## Done
+- closed: change 2026-11-30-tidy-test-support
+- commits: 441ca93066b97701dbdc2d40376aa2eeaf0b7ffa
+- date: 2026-11-30
 
 ### B-75 Assign each check to the lowest layer that can make it, and cut the duplicated end-to-end tests
 - kind: tooling

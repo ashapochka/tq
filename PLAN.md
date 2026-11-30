@@ -2,23 +2,21 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-11-30,
-at the close of slim-test-layers.
+at the close of tidy-test-support.
 
 ## At a glance
 
-- **Next:** tidy-test-support (B-77, B-48, B-96, B-100), B-96 first (a `/mnt` mutation wrote
-  to the Windows drive again). The user asked for all of wave 4 in one unattended run
-  (L-51), so the rest of wave 4 comes before the rest of wave 3. Waves 1 and 2 are done,
-  and so are settle-database-failures, speed-up-test-suite and slim-test-layers.
-- **Then:**
-  1. the rest of wave 4: improve-qa-runner (QA-017 fails on days 1 to 9 of a month until
-     then, B-92);
-  2. the rest of wave 3 (spec gaps), from polish-cli-wording.
-- **To do:** 5 changes, $83-157 and 145-340 minutes from G1 to G2, PROPOSE not included.
+- **Next:** improve-qa-runner (B-92), the last change of wave 4, which the user asked for in
+  one unattended run (L-51). QA-017 fails on days 1 to 9 of a month until it is done. Waves
+  1 and 2 are done, and so are settle-database-failures, speed-up-test-suite,
+  slim-test-layers and tidy-test-support.
+- **Then:** the retro and the whole-spec review (both due at 8 archives), the grooming, and
+  the rest of wave 3 (spec gaps), from polish-cli-wording.
+- **To do:** 4 changes, $67-125 and 105-245 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 6 items, each with when it comes back.
-- **Watch:** the gate's `pytest --cov` run is about 14 s on parallel workers (ADR-26), 3435
-  tests. B-98 (area test sets) comes back if it passes 30 s.
+- **Watch:** the gate's `pytest --cov` run is about 14-16 s on parallel workers (ADR-26),
+  3440 tests. B-98 (area test sets) comes back if it passes 30 s.
 
 ## How the plan is kept
 
@@ -64,8 +62,8 @@ the rest of wave 3.
 |---|---|---|---|---|---|---|---|
 | 8 | speed-up-test-suite | B-78, B-79, B-80, B-81 | done (2026-11-30, 1b93b3f) | large | 26-46 | 40-90 | Parallel test workers in a full gate (ADR-26; area sets parked as B-98), shorter real waits, scripts tested in-process |
 | 9 | slim-test-layers | B-75, B-82, B-83 | done (2026-11-30, 5b4a18d) | large | 18-32 | 25-60 | Each check at the lowest layer that can make it, the duplicated end-to-end tests cut, the guard tables trimmed, the weak tests made able to fail |
-| 10 | tidy-test-support | B-77, B-48, B-96, B-100 | in progress (2026-11-30) | medium | 16-32 | 40-95 | One shared CLI runner, git helper, QA fakes and hook payloads; layer tests that check the allowed edges |
-| 11 | improve-qa-runner | B-92 | planned | medium | 10-18 | 30-60 | The QA runner gives a command a pseudo-terminal, makes a database of N tasks and writes IDs of N digits |
+| 10 | tidy-test-support | B-77, B-48, B-96, B-100 | done (2026-11-30, 441ca93) | medium | 16-32 | 40-95 | One shared CLI runner, git helper, QA fakes and hook payloads; layer tests that check the allowed edges |
+| 11 | improve-qa-runner | B-92 | next | medium | 10-18 | 30-60 | The QA runner gives a command a pseudo-terminal, makes a database of N tasks and writes IDs of N digits |
 
 ## Parked
 
@@ -88,6 +86,11 @@ the rest of wave 3.
 The latest first. Earlier entries, from 2026-11-27 on, are in the version of this file at
 commit d68597a (`git show d68597a:PLAN.md`).
 
+- 2026-11-30, CLOSE of tidy-test-support (441ca93), accepted by the Lead under L-51:
+  - B-77, B-48, B-96 and B-100 done; $13.42 and 57 minutes against $16-32 and 40-95;
+  - B-100 was a test that inherited an ignored SIGINT, not a product defect; B-99 gained a
+    QA observation (no estimate change);
+  - improve-qa-runner is next.
 - 2026-11-30, CLOSE of slim-test-layers (5b4a18d), accepted by the Lead under L-51:
   - B-75, B-82 and B-83 done; $12.16 and 62 minutes against $18-32 and 25-60; 3703 to 3435
     tests;
@@ -161,3 +164,4 @@ commit d68597a (`git show d68597a:PLAN.md`).
 | settle-database-failures | 2026-11-30 | a0ff641 | B-68, B-71, B-85 |
 | speed-up-test-suite | 2026-11-30 | 1b93b3f | B-78, B-79, B-80, B-81, B-97 |
 | slim-test-layers | 2026-11-30 | 5b4a18d | B-75, B-82, B-83 |
+| tidy-test-support | 2026-11-30 | 441ca93 | B-77, B-48, B-96, B-100 |

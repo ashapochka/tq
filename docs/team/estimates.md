@@ -40,3 +40,4 @@ estimate either.
 | 2026-11-30-settle-database-failures | 2026-11-30 | medium | 6 | 37 | 20-38 | 17.17 | 40-80 | 115 |
 | 2026-11-30-speed-up-test-suite | 2026-11-30 | large | 4 | 33 | 26-46 | 13.31 | 40-90 | 46 |
 | 2026-11-30-slim-test-layers | 2026-11-30 | large | 5 | 20 | 18-32 | 12.16 | 25-60 | 62 |
+| 2026-11-30-tidy-test-support | 2026-11-30 | medium | 5 | 37 | 16-32 | 13.42 | 40-95 | 57 |
