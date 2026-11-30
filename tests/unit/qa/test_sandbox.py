@@ -20,6 +20,7 @@ from qa_lib.sandbox import (
     prepare,
 )
 from qa_lib.transcript import parse_scenarios
+from tq.storage.schema import SCHEMA_VERSION
 
 
 def scenario(text: str) -> Scenario:
@@ -115,7 +116,7 @@ def test_build_env_refuses_a_variable_that_isolates_the_sandbox(tmp_path: Path, 
 
 
 def test_the_newer_schema_version_is_far_above_any_real_one() -> None:
-    assert NEWER_SCHEMA_VERSION == 1000
+    assert NEWER_SCHEMA_VERSION > 10 * SCHEMA_VERSION
 
 
 def test_an_empty_database_is_a_file_of_zero_bytes(tmp_path: Path) -> None:

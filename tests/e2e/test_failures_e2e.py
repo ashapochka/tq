@@ -54,23 +54,6 @@ def assert_one_clean_line(result: subprocess.CompletedProcess[str]) -> str:
     return lines[0]
 
 
-@needs_permissions
-def test_a_read_only_data_location(tq: Run, folder: Path) -> None:
-    assert tq("add", "existing").returncode == 0
-    folder.chmod(stat.S_IRUSR | stat.S_IXUSR)
-    line = assert_one_clean_line(tq("list"))
-    assert str(folder) in line
-
-
-def test_a_file_that_is_not_a_database_is_left_alone(tq: Run, folder: Path) -> None:
-    folder.mkdir(parents=True)
-    database = folder / SETTINGS.database_file
-    database.write_bytes(b"my notes\n")
-    line = assert_one_clean_line(tq("add", "call dentist"))
-    assert f"not a {SETTINGS.command} task database" in line
-    assert database.read_bytes() == b"my notes\n"
-
-
 def test_a_damaged_database_is_reported_with_the_ways_to_save_it(tq: Run, folder: Path) -> None:
     folder.mkdir(parents=True)
     database = folder / SETTINGS.database_file
@@ -188,45 +171,11 @@ def test_a_closed_pipe_ends_quietly(
     assert result.returncode == 141
 
 
-def test_more_than_a_thousand_ids(tq: Run) -> None:
-    assert tq("add", "first").returncode == 0
-    limit = SETTINGS.max_ids_per_command
-    line = assert_one_clean_line(tq("done", *[str(n) for n in range(1, limit + 2)]))
-    assert f"At most {limit} task IDs" in line
-    assert "first" in tq("list").stdout
-
-
-def test_listing_from_a_data_location_under_mnt_is_refused(tq: Run, tq_env: dict[str, str]) -> None:
-    location = Path("/mnt/tq-test-nonexistent-list")
-    assert not location.exists()
-    line = assert_one_clean_line(tq("list", env={**tq_env, "XDG_DATA_HOME": str(location)}))
-    assert str(location / SETTINGS.data_directory) in line
-    assert "XDG_DATA_HOME" in line
-    assert "Linux filesystem" in line
-    assert not location.exists()
-
-
-def test_an_id_too_large_to_store(tq: Run) -> None:
-    assert tq("add", "first").returncode == 0
-    line = assert_one_clean_line(tq("done", "1", "99999999999999999999"))
-    assert "There is no task #99999999999999999999." in line
-
-
-def test_the_seeded_database_is_a_real_task_database(folder: Path) -> None:
-    folder.mkdir(parents=True)
-    seed_active_tasks(folder / SETTINGS.database_file, 3)
-    connection = sqlite3.connect(folder / SETTINGS.database_file)
-    try:
-        assert connection.execute("SELECT count(*) FROM tasks").fetchone() == (3,)
-    finally:
-        connection.close()
-
-
 def test_a_short_list_into_head_ends_normally(
     tq_executable: Path, tq_env: dict[str, str], folder: Path
 ) -> None:
-    # Python writes to a pipe in 8192-byte chunks. The list must fit in one chunk, so tq
-    # writes once, before head can leave; a longer list could meet a closed pipe (141).
+    # Python writes to a pipe in chunks of up to 8192 bytes. The list must fit in one chunk,
+    # so tq writes once, before head can leave; a longer list could meet a closed pipe (141).
     folder.mkdir(parents=True)
     seed_active_tasks(folder / SETTINGS.database_file, 20)
     listing = subprocess.run([str(tq_executable), "list"], env=tq_env, capture_output=True)

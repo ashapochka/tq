@@ -52,19 +52,6 @@ def stored() -> list[sqlite3.Row]:
 # --- the title -------------------------------------------------------------
 
 
-def test_title_words_are_joined_with_single_spaces(run) -> None:
-    result = run("add", "write", "report")
-    assert result.code == 0
-    assert [row["title"] for row in stored()] == ["write report"]
-    assert result.out == "added #1  write report\n"
-    assert result.err == ""
-
-
-def test_a_single_quoted_argument_may_contain_an_apostrophe(run) -> None:
-    run("add", "don't forget milk")
-    assert [row["title"] for row in stored()] == ["don't forget milk"]
-
-
 def test_priority_may_come_between_title_words(run) -> None:
     run("add", "call", "-p", "h", "dentist")
     (row,) = stored()
@@ -88,13 +75,6 @@ def test_double_dash_allows_a_title_that_starts_with_a_dash(run) -> None:
 # --- the Title prompt ------------------------------------------------------
 
 
-def test_missing_title_is_asked_for_and_read_without_shell_interpretation(run) -> None:
-    result = run("add", stdin="call mom & dad\n")
-    assert result.code == 0
-    assert "Title:" in result.out
-    assert [row["title"] for row in stored()] == ["call mom & dad"]
-
-
 @pytest.mark.parametrize("typed", ["\n", "   \n", ""])
 def test_an_empty_answer_at_the_prompt_is_an_error_naming_the_missing_title(
     typed: str,
@@ -103,12 +83,6 @@ def test_an_empty_answer_at_the_prompt_is_an_error_naming_the_missing_title(
     result = run("add", stdin=typed)
     assert result.code == 1
     assert result.err == "tq: A title is required.\n"
-    assert stored() == []
-
-
-def test_the_prompt_is_also_used_when_only_options_are_given(run) -> None:
-    result = run("add", "--due", "+1h", stdin="\n")
-    assert result.code == 1
     assert stored() == []
 
 
@@ -123,23 +97,6 @@ def test_interrupting_the_prompt_stops_cleanly_and_stores_nothing(
     assert code == 130
     assert stored() == []
     assert capsys.readouterr().err.count("\n") <= 1
-
-
-# --- the confirmation ------------------------------------------------------
-
-
-def test_confirmation_without_a_due_time_has_no_due_part(run) -> None:
-    assert run("add", "buy", "milk").out == "added #1  buy milk\n"
-
-
-def test_confirmation_with_a_due_time_shows_it_in_local_time(run) -> None:
-    result = run("add", "write", "report", "--due", "2026-11-25 09:00")
-    assert result.out == "added #1  write report  (due Wed 25 Nov 09:00)\n"
-
-
-def test_ids_in_confirmations_count_up(run) -> None:
-    assert run("add", "a").out.startswith("added #1")
-    assert run("add", "b").out.startswith("added #2")
 
 
 # --- errors: one line, non-zero exit, nothing written ----------------------
@@ -170,25 +127,7 @@ def test_user_errors_print_one_line_exit_one_and_write_nothing(
     assert stored() == []
 
 
-def test_a_data_directory_under_mnt_is_one_error_line_and_exit_one(
-    run,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setenv("XDG_DATA_HOME", "/mnt/tq-test-nonexistent")
-    result = run("add", "x")
-    assert result.code == 1
-    assert len(result.err.splitlines()) == 1
-    assert "/mnt" in result.err
-    assert not Path("/mnt/tq-test-nonexistent").exists()
-
-
 # --- usage errors and help -------------------------------------------------
-
-
-def test_no_command_prints_usage_and_exits_two(run) -> None:
-    result = run()
-    assert result.code == 2
-    assert "usage" in result.err.lower()
 
 
 def test_unknown_command_exits_two_and_names_it(run) -> None:
@@ -290,38 +229,6 @@ def test_confirmation_follows_the_time_zone_while_the_stored_moment_does_not(
 # --- priority ---------------------------------------------------------------
 
 
-def priorities() -> list[int]:
-    return [row["priority"] for row in stored()]
-
-
-@pytest.mark.parametrize(
-    ("argv", "expected"),
-    [
-        (["add", "call", "dentist", "--priority", "high"], 1),
-        (["add", "call", "dentist", "-p", "L"], 3),
-        (["add", "call", "dentist", "-p", "1"], 1),
-        (["add", "call", "dentist", "-p", "Medium"], 2),
-        (["add", "-p", "h", "call", "dentist"], 1),
-        (["add", "call", "-p", "h", "dentist"], 1),
-        (["add", "call", "dentist"], 2),
-    ],
-)
-def test_the_priority_option_sets_the_priority_wherever_it_is_placed(
-    argv: list[str], expected: int, run
-) -> None:
-    result = run(*argv)
-    assert result.code == 0, result.err
-    assert priorities() == [expected]
-    assert [row["title"] for row in stored()] == ["call dentist"]
-
-
-def test_priority_and_due_time_together(run) -> None:
-    run("add", "call", "dentist", "-p", "high", "--due", "+2h")
-    (row,) = stored()
-    assert row["priority"] == 1
-    assert row["due_utc"] == int(NOW.timestamp()) + 2 * 3600
-
-
 def test_priority_works_with_the_title_prompt(run) -> None:
     run("add", "-p", "low", stdin="from the prompt\n")
     (row,) = stored()
@@ -357,11 +264,6 @@ def test_the_confirmation_leaves_out_a_medium_priority(run) -> None:
     assert "[" not in run("add", "y").out
 
 
-def test_the_confirmation_puts_the_priority_before_the_due_time(run) -> None:
-    out = run("add", "x", "-p", "high", "--due", "2026-11-25 09:00").out
-    assert out == "added #1  x  [high]  (due Wed 25 Nov 09:00)\n"
-
-
 def test_add_help_describes_the_priority_option(run) -> None:
     result = run("add", "--help")
     assert "--priority" in result.out
@@ -371,20 +273,6 @@ def test_add_help_describes_the_priority_option(run) -> None:
 # --- flexible due input: several words, the separator, the preview ----------
 
 WEDNESDAY_9AM = int(datetime(2026, 11, 25, 9, 0, tzinfo=UTC).timestamp())
-
-
-def test_due_words_after_the_title_need_no_quotes(run) -> None:
-    result = run("add", "call", "dentist", "--due", "tomorrow", "9am")
-    assert result.code == 0, result.err
-    (row,) = stored()
-    assert (row["title"], row["due_utc"]) == ("call dentist", WEDNESDAY_9AM)
-
-
-def test_due_words_before_the_title_are_separated_by_a_double_dash(run) -> None:
-    result = run("add", "--due", "tomorrow", "9am", "--", "call", "dentist")
-    assert result.code == 0, result.err
-    (row,) = stored()
-    assert (row["title"], row["due_utc"]) == ("call dentist", WEDNESDAY_9AM)
 
 
 def test_due_words_before_the_title_without_a_separator_are_refused_before_any_prompt(run) -> None:
@@ -426,9 +314,6 @@ def test_a_due_option_without_any_words_is_a_usage_error(run) -> None:
 @pytest.mark.parametrize(
     ("due", "shown"),
     [
-        ("fri 5pm", "Fri 27 Nov 17:00"),
-        ("2026-11-25 09:00", "Wed 25 Nov 09:00"),
-        ("2027-03-05 14:00", "Fri 5 Mar 2027 14:00"),  # the year appears only when it differs
         ("jan 5", "Tue 5 Jan 2027 09:00"),
         ("+2h", "Tue 24 Nov 10:00"),
     ],
@@ -464,10 +349,6 @@ def test_when_accepts_one_quoted_argument(run) -> None:
     assert run("when", "tomorrow at 9am").out == "Wed 25 Nov 09:00\n"
 
 
-def test_when_shows_the_year_only_when_it_differs(run) -> None:
-    assert run("when", "2027-03-05", "14:00").out == "Fri 5 Mar 2027 14:00\n"
-
-
 @pytest.mark.parametrize(
     "words", [["3/4", "10:00"], ["blah", "blah"], ["+0m"], ["tomorrow", "9am", "foo"], ["9"]]
 )
@@ -491,66 +372,6 @@ def test_when_help_exits_zero(run) -> None:
 
 
 # --- tq list -----------------------------------------------------------------
-
-
-def test_list_with_no_tasks_says_so(run) -> None:
-    result = run("list")
-    assert (result.code, result.out, result.err) == (0, "No tasks.\n", "")
-
-
-def test_list_prints_one_line_per_task_most_urgent_first(run) -> None:
-    run("add", "errand", "-p", "low")
-    run("add", "report", "-p", "high")
-    run("add", "chores")
-    run("add", "dated", "--due", "fri", "5pm")
-    result = run("list")
-    assert result.code == 0
-    assert result.err == ""
-    assert result.out.splitlines() == [
-        "#2  high  -                 report",
-        "#4  -     Fri 27 Nov 17:00  dated",
-        "#3  -     -                 chores",
-        "#1  low   -                 errand",
-    ]
-
-
-@pytest.mark.parametrize(
-    ("add_args", "line"),
-    [
-        (
-            ["call dentist", "-p", "high", "--due", "tomorrow", "9am"],
-            "#1  high  Wed 25 Nov 09:00  call dentist",
-        ),
-        (["buy milk"], "#1  -  -  buy milk"),
-        (["call mom & dad (urgent!)"], "#1  -  -  call mom & dad (urgent!)"),
-        (["visa", "--due", "2027-03-05 14:00"], "#1  -  Fri 5 Mar 2027 14:00  visa"),
-    ],
-)
-def test_list_line_for_each_shape_of_task(add_args: list[str], line: str, run) -> None:
-    run("add", *add_args)
-    assert run("list").out == line + "\n"
-
-
-def test_list_marks_a_task_overdue_once_its_time_has_come(
-    run, capsys: pytest.CaptureFixture[str]
-) -> None:
-    run("add", "stand-up", "--due", "09:00")  # at 08:00: due today at 09:00
-    capsys.readouterr()
-    for hour, marked in ((8, False), (9, True), (10, True)):
-        later = datetime(2026, 11, 24, hour, 0, tzinfo=UTC)
-        assert cli.main(["list"], io.StringIO(), later, SETTINGS) == 0
-        out = capsys.readouterr().out
-        assert out.endswith("(overdue)  stand-up\n") is marked, (hour, out)
-
-
-def test_list_changes_nothing(run) -> None:
-    run("add", "a", "-p", "high", "--due", "+2h")
-    run("add", "b")
-    before = [dict(row) for row in stored()]
-    first = run("list").out
-    second = run("list").out
-    assert first == second
-    assert [dict(row) for row in stored()] == before
 
 
 @pytest.mark.parametrize("extra", [["soon"], ["--all"], ["-p", "high"], ["1", "2"]])

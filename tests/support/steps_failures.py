@@ -84,8 +84,8 @@ def seed_active_tasks(
             connection.executemany(
                 "INSERT INTO tasks (title, created_utc, completed_utc, removed_utc) "
                 "VALUES (?, ?, ?, ?)",
-                # Long titles: 200 tasks print about 12 KB, three times the smallest pipe,
-                # so a reader that leaves early always finds tq still writing.
+                # Long titles make each listed line about 60 bytes: 20 tasks fit in one
+                # 8192-byte write, and 20,000 overflow the 64 KB pipe buffer.
                 [
                     (f"task {number} " + "." * 40, 1_795_000_000, completed_utc, removed_utc)
                     for number in range(1, count + 1)

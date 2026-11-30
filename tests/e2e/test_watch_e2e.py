@@ -14,10 +14,9 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-from support.configuration import configured_settings
+from support.e2e_helpers import database_path
 from support.fake_powershell import install_fake_powershell, shown_notifications
 
-SETTINGS = configured_settings()
 Run = Callable[..., subprocess.CompletedProcess[str]]
 START_LINE = "Watching for due tasks every 30 seconds. Press Ctrl-C to stop."
 DUE_LINE = re.compile(r"due #1  call mom  \(\w{3} \d{1,2} \w{3}( \d{4})? \d{2}:\d{2}\)")
@@ -32,14 +31,10 @@ lock.execute("ROLLBACK")
 """
 
 
-def database_file(data_home: Path) -> Path:
-    return data_home / SETTINGS.data_directory / SETTINGS.database_file
-
-
 def store_due_task(tq: Run, data_home: Path, title: str = "call mom") -> None:
     """Create the database through the real command, then add a task due a minute ago."""
     assert tq("list").returncode == 0
-    connection = sqlite3.connect(database_file(data_home))
+    connection = sqlite3.connect(database_path(data_home))
     try:
         with connection:
             connection.execute(
@@ -86,7 +81,7 @@ def test_watch_once_on_a_busy_database_returns_within_a_second_and_reminds_later
 ) -> None:
     store_due_task(tq, data_home)
     holder = subprocess.Popen(
-        [sys.executable, "-c", HOLD_LOCK, str(database_file(data_home)), "30"],
+        [sys.executable, "-c", HOLD_LOCK, str(database_path(data_home)), "30"],
         stdout=subprocess.PIPE,
         text=True,
     )
@@ -142,4 +137,4 @@ def test_watch_says_how_to_stop_and_ends_with_status_0_on_ctrl_c(
     assert watching.returncode == 0
     assert out == ""
     assert err == "\n"
-    assert database_file(data_home).exists()  # the start-up open created it, as every command does
+    assert database_path(data_home).exists()  # the start-up open created it, as every command does

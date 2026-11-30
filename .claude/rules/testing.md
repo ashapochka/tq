@@ -13,6 +13,14 @@ from `tests/support/configuration.py`; the configuration-failure scenarios run `
 installed `tq` run as a subprocess). Shared steps and helpers are in
 `tests/support/`, registered in `tests/conftest.py`.
 
+- A check lives at the lowest layer that can make it (AR-F01,
+  `docs/reviews/test-suite/2026-11-28.md`): a rule of the domain or the parser in a unit
+  test; a command's behavior, output and errors in its behavior scenario; an end-to-end
+  test checks only what the installed process adds: real standard input and a real clock,
+  the real environment (variables such as `TZ` and `XDG_DATA_HOME`), real processes running
+  at once, that exit statuses and streams reach a shell (not each command's error cases
+  again), and the installed entry point itself. Do not write a behavior scenario again
+  end-to-end. The end-to-end helpers are in `tests/support/e2e_helpers.py`.
 - Every spec `#### Scenario:` (ADR-18) has a Gherkin `Scenario:` of the same name.
   `scripts/check_traceability.py` fails otherwise. Names are unique project-wide.
 - Write the test first and see it fail for the right reason. A scenario whose

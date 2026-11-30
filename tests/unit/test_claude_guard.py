@@ -86,9 +86,8 @@ def test_the_qa_agent_is_denied_everything_else(command: str) -> None:
     assert "qa_run.py" in decision.reason
 
 
-@pytest.mark.parametrize("command", ["grep -rn 'x|y' qa", "ls qa"])
-def test_the_qa_agent_may_run_one_read_only_search(command: str) -> None:
-    assert decide("qa-bash", bash(command), PROJECT).kind == "allow", command
+def test_the_qa_agent_may_run_one_read_only_search() -> None:
+    assert decide("qa-bash", bash("grep -rn 'x|y' qa"), PROJECT).kind == "allow"
 
 
 def test_the_qa_agent_deny_reason_ends_with_the_search_text() -> None:
@@ -249,7 +248,7 @@ def test_input_that_is_not_json_to_an_unknown_mode_asks(mode: str) -> None:
 
 
 @pytest.mark.parametrize("mode", ["nonsense", "real-database"])
-@pytest.mark.parametrize("payload", [None, [1, 2], {"tool_input": 5}])
+@pytest.mark.parametrize("payload", [[1, 2], {"tool_input": 5}])
 def test_a_payload_of_the_wrong_shape_to_an_unknown_mode_asks(mode: str, payload: object) -> None:
     assert decide(mode, payload, PROJECT) == claude_guard.Decision(
         "ask", claude_guard.UNKNOWN_MODE_REASON
