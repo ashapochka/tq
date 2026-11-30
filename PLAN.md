@@ -2,21 +2,20 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-11-30,
-at the close of tidy-test-support.
+at the close of improve-qa-runner.
 
 ## At a glance
 
-- **Next:** improve-qa-runner (B-92), the last change of wave 4, which the user asked for in
-  one unattended run (L-51). QA-017 fails on days 1 to 9 of a month until it is done. Waves
-  1 and 2 are done, and so are settle-database-failures, speed-up-test-suite,
-  slim-test-layers and tidy-test-support.
-- **Then:** the retro and the whole-spec review (both due at 8 archives), the grooming, and
-  the rest of wave 3 (spec gaps), from polish-cli-wording.
-- **To do:** 4 changes, $67-125 and 105-245 minutes from G1 to G2, PROPOSE not included.
+- **Next:** the retro (R-06) and the whole-spec review, both due at 8 archives, then the
+  grooming, whose plan the user approves. Then polish-cli-wording (B-93, B-61, B-63, B-86,
+  B-99), the rest of wave 3. Wave 4 is done: the user asked for it in one unattended run
+  (L-51).
+- **To do:** 3 changes, $57-107 and 75-185 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 7 items, each with when it comes back.
-- **Watch:** the gate's `pytest --cov` run is about 14-16 s on parallel workers (ADR-26),
-  3440 tests. B-98 (area test sets) comes back if it passes 30 s.
+- **Watch:** the gate's `pytest --cov` run is about 14-26 s on parallel workers (ADR-26),
+  3496 tests; B-98 comes back if it passes 30 s. The QA scripted pass is about 9 minutes
+  (B-101's real-clock waits).
 
 ## How the plan is kept
 
@@ -49,7 +48,7 @@ Small tooling fixes: a failing test, the gates, one code review and a commit
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
 | 4 | settle-database-failures | B-68, B-71, B-85 | done (2026-11-30, a0ff641) | medium | 20-38 | 40-80 | A damaged, newer or blocked database gets its scenario and advice and names its file (fixes D-11); whether a reader waits for a write lock is decided; the data location and its `/mnt` refusal completed |
-| 5 | polish-cli-wording | B-93, B-61, B-63, B-86, B-99 | planned | large | 24-46 | 35-75 | `render.py` and `cli/parsers.py` split by job first (RK-12); then the wording polish, the prompts on standard error, five small code points, and `tq --help`, an unknown command and a bare `tq when` specified |
+| 5 | polish-cli-wording | B-93, B-61, B-63, B-86, B-99 | next | large | 24-46 | 35-75 | `render.py` and `cli/parsers.py` split by job first (RK-12); then the wording polish, the prompts on standard error, five small code points, and `tq --help`, an unknown command and a bare `tq when` specified |
 | 6 | close-spec-gaps | B-69 | planned | medium | 8-16 | 15-40 | The views' tie order, rules stated twice and error-message checks from the review of 2026-11-28 |
 | 7 | split-due-expressions | B-01 | planned | large | 25-45 | 25-70 | The due-expression grammar becomes its own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
 
@@ -63,7 +62,7 @@ the rest of wave 3.
 | 8 | speed-up-test-suite | B-78, B-79, B-80, B-81 | done (2026-11-30, 1b93b3f) | large | 26-46 | 40-90 | Parallel test workers in a full gate (ADR-26; area sets parked as B-98), shorter real waits, scripts tested in-process |
 | 9 | slim-test-layers | B-75, B-82, B-83 | done (2026-11-30, 5b4a18d) | large | 18-32 | 25-60 | Each check at the lowest layer that can make it, the duplicated end-to-end tests cut, the guard tables trimmed, the weak tests made able to fail |
 | 10 | tidy-test-support | B-77, B-48, B-96, B-100 | done (2026-11-30, 441ca93) | medium | 16-32 | 40-95 | One shared CLI runner, git helper, QA fakes and hook payloads; layer tests that check the allowed edges |
-| 11 | improve-qa-runner | B-92 | in progress (2026-11-30) | large | 18-32 | 45-90 | The QA runner gives a command a pseudo-terminal, makes a database of N tasks and writes IDs of N digits |
+| 11 | improve-qa-runner | B-92 | done (2026-11-30, 20d1b1f) | large | 18-32 | 45-90 | The QA runner gives a command a pseudo-terminal, makes a database of N tasks and writes IDs of N digits |
 
 ## Parked
 
@@ -87,6 +86,12 @@ the rest of wave 3.
 The latest first. Earlier entries, from 2026-11-27 on, are in the version of this file at
 commit d68597a (`git show d68597a:PLAN.md`).
 
+- 2026-11-30, CLOSE of improve-qa-runner (20d1b1f), accepted by the Lead under L-51:
+  - B-92 done; $23.08 and 195 minutes against $18-32 and 45-90 (a QA run of about 109
+    minutes; the user's correction L-52); B-101 parked (the clock, `XDG_DATA_HOME` values);
+    B-99 and B-101 gained QA R-30 observations;
+  - wave 4 is done; the retro and the whole-spec review are due, then the grooming;
+    polish-cli-wording is next.
 - 2026-11-30, CLOSE of tidy-test-support (441ca93), accepted by the Lead under L-51:
   - B-77, B-48, B-96 and B-100 done; $13.42 and 57 minutes against $16-32 and 40-95;
   - B-100 was a test that inherited an ignored SIGINT, not a product defect; B-99 gained a
@@ -166,3 +171,4 @@ commit d68597a (`git show d68597a:PLAN.md`).
 | speed-up-test-suite | 2026-11-30 | 1b93b3f | B-78, B-79, B-80, B-81, B-97 |
 | slim-test-layers | 2026-11-30 | 5b4a18d | B-75, B-82, B-83 |
 | tidy-test-support | 2026-11-30 | 441ca93 | B-77, B-48, B-96, B-100 |
+| improve-qa-runner | 2026-11-30 | 20d1b1f | B-92 |

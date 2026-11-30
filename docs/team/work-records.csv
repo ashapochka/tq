@@ -279,6 +279,7 @@ afa2fafd8ff9515e0,2026-11-29,reopen-and-purge,test-engineer,B-52,5.1,,tests/feat
 afb497f5130038547,2026-11-29,add-task-notifications,solution-architect,B-70 B-07,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 afcfa83aebd3bd74a,2026-11-29,add-task-notifications,code-reviewer,B-70 B-07,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor,,yes
 a0331e4138821b190,2026-11-30,slim-test-layers,test-engineer,B-75,,,tests/e2e/conftest.py tests/e2e/test_add_e2e.py tests/e2e/test_command_line_e2e.py tests/e2e/test_done_rm_e2e.py tests/e2e/test_failures_e2e.py tests/e2e/test_list_e2e.py tests/e2e/test_priority_e2e.py tests/support/e2e_helpers.py tests/support/steps_failures.py,yes
+a0b179bbefdc03dcd,2026-11-30,improve-qa-runner,software-engineer,B-92,,,scripts/qa_lib/directives.py scripts/qa_lib/fake_powershell.py scripts/qa_lib/sandbox.py scripts/qa_lib/seeding.py scripts/qa_lib/spawn.py scripts/qa_lib/transcript.py,yes
 a1826381c2d38040f,2026-11-30,slim-test-layers,prompt-auditor,B-75,,,,yes
 a1924bc64420ab3df,2026-11-30,speed-up-test-suite,qa-engineer,B-97,,,qa/DEFECTS.md qa/LOG.md qa/scenarios/30-storage.md qa/scratch/r26-everyday.md qa/scratch/r26-newer-lock.md,yes
 a1afeec163c8129ce,2026-11-30,delete-real-data-guard,code-reviewer,B-91,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
@@ -288,37 +289,51 @@ a20403dcda29e8da0,2026-11-30,settle-database-failures,test-engineer,B-68 B-71 B-
 a2693c90ae2c72114,2026-11-30,slim-test-layers,test-engineer,B-75,2.1,,tests/e2e/test_done_rm_e2e.py tests/e2e/test_failures_e2e.py tests/e2e/test_list_e2e.py tests/support/steps_failures.py,yes
 a29f88a89da387282,2026-11-30,settle-database-failures,qa-engineer,B-68 B-71 B-85,,D-13:major,qa/DEFECTS.md qa/LOG.md qa/scenarios/10-sessions.md qa/scenarios/30-storage.md qa/scenarios/80-undo-purge.md qa/scenarios/90-watch.md qa/scratch/r25-a-storage.md qa/scratch/r25-b-v2-lock.md qa/scratch/r25-c-loops.md qa/scratch/r25-d-lock-kinds.md qa/scratch/r25-e-newer-lock.md,yes
 a2b925bab203c5010,2026-11-30,settle-database-failures,test-engineer,B-68 B-71 B-85,6.2,,tests/unit/storage/test_failures.py,yes
+a33fc172d0e2bed04,2026-11-30,improve-qa-runner,qa-engineer,,,,qa/scratch/r30-limits-a.md qa/scratch/r30-tty-a.md qa/scratch/r30-tty-b.md qa/scratch/r30-tty-c.md,missing
 a356786201e87c2b6,2026-11-30,slim-test-layers,qa-engineer,B-75,,,qa/LOG.md qa/scenarios/55-listing.md qa/scratch/r27-fatfinger.md qa/scratch/r27-forms.md qa/scratch/r27-ids.md qa/scratch/r27-long.md qa/scratch/r27-overdue.md qa/scratch/r27-priority-add.md qa/scratch/r27-titles.md qa/scratch/r27-zones.md,yes
 a39140297f976b337,2026-11-30,slim-test-layers,code-reviewer,B-75 B-82 B-83,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
+a39f79b5a4be3753f,2026-11-30,improve-qa-runner,test-engineer,B-92,1.1,,tests/unit/qa/test_more_directives.py,yes
 a3d259b2a276b15ce,2026-11-30,tidy-test-support,test-engineer,B-77,,,tests/support/git_repo.py tests/unit/test_git_helper.py,yes
 a423aa3a904be0a8b,2026-11-30,speed-up-test-suite,test-engineer,B-78,,,tests/unit/test_coverage_gate.py,yes
 a45b93d808d5f3a18,2026-11-30,settle-database-failures,prompt-auditor,B-68 B-71 B-85,,F-01:minor,,yes
 a4669493f203558b0,2026-11-30,slim-test-layers,prompt-auditor,B-75,,F-01:minor F-02:minor,,yes
 a4b7c01236016d092,2026-11-30,speed-up-test-suite,prompt-auditor,B-78 B-80,,F-01:minor,,yes
 a5025f9a62144c503,2026-11-30,speed-up-test-suite,test-engineer,B-80 B-81,3.1,,tests/unit/test_claude_guard.py tests/unit/test_lane_fingerprint.py tests/unit/test_review_diff.py,yes
+a50cd034e31c94a33,2026-11-30,improve-qa-runner,software-engineer,B-92,,,scripts/qa_lib/sandbox.py,yes
 a5f091b444697e52e,2026-11-30,tidy-test-support,test-engineer,B-48,3.1,,tests/unit/test_architecture.py,yes
 a6511c9df215baa3c,2026-11-30,speed-up-test-suite,ux-reviewer,B-78,,F-01:minor F-02:minor,,yes
+a673874b3ede0a459,2026-11-30,improve-qa-runner,test-engineer,B-92,,,tests/unit/qa/test_more_directives.py tests/unit/qa/test_transcript.py,yes
 a6a1340e9465df43f,2026-11-30,settle-database-failures,code-reviewer,B-68 B-71 B-85,,F-01:minor F-02:minor F-03:minor,,yes
 a6c206f2b1c353f47,2026-11-30,speed-up-test-suite,test-engineer,B-78 B-79,1.1,,tests/unit/test_coverage_gate.py tests/unit/test_guard_makers.py tests/unit/test_run_gates.py,yes
 a6e2e6a4b70477865,2026-11-30,settle-database-failures,software-engineer,B-68 B-71 B-85,6.3,,src/tq/storage/failures.py src/tq/storage/paths.py,yes
 a6f6975d629f542fe,2026-11-30,tidy-test-support,test-engineer,B-96,1.1,,tests/features/failure_reporting.feature tests/support/steps_common.py tests/support/steps_failures.py,yes
+a71256bc3d69d9964,2026-11-30,improve-qa-runner,prompt-auditor,B-92,,F-01:major F-02:major F-03:major F-04:minor F-05:minor,,yes
+a7150b5dd20cc10f9,2026-11-30,improve-qa-runner,qa-engineer,B-92,,,qa/LOG.md qa/scenarios/30-storage.md qa/scenarios/80-undo-purge.md qa/scenarios/90-watch.md qa/scratch/r30-limits-undo-purge.md qa/scratch/r30-purge-tty.md qa/scratch/r30-ref-1.md qa/scratch/r30-ref-2.md qa/scratch/r30-ref-3.md qa/scratch/r30-ref-4.md qa/scratch/r30-ref-5.md qa/scratch/r30-ref-6.md qa/scratch/r30-ref-7.md qa/scratch/r30-ref-8.md qa/scratch/r30-runner-refusals.md qa/scratch/r30-storage-new.md qa/scratch/r30-toast.md qa/scratch/r30-tty-edges.md qa/scratch/r30-tty-refusals.md qa/scratch/r30-tty-rules.md qa/scratch/r30-watch-damaged.md,yes
 a721a01cb1800f781,2026-11-30,settle-database-failures,software-engineer,B-68 B-71 B-85,1.3,,src/tq/service/opening.py src/tq/storage/failures.py src/tq/storage/paths.py src/tq/storage/reminders.py src/tq/storage/schema.py src/tq/storage/task_store.py,yes
+a75ecfe36b1420bb0,2026-11-30,improve-qa-runner,test-engineer,B-92,,,tests/unit/qa/test_more_directives.py,yes
+a7856de01ee0754c6,2026-11-30,improve-qa-runner,code-reviewer,B-92,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor F-13:minor F-14:minor,,yes
 a7cb9c03a6f21c0f2,2026-11-30,tidy-test-support,test-engineer,B-100,4,,tests/e2e/test_watch_e2e.py,yes
 a8450caaac6b48e30,2026-11-30,tidy-test-support,code-reviewer,B-77 B-48 B-96 B-100,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
 a8aa9678a08ebb155,2026-11-30,tidy-test-support,test-engineer,B-77 B-48 B-100,,,tests/e2e/test_watch_e2e.py tests/support/git_repo.py tests/unit/qa/test_runner.py tests/unit/test_architecture.py tests/unit/test_git_helper.py,yes
+a8b23b9c5347414a9,2026-11-30,improve-qa-runner,prompt-auditor,B-92,,F-01:major F-02:minor,,yes
 a90ecb13755846e66,2026-11-30,delete-real-data-guard,test-engineer,B-91,,,tests/unit/test_claude_guard.py,yes
 a91c20d529067621c,2026-11-30,settle-database-failures,test-engineer,B-68 B-71 B-85,1.2,,tests/e2e/test_failures_e2e.py tests/features/failure_reporting.feature tests/support/steps_failures.py tests/unit/storage/test_failures.py tests/unit/storage/test_paths.py tests/unit/storage/test_reminders.py tests/unit/storage/test_rows_ids.py tests/unit/storage/test_task_store_migration.py,yes
+a949ce77bc1a629fa,2026-11-30,improve-qa-runner,software-engineer,B-92,,,scripts/qa_lib/seeding.py,yes
 a953790ff97a12ddd,2026-11-30,slim-test-layers,test-engineer,B-75,3.1,,tests/unit/test_cli.py,yes
 a95f38b577dd03966,2026-11-30,speed-up-test-suite,prompt-auditor,B-78 B-80,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 a9c16ed68d4d29b15,2026-11-30,settle-database-failures,code-reviewer,B-68 B-71 B-85,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
 a9ddea6832f2978c0,2026-11-30,settle-database-failures,software-engineer,B-68 B-71 B-85,5.3,,src/tq/storage/connection.py src/tq/storage/failures.py src/tq/storage/paths.py src/tq/storage/reminders.py src/tq/storage/task_store.py,yes
 aacc2f7536536f349,2026-11-30,slim-test-layers,test-engineer,B-82 B-83,4.1,,tests/unit/qa/test_sandbox.py tests/unit/test_claude_guard.py tests/unit/test_guard_makers.py tests/unit/test_guard_search.py,yes
+aaf90f2c900393a07,2026-11-30,improve-qa-runner,test-engineer,B-92,,,tests/support/qa_fakes.py tests/unit/qa/test_more_directives.py tests/unit/qa/test_run_directives.py tests/unit/qa/test_runner.py,yes
 ab0af3749cf611541,2026-11-30,speed-up-test-suite,code-reviewer,B-78 B-79 B-80 B-81,,F-08:minor F-09:minor F-10:minor F-11:minor,,yes
+ab0c1cae0b12691be,2026-11-30,improve-qa-runner,code-reviewer,B-92,,F-15:minor F-16:minor F-17:minor,,yes
 ab55b26e4345417fd,2026-11-30,slim-test-layers,test-engineer,B-75,,,tests/e2e/test_watch_e2e.py,yes
 ab72abdc2ab601722,2026-11-30,speed-up-test-suite,solution-architect,B-78,,F-01:major F-02:minor F-03:minor,,yes
+ab7a849b5284d21ab,2026-11-30,improve-qa-runner,software-engineer,B-92,1.2,F-01:major F-02:minor,scripts/qa_lib/directives.py scripts/qa_lib/expand.py scripts/qa_lib/explore.py scripts/qa_lib/model.py scripts/qa_lib/process.py scripts/qa_lib/runner.py scripts/qa_lib/sandbox.py scripts/qa_lib/seeding.py scripts/qa_lib/spawn.py scripts/qa_lib/transcript.py,yes
 ab7cb70f3f742f4ea,2026-11-30,slim-test-layers,qa-engineer,B-75,,,qa/LOG.md qa/scenarios/55-listing.md qa/scratch/r28-probe.md qa/scratch/r28-tqa/scenarios/tokens.md,yes
 abc5ecf7298956940,2026-11-30,settle-database-failures,software-engineer,B-68 B-71 B-85,2.2,,src/tq/storage/schema.py,yes
 ac8ae7e6168c82c34,2026-11-30,speed-up-test-suite,test-engineer,B-79 B-81,2.1,,tests/e2e/test_failures_e2e.py tests/unit/qa/test_qa_run_cli.py tests/unit/qa/test_run_directives.py tests/unit/qa/test_runner.py tests/unit/qa/test_sandbox.py tests/unit/qa/test_selection.py,yes
+acdff5d34ff859891,2026-11-30,improve-qa-runner,code-reviewer,,,,,missing
 acfb997dc965a4337,2026-11-30,delete-real-data-guard,test-engineer,B-91,,,tests/unit/test_claude_guard.py tests/unit/test_guard_makers.py tests/unit/test_maker_lanes.py,yes
 ad3c8d4011879c8b0,2026-11-30,tidy-test-support,spec-reviewer,B-96,,F-01:minor,,yes
 ad5eb6db38fdc89a4,2026-11-30,speed-up-test-suite,code-reviewer,B-78 B-79 B-80 B-81,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes

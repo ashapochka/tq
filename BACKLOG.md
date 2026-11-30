@@ -106,14 +106,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the user: "it looks like code reviewer still reaches for far more content that it actually needs to review (still inefficient localization instructions or diffs?)"; in this change its two runs used 1,167,721 tokens ($2.05, $1.02 per run), against 441,679 for the prompt auditor's two runs, and each listed several widenings (whole files, other tests) beyond the diff; find whether the brief, the diff (full files instead of hunks) or the agent file's reading rules cause it
 - added: 2026-11-29
 
-### B-92 Give the QA runner a pseudo-terminal, a many-task database and long-ID tokens
-- kind: tooling
-- trigger: the change improve-qa-runner (wave 4 of the grooming plan of 2026-11-29), or the next change whose QA run reports the terminal question as not covered, whichever comes first
-- estimate: medium, $10-18, 30-60 min; runner directives in `scripts/qa_lib/` and their tests, with `qa/README.md`; raised at add-task-notifications for the fake `powershell.exe` directive, and at settle-database-failures for four storage directives
-- origin: QA run R-23 of reopen-and-purge, 2026-11-29 (observation 2 and "Not covered")
-- why: the QA runner cannot give a command a terminal, so purge's question, its answers, Ctrl-D and Ctrl-C at the question, the `--all` table and the races while it asks are covered only by the behavior tests; it has no cheap way to make 1000 tasks (exactly 1000 IDs for undo and purge, the SQLite parameter limit) or a 4400-digit ID (D-10 for undo and purge); a `pty` directive, a `@db` fixture with N tasks and a `<DIGITS:n>` token would close these; added at add-task-notifications (QA run R-24, 2026-11-29): the runner refuses `@env PATH` and its environment has no `powershell.exe`, so no scenario can put a fake `powershell.exe` on `PATH` and the `--toast` success path, its title and the once-per-run failure line are covered only by the behavior and unit tests; a directive that installs the fake `powershell.exe` of `tests/support/fake_powershell.py` would close it; the runner's 60-second cap on one command also makes the watch-loop scenarios wait on real due times (QA-127 to QA-129, about 3.5 minutes of the pack); added at delete-real-data-guard (2026-11-30): QA-017's `tq list` lines spell the due column's padding with literal spaces after `<TIME>`, so the scenario fails on a day when its two due dates' day numbers differ in digit count (on 30 Nov: `Mon 30 Nov 12:12` against `Tue 1 Dec 09:00`, padded by one space); the product's alignment is right, and a token or rule that matches a padded column would close it (QA R-25 made QA-017 check titles only, 2026-11-30); added at settle-database-failures (QA run R-25, 2026-11-30, observation 1): the runner cannot make a damaged database (a valid file with a damaged page; `@db corrupt` is the not-a-database case), a data folder the user may not enter (`@readonly` keeps it enterable), a symbolic link to `/mnt`, or an `XDG_DATA_HOME` value (`@env` refuses it), so the damaged-database line and the four data-location cases have no black-box evidence; four directives would close it; added at slim-test-layers (QA run R-27, 2026-11-30): QA-153 waits on the real clock through two `@lock` holds (45 and 25 s) for a due time to pass, so the pack grew from about 333 s to about 401 s; a clock or time-travel directive would make it instant
-- added: 2026-11-29
-
 ### B-93 Split `render.py` and `cli/parsers.py` by job before the next wording change
 - kind: code
 - trigger: the change polish-cli-wording (wave 3 of the grooming plan of 2026-11-29), first in it, before B-61's wording changes
@@ -163,6 +155,13 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-11-30
 
 ## Done
+
+### B-92 Give the QA runner a pseudo-terminal, a many-task database and long-ID tokens
+- kind: tooling
+- estimate: medium, $10-18, 30-60 min; runner directives in `scripts/qa_lib/` and their tests, with `qa/README.md`; raised at add-task-notifications for the fake `powershell.exe` directive, and at settle-database-failures for four storage directives
+- closed: change 2026-11-30-improve-qa-runner
+- commits: 20d1b1fe0fd182091fcd5c140e0b40db223227f5
+- date: 2026-11-30
 
 ### B-77 Shared test support: a CLI runner, one git-repository helper, the QA fakes and the hook payloads
 - kind: tooling
