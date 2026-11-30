@@ -601,3 +601,22 @@ $ tq watch --once
 $ tq add "   "
 ! tq: A title is required.
 [exit 1]
+
+## QA-155 A title typed at the prompt is refused under /mnt, after the prompt [storage, errors, add]
+- origin: R-29 explore (qa/scratch/r30-mnt-b.md, QA-931); specs failure-reporting (requirement "A data location under /mnt is refused": every command that changes the tasks, one line, nothing created there). The prompt does not use the database, so it is shown first, as in QA-020
+@data-under-mnt
+@stdin buy milk
+$ tq add
+Title: <ANY>
+! tq: The data directory <ANY>is under /mnt<ANY>Set XDG_DATA_HOME to a folder on the Linux filesystem<ANY>
+[exit 1]
+
+## QA-156 Task IDs under /mnt are refused, not looked up [storage, errors, done, rm]
+- origin: R-29 explore (qa/scratch/r30-mnt-c.md, QA-932); specs failure-reporting (requirement "A data location under /mnt is refused": every command that reads or changes the tasks, so the refusal comes before any task is looked up, and "There is no task" is never shown there)
+@data-under-mnt
+$ tq done 0
+! tq: The data directory <ANY>is under /mnt<ANY>Set XDG_DATA_HOME to a folder on the Linux filesystem<ANY>
+[exit 1]
+$ tq rm 1 2 3
+! tq: The data directory <ANY>is under /mnt<ANY>Set XDG_DATA_HOME to a folder on the Linux filesystem<ANY>
+[exit 1]

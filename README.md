@@ -319,7 +319,7 @@ src/tq/
     errors.py            TqError and the input and task errors (storage errors live in storage, ADR-16)
   storage/             PERSISTENCE: everything that touches the disk
     __init__.py          package marker
-    paths.py             data_directory(), database_path(), database_location(); refuses /mnt/ and a folder that cannot be opened
+    paths.py             data_directory(), database_path(), database_location(); refuses /mnt and anything inside it, and a folder that cannot be opened
     environment.py       Environment: the TZ, XDG_DATA_HOME, home and PATH values of the process
     zone_database.py     ZoneDatabase: whether the system has time zones and knows a name
     configuration.py     ConfigurationFile: reads and checks config.toml into Settings

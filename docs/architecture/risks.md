@@ -198,7 +198,7 @@ says `without a commit` in its mitigation and needs no commits line.
 - impact: medium
 - since: 2026-11-30, speed-up-test-suite
 - statement: If a test depends on a shared file, process or wall-clock bound that holds only when tests run one at a time, then the gate fails at random under `--numprocesses=auto`, and makers and the Lead rerun it or overrun their time boxes, against QS-05 for the lifecycle's turnaround.
-- mitigation: reduce: speed-up-test-suite ran the gate three times under workers and fixed the one flaky test it found (a pipe race); the shortened waits bound by a handshake where the test allows it; every data home is in its own tmp_path; a flaky test is fixed, never retried (`.claude/rules/testing.md`)
+- mitigation: reduce: speed-up-test-suite ran the gate three times under workers and fixed the one flaky test it found (a pipe race); the shortened waits bound by a handshake where the test allows it; every data home is in its own tmp_path; a flaky test is fixed, never retried (`.claude/rules/testing.md`); its first event (B-100, tidy-test-support) was a test that inherited an ignored SIGINT from its runner, now started with the default disposition
 - owner: solution architect
 - review: when a gate run fails and passes on rerun with no change, or when pytest-xdist, pytest-cov or coverage is upgraded in `uv.lock`
 - links: QS-05, ADR-18, ADR-26, B-78, B-79

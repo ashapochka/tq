@@ -10,10 +10,10 @@ import pytest
 
 from qa_lib.explore import explore
 from qa_lib.locations import SandboxError
-from qa_lib.model import Scenario
 from qa_lib.runner import Result, run_scenarios, summarize
 from qa_lib.sandbox import check_location, make_writable, prepare
 from qa_lib.transcript import parse_scenarios
+from support.qa_fakes import run_one, scenario
 
 FAKE_TQ = """\
 #!{python}
@@ -83,14 +83,14 @@ def tq(tmp_path: Path) -> Path:
     return path
 
 
-def scenario(text: str) -> Scenario:
-    (parsed,) = parse_scenarios("## QA-001 T [x]\n" + text, "t.md")
-    return parsed
-
-
-def run_one(text: str, tq: Path, tmp_path: Path, timeout: float = 20) -> Result:
-    (result,) = run_scenarios([scenario(text)], tq, tmp_path / "work", timeout)
-    return result
+def allow_cleanup(folder: Path) -> None:
+    """Give the owner write permission back on every folder and file under ``folder``."""
+    for place, _folders, files in os.walk(folder):
+        os.chmod(place, 0o700)
+        for name in files:
+            path = Path(place) / name
+            if not path.is_symlink():
+                path.chmod(path.stat().st_mode | stat.S_IWUSR)
 
 
 # --- passing and failing ----------------------------------------------------------------
@@ -221,7 +221,7 @@ def test_readonly_removes_write_permission_from_the_data_directory(
         assert not os.access(data / "tq", os.W_OK)
         assert not os.access(data / "tq" / "tq.db", os.W_OK)
     finally:
-        os.system(f"chmod -R u+w {data}")  # let the temporary directory be cleaned up
+        allow_cleanup(data)  # let the temporary directory be cleaned up
 
 
 # --- parallel commands ------------------------------------------------------------------------

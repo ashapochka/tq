@@ -4,41 +4,21 @@ Mistakes in an ``add`` command come before the database is opened, and an unknow
 warned about first, before anything else, with the command's own exit status.
 """
 
-import io
 import time
 from collections.abc import Callable, Iterator
-from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
 
-from support.configuration import configured_settings
-from tq import cli
+from support.cli_runner import SETTINGS
 from tq.storage.environment import Environment
 from tq.storage.paths import database_path
 
-NOW = datetime(2026, 11, 24, 8, 0, tzinfo=UTC)
-SETTINGS = configured_settings()
 NOT_A_DATABASE = b"These are my notes, not a database.\n"
 WARNING = (
     "tq: warning: TZ is 'Nowhere/Land', which is not a known time zone; "
     "times are read and shown in UTC.\n"
 )
-
-
-class Result:
-    def __init__(self, code: int, out: str, err: str) -> None:
-        self.code, self.out, self.err = code, out, err
-
-
-@pytest.fixture
-def run(capsys: pytest.CaptureFixture[str]):
-    def _run(*argv: str, stdin: str = "") -> Result:
-        code = cli.main(list(argv), io.StringIO(stdin), NOW, SETTINGS)
-        captured = capsys.readouterr()
-        return Result(code, captured.out, captured.err)
-
-    return _run
 
 
 @pytest.fixture

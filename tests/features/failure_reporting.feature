@@ -126,7 +126,7 @@ Feature: Failure reporting
   # Requirement: A data location under /mnt is refused
 
   Scenario: Data location on a Windows mount refused
-    Given the data location is under `/mnt/c`
+    Given the data location is under `/mnt`
     When the user runs `tq add first task`
     Then the command prints on standard error one line starting `tq: ` that names the data location and tells the user to set `XDG_DATA_HOME` to a folder on the Linux filesystem
     And the command exits with a non-zero status
@@ -134,35 +134,35 @@ Feature: Failure reporting
     And nothing is created at that location
 
   Scenario: Listing from a Windows mount refused
-    Given the data location is under `/mnt/c`
+    Given the data location is under `/mnt`
     When the user runs `tq list`
     Then the command prints on standard error one line starting `tq: ` that names the data location and tells the user to set `XDG_DATA_HOME` to a folder on the Linux filesystem
     And the command exits with a non-zero status
     And nothing is created at that location
 
   Scenario: Data location linked to a Windows mount refused
-    Given the data location is a symbolic link to a folder under `/mnt/c`
+    Given the data location is a symbolic link to a folder under `/mnt`
     When the user runs `tq list`
     Then the command prints on standard error one line starting `tq: ` that names the data location and tells the user to set `XDG_DATA_HOME` to a folder on the Linux filesystem
     And the command exits with a non-zero status
     And nothing is created at the folder the link points to
 
   Scenario: Empty title reported although the data location is on a Windows mount
-    Given the data location is under `/mnt/c`
+    Given the data location is under `/mnt`
     When the user runs `tq add "   "`
     Then the command prints `tq: A title is required.` on standard error
     And the command exits with status 1
     And nothing is created at that location
 
   Scenario: Completing a task on a Windows mount refused
-    Given the data location is under `/mnt/c`
+    Given the data location is under `/mnt`
     When the user runs `tq done 1`
     Then the command prints on standard error one line starting `tq: ` that names the data location and tells the user to set `XDG_DATA_HOME` to a folder on the Linux filesystem
     And the command exits with a non-zero status
     And nothing is created at that location
 
   Scenario: Quick check on a Windows mount refused
-    Given the data location is under `/mnt/c`
+    Given the data location is under `/mnt`
     When the user runs `tq watch --once`
     Then the command prints on standard error one line starting `tq: ` that names the data location and tells the user to set `XDG_DATA_HOME` to a folder on the Linux filesystem
     And the command exits with a non-zero status

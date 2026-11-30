@@ -21,6 +21,13 @@ installed `tq` run as a subprocess). Shared steps and helpers are in
   at once, that exit statuses and streams reach a shell (not each command's error cases
   again), and the installed entry point itself. Do not write a behavior scenario again
   end-to-end. The end-to-end helpers are in `tests/support/e2e_helpers.py`.
+- Shared test support, reuse it rather than writing a copy: `tests/support/cli_runner.py`
+  (the `run` fixture for `cli.main`; for another clock, build a `run` on
+  `make_runner(capsys, now)`), `tests/support/git_repo.py` (`git()`, shut off from
+  the developer's git configuration; every test that writes to a git repository uses it,
+  checked by `tests/unit/test_git_helper.py`), `tests/support/qa_fakes.py` (`scenario()`,
+  `run_one()` for the QA runner) and `tests/support/hook_payloads.py` (`PROJECT`, `bash()`,
+  `write()` for the guard hooks).
 - Every spec `#### Scenario:` (ADR-18) has a Gherkin `Scenario:` of the same name.
   `scripts/check_traceability.py` fails otherwise. Names are unique project-wide.
 - Write the test first and see it fail for the right reason. A scenario whose

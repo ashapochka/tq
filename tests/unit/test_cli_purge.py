@@ -2,19 +2,16 @@
 
 import io
 import sqlite3
-from datetime import UTC, datetime
 
 import pytest
 
-from support.configuration import configured_settings
+from support.cli_runner import NOW, SETTINGS
 from tq import cli
 from tq.domain.errors import TqError
 from tq.domain.task import Priority, Task
 from tq.storage.environment import Environment
 from tq.storage.paths import database_path
 
-NOW = datetime(2026, 11, 24, 8, 0, tzinfo=UTC)
-SETTINGS = configured_settings()
 BIN_LINE = "#1  -  Tue 24 Nov 08:00  buy milk"
 QUESTION_ONE = "Erase 1 task for good? [y/N] "
 

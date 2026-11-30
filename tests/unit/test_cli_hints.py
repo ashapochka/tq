@@ -4,33 +4,21 @@ The domain and service name no command and no option; ``add``, ``when`` and ``do
 their own advice. The text ``add`` and ``done`` print is the same as before the move.
 """
 
-import io
 from datetime import UTC, datetime
 
 import pytest
 
-from support.configuration import configured_settings
-from tq import cli
+from support.cli_runner import Runner, make_runner
 from tq.domain.due import ACCEPTED_FORMS_HELP
 
-SETTINGS = configured_settings()
 TEN_AM = datetime(2026, 11, 24, 10, 0, tzinfo=UTC)
 TITLE_FIRST = "If the rest is your title, put the title first, or write -- after the due time."
 
 
-class Result:
-    def __init__(self, code: int, out: str, err: str) -> None:
-        self.code, self.out, self.err = code, out, err
-
-
 @pytest.fixture
-def run(capsys: pytest.CaptureFixture[str]):
-    def _run(*argv: str) -> Result:
-        code = cli.main(list(argv), io.StringIO(""), TEN_AM, SETTINGS)
-        captured = capsys.readouterr()
-        return Result(code, captured.out, captured.err)
-
-    return _run
+def run(capsys: pytest.CaptureFixture[str]) -> Runner:
+    """The shared runner, at 10:00 instead of 08:00."""
+    return make_runner(capsys, TEN_AM)
 
 
 def test_add_today_after_the_default_time_asks_for_a_time_with_an_add_example(run) -> None:

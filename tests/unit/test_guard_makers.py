@@ -13,17 +13,9 @@ from claude_guard import decide
 from guard_makers import CODE_ROOTS, MAKER_MODES, PROTECTED_SCRIPTS, REASONS
 from guard_moves import move_allowed, shadows_standard_library
 from guard_search import SEARCH_REASON
+from support.hook_payloads import PROJECT, bash, write
 
-PROJECT = Path(__file__).resolve().parents[2]
 BASH_MODES = ["test-bash", "code-bash"]
-
-
-def bash(command: str) -> dict[str, object]:
-    return {"tool_name": "Bash", "tool_input": {"command": command}}
-
-
-def write(file_path: str, tool: str = "Write") -> dict[str, object]:
-    return {"tool_name": tool, "tool_input": {"file_path": file_path}}
 
 
 def kind(mode: str, payload: object, project: Path = PROJECT) -> str:

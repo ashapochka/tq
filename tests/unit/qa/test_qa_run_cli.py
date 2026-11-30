@@ -10,6 +10,7 @@ import pytest
 
 import qa_run
 from qa_lib.selection import git_changed_paths
+from support.git_repo import git
 
 REPO = Path(__file__).resolve().parents[3]
 SCRIPT = REPO / "scripts" / "qa_run.py"
@@ -110,12 +111,9 @@ def test_since_selects_by_the_files_changed_in_git(qa, fake_tq, tmp_path: Path) 
     repo = tmp_path / "repo"
     (repo / "docs").mkdir(parents=True)
     (repo / "docs" / "x.md").write_text("one")
-    for command in (
-        ["git", "init", "-q"],
-        ["git", "-c", "user.email=a@b", "-c", "user.name=n", "add", "-A"],
-        ["git", "-c", "user.email=a@b", "-c", "user.name=n", "commit", "-qm", "first"],
-    ):
-        subprocess.run(command, cwd=repo, check=True, capture_output=True)
+    git(repo, "init", "-q")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-qm", "first")
     (repo / "docs" / "x.md").write_text("two")
     result = run(qa, fake_tq, "--since", "HEAD", "--repo", str(repo))
     assert "1 scenarios: 1 passed" in result.stdout  # docs only: the smoke scenario
@@ -126,12 +124,9 @@ def test_git_changed_paths_lists_changed_and_untracked_files(tmp_path: Path) -> 
     repo = tmp_path / "repo"
     repo.mkdir()
     (repo / "a.txt").write_text("1")
-    for command in (
-        ["git", "init", "-q"],
-        ["git", "-c", "user.email=a@b", "-c", "user.name=n", "add", "-A"],
-        ["git", "-c", "user.email=a@b", "-c", "user.name=n", "commit", "-qm", "first"],
-    ):
-        subprocess.run(command, cwd=repo, check=True, capture_output=True)
+    git(repo, "init", "-q")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-qm", "first")
     (repo / "a.txt").write_text("2")
     (repo / "b.txt").write_text("new")
     assert git_changed_paths(repo, "HEAD") == ["a.txt", "b.txt"]

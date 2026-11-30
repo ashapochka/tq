@@ -4,9 +4,10 @@ The rules (see the README "Architecture" section):
 
 * ``domain`` uses the standard library only, and none of ``sqlite3``, ``os``
   or ``sys``; it never calls ``print`` or ``input``.
-* ``storage`` does not import ``service`` or ``cli``.
-* ``service`` does not import ``cli``, ``argparse`` or ``sys``.
-* ``cli`` does not import ``sqlite3`` or ``tq.storage``.
+* Every ``tq.*`` import follows an edge ADR-04 allows (``ALLOWED_EDGES``); a relative
+  import is never allowed.
+* ``service`` does not import ``argparse`` or ``sys``.
+* ``cli`` does not import ``sqlite3``.
 * ``render`` (pure text formatting for the screen) uses the standard library and
   ``tq.domain`` only, does no I/O, and never calls ``print`` or ``input``.
 """
@@ -28,16 +29,28 @@ def _modules(layer: str) -> list[Path]:
     return [SRC / f"{layer}.py"]
 
 
-def _imports(path: Path) -> set[str]:
-    """Return every module name imported by a file, as full dotted names."""
-    tree = ast.parse(path.read_text(encoding="utf-8"))
+def _imports_in(source: str) -> set[str]:
+    """Return every module name imported by a source text, as full dotted names.
+
+    ``from tq import render`` gives ``tq.render``; a relative import keeps its leading dots
+    (``..render``), so a check can report it.
+    """
     found: set[str] = set()
-    for node in ast.walk(tree):
+    for node in ast.walk(ast.parse(source)):
         if isinstance(node, ast.Import):
             found.update(alias.name for alias in node.names)
-        elif isinstance(node, ast.ImportFrom) and node.module:
-            found.add(node.module)
+        elif isinstance(node, ast.ImportFrom):
+            module = "." * node.level + (node.module or "")
+            if module == "tq":
+                found.update(f"tq.{alias.name}" for alias in node.names)
+            else:
+                found.add(module)
     return found
+
+
+def _imports(path: Path) -> set[str]:
+    """Return every module name imported by a file, as full dotted names."""
+    return _imports_in(path.read_text(encoding="utf-8"))
 
 
 def _is(name: str, forbidden: str) -> bool:
@@ -90,16 +103,70 @@ def test_domain_does_not_print_or_read_input() -> None:
     assert problems == []
 
 
-def test_storage_does_not_import_service_or_cli() -> None:
-    assert _violations("storage", ["tq.service", "tq.cli"]) == []
+# ADR-04: the layers each layer may import (itself always; the package root ``tq`` anywhere).
+ALLOWED_EDGES = {
+    "cli": {"render", "service", "domain"},
+    "render": {"domain"},
+    "storage": {"domain"},
+    "service": {"storage", "domain"},
+    "domain": set(),
+}
 
 
-def test_service_does_not_import_cli_or_command_line_modules() -> None:
-    assert _violations("service", ["tq.cli", "argparse", "sys"]) == []
+def _edge_violations(sources: dict[str, set[str]]) -> list[str]:
+    """List ``file: module`` where a ``tq.*`` import crosses an edge ADR-04 forbids.
+
+    ``sources`` maps a path relative to ``src/tq`` (``storage/rows.py``, ``render.py``)
+    to the module names it imports.
+    """
+    problems = []
+    for file, names in sorted(sources.items()):
+        layer = file.split("/")[0].removesuffix(".py")
+        for name in sorted(names):
+            if name.startswith("."):
+                problems.append(f"{file}: {name}")
+                continue
+            parts = name.split(".")
+            if parts[0] != "tq" or len(parts) == 1:
+                continue
+            target = parts[1]
+            if target != layer and target not in ALLOWED_EDGES[layer]:
+                problems.append(f"{file}: {name}")
+    return problems
 
 
-def test_cli_does_not_import_sqlite_or_storage() -> None:
-    assert _violations("cli", ["sqlite3", "tq.storage"]) == []
+def test_edge_check_reports_storage_importing_render() -> None:
+    source = (
+        "import sqlite3\n"
+        "import tq\n"
+        "from tq.domain import task\n"
+        "from tq import render\n"
+        "from ..render import show\n"
+        "from . import rows\n"
+    )
+    sample = {"storage/rows.py": _imports_in(source)}
+    assert _edge_violations(sample) == [
+        "storage/rows.py: .",
+        "storage/rows.py: ..render",
+        "storage/rows.py: tq.render",
+    ]
+
+
+def test_every_tq_import_follows_an_edge_adr_04_allows() -> None:
+    sources = {
+        str(path.relative_to(SRC)): _imports(path)
+        for layer in ALLOWED_EDGES
+        for path in _modules(layer)
+    }
+    assert _edge_violations(sources) == []
+
+
+def test_service_does_not_import_command_line_modules() -> None:
+    assert _violations("service", ["argparse", "sys"]) == []
+
+
+def test_cli_does_not_import_sqlite() -> None:
+    assert _violations("cli", ["sqlite3"]) == []
 
 
 def test_render_uses_only_the_standard_library_and_the_domain() -> None:
@@ -114,7 +181,7 @@ def test_render_uses_only_the_standard_library_and_the_domain() -> None:
 
 
 def test_render_does_no_input_or_output() -> None:
-    forbidden = ["argparse", "sys", "os", "sqlite3", "tq.storage", "tq.service", "tq.cli"]
+    forbidden = ["argparse", "sys", "os", "sqlite3"]
     assert _violations("render", forbidden) == []
     problems = [
         f"{path.relative_to(SRC)}: calls {name}"

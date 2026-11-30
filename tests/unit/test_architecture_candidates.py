@@ -7,13 +7,13 @@ a structural trigger for a review, and archives since the last audit. Each check
 is tested on a small source tree written to a temporary folder.
 """
 
-import subprocess
 from pathlib import Path
 
 import pytest
 
 import architecture_candidates as script
 from arch_lib import checks, decisions, source, triggers
+from support.git_repo import git
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -365,18 +365,6 @@ def test_marking_with_no_archives_fails(tmp_path: Path) -> None:
 # --- git and the report -----------------------------------------------------
 
 
-def _git(repo: Path, *args: str) -> None:
-    env = {
-        "GIT_AUTHOR_NAME": "t",
-        "GIT_AUTHOR_EMAIL": "t@example.com",
-        "GIT_COMMITTER_NAME": "t",
-        "GIT_COMMITTER_EMAIL": "t@example.com",
-        "HOME": str(repo),
-        "PATH": "/usr/bin:/bin",
-    }
-    subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True, env=env)
-
-
 def test_git_changes_include_modified_added_deleted_and_untracked_files(tmp_path: Path) -> None:
     write_tree(
         tmp_path,
@@ -386,9 +374,9 @@ def test_git_changes_include_modified_added_deleted_and_untracked_files(tmp_path
             "pyproject.toml": "dependencies = []\n",
         },
     )
-    _git(tmp_path, "init", "-q")
-    _git(tmp_path, "add", "-A")
-    _git(tmp_path, "commit", "-q", "-m", "first")
+    git(tmp_path, "init", "-q")
+    git(tmp_path, "add", "-A")
+    git(tmp_path, "commit", "-q", "-m", "first")
     write_tree(
         tmp_path,
         {
@@ -503,9 +491,9 @@ def test_untracked_files_outside_src_or_not_python_are_changes_without_lines(
     tmp_path: Path,
 ) -> None:
     write_tree(tmp_path, {"src/tq/a.py": "x = 1\n"})
-    _git(tmp_path, "init", "-q")
-    _git(tmp_path, "add", "-A")
-    _git(tmp_path, "commit", "-q", "-m", "first")
+    git(tmp_path, "init", "-q")
+    git(tmp_path, "add", "-A")
+    git(tmp_path, "commit", "-q", "-m", "first")
     write_tree(
         tmp_path,
         {"notes.py": "z = 1\n", "src/tq/data.txt": "text\n", "src/tq/new.py": "w = 1\n"},

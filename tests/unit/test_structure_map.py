@@ -12,6 +12,7 @@ import re
 import subprocess
 from pathlib import Path
 
+from support.git_repo import git
 from support.team_files import ROOT
 
 MAP = ROOT / "STRUCTURE.md"
@@ -180,7 +181,7 @@ def tracked_paths(root: Path) -> list[str]:
 
 
 def test_a_new_untracked_file_is_listed_and_an_ignored_one_is_not(tmp_path: Path) -> None:
-    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    git(tmp_path, "init", "-q")
     (tmp_path / ".gitignore").write_text("skip.txt\n", encoding="utf-8")
     (tmp_path / "probe_dir").mkdir()
     (tmp_path / "probe_dir" / "x.txt").write_text("x", encoding="utf-8")

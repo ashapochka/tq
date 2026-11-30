@@ -20,14 +20,9 @@ import pytest
 
 from guard_makers import PROTECTED_SCRIPTS
 from lane_fingerprint import differences, guarded_paths, main, sums
+from support.git_repo import git
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "lane_fingerprint.py"
-GIT_ENV = {
-    "GIT_AUTHOR_NAME": "t",
-    "GIT_AUTHOR_EMAIL": "t@example.com",
-    "GIT_COMMITTER_NAME": "t",
-    "GIT_COMMITTER_EMAIL": "t@example.com",
-}
 OUTSIDE_TEST_LANE = {
     ".gitignore",
     "README.md",
@@ -37,16 +32,6 @@ OUTSIDE_TEST_LANE = {
     ".venv/lib/site.pth",
     *PROTECTED_SCRIPTS,
 }
-
-
-def git(project: Path, *args: str) -> None:
-    subprocess.run(
-        ["git", *args],
-        cwd=project,
-        check=True,
-        capture_output=True,
-        env={**os.environ, **GIT_ENV},
-    )
 
 
 @pytest.fixture(scope="module")

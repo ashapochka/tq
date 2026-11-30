@@ -9,7 +9,6 @@ from pathlib import Path
 import pytest
 
 from qa_lib.locations import SandboxError, database_path
-from qa_lib.model import Scenario
 from qa_lib.old_database import build_version_2_database
 from qa_lib.process import exit_status, held_write_lock, kept_write_ahead_log
 from qa_lib.sandbox import (
@@ -19,13 +18,8 @@ from qa_lib.sandbox import (
     data_home,
     prepare,
 )
-from qa_lib.transcript import parse_scenarios
+from support.qa_fakes import scenario
 from tq.storage.schema import SCHEMA_VERSION
-
-
-def scenario(text: str) -> Scenario:
-    (parsed,) = parse_scenarios("## QA-001 T [x]\n" + text, "t.md")
-    return parsed
 
 
 def make_database(tmp_path: Path) -> Path:

@@ -64,7 +64,7 @@ the rest of wave 3.
 |---|---|---|---|---|---|---|---|
 | 8 | speed-up-test-suite | B-78, B-79, B-80, B-81 | done (2026-11-30, 1b93b3f) | large | 26-46 | 40-90 | Parallel test workers in a full gate (ADR-26; area sets parked as B-98), shorter real waits, scripts tested in-process |
 | 9 | slim-test-layers | B-75, B-82, B-83 | done (2026-11-30, 5b4a18d) | large | 18-32 | 25-60 | Each check at the lowest layer that can make it, the duplicated end-to-end tests cut, the guard tables trimmed, the weak tests made able to fail |
-| 10 | tidy-test-support | B-77, B-48, B-96, B-100 | next | medium | 16-32 | 40-95 | One shared CLI runner, git helper, QA fakes and hook payloads; layer tests that check the allowed edges |
+| 10 | tidy-test-support | B-77, B-48, B-96, B-100 | in progress (2026-11-30) | medium | 16-32 | 40-95 | One shared CLI runner, git helper, QA fakes and hook payloads; layer tests that check the allowed edges |
 | 11 | improve-qa-runner | B-92 | planned | medium | 10-18 | 30-60 | The QA runner gives a command a pseudo-terminal, makes a database of N tasks and writes IDs of N digits |
 
 ## Parked

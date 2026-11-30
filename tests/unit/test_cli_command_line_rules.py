@@ -3,35 +3,15 @@
 They run ``cli.main`` in-process, as ``test_cli.py`` does.
 """
 
-import io
 import sqlite3
-from datetime import UTC, datetime
 
 import pytest
 
-from support.configuration import configured_settings
-from tq import cli
+from support.cli_runner import SETTINGS
 from tq.storage.environment import Environment
 from tq.storage.paths import database_path
 
-NOW = datetime(2026, 11, 24, 8, 0, tzinfo=UTC)
-SETTINGS = configured_settings()
 LONG_ID = "1234567890" * 440  # 4400 digits, more than Python reads as an int by default
-
-
-class Result:
-    def __init__(self, code: int, out: str, err: str) -> None:
-        self.code, self.out, self.err = code, out, err
-
-
-@pytest.fixture
-def run(capsys: pytest.CaptureFixture[str]):
-    def _run(*argv: str, stdin: str = "") -> Result:
-        code = cli.main(list(argv), io.StringIO(stdin), NOW, SETTINGS)
-        captured = capsys.readouterr()
-        return Result(code, captured.out, captured.err)
-
-    return _run
 
 
 def stored_titles() -> list[str]:

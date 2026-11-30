@@ -2,32 +2,13 @@
 
 import io
 import sqlite3
-from datetime import UTC, datetime
 
 import pytest
 
-from support.configuration import configured_settings
+from support.cli_runner import NOW, SETTINGS
 from tq import cli
 from tq.storage.environment import Environment
 from tq.storage.paths import database_path
-
-NOW = datetime(2026, 11, 24, 8, 0, tzinfo=UTC)
-SETTINGS = configured_settings()
-
-
-class Result:
-    def __init__(self, code: int, out: str, err: str) -> None:
-        self.code, self.out, self.err = code, out, err
-
-
-@pytest.fixture
-def run(capsys: pytest.CaptureFixture[str]):
-    def _run(*argv: str) -> Result:
-        code = cli.main(list(argv), io.StringIO(""), NOW, SETTINGS)
-        captured = capsys.readouterr()
-        return Result(code, captured.out, captured.err)
-
-    return _run
 
 
 @pytest.fixture

@@ -246,11 +246,11 @@ def _given_tasks_in_bin(world: World, count: str) -> None:
     seed_active_tasks(world.db_path, int(count), removed_utc=1_795_000_100)
 
 
-@given(parsers.re(r"the data location is a symbolic link to a folder under `/mnt/c`$"))
+@given(parsers.re(r"the data location is a symbolic link to a folder under `/mnt`$"))
 def _given_data_location_links_to_windows_mount(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """Point the data home at a link in the test's folder that leads under ``/mnt/c``."""
+    """Point the data home at a link in the test's folder that leads under ``/mnt``."""
     target = Path(WINDOWS_MOUNT_LOCATION)
     assert not target.exists(), f"{target} exists; the scenario needs it to be absent"
     link = tmp_path / "link-to-windows-mount"

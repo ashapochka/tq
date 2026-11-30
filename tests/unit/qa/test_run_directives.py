@@ -14,9 +14,8 @@ from qa_lib.locations import SandboxError, database_path
 from qa_lib.model import Command, Scenario
 from qa_lib.old_database import build_version_2_database
 from qa_lib.process import run_command
-from qa_lib.runner import Result, run_scenarios
 from qa_lib.sandbox import build_env
-from qa_lib.transcript import parse_scenarios
+from support.qa_fakes import run_one, scenario
 
 FAKE_TQ = """\
 #!{python}
@@ -72,16 +71,6 @@ def tq(tmp_path: Path) -> Path:
     path.write_text(FAKE_TQ.format(python=sys.executable))
     path.chmod(path.stat().st_mode | stat.S_IEXEC)
     return path
-
-
-def scenario(text: str) -> Scenario:
-    (parsed,) = parse_scenarios("## QA-001 T [x]\n" + text, "t.md")
-    return parsed
-
-
-def run_one(text: str, tq: Path, tmp_path: Path, timeout: float = 20) -> Result:
-    (result,) = run_scenarios([scenario(text)], tq, tmp_path / "work", timeout)
-    return result
 
 
 def sandbox(tmp_path: Path) -> tuple[Path, Path, dict[str, str]]:

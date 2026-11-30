@@ -11,17 +11,9 @@ import pytest
 import claude_guard
 from claude_guard import decide
 from guard_search import SEARCH_REASON
+from support.hook_payloads import PROJECT, bash, write
 
-PROJECT = Path(__file__).resolve().parents[2]
 SCRIPT = PROJECT / "scripts" / "claude_guard.py"
-
-
-def bash(command: str) -> dict[str, object]:
-    return {"tool_name": "Bash", "tool_input": {"command": command}}
-
-
-def write(file_path: str, tool: str = "Write") -> dict[str, object]:
-    return {"tool_name": tool, "tool_input": {"file_path": file_path}}
 
 
 # --- the QA agent: Bash allowlist ---------------------------------------------

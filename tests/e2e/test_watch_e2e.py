@@ -118,13 +118,23 @@ def test_watch_once_toast_shows_one_notification_through_the_fake_powershell(
 def test_watch_says_how_to_stop_and_ends_with_status_0_on_ctrl_c(
     tq_executable: Path, tq_env: dict[str, str], data_home: Path
 ) -> None:
-    watching = subprocess.Popen(
-        [str(tq_executable), "watch"],
-        env=tq_env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-    )
+    # A runner started with SIGINT ignored (background job, nohup, some CI) passes
+    # that on across exec, and Python then never installs its Ctrl-C handler.
+    # A handled signal resets to the default on exec, so while this process handles it
+    # the child starts with the default, whatever this process inherited.
+    previous = signal.getsignal(signal.SIGINT)
+    if previous is signal.SIG_IGN:
+        signal.signal(signal.SIGINT, signal.default_int_handler)
+    try:
+        watching = subprocess.Popen(
+            [str(tq_executable), "watch"],
+            env=tq_env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+    finally:
+        signal.signal(signal.SIGINT, previous)
     try:
         assert watching.stderr is not None
         assert watching.stderr.readline().rstrip("\n") == START_LINE

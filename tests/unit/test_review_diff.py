@@ -18,20 +18,10 @@ from pathlib import Path
 import pytest
 
 import review_diff
+from support.git_repo import git
 
 PROJECT = Path(__file__).resolve().parents[2]
 SCRIPT = PROJECT / "scripts" / "review_diff.py"
-
-
-def git(repo: Path, *args: str) -> str:
-    result = subprocess.run(
-        ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
-        cwd=repo,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return result.stdout
 
 
 def put(repo: Path, name: str, text: str) -> None:

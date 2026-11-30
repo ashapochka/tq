@@ -11,8 +11,9 @@ from pytest_bdd import given, parsers, then, when
 
 from support.world import World, set_time_zone
 
-# A throwaway name under the Windows mount. A correct tq refuses it before creating anything.
-WINDOWS_MOUNT_LOCATION = "/mnt/c/tq-test-data-must-never-be-created"
+# A throwaway name under /mnt. /mnt belongs to root, so no test can create this path, and a
+# broken refusal fails the scenario without writing to a Windows drive (B-96).
+WINDOWS_MOUNT_LOCATION = "/mnt/tq-test-no-such-drive/data"
 
 
 @pytest.fixture
@@ -38,9 +39,9 @@ def _given_time_zone(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
     set_time_zone(monkeypatch, "Etc/GMT-3")
 
 
-@given(parsers.re(r"the data location is under `/mnt/c`$"))
+@given(parsers.re(r"the data location is under `/mnt`$"))
 def _given_data_location_on_windows_mount(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Point the data home under ``/mnt/c``; a correct ``tq`` refuses it before any disk access."""
+    """Point the data home under ``/mnt``; a correct ``tq`` refuses it before any disk access."""
     location = Path(WINDOWS_MOUNT_LOCATION)
     assert not location.exists(), f"{location} exists; the scenario needs it to be absent"
     monkeypatch.setenv("XDG_DATA_HOME", str(location))

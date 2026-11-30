@@ -175,7 +175,7 @@ items: which change each one goes to, in what order, and which are parked.
 - trigger: the change polish-cli-wording (wave 3 of the grooming plan of 2026-11-29)
 - estimate: small, $2-4, 5-10 min; one README line, one usage hint, and a decision on `-p 01`
 - origin: QA run R-27 (slim-test-layers), 2026-11-30, observations 3 to 5
-- why: `-p 01` is refused while the spec names only 1, 2 and 3, so whether a zero-padded number counts is unstated; `--due Tuesday 2027-01-01` is refused with a clear message but the README does not list the combination; `tq when -p high` says `unrecognized arguments: -p` with no hint, while `add` gives the `--` hint; observation 2 (which instant an autumn-overlap time takes) is already B-01
+- why: `-p 01` is refused while the spec names only 1, 2 and 3, so whether a zero-padded number counts is unstated; `--due Tuesday 2027-01-01` is refused with a clear message but the README does not list the combination; `tq when -p high` says `unrecognized arguments: -p` with no hint, while `add` gives the `--` hint; added at tidy-test-support (QA run R-29, observation 3): under `/mnt`, `tq add` asks for the title and refuses only after it is typed, which costs the user the typing (the spec only orders typed mistakes first); observation 2 (which instant an autumn-overlap time takes) is already B-01
 - added: 2026-11-30
 
 ### B-100 Find why `tq watch` once did not end within 20 s of Ctrl-C in the gate
