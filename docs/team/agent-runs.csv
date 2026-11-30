@@ -300,8 +300,9 @@ afb497f5130038547,2026-11-29,add-task-notifications,solution-architect,claude-op
 afcfa83aebd3bd74a,2026-11-29,add-task-notifications,code-reviewer,claude-sonnet-5-5,high,8,20,132266,0,474799,18364,0,0.561825
 cf47f03c-0e64-44c5-b3b6-94ee262bebd1,2026-11-29,session,lead,claude-opus-5-5,high,167,376,0,331684,37894968,173454,0,13.703050
 0854213c-ed99-4e98-9ae3-9944719ce624,2026-11-30,session,lead,claude-opus-5-5,high,53,118,0,117506,5907630,36142,0,2.844886
+2d6b9a2d-73a9-4d48-ba74-1debbba92c46,2026-11-30,session,lead,claude-opus-5-5,high,4,10,0,33366,190431,866,0,0.322374
 40264225-c77c-4fd1-9a34-7f7210d660b8,2026-11-30,session,lead,claude-opus-5-5,high,180,404,0,374010,32884188,150959,0,12.589714
-41abb679-0d85-41ab-b3f1-53f9cedb28c0,2026-11-30,session,lead,claude-opus-5-5,high,351,824,0,1184886,128783815,263387,0,40.506887
+41abb679-0d85-41ab-b3f1-53f9cedb28c0,2026-11-30,session,lead,claude-opus-5-5,high,355,832,0,1190325,131434097,267954,0,41.171827
 a0331e4138821b190,2026-11-30,slim-test-layers,test-engineer,claude-sonnet-5-5,low,7,14,34640,0,155143,7769,0,0.179832
 a0b179bbefdc03dcd,2026-11-30,improve-qa-runner,software-engineer,claude-sonnet-5-5,medium,11,24,46246,0,380852,8792,0,0.241668
 a1826381c2d38040f,2026-11-30,slim-test-layers,prompt-auditor,claude-opus-5-5,high,4,10,18416,0,46595,2258,0,0.146599

@@ -339,3 +339,91 @@ auditing gets 20 min, like any other run; the test engineer stays at 15 (its lar
   the three area reviews cost 2.40 each.
 
 **Escalated:** the qa-engineer step to haiku / medium (recommended: no move).
+
+## R-06 2026-11-30 | changes: fix-red-ids-and-qa-commands, reopen-and-purge, add-task-notifications, settle-database-failures, speed-up-test-suite, slim-test-layers, tidy-test-support, improve-qa-runner | rows: 132
+
+The eight changes since R-05, the first window of 8 (the user's choice of 2026-11-29). The
+ledger rows are 127 agent runs (10, 25, 23, 17, 13, 12, 12 and 15) and 5 Lead sessions
+(cf47f03c, 4a6f6dfb, c600f1af, 40264225, and 41abb679, which carried all of wave 4 under
+L-51). The Lead's share per change is the change's total in the estimates record less its
+agents; the four wave-4 figures are differences of one session's running total. Costs are
+list-price equivalents. delete-real-data-guard ran in the light lane and is not archived, so
+it is not in the window. The work report lists 4 runs without a record: reopen-and-purge's
+group 2 test engineer (P-2 at its G2), the code-review and QA runs of improve-qa-runner that
+an API error stopped, and one `[adhoc]` claude-code-guide lookup.
+
+| Agent | Runs | Cost | Per run | Accepted | Dismissed | Escaped | Accepted rated major or blocker |
+|---|---|---|---|---|---|---|---|
+| code-reviewer (opus / high; sonnet / high in add-task-notifications, L-50) | 17 | 14.64 | 0.86 | 82 of 88 (fixed, escalated or to the backlog) | 6 (5 moot with the unhooked guard, 1 on inspection) | 0 | yes, every change (1 to 3 majors each) |
+| test-engineer (sonnet / low; one run at medium) | 49 | 12.41 | 0.25 | 0 disputes | 0 | 0 | – |
+| qa-engineer (haiku / high) | 10 | 6.30 | 0.63 | 2 defects (D-12, D-13 major); observations to the backlog or fixed | 14 observations (as specified, known or no action) | 0 | yes (D-13) |
+| solution-architect (decide and review) | 7 | 5.46 | 0.78 | 21 | 0 | 0 | yes (5 majors) |
+| prompt-auditor | 14 | 5.10 | 0.36 | 29 | 0 | 0 | yes (improve-qa-runner, 5 majors) |
+| software-engineer (sonnet / medium; one run at high) | 19 | 3.51 | 0.18 | 9 test disputes and reports, all acted on | 0 | 0 | yes (4 majors, 1 blocker) |
+| ux-reviewer | 6 | 2.26 | 0.38 | 13 | 1 | 0 | yes (settle-database-failures F-01) |
+| spec-reviewer (deltas) | 5 | 2.07 | 0.41 | 36 | 0 | 0 | yes (11 majors) |
+| Lead (5 sessions) | 5 | 97.07 (11.00, 19.58, 16.67, 10.11, 7.43, 7.85, 9.76, 14.66) | 12.13 per change | – | – | – | – |
+
+The total is 148.82. **The Lead is about 65%**, as at R-05; agents are 51.75: the code
+reviewer 28%, the test engineer 24%, the QA engineer 12% (3.30 of it in improve-qa-runner's
+109-minute run). Product changes (reopen-and-purge, add-task-notifications,
+settle-database-failures) took 72.45, 49% of the total.
+
+**Escapes: none.** No defect was found after a change's G2 in a lane of this window. D-12 and
+D-13 were found by QA in their own changes' VERIFY. QA-153's date dependence (code review F-09
+of slim-test-layers) was written and found in the same change.
+
+**Time boxes (L-40).** Measured from the transcripts' first and last timestamps: test engineer
+median 1.0 min (longest 6.1), software engineer 1.7 (3.2), checkers on a diff medians 0.9 to
+2.8 (longest 6.2), QA median 14.1. Two overruns, both QA: 23.8 min in add-task-notifications
+(three loop scenarios wait on real due times) and about 109 min in improve-qa-runner (open
+exploration on haiku; the user's correction, L-52). Set: the test engineer's box falls from 15
+to 10 min, like every other maker and a checker of a diff; QA, a whole-area review, an audit
+and any other run keep 20.
+
+**Tier changes: none.**
+- Every checker had an accepted major or blocker, so none moves down; nothing escaped, so none
+  moves up. The makers have no escape and stay.
+- **L-50's sonnet / high code review** (add-task-notifications): 8 findings with 3 majors, all
+  real, two found by no other reviewer, nothing escaped, at 0.41 a run against opus / high's
+  0.79 to 1.02 in the window. One change is not enough for a move outside the guardrails
+  (reviewers on opus), so it goes to the user with the recommendation to keep opus / high.
+- **QA for exploration:** improve-qa-runner left the user a choice of a regular sonnet tier for
+  exploratory QA. Recommended: none; haiku / high runs the scripted pass and the gaps the Lead
+  names (L-52), and opus stays the raise for a pre-release audit.
+
+**Lessons (seven trials were due).**
+- Applied: L-35 (no edit of the spec reviewer since its calibration; the check costs nothing
+  until one), L-42 (every change used the tasks; the per-group floor is not reached, so B-73's
+  trigger fired), L-44 (maker context before the first edit at a median of about 25k tokens,
+  against 127k-133k), L-46 (3 of 8 changes and 49% of the cost on the product, against about 3
+  of 14), L-50 (below both rows' estimates, nothing escaped) and L-51 (wave 4 at 61.97 against
+  67-122, nothing escaped).
+- L-48 and L-51 also asked for the user's view: the grooming brief of R-06 asks it, and an
+  answer that the files read slowly or that a decision had to be undone reopens the lesson.
+- L-40 gained the R-06 figures and the 10-min box for the test engineer. L-46's and L-50's
+  `applied in` places were stale (a tooling budget never set; wave 1 is now in Done) and were
+  rewritten. No new lesson number.
+- L-33's measure: the retro ran at the CLOSE that made it due; the whole-spec review (due at 9
+  archives) ran with it.
+
+**Observations.**
+- **The Lead per change rose a little** (11.11 to 12.13) and its first call held at about
+  44,000 to 44,500 tokens. reopen-and-purge (19.58) and add-task-notifications (16.67) are the
+  large product changes; the wave-4 session carried four changes in one context (L-01), and its
+  last change cost the most (14.66).
+- **The scripted calls.** The Lead's scripted Bash calls were 46 of 90, 73 of 160, 64 of 178,
+  46 of 121, 51 of 101, 30 of 61, 28 of 51 and 27 of 46, with 4 to 17 task calls a change. In
+  the three changes with a maker pair that is 7.7 to 21 scripted calls per task group, VERIFY
+  included, against level 1's floor of four. B-73 goes to the grooming.
+- **Maker denials.** The hook denied 49 test-engineer calls (1.0 a run) and 12 software-engineer
+  calls; above one a run in add-task-notifications, slim-test-layers and tidy-test-support,
+  which fires B-84's trigger. The denied forms were chained reads, heredoc appends and `ruff`
+  without the in-lane options, not B-84's two commands.
+- **Estimates run high on cost and low on time.** Six of the eight came in below their cost
+  range and none above; three ran over their time range (settle-database-failures,
+  slim-test-layers, improve-qa-runner), each from QA runs. The planned changes are estimated
+  from these actuals at their PROPOSE.
+
+**Escalated:** the code reviewer's sonnet / high tier (recommended: keep opus / high), and a
+regular sonnet tier for exploratory QA (recommended: none).

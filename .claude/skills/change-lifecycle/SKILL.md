@@ -84,10 +84,10 @@ review's findings (the user's choice, 2026-11-29, L-46).
 - Time-box every run (L-40). Start each agent in the background (the Agent tool's
   background option) and, in the same message, a timer: a background shell command
   `sleep <seconds>`, whose end wakes you while the agent still runs. The time box is
-  about twice the role's usual run: 15 minutes for the test engineer, 10 for any other
-  maker or a checker reviewing a change's diff (roster: Tiers, kind), 20 for the QA
-  engineer, a checker reviewing a whole area or auditing, and any other run (set at retros
-  R-04 and R-05; a later retro may set other figures). When
+  about twice the role's usual run: 10 minutes for a maker or a checker reviewing a
+  change's diff (roster: Tiers, kind), 20 for the QA engineer, a checker reviewing a whole
+  area or auditing, and any other run (set at retros R-04 to R-06; a later retro may set
+  other figures). When
   the timer ends and the run has not reported, find the reason before waiting longer: a
   command it left running (`ps -ef` for the product command (profile: Product), a gate's
   tool (profile: Gates), or a `sleep` that is not one of your timers, which are the
