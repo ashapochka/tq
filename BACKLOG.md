@@ -32,14 +32,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: 14 of its 22 requirements are due-expression grammar, shared with `tq when`; a grammar change edits the 320-line add spec; the whole-spec review of 2026-11-27 (F-05) found it again at 340 lines and also proposed moving "Durable and atomic storage" next to failure-reporting; the user chose to keep it in the backlog rather than split during the B-21 + B-19 + B-31 change; merged from B-02 (Settle store and due-input wording across the specs): the store is called storage, task database and data location; the typed due text is called due value and due expression; merged from B-55 (Move the time-zone-change scenario to task-list): task-capture's "Due time keeps its meaning when the time zone changes" checks `tq list` output, which task-list owns; the date format ("adding the year only when it is not the current year") is also stated three times (confirmation, list, `when`); move the scenario under task-list and consider one shared statement of the format; merged from B-58 (Say which instant a repeated local time means (the autumn daylight-saving overlap)): settle-add-and-due-behavior specifies the spring gap (a skipped time moves forward) but not the autumn overlap: `2027-10-31 02:30` in Europe/Berlin happens twice, and no scenario says whether the first or the second instant is stored; decide, then add a requirement and a scenario; the whole-spec review of 2026-11-28 (`docs/reviews/spec-review/2026-11-28-all.md`, accepted by the user and deferred here): F-01 found the split again at 489 lines (29 requirements, about 17 of them grammar), with the list of what moves and what stays in task-capture; F-07 found the due-time display format stated three times again, and task-capture's "Display times in local time" overlapping task-list's "Show due times in local time"; F-09: "An offset of zero is read like any other time that is not in the future" but its scenario expects "must be in the future" while past dates get "is in the past", so make the two agree or say the zero offset has its own message; F-12: "Future absolute due time", "Slash separated year-first date", "T separator between date and time" and "One-digit hour" set no local date and turn false after 5 March 2027, so give each a GIVEN date; F-13: "accepted forms" against "accepted due formats", and "storage" against "the task database"
 - added: 2026-11-24
 
-### B-07 Terminal notifications: prompt hook and `tq watch`
-- kind: feature
-- trigger: the change add-task-notifications (wave 1 of the grooming plan of 2026-11-29), after decide-notifications (B-70) settles ADR-14 (B-06, its first trigger, is done)
-- estimate: large, $22-40, 25-70 min; time lowered at the grooming after retro R-04 (L-28); to be resized when B-70's spike and decision are in
-- origin: first exploration of the stack, deferred
-- why: the original requirement was notifications on the terminal; the `announced_utc` column is already reserved for it; the stack evaluator's first run proposed an approach (ADR-14, status proposed): a shared claim step, a foreground `tq watch` first and an opt-in prompt hook, after a 2-hour spike; at the grooming of 2026-11-28 the decision and the spike moved to B-70, which comes first, so this item builds what ADR-14 decides
-- added: 2026-11-24
-
 ### B-40 One place to describe the repository's structure: merge the profile's paths with `STRUCTURE.md`
 - kind: decision
 - trigger: parked at the grooming of 2026-11-29 (L-49); comes back when a change has to edit both `docs/team/profile.md`'s Paths and `STRUCTURE.md` for the same path
@@ -94,14 +86,6 @@ items: which change each one goes to, in what order, and which are parked.
 - estimate: medium, $8-16, 15-40 min
 - origin: spec-review 2026-11-28 (`docs/reviews/spec-review/2026-11-28-all.md`), accepted by the user and deferred
 - why: F-02 (major, coverage gap): task-list's done and bin views order "most recently completed first and then highest ID first" (and the same for removal), but the tie-break is never exercised, though every `tq done 1 2` or `tq rm 1 2` hits it; add one scenario per view; F-08: when the priority shows in the confirmation is defined in both task-capture ("followed by `  [<priority>]` when the priority is not medium") and task-priority; keep it in task-priority; F-10: the empty prompt answer is defined under both "Prompt for a missing title" and "Reject an empty title"; keep it under the second; F-11: "Impossible calendar value", "Priority number out of range" and "Priority option without a value" check only the exit status, though their requirements say the error lists the accepted forms or values; add the message to each, and say which error `-p` without a value gives
-- added: 2026-11-28
-
-### B-70 Decide terminal notifications: run ADR-14's start-up spike, then accept or revise ADR-14
-- kind: decision
-- trigger: the change decide-notifications (wave 1 of the grooming plan of 2026-11-29), the next change by the user's wave order, before add-task-notifications (B-07)
-- estimate: medium, $8-16, 20-45 min; no spike change recorded yet, widened by half
-- origin: the grooming of 2026-11-28, split out of B-07 with the user's approval
-- why: B-07 was estimated at $30-55, above the costliest change so far ($33.92), and its size depends on the spike: ADR-14 (proposed) plans a shared claim step, a foreground `tq watch` and an opt-in prompt hook after a 2-hour spike, and RK-01 says a prompt hook must meet QS-06's 50 ms at every prompt; run ADR-14's spike step 1 (installed command, 50 runs, median and p95), record the figure in QS-06's measure and RK-01, decide whether the prompt hook is built and how, accept or revise ADR-14 with `/architect decide`, then resize B-07
 - added: 2026-11-28
 
 ### B-71 Decide whether a reader waits for another program's write lock
@@ -255,6 +239,20 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-11-29
 
 ## Done
+
+### B-70 Decide terminal notifications: run ADR-14's start-up spike, then accept or revise ADR-14
+- kind: decision
+- estimate: medium, $8-16, 20-45 min; done with B-07 as one change (L-50)
+- closed: change 2026-11-30-add-task-notifications
+- commits: f072391d5f715a10832a3d76142df51de9868819
+- date: 2026-11-30
+
+### B-07 Terminal notifications: prompt hook and `tq watch`
+- kind: feature
+- estimate: large, $30-52, 60-120 min; the whole wave with B-70 (L-50)
+- closed: change 2026-11-30-add-task-notifications
+- commits: f072391d5f715a10832a3d76142df51de9868819
+- date: 2026-11-30
 
 ### B-16 Reopen a done task
 - kind: feature

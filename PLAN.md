@@ -1,21 +1,22 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-11-29,
-at the grooming after reopen-and-purge.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-11-30,
+at the CLOSE of add-task-notifications.
 
 ## At a glance
 
-- **In progress:** add-task-notifications (B-70, B-07): all of wave 1 as one change, by the user's choice (L-50).
+- **Next:** delete-real-data-guard (B-91), a light-lane tooling fix (wave 2). Wave 1 is done:
+  add-task-notifications built it as one change (L-50).
 - **Then:**
-  1. features (wave 1, now one change);
-  2. one light-lane tooling fix (wave 2);
-  3. spec gaps and the one open defect (wave 3);
-  4. testing improvements (wave 4).
-- **To do:** 10 changes, $172-319 and 295-665 minutes from G1 to G2, PROPOSE not included.
+  1. spec gaps and the one open defect (wave 3);
+  2. testing improvements (wave 4).
+- **To do:** 9 changes, $142-267 and 235-545 minutes from G1 to G2, PROPOSE not included.
 - **Open defect:** D-11 (minor), fixed by settle-database-failures (wave 3).
 - **Parked:** 5 items, each with when it comes back.
-- **Watch:** the gate's `pytest --cov` run is at 57-58 s. At 60 s, speed-up-test-suite
+- **Watch:** the gate's `pytest --cov` run is at 59.9 to 60.4 s (pytest's own figure 59.3 to
+  59.7 s, add-task-notifications), at the line. delete-real-data-guard, next, removes about
+  1,200 lines of tests; if the gate still reaches 60 s after it, speed-up-test-suite
   (wave 4) comes ahead of its wave.
 
 ## How the plan is kept
@@ -35,12 +36,6 @@ at the grooming after reopen-and-purge.
 - The plan stays readable at a glance (L-48): the summary above, and only the latest
   changes to the plan below.
 
-## Wave 1: features
-
-| # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
-|---|---|---|---|---|---|---|---|
-| 1 | add-task-notifications | B-70, B-07 | in progress (2026-11-29) | large | 30-52 | 60-120 | The whole wave as one change (L-50): ADR-14's spike measured and ADR-14 revised; `tq watch`, `tq watch --once` for a prompt hook, and `--toast` for a Windows notification |
-
 ## Wave 2: light lane
 
 Small tooling fixes: a failing test, the gates, one code review and a commit
@@ -48,7 +43,7 @@ Small tooling fixes: a failing test, the gates, one code review and a commit
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 3 | delete-real-data-guard | B-91 | planned | medium | 6-12 | 20-40 | The real-data guard that no hook runs is deleted, with its tests (about 1,200 lines) |
+| 3 | delete-real-data-guard | B-91 | next | medium | 6-12 | 20-40 | The real-data guard that no hook runs is deleted, with its tests (about 1,200 lines) |
 
 ## Wave 3: spec gaps and defects
 
@@ -89,6 +84,12 @@ Each row also starts early if the gate's `pytest --cov` run reaches 60 s.
 The latest first. Earlier entries, from 2026-11-27 on, are in the version of this file at
 commit d68597a (`git show d68597a:PLAN.md`).
 
+- 2026-11-30, CLOSE of add-task-notifications:
+  - wave 1 was built as one change (L-50), $26.41 and 78 minutes against $30-52 and
+    60-120; the user accepted ADR-14, RK-13 to RK-16 and RK-01's change;
+  - the unsearchable data folder went to B-68 and the fake `powershell.exe` with the 60 s
+    cap to B-92, both with revised estimates; B-94 is new;
+  - delete-real-data-guard is next.
 - 2026-11-29, grooming after reopen-and-purge, approved by the user:
   - nothing dropped or merged: the user had the brief park the six items it proposed to
     drop (L-49), and B-48 and B-92 went to wave 4 as testing improvements;
@@ -125,3 +126,4 @@ commit d68597a (`git show d68597a:PLAN.md`).
 | tune-test-engineer-briefs | 2026-11-29 | 59cb5f3 | B-74, B-76 |
 | fix-red-ids-and-qa-commands | 2026-11-29 | 6f1ba0e | B-87, B-88, B-89 |
 | reopen-and-purge | 2026-11-29 | 5c87601 | B-16, B-15, B-49, B-62, B-52 |
+| add-task-notifications | 2026-11-30 | f072391 | B-70, B-07 |

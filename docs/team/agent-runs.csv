@@ -298,5 +298,5 @@ afa1268ab68fba62c,2026-11-29,add-task-notifications,test-engineer,claude-sonnet-
 afa2fafd8ff9515e0,2026-11-29,reopen-and-purge,test-engineer,claude-sonnet-5-5,low,26,54,74205,0,1549690,14853,0,0.489119
 afb497f5130038547,2026-11-29,add-task-notifications,solution-architect,claude-opus-5-5,medium,10,24,89515,0,567813,13959,0,0.840414
 afcfa83aebd3bd74a,2026-11-29,add-task-notifications,code-reviewer,claude-sonnet-5-5,high,8,20,132266,0,474799,18364,0,0.561825
-c600f1af-4725-4cfa-a6b5-33d8ae7591eb,2026-11-29,session,lead,claude-opus-5-5,high,187,434,0,405472,50939390,161698,0,16.667350
 cf47f03c-0e64-44c5-b3b6-94ee262bebd1,2026-11-29,session,lead,claude-opus-5-5,high,167,376,0,331684,37894968,173454,0,13.703050
+c600f1af-4725-4cfa-a6b5-33d8ae7591eb,2026-11-30,session,lead,claude-opus-5-5,high,216,498,0,484803,55867739,181770,0,18.689364

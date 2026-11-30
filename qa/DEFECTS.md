@@ -142,4 +142,5 @@ rules are in `qa/README.md`; `tests/unit/test_qa_files.py` checks them.
 - actual: nothing on standard output or standard error, exit status 0. The same file gives the newer-version message and exit status 1 for `tq list` (QA-085, D-11). Hypothesis: the check reads the schema version and gives no tasks for any version other than the current one, without reporting it; the architecture draft (design D1, "an older or newer schema gives nothing") chose this, and the spec does not allow it for a newer database. Older databases are not in scope of this defect (they are upgraded by other commands, and the quick check does not upgrade them).
 - scenario: QA-123
 - fixed-in: add-task-notifications
+- commits: f072391d5f715a10832a3d76142df51de9868819
 - verified: QA-123 passes in the scripted pass of the fixes run (2026-11-29, installed command): `tq watch --once` on a newer database prints the newer-version line and exits 1

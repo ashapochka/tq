@@ -7,7 +7,7 @@ Says how `tq` fails when its surroundings let it down: when the data location or
 ## Requirements
 
 ### Requirement: Storage failures are reported in one line
-The system SHALL report a failure to create, open, read or write the data location or the task database as one line on standard error that starts with `tq: `, names the folder or file concerned and says what the user can do about it, SHALL exit with a non-zero status, SHALL print no program traceback, and SHALL leave the stored tasks and the database file as they were.
+The system SHALL report a failure to create, open, read or write the data location or the task database as one line on standard error that starts with `tq: `, names the folder or file concerned and says what the user can do about it, SHALL exit with a non-zero status, SHALL print no program traceback, and SHALL leave the stored tasks and the database file as they were. A `watch` check on a busy database is the one exception: it reports nothing, as task-reminders says.
 
 #### Scenario: Data location cannot be written
 - **GIVEN** the data location exists and holds a task database, but the user may not write to it
@@ -198,3 +198,16 @@ For every command that reads or changes the tasks, the system SHALL refuse a dat
 - **THEN** the command prints `tq: A title is required.` on standard error
 - **AND** exits with status 1
 - **AND** nothing is created at that location
+
+### Requirement: A watch cut off by a closed pipe has counted its reminders
+The system SHALL stop a `watch` whose output reader goes away as every command stops then, without writing anything to standard error and with exit status 141, and SHALL count every task of the check it was printing as reminded.
+
+#### Scenario: Reader of watch output goes away
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 08:00
+- **AND** the user has added `tq add call mom --due today 09:00`
+- **AND** the local time is now 10:00
+- **WHEN** the user runs `tq watch --once` and the program reading its output has already closed the pipe
+- **THEN** nothing is written to standard error
+- **AND** the command exits with status 141
+- **AND** a second `tq watch --once` exits with status 0 and prints nothing
