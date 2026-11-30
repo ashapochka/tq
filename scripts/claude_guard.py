@@ -1,22 +1,18 @@
-"""Decide what a Claude Code ``PreToolUse`` hook should answer: ask, allow, deny or rewrite.
+"""Decide what an agent's Claude Code ``PreToolUse`` hook should answer: allow or deny, or ask
+for a mode the guard does not know.
 
-Three modes, chosen by the first command-line argument; the hook input is JSON on
-standard input and the answer is JSON on standard output (nothing means "no
-opinion"):
+The mode is the first command-line argument; the hook input is JSON on standard input
+and the answer is JSON on standard output:
 
-* ``real-database``: for the Bash tool in every session. Running ``tq`` without a
-  data directory of its own would touch the user's real tasks, so the command is
-  rewritten to export ``XDG_DATA_HOME`` to a test data home first (``updatedInput``, with
-  no permission decision, so the normal permission flow still decides; L-45). A command
-  that points ``XDG_DATA_HOME`` at the real data on purpose asks.
 * ``qa-bash``: for the QA agent's Bash tool. Only the QA runner and read-only
   ``git`` commands are allowed; everything else is denied.
 * ``qa-write``: for the QA agent's Write and Edit tools. Only files under ``qa/``.
 * ``test-write``, ``code-write``, ``test-bash`` and ``code-bash``: the maker agents' lanes, decided
   in ``guard_makers`` (ADR-19).
 
-Any failure inside the guard fails safe: ``ask`` for the project hook, ``deny`` for
-the agent hooks. Standard library only, so it starts in milliseconds.
+Any failure inside the guard fails safe: ``deny`` for a known mode, ``ask`` for a mode the
+guard does not know (such as the ``real-database`` mode it no longer has, L-47). Standard
+library only, so it starts in milliseconds.
 """
 
 from __future__ import annotations
@@ -29,15 +25,12 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from guard_makers import MAKER_MODES, REASONS, maker_allows
-from guard_real_data import ASK_REASON, REAL_HOME_REASON, sandbox_data_home, sandboxed
 from guard_search import SEARCH_REASON, is_read_only_search
-from guard_shell import (
-    SHELL_OPERATORS,
-    is_read_only_git,
-    points_tq_at_real_data,
-    runs_tq,
-)
+from guard_shell import SHELL_OPERATORS, is_read_only_git
 
+UNKNOWN_MODE_REASON = (
+    "The guard has no mode by this name, so it asks; check the mode the hook's command names."
+)
 QA_BASH_REASON = (
     "The QA engineer may only run 'uv run python scripts/qa_run.py ...' and read-only "
     "git commands (diff, log, show, status), without shell operators; "
@@ -50,65 +43,45 @@ _RUNNER = ["uv", "run", "python", "scripts/qa_run.py"]
 
 @dataclass(frozen=True)
 class Decision:
-    """What the hook answers: ``kind`` is allow, ask, deny, none (no opinion), or rewrite
-    (run ``updated_input`` instead of the tool input)."""
+    """What the hook answers: ``kind`` is allow, ask or deny, with the reason shown."""
 
     kind: str
     reason: str = ""
-    updated_input: dict[str, object] | None = None
 
 
 def decide(mode: str, payload: object, project: Path) -> Decision:
     """Decide for one hook call.
 
     Args:
-        mode: ``real-database``, ``qa-bash``, ``qa-write``, or a maker mode.
+        mode: ``qa-bash``, ``qa-write``, or a maker mode.
         payload: The decoded hook input.
         project: The project directory.
 
     Returns:
         The decision. An unknown mode or malformed payload fails safe.
     """
-    fail_safe = Decision("ask", ASK_REASON) if mode == "real-database" else _deny(mode)
+    fail_safe = _fail_safe(mode)
     if not isinstance(payload, dict) or not isinstance(payload.get("tool_input"), dict):
         return fail_safe
     tool_input = payload["tool_input"]
-    if mode in MAKER_MODES:
-        return (
-            Decision("allow", "inside the lane")
-            if maker_allows(mode, tool_input, project)
-            else fail_safe
-        )
-    if mode == "real-database":
-        return _check_real_database(tool_input)
     if mode == "qa-bash":
         return _check_qa_bash(tool_input.get("command"))
     if mode == "qa-write":
         return _check_qa_write(tool_input.get("file_path"), project)
-    return Decision("ask", ASK_REASON)
+    if mode in MAKER_MODES and maker_allows(mode, tool_input, project):
+        return Decision("allow", "inside the lane")
+    return fail_safe  # a maker's step outside its lane is denied; an unknown mode asks
 
 
-def _deny(mode: str) -> Decision:
+def _fail_safe(mode: str) -> Decision:
+    """Deny for a known mode, with its reason; ask for a mode the guard does not know."""
     if mode in MAKER_MODES:
         return Decision("deny", REASONS[mode])
-    return Decision("deny", QA_WRITE_REASON if mode == "qa-write" else QA_BASH_REASON)
-
-
-# --- real database ----------------------------------------------------------------
-
-
-def _check_real_database(tool_input: dict[str, object]) -> Decision:
-    """Ask when the command may point tq at the real data; rewrite any other command that runs
-    tq to the test data home (its own data home, set later, still wins); else no opinion."""
-    command = tool_input.get("command")
-    if not isinstance(command, str):
-        return Decision("none")
-    if points_tq_at_real_data(command, Path.home()):
-        return Decision("ask", REAL_HOME_REASON)
-    if runs_tq(command):
-        rewritten = {**tool_input, "command": sandboxed(command, sandbox_data_home())}
-        return Decision("rewrite", updated_input=rewritten)
-    return Decision("none")
+    if mode == "qa-bash":
+        return Decision("deny", QA_BASH_REASON)
+    if mode == "qa-write":
+        return Decision("deny", QA_WRITE_REASON)
+    return Decision("ask", UNKNOWN_MODE_REASON)
 
 
 # --- the QA agent -----------------------------------------------------------------
@@ -168,15 +141,13 @@ def main(argv: list[str]) -> int:
     try:
         decision = decide(mode, json.loads(sys.stdin.read()), project)
     except Exception:  # fail safe: a broken guard must never silently allow
-        decision = Decision("ask", ASK_REASON) if mode == "real-database" else _deny(mode)
-    answer: dict[str, object] = {"hookEventName": "PreToolUse"}
-    if decision.kind == "rewrite":
-        answer["updatedInput"] = decision.updated_input
-    elif decision.kind != "none":
-        answer["permissionDecision"] = decision.kind
-        answer["permissionDecisionReason"] = decision.reason
-    if decision.kind != "none":
-        print(json.dumps({"hookSpecificOutput": answer}))
+        decision = _fail_safe(mode)
+    answer = {
+        "hookEventName": "PreToolUse",
+        "permissionDecision": decision.kind,
+        "permissionDecisionReason": decision.reason,
+    }
+    print(json.dumps({"hookSpecificOutput": answer}))
     return 0
 
 

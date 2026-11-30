@@ -107,16 +107,13 @@ roles are agents listed in `docs/team/roster.md`.
 - `scripts/arch_lib/`: its library.
 - `scripts/spec_review_candidates.py`: what the spec reviewer should look at.
 - `scripts/check_traceability.py`: the gate that every spec scenario has a Gherkin scenario.
-- `scripts/claude_guard.py`: the hook guard: real-database protection and the QA lanes.
+- `scripts/claude_guard.py`: the agents' hook guard: the QA lanes, and the entry for the maker lanes.
 - `scripts/guard_makers.py`: the hook guard's maker lanes: writes, gates and Bash per lane (ADR-19).
-- `scripts/guard_shell.py`: shell-command reading shared by the guards.
-- `scripts/guard_embedded.py`: the text a shell command carries (quotes, here-documents, command substitutions), for the real-data guard.
+- `scripts/guard_shell.py`: the shell rules the guards share (shell operators, read-only git).
 - `scripts/guard_moves.py`: which moves and deletes a maker may run in its own lane (ADR-19).
 - `scripts/run_gates.py`: the gate command: every gate in one run, one summary line each (ADR-19).
 - `scripts/lane_fingerprint.py`: saves, checks and restores everything outside a maker's lane (ADR-19).
 - `scripts/guard_search.py`: the one read-only search command a maker or the QA agent may run (ADR-19, L-41).
-- `scripts/guard_python.py`: the real-data guard's tq patterns, and whether embedded Python code runs tq (L-43).
-- `scripts/guard_real_data.py`: the real-data guard's texts and its test data home, `~/.local/share/tq-test` (L-45).
 - `scripts/flow.py`: the workflow tasks: the lifecycle's scripted steps as named sequences, one call each (ADR-23).
 - `scripts/flow_steps.py`: running a task's steps in order, judging each result, and the one-line-per-step report.
 - `scripts/flow_red.py`: the red step: reads pytest's summary and expects each red test to fail (ADR-19).

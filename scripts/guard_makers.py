@@ -38,13 +38,10 @@ PROTECTED_SCRIPTS = (
     "scripts/run_gates.py",
     "scripts/lane_fingerprint.py",
     "scripts/guard_moves.py",
-    "scripts/guard_embedded.py",
     "scripts/flow.py",
     "scripts/flow_steps.py",
     "scripts/flow_red.py",
     "scripts/guard_search.py",
-    "scripts/guard_python.py",
-    "scripts/guard_real_data.py",
 )
 GATE_COMMAND = ("uv", "run", "python", "scripts/run_gates.py")
 _BASH = (

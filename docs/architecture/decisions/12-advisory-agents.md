@@ -30,6 +30,10 @@ Note, later on 2026-11-29 (L-47): the user turned the project hook off after it 
 Real-database safety is now the rule in `CLAUDE.md` alone: every command that runs `tq`
 names an absolute data home. The QA and maker hooks are unchanged.
 
+Note, 2026-11-30 (delete-real-data-guard, B-91): the unhooked guard's code is deleted: the
+`real-database` mode of `scripts/claude_guard.py` and the modules that read a command for
+it. The guard now asks for any mode it does not know.
+
 ## Options considered
 
 | Option | Why not |

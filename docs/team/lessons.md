@@ -191,7 +191,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - since: 2026-11-27, the BUILD of speed-up-change-turnaround
 - evidence: the user: "stop asking me with pre tool use confirmations everytime"; the real-data guard asked whenever a command it could not split (any multi-line heredoc with an apostrophe) named the product anywhere, even inside a source path, so nearly every Lead edit made through the shell stopped for the user; each prompt makes the whole team wait
 - applied in:
-  - adapter: `docs/team/profile.md` (Paths: guard roles, the real-data guard's fallback for a command that cannot be split); on a new project: a guard's fail-safe matches the risky action itself (the product run as a command), not a word that also appears in paths
+  - adapter: `docs/team/profile.md` (Scripts: the QA guard, whose agent modes allow or deny and never ask; only a mode it does not know asks); the real-data guard's fallback for a command that cannot be split was turned off (L-47) and deleted by delete-real-data-guard (B-91, 2026-11-30); on a new project: a guard's fail-safe matches the risky action itself (the product run as a command), not a word that also appears in paths
   - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting a change: the Lead edits files with its file tools, not shell heredocs)
 
 ## L-21 Group tasks by who makes them green, and merge small groups
@@ -410,9 +410,8 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - kind: user-correction
 - status: applied
 - since: 2026-11-28, the G2 of add-workflow-script
-- evidence: in one session the real-data guard asked the user three times about Lead edits run as `python3 - <<'EOF'` whose string text named the product command in prose; the guard counted any word equal to the product command in Python code as running it; the Lead had been told before (L-20) to edit with the file tools, and the user: "please fix this, I dont want to constantly say yes where it should go by default"; now the product command in Python counts only as a name or at the start of a string, so prose that names it passes and a `subprocess.run([...])` of it still asks
+- evidence: in one session the real-data guard asked the user three times about Lead edits run as `python3 - <<'EOF'` whose string text named the product command in prose; the guard counted any word equal to the product command in Python code as running it; the Lead had been told before (L-20) to edit with the file tools, and the user: "please fix this, I dont want to constantly say yes where it should go by default"; now the product command in Python counts only as a name or at the start of a string, so prose that names it passes and a `subprocess.run([...])` of it still asks; the guard was turned off (L-47) and its code deleted by delete-real-data-guard (B-91, 2026-11-30), so the lesson lives on as the file-tools rule below
 - applied in:
-  - adapter: `scripts/guard_embedded.py` (`python_code_runs_tq`); on a new project: the real-data guard reads embedded code by its tokens, so a product name inside prose does not ask; measure: the guard's asks per session that were not real runs
   - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting a change: edit files with the file tools, not shell heredocs, L-20)
 
 ## L-44 Brief the makers with their files, sections and signatures, and cap a test-engineer run at about 8 test files
@@ -432,7 +431,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - since: 2026-11-29, the PROPOSE of fix-red-ids-and-qa-commands
 - evidence: a third time after L-20 and L-43, the real-data guard asked the user about a Lead command that did not run the product (a `python -c` check whose strings began with the product command); each earlier fix narrowed what counts as a run, and the asks kept coming; the user: "I keep asking you to fix this hook so that it does not ask my permission everytime. Can you just create a separate database solely for testing purposes!?"; now a command the guard reads as running the product runs with the data home set to a dedicated test database, and the guard asks only when a command points the data home at the real one or unsets it
 - applied in:
-  - adapter: `scripts/guard_real_data.py` and `scripts/guard_shell.py`, used by the project hook's guard (profile: Paths, guard roles; its real-database mode rewrites the command and asks only for the real data home); `CLAUDE.md` (Safety); `docs/team/profile.md` (Running safely); on a new project: a guard that protects real data sends the product to a test copy by default and asks only when a command reaches for the real data on purpose; measure: the guard's asks per session, and runs against the real data
+  - adapter: `CLAUDE.md` (Safety) and `docs/team/profile.md` (Running safely): the test database every product run names; the guard that rewrote commands was turned off (L-47) and deleted by delete-real-data-guard (B-91, 2026-11-30); on a new project: a guard that protects real data sends the product to a test copy by default and asks only when a command reaches for the real data on purpose; measure: the guard's asks per session, and runs against the real data
 
 ## L-46 Keep the harness from crowding out the product
 - kind: user-correction

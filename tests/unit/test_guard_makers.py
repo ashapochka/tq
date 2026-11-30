@@ -78,7 +78,6 @@ def test_the_software_engineer_may_write_source_and_scripts(path: str) -> None:
         "scripts/run_gates.py",
         "scripts/lane_fingerprint.py",
         "scripts/guard_moves.py",
-        "scripts/guard_embedded.py",
         "src",
         "src/other.py",
     ],
@@ -214,11 +213,25 @@ def test_the_new_guard_scripts_are_protected() -> None:
         "scripts/flow_steps.py",
         "scripts/flow_red.py",
         "scripts/guard_search.py",
-        "scripts/guard_python.py",
-        "scripts/guard_real_data.py",
     ):
         assert script in PROTECTED_SCRIPTS, script
         assert kind("code-write", write(str(PROJECT / script))) == "deny", script
+
+
+def test_the_protected_scripts_are_exactly_these() -> None:
+    assert PROTECTED_SCRIPTS == (
+        "scripts/claude_guard.py",
+        "scripts/guard_makers.py",
+        "scripts/guard_shell.py",
+        "scripts/check_traceability.py",
+        "scripts/run_gates.py",
+        "scripts/lane_fingerprint.py",
+        "scripts/guard_moves.py",
+        "scripts/flow.py",
+        "scripts/flow_steps.py",
+        "scripts/flow_red.py",
+        "scripts/guard_search.py",
+    )
 
 
 @pytest.mark.parametrize("mode", BASH_MODES)

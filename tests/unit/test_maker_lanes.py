@@ -163,7 +163,6 @@ def test_the_new_guard_and_gate_scripts_are_protected() -> None:
         "scripts/run_gates.py",
         "scripts/lane_fingerprint.py",
         "scripts/guard_moves.py",
-        "scripts/guard_embedded.py",
     } <= set(PROTECTED_SCRIPTS)
 
 

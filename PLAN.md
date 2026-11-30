@@ -43,7 +43,7 @@ Small tooling fixes: a failing test, the gates, one code review and a commit
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 3 | delete-real-data-guard | B-91 | next | medium | 6-12 | 20-40 | The real-data guard that no hook runs is deleted, with its tests (about 1,200 lines) |
+| 3 | delete-real-data-guard | B-91 | in progress (2026-11-30) | medium | 6-12 | 20-40 | The real-data guard that no hook runs is deleted, with its tests (about 1,200 lines) |
 
 ## Wave 3: spec gaps and defects
 
