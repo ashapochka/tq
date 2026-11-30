@@ -135,7 +135,7 @@ code). Each is accepted with `--passing` after a mutation the Lead runs.
 - [x] 4.4 `/qa settle-database-failures`, with QA-084, QA-085 and QA-086 rerun against the
   new expectations, and an exact report of its results; D-11 verified.
 - [x] 4.5 The gate command passes; the acceptance report (G2).
-- [ ] 4.6 At CLOSE (Lead): failure-reporting's Purpose names the `/mnt` refusal, the
+- [x] 4.6 At CLOSE (Lead): failure-reporting's Purpose names the `/mnt` refusal, the
   damaged and the newer database (design D4).
 
 ## 5. Fixes after the first review round (2026-11-30)

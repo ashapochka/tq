@@ -37,3 +37,4 @@ estimate either.
 | 2026-11-29-fix-red-ids-and-qa-commands | 2026-11-29 | medium | 4 | 23 | 10-18 | 14.40 | 25-50 | 35 |
 | 2026-11-29-reopen-and-purge | 2026-11-29 | large | 5 | 63 | 35-58 | 28.87 | 55-110 | 65 |
 | 2026-11-30-add-task-notifications | 2026-11-30 | large | 3 | 52 | 30-52 | 26.41 | 60-120 | 78 |
+| 2026-11-30-settle-database-failures | 2026-11-30 | medium | 6 | 37 | 20-38 | 17.17 | 40-80 | 115 |

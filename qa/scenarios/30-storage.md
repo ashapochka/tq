@@ -567,9 +567,8 @@ $ tq list
 #3  -  -  two
 
 ## QA-149 A database from a newer tq is refused at once while another program holds the write lock [storage, concurrency, errors, list, add]
-- origin: R-25, specs failure-reporting (requirement "A database from a newer tq is refused naming its file": every command that uses it prints the line); design D3 of settle-database-failures (the version is read before any lock). The lock is held 6 seconds, longer than the busy timeout, so a command that waits prints the busy line instead. Known D-13
+- origin: R-25, specs failure-reporting (requirement "A database from a newer tq is refused naming its file": every command that uses it prints the line); design D3 of settle-database-failures (the version is read before any lock). The lock is held 6 seconds, longer than the busy timeout, so a command that waits prints the busy line instead. D-13, fixed in settle-database-failures; QA verifies it (B-97)
 @db newer
-@known D-13
 @lock 6
 $ tq list
 ! tq: The task database <ANY>tq.db was made by a newer version of tq (schema 1000; this version understands up to 3). Upgrade this program instead of using the file.

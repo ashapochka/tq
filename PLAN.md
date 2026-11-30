@@ -2,22 +2,22 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-11-30,
-at the close of delete-real-data-guard.
+at the close of settle-database-failures.
 
 ## At a glance
 
-- **Next:** settle-database-failures (B-68, B-71, B-85), the first of wave 3. Waves 1 and 2
-  are done.
+- **Next:** speed-up-test-suite (B-78 to B-81), brought ahead of its wave by the watch rule
+  below. Waves 1 and 2 are done, and so is settle-database-failures.
 - **Then:**
-  1. the rest of wave 3 (spec gaps);
-  2. testing improvements (wave 4).
-- **To do:** 8 changes, $136-255 and 215-505 minutes from G1 to G2, PROPOSE not included.
-- **Open defect:** D-11 (minor), fixed by settle-database-failures (wave 3).
+  1. the rest of wave 3 (spec gaps), from polish-cli-wording;
+  2. the rest of wave 4 (testing improvements).
+- **To do:** 7 changes, $123-227 and 197-460 minutes from G1 to G2, PROPOSE not included.
+- **Open defect:** D-13 (wrong), fixed in settle-database-failures; QA verifies it at the
+  next QA run (B-97, in polish-cli-wording at the latest).
 - **Parked:** 5 items, each with when it comes back.
-- **Watch:** the gate's `pytest --cov` run is at 59.2 to 59.9 s after delete-real-data-guard
-  (it removed about 1,190 lines of fast unit tests, which saved little). It stays under 60 s,
-  so speed-up-test-suite keeps its place in wave 4; the first gate run at 60 s or more
-  brings it ahead of its wave.
+- **Watch:** the gate's `pytest --cov` run reached 60 to 66 s in settle-database-failures,
+  so the rule fired: speed-up-test-suite is next, ahead of the rest of wave 3. The other
+  wave 4 rows keep their place.
 
 ## How the plan is kept
 
@@ -49,8 +49,8 @@ Small tooling fixes: a failing test, the gates, one code review and a commit
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 4 | settle-database-failures | B-68, B-71, B-85 | in progress (2026-11-30) | medium | 20-38 | 40-80 | A damaged, newer or blocked database gets its scenario and advice and names its file (fixes D-11); whether a reader waits for a write lock is decided; the data location and its `/mnt` refusal completed |
-| 5 | polish-cli-wording | B-93, B-61, B-63, B-86 | planned | large | 22-42 | 30-65 | `render.py` and `cli/parsers.py` split by job first (RK-12); then the wording polish, the prompts on standard error, five small code points, and `tq --help`, an unknown command and a bare `tq when` specified |
+| 4 | settle-database-failures | B-68, B-71, B-85 | done (2026-11-30, a0ff641) | medium | 20-38 | 40-80 | A damaged, newer or blocked database gets its scenario and advice and names its file (fixes D-11); whether a reader waits for a write lock is decided; the data location and its `/mnt` refusal completed |
+| 5 | polish-cli-wording | B-93, B-61, B-63, B-86, B-97 | planned | large | 23-44 | 32-70 | `render.py` and `cli/parsers.py` split by job first (RK-12); then the wording polish, the prompts on standard error, five small code points, and `tq --help`, an unknown command and a bare `tq when` specified |
 | 6 | close-spec-gaps | B-69 | planned | medium | 8-16 | 15-40 | The views' tie order, rules stated twice and error-message checks from the review of 2026-11-28 |
 | 7 | split-due-expressions | B-01 | planned | large | 25-45 | 25-70 | The due-expression grammar becomes its own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
 
@@ -60,7 +60,7 @@ Each row also starts early if the gate's `pytest --cov` run reaches 60 s.
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 8 | speed-up-test-suite | B-78, B-79, B-80, B-81 | planned | large | 26-46 | 40-90 | Parallel test workers and test sets that run only when their own area changes (an ADR first), shorter real waits, scripts tested in-process |
+| 8 | speed-up-test-suite | B-78, B-79, B-80, B-81 | next | large | 26-46 | 40-90 | Parallel test workers and test sets that run only when their own area changes (an ADR first), shorter real waits, scripts tested in-process |
 | 9 | slim-test-layers | B-75, B-82, B-83 | planned | large | 18-32 | 25-60 | Each check at the lowest layer that can make it, the duplicated end-to-end tests cut, the guard tables trimmed, the weak tests made able to fail |
 | 10 | tidy-test-support | B-77, B-48, B-96 | planned | medium | 13-26 | 30-70 | One shared CLI runner, git helper, QA fakes and hook payloads; layer tests that check the allowed edges |
 | 11 | improve-qa-runner | B-92 | planned | medium | 10-18 | 30-60 | The QA runner gives a command a pseudo-terminal, makes a database of N tasks and writes IDs of N digits |
@@ -85,6 +85,15 @@ Each row also starts early if the gate's `pytest --cov` run reaches 60 s.
 The latest first. Earlier entries, from 2026-11-27 on, are in the version of this file at
 commit d68597a (`git show d68597a:PLAN.md`).
 
+- 2026-11-30, CLOSE of settle-database-failures (a0ff641):
+  - B-68, B-71 and B-85 done, with D-11; $17.17 and 115 minutes against $20-38 and 40-80;
+  - D-13, found and fixed in the change, waits for QA's verification: B-97, placed in
+    polish-cli-wording (the next change that runs QA, at the latest), whose estimate rose
+    by $1-2 and 2-5 minutes;
+  - B-96 (the `/mnt` tests' location) went to tidy-test-support and B-92 grew, both with
+    revised estimates;
+  - the gate's test run reached 60 s, so speed-up-test-suite is next, ahead of
+    polish-cli-wording.
 - 2026-11-30, close of delete-real-data-guard (light lane, 9df6c09):
   - B-91 done; QA-017's date-dependent padding went to B-92 (no estimate change);
   - the test gate stayed under 60 s, so the waves keep their order; settle-database-failures
@@ -133,3 +142,4 @@ commit d68597a (`git show d68597a:PLAN.md`).
 | reopen-and-purge | 2026-11-29 | 5c87601 | B-16, B-15, B-49, B-62, B-52 |
 | add-task-notifications | 2026-11-30 | f072391 | B-70, B-07 |
 | delete-real-data-guard | 2026-11-30 | 9df6c09 | B-91 |
+| settle-database-failures | 2026-11-30 | a0ff641 | B-68, B-71, B-85 |

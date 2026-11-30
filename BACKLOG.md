@@ -72,28 +72,12 @@ items: which change each one goes to, in what order, and which are parked.
 - why: (1) the "is in the past or now" sentence is built in two places with two date forms: `_at` writes `0001-01-01 00:30`, `require_future` writes `DISPLAY_FORMAT`, which shows year 999 as `999-01-01`; one `_past_error(moment)` helper for both, a `0999-01-01 09:00` case, and the design's "as typed" corrected; (2) `_short_option_lookalike` skips the word after `-p`, but no test can tell the skip from its removal (mutation `is_value_of_priority = False` survives): pin `add call -p -hot` or remove the skip; (3) the fitness checker's bare-`--` pattern misses a quoted `'--'` or `(--)`: use `(?<![\w-])--(?![\w-])` with those samples; (4) `run_probe` in the start-up fitness test discards the child's stderr when it crashes: assert the return code with stderr first; (5) `tests/unit/test_qa_files.py` writes the archive match twice (`_is_archived`, `_status_problems`): use one
 - added: 2026-11-27
 
-### B-68 Give a damaged task database its own scenario and advice
-- kind: spec
-- trigger: the change settle-database-failures (wave 3 of the grooming plan of 2026-11-29), or when a user or QA meets a damaged database, whichever comes first
-- estimate: medium, $11-20, 25-50 min; raised at add-task-notifications for the unsearchable data folder
-- origin: UX review F-01 and code review F-01 of use-sqlite-error-codes, 2026-11-27
-- why: a database file with a valid header but damaged pages (`SQLITE_CORRUPT`, "database disk image is malformed") used to end in a traceback; use-sqlite-error-codes reports it with `DatabaseFailedError`'s "could not be used ... Check the file and the disk it is on, then try again", but trying again will not mend a damaged file; failure-reporting has no scenario for it, so no end-to-end or QA check covers it (QA's `@db corrupt` writes a text file, which is `SQLITE_NOTADB`); add a scenario and decide the advice, perhaps like `NotADatabaseError`'s "It has not been changed; move it aside to start a new one"; added by QA R-17 (close-qa-runner-gaps), with the runner's new `@db` kinds: D-11, a database from a newer `tq` is refused by a line that names no file (`tq: This task database was made by a newer version of tq (schema 1000; ...)`), against failure-reporting's "names the folder or file concerned", so name the path; a directory where the database file should be gets SQLite's "could not be used: unable to open database file. Check the file and the disk it is on", which says nothing about a folder being in the way (QA-086); and no spec says what a zero-byte database file is (`tq` treats it as a new database, QA-084), so state it; added at add-task-notifications (code review F-04 and architecture review F-01, 2026-11-29): when the data folder exists but cannot be searched (`chmod 000 ~/.local/share/tq`), every command, `tq watch --once` included, prints `tq: cannot write the output: Permission denied` and exits 1: the `PermissionError` from the path checks escapes the storage boundary and is reported as an output failure by `cli/exits.py`; name the folder and the permission instead, with a scenario
-- added: 2026-11-27
-
 ### B-69 Spec gaps from the whole-spec review of 2026-11-28: view tie order, duplicated rules, error messages
 - kind: spec
 - trigger: the change close-spec-gaps (wave 3 of the grooming plan of 2026-11-29), or the next change that edits the task-list, task-capture or task-priority spec, whichever comes first (it fired at reopen-and-purge, which edited task-capture; the grooming of 2026-11-29 kept it in close-spec-gaps by the user's wave order)
 - estimate: medium, $8-16, 15-40 min
 - origin: spec-review 2026-11-28 (`docs/reviews/spec-review/2026-11-28-all.md`), accepted by the user and deferred
 - why: F-02 (major, coverage gap): task-list's done and bin views order "most recently completed first and then highest ID first" (and the same for removal), but the tie-break is never exercised, though every `tq done 1 2` or `tq rm 1 2` hits it; add one scenario per view; F-08: when the priority shows in the confirmation is defined in both task-capture ("followed by `  [<priority>]` when the priority is not medium") and task-priority; keep it in task-priority; F-10: the empty prompt answer is defined under both "Prompt for a missing title" and "Reject an empty title"; keep it under the second; F-11: "Impossible calendar value", "Priority number out of range" and "Priority option without a value" check only the exit status, though their requirements say the error lists the accepted forms or values; add the message to each, and say which error `-p` without a value gives
-- added: 2026-11-28
-
-### B-71 Decide whether a reader waits for another program's write lock
-- kind: spec
-- trigger: the change settle-database-failures (wave 3 of the grooming plan of 2026-11-29), or the next change that edits how the task database is opened (`src/tq/storage/connection.py` or `schema.py`), or when a user meets a busy `tq list`, whichever comes first
-- estimate: small, $5-16, 10-45 min; little to count, widened by half
-- origin: QA run R-17 (close-qa-runner-gaps), observation 2, 2026-11-28
-- why: with another program holding a write lock on the task database, `tq list` waits and then fails with the busy line after about 5 seconds (QA-956 in exploration); `tq when` is unaffected; in write-ahead-log mode a reader need not wait for a writer, so opening the database probably takes a write lock every time (perhaps the schema check); no spec says whether reading commands wait for a writer; decide it, then specify it (a failure-reporting or task-list scenario) and, if reads should go on, make opening read-only until a change is needed
 - added: 2026-11-28
 
 ### B-73 Decide level 2 of ADR-23: an engine that also starts agents headlessly
@@ -176,18 +160,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the hook denied 26 Bash calls in six test-engineer runs; B-74 first gives the agent working replacements, and widening a security guard is worth it only if denials stay
 - added: 2026-11-28
 
-### B-85 The data location and its `/mnt` refusal: define the term, name the stream, cover every command, update the Purpose
-- kind: spec
-- trigger: the change settle-database-failures (wave 3 of the grooming plan of 2026-11-29)
-- estimate: small, $4-8, 10-25 min; wording in two specs, two scenarios and their tests
-- origin: the whole-spec review of 2026-11-28 (second run, `docs/reviews/spec-review/2026-11-28-all-2.md`, F-03 to F-06)
-- why: these are gaps in the failure-reporting and task-capture specs:
-  - F-04: "the data location" is never defined, nor how `XDG_DATA_HOME` sets it, so a test writer guesses how to make the GIVEN true; define it once (the folder `tq` under `XDG_DATA_HOME`, or under `~/.local/share`) with a scenario that finds the stored task there;
-  - F-03: the `/mnt` requirement and its three scenarios do not say their line goes to standard error;
-  - F-06: only `add` and `list` have a `/mnt` scenario; add one for a changing command such as `done`;
-  - F-05: failure-reporting's Purpose does not mention the `/mnt` refusal.
-- added: 2026-11-28
-
 ### B-86 Command-level spec gaps: `tq --help`, an unknown command, and `tq when` with no words
 - kind: spec
 - trigger: the change polish-cli-wording (wave 3 of the grooming plan of 2026-11-29)
@@ -246,7 +218,36 @@ items: which change each one goes to, in what order, and which are parked.
 - why: `WINDOWS_MOUNT_LOCATION` is `/mnt/c/tq-test-data-must-never-be-created`, a real folder on the Windows drive that the user may create; when the Lead's mutation turned the `/mnt` refusal off, the scenarios created `C:\tq-test-data-must-never-be-created\tq\tq.db`, which the user had to remove by hand (Claude Code refuses to remove a folder at the top of a drive); a location directly under `/mnt` that is not a drive (such as `/mnt/tq-test-no-such-drive/data`) cannot be created by the user, since `/mnt` belongs to root, so a broken refusal still fails the tests without writing anything
 - added: 2026-11-30
 
+### B-97 QA verifies the fix of D-13 (a newer database under another program's write lock)
+- kind: code
+- trigger: the next QA run (`/qa`), at the latest in the change polish-cli-wording (wave 3 of the grooming plan of 2026-11-29)
+- estimate: small, $1-2, 2-5 min; one scenario (QA-149) in the next QA run's pack
+- origin: settle-database-failures, CLOSE, 2026-11-30
+- why: D-13 was found by QA R-25 and fixed in settle-database-failures (the schema version is now checked before the switch to write-ahead-log mode); its scenario QA-149 passed in the scripted pass of the fixes task, but the QA engineer has not yet verified the fix; the next QA run checks QA-149 and marks D-13 `verified`, then this item closes
+- added: 2026-11-30
+
 ## Done
+
+### B-68 Give a damaged task database its own scenario and advice
+- kind: spec
+- estimate: medium, $11-20, 25-50 min; done with B-71 and B-85 as one change
+- closed: change 2026-11-30-settle-database-failures
+- commits: a0ff64143f53fcd30b45bd3496f342e1a6016585
+- date: 2026-11-30
+
+### B-71 Decide whether a reader waits for another program's write lock
+- kind: spec
+- estimate: small, $5-16, 10-45 min; done with B-68 and B-85 as one change
+- closed: change 2026-11-30-settle-database-failures
+- commits: a0ff64143f53fcd30b45bd3496f342e1a6016585
+- date: 2026-11-30
+
+### B-85 The data location and its `/mnt` refusal: define the term, name the stream, cover every command, update the Purpose
+- kind: spec
+- estimate: small, $4-8, 10-25 min; done with B-68 and B-71 as one change
+- closed: change 2026-11-30-settle-database-failures
+- commits: a0ff64143f53fcd30b45bd3496f342e1a6016585
+- date: 2026-11-30
 
 ### B-91 Delete the real-data guard that no hook runs
 - kind: tooling
