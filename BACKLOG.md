@@ -88,36 +88,12 @@ items: which change each one goes to, in what order, and which are parked.
 - why: starting makers with `claude -p --agent <maker> --output-format json` and chaining a phase would save about 4 to 6 more Lead calls per change (the stack evaluator's estimate, about $0.25 to $0.6), but harvest counts a headless session as a Lead session (`scripts/team_lib/transcripts.py`), permission prompts become denials, and that frontmatter hooks fire under `--agent` rests on one source; spike first on a throwaway branch and data directory (`--max-budget-usd 1`, a trivial task that also tries one write outside its lane): does the hook deny it, do `effort` and `skills` apply, is `total_cost_usd` present, where does the transcript land; then record how the Lead's red confirmation (ADR-19), the time boxes (L-40) and the risk of a maker running outside the Lead's view carry over
 - added: 2026-11-28
 
-### B-75 Assign each check to the lowest layer that can make it, and cut the duplicated end-to-end tests
-- kind: tooling
-- trigger: the change slim-test-layers (wave 4 of the grooming plan of 2026-11-29), or the gate's `pytest --cov` run reaches 60 s, whichever comes first
-- estimate: large, $12-22, 25-50 min; a rule change and 73 test cuts, each proven by a mutation
-- origin: review-test-suite (P2: AR-F01, C-F01, C-F04, C-F06 to C-F09), 2026-11-28
-- why: `.claude/rules/testing.md` says how each layer runs, not what it must check, so feature changes wrote their scenarios again end-to-end (flexible due 24 tests, priority 16); add the layer rule (end-to-end checks only what the installed process adds), then cut the 72 duplicated end-to-end tests and one concurrency subset, fix the vacuous end-to-end checks and share their helpers; each cut's remaining test and mutation are in `docs/reviews/test-suite/2026-11-28-cuts.md`; about $0.10-0.40 per change and 4.4 s per gate run; `test_cli.py`'s one-for-one copies of behavior scenarios belong here too
-- added: 2026-11-28
-
 ### B-77 Shared test support: a CLI runner, one git-repository helper, the QA fakes and the hook payloads
 - kind: tooling
 - trigger: the change tidy-test-support (wave 4 of the grooming plan of 2026-11-29)
 - estimate: medium, $6-12, 15-30 min; a refactoring of test helpers
 - origin: review-test-suite (P4: AR-F04, AR-F05, A-F10, B-F13), 2026-11-28
 - why: the CLI runner helper is written six times, `git()` three times with three environments, `run_one()` and the hook payloads twice; one git helper must shut out the developer's git configuration (`HOME`, `GIT_CONFIG_NOSYSTEM`, `GIT_CONFIG_GLOBAL`), which `tests/unit/test_review_diff.py` does not today (QS-05), with a fitness test that every git-writing test goes through it; `testing.md` names the helpers so briefs can point to them; also `os.system("chmod -R …")` in `tests/unit/qa/test_runner.py` and the checker logic inside `tests/unit/test_qa_files.py`
-- added: 2026-11-28
-
-### B-82 Trim the guard tables: values checked twice and cases that cannot fail on their rule
-- kind: tooling
-- trigger: the change slim-test-layers (wave 4 of the grooming plan of 2026-11-29), or the gate's `pytest --cov` run reaches 60 s, whichever comes first
-- estimate: medium, $5-10, 15-30 min; watched test files
-- origin: review-test-suite (P9: B-F02, B-F04 to B-F08, B-F10 to B-F12), 2026-11-28
-- why: 815 guard tests are 23% of the suite; every distinct value of an allowlist keeps its case, but 159 ids repeat a value in a second mode or a second table, or are denied by another rule; the user declined B-F03 (the protected-script cases stay); rows and mutations in `docs/reviews/test-suite/2026-11-28-cuts.md`
-- added: 2026-11-28
-
-### B-83 Make the weak guard and sandbox tests able to fail
-- kind: tooling
-- trigger: the change slim-test-layers (wave 4 of the grooming plan of 2026-11-29), or the gate's `pytest --cov` run reaches 60 s, whichever comes first
-- estimate: small, $2-4, 10-20 min
-- origin: review-test-suite (P10: B-F09, B-F14, A-F12), 2026-11-28
-- why: operator rows other rules deny anyway, ruff option rows whose value reads as a path outside the lane (adding `--config` would pass every test), and a schema-version test that pins a literal; each fix has a mutation that survives today
 - added: 2026-11-28
 
 ### B-84 Allow `git ls-files` and `pytest --collect-only` in the maker guard
@@ -211,6 +187,27 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-11-30
 
 ## Done
+
+### B-75 Assign each check to the lowest layer that can make it, and cut the duplicated end-to-end tests
+- kind: tooling
+- estimate: large, $12-22, 25-50 min; a rule change and 73 test cuts, each proven by a mutation
+- closed: change 2026-11-30-slim-test-layers
+- commits: 5b4a18d8ab2b149e09f9c9173b3d2a79f1483b65
+- date: 2026-11-30
+
+### B-82 Trim the guard tables: values checked twice and cases that cannot fail on their rule
+- kind: tooling
+- estimate: medium, $5-10, 15-30 min; watched test files
+- closed: change 2026-11-30-slim-test-layers
+- commits: 5b4a18d8ab2b149e09f9c9173b3d2a79f1483b65
+- date: 2026-11-30
+
+### B-83 Make the weak guard and sandbox tests able to fail
+- kind: tooling
+- estimate: small, $2-4, 10-20 min
+- closed: change 2026-11-30-slim-test-layers
+- commits: 5b4a18d8ab2b149e09f9c9173b3d2a79f1483b65
+- date: 2026-11-30
 
 ### B-78 Run the gate's pytest faster: parallel workers (pytest-xdist, development only) and test sets that run only when their own area changes
 - kind: decision

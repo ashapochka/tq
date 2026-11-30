@@ -2,21 +2,23 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-11-30,
-at the close of speed-up-test-suite.
+at the close of slim-test-layers.
 
 ## At a glance
 
-- **Next:** slim-test-layers (B-75, B-82, B-83). The user asked for all of wave 4 in one
-  unattended run (L-51), so the rest of wave 4 comes before the rest of wave 3. Waves 1
-  and 2 are done, and so are settle-database-failures and speed-up-test-suite.
+- **Next:** tidy-test-support (B-77, B-48, B-96, B-100), B-96 first (a `/mnt` mutation wrote
+  to the Windows drive again). The user asked for all of wave 4 in one unattended run
+  (L-51), so the rest of wave 4 comes before the rest of wave 3. Waves 1 and 2 are done,
+  and so are settle-database-failures, speed-up-test-suite and slim-test-layers.
 - **Then:**
-  1. the rest of wave 4: tidy-test-support, improve-qa-runner;
+  1. the rest of wave 4: improve-qa-runner (QA-017 fails on days 1 to 9 of a month until
+     then, B-92);
   2. the rest of wave 3 (spec gaps), from polish-cli-wording.
-- **To do:** 6 changes, $96-179 and 155-365 minutes from G1 to G2, PROPOSE not included.
-- **Open defects:** none (QA verified D-13 in speed-up-test-suite).
+- **To do:** 5 changes, $83-157 and 145-340 minutes from G1 to G2, PROPOSE not included.
+- **Open defects:** none.
 - **Parked:** 6 items, each with when it comes back.
-- **Watch:** the gate's `pytest --cov` run is about 15 s on parallel workers (ADR-26).
-  B-98 (area test sets) comes back if it passes 30 s.
+- **Watch:** the gate's `pytest --cov` run is about 14 s on parallel workers (ADR-26), 3435
+  tests. B-98 (area test sets) comes back if it passes 30 s.
 
 ## How the plan is kept
 
@@ -61,8 +63,8 @@ the rest of wave 3.
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
 | 8 | speed-up-test-suite | B-78, B-79, B-80, B-81 | done (2026-11-30, 1b93b3f) | large | 26-46 | 40-90 | Parallel test workers in a full gate (ADR-26; area sets parked as B-98), shorter real waits, scripts tested in-process |
-| 9 | slim-test-layers | B-75, B-82, B-83 | in progress (2026-11-30) | large | 18-32 | 25-60 | Each check at the lowest layer that can make it, the duplicated end-to-end tests cut, the guard tables trimmed, the weak tests made able to fail |
-| 10 | tidy-test-support | B-77, B-48, B-96, B-100 | planned | medium | 16-32 | 40-95 | One shared CLI runner, git helper, QA fakes and hook payloads; layer tests that check the allowed edges |
+| 9 | slim-test-layers | B-75, B-82, B-83 | done (2026-11-30, 5b4a18d) | large | 18-32 | 25-60 | Each check at the lowest layer that can make it, the duplicated end-to-end tests cut, the guard tables trimmed, the weak tests made able to fail |
+| 10 | tidy-test-support | B-77, B-48, B-96, B-100 | next | medium | 16-32 | 40-95 | One shared CLI runner, git helper, QA fakes and hook payloads; layer tests that check the allowed edges |
 | 11 | improve-qa-runner | B-92 | planned | medium | 10-18 | 30-60 | The QA runner gives a command a pseudo-terminal, makes a database of N tasks and writes IDs of N digits |
 
 ## Parked
@@ -86,6 +88,13 @@ the rest of wave 3.
 The latest first. Earlier entries, from 2026-11-27 on, are in the version of this file at
 commit d68597a (`git show d68597a:PLAN.md`).
 
+- 2026-11-30, CLOSE of slim-test-layers (5b4a18d), accepted by the Lead under L-51:
+  - B-75, B-82 and B-83 done; $12.16 and 62 minutes against $18-32 and 25-60; 3703 to 3435
+    tests;
+  - B-99 (three QA observations) went to polish-cli-wording, raising it by $2-4 and 5-10
+    minutes; B-100 (a `watch` Ctrl-C timeout seen once) went to tidy-test-support, raising
+    it by $3-6 and 10-25 minutes; B-92 gained QA-153's real-clock wait;
+  - tidy-test-support is next.
 - 2026-11-30, CLOSE of speed-up-test-suite (1b93b3f), accepted by the Lead under L-51:
   - B-78 to B-81 done, and B-97 (QA verified D-13); $13.31 and 46 minutes against $26-46
     and 40-90; the gate's pytest went from 66.7 s to about 15 s (ADR-26);
@@ -151,3 +160,4 @@ commit d68597a (`git show d68597a:PLAN.md`).
 | delete-real-data-guard | 2026-11-30 | 9df6c09 | B-91 |
 | settle-database-failures | 2026-11-30 | a0ff641 | B-68, B-71, B-85 |
 | speed-up-test-suite | 2026-11-30 | 1b93b3f | B-78, B-79, B-80, B-81, B-97 |
+| slim-test-layers | 2026-11-30 | 5b4a18d | B-75, B-82, B-83 |
