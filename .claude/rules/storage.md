@@ -12,7 +12,9 @@ paths:
   leaves all of it or none of it.
 - Switching to WAL can be refused at once as locked (`failures.is_locked`; SQLite says
   "database is locked") without waiting for the busy timeout;
-  `connection.open_connection` retries. Keep that retry.
+  `connection.enable_write_ahead_log` retries; `TaskStore.__init__` calls it after
+  `ensure_schema`, so a newer database is refused without a lock (settle-database-failures,
+  design D5). Keep that retry.
 - Recognize an SQLite failure by its primary result code, through `failures.primary_code`
   or `failures.is_locked`: not by `sqlite_errorcode` directly (extended codes would not
   match) and never by its message text, which can change between versions. An error
@@ -52,7 +54,9 @@ paths:
   `Raises:` sections; each public method of `TaskStore` and of `TaskChanges` (which the
   service reaches only as `store.changes`), and `reminders.claim_due_tasks`, runs inside
   `reported_as_tq_errors`. `WindowsToast.show` also translates its `OSError`s by hand;
-  `claim_due_tasks`'s `db_path.exists()` does not yet (B-68); review checks both, not a
-  fitness test.
+  `claim_due_tasks`'s `db_path.exists()` relies on `database_location` having refused a
+  data folder that cannot be searched, itself or through a folder above it
+  (settle-database-failures, design D2). Review checks the toast's translation and this
+  reliance, not a fitness test.
   Internal modules may let `sqlite3` errors through to it. An error storage cannot name
   (such as `IntegrityError`) is a bug and is left alone (ADR-16). Fitness tests check this.

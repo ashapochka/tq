@@ -71,6 +71,80 @@ def test_a_file_that_is_not_a_database_is_left_alone(tq: Run, folder: Path) -> N
     assert database.read_bytes() == b"my notes\n"
 
 
+def test_a_damaged_database_is_reported_with_the_ways_to_save_it(tq: Run, folder: Path) -> None:
+    folder.mkdir(parents=True)
+    database = folder / SETTINGS.database_file
+    seed_active_tasks(database, 200)
+    connection = sqlite3.connect(database)
+    page_size = connection.execute("PRAGMA page_size").fetchone()[0]
+    connection.close()
+    size = database.stat().st_size
+    with database.open("r+b") as file:
+        file.seek(page_size)
+        file.write(b"\xff" * (size - page_size))
+    damaged = database.read_bytes()
+    line = assert_one_clean_line(tq("list"))
+    assert line.startswith("tq: The task database ")
+    assert str(database) in line
+    for phrase in ("damaged", "not been changed", ".recover", "backup", "move it aside"):
+        assert phrase in line
+    assert database.read_bytes() == damaged
+
+
+def test_a_database_from_a_newer_tq_is_refused_naming_the_file(tq: Run, folder: Path) -> None:
+    assert tq("add", "existing").returncode == 0
+    database = folder / SETTINGS.database_file
+    connection = sqlite3.connect(database)
+    connection.execute("PRAGMA user_version = 1000")
+    connection.close()
+    before = database.read_bytes()
+    line = assert_one_clean_line(tq("list"))
+    assert line == (
+        f"tq: The task database {database} was made by a newer version of tq "
+        "(schema 1000; this version understands up to 3). "
+        "Upgrade this program instead of using the file."
+    )
+    assert database.read_bytes() == before
+    assert_one_clean_line(tq("watch", "--once"))
+
+
+@pytest.mark.parametrize("command", [("add", "first task"), ("watch", "--once")])
+def test_a_folder_in_place_of_the_database_is_reported_and_left_alone(
+    tq: Run, folder: Path, command: tuple[str, ...]
+) -> None:
+    database = folder / SETTINGS.database_file
+    database.mkdir(parents=True)
+    (database / "note.txt").write_text("keep me\n")
+    line = assert_one_clean_line(tq(*command))
+    assert line == (
+        f"tq: {database} is a folder, not a tq task database. "
+        "It has not been changed; move it aside to start a new one."
+    )
+    assert [file.name for file in database.iterdir()] == ["note.txt"]
+    assert (database / "note.txt").read_text() == "keep me\n"
+
+
+@needs_permissions
+@pytest.mark.parametrize("command", [("list",), ("watch", "--once")])
+@pytest.mark.parametrize(
+    ("closed", "mode"), [("folder", 0o000), ("folder", 0o600), ("home", 0o000), ("home", 0o600)]
+)
+def test_a_data_location_that_cannot_be_opened_is_reported(
+    tq: Run, folder: Path, command: tuple[str, ...], closed: str, mode: int
+) -> None:
+    assert tq("add", "first").returncode == 0
+    shut = folder if closed == "folder" else folder.parent
+    shut.chmod(mode)
+    line = assert_one_clean_line(tq(*command))
+    assert line == (
+        f"tq: Cannot open the data folder {folder}: permission denied. "
+        "Check that you may open that folder and read and write the files in it."
+    )
+    folder.parent.chmod(stat.S_IRWXU)
+    folder.chmod(stat.S_IRWXU)
+    assert "first" in tq("list").stdout
+
+
 def test_a_lock_held_past_the_real_timeout(tq: Run, folder: Path) -> None:
     assert tq("add", "existing").returncode == 0
     holder = subprocess.Popen(

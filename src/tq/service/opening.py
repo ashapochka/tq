@@ -22,6 +22,9 @@ def open_task_service(settings: Settings) -> TaskService:
     Raises:
         DataDirectoryError: If the data directory is in a refused location.
         DataFolderNotCreatedError: If the data directory cannot be created.
+        DataFolderNotOpenedError: If the data directory exists but may not be opened.
+        DatabaseDamagedError: If the file is a database whose content is damaged.
+        DatabaseIsAFolderError: If a folder stands where the database file should be.
         DataNotWritableError: If this user may not write the data.
         NotADatabaseError: If the file is not a tq database.
         DatabaseBusyError: If another program keeps the database locked.

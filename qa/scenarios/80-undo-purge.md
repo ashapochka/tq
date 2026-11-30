@@ -407,13 +407,12 @@ Nothing in the bin.
 $ tq list
 No tasks.
 
-## QA-115 Undo and purge refuse a newer database and name the file (known D-11; QA-085 covers the other commands) [undo, purge, storage, errors]
-- origin: R-23, reopen-and-purge; extends QA-085 to the new commands (README: a database made by a newer tq is refused, never modified)
+## QA-115 Undo and purge refuse a newer database and name the file (QA-085 covers the other commands) [undo, purge, storage, errors]
+- origin: R-23, reopen-and-purge; extends QA-085 to the new commands (README: a database made by a newer tq is refused, never modified); specs failure-reporting (the exact line). D-11, verified in R-25
 @db newer
-@known D-11
 $ tq undo 1
-! tq: <ANY>tq.db<ANY>
+! tq: The task database <ANY>tq.db was made by a newer version of tq (schema 1000; this version understands up to 3). Upgrade this program instead of using the file.
 [exit 1]
 $ tq purge --all --yes
-! tq: <ANY>tq.db<ANY>
+! tq: The task database <ANY>tq.db was made by a newer version of tq (schema 1000; this version understands up to 3). Upgrade this program instead of using the file.
 [exit 1]

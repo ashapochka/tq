@@ -13,7 +13,12 @@ from qa_lib.old_database import EARLIER_TITLES, build_version_1_database
 from support.configuration import configured_settings
 from tq.domain.errors import TqError
 from tq.domain.priority import Priority
-from tq.storage.schema import DatabaseVersionError
+from tq.storage.schema import (
+    SCHEMA_VERSION,
+    DatabaseVersionError,
+    ensure_schema,
+    newer_version_error,
+)
 from tq.storage.task_store import TaskStore
 
 SETTINGS = configured_settings()
@@ -209,6 +214,63 @@ def test_a_database_made_by_a_newer_version_is_refused_untouched(db_path: Path) 
     assert version(db_path) == 99
     assert "priority" not in columns(db_path)
     assert [row["title"] for row in rows(db_path)] == list(EARLIER_TITLES)
+
+
+def test_a_newer_database_under_another_programs_lock_is_refused_at_once(db_path: Path) -> None:
+    db_path.parent.mkdir()
+    connection = sqlite3.connect(db_path)  # rollback-journal mode, as a newer tq's file may be
+    connection.execute("CREATE TABLE tasks (id INTEGER PRIMARY KEY)")
+    connection.execute("PRAGMA user_version = 1000")
+    assert connection.execute("PRAGMA journal_mode").fetchone()[0] == "delete"
+    connection.close()
+    quick = replace(SETTINGS, busy_timeout_seconds=0.1)
+    holder = sqlite3.connect(db_path, isolation_level=None)
+    holder.execute("BEGIN IMMEDIATE")
+    try:
+        with pytest.raises(DatabaseVersionError):
+            TaskStore(db_path, quick)
+    finally:
+        holder.execute("ROLLBACK")
+        holder.close()
+
+
+def test_the_refusal_names_the_file_and_is_exact(db_path: Path) -> None:
+    build_version_1_database(db_path)
+    connection = sqlite3.connect(db_path)
+    connection.execute("PRAGMA user_version = 1000")
+    connection.close()
+
+    with pytest.raises(DatabaseVersionError) as caught:
+        TaskStore(db_path, SETTINGS)
+
+    assert str(caught.value) == (
+        f"The task database {db_path} was made by a newer version of {SETTINGS.command} "
+        f"(schema 1000; this version understands up to {SCHEMA_VERSION}). "
+        "Upgrade this program instead of using the file."
+    )
+
+
+def test_newer_version_error_builds_the_same_message(db_path: Path) -> None:
+    error = newer_version_error(db_path, 1000, "tqx")
+    assert isinstance(error, DatabaseVersionError)
+    assert str(error) == (
+        f"The task database {db_path} was made by a newer version of tqx "
+        f"(schema 1000; this version understands up to {SCHEMA_VERSION}). "
+        "Upgrade this program instead of using the file."
+    )
+
+
+def test_ensure_schema_refuses_a_newer_database_naming_the_file(db_path: Path) -> None:
+    db_path.parent.mkdir(parents=True)
+    connection = sqlite3.connect(db_path)
+    try:
+        connection.execute("PRAGMA user_version = 1000")
+        with pytest.raises(DatabaseVersionError, match="newer version of tqx ") as caught:
+            ensure_schema(connection, db_path, "tqx")
+    finally:
+        connection.close()
+    assert str(db_path) in str(caught.value)
+    assert version(db_path) == 1000
 
 
 def test_the_refusal_names_the_command_it_is_given(db_path: Path) -> None:

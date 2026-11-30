@@ -14,7 +14,7 @@ Tasks live in one SQLite file in WAL mode with `synchronous=FULL` and a busy
 timeout of 5 seconds. Every change runs as one explicit `BEGIN IMMEDIATE`
 transaction through `connection.transaction`, rolled back on any exception
 including Ctrl-C. Switching to WAL can fail at once with "database is locked"
-when several new processes open a new file together, so `open_connection` retries
+when several new processes open a new file together, so `enable_write_ahead_log` retries
 the switch for as long as a write may wait.
 
 ## Options considered

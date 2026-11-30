@@ -1,7 +1,8 @@
 # tq
 
 A minimalist command-line task tracker. Tasks are stored in a SQLite database
-under `~/.local/share/tq/` (or `$XDG_DATA_HOME/tq/` when that is an absolute path).
+under `~/.local/share/tq/` (or `$XDG_DATA_HOME/tq/` when that is an absolute path; an
+empty or relative `XDG_DATA_HOME` is ignored).
 Keep that location on the Linux filesystem, not under `/mnt` (where WSL mounts Windows
 drives, such as `/mnt/c`), directly or through a symbolic link: the Windows mounts have
 weaker file locking and `tq` refuses to use them. `tq` needs Python 3.11 or newer.
@@ -209,7 +210,20 @@ flags such as `-pp` are not supported either.
 carries a schema version; an older database is upgraded in place the first time
 the new `tq` opens it (version 2 added the priority column, and earlier tasks
 become medium priority; version 3 added the done and removed times, and earlier
-tasks stay active). A database made by a newer `tq` is refused, never modified.
+tasks stay active). A database made by a newer `tq` is refused, never modified; the
+line names the file. An empty `tq.db` is used as a new database. `tq list` does not
+wait while another program writes to the database: it shows the tasks as last saved.
+
+When the database cannot be used, every command stops with one `tq: ` line that names
+the file or folder and says what to do. A damaged database (`database disk image is
+malformed`) is left as it is. SQLite's `.recover` command may save its tasks: with the
+`sqlite3` shell installed (`sudo apt install sqlite3`), run `sqlite3 tq.db .recover |
+sqlite3 recovered.db` in the data folder (a message about `sqlite_sequence` does no harm),
+then move `tq.db`, and any `tq.db-wal` and `tq.db-shm` next to it, aside and rename
+`recovered.db` to `tq.db`. Otherwise restore the damaged file from a backup, or move it
+aside (with those two files) and `tq` starts a new one. A folder in place of `tq.db`, or a
+data folder you may not open, is named as such; if that folder's own permissions look
+right, check the folders above it (such as `~/.local/share`).
 
 **Configuration file.** If the configuration file installed with `tq` is missing or
 damaged, every command stops with one line such as `tq: cannot use the configuration file
@@ -301,13 +315,13 @@ src/tq/
     errors.py            TqError and the input and task errors (storage errors live in storage, ADR-16)
   storage/             PERSISTENCE: everything that touches the disk
     __init__.py          package marker
-    paths.py             data_directory(), database_path(), database_location(); refuses /mnt/ locations
+    paths.py             data_directory(), database_path(), database_location(); refuses /mnt/ and a folder that cannot be opened
     environment.py       Environment: the TZ, XDG_DATA_HOME, home and PATH values of the process
     zone_database.py     ZoneDatabase: whether the system has time zones and knows a name
     configuration.py     ConfigurationFile: reads and checks config.toml into Settings
-    failures.py          storage failures as TqError: not writable, not creatable, not a database, busy
-    connection.py        open_connection(), open_existing_connection(): write-ahead log, full synchronization; transaction(): all or nothing
-    schema.py            schema version, table creation, migrations, refusing a newer database
+    failures.py          storage failures as TqError: not writable, not creatable, not opened, a folder, not a database, damaged, busy
+    connection.py        open_connection(), open_existing_connection(): full synchronization; enable_write_ahead_log(): the switch, retried while locked; transaction(): all or nothing
+    schema.py            schema version (read without a lock), table creation, migrations, refusing a newer database
     epoch.py             to_epoch(), from_epoch(): moments to and from the stored whole seconds
     rows.py              task_from_row(), load_tasks(): reading tasks, refusing unknown IDs (in chunks)
     transitions.py       complete(), undo_done(), remove(), restore(): changing the state of tasks, all or none

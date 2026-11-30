@@ -124,7 +124,7 @@ $ tq list
 #1  -  Fri 2 Jan 2099 17:30  review
 
 ## QA-017 Relative and named due forms are accepted [due, when, add]
-- origin: R-01; README due table (offsets, named days, time alone), specs task-capture
+- origin: R-01; README due table (offsets, named days, time alone), specs task-capture. R-25: the list lines at the end check the title only. The due column is padded to its widest value, so the spaces after a due time depend on the day (`Mon 30 Nov 12:42` is one character wider than `Tue 1 Dec 09:00`); the scripted pass failed on 2026-11-30 for that reason
 $ tq when +30m
 <TIME>
 $ tq when +2h
@@ -160,8 +160,8 @@ added #1  call dentist  [high]  (due <TIME>)
 $ tq add --due tomorrow 9am -- stand-up
 added #2  stand-up  (due <TIME>)
 $ tq list
-#1  high  <TIME>  call dentist
-#2  -     <TIME>  stand-up
+#1  high  <ANY>call dentist
+#2  -  <ANY>stand-up
 
 ## QA-018 Leap days, year end and the year rule [due, when]
 - origin: R-01, corner-case class "Due times"; specs due-preview (year shown when not the current year)

@@ -1,5 +1,6 @@
 """End-to-end tests: the installed ``tq`` command, a real clock, real processes."""
 
+import os
 import random
 import sqlite3
 import subprocess
@@ -157,6 +158,31 @@ def test_a_data_directory_under_mnt_is_refused(tq, tq_env: dict[str, str]) -> No
     assert result.returncode == 1
     assert "/mnt" in result.stderr
     assert not Path("/mnt/tq-test-nonexistent").exists()
+
+
+def test_a_relative_xdg_data_home_is_ignored_and_the_home_folder_is_used(
+    tq_executable: Path, tmp_path: Path
+) -> None:
+    home = tmp_path / "e2e-home"
+    work = tmp_path / "e2e-work"
+    home.mkdir()
+    work.mkdir()
+    # Never reach the real data: HOME and the working folder are both temporary.
+    assert home.resolve().is_relative_to(tmp_path.resolve())
+    env = {"PATH": os.environ["PATH"], "HOME": str(home), "XDG_DATA_HOME": "data", "TZ": "UTC"}
+    result = subprocess.run(
+        [str(tq_executable), "add", "first task"],
+        capture_output=True,
+        text=True,
+        env=env,
+        cwd=work,
+        timeout=60,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == "added #1  first task\n"
+    assert [row["title"] for row in stored(home / ".local" / "share")] == ["first task"]
+    assert not (work / "data").exists()
 
 
 def test_usage_errors_exit_two(tq) -> None:

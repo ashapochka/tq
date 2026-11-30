@@ -7,6 +7,7 @@ two programs writing at once, and a program killed in the middle of a write.
 import sqlite3
 import subprocess
 import sys
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from support import crash_writer
 from support.configuration import configured_settings
 from tq.storage.environment import Environment
 from tq.storage.paths import database_path
+from tq.storage.schema import ensure_schema
 from tq.storage.task_store import TaskStore
 
 SETTINGS = configured_settings()
@@ -115,6 +117,22 @@ def test_a_writer_killed_while_the_database_is_being_created_leaves_a_usable_fil
     finally:
         store.close()
     assert [row["title"] for row in _read_all(path)] == ["fresh start"]
+
+
+def test_ensure_schema_on_a_current_database_does_not_wait_for_a_writer(tmp_path: Path) -> None:
+    db_path = tmp_path / "tq.db"
+    TaskStore(db_path, SETTINGS).close()  # a database in the current schema
+    holder = sqlite3.connect(db_path, isolation_level=None)
+    reader = sqlite3.connect(db_path, timeout=0.5, isolation_level=None)
+    try:
+        holder.execute("BEGIN IMMEDIATE")
+        started = time.monotonic()
+        ensure_schema(reader, db_path, SETTINGS.command)  # must return, not raise "busy"
+        assert time.monotonic() - started < 0.4  # well under the 0.5 s busy timeout
+    finally:
+        reader.close()
+        holder.execute("ROLLBACK")
+        holder.close()
 
 
 def test_listing_while_another_process_keeps_adding_always_works_and_sees_whole_tasks(

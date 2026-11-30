@@ -261,3 +261,18 @@ Feature: Task list
     When the user runs `tq list --bin`
     Then the command prints `Nothing in the bin.`
     And the command exits with status 0
+
+  Scenario: Listing while another program writes
+    Given the user has added `tq add first`
+    And another program holds a write lock on the task database, has written a task "second" that it has not yet saved, and keeps the lock for longer than five seconds
+    When the user runs `tq list` while the lock is still held
+    Then the command prints the line `#1  -  -  first` and no line with "second"
+    And exits with status 0 before the lock is released
+
+  Scenario: Listing the done view while another program writes
+    Given the user has added `tq add first`
+    And the user has run `tq done 1`
+    And another program holds a write lock on the task database and keeps it for longer than five seconds
+    When the user runs `tq list --done` while the lock is still held
+    Then the command prints one task line, for task 1 "first"
+    And exits with status 0 before the lock is released

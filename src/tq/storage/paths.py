@@ -6,12 +6,14 @@ under ``/mnt`` are refused: under WSL that is where Windows drives are mounted,
 and their file locking is not reliable enough for SQLite.
 """
 
+import os
+import stat
 from pathlib import Path
 
 from tq.domain.errors import TqError
 from tq.domain.settings import Settings
 from tq.storage.environment import Environment
-from tq.storage.failures import DataFolderNotCreatedError
+from tq.storage.failures import DataFolderNotCreatedError, DataFolderNotOpenedError
 
 _WINDOWS_MOUNTS = Path("/mnt")
 
@@ -21,7 +23,10 @@ class DataDirectoryError(TqError):
 
 
 def _checked_directory(environment: Environment, folder: str) -> Path:
-    """Return the data directory's path, refusing a location under ``/mnt``; creates nothing."""
+    """Return the data directory's path, refusing ``/mnt`` or a folder that cannot be opened.
+
+    Creates nothing.
+    """
     directory = environment.data_home() / folder
     if _is_under_windows_mounts(directory) or _is_under_windows_mounts(directory.resolve()):
         raise DataDirectoryError(
@@ -29,6 +34,16 @@ def _checked_directory(environment: Environment, folder: str) -> Path:
             "mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a "
             "folder on the Linux filesystem, such as ~/.local/share."
         )
+    try:
+        is_folder = stat.S_ISDIR(os.stat(directory).st_mode)
+    except PermissionError:  # a folder above it cannot be searched
+        raise DataFolderNotOpenedError(directory) from None
+    except OSError:
+        # Missing, or a file in the way: data_directory creates or refuses it,
+        # database_location leaves it.
+        is_folder = False
+    if is_folder and not os.access(directory, os.X_OK):
+        raise DataFolderNotOpenedError(directory)
     return directory
 
 
@@ -45,6 +60,8 @@ def database_location(environment: Environment, settings: Settings) -> Path:
     Raises:
         DataDirectoryError: If the data directory is, or leads through a symbolic
             link to, a location under ``/mnt``.
+        DataFolderNotOpenedError: If this user may not open the data directory, or may
+            not search a folder above it.
     """
     return _checked_directory(environment, settings.data_directory) / settings.database_file
 
@@ -62,6 +79,8 @@ def data_directory(environment: Environment, folder: str) -> Path:
     Raises:
         DataDirectoryError: If the directory is, or leads through a symbolic
             link to, a location under ``/mnt``. Nothing is created in that case.
+        DataFolderNotOpenedError: If this user may not open the data directory, or may
+            not search a folder above it.
         DataFolderNotCreatedError: If the directory does not exist and cannot be
             created, for example because its parent may not be written.
     """
@@ -90,6 +109,7 @@ def database_path(environment: Environment, settings: Settings) -> Path:
     Raises:
         DataDirectoryError: Under the same conditions as ``data_directory``.
         DataFolderNotCreatedError: Under the same conditions as ``data_directory``.
+        DataFolderNotOpenedError: Under the same conditions as ``data_directory``.
     """
     return data_directory(environment, settings.data_directory) / settings.database_file
 

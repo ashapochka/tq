@@ -1,0 +1,38 @@
+## ADDED Requirements
+
+### Requirement: Tasks are kept in the data location
+The data location SHALL be the folder `tq` in the folder that `XDG_DATA_HOME` names, when that variable holds an absolute path, and otherwise the folder `.local/share/tq` in the user's home folder (when `XDG_DATA_HOME` is not set, empty or a relative path). The system SHALL keep the tasks in the task database, the file `tq.db` in the data location. A task database file that exists but is empty SHALL be used as a new task database.
+
+#### Scenario: Tasks kept in the folder XDG_DATA_HOME names
+- **GIVEN** `XDG_DATA_HOME` is set to an absolute path of an empty folder
+- **WHEN** the user runs `tq add first task`
+- **THEN** the file `tq/tq.db` exists in that folder
+- **AND** `tq list` prints the line `#1  -  -  first task`
+
+#### Scenario: Unset XDG_DATA_HOME uses the home folder
+- **GIVEN** `XDG_DATA_HOME` is not set
+- **AND** the home folder holds no `.local` folder
+- **WHEN** the user runs `tq add first task`
+- **THEN** the file `.local/share/tq/tq.db` exists in the home folder
+- **AND** `tq list` prints the line `#1  -  -  first task`
+
+#### Scenario: Empty XDG_DATA_HOME ignored
+- **GIVEN** `XDG_DATA_HOME` is set to the empty value
+- **AND** the home folder holds no `.local` folder
+- **WHEN** the user runs `tq add first task`
+- **THEN** the file `.local/share/tq/tq.db` exists in the home folder
+- **AND** `tq list` prints the line `#1  -  -  first task`
+
+#### Scenario: Relative XDG_DATA_HOME ignored
+- **GIVEN** `XDG_DATA_HOME` is set to the relative path `data`
+- **AND** the home folder holds no `.local` folder
+- **WHEN** the user runs `tq add first task`
+- **THEN** the file `.local/share/tq/tq.db` exists in the home folder
+- **AND** no folder `data` is created in the current folder
+- **AND** `tq list` prints the line `#1  -  -  first task`
+
+#### Scenario: Empty database file used as a new database
+- **GIVEN** the task database file exists and is empty
+- **WHEN** the user runs `tq add first task`
+- **THEN** the command prints `added #1  first task` and exits with status 0
+- **AND** `tq list` prints the line `#1  -  -  first task`

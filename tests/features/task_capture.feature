@@ -253,3 +253,39 @@ Feature: Task capture
     Given the data location does not exist yet
     When the user runs `tq add first task`
     Then the data location is created and the task is stored
+
+  # Requirement: Tasks are kept in the data location
+
+  Scenario: Tasks kept in the folder XDG_DATA_HOME names
+    Given `XDG_DATA_HOME` is set to an absolute path of an empty folder
+    When the user runs `tq add first task`
+    Then the file `tq/tq.db` exists in that folder
+    And `tq list` prints the line `#1  -  -  first task`
+
+  Scenario: Unset XDG_DATA_HOME uses the home folder
+    Given `XDG_DATA_HOME` is not set
+    And the home folder holds no `.local` folder
+    When the user runs `tq add first task`
+    Then the file `.local/share/tq/tq.db` exists in the home folder
+    And `tq list` prints the line `#1  -  -  first task`
+
+  Scenario: Empty XDG_DATA_HOME ignored
+    Given `XDG_DATA_HOME` is set to the empty value
+    And the home folder holds no `.local` folder
+    When the user runs `tq add first task`
+    Then the file `.local/share/tq/tq.db` exists in the home folder
+    And `tq list` prints the line `#1  -  -  first task`
+
+  Scenario: Relative XDG_DATA_HOME ignored
+    Given `XDG_DATA_HOME` is set to the relative path `data`
+    And the home folder holds no `.local` folder
+    When the user runs `tq add first task`
+    Then the file `.local/share/tq/tq.db` exists in the home folder
+    And no folder `data` is created in the current folder
+    And `tq list` prints the line `#1  -  -  first task`
+
+  Scenario: Empty database file used as a new database
+    Given the task database file exists and is empty
+    When the user runs `tq add first task`
+    Then the command prints `added #1  first task` and exits with status 0
+    And `tq list` prints the line `#1  -  -  first task`

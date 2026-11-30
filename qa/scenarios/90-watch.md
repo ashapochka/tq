@@ -52,18 +52,17 @@ $ tq watch --once
 [exit 1]
 
 ## QA-123 A quick check on a newer database reports it [watch, storage, errors]
-- origin: R-24, specs task-reminders (a database watch cannot use, other than a busy one, is reported as every command reports it, with status 1); a newer database is refused by every command (README). D-12, fixed in add-task-notifications: the check exited 0 and printed nothing
+- origin: R-24, specs task-reminders (a database watch cannot use, other than a busy one, is reported as every command reports it, with status 1); failure-reporting (requirement "A database from a newer tq is refused naming its file", the quick check). D-12, fixed in add-task-notifications: the check exited 0 and printed nothing; expectation tightened in R-25 to the exact line
 @db newer
 $ tq watch --once
-! tq: <ANY>
+! tq: The task database <ANY>tq.db was made by a newer version of tq (schema 1000; this version understands up to 3). Upgrade this program instead of using the file.
 [exit 1]
 
 ## QA-124 The watch loop reports a newer database by name [watch, storage, errors]
-- origin: R-24, specs task-reminders (as every command reports it, naming the file); D-11 (the newer-database message names no file). Known D-11
+- origin: R-24, specs task-reminders (as every command reports it, naming the file); failure-reporting (the exact line). D-11, verified in R-25
 @db newer
-@known D-11
 $ tq watch
-! tq: <ANY>tq.db<ANY>
+! tq: The task database <ANY>tq.db was made by a newer version of tq (schema 1000; this version understands up to 3). Upgrade this program instead of using the file.
 [exit 1]
 
 ## QA-125 A quick check under /mnt gives one error line [watch, storage, errors]
@@ -176,3 +175,24 @@ $ tq watch --once --toast
 $ tq watch --toast --once
 $ tq list
 #1  -  -  call mom
+
+## QA-146 The watch loop on a folder where the database file should be refuses at start [watch, storage, errors]
+- origin: R-25, specs failure-reporting (requirement "A folder in place of the task database is reported", every command that uses the database, watch included). A loop that did not refuse would run until the runner's time limit, so a timeout is a failure
+@db directory
+$ tq watch
+! tq: <ANY>tq.db is a folder, not a tq task database. It has not been changed; move it aside to start a new one.
+[exit 1]
+
+## QA-147 The watch loop on a text file that is not a database refuses at start [watch, storage, errors]
+- origin: R-25, specs failure-reporting (requirement "File is not a task database") and task-reminders (a database watch cannot use is reported as every command reports it, with status 1)
+@db corrupt
+$ tq watch
+! tq: <ANY>tq.db is not a tq task database. It has not been changed; move it aside to start a new one.
+[exit 1]
+
+## QA-148 The watch loop under /mnt refuses at start [watch, storage, errors]
+- origin: R-25, specs failure-reporting (requirement "A data location under /mnt is refused": `watch` included); B-85
+@data-under-mnt
+$ tq watch
+! tq: The data directory <ANY>/tq is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
+[exit 1]

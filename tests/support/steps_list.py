@@ -1,11 +1,58 @@
 """Gherkin steps for the task-list feature: setup through real commands, checks on the output."""
 
+from __future__ import annotations
+
 import re
 from datetime import timedelta
+from typing import TYPE_CHECKING
 
 from pytest_bdd import given, parsers, then, when
 
 from support.world import World
+from support.write_lock import take_write_lock
+
+if TYPE_CHECKING:  # steps_failures loads after this module, so it is not imported at run time
+    from support.steps_failures import Surroundings
+
+
+@given(
+    parsers.re(
+        r"another program holds a write lock on the task database, has written a task "
+        r'"(?P<title>[^"]+)" that it has not yet saved, and keeps the lock for longer than '
+        r"five seconds$"
+    )
+)
+def _given_lock_with_unsaved_task(world: World, surroundings: Surroundings, title: str) -> None:
+    lock = take_write_lock(world)
+    surroundings.lock = lock
+    lock.execute("INSERT INTO tasks (title, created_utc) VALUES (?, 0)", (title,))
+
+
+@when(parsers.re(r"the user runs `(?P<command>[^`]+)` while the lock is still held$"))
+def _when_run_while_locked(world: World, command: str) -> None:
+    world.run_command_line(command)
+
+
+@then(
+    parsers.re(r'the command prints the line `(?P<line>[^`]+)` and no line with "(?P<word>[^"]+)"$')
+)
+def _then_line_and_no_word(world: World, line: str, word: str) -> None:
+    assert world.stderr == ""
+    assert line in _lines(world), f"{line!r} not in {_lines(world)!r}"
+    assert not any(word in other for other in _lines(world))
+
+
+@then(parsers.re(r'the command prints one task line, for task (?P<number>\d+) "(?P<title>[^"]+)"$'))
+def _then_one_task_line(world: World, number: str, title: str) -> None:
+    (line,) = _lines(world)
+    assert line.startswith(f"#{number}  ")
+    assert line.endswith(f"  {title}")
+
+
+@then(parsers.re(r"exits with status 0 before the lock is released$"))
+def _then_exit_zero_while_locked(world: World, surroundings: Surroundings) -> None:
+    assert surroundings.lock is not None, "the lock was released before the command ended"
+    assert world.exit_code == 0, world.stderr
 
 
 def _lines(world: World) -> list[str]:

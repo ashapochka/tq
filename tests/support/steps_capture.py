@@ -1,14 +1,95 @@
 """Gherkin steps specific to the task-capture feature."""
 
+import os
 import re
 import shlex
 import sqlite3
 import threading
+from pathlib import Path
 
-from pytest_bdd import parsers, then, when
+import pytest
+from pytest_bdd import given, parsers, then, when
 
 from support import crash_writer
 from support.world import World
+
+# --- Given: where the data location is ---------------------------------------
+
+
+def _isolate_home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Make ``HOME`` a fresh folder and the current folder another one, so the real data is safe.
+
+    Fails the test when ``HOME`` is not under the test's temporary folder.
+    """
+    home = tmp_path / "home"
+    work = tmp_path / "work"
+    home.mkdir()
+    work.mkdir()
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.chdir(work)
+    assert Path(os.environ["HOME"]).resolve().is_relative_to(tmp_path.resolve())
+    assert Path.home().resolve().is_relative_to(tmp_path.resolve())
+    assert Path.cwd().resolve().is_relative_to(tmp_path.resolve())
+
+
+@given(parsers.re(r"`XDG_DATA_HOME` is set to an absolute path of an empty folder$"))
+def _given_xdg_empty_folder(world: World) -> None:
+    world.data_home.mkdir(parents=True)
+    assert Path(os.environ["XDG_DATA_HOME"]) == world.data_home
+    assert list(world.data_home.iterdir()) == []
+
+
+@given(parsers.re(r"`XDG_DATA_HOME` is not set$"))
+def _given_xdg_unset(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    _isolate_home(monkeypatch, tmp_path)
+    monkeypatch.delenv("XDG_DATA_HOME")
+
+
+@given(parsers.re(r"`XDG_DATA_HOME` is set to the empty value$"))
+def _given_xdg_empty(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    _isolate_home(monkeypatch, tmp_path)
+    monkeypatch.setenv("XDG_DATA_HOME", "")
+
+
+@given(parsers.re(r"`XDG_DATA_HOME` is set to the relative path `(?P<path>[^`]+)`$"))
+def _given_xdg_relative(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, path: str) -> None:
+    _isolate_home(monkeypatch, tmp_path)
+    assert not Path(path).is_absolute()
+    monkeypatch.setenv("XDG_DATA_HOME", path)
+
+
+@given(parsers.re(r"the home folder holds no `\.local` folder$"))
+def _given_home_without_local() -> None:
+    assert not (Path(os.environ["HOME"]) / ".local").exists()
+
+
+@given(parsers.re(r"the task database file exists and is empty$"))
+def _given_empty_database_file(world: World) -> None:
+    world.db_path.parent.mkdir(parents=True)
+    world.db_path.touch()
+    assert world.db_path.stat().st_size == 0
+
+
+# --- Then: where the data went ------------------------------------------------
+
+
+@then(parsers.re(r"the file `tq/tq\.db` exists in that folder$"))
+def _then_file_in_xdg_folder(world: World) -> None:
+    assert (world.data_home / "tq" / "tq.db").is_file()
+
+
+@then(parsers.re(r"the file `\.local/share/tq/tq\.db` exists in the home folder$"))
+def _then_file_in_home(tmp_path: Path) -> None:
+    home = Path(os.environ["HOME"])
+    assert home.resolve().is_relative_to(tmp_path.resolve())
+    assert (home / ".local" / "share" / "tq" / "tq.db").is_file()
+
+
+@then(parsers.re(r"no folder `(?P<name>[^`]+)` is created in the current folder$"))
+def _then_no_folder_in_cwd(name: str) -> None:
+    assert not (Path.cwd() / name).exists()
+    assert list(Path.cwd().iterdir()) == []
+
 
 # --- When ------------------------------------------------------------------
 

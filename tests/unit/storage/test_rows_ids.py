@@ -20,7 +20,7 @@ LARGEST = 2**63 - 1
 def connection(tmp_path: Path) -> Iterator[sqlite3.Connection]:
     """A fresh database holding tasks #1 to #1000."""
     connection = open_connection(tmp_path / "tq.db", SETTINGS.busy_timeout_seconds)
-    ensure_schema(connection, SETTINGS.command)
+    ensure_schema(connection, tmp_path / "tq.db", SETTINGS.command)
     with connection:
         connection.execute("BEGIN")
         connection.executemany(

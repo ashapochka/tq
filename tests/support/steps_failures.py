@@ -16,7 +16,7 @@ import sqlite3
 import stat
 import threading
 from collections.abc import Iterator
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import TextIO
@@ -27,8 +27,8 @@ from pytest_bdd import given, parsers, then, when
 from support.configuration import configured_settings
 from support.steps_common import WINDOWS_MOUNT_LOCATION
 from support.world import TerminalInput, World, set_time_zone
+from support.write_lock import take_write_lock
 
-SHORT_BUSY_TIMEOUT = 0.2
 NOT_A_DATABASE = b"These are my notes, not a database.\n"
 
 
@@ -38,6 +38,8 @@ class Surroundings:
 
     lock: sqlite3.Connection | None = None
     read_only: list[Path] = field(default_factory=list)
+    file_before: bytes | None = None  # the database file as the scenario left it, for "unchanged"
+    folder_files: dict[str, bytes] = field(default_factory=dict)  # a folder's files, same use
 
 
 @pytest.fixture
@@ -118,9 +120,95 @@ def _given_parent_not_writable(world: World, surroundings: Surroundings) -> None
 
 
 @given(parsers.re(r"the task database file holds text that is not a database$"))
-def _given_not_a_database(world: World) -> None:
+def _given_not_a_database(world: World, surroundings: Surroundings) -> None:
     world.db_path.parent.mkdir(parents=True)
     world.db_path.write_bytes(NOT_A_DATABASE)
+    surroundings.file_before = NOT_A_DATABASE
+
+
+@given(parsers.re(r"the task database holds (?P<count>\d+) tasks$"))
+def _given_database_holds_tasks(world: World, count: str) -> None:
+    world.db_path.parent.mkdir(parents=True, exist_ok=True)
+    seed_active_tasks(world.db_path, int(count))
+
+
+@given(
+    parsers.re(
+        r"the beginning of the file is intact, but the part of the file that holds the tasks "
+        r"is overwritten with other bytes, so that `tq list` must read the damaged part$"
+    )
+)
+def _given_pages_overwritten(world: World, surroundings: Surroundings) -> None:
+    connection = sqlite3.connect(world.db_path)
+    try:
+        page_size = connection.execute("PRAGMA page_size").fetchone()[0]
+    finally:
+        connection.close()
+    size = world.db_path.stat().st_size
+    assert size > 2 * page_size, "the file should hold more than its first page"
+    with world.db_path.open("r+b") as file:  # keep page 1: the header and the schema stay intact
+        file.seek(page_size)
+        file.write(b"\xff" * (size - page_size))
+    surroundings.file_before = world.db_path.read_bytes()
+
+
+@given(
+    parsers.re(
+        r"the task database was made by a version of `tq` whose schema version is "
+        r"(?P<version>\d+)$"
+    )
+)
+def _given_newer_database(world: World, surroundings: Surroundings, version: str) -> None:
+    from tq.storage.task_store import TaskStore  # creates the file and the schema
+
+    world.db_path.parent.mkdir(parents=True, exist_ok=True)
+    TaskStore(world.db_path, configured_settings()).close()
+    connection = sqlite3.connect(world.db_path)
+    try:
+        connection.execute(f"PRAGMA user_version = {int(version)}")
+    finally:
+        connection.close()
+    surroundings.file_before = world.db_path.read_bytes()
+
+
+@given(parsers.re(r"a folder holding one file stands where the task database file should be$"))
+def _given_folder_with_a_file(world: World, surroundings: Surroundings) -> None:
+    world.db_path.mkdir(parents=True)
+    (world.db_path / "note.txt").write_bytes(b"keep me\n")
+    surroundings.folder_files = {"note.txt": b"keep me\n"}
+
+
+@given(parsers.re(r"a folder stands where the task database file should be$"))
+def _given_folder(world: World) -> None:
+    world.db_path.mkdir(parents=True)
+
+
+@given(parsers.re(r"the user may still enter the data location and read the files in it$"))
+def _given_may_still_enter(world: World) -> None:
+    assert os.access(world.db_path.parent, os.R_OK | os.X_OK)
+
+
+@given(parsers.re(r'the data location holds a task database with the task "(?P<title>[^"]+)"$'))
+def _given_location_with_task(world: World, title: str) -> None:
+    assert world.run(["add", title]) == 0, world.stderr
+
+
+@given(parsers.re(r"the data location holds a task database$"))
+def _given_location_with_database(world: World) -> None:
+    assert world.run(["list"]) == 0, world.stderr
+
+
+@given(
+    parsers.re(
+        r"the user has no permission at all on the data location: not to enter it, list it "
+        r"or write to it$"
+    )
+)
+def _given_no_permission(world: World, surroundings: Surroundings) -> None:
+    _skip_if_root()
+    folder = world.db_path.parent
+    folder.chmod(0)
+    surroundings.read_only.append(folder)
 
 
 @given(
@@ -131,10 +219,7 @@ def _given_not_a_database(world: World) -> None:
 )
 def _given_lock_held(world: World, surroundings: Surroundings) -> None:
     assert world.run(["list"]) == 0, world.stderr
-    world.settings = replace(world.settings, busy_timeout_seconds=SHORT_BUSY_TIMEOUT)
-    lock = sqlite3.connect(world.db_path, isolation_level=None)
-    lock.execute("BEGIN IMMEDIATE")
-    surroundings.lock = lock
+    surroundings.lock = take_write_lock(world)
 
 
 @given(parsers.re(r"20 000 active tasks, more than a pipe can hold$"))
@@ -407,11 +492,13 @@ def _then_not_a_database(world: World) -> None:
 
 @then(
     parsers.re(
-        r"the command prints one line starting `tq: ` that names the data location and tells "
-        r"the user to set `XDG_DATA_HOME` to a folder on the Linux filesystem$"
+        r"the command prints on standard error one line starting `tq: ` that names the data "
+        r"location and tells the user to set `XDG_DATA_HOME` to a folder on the Linux "
+        r"filesystem$"
     )
 )
 def _then_windows_mount_refused(world: World) -> None:
+    assert world.stdout == "", world.stdout
     line = _one_tq_line(world)
     location = Path(os.environ["XDG_DATA_HOME"]) / world.settings.data_directory
     assert str(location) in line, line
@@ -430,8 +517,63 @@ def _then_title_required_line(world: World) -> None:
 
 
 @then(parsers.re(r"the file's content is unchanged$"))
-def _then_file_unchanged(world: World) -> None:
-    assert world.db_path.read_bytes() == NOT_A_DATABASE
+def _then_file_unchanged(world: World, surroundings: Surroundings) -> None:
+    assert surroundings.file_before is not None
+    assert world.db_path.read_bytes() == surroundings.file_before
+
+
+@then(parsers.re(r"the folder still holds that one file, unchanged$"))
+def _then_folder_unchanged(world: World, surroundings: Surroundings) -> None:
+    assert world.db_path.is_dir()
+    held = {file.name: file.read_bytes() for file in world.db_path.iterdir()}
+    assert held == surroundings.folder_files
+
+
+@then(
+    parsers.re(
+        r"the command prints on standard error one line starting `tq: The task database ` "
+        r"that names the file, says it is damaged, says it has not been changed, and names "
+        r"SQLite's `\.recover` command, a backup and moving it aside$"
+    )
+)
+def _then_damaged(world: World) -> None:
+    line = _one_tq_line(world)
+    assert line.startswith("tq: The task database "), line
+    assert str(world.db_path) in line, line
+    _says(line, r"damaged", r"not been changed", r"\.recover", r"backup", r"move it aside")
+
+
+@then(
+    parsers.re(
+        r"standard error is the line `(?P<line>[^`]+<file>[^`]*)`, with the path of the "
+        r"database file for `<file>`$"
+    )
+)
+def _then_stderr_line_with_file(world: World, line: str) -> None:
+    assert world.stderr == line.replace("<file>", str(world.db_path)) + "\n"
+
+
+@then(
+    parsers.re(
+        r"standard error is the line `(?P<line>[^`]+<folder>[^`]*)`, with the path of the "
+        r"data location for `<folder>`$"
+    )
+)
+def _then_stderr_line_with_folder(world: World, line: str) -> None:
+    assert world.stderr == line.replace("<folder>", str(world.db_path.parent)) + "\n"
+
+
+@then(
+    parsers.re(
+        r"once the user has every permission on the data location again, `tq list` prints "
+        r"the line `(?P<line>[^`]+)`$"
+    )
+)
+def _then_after_permissions_back(world: World, surroundings: Surroundings, line: str) -> None:
+    for folder in surroundings.read_only:
+        folder.chmod(stat.S_IRWXU)
+    assert world.run(["list"]) == 0, world.stderr
+    assert line in world.stdout.splitlines()
 
 
 @then(

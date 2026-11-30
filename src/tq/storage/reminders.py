@@ -27,7 +27,9 @@ def claim_due_tasks(db_path: Path, now: datetime, settings: Settings) -> list[Ta
     """Mark the tasks that have come due and were not reminded, and return them.
 
     Args:
-        db_path: The task database file. Nothing is created when it is missing.
+        db_path: The task database file. Nothing is created when it is missing. It comes
+            from ``database_location``, which has already refused a data folder this user
+            may not open; the ``db_path.exists()`` below relies on that.
         now: The moment of the check. Must be timezone-aware; stored as whole UTC seconds.
         settings: The reminder busy timeout and the command name (for error messages).
 
@@ -42,7 +44,8 @@ def claim_due_tasks(db_path: Path, now: datetime, settings: Settings) -> list[Ta
             names the ordinary busy timeout, not the shorter reminder wait; the service
             turns it into an empty list.
         DatabaseVersionError: If the database was made by a newer tq. Nothing is changed.
-        NotADatabaseError, DatabaseFailedError, DataNotWritableError: as ``TaskStore``.
+        NotADatabaseError, DatabaseFailedError, DataNotWritableError, DatabaseDamagedError,
+            DatabaseIsAFolderError: as ``TaskStore``.
     """
     if not db_path.exists():
         return []
@@ -50,16 +53,16 @@ def claim_due_tasks(db_path: Path, now: datetime, settings: Settings) -> list[Ta
     with reported_as_tq_errors(db_path, settings):
         connection = open_existing_connection(db_path, settings.reminder_busy_timeout_seconds)
         try:
-            return _claim(connection, moment, settings.command)
+            return _claim(connection, db_path, moment, settings.command)
         finally:
             connection.close()
 
 
-def _claim(connection: sqlite3.Connection, moment: int, program: str) -> list[Task]:
+def _claim(connection: sqlite3.Connection, database: Path, moment: int, program: str) -> list[Task]:
     """Claim the due tasks on an open connection, taking the write lock only if needed."""
     version = connection.execute("PRAGMA user_version").fetchone()[0]
     if version > SCHEMA_VERSION:
-        raise newer_version_error(version, program)
+        raise newer_version_error(database, version, program)
     if version != SCHEMA_VERSION:
         return []
     # Read first: with nothing due, no write lock is asked for.

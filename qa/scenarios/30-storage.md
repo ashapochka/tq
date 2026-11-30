@@ -313,26 +313,25 @@ $ tq list
 #1  -  -  after empty
 
 ## QA-085 A database from a newer tq is refused by a one-line error that names the file [storage, errors, upgrade]
-- origin: R-17, qa/README.md (`@db newer`); README ("A database made by a newer `tq` is refused, never modified"); specs failure-reporting (a failure to open the task database is one line that names the folder or file concerned)
+- origin: R-17, qa/README.md (`@db newer`); README ("A database made by a newer `tq` is refused, never modified"); specs failure-reporting (requirement "A database from a newer tq is refused naming its file"); D-11, verified in R-25 (the exact line, with the file, from the change settle-database-failures)
 @db newer
-@known D-11
 $ tq list
-! tq: <ANY>tq.db<ANY>
+! tq: The task database <ANY>tq.db was made by a newer version of tq (schema 1000; this version understands up to 3). Upgrade this program instead of using the file.
 [exit 1]
 $ tq add x
-! tq: <ANY>tq.db<ANY>
+! tq: The task database <ANY>tq.db was made by a newer version of tq (schema 1000; this version understands up to 3). Upgrade this program instead of using the file.
 [exit 1]
 $ tq when +1h
 <TIME>
 
 ## QA-086 A folder where the database file should be gives a one-line error that names the file [storage, errors]
-- origin: R-17, qa/README.md (`@db directory`), charter "Storage" (a directory where the file should be); specs failure-reporting (storage failures are reported in one line that names the file)
+- origin: R-17, qa/README.md (`@db directory`), charter "Storage" (a directory where the file should be); specs failure-reporting (requirement "A folder in place of the task database is reported"); expectation tightened in R-25 to the spec's exact line
 @db directory
 $ tq list
-! tq: <ANY>tq.db<ANY>
+! tq: <ANY>tq.db is a folder, not a tq task database. It has not been changed; move it aside to start a new one.
 [exit 1]
 $ tq add x
-! tq: <ANY>tq.db<ANY>
+! tq: <ANY>tq.db is a folder, not a tq task database. It has not been changed; move it aside to start a new one.
 [exit 1]
 $ tq when +1h
 <TIME>
@@ -388,3 +387,210 @@ added #2  after the kill
 $ tq list
 #1  -  -  seed
 #2  -  -  after the kill
+
+## QA-131 A database from a newer tq is refused by every changing command and view, naming the file [storage, errors, done, rm, restore, list]
+- origin: R-25, specs failure-reporting (requirement "A database from a newer tq is refused naming its file", the exact line); README (refused, never modified); D-11 (verified in R-25). `add` checks its title before the database, so the blank title still gets its own message
+@db newer
+$ tq done 1
+! tq: The task database <ANY>tq.db was made by a newer version of tq (schema 1000; this version understands up to 3). Upgrade this program instead of using the file.
+[exit 1]
+$ tq rm 1
+! tq: The task database <ANY>tq.db was made by a newer version of tq (schema 1000; this version understands up to 3). Upgrade this program instead of using the file.
+[exit 1]
+$ tq restore 1
+! tq: The task database <ANY>tq.db was made by a newer version of tq (schema 1000; this version understands up to 3). Upgrade this program instead of using the file.
+[exit 1]
+$ tq list --done
+! tq: The task database <ANY>tq.db was made by a newer version of tq (schema 1000; this version understands up to 3). Upgrade this program instead of using the file.
+[exit 1]
+$ tq list --bin
+! tq: The task database <ANY>tq.db was made by a newer version of tq (schema 1000; this version understands up to 3). Upgrade this program instead of using the file.
+[exit 1]
+$ tq add "   "
+! tq: A title is required.
+[exit 1]
+
+## QA-132 A folder where the database file should be is named by every command that uses the database [storage, errors, done, rm, restore, list, undo, purge]
+- origin: R-25, specs failure-reporting (requirement "A folder in place of the task database is reported", every command that uses the database); README (a folder in place of `tq.db` is named as such); the `add` title check comes first (README, "Order of errors")
+@db directory
+$ tq done 1
+! tq: <ANY>tq.db is a folder, not a tq task database. It has not been changed; move it aside to start a new one.
+[exit 1]
+$ tq rm 1
+! tq: <ANY>tq.db is a folder, not a tq task database. It has not been changed; move it aside to start a new one.
+[exit 1]
+$ tq restore 1
+! tq: <ANY>tq.db is a folder, not a tq task database. It has not been changed; move it aside to start a new one.
+[exit 1]
+$ tq list --bin
+! tq: <ANY>tq.db is a folder, not a tq task database. It has not been changed; move it aside to start a new one.
+[exit 1]
+$ tq undo 1
+! tq: <ANY>tq.db is a folder, not a tq task database. It has not been changed; move it aside to start a new one.
+[exit 1]
+$ tq purge --yes 1
+! tq: <ANY>tq.db is a folder, not a tq task database. It has not been changed; move it aside to start a new one.
+[exit 1]
+$ tq add "   "
+! tq: A title is required.
+[exit 1]
+
+## QA-133 An empty database file shows the empty views and refuses an unknown task [storage, list, done]
+- origin: R-25, specs task-capture (requirement "Tasks are kept in the data location": an empty file is used as a new database); README (an empty `tq.db` is used as a new database)
+@db empty
+$ tq watch --once
+$ tq list --done
+No done tasks.
+$ tq list --bin
+Nothing in the bin.
+$ tq done 1
+! tq: There is no task #1.
+[exit 1]
+
+## QA-134 Every view of the task list shows the saved tasks while another program holds the write lock [list, concurrency, storage]
+- origin: R-25, specs task-list (requirement "Reading the tasks does not wait for a writer", every view); README (`tq list` does not wait while another program writes); B-71. The lock is held for 6 seconds, longer than the 5-second busy timeout, so a reader that waited would fail
+@db new
+$ tq add first
+added #1  first
+$ tq add second
+added #2  second
+$ tq done 2
+done #2  second
+@lock 6
+$ tq list
+#1  -  -  first
+@lock 6
+$ tq list --done
+#2  -  <TIME>  second
+@lock 6
+$ tq list --bin
+Nothing in the bin.
+@lock 6
+$ tq watch --once
+
+## QA-135 Every changing command waits for the write lock and then reports the busy database [storage, errors, concurrency, done, rm, restore, undo, purge]
+- origin: R-25, specs failure-reporting (requirement "Database busy for too long"), task-list (a command that changes tasks still waits for the lock); D-09 (QA-083 covers `add`)
+@db new
+$ tq add first
+added #1  first
+@lock 6
+$ tq done 1
+! tq: <ANY>tq.db is busy<ANY>Try again.
+[exit 1]
+@lock 6
+$ tq rm 1
+! tq: <ANY>tq.db is busy<ANY>Try again.
+[exit 1]
+@lock 6
+$ tq restore 1
+! tq: <ANY>tq.db is busy<ANY>Try again.
+[exit 1]
+@lock 6
+$ tq undo 1
+! tq: <ANY>tq.db is busy<ANY>Try again.
+[exit 1]
+@lock 6
+$ tq purge --yes 1
+! tq: <ANY>tq.db is busy<ANY>Try again.
+[exit 1]
+$ tq list
+#1  -  -  first
+
+## QA-136 The first use of an old database waits for the write lock, then upgrades it [storage, upgrade, concurrency, list]
+- origin: R-25, specs task-list (requirement "Reading the tasks does not wait for a writer": a first use that must upgrade the database still waits); failure-reporting (database busy for too long)
+@db v2
+@lock 6
+$ tq list
+! tq: <ANY>tq.db is busy<ANY>Try again.
+[exit 1]
+$ tq list
+#2  -  <ANY>earlier task two
+#1  -  <ANY>earlier task one
+
+## QA-137 An empty database file is created under the write lock, so a reader waits for it [storage, concurrency, list]
+- origin: R-25, specs task-list (a first use that must create the database still waits for the lock); task-capture (an empty file is used as a new database). The docs do not say whether an empty file counts as "to create"; this pins that it does, as the lock rule says
+@db empty
+@lock 6
+$ tq list
+! tq: <ANY>tq.db is busy<ANY>Try again.
+[exit 1]
+$ tq list
+No tasks.
+
+## QA-138 A data location under /mnt is named by done and by the quick check [storage, errors, done, watch]
+- origin: R-25, specs failure-reporting (requirement "A data location under /mnt is refused", scenarios for `done` and `watch --once`); B-85
+@data-under-mnt
+$ tq done 1
+! tq: The data directory <ANY>/tq is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
+[exit 1]
+$ tq watch --once
+! tq: The data directory <ANY>/tq is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
+[exit 1]
+
+## QA-139 A data location under /mnt is refused by every other changing command and view [storage, errors, rm, restore, undo, purge, list]
+- origin: R-25, specs failure-reporting (requirement "A data location under /mnt is refused", every command that reads or changes the tasks); B-85
+@data-under-mnt
+$ tq rm 1
+! tq: The data directory <ANY>/tq is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
+[exit 1]
+$ tq restore 1
+! tq: The data directory <ANY>/tq is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
+[exit 1]
+$ tq undo 1
+! tq: The data directory <ANY>/tq is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
+[exit 1]
+$ tq purge --yes 1
+! tq: The data directory <ANY>/tq is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
+[exit 1]
+$ tq list --done
+! tq: The data directory <ANY>/tq is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
+[exit 1]
+$ tq list --bin
+! tq: The data directory <ANY>/tq is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
+[exit 1]
+
+## QA-140 Writes and reads that overlap in time all succeed, and the tasks are saved in order [concurrency, add, list]
+- origin: R-25, specs task-list (readers do not wait for a writer) and task-capture (stored tasks survive); charter "Two terminals". Only exit statuses are checked for the parallel commands; the final list checks the state
+@db new
+$ tq add seed
+added #1  seed
+@parallel 4
+$ tq add one
+$ tq list
+$ tq list --done
+$ tq watch --once
+$ tq add two
+added #3  two
+$ tq list
+#1  -  -  seed
+#2  -  -  one
+#3  -  -  two
+
+## QA-149 A database from a newer tq is refused at once while another program holds the write lock [storage, concurrency, errors, list, add]
+- origin: R-25, specs failure-reporting (requirement "A database from a newer tq is refused naming its file": every command that uses it prints the line); design D3 of settle-database-failures (the version is read before any lock). The lock is held 6 seconds, longer than the busy timeout, so a command that waits prints the busy line instead. Known D-13
+@db newer
+@known D-13
+@lock 6
+$ tq list
+! tq: The task database <ANY>tq.db was made by a newer version of tq (schema 1000; this version understands up to 3). Upgrade this program instead of using the file.
+[exit 1]
+@lock 6
+$ tq add x
+! tq: The task database <ANY>tq.db was made by a newer version of tq (schema 1000; this version understands up to 3). Upgrade this program instead of using the file.
+[exit 1]
+
+## QA-150 A quick check on a newer database under a write lock names the file at once [storage, concurrency, watch, errors]
+- origin: R-25, specs failure-reporting (the quick check on a newer database names the file) and task-reminders (a busy check is silent; a database that cannot be used is not busy). Passes on the working tree; QA-149 is the same state for the other commands
+@db newer
+@lock 6
+$ tq watch --once
+! tq: The task database <ANY>tq.db was made by a newer version of tq (schema 1000; this version understands up to 3). Upgrade this program instead of using the file.
+[exit 1]
+
+## QA-151 A quick check in a data folder that cannot be written gives the one-line write error [watch, storage, errors]
+- origin: R-25, specs failure-reporting (storage failures are one line that names the folder; the quick check is reported as every command reports it, with status 1), and the data-location scenario "Data location cannot be written". Charter "Storage" (read-only folder for every command)
+@db v2
+@readonly
+$ tq watch --once
+! tq: Cannot write the task data in <ANY>: check that you may write to that folder and the files in it.
+[exit 1]

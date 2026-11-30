@@ -1,5 +1,8 @@
 """Tests of where the data directory is and which places are refused."""
 
+import os
+import stat
+from collections.abc import Callable, Iterator
 from dataclasses import replace
 from pathlib import Path
 
@@ -7,7 +10,9 @@ import pytest
 
 from support.configuration import configured_settings
 from tq.domain.errors import TqError
+from tq.domain.settings import Settings
 from tq.storage.environment import Environment
+from tq.storage.failures import DataFolderNotOpenedError
 from tq.storage.paths import DataDirectoryError, data_directory, database_location, database_path
 
 SETTINGS = configured_settings()
@@ -121,6 +126,49 @@ def test_a_symlink_that_leads_under_mnt_is_refused(tmp_path: Path) -> None:
 def test_a_path_that_only_starts_with_the_letters_mnt_is_allowed(tmp_path: Path) -> None:
     result = data_directory(environment_with(tmp_path / "mnt2"), FOLDER)
     assert result == tmp_path / "mnt2" / FOLDER
+
+
+needs_permissions = pytest.mark.skipif(
+    os.geteuid() == 0, reason="root ignores folder permissions, so the failure cannot be produced"
+)
+
+
+@pytest.fixture
+def data_folder(tmp_path: Path) -> Iterator[Path]:
+    """The data folder of a data home, made fully accessible again after the test."""
+    folder = tmp_path / "share" / FOLDER
+    folder.mkdir(parents=True)
+    yield folder
+    folder.parent.chmod(stat.S_IRWXU)  # the parent first: it may be the closed one
+    folder.chmod(stat.S_IRWXU)
+
+
+@needs_permissions
+@pytest.mark.parametrize("find", [database_location, database_path])
+@pytest.mark.parametrize(
+    ("closed", "mode"), [("folder", 0o000), ("folder", 0o600), ("home", 0o000), ("home", 0o600)]
+)
+def test_a_data_folder_that_cannot_be_opened_is_refused_and_nothing_is_created(
+    data_folder: Path, find: Callable[[Environment, Settings], Path], closed: str, mode: int
+) -> None:
+    shut = data_folder if closed == "folder" else data_folder.parent
+    shut.chmod(mode)
+    with pytest.raises(DataFolderNotOpenedError) as caught:
+        find(environment_with(data_folder.parent), SETTINGS)
+    assert str(data_folder) in str(caught.value)
+    data_folder.parent.chmod(stat.S_IRWXU)
+    data_folder.chmod(stat.S_IRWXU)
+    assert list(data_folder.iterdir()) == []
+
+
+@needs_permissions
+@pytest.mark.parametrize("find", [database_location, database_path])
+def test_a_data_folder_that_may_be_opened_but_not_written_is_accepted(
+    data_folder: Path, find: Callable[[Environment, Settings], Path]
+) -> None:
+    data_folder.chmod(stat.S_IRUSR | stat.S_IXUSR)
+    result = find(environment_with(data_folder.parent), SETTINGS)
+    assert result == data_folder / SETTINGS.database_file
 
 
 def test_the_refusal_is_a_tq_error() -> None:

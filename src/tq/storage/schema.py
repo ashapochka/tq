@@ -1,6 +1,7 @@
 """The database schema: its version, the first-run tables and the upgrade steps."""
 
 import sqlite3
+from pathlib import Path
 
 from tq.domain.errors import TqError
 from tq.storage.connection import transaction
@@ -44,10 +45,11 @@ class DatabaseVersionError(TqError):
     """The database was made by a newer version of tq than this one."""
 
 
-def newer_version_error(version: int, program: str) -> DatabaseVersionError:
+def newer_version_error(database: Path, version: int, program: str) -> DatabaseVersionError:
     """Build the refusal for a database whose schema is newer than this tq understands.
 
     Args:
+        database: The database file, named in the message.
         version: The schema version found in the file.
         program: The configured program name, used in the message.
 
@@ -55,35 +57,59 @@ def newer_version_error(version: int, program: str) -> DatabaseVersionError:
         The error to raise; every command and the reminder check share its message.
     """
     return DatabaseVersionError(
-        f"This task database was made by a newer version of {program} "
+        f"The task database {database} was made by a newer version of {program} "
         f"(schema {version}; this version understands up to {SCHEMA_VERSION}). "
         "Upgrade this program instead of using the file."
     )
 
 
-def ensure_schema(connection: sqlite3.Connection, program: str) -> None:
+def _checked_version(connection: sqlite3.Connection, database: Path, program: str) -> int:
+    """Read the schema version, refusing a newer one.
+
+    Args:
+        connection: A connection from ``open_connection``.
+        database: The database file, named in the message of a refusal.
+        program: The configured program name, used in the message of a refusal.
+
+    Returns:
+        The schema version stored in the file.
+
+    Raises:
+        DatabaseVersionError: If the file was made by a newer tq.
+    """
+    version: int = connection.execute("PRAGMA user_version").fetchone()[0]
+    if version > SCHEMA_VERSION:
+        raise newer_version_error(database, version, program)
+    return version
+
+
+def ensure_schema(connection: sqlite3.Connection, database: Path, program: str) -> None:
     """Create the tables on a new file, or upgrade an older file, safely if programs race.
 
-    Runs as one transaction that first reads the schema version, so when
+    Reads the schema version without a lock and returns at once when it is
+    current, so a reader never waits for a writer. Only to create or upgrade
+    it takes the write lock, and reads the version again under it: when
     several programs open the same old database at once, the first upgrades
     it and the others find nothing left to do.
 
     Args:
         connection: A connection from ``open_connection``.
+        database: The database file, named in the message of a refusal.
         program: The configured program name, used in the message of a refusal.
 
     Raises:
         DatabaseVersionError: If the file was made by a newer tq.
     """
+    if _checked_version(connection, database, program) == SCHEMA_VERSION:
+        return
     with transaction(connection):
-        version = connection.execute("PRAGMA user_version").fetchone()[0]
-        if version > SCHEMA_VERSION:
-            raise newer_version_error(version, program)
+        version = _checked_version(connection, database, program)
         if version == 0:
             connection.execute(_CREATE_TASKS_TABLE)
         else:
             for step in _MIGRATIONS[version - 1 :]:
                 for statement in step:
                     connection.execute(statement)
-        if version != SCHEMA_VERSION:
-            connection.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+        # Written even if another program upgraded first (the loop is then empty):
+        # a branch only a race could reach would break the coverage floor.
+        connection.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")

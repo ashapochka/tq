@@ -204,8 +204,6 @@ def test_a_database_error_storage_cannot_name_is_left_alone(
         (sqlite3.OperationalError, "disk I/O error", sqlite3.SQLITE_IOERR),
         (sqlite3.OperationalError, "unable to open database file", sqlite3.SQLITE_CANTOPEN),
         (sqlite3.OperationalError, "database or disk is full", sqlite3.SQLITE_FULL),
-        # SQLite raises a damaged file as a plain DatabaseError, not an OperationalError
-        (sqlite3.DatabaseError, "database disk image is malformed", sqlite3.SQLITE_CORRUPT),
     ],
 )
 def test_named_input_output_failures_are_reported(
@@ -242,7 +240,8 @@ def reported_as(error: sqlite3.Error, tmp_path: Path) -> type[BaseException]:
         (sqlite3.OperationalError, sqlite3.SQLITE_LOCKED, failures.DatabaseBusyError),
         (sqlite3.OperationalError, sqlite3.SQLITE_IOERR, failures.DatabaseFailedError),
         (sqlite3.OperationalError, sqlite3.SQLITE_FULL, failures.DatabaseFailedError),
-        (sqlite3.DatabaseError, sqlite3.SQLITE_CORRUPT, failures.DatabaseFailedError),
+        # SQLite raises a damaged file as a plain DatabaseError, not an OperationalError
+        (sqlite3.DatabaseError, sqlite3.SQLITE_CORRUPT, failures.DatabaseDamagedError),
         (sqlite3.OperationalError, sqlite3.SQLITE_CANTOPEN, failures.DatabaseFailedError),
     ],
 )
@@ -282,7 +281,43 @@ def test_a_real_full_database_is_a_failed_file(tmp_path: Path) -> None:
         connection.close()
 
 
-def test_a_real_damaged_page_is_a_failed_file(tmp_path: Path) -> None:
+def test_cannot_open_on_a_folder_is_a_folder_in_place_of_the_database(tmp_path: Path) -> None:
+    path = tmp_path / "tq.db"
+    path.mkdir()
+    error = coded(sqlite3.OperationalError, "unable to open database file", sqlite3.SQLITE_CANTOPEN)
+    with (
+        pytest.raises(failures.DatabaseIsAFolderError) as raised,
+        failures.reported_as_tq_errors(path, replace(SETTINGS, command="tqx")),
+    ):
+        raise error
+    assert str(raised.value) == (
+        f"{path} is a folder, not a tqx task database. "
+        "It has not been changed; move it aside to start a new one."
+    )
+    assert isinstance(raised.value, TqError)
+
+
+def test_the_damaged_message_is_exact(tmp_path: Path) -> None:
+    path = tmp_path / "tq.db"
+    error = failures.DatabaseDamagedError(path, "database disk image is malformed")
+    assert str(error) == (
+        f"The task database {path} is damaged: database disk image is malformed. "
+        "It has not been changed. SQLite's .recover command may save its tasks; "
+        "otherwise restore it from a backup or move it aside to start a new one."
+    )
+    assert isinstance(error, TqError)
+
+
+def test_the_data_folder_message_is_exact(tmp_path: Path) -> None:
+    error = failures.DataFolderNotOpenedError(tmp_path)
+    assert str(error) == (
+        f"Cannot open the data folder {tmp_path}: permission denied. "
+        "Check that you may open that folder and read and write the files in it."
+    )
+    assert isinstance(error, TqError)
+
+
+def test_a_real_damaged_page_is_a_damaged_database(tmp_path: Path) -> None:
     path = tmp_path / "damaged.db"
     connection = sqlite3.connect(path)
     try:
@@ -298,10 +333,11 @@ def test_a_real_damaged_page_is_a_failed_file(tmp_path: Path) -> None:
     connection = sqlite3.connect(path)
     try:
         with (
-            pytest.raises(failures.DatabaseFailedError, match="malformed"),
+            pytest.raises(failures.DatabaseDamagedError, match="malformed") as raised,
             failures.reported_as_tq_errors(path, SETTINGS),
         ):
             connection.execute("SELECT sum(length(x)) FROM notes").fetchall()
+        assert str(path) in str(raised.value)
     finally:
         connection.close()
 
@@ -337,6 +373,29 @@ def test_a_data_location_that_is_a_file_says_so(
         data_directory(Environment.of_this_process(), SETTINGS.data_directory)
     assert "File exists" in str(raised.value)
     assert "may not write" not in str(raised.value)
+
+
+@needs_permissions
+@pytest.mark.parametrize("closed", ["folder", "home"])
+def test_cannot_open_in_a_folder_that_cannot_be_searched_names_the_database_folder(
+    tmp_path: Path, closed: str
+) -> None:
+    home = tmp_path / "share"
+    folder = home / SETTINGS.data_directory
+    folder.mkdir(parents=True)
+    path = folder / SETTINGS.database_file
+    error = coded(sqlite3.OperationalError, "unable to open database file", sqlite3.SQLITE_CANTOPEN)
+    (folder if closed == "folder" else home).chmod(0)
+    try:
+        with (
+            pytest.raises(failures.DataFolderNotOpenedError) as raised,
+            failures.reported_as_tq_errors(path, SETTINGS),
+        ):
+            raise error
+        assert str(folder) in str(raised.value)  # the database's own folder, in both cases
+    finally:
+        home.chmod(stat.S_IRWXU)
+        folder.chmod(stat.S_IRWXU)
 
 
 def test_a_failed_file_message_says_what_to_do(tmp_path: Path) -> None:

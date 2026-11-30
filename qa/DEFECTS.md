@@ -125,13 +125,14 @@ rules are in `qa/README.md`; `tests/unit/test_qa_files.py` checks them.
 
 ### D-11 A database from a newer tq is refused without naming the file
 - severity: rough
-- status: open
+- status: verified
 - found: bb4afca
 - repro: `mkdir -p "$XDG_DATA_HOME/tq" && python3 -c "import sqlite3; sqlite3.connect('$XDG_DATA_HOME/tq/tq.db').execute('PRAGMA user_version = 1000')" && tq list` (QA-085 holds the same starting state as `@db newer`)
 - expected: one line starting `tq: ` that names the database file and says it was made by a newer tq and must not be used, a non-zero exit status, and the file left as it is (failure-reporting: a failure to open the task database is reported in one line that names the folder or file concerned; README: a database made by a newer `tq` is refused, never modified)
 - actual: `tq: This task database was made by a newer version of tq (schema 1000; this version understands up to 3). Upgrade this program instead of using the file.`, exit 1, for list, add, done, rm and restore. The line names no file or folder, so with another file in the way the user cannot tell which one. `tq when` is unaffected. The text is otherwise accurate and clear.
 - scenario: QA-085
-- deferred: B-68
+- fixed-in: settle-database-failures
+- verified: R-25 (2026-11-30, working tree, not yet committed): QA-085 (list, add, when), QA-131 (done, rm, restore, list --done, list --bin), QA-115 (undo, purge), QA-123 (watch --once) and QA-124 (watch loop) pass; each prints `tq: The task database <file> was made by a newer version of tq (schema 1000; this version understands up to 3). Upgrade this program instead of using the file.` with the database file's path and exit 1; the refusal repeats on the next command (the file is not checked for unchanged content from outside). The `commits:` line is added at CLOSE
 
 ### D-12 A quick check on a database made by a newer tq exits 0 and says nothing
 - severity: wrong
@@ -144,3 +145,13 @@ rules are in `qa/README.md`; `tests/unit/test_qa_files.py` checks them.
 - fixed-in: add-task-notifications
 - commits: f072391d5f715a10832a3d76142df51de9868819
 - verified: QA-123 passes in the scripted pass of the fixes run (2026-11-29, installed command): `tq watch --once` on a newer database prints the newer-version line and exits 1
+
+### D-13 A newer database under another program's write lock reports "busy" for list and add
+- severity: wrong
+- status: open
+- found: working-tree
+- repro: a database made by a newer tq, while another program holds the write lock for 6 seconds: `tq list` and `tq add x` (QA-149 holds this state with `@db newer`, `@lock 6` and the two commands; the runner's newer database is not in write-ahead-log mode, see below). `tq watch --once` in the same state is not affected (QA-150)
+- expected: at once, the newer-version line of settle-database-failures: `tq: The task database <file> was made by a newer version of tq (schema 1000; this version understands up to 3). Upgrade this program instead of using the file.`, exit 1, and no wait (failure-reporting: every command that uses a newer database prints that line; design D3: the version is read before any lock)
+- actual: `tq: The task database <file> is busy: another program has been writing to it for more than 5 seconds. Try again.`, exit 1, after about 5 seconds. The message blames the other program, while the real cause is the newer tq. Once the lock is released, the same commands print the newer-version line. Hypothesis, not confirmed: opening the database switches it to write-ahead-log mode before the version is checked, and that switch needs the lock on a database that is not yet in that mode. The runner's newer database is not in that mode (`@keep-wal` refuses it), which the design's "no lock for a database already in write-ahead-log mode" rule would not cover. A real newer tq's database is probably in write-ahead-log mode, so this may not reproduce outside the runner; not checked.
+- scenario: QA-149
+- fixing: settle-database-failures

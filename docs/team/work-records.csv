@@ -278,3 +278,23 @@ afa1268ab68fba62c,2026-11-29,add-task-notifications,test-engineer,B-70 B-07,,,te
 afa2fafd8ff9515e0,2026-11-29,reopen-and-purge,test-engineer,B-52,5.1,,tests/features/failure_reporting.feature tests/features/task_capture.feature tests/features/task_completion.feature tests/features/task_removal.feature tests/support/steps_capture.py tests/support/steps_failures.py tests/support/steps_lifecycle.py,yes
 afb497f5130038547,2026-11-29,add-task-notifications,solution-architect,B-70 B-07,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 afcfa83aebd3bd74a,2026-11-29,add-task-notifications,code-reviewer,B-70 B-07,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor,,yes
+a1afeec163c8129ce,2026-11-30,delete-real-data-guard,code-reviewer,B-91,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
+a20403dcda29e8da0,2026-11-30,settle-database-failures,test-engineer,B-68 B-71 B-85,2.1,,tests/e2e/test_list_e2e.py tests/features/task_list.feature tests/support/steps_list.py tests/unit/storage/test_task_store_concurrency.py,yes
+a29f88a89da387282,2026-11-30,settle-database-failures,qa-engineer,B-68 B-71 B-85,,D-13:major,qa/DEFECTS.md qa/LOG.md qa/scenarios/10-sessions.md qa/scenarios/30-storage.md qa/scenarios/80-undo-purge.md qa/scenarios/90-watch.md qa/scratch/r25-a-storage.md qa/scratch/r25-b-v2-lock.md qa/scratch/r25-c-loops.md qa/scratch/r25-d-lock-kinds.md qa/scratch/r25-e-newer-lock.md,yes
+a2b925bab203c5010,2026-11-30,settle-database-failures,test-engineer,B-68 B-71 B-85,6.2,,tests/unit/storage/test_failures.py,yes
+a45b93d808d5f3a18,2026-11-30,settle-database-failures,prompt-auditor,B-68 B-71 B-85,,F-01:minor,,yes
+a6a1340e9465df43f,2026-11-30,settle-database-failures,code-reviewer,B-68 B-71 B-85,,F-01:minor F-02:minor F-03:minor,,yes
+a6e2e6a4b70477865,2026-11-30,settle-database-failures,software-engineer,B-68 B-71 B-85,6.3,,src/tq/storage/failures.py src/tq/storage/paths.py,yes
+a721a01cb1800f781,2026-11-30,settle-database-failures,software-engineer,B-68 B-71 B-85,1.3,,src/tq/service/opening.py src/tq/storage/failures.py src/tq/storage/paths.py src/tq/storage/reminders.py src/tq/storage/schema.py src/tq/storage/task_store.py,yes
+a90ecb13755846e66,2026-11-30,delete-real-data-guard,test-engineer,B-91,,,tests/unit/test_claude_guard.py,yes
+a91c20d529067621c,2026-11-30,settle-database-failures,test-engineer,B-68 B-71 B-85,1.2,,tests/e2e/test_failures_e2e.py tests/features/failure_reporting.feature tests/support/steps_failures.py tests/unit/storage/test_failures.py tests/unit/storage/test_paths.py tests/unit/storage/test_reminders.py tests/unit/storage/test_rows_ids.py tests/unit/storage/test_task_store_migration.py,yes
+a9c16ed68d4d29b15,2026-11-30,settle-database-failures,code-reviewer,B-68 B-71 B-85,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
+a9ddea6832f2978c0,2026-11-30,settle-database-failures,software-engineer,B-68 B-71 B-85,5.3,,src/tq/storage/connection.py src/tq/storage/failures.py src/tq/storage/paths.py src/tq/storage/reminders.py src/tq/storage/task_store.py,yes
+abc5ecf7298956940,2026-11-30,settle-database-failures,software-engineer,B-68 B-71 B-85,2.2,,src/tq/storage/schema.py,yes
+acfb997dc965a4337,2026-11-30,delete-real-data-guard,test-engineer,B-91,,,tests/unit/test_claude_guard.py tests/unit/test_guard_makers.py tests/unit/test_maker_lanes.py,yes
+ae13aace416d805df,2026-11-30,settle-database-failures,test-engineer,B-68 B-71 B-85,3.1,,tests/e2e/test_add_e2e.py tests/features/failure_reporting.feature tests/features/task_capture.feature tests/support/steps_capture.py tests/support/steps_failures.py,yes
+ae84ea583099b65ba,2026-11-30,settle-database-failures,prompt-auditor,B-68 B-71 B-85,,,,yes
+aebd8e8432aa11fd0,2026-11-30,settle-database-failures,ux-reviewer,B-68 B-71 B-85,,F-01:minor F-02:minor,,yes
+aecef6a4ed7da27be,2026-11-30,settle-database-failures,ux-reviewer,B-68 B-71 B-85,,F-01:major F-02:minor,,yes
+aef68c681acd58e04,2026-11-30,settle-database-failures,spec-reviewer,B-68 B-71 B-85,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor,,yes
+af38f3018739484ab,2026-11-30,settle-database-failures,test-engineer,B-68 B-71 B-85,5.2,,tests/e2e/test_failures_e2e.py tests/support/steps_failures.py tests/support/steps_list.py tests/support/write_lock.py tests/unit/storage/test_failures.py tests/unit/storage/test_paths.py tests/unit/storage/test_task_store_migration.py tests/unit/storage/test_task_store_retry.py,yes

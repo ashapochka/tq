@@ -18,7 +18,11 @@ _RETRY_PAUSE_SECONDS = 0.02
 
 
 def open_connection(db_path: Path, busy_timeout_seconds: float) -> sqlite3.Connection:
-    """Open the database file in write-ahead-log mode with full synchronization.
+    """Open the database file with full synchronization, in whatever journal mode it has.
+
+    The caller switches the file to write-ahead-log mode with ``enable_write_ahead_log``
+    after it has checked the schema version: the switch needs a lock, and a newer
+    database must be refused without waiting for one.
 
     Args:
         db_path: The database file. Its folder must already exist. The file is
@@ -38,7 +42,6 @@ def open_connection(db_path: Path, busy_timeout_seconds: float) -> sqlite3.Conne
     # BEGIN and COMMIT in ``transaction`` are the only ones that happen.
     connection = sqlite3.connect(db_path, timeout=busy_timeout_seconds, isolation_level=None)
     try:
-        _enable_write_ahead_log(connection, busy_timeout_seconds)
         connection.execute("PRAGMA synchronous = FULL")
     except BaseException:
         # A connection that failed to open is never returned, so nobody could
@@ -81,7 +84,7 @@ def open_existing_connection(db_path: Path, busy_timeout_seconds: float) -> sqli
     return connection
 
 
-def _enable_write_ahead_log(connection: sqlite3.Connection, busy_timeout_seconds: float) -> None:
+def enable_write_ahead_log(connection: sqlite3.Connection, busy_timeout_seconds: float) -> None:
     """Switch the database file to write-ahead-log mode, waiting if it is busy.
 
     The mode is stored in the file, so only the first program to open a new

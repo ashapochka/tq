@@ -49,7 +49,7 @@ Small tooling fixes: a failing test, the gates, one code review and a commit
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 4 | settle-database-failures | B-68, B-71, B-85 | next | medium | 18-36 | 30-70 | A damaged, newer or blocked database gets its scenario and advice and names its file (fixes D-11); whether a reader waits for a write lock is decided; the data location and its `/mnt` refusal completed |
+| 4 | settle-database-failures | B-68, B-71, B-85 | in progress (2026-11-30) | medium | 20-38 | 40-80 | A damaged, newer or blocked database gets its scenario and advice and names its file (fixes D-11); whether a reader waits for a write lock is decided; the data location and its `/mnt` refusal completed |
 | 5 | polish-cli-wording | B-93, B-61, B-63, B-86 | planned | large | 22-42 | 30-65 | `render.py` and `cli/parsers.py` split by job first (RK-12); then the wording polish, the prompts on standard error, five small code points, and `tq --help`, an unknown command and a bare `tq when` specified |
 | 6 | close-spec-gaps | B-69 | planned | medium | 8-16 | 15-40 | The views' tie order, rules stated twice and error-message checks from the review of 2026-11-28 |
 | 7 | split-due-expressions | B-01 | planned | large | 25-45 | 25-70 | The due-expression grammar becomes its own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
@@ -62,8 +62,8 @@ Each row also starts early if the gate's `pytest --cov` run reaches 60 s.
 |---|---|---|---|---|---|---|---|
 | 8 | speed-up-test-suite | B-78, B-79, B-80, B-81 | planned | large | 26-46 | 40-90 | Parallel test workers and test sets that run only when their own area changes (an ADR first), shorter real waits, scripts tested in-process |
 | 9 | slim-test-layers | B-75, B-82, B-83 | planned | large | 18-32 | 25-60 | Each check at the lowest layer that can make it, the duplicated end-to-end tests cut, the guard tables trimmed, the weak tests made able to fail |
-| 10 | tidy-test-support | B-77, B-48 | planned | medium | 11-23 | 25-60 | One shared CLI runner, git helper, QA fakes and hook payloads; layer tests that check the allowed edges |
-| 11 | improve-qa-runner | B-92 | planned | medium | 8-15 | 25-50 | The QA runner gives a command a pseudo-terminal, makes a database of N tasks and writes IDs of N digits |
+| 10 | tidy-test-support | B-77, B-48, B-96 | planned | medium | 13-26 | 30-70 | One shared CLI runner, git helper, QA fakes and hook payloads; layer tests that check the allowed edges |
+| 11 | improve-qa-runner | B-92 | planned | medium | 10-18 | 30-60 | The QA runner gives a command a pseudo-terminal, makes a database of N tasks and writes IDs of N digits |
 
 ## Parked
 
@@ -78,6 +78,7 @@ Each row also starts early if the gate's `pytest --cov` run reaches 60 s.
 ## Not yet placed
 
 - B-94: the workflow `red` task takes parametrized test ids and reports a collection error as red (small, $4-8, 10-25 min; added at add-task-notifications)
+- B-95: reschedule a task with `tq <id> --due`, and duplicate one with `tq dup <id> --due` (large, $25-45, 50-100 min; the user's request, 2026-11-30)
 
 ## Changes to this plan
 

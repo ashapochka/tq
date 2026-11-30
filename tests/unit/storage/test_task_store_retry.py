@@ -65,6 +65,16 @@ def assert_connection_closed(connection: LockedOnWal) -> None:
         connection.execute("SELECT 1")
 
 
+def test_enable_write_ahead_log_switches_a_file_in_rollback_journal_mode(tmp_path: Path) -> None:
+    connection = sqlite3.connect(tmp_path / "tq.db", isolation_level=None)
+    try:
+        assert connection.execute("PRAGMA journal_mode").fetchone()[0] == "delete"
+        storage_connection.enable_write_ahead_log(connection, 1.0)
+        assert connection.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
+    finally:
+        connection.close()
+
+
 def test_a_refused_switch_to_wal_is_retried_until_it_works(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

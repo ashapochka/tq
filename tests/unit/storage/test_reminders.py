@@ -137,12 +137,13 @@ def test_a_newer_schema_version_is_refused_as_every_command_refuses_it(tmp_path:
     connection = sqlite3.connect(path)
     try:
         with pytest.raises(DatabaseVersionError) as expected:
-            ensure_schema(connection, SETTINGS.command)
+            ensure_schema(connection, path, SETTINGS.command)
     finally:
         connection.close()
     with pytest.raises(DatabaseVersionError) as caught:
         claim_due_tasks(path, NOW, SETTINGS)
     assert str(caught.value) == str(expected.value)
+    assert str(path) in str(caught.value)
     assert sql(path, "PRAGMA user_version") == [(newer,)]
     assert announced(path) == {task.id: None}
 

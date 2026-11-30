@@ -13,7 +13,7 @@ from pathlib import Path
 from tq.domain.priority import DEFAULT_PRIORITY, Priority
 from tq.domain.settings import Settings
 from tq.domain.task import Task
-from tq.storage.connection import open_connection, transaction
+from tq.storage.connection import enable_write_ahead_log, open_connection, transaction
 from tq.storage.epoch import from_epoch, to_epoch
 from tq.storage.failures import reported_as_tq_errors
 from tq.storage.rows import COLUMNS, task_from_row
@@ -45,6 +45,8 @@ class TaskStore:
             NotADatabaseError: If the file is not a tq database. Nothing is changed.
             DatabaseBusyError: If another program keeps it locked. Nothing is changed.
             DatabaseFailedError: If the file cannot be read or written. Nothing is changed.
+            DatabaseDamagedError: If the file is a database whose content is damaged.
+            DatabaseIsAFolderError: If a folder stands where the file should be.
             DatabaseVersionError: If the file was written by a newer tq. Nothing is changed.
         """
         self._db_path = db_path
@@ -52,7 +54,8 @@ class TaskStore:
         with reported_as_tq_errors(db_path, settings):
             self._connection = open_connection(db_path, settings.busy_timeout_seconds)
             try:
-                ensure_schema(self._connection, settings.command)
+                ensure_schema(self._connection, db_path, settings.command)
+                enable_write_ahead_log(self._connection, settings.busy_timeout_seconds)
             except BaseException:
                 # A store that failed to open is never returned, so nobody could
                 # close its connection: close it here before the error moves on.

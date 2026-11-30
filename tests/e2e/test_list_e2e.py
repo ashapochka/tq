@@ -2,6 +2,8 @@
 
 import sqlite3
 import subprocess
+import sys
+import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -118,6 +120,38 @@ def test_an_extra_argument_is_a_usage_error(tq) -> None:
 def test_help_lists_the_list_command(tq) -> None:
     assert "list" in tq("--help").stdout
     assert tq("list", "--help").returncode == 0
+
+
+HOLD_LOCK = """
+import sqlite3, sys, time
+lock = sqlite3.connect(sys.argv[1], isolation_level=None)
+lock.execute("BEGIN IMMEDIATE")
+lock.execute("INSERT INTO tasks (title, created_utc) VALUES ('second', 0)")
+print("locked", flush=True)
+time.sleep(float(sys.argv[2]))
+lock.execute("ROLLBACK")
+"""
+
+
+def test_listing_while_another_process_holds_the_write_lock(tq, data_home: Path) -> None:
+    assert tq("add", "first").returncode == 0
+    holder = subprocess.Popen(
+        [sys.executable, "-I", "-c", HOLD_LOCK, str(data_home / "tq" / "tq.db"), "4"],
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        assert holder.stdout is not None
+        assert holder.stdout.readline().strip() == "locked"
+        started = time.monotonic()
+        result = tq("list")
+        elapsed = time.monotonic() - started
+    finally:
+        holder.wait(timeout=15)
+        if holder.stdout is not None:
+            holder.stdout.close()
+    assert (result.returncode, result.stdout, result.stderr) == (0, "#1  -  -  first\n", "")
+    assert elapsed < 3  # well under the 5 s busy timeout
 
 
 def test_listing_while_other_commands_keep_adding_always_works(
