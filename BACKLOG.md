@@ -206,14 +206,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the user: "it looks like code reviewer still reaches for far more content that it actually needs to review (still inefficient localization instructions or diffs?)"; in this change its two runs used 1,167,721 tokens ($2.05, $1.02 per run), against 441,679 for the prompt auditor's two runs, and each listed several widenings (whole files, other tests) beyond the diff; find whether the brief, the diff (full files instead of hunks) or the agent file's reading rules cause it
 - added: 2026-11-29
 
-### B-91 Delete the real-data guard that no hook runs
-- kind: tooling
-- trigger: the change delete-real-data-guard (wave 2 of the grooming plan of 2026-11-29, the light lane)
-- estimate: medium, $6-12, 20-40 min; a deletion: the real-database mode of `scripts/claude_guard.py`, `scripts/guard_real_data.py`, `scripts/guard_embedded.py`, `scripts/guard_python.py`, the product reading in `scripts/guard_shell.py`, and their tests (about 500 script and 700 test lines), with the profile, `STRUCTURE.md` and the protected-scripts list
-- origin: fix-red-ids-and-qa-commands, G2 (the user accepted the Lead's recommendation), 2026-11-29
-- why: the user turned the real-data hook off (L-47), so this code is dead; the code review's rerun left one major finding in it (an empty variable used as the data home passes as safe), which goes with it
-- added: 2026-11-29
-
 ### B-92 Give the QA runner a pseudo-terminal, a many-task database and long-ID tokens
 - kind: tooling
 - trigger: the change improve-qa-runner (wave 4 of the grooming plan of 2026-11-29), or the next change whose QA run reports the terminal question as not covered, whichever comes first
@@ -239,6 +231,13 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-11-29
 
 ## Done
+
+### B-91 Delete the real-data guard that no hook runs
+- kind: tooling
+- estimate: medium, $6-12, 20-40 min; about 1,190 lines removed (scripts and tests)
+- closed: dropped: done in the light lane as delete-real-data-guard, not through an OpenSpec change; its fix is the commit below
+- commits: 9df6c09e9bb0cdc4d681cd350356cc2506383795
+- date: 2026-11-30
 
 ### B-70 Decide terminal notifications: run ADR-14's start-up spike, then accept or revise ADR-14
 - kind: decision

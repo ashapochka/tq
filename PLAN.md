@@ -2,22 +2,22 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-11-30,
-at the CLOSE of add-task-notifications.
+at the close of delete-real-data-guard.
 
 ## At a glance
 
-- **Next:** delete-real-data-guard (B-91), a light-lane tooling fix (wave 2). Wave 1 is done:
-  add-task-notifications built it as one change (L-50).
+- **Next:** settle-database-failures (B-68, B-71, B-85), the first of wave 3. Waves 1 and 2
+  are done.
 - **Then:**
-  1. spec gaps and the one open defect (wave 3);
+  1. the rest of wave 3 (spec gaps);
   2. testing improvements (wave 4).
-- **To do:** 9 changes, $142-267 and 235-545 minutes from G1 to G2, PROPOSE not included.
+- **To do:** 8 changes, $136-255 and 215-505 minutes from G1 to G2, PROPOSE not included.
 - **Open defect:** D-11 (minor), fixed by settle-database-failures (wave 3).
 - **Parked:** 5 items, each with when it comes back.
-- **Watch:** the gate's `pytest --cov` run is at 59.9 to 60.4 s (pytest's own figure 59.3 to
-  59.7 s, add-task-notifications), at the line. delete-real-data-guard, next, removes about
-  1,200 lines of tests; if the gate still reaches 60 s after it, speed-up-test-suite
-  (wave 4) comes ahead of its wave.
+- **Watch:** the gate's `pytest --cov` run is at 59.2 to 59.9 s after delete-real-data-guard
+  (it removed about 1,190 lines of fast unit tests, which saved little). It stays under 60 s,
+  so speed-up-test-suite keeps its place in wave 4; the first gate run at 60 s or more
+  brings it ahead of its wave.
 
 ## How the plan is kept
 
@@ -43,13 +43,13 @@ Small tooling fixes: a failing test, the gates, one code review and a commit
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 3 | delete-real-data-guard | B-91 | in progress (2026-11-30) | medium | 6-12 | 20-40 | The real-data guard that no hook runs is deleted, with its tests (about 1,200 lines) |
+| 3 | delete-real-data-guard | B-91 | done (2026-11-30, 9df6c09) | medium | 6-12 | 20-40 | The real-data guard that no hook runs is deleted, with its tests (about 1,200 lines) |
 
 ## Wave 3: spec gaps and defects
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 4 | settle-database-failures | B-68, B-71, B-85 | planned | medium | 18-36 | 30-70 | A damaged, newer or blocked database gets its scenario and advice and names its file (fixes D-11); whether a reader waits for a write lock is decided; the data location and its `/mnt` refusal completed |
+| 4 | settle-database-failures | B-68, B-71, B-85 | next | medium | 18-36 | 30-70 | A damaged, newer or blocked database gets its scenario and advice and names its file (fixes D-11); whether a reader waits for a write lock is decided; the data location and its `/mnt` refusal completed |
 | 5 | polish-cli-wording | B-93, B-61, B-63, B-86 | planned | large | 22-42 | 30-65 | `render.py` and `cli/parsers.py` split by job first (RK-12); then the wording polish, the prompts on standard error, five small code points, and `tq --help`, an unknown command and a bare `tq when` specified |
 | 6 | close-spec-gaps | B-69 | planned | medium | 8-16 | 15-40 | The views' tie order, rules stated twice and error-message checks from the review of 2026-11-28 |
 | 7 | split-due-expressions | B-01 | planned | large | 25-45 | 25-70 | The due-expression grammar becomes its own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
@@ -84,6 +84,10 @@ Each row also starts early if the gate's `pytest --cov` run reaches 60 s.
 The latest first. Earlier entries, from 2026-11-27 on, are in the version of this file at
 commit d68597a (`git show d68597a:PLAN.md`).
 
+- 2026-11-30, close of delete-real-data-guard (light lane, 9df6c09):
+  - B-91 done; QA-017's date-dependent padding went to B-92 (no estimate change);
+  - the test gate stayed under 60 s, so the waves keep their order; settle-database-failures
+    is next.
 - 2026-11-30, CLOSE of add-task-notifications:
   - wave 1 was built as one change (L-50), $26.41 and 78 minutes against $30-52 and
     60-120; the user accepted ADR-14, RK-13 to RK-16 and RK-01's change;
@@ -127,3 +131,4 @@ commit d68597a (`git show d68597a:PLAN.md`).
 | fix-red-ids-and-qa-commands | 2026-11-29 | 6f1ba0e | B-87, B-88, B-89 |
 | reopen-and-purge | 2026-11-29 | 5c87601 | B-16, B-15, B-49, B-62, B-52 |
 | add-task-notifications | 2026-11-30 | f072391 | B-70, B-07 |
+| delete-real-data-guard | 2026-11-30 | 9df6c09 | B-91 |
