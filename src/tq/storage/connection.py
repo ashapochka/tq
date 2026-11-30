@@ -48,6 +48,39 @@ def open_connection(db_path: Path, busy_timeout_seconds: float) -> sqlite3.Conne
     return connection
 
 
+def open_existing_connection(db_path: Path, busy_timeout_seconds: float) -> sqlite3.Connection:
+    """Open an existing database file for reading and writing, never creating it.
+
+    The file is already in write-ahead-log mode, so the mode is not switched; the
+    other pragmas are those of ``open_connection``.
+
+    Args:
+        db_path: The database file. SQLite refuses it when it is missing.
+        busy_timeout_seconds: How long a write waits for another program's write.
+
+    Returns:
+        An open connection with no implicit transactions. The caller closes it.
+
+    Raises:
+        OperationalError: If the file is missing or cannot be opened.
+        DatabaseError: If the file is not a database. The caller turns both
+            into a user error; the connection is closed first.
+    """
+    # mode=rw (not rwc) makes SQLite refuse a missing file instead of creating it.
+    connection = sqlite3.connect(
+        f"{db_path.as_uri()}?mode=rw", uri=True, timeout=busy_timeout_seconds, isolation_level=None
+    )
+    try:
+        # The pragma reads the file header, so it fails on a file that is not a database.
+        connection.execute("PRAGMA synchronous = FULL")
+    except BaseException:
+        # A connection that failed to open is never returned, so nobody could
+        # close it: close it here before the error moves on.
+        connection.close()
+        raise
+    return connection
+
+
 def _enable_write_ahead_log(connection: sqlite3.Connection, busy_timeout_seconds: float) -> None:
     """Switch the database file to write-ahead-log mode, waiting if it is busy.
 

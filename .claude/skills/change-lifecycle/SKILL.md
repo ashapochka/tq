@@ -443,7 +443,8 @@ answers. Read the records named below, not the code.
    merged one as `closed: dropped: merged into B-nn at grooming; no work in this
    repository`.
 4. **Group** the remaining items into planned changes, each one OpenSpec change no larger
-   than the largest in the estimates record (profile: Paths), and name each change. Set
+   than the largest in the estimates record (profile: Paths), unless the user asks to fold a
+   wave's dependent changes into one (L-50, trial), and name each change. Set
    each item's trigger to name its change (`the change <name> (wave <n> of the grooming
    plan of <date>)`), keeping an earlier condition as `..., whichever comes first`.
    An item that waits on something outside the plan is parked, with when it comes back.

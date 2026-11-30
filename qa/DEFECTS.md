@@ -132,3 +132,14 @@ rules are in `qa/README.md`; `tests/unit/test_qa_files.py` checks them.
 - actual: `tq: This task database was made by a newer version of tq (schema 1000; this version understands up to 3). Upgrade this program instead of using the file.`, exit 1, for list, add, done, rm and restore. The line names no file or folder, so with another file in the way the user cannot tell which one. `tq when` is unaffected. The text is otherwise accurate and clear.
 - scenario: QA-085
 - deferred: B-68
+
+### D-12 A quick check on a database made by a newer tq exits 0 and says nothing
+- severity: wrong
+- status: verified
+- found: working-tree
+- repro: mkdir -p "$XDG_DATA_HOME/tq" && python3 -c "import sqlite3; sqlite3.connect('$XDG_DATA_HOME/tq/tq.db').execute('PRAGMA user_version = 1000')" && tq watch --once; echo $?
+- expected: one line starting `tq: ` that names the database file and says it cannot be used, exit status 1, and the file left as it is (task-reminders: a task database that watch cannot use, other than a busy one, is reported as every command reports it, with exit status 1; every command refuses a database made by a newer tq, README)
+- actual: nothing on standard output or standard error, exit status 0. The same file gives the newer-version message and exit status 1 for `tq list` (QA-085, D-11). Hypothesis: the check reads the schema version and gives no tasks for any version other than the current one, without reporting it; the architecture draft (design D1, "an older or newer schema gives nothing") chose this, and the spec does not allow it for a newer database. Older databases are not in scope of this defect (they are upgraded by other commands, and the quick check does not upgrade them).
+- scenario: QA-123
+- fixed-in: add-task-notifications
+- verified: QA-123 passes in the scripted pass of the fixes run (2026-11-29, installed command): `tq watch --once` on a newer database prints the newer-version line and exits 1

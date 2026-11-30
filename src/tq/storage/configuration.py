@@ -61,6 +61,9 @@ _RULES: list[tuple[str, str, Callable[[object], bool], str]] = [
         _is_positive_whole_number,
         "must be a whole number of 1 or more",
     ),
+    ("tuning", "watch_interval_seconds", _is_positive_number, "must be a number above 0"),
+    ("tuning", "reminder_busy_timeout_seconds", _is_positive_number, "must be a number above 0"),
+    ("tuning", "toast_timeout_seconds", _is_positive_number, "must be a number above 0"),
 ]
 
 
@@ -119,6 +122,9 @@ class ConfigurationFile:
             busy_timeout_seconds=float(data["tuning"]["busy_timeout_seconds"]),
             default_due_time=data["tuning"]["default_due_time"],
             max_ids_per_command=data["tuning"]["max_ids_per_command"],
+            watch_interval_seconds=float(data["tuning"]["watch_interval_seconds"]),
+            reminder_busy_timeout_seconds=float(data["tuning"]["reminder_busy_timeout_seconds"]),
+            toast_timeout_seconds=float(data["tuning"]["toast_timeout_seconds"]),
         )
 
     def _parse(self) -> dict[str, Any]:

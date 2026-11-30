@@ -18,8 +18,9 @@ checks the files match).
   `tomllib`, `configparser`, `shutil` or `glob`, calls the builtin `open`, or uses
   `environ`, `environb` or `getenv`. The one allowance is `cli/exits.py`'s `os.open`,
   `os.devnull`, `os.dup2`, `os.close` and `os.O_WRONLY` (ADR-22 rule 4); the argument-less
-  `.astimezone()` may appear only in `domain` and `render` (rule 3). Fitness tests in
-  `tests/unit/test_architecture_rules.py` check both.
+  `.astimezone()` may appear only in `domain` and `render` (rule 3). Only
+  `storage/desktop.py` imports `subprocess`, in any layer (ADR-14 rule 8). Fitness tests in
+  `tests/unit/test_architecture_rules.py` check all three.
 - The values `src/tq/config.toml` holds are those ADR-22 rule 5 lists. They are loaded
   once per start by `cli.run` through `service.settings.load_settings()` into a frozen
   `Settings` (`domain/settings.py`) and passed down as arguments: a function or class that

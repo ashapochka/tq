@@ -6,7 +6,7 @@ Feature: Program help
 
   Scenario: No command given
     When the user runs `tq` with no arguments
-    Then standard error holds the text that `tq --help` prints, with the lines for the commands `add`, `list`, `done`, `undo`, `rm`, `restore`, `purge` and `when`
+    Then standard error holds the text that `tq --help` prints, with the lines for the commands `add`, `list`, `done`, `undo`, `rm`, `restore`, `purge`, `when` and `watch`
     And the command exits with status 2
 
   # Requirement: Show the installed version

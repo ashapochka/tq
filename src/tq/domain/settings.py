@@ -16,6 +16,9 @@ class Settings:
         busy_timeout_seconds: How long to wait for another program's write lock.
         default_due_time: The time of day of a due date given without one.
         max_ids_per_command: The most task IDs one ``done``, ``rm`` or ``restore`` accepts.
+        watch_interval_seconds: How often ``watch`` checks for due tasks.
+        reminder_busy_timeout_seconds: How long a reminder check waits for a write lock.
+        toast_timeout_seconds: How long ``watch --toast`` waits for a notification.
     """
 
     version: str
@@ -25,3 +28,6 @@ class Settings:
     busy_timeout_seconds: float
     default_due_time: time
     max_ids_per_command: int
+    watch_interval_seconds: float
+    reminder_busy_timeout_seconds: float
+    toast_timeout_seconds: float

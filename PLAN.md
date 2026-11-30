@@ -6,13 +6,13 @@ at the grooming after reopen-and-purge.
 
 ## At a glance
 
-- **Next:** decide-notifications (B-70): ADR-14's start-up spike, then keep or revise ADR-14.
+- **In progress:** add-task-notifications (B-70, B-07): all of wave 1 as one change, by the user's choice (L-50).
 - **Then:**
-  1. features (wave 1);
+  1. features (wave 1, now one change);
   2. one light-lane tooling fix (wave 2);
   3. spec gaps and the one open defect (wave 3);
   4. testing improvements (wave 4).
-- **To do:** 11 changes, $168-318 and 270-645 minutes from G1 to G2, PROPOSE not included.
+- **To do:** 10 changes, $172-319 and 295-665 minutes from G1 to G2, PROPOSE not included.
 - **Open defect:** D-11 (minor), fixed by settle-database-failures (wave 3).
 - **Parked:** 5 items, each with when it comes back.
 - **Watch:** the gate's `pytest --cov` run is at 57-58 s. At 60 s, speed-up-test-suite
@@ -39,8 +39,7 @@ at the grooming after reopen-and-purge.
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 1 | decide-notifications | B-70 | next | medium | 8-16 | 20-45 | ADR-14's start-up spike measured (RK-01, QS-06), and ADR-14 accepted or revised: whether and how the prompt hook is built |
-| 2 | add-task-notifications | B-07 | planned | large | 22-40 | 25-70 | Terminal notifications for due tasks: `tq watch` and, if ADR-14 keeps it, the prompt hook; resized after change 1 |
+| 1 | add-task-notifications | B-70, B-07 | in progress (2026-11-29) | large | 30-52 | 60-120 | The whole wave as one change (L-50): ADR-14's spike measured and ADR-14 revised; `tq watch`, `tq watch --once` for a prompt hook, and `--toast` for a Windows notification |
 
 ## Wave 2: light lane
 
@@ -55,7 +54,7 @@ Small tooling fixes: a failing test, the gates, one code review and a commit
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 4 | settle-database-failures | B-68, B-71, B-85 | planned | medium | 16-34 | 25-65 | A damaged, newer or blocked database gets its scenario and advice and names its file (fixes D-11); whether a reader waits for a write lock is decided; the data location and its `/mnt` refusal completed |
+| 4 | settle-database-failures | B-68, B-71, B-85 | planned | medium | 18-36 | 30-70 | A damaged, newer or blocked database gets its scenario and advice and names its file (fixes D-11); whether a reader waits for a write lock is decided; the data location and its `/mnt` refusal completed |
 | 5 | polish-cli-wording | B-93, B-61, B-63, B-86 | planned | large | 22-42 | 30-65 | `render.py` and `cli/parsers.py` split by job first (RK-12); then the wording polish, the prompts on standard error, five small code points, and `tq --help`, an unknown command and a bare `tq when` specified |
 | 6 | close-spec-gaps | B-69 | planned | medium | 8-16 | 15-40 | The views' tie order, rules stated twice and error-message checks from the review of 2026-11-28 |
 | 7 | split-due-expressions | B-01 | planned | large | 25-45 | 25-70 | The due-expression grammar becomes its own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
@@ -69,7 +68,7 @@ Each row also starts early if the gate's `pytest --cov` run reaches 60 s.
 | 8 | speed-up-test-suite | B-78, B-79, B-80, B-81 | planned | large | 26-46 | 40-90 | Parallel test workers and test sets that run only when their own area changes (an ADR first), shorter real waits, scripts tested in-process |
 | 9 | slim-test-layers | B-75, B-82, B-83 | planned | large | 18-32 | 25-60 | Each check at the lowest layer that can make it, the duplicated end-to-end tests cut, the guard tables trimmed, the weak tests made able to fail |
 | 10 | tidy-test-support | B-77, B-48 | planned | medium | 11-23 | 25-60 | One shared CLI runner, git helper, QA fakes and hook payloads; layer tests that check the allowed edges |
-| 11 | improve-qa-runner | B-92 | planned | medium | 6-12 | 20-40 | The QA runner gives a command a pseudo-terminal, makes a database of N tasks and writes IDs of N digits |
+| 11 | improve-qa-runner | B-92 | planned | medium | 8-15 | 25-50 | The QA runner gives a command a pseudo-terminal, makes a database of N tasks and writes IDs of N digits |
 
 ## Parked
 
@@ -83,7 +82,7 @@ Each row also starts early if the gate's `pytest --cov` run reaches 60 s.
 
 ## Not yet placed
 
-None.
+- B-94: the workflow `red` task takes parametrized test ids and reports a collection error as red (small, $4-8, 10-25 min; added at add-task-notifications)
 
 ## Changes to this plan
 

@@ -17,14 +17,17 @@ In rough order of weight:
 - **Testable without the machine.** The clock, the time zone and the data
   directory are injected or pinned, so tests do not depend on where they run
   (add-task-command, `CLAUDE.md`).
-- **Fast start.** The command may later run from a shell prompt hook, so start-up
-  time matters; it was measured at about 28 to 43 ms under WSL (add-task-command,
-  flexible-due-input; B-07).
+- **Fast start.** `tq watch --once` runs from a shell prompt hook, so start-up time
+  matters; it was measured at about 28 to 43 ms under WSL (add-task-command,
+  flexible-due-input; B-07), and the hook at about 38 ms (add-task-notifications, ADR-14).
 - **Recoverable by default.** Nothing a single everyday command does is
   unrecoverable: `undo` takes back `done`, and `restore` takes back `rm`. The one
   irreversible command, `purge`, erases only tasks already in the bin, lists them and
   asks first, unless `--yes` is given, and refuses to read an answer that does not come
   from a terminal (add-done-and-rm; reopen-and-purge, ADR-24).
+- **Reaches the user on time.** A task that comes due is reminded once, while the user
+  works in a terminal: by `tq watch` in a pane, by the prompt hook, or by a Windows
+  notification (add-task-notifications, ADR-14).
 
 ## Quality scenarios
 
@@ -96,7 +99,7 @@ has not been confirmed says "assumed".
 - artifact: the command-line program
 - environment: WSL, warm file cache
 - response: the output appears without a noticeable pause
-- measure: start-up of about 50 ms or less (assumed target; measured 28 to 43 ms, B-07; `tq list` on an empty database, installed command, 50 runs: median 31 ms and p95 33 to 38 ms before route-external-reads-through-storage, median 37 ms and p95 40 to 43 ms after it, the configuration read at every start, ADR-22)
+- measure: start-up of about 50 ms or less (assumed target; measured 28 to 43 ms, B-07; `tq list` on an empty database, installed command, 50 runs: median 31 ms and p95 33 to 38 ms before route-external-reads-through-storage, median 37 ms and p95 40 to 43 ms after it, the configuration read at every start, ADR-22; ADR-14's spike, 2026-11-29: `tq list` median 37.7 and 38.3 ms, p95 40.3 and 40.4 ms; the prompt hook `tq watch --once` with nothing due, 20 tasks, installed from add-task-notifications: median 37.8 and 37.9 ms, p95 40.5 and 40.7 ms)
 - rating: M/M
 - origin: add-task-command, flexible-due-input
 
@@ -110,6 +113,17 @@ has not been confirmed says "assumed".
 - measure: a removed task is restored by one command, and a task done by mistake is put back by `undo`; the one irreversible command, `purge`, erases only tasks in the bin and asks first unless given `--yes`, and refuses without a terminal
 - rating: H/L
 - origin: add-done-and-rm
+
+### QS-08 A due task reaches the user once and on time
+- attribute: reaches the user on time
+- source: the clock
+- stimulus: a task's due time passes while the user works in a terminal
+- artifact: `tq watch`, its prompt-hook form `tq watch --once`, and `--toast`
+- environment: WSL, `tq watch` running in a pane or the hook in the shell's start-up file
+- response: one reminder, in one channel; a task done, in the bin or with no due time is never reminded
+- measure: within one watch interval (30 s) of the due time, plus about 0.45 s with `--toast` (assumed target; ADR-14)
+- rating: H/M
+- origin: add-task-notifications
 
 ## Constraints
 

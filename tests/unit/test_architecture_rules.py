@@ -6,6 +6,7 @@ come from ``.claude/rules/architecture.md``, ``storage.md`` and ADR-16.
 """
 
 import ast
+import json
 import os
 import re
 import subprocess
@@ -339,7 +340,17 @@ def test_a_message_that_names_the_program_is_not_found() -> None:
 
 
 def test_every_command_of_the_program_is_a_command_name() -> None:
-    assert command_names() == ["add", "done", "list", "purge", "restore", "rm", "undo", "when"]
+    assert command_names() == [
+        "add",
+        "done",
+        "list",
+        "purge",
+        "restore",
+        "rm",
+        "undo",
+        "watch",
+        "when",
+    ]
 
 
 def test_the_layers_below_the_command_line_name_no_command_and_no_option() -> None:
@@ -395,6 +406,109 @@ def test_no_command_loads_the_package_metadata_reader(argv: list[str], tmp_path:
     code, loaded = run_probe(tmp_path, *argv)
     assert code == 0
     assert not loaded, f"tq {argv[0]} imported importlib.metadata: the version is configured"
+
+
+# --- no command pays for the notification code (FT-5, QS-06) -----------------------
+
+HEAVY_PROBE = """
+import io, json, sys
+from datetime import datetime, timezone
+BEFORE
+from tq import cli
+from tq.storage.configuration import ConfigurationFile
+
+settings = ConfigurationFile().read()
+code = cli.main(sys.argv[1:], io.StringIO(""), datetime.now(timezone.utc), settings)
+heavy = [name for name in sys.modules if name == "subprocess" or name.startswith("xml.etree")]
+print(json.dumps([code, sorted(heavy)]))
+"""
+
+
+def heavy_modules_loaded(
+    tmp_path: Path, argv: list[str], before: str = ""
+) -> tuple[int, list[str]]:
+    """Run ``cli.main(argv)`` in a fresh interpreter: its code, and the ``subprocess`` and
+    ``xml.etree`` modules loaded afterwards. ``before`` is code run first (a breaking sample)."""
+    env = {**os.environ, "XDG_DATA_HOME": str(tmp_path), "TZ": "UTC"}
+    result = subprocess.run(
+        [sys.executable, "-c", HEAVY_PROBE.replace("BEFORE", before), *argv],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    code, heavy = json.loads(result.stdout.strip().splitlines()[-1])
+    return code, heavy
+
+
+def test_a_bare_interpreter_has_loaded_neither_subprocess_nor_the_xml_reader(
+    tmp_path: Path,
+) -> None:
+    """Control: nothing outside ``tq`` (a ``.pth`` file, the coverage hook) loads them."""
+    assert heavy_modules_loaded(tmp_path, ["--version"]) == (0, [])
+
+
+@pytest.mark.parametrize("before", ["import subprocess", "import xml.etree.ElementTree"])
+def test_a_load_of_subprocess_or_the_xml_reader_is_found(before: str, tmp_path: Path) -> None:
+    code, heavy = heavy_modules_loaded(tmp_path, ["--version"], before)
+    assert code == 0
+    assert heavy != []
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [["list"], ["add", "buy milk"], ["when", "+1h"], ["--version"], ["watch", "--once"]],
+)
+def test_no_command_loads_subprocess_or_the_xml_reader(argv: list[str], tmp_path: Path) -> None:
+    code, heavy = heavy_modules_loaded(tmp_path, argv)
+    assert code == 0
+    assert heavy == [], f"tq {argv[0]} loaded {heavy}: only --toast needs them"
+
+
+# --- subprocess is imported in one module (FT-1) ---------------------------------
+
+
+def subprocess_imports(source: str) -> list[str]:
+    """The imports of ``subprocess``, wherever they stand in the module."""
+    found: list[str] = []
+    for node in ast.walk(tree(source)):
+        if isinstance(node, ast.Import):
+            found += [a.name for a in node.names if a.name.split(".")[0] == "subprocess"]
+        elif isinstance(node, ast.ImportFrom) and (node.module or "").split(".")[0] == "subprocess":
+            found.append(node.module or "")
+    return found
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "import subprocess",
+        "import os, subprocess as sp",
+        "from subprocess import run",
+        "def f():\n    import subprocess\n    return subprocess.run(['x'])",
+    ],
+)
+def test_an_import_of_subprocess_is_found(source: str) -> None:
+    assert subprocess_imports(source) != []
+
+
+@pytest.mark.parametrize(
+    "source",
+    ["import os", "from tq.storage.desktop import WindowsToast", "subprocess = 1"],
+)
+def test_code_that_does_not_import_subprocess_is_not_found(source: str) -> None:
+    assert subprocess_imports(source) == []
+
+
+def test_only_the_notification_module_imports_subprocess() -> None:
+    desktop = SRC / "storage" / "desktop.py"
+    assert desktop.exists()
+    found = {
+        str(p.relative_to(SRC)): subprocess_imports(p.read_text())
+        for p in modules()
+        if p != desktop
+    }
+    assert {name: imports for name, imports in found.items() if imports} == {}
 
 
 # --- the package keeps the rules ---------------------------------------------
@@ -560,6 +674,13 @@ def test_the_service_reaches_storage_only_through_its_boundary() -> None:
             "tq.storage.environment": {"Environment"},
             "tq.storage.paths": {"database_path"},
             "tq.storage.task_store": {"TaskStore"},
+        },
+        "reminders.py": {
+            "tq.storage.desktop": {"WindowsToast"},
+            "tq.storage.environment": {"Environment"},
+            "tq.storage.failures": {"DatabaseBusyError"},
+            "tq.storage.paths": {"database_location"},
+            "tq.storage.reminders": {"claim_due_tasks"},
         },
         "settings.py": {"tq.storage.configuration": {"ConfigurationFile"}},
         "tasks.py": {"tq.storage.task_store": {"TaskStore"}},
@@ -1011,3 +1132,46 @@ def test_only_the_erasure_module_deletes_task_rows() -> None:
     """ADR-24 rule 8: exactly one module deletes rows, ``storage/erasure.py``."""
     found = delete_statements(modules())
     assert {entry.split(":")[0] for entry in found} == {"storage/erasure.py"}
+
+
+# --- only the reminder claim sets announced_utc (ADR-14 rule 1) -----------------
+
+ANNOUNCED_WRITE = re.compile(r"SET\s+announced_utc|announced_utc\s*=", re.IGNORECASE)
+MAY_WRITE_ANNOUNCED = {"storage/reminders.py"}
+
+
+def announced_writes(paths: Iterable[Path]) -> list[str]:
+    """Each string constant that writes ``announced_utc``, as ``"<path>:<line>"``."""
+    found = []
+    for path in paths:
+        for node in ast.walk(ast.parse(path.read_text())):
+            if (
+                isinstance(node, ast.Constant)
+                and isinstance(node.value, str)
+                and ANNOUNCED_WRITE.search(node.value)
+            ):
+                found.append(f"{path.relative_to(SRC).as_posix()}:{node.lineno}")
+    return found
+
+
+def test_a_write_of_announced_utc_is_found_and_a_read_is_not(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """ADR-14 rule 1: the checker lists a module that sets the mark, not one that reads it."""
+    breaking = tmp_path / "other.py"
+    equals = tmp_path / "equals.py"
+    clean = tmp_path / "clean.py"
+    breaking.write_text('sql = "UPDATE tasks SET announced_utc = ?"\n')
+    equals.write_text('sql = "announced_utc=1"\n')
+    clean.write_text('sql = "SELECT announced_utc FROM tasks WHERE announced_utc IS NULL"\n')
+    monkeypatch.setitem(globals(), "SRC", tmp_path)
+    assert announced_writes([breaking, equals, clean]) == ["other.py:1", "equals.py:1"]
+
+
+def test_only_the_claim_writes_announced_utc() -> None:
+    """ADR-14 rule 1: exactly one module sets the mark, ``storage/reminders.py``.
+
+    It cannot see SQL built from pieces at run time.
+    """
+    found = announced_writes(modules())
+    assert {entry.split(":")[0] for entry in found} == MAY_WRITE_ANNOUNCED

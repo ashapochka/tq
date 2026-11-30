@@ -4,7 +4,7 @@ This package is the only code that touches the terminal: command-line arguments,
 standard input, standard output and error, and the process exit status. It
 turns what the user typed into calls on ``TaskService`` and turns the results
 and any ``TqError`` into text. This module dispatches; the commands are in
-``capture``, ``listing``, ``changes`` and ``purge``.
+``capture``, ``listing``, ``changes``, ``purge`` and ``watch``.
 
 Exit codes: 0 success, 1 the request was refused (a ``TqError``), 2 the command
 line itself was wrong, 130 interrupted with Ctrl-C, 141 the reader of the output
@@ -24,6 +24,7 @@ from tq.cli.exits import EXIT_INTERRUPTED, EXIT_OK, EXIT_REFUSED, EXIT_USAGE
 from tq.cli.listing import list_command
 from tq.cli.parsers import top_parser
 from tq.cli.purge import purge_command
+from tq.cli.watch import watch_command
 from tq.domain.errors import TqError
 from tq.domain.settings import Settings
 from tq.render import format_unknown_time_zone, format_unreadable_configuration, format_version
@@ -118,4 +119,5 @@ _COMMANDS: dict[str, Callable[[list[str], TextIO, datetime, Settings], int]] = {
     "rm": rm_command,
     "restore": restore_command,
     "purge": purge_command,
+    "watch": watch_command,
 }

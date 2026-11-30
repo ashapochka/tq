@@ -6,7 +6,8 @@ paths:
 # Storage rules
 
 - SQLite in WAL mode (ADR-02), `synchronous=FULL`, busy timeout from `Settings`
-  (`tuning.busy_timeout_seconds` in `src/tq/config.toml`, ADR-22). Every change is one
+  (`tuning.busy_timeout_seconds` in `src/tq/config.toml`, ADR-22); the reminder claim is the one
+  exception, below. Every change is one
   explicit `BEGIN IMMEDIATE` transaction through `connection.transaction`; a crash
   leaves all of it or none of it.
 - Switching to WAL can be refused at once as locked (`failures.is_locked`; SQLite says
@@ -26,8 +27,15 @@ paths:
   never modified.
 - The data directory (ADR-10) is `$XDG_DATA_HOME/<data folder>/` when that is an absolute
   path, otherwise `~/.local/share/<data folder>/`, the names coming from `Settings` (ADR-22), and must
-  not be under `/mnt/` (weak locking). `announced_utc` is reserved for
-  notifications and unused.
+  not be under `/mnt/` (weak locking).
+- `announced_utc` marks a task as reminded. Only `reminders.claim_due_tasks` sets it, and it
+  opens the database its own way: it creates no file or folder, never migrates (an older
+  database gives nothing; a newer one is refused as every command refuses it), waits only
+  `tuning.reminder_busy_timeout_seconds` for a lock (ADR-14 rule 2), reads before it locks, and re-selects the due tasks under `BEGIN IMMEDIATE` before marking
+  them; its one SQL predicate must agree with the domain's active rule (ADR-14 rule 1;
+  a storage test compares the two for every combination of states).
+- `desktop.py` is the only module that starts a program (`subprocess`), for the Windows
+  notification; no title is ever part of the script (ADR-14 rules 8 and 9).
 - Close the connection if opening fails; tests treat any warning as an error.
 - Times are stored as whole UTC seconds (ADR-03); convert to local time only for display.
 - The surroundings are read here only (ADR-22 rule 1): environment variables through
@@ -37,9 +45,14 @@ paths:
   configuration file is a `ConfigurationError` (a `TqError`) naming the file and the
   problem.
 - Storage's boundary, what `service` imports (`TaskStore`, `paths.database_path`,
-  `Environment`, `ZoneDatabase`, `ConfigurationFile`), raises
+  `paths.database_location`, `reminders.claim_due_tasks`, `failures.DatabaseBusyError`,
+  `desktop.WindowsToast`, `Environment`, `ZoneDatabase`, `ConfigurationFile`;
+  `test_the_service_reaches_storage_only_through_its_boundary` holds the list), raises
   `TqError` subclasses (`failures.py`), never `sqlite3` or `OSError`, and says so in its
   `Raises:` sections; each public method of `TaskStore` and of `TaskChanges` (which the
-  service reaches only as `store.changes`) runs inside `reported_as_tq_errors`.
+  service reaches only as `store.changes`), and `reminders.claim_due_tasks`, runs inside
+  `reported_as_tq_errors`. `WindowsToast.show` also translates its `OSError`s by hand;
+  `claim_due_tasks`'s `db_path.exists()` does not yet (B-68); review checks both, not a
+  fitness test.
   Internal modules may let `sqlite3` errors through to it. An error storage cannot name
   (such as `IntegrityError`) is a bug and is left alone (ADR-16). Fitness tests check this.

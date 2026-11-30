@@ -7,7 +7,9 @@ drives, such as `/mnt/c`), directly or through a symbolic link: the Windows moun
 weaker file locking and `tq` refuses to use them. `tq` needs Python 3.11 or newer.
 
 The version, the names and a few tuning values (the default due time, the wait for a
-busy database, the most task IDs one command takes) come from a configuration file that
+busy database, the most task IDs one command takes, how often `tq watch` checks, the
+shorter wait of its check for a busy database, and how long `--toast` waits for a
+notification) come from a configuration file that
 is installed with `tq` (`src/tq/config.toml` in this repository) and read at every
 start. `<version>` below stands for the version it names.
 
@@ -32,6 +34,9 @@ tq restore 2                             # takes task 2 out of the bin
 tq purge 4                               # erases task 4 from the bin for good, after asking
 tq list --done                           # the done tasks, latest first
 tq list --bin                            # the tasks in the bin, latest first
+tq watch                                 # reminds you of each task when it comes due, until Ctrl-C
+tq watch --once                          # one quick check, for your shell prompt
+tq watch --toast                         # also shows a Windows notification (WSL)
 tq --version                             # the installed version: "tq <version>"
 tq                                       # with no command: the list of commands
 ```
@@ -152,6 +157,44 @@ At most 1000 IDs can be typed at once, as for the other commands. An erased task
 be restored, and its number is never given to a new task. The file is not scrubbed: an
 erased title can stay readable in `tq.db` until SQLite reuses the space.
 
+**Reminders (`watch`).** `tq watch` runs in a spare tab or pane until Ctrl-C. It checks
+when it starts and then every 30 seconds, and prints one line for each task whose due
+time has come: `due #3  call mom  [high]  (Tue 24 Nov 17:00)`. Each task is reminded
+once, whichever `watch` reminds it. Every task already past due and never reminded is
+reminded at the next check, earliest first: the first `watch` after you upgrade can print
+all your overdue tasks at once. Done tasks, tasks in the bin and
+tasks with no due time are never reminded, and `undo` or `restore` does not remind a task
+again. The reminders go to standard output and the start line to standard error, so
+`tq watch >> reminders.log` keeps only the reminders. While another program is writing to
+the database, a check is skipped silently and the next one catches up.
+
+`tq watch --once` makes one check and exits, quickly enough to run at every shell prompt.
+It prints nothing when nothing is due, waits at most a fraction of a second for a busy
+database, and never creates or upgrades the database (any other command does that): after
+you upgrade `tq`, run any command once, such as `tq list`, and restart a running `tq watch`. To
+have reminders appear above your prompt, add these lines to your shell's start-up file;
+they keep the exit status your prompt shows:
+
+```bash
+# ~/.bashrc
+__tq_remind() { local last=$?; tq watch --once; return $last; }
+PROMPT_COMMAND="__tq_remind${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
+```
+
+```zsh
+# ~/.zshrc
+__tq_remind() { local last=$?; tq watch --once; return $last; }
+precmd_functions+=(__tq_remind)
+```
+
+`--toast` (with `watch` or `watch --once`) also shows one Windows notification for each
+check that reminds a task, titled `tq: 2 tasks due` with one `#<id>  <title>` line per
+task. It stays on screen until you dismiss it. It needs WSL with Windows interop
+(`powershell.exe` on your `PATH`); if it cannot be shown, `watch` says why once and keeps
+printing the reminders. In the prompt hook, `--toast` holds the prompt while the
+notification is shown, about half a second and at most 10 seconds, and only when a task
+comes due; it reports a failure at each such prompt, since every prompt is a new run.
+
 **Priority (`-p` / `--priority`).** One value: `high`, `medium` or `low`, or the
 first letter (`h`, `m`, `l`), or a number (`1`, `2`, `3`, where 1 is the most
 urgent), in any letter case. The default is medium. The confirmation shows the
@@ -224,6 +267,7 @@ src/tq/
     listing.py           list: the active tasks, the done tasks or the bin
     changes.py           done, undo, rm and restore: one all-or-nothing step, one line per task
     purge.py             purge: its parser, the question, its texts and the command
+    watch.py             watch: its parser, its texts and the loop that reminds of due tasks (--once, --toast)
   render.py            PRESENTATION helpers: pure text builders (format_due, format_confirmation,
                        format_task_table, format_done, format_undone, format_removed, format_restored, and the
                        command-line hints and the time-zone warning, ADR-16); no printing
@@ -233,6 +277,7 @@ src/tq/
     new_task.py          NewTask, check_new_task(): the checks of a new task before it is stored
     due_text.py          check_due_text(): reads --due text, explaining a likely slip
     opening.py           open_task_service(): the service on the user's real database
+    reminders.py         claim_reminders(), show_desktop_notification(): what tq watch reminds, and how
     settings.py          load_settings(): the configuration file, read once at every start
     time_zone.py         unknown_time_zone(), judge_time_zone(): a TZ value that names no known zone
   domain/              DOMAIN: rules that stay true whatever the storage or screen
@@ -256,12 +301,12 @@ src/tq/
     errors.py            TqError and the input and task errors (storage errors live in storage, ADR-16)
   storage/             PERSISTENCE: everything that touches the disk
     __init__.py          package marker
-    paths.py             data_directory(), database_path(); refuses /mnt/ locations
-    environment.py       Environment: the TZ, XDG_DATA_HOME and home values of the process
+    paths.py             data_directory(), database_path(), database_location(); refuses /mnt/ locations
+    environment.py       Environment: the TZ, XDG_DATA_HOME, home and PATH values of the process
     zone_database.py     ZoneDatabase: whether the system has time zones and knows a name
     configuration.py     ConfigurationFile: reads and checks config.toml into Settings
     failures.py          storage failures as TqError: not writable, not creatable, not a database, busy
-    connection.py        open_connection(): write-ahead log, full synchronization; transaction(): all or nothing
+    connection.py        open_connection(), open_existing_connection(): write-ahead log, full synchronization; transaction(): all or nothing
     schema.py            schema version, table creation, migrations, refusing a newer database
     epoch.py             to_epoch(), from_epoch(): moments to and from the stored whole seconds
     rows.py              task_from_row(), load_tasks(): reading tasks, refusing unknown IDs (in chunks)
@@ -269,6 +314,8 @@ src/tq/
     erasure.py           bin_tasks(), purge(): erasing tasks from the bin for good, the only module that deletes rows (ADR-24)
     task_store.py        TaskStore: owns the SQLite connection; add(), all_tasks(), close(), and .changes
     task_changes.py      TaskChanges: complete(), undo_done(), remove(), restore(), bin_tasks(), purge() on the store's connection
+    reminders.py         claim_due_tasks(): marks the due tasks not yet reminded; reads before it locks, creates nothing (ADR-14)
+    desktop.py           WindowsToast: a Windows notification through powershell.exe; the only module that starts a program (ADR-14)
 ```
 
 Dependency rules (checked by `tests/unit/test_architecture.py`):

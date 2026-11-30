@@ -8,7 +8,7 @@ import pytest
 from support.configuration import configured_settings
 from tq.domain.errors import TqError
 from tq.storage.environment import Environment
-from tq.storage.paths import DataDirectoryError, data_directory, database_path
+from tq.storage.paths import DataDirectoryError, data_directory, database_location, database_path
 
 SETTINGS = configured_settings()
 FOLDER = SETTINGS.data_directory
@@ -56,6 +56,38 @@ def test_the_folder_name_is_the_one_given(tmp_path: Path) -> None:
 def test_database_file_lives_inside_the_data_directory(tmp_path: Path) -> None:
     result = database_path(environment_with(tmp_path), SETTINGS)
     assert result == tmp_path / SETTINGS.data_directory / SETTINGS.database_file
+
+
+def test_the_database_location_is_the_file_inside_the_data_directory(tmp_path: Path) -> None:
+    result = database_location(environment_with(tmp_path), SETTINGS)
+    assert result == tmp_path / SETTINGS.data_directory / SETTINGS.database_file
+
+
+def test_the_database_location_creates_nothing(tmp_path: Path) -> None:
+    home = tmp_path / "share"
+    database_location(environment_with(home), SETTINGS)
+    assert not home.exists()
+
+
+def test_the_database_location_names_the_files_from_the_settings(tmp_path: Path) -> None:
+    named = replace(SETTINGS, data_directory="elsewhere", database_file="other.db")
+    assert database_location(environment_with(tmp_path), named) == (
+        tmp_path / "elsewhere" / "other.db"
+    )
+
+
+def test_a_database_location_under_mnt_is_refused_as_the_directory_is() -> None:
+    location = "/mnt/tq-test-nonexistent"
+    with pytest.raises(DataDirectoryError) as caught:
+        database_location(environment_with(location), SETTINGS)
+    assert "/mnt" in str(caught.value)
+    assert "XDG_DATA_HOME" in str(caught.value)
+    assert not Path(location).exists()
+
+
+def test_the_database_path_still_creates_the_folder(tmp_path: Path) -> None:
+    database_path(environment_with(tmp_path / "share"), SETTINGS)
+    assert (tmp_path / "share" / SETTINGS.data_directory).is_dir()
 
 
 def test_the_database_file_name_comes_from_the_settings(tmp_path: Path) -> None:

@@ -21,6 +21,9 @@ database_file = "tqx.db"
 busy_timeout_seconds = 3
 default_due_time = 08:15:00
 max_ids_per_command = 12
+watch_interval_seconds = 45
+reminder_busy_timeout_seconds = 0.5
+toast_timeout_seconds = 15
 """
 
 
@@ -38,6 +41,9 @@ def test_the_settings_are_the_values_of_the_configuration_file(
         busy_timeout_seconds=3.0,
         default_due_time=time(8, 15),
         max_ids_per_command=12,
+        watch_interval_seconds=45.0,
+        reminder_busy_timeout_seconds=0.5,
+        toast_timeout_seconds=15.0,
     )
 
 

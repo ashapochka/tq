@@ -20,6 +20,35 @@ class DataDirectoryError(TqError):
     """The data directory is in a location where the database would not be safe."""
 
 
+def _checked_directory(environment: Environment, folder: str) -> Path:
+    """Return the data directory's path, refusing a location under ``/mnt``; creates nothing."""
+    directory = environment.data_home() / folder
+    if _is_under_windows_mounts(directory) or _is_under_windows_mounts(directory.resolve()):
+        raise DataDirectoryError(
+            f"The data directory {directory} is under /mnt, where Windows drives are "
+            "mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a "
+            "folder on the Linux filesystem, such as ~/.local/share."
+        )
+    return directory
+
+
+def database_location(environment: Environment, settings: Settings) -> Path:
+    """Return the path of the task database file, creating nothing.
+
+    Args:
+        environment: The environment variables, which say where the data home is.
+        settings: The configured names of the data directory and the database file.
+
+    Returns:
+        The path of the database file. Neither it nor its folder need exist.
+
+    Raises:
+        DataDirectoryError: If the data directory is, or leads through a symbolic
+            link to, a location under ``/mnt``.
+    """
+    return _checked_directory(environment, settings.data_directory) / settings.database_file
+
+
 def data_directory(environment: Environment, folder: str) -> Path:
     """Find the data directory, creating it if it does not exist yet.
 
@@ -36,13 +65,7 @@ def data_directory(environment: Environment, folder: str) -> Path:
         DataFolderNotCreatedError: If the directory does not exist and cannot be
             created, for example because its parent may not be written.
     """
-    directory = environment.data_home() / folder
-    if _is_under_windows_mounts(directory) or _is_under_windows_mounts(directory.resolve()):
-        raise DataDirectoryError(
-            f"The data directory {directory} is under /mnt, where Windows drives are "
-            "mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a "
-            "folder on the Linux filesystem, such as ~/.local/share."
-        )
+    directory = _checked_directory(environment, folder)
     try:
         directory.mkdir(parents=True, exist_ok=True)
     except PermissionError as error:

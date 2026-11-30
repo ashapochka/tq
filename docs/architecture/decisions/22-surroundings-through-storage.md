@@ -153,3 +153,8 @@ domain (B-01), and any user-level configuration file, which would need its own d
   - B-65, the error codes (next change).
   - B-01, the local-zone source; trigger: split-due-expressions is taken up.
   - A user configuration file; trigger: the user asks for a per-user override.
+- 2026-11-29 (ADR-14): rule 5's list gains three tuning values, `watch_interval_seconds`,
+  `reminder_busy_timeout_seconds` and `toast_timeout_seconds` (ADR-14 rule 11); rule 2's
+  clock is also built by `watch_command` for its checks (rule 7); and launching
+  `powershell.exe` is a read of the surroundings, so it lives in `storage/desktop.py`, the
+  only module that imports `subprocess` (rule 8).

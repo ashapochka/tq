@@ -31,3 +31,6 @@ are understood.
 - Some natural forms are refused, for example `5 pm` with a space (B-21).
 - 2026-11-27: the 09:00 default is a configured value (`src/tq/config.toml`), passed in
   with the settings like `now`, never read by the domain (ADR-22).
+- 2026-11-29: `tq watch` reads the clock at each check. `watch_command` builds the real
+  clock and sleep and passes them to `run_watch`, so the parser and the claim still get
+  `now` as an argument (ADR-14 rule 7).

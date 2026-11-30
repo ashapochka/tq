@@ -465,3 +465,12 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - evidence: the Lead's grooming brief dropped six tooling items with no blocking trigger (B-40, B-48, B-73, B-84, B-90, B-92), by the course L-46 set; the user: "do not drop entirely the backlog items, just deprioritize (park) them, reorder waves ... make testing improvement items, which are not part of other waves into wave 4"
 - applied in:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (section 7, GROOM, step 2: drop only an item whose trigger can no longer fire or that later work settled; park the rest); on a new project: keep every deferred idea in the backlog, parked with a "comes back when", unless it can no longer apply
+
+## L-50 Build a whole wave as one change and review it once (experiment)
+- kind: user-correction
+- status: trial until R-06
+- since: 2026-11-29, the INTAKE of add-task-notifications
+- evidence: the user: "as an experiment, lets do the entire wave 1 (not item by item), run reviewers (including architect) for the entire wave, also downgrade code reviewer model to sonnet high for this run (experimentally)"; wave 1 held decide-notifications (B-70, medium, $8-16, 20-45 min) and add-task-notifications (B-07, large, $22-40, 25-70 min), $30-56 and 45-115 min together as two changes; at R-06, compare this change's cost, time and escaped findings with the two rows' estimates, and the sonnet / high code review's accepted and escaped findings with the opus / high runs of the window
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (section 7, GROOM, step 4: a wave folded into one change when the user asks)
+  - adapter: `PLAN.md` (wave 1: one row for B-70 and B-07); on a new project: when the user asks, fold a wave's dependent changes into one OpenSpec change with one G1, one VERIFY (every reviewer and the architect over the whole diff) and one G2, and measure: cost and time against the sum of the separate estimates, and findings that escape the single review

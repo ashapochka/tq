@@ -18,6 +18,9 @@ def make_settings() -> Settings:
         busy_timeout_seconds=2.5,
         default_due_time=time(18, 30),
         max_ids_per_command=7,
+        watch_interval_seconds=45.0,
+        reminder_busy_timeout_seconds=0.5,
+        toast_timeout_seconds=15.0,
     )
 
 
@@ -30,9 +33,12 @@ def test_settings_keep_every_value_they_are_given() -> None:
     assert settings.busy_timeout_seconds == 2.5
     assert settings.default_due_time == time(18, 30)
     assert settings.max_ids_per_command == 7
+    assert settings.watch_interval_seconds == 45.0
+    assert settings.reminder_busy_timeout_seconds == 0.5
+    assert settings.toast_timeout_seconds == 15.0
 
 
-def test_settings_have_exactly_the_seven_fields_of_the_configuration_file() -> None:
+def test_settings_have_exactly_the_ten_fields_of_the_configuration_file() -> None:
     assert [field.name for field in fields(Settings)] == [
         "version",
         "command",
@@ -41,6 +47,9 @@ def test_settings_have_exactly_the_seven_fields_of_the_configuration_file() -> N
         "busy_timeout_seconds",
         "default_due_time",
         "max_ids_per_command",
+        "watch_interval_seconds",
+        "reminder_busy_timeout_seconds",
+        "toast_timeout_seconds",
     ]
 
 

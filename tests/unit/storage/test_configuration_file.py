@@ -22,7 +22,16 @@ VALID: dict[str, str] = {
     "tuning.busy_timeout_seconds": "busy_timeout_seconds = 2.5",
     "tuning.default_due_time": "default_due_time = 18:30:00",
     "tuning.max_ids_per_command": "max_ids_per_command = 7",
+    "tuning.watch_interval_seconds": "watch_interval_seconds = 12",
+    "tuning.reminder_busy_timeout_seconds": "reminder_busy_timeout_seconds = 0.25",
+    "tuning.toast_timeout_seconds": "toast_timeout_seconds = 4",
 }
+
+NEW_TUNING_KEYS = [
+    "watch_interval_seconds",
+    "reminder_busy_timeout_seconds",
+    "toast_timeout_seconds",
+]
 
 
 def toml_text(**changes: str | None) -> str:
@@ -75,7 +84,30 @@ def test_a_valid_file_reads_into_settings(tmp_path: Path) -> None:
         busy_timeout_seconds=2.5,
         default_due_time=time(18, 30),
         max_ids_per_command=7,
+        watch_interval_seconds=12.0,
+        reminder_busy_timeout_seconds=0.25,
+        toast_timeout_seconds=4.0,
     )
+
+
+@pytest.mark.parametrize("key", NEW_TUNING_KEYS)
+def test_a_whole_new_tuning_value_is_stored_as_a_float(key: str, tmp_path: Path) -> None:
+    path = write(tmp_path, toml_text(**{f"tuning__{key}": f"{key} = 5"}))
+    value = getattr(ConfigurationFile(path).read(), key)
+    assert value == 5.0
+    assert isinstance(value, float)
+
+
+@pytest.mark.parametrize("key", NEW_TUNING_KEYS)
+@pytest.mark.parametrize(
+    "line",
+    ["= 0", "= -1", "= -0.5", '= "5"', "= true", "= false", "= []", "= inf", "= nan"],
+)
+def test_a_new_tuning_value_that_is_not_a_number_above_zero_is_reported(
+    key: str, line: str, tmp_path: Path
+) -> None:
+    path = write(tmp_path, toml_text(**{f"tuning__{key}": f"{key} {line}"}))
+    assert problem_of(path) == message(path, f"tuning.{key} must be a number above 0")
 
 
 def test_the_path_of_the_file_is_the_one_given(tmp_path: Path) -> None:
@@ -164,6 +196,9 @@ def test_an_integer_too_long_to_convert_is_reported_as_not_valid_toml(tmp_path: 
         "tuning.busy_timeout_seconds",
         "tuning.default_due_time",
         "tuning.max_ids_per_command",
+        "tuning.watch_interval_seconds",
+        "tuning.reminder_busy_timeout_seconds",
+        "tuning.toast_timeout_seconds",
     ],
 )
 def test_a_missing_key_is_named_with_its_table(key: str, tmp_path: Path) -> None:
@@ -288,3 +323,8 @@ def test_the_real_configuration_file_reads_into_the_expected_values() -> None:
     assert settings.busy_timeout_seconds == values["tuning"]["busy_timeout_seconds"]
     assert settings.default_due_time == values["tuning"]["default_due_time"]
     assert settings.max_ids_per_command == values["tuning"]["max_ids_per_command"]
+    assert settings.watch_interval_seconds == values["tuning"]["watch_interval_seconds"]
+    assert (
+        settings.reminder_busy_timeout_seconds == values["tuning"]["reminder_busy_timeout_seconds"]
+    )
+    assert settings.toast_timeout_seconds == values["tuning"]["toast_timeout_seconds"]

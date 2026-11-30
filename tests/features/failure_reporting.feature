@@ -191,3 +191,15 @@ Feature: Failure reporting
     When the user runs `tq when +1h`
     Then the command prints `Tue 24 Nov 12:00` and exits with status 0
     And nothing is written to standard error
+
+  # Requirement: A watch cut off by a closed pipe has counted its reminders
+
+  Scenario: Reader of watch output goes away
+    Given the local date is Tuesday 24 November 2026
+    And the local time is now 08:00
+    And the user has added `tq add call mom --due today 09:00`
+    And the local time is now 10:00
+    When the user runs `tq watch --once` and the program reading its output has already closed the pipe
+    Then nothing is written to standard error
+    And the command exits with status 141
+    And a second `tq watch --once` exits with status 0 and prints nothing

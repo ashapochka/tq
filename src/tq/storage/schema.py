@@ -10,7 +10,7 @@ SCHEMA_VERSION = 3
 
 # AUTOINCREMENT matters: without it SQLite may reuse the ID of the most recently
 # deleted row. The title check trims all ASCII whitespace, not only spaces.
-# announced_utc is unused for now; it is reserved for terminal notifications.
+# announced_utc is set when a reminder is shown (tq.storage.reminders); NULL means not reminded yet.
 # priority is 1 (high), 2 (medium) or 3 (low), so ascending order is most urgent first.
 # completed_utc and removed_utc are independent: a task can be done, in the bin, or both.
 _PRIORITY_COLUMN = "priority INTEGER NOT NULL DEFAULT 2 CHECK (priority BETWEEN 1 AND 3)"
@@ -44,6 +44,23 @@ class DatabaseVersionError(TqError):
     """The database was made by a newer version of tq than this one."""
 
 
+def newer_version_error(version: int, program: str) -> DatabaseVersionError:
+    """Build the refusal for a database whose schema is newer than this tq understands.
+
+    Args:
+        version: The schema version found in the file.
+        program: The configured program name, used in the message.
+
+    Returns:
+        The error to raise; every command and the reminder check share its message.
+    """
+    return DatabaseVersionError(
+        f"This task database was made by a newer version of {program} "
+        f"(schema {version}; this version understands up to {SCHEMA_VERSION}). "
+        "Upgrade this program instead of using the file."
+    )
+
+
 def ensure_schema(connection: sqlite3.Connection, program: str) -> None:
     """Create the tables on a new file, or upgrade an older file, safely if programs race.
 
@@ -61,11 +78,7 @@ def ensure_schema(connection: sqlite3.Connection, program: str) -> None:
     with transaction(connection):
         version = connection.execute("PRAGMA user_version").fetchone()[0]
         if version > SCHEMA_VERSION:
-            raise DatabaseVersionError(
-                f"This task database was made by a newer version of {program} "
-                f"(schema {version}; this version understands up to {SCHEMA_VERSION}). "
-                "Upgrade this program instead of using the file."
-            )
+            raise newer_version_error(version, program)
         if version == 0:
             connection.execute(_CREATE_TASKS_TABLE)
         else:

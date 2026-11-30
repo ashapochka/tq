@@ -29,6 +29,10 @@ class Environment:
         """Return the value of ``TZ`` as set, or ``""`` when it is not set."""
         return self._variables.get("TZ", "")
 
+    def search_path(self) -> str:
+        """Return the value of ``PATH`` as set, or ``""`` when it is not set."""
+        return self._variables.get("PATH", "")
+
     def data_home(self) -> Path:
         """Return the XDG data home.
 

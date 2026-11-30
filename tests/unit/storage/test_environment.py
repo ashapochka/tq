@@ -23,6 +23,14 @@ def test_the_time_zone_is_empty_when_tz_is_not_set() -> None:
     assert Environment({}).time_zone() == ""
 
 
+def test_the_search_path_is_the_value_of_path_as_set() -> None:
+    assert Environment({"PATH": "/a:/b"}).search_path() == "/a:/b"
+
+
+def test_the_search_path_is_empty_when_path_is_not_set() -> None:
+    assert Environment({}).search_path() == ""
+
+
 def test_the_data_home_is_xdg_data_home_when_it_is_an_absolute_path(tmp_path: Path) -> None:
     assert Environment({"XDG_DATA_HOME": str(tmp_path / "data")}).data_home() == tmp_path / "data"
 

@@ -15,7 +15,11 @@
     "src/tq/domain/task_ids.py": ["args", "done", "rm", "restore"],
     "src/tq/domain/errors.py": ["errors", "undo", "purge"],
     "src/tq/domain/settings.py": ["args", "errors", "storage"],
-    "src/tq/config.toml": ["args", "errors", "storage"],
+    "src/tq/config.toml": ["args", "errors", "storage", "watch"],
+    "src/tq/cli/watch.py": ["watch", "args", "errors"],
+    "src/tq/service/reminders.py": ["watch", "due"],
+    "src/tq/storage/reminders.py": ["watch", "due", "storage"],
+    "src/tq/storage/desktop.py": ["watch", "errors"],
     "src/tq/storage/**": ["storage", "undo", "purge", "done", "rm", "restore"],
     "pyproject.toml": [],
     "uv.lock": [],
@@ -44,8 +48,9 @@
     "task-completion": ["done", "undo", "upgrade", "list"],
     "task-removal": ["rm", "restore", "list"],
     "task-purge": ["purge", "rm", "errors", "storage"],
-    "failure-reporting": ["errors", "storage", "undo", "purge"],
-    "program-help": ["args", "undo", "purge"]
+    "failure-reporting": ["errors", "storage", "undo", "purge", "watch"],
+    "program-help": ["args", "undo", "purge", "watch"],
+    "task-reminders": ["watch", "due", "errors", "storage"]
   },
   "always": ["smoke"],
   "widen": {

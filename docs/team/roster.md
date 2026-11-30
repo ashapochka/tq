@@ -107,7 +107,7 @@ produces it. The Lead (main session) is set by the user; today opus / high.
 
 ## Retro rules
 
-Every 4th change archived under the lifecycle (not listed in `.retro`) the Lead runs the retro (see the skill) over the cost
+When the retro is due (`change-lifecycle`, Rituals: 8 or more archived changes not listed in `.retro`), the Lead runs it (see the skill) over the cost
 ledger `agent-runs.csv` and the changes' `acceptance.md` files:
 
 - **Down one step on trial** for 2 changes when the agent ran in at least 2 changes of

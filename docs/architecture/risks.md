@@ -16,15 +16,15 @@ says `without a commit` in its mitigation and needs no commits line.
 `tests/unit/test_arch_docs.py` checks the format.
 
 ## RK-01 Start-up time is unmeasured while a prompt hook is planned
-- status: open
-- likelihood: medium
+- status: mitigating
+- likelihood: low
 - impact: medium
 - since: 2026-11-27, H-02
 - statement: If modules are added to the start-up path while no one re-measures start-up, then a prompt hook built for B-07 misses QS-06's 50 ms for the user at every prompt.
-- mitigation: reduce: a start-up import test in `tests/unit/test_architecture_rules.py` keeps `importlib.metadata` off ordinary commands (settle-add-and-due-behavior); run ADR-14's spike step 1 (installed command, 50 runs, median and p95) before deciding ADR-14, and record the figure in QS-06's measure; route-external-reads-through-storage measured `tq list` at median 31 ms before and 37 ms after adding the configuration read (p95 up to 43 ms, QS-06); importing `tomllib` costs about 1.4 ms of it, and a Python constants module generated at build time is the fallback if the prompt hook needs the time back (ADR-22, Options)
+- mitigation: reduce: a start-up import test in `tests/unit/test_architecture_rules.py` keeps `importlib.metadata` off ordinary commands (settle-add-and-due-behavior); run ADR-14's spike step 1 (installed command, 50 runs, median and p95) before deciding ADR-14, and record the figure in QS-06's measure; route-external-reads-through-storage measured `tq list` at median 31 ms before and 37 ms after adding the configuration read (p95 up to 43 ms, QS-06); importing `tomllib` costs about 1.4 ms of it, and a Python constants module generated at build time is the fallback if the prompt hook needs the time back (ADR-22, Options); ADR-14's spike measured `tq list` at a median of 37.7 to 38.3 ms; the hook `tq watch --once` reads before it locks and creates and migrates nothing, and measured a median of 37.8 and 37.9 ms (p95 40.5 and 40.7 ms, add-task-notifications); the toast is imported only with `--toast`, which the start-up import test checks; above 45 ms, lazy-import `cli.capture`
 - owner: solution architect
-- review: when B-07 or ADR-14 is taken up, or a change adds work before command dispatch
-- links: QS-06, ADR-01, ADR-14, ADR-22, B-07
+- review: when the installed `tq watch --once` measures above 45 ms median, or a change adds an import on its path
+- links: QS-06, QS-08, ADR-01, ADR-14, ADR-22, B-07
 
 ## RK-02 Storage failures are recognized from SQLite's message text
 - status: closed
@@ -147,3 +147,47 @@ says `without a commit` in its mitigation and needs no commits line.
 - owner: solution architect
 - review: the PROPOSE of the next change that adds user-visible text or a parser
 - links: QS-03, ADR-16, ADR-25
+
+## RK-13 The Windows toast depends on WSL interop and Windows PowerShell's WinRT call
+- status: accepted
+- likelihood: medium
+- impact: low
+- since: 2026-11-29, add-task-notifications
+- statement: If a Windows or WSL update breaks interop or Windows PowerShell 5.1's WinRT toast call, then `tq watch --toast` shows no desktop notification, against QS-08 for the user who relies on it.
+- mitigation: accept: `--toast` is opt-in; the terminal line is printed first and still carries the reminder; a failure is reported once per run on standard error; the program's output is not captured (ADR-14)
+- owner: solution architect
+- review: when the user or QA reports the toast missing, or after a Windows or WSL upgrade
+- links: QS-08, ADR-14, B-07
+
+## RK-14 At-most-once delivery can lose a reminder
+- status: accepted
+- likelihood: low
+- impact: medium
+- since: 2026-11-29, add-task-notifications
+- statement: If `tq watch` is killed, or its reader goes away, between the claim's commit and the print, then that task is never reminded, against QS-08 for the user.
+- mitigation: accept: at most once was chosen over at least once so that `watch` and the prompt hook never both remind one task (ADR-14, rule 6); a closed pipe exits 141 after counting its reminders
+- owner: solution architect
+- review: when a user reports a missed reminder, or a change adds a channel that must deliver every reminder
+- links: QS-08, ADR-14
+
+## RK-15 The claim's SQL restates the domain's rule for an active task
+- status: mitigating
+- likelihood: low
+- impact: medium
+- since: 2026-11-29, add-task-notifications
+- statement: If the domain's rule for an active task changes and the claim's SQL predicate does not, then done or removed tasks are reminded, or active ones are not, against QS-08 for the user.
+- mitigation: reduce: a storage test compares the predicate with the domain's state rule for every combination of states, and the check, the select and the mark share one predicate (`_DUE` in `storage/reminders.py`)
+- owner: solution architect
+- review: when a change adds a task state or changes what counts as active
+- links: QS-08, ADR-14, ADR-24
+
+## RK-16 The prompt hook is silent on a database not yet upgraded
+- status: accepted
+- likelihood: medium
+- impact: low
+- since: 2026-11-29, add-task-notifications
+- statement: If tq is upgraded to a new schema and no other command has run since, then `tq watch --once` reminds nothing until one does, against QS-08 for the user.
+- mitigation: accept: the hook never migrates (ADR-14, rule 4); the README says to run any command once after an upgrade and to restart `watch`; a database from a newer tq is refused (D-12)
+- owner: solution architect
+- review: when a change raises the schema version, or a user reports reminders missing after an upgrade
+- links: QS-08, ADR-14, ADR-06
