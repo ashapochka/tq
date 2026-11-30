@@ -473,3 +473,11 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - applied in:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (section 7, GROOM, step 4: a wave folded into one change when the user asks)
   - adapter: `PLAN.md` (wave 1: one row for B-70 and B-07); on a new project: when the user asks, fold a wave's dependent changes into one OpenSpec change with one G1, one VERIFY (every reviewer and the architect over the whole diff) and one G2, and measure: cost and time against the sum of the separate estimates, and findings that escape the single review
+
+## L-51 Run a whole wave unattended, with the Lead at the gates (experiment)
+- kind: user-correction
+- status: trial until R-06
+- since: 2026-11-30, the INTAKE of speed-up-test-suite
+- evidence: the user: "I want you to cover the entire wave 4 at one run while I am busy with something else. So first do a good interview if needed to ask me about anything relevent and then you will on wave 4 by yourself"; in the interview the user chose: the Lead approves G1 and accepts G2 of each change itself and closes it (commit, archive, commit); an escalation that is reversible and inside the wave takes the Lead's recommendation and is listed under "Decisions made for you"; the architect decides how the coverage gate holds when an area's test set is skipped (B-78); no spending cap; wave 4 held four changes estimated at $67-122 and 125-280 min; at R-06, compare the wave's cost, time and escaped findings with those estimates, and ask the user whether any decision the Lead made alone had to be undone; to reproduce on a new project: when the user asks for an unattended run, interview first, record which gates the Lead may pass alone and how escalations are handled, keep every acceptance report as if the user would read it, and measure decisions the user later reverses
+- applied in:
+  - core: `docs/team/roster.md` (Standing authorizations, the wave-4 entry)

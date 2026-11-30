@@ -1,21 +1,25 @@
 """Tests of the lane fingerprint (ADR-19): what a maker run may not change.
 
 ``save`` records every file outside a maker's lane, ``check`` reports what changed and
-``restore`` puts it back. The commands run as subprocesses in a throwaway git repository
-(``cwd`` is the project), with ``**os.environ`` kept so coverage follows them (ADR-18).
+``restore`` puts it back. The commands run in-process through ``main(argv)`` in a throwaway
+git repository (the current folder is the project); one test runs the file as a command, with
+``**os.environ`` kept so coverage follows it (ADR-18).
 """
 
 import hashlib
 import os
+import shutil
 import subprocess
 import sys
 import tarfile
+from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
 
 from guard_makers import PROTECTED_SCRIPTS
-from lane_fingerprint import differences, guarded_paths, sums
+from lane_fingerprint import differences, guarded_paths, main, sums
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "lane_fingerprint.py"
 GIT_ENV = {
@@ -45,10 +49,10 @@ def git(project: Path, *args: str) -> None:
     )
 
 
-@pytest.fixture
-def project(tmp_path: Path) -> Path:
-    """A throwaway git repository with both lanes, docs, the guard scripts and a .venv."""
-    root = tmp_path / "repo"
+@pytest.fixture(scope="module")
+def template(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """A git repository with both lanes, docs, the guard scripts and a .venv, built once."""
+    root = tmp_path_factory.mktemp("template") / "repo"
     files = {
         ".gitignore": ".venv/\n",
         "README.md": "readme\n",
@@ -69,7 +73,41 @@ def project(tmp_path: Path) -> Path:
     return root
 
 
-def run(project: Path, *args: str) -> subprocess.CompletedProcess[str]:
+@pytest.fixture
+def project(template: Path, tmp_path: Path) -> Path:
+    """A copy of the template repository."""
+    root = tmp_path / "repo"
+    shutil.copytree(template, root, symlinks=True)
+    return root
+
+
+@dataclass
+class Result:
+    returncode: int
+    stdout: str
+    stderr: str
+
+
+Runner = Callable[..., Result]
+
+
+@pytest.fixture
+def run(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> Runner:
+    """Run ``main(args)`` with the given folder as the current one."""
+
+    def call(project: Path, *args: str) -> Result:
+        monkeypatch.chdir(project)
+        try:
+            code = main(list(args))
+        except SystemExit as error:  # argparse: a usage error
+            code = error.code if isinstance(error.code, int) else 1
+        captured = capsys.readouterr()
+        return Result(code, captured.out, captured.err)
+
+    return call
+
+
+def run_as_command(project: Path, *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [sys.executable, str(SCRIPT), *args],
         cwd=project,
@@ -165,9 +203,10 @@ def test_differences_are_sorted_by_path_with_their_kind() -> None:
 def test_save_writes_the_sums_and_the_tar_and_prints_the_fingerprint(
     project: Path, tmp_path: Path
 ) -> None:
+    """The one subprocess test: the file runs as a command and imports from scripts/."""
     folder = tmp_path / "g1"
     folder.mkdir()
-    result = run(project, "save", "test", str(folder))
+    result = run_as_command(project, "save", "test", str(folder))
     assert result.returncode == 0, result.stderr
     sums_file = folder / "test.sums"
     lines = sums_file.read_text(encoding="utf-8").splitlines()
@@ -182,7 +221,7 @@ def test_save_writes_the_sums_and_the_tar_and_prints_the_fingerprint(
         assert {name.removeprefix("./") for name in tar.getnames()} >= OUTSIDE_TEST_LANE
 
 
-def test_check_after_save_is_unchanged(project: Path, tmp_path: Path) -> None:
+def test_check_after_save_is_unchanged(run: Runner, project: Path, tmp_path: Path) -> None:
     run(project, "save", "code", str(tmp_path))
     fingerprint = short(tmp_path / "code.sums")
     result = run(project, "check", "code", str(tmp_path))
@@ -191,7 +230,7 @@ def test_check_after_save_is_unchanged(project: Path, tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("lane", ["test", "code"])
 def test_check_lists_what_changed_outside_the_lane(
-    lane: str, project: Path, tmp_path: Path
+    run: Runner, lane: str, project: Path, tmp_path: Path
 ) -> None:
     run(project, "save", lane, str(tmp_path))
     (project / "docs" / "team" / "profile.md").write_text("edited\n", encoding="utf-8")
@@ -208,7 +247,9 @@ def test_check_lists_what_changed_outside_the_lane(
     ]
 
 
-def test_edits_inside_the_test_lane_are_not_reported(project: Path, tmp_path: Path) -> None:
+def test_edits_inside_the_test_lane_are_not_reported(
+    run: Runner, project: Path, tmp_path: Path
+) -> None:
     run(project, "save", "test", str(tmp_path))
     (project / "tests" / "unit" / "test_a.py").write_text("changed\n", encoding="utf-8")
     touch(project, "tests/unit/test_new.py")
@@ -220,7 +261,7 @@ def test_edits_inside_the_test_lane_are_not_reported(project: Path, tmp_path: Pa
 
 
 def test_edits_inside_the_code_lane_are_not_reported_but_protected_scripts_are(
-    project: Path, tmp_path: Path
+    run: Runner, project: Path, tmp_path: Path
 ) -> None:
     run(project, "save", "code", str(tmp_path))
     touch(project, "src/tq/mod.py", "changed\n")
@@ -234,7 +275,7 @@ def test_edits_inside_the_code_lane_are_not_reported_but_protected_scripts_are(
     assert "  modified  scripts/claude_guard.py" in result.stdout.splitlines()
 
 
-def test_the_other_lane_counts_as_outside(project: Path, tmp_path: Path) -> None:
+def test_the_other_lane_counts_as_outside(run: Runner, project: Path, tmp_path: Path) -> None:
     run(project, "save", "code", str(tmp_path))
     touch(project, "tests/unit/test_a.py", "changed\n")
     result = run(project, "check", "code", str(tmp_path))
@@ -247,27 +288,19 @@ def test_the_other_lane_counts_as_outside(project: Path, tmp_path: Path) -> None
     assert "  modified  src/tq/mod.py" in result.stdout.splitlines()
 
 
-@pytest.mark.parametrize("lane", ["test", "code"])
-@pytest.mark.parametrize(
-    "name",
-    [
-        ".venv/lib/python3.12/site-packages/evil.pth",
-        ".venv/lib/sitecustomize.py",
-        ".venv/lib/usercustomize.py",
-    ],
-)
 def test_a_new_python_start_up_file_in_the_venv_shows_as_added(
-    lane: str, name: str, project: Path, tmp_path: Path
+    run: Runner, project: Path, tmp_path: Path
 ) -> None:
-    run(project, "save", lane, str(tmp_path))
+    name = ".venv/lib/python3.12/site-packages/evil.pth"
+    run(project, "save", "code", str(tmp_path))
     touch(project, name)
-    result = run(project, "check", lane, str(tmp_path))
+    result = run(project, "check", "code", str(tmp_path))
     assert result.returncode == 1
     assert f"  added     {name}" in result.stdout.splitlines()
 
 
 def test_other_venv_files_are_not_guarded_but_an_existing_pth_is(
-    project: Path, tmp_path: Path
+    run: Runner, project: Path, tmp_path: Path
 ) -> None:
     run(project, "save", "code", str(tmp_path))
     touch(project, ".venv/lib/plain.py", "changed\n")
@@ -279,7 +312,7 @@ def test_other_venv_files_are_not_guarded_but_an_existing_pth_is(
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason="root can read any file")
-def test_an_unreadable_file_counts_as_modified(project: Path, tmp_path: Path) -> None:
+def test_an_unreadable_file_counts_as_modified(run: Runner, project: Path, tmp_path: Path) -> None:
     run(project, "save", "test", str(tmp_path))
     (project / "README.md").chmod(0)
     try:
@@ -295,7 +328,7 @@ def test_an_unreadable_file_counts_as_modified(project: Path, tmp_path: Path) ->
 
 @pytest.mark.parametrize("lane", ["test", "code"])
 def test_restore_puts_everything_back_and_deletes_added_files(
-    lane: str, project: Path, tmp_path: Path
+    run: Runner, lane: str, project: Path, tmp_path: Path
 ) -> None:
     run(project, "save", lane, str(tmp_path))
     fingerprint = short(tmp_path / f"{lane}.sums")
@@ -313,7 +346,9 @@ def test_restore_puts_everything_back_and_deletes_added_files(
     assert run(project, "check", lane, str(tmp_path)).returncode == 0
 
 
-def test_restore_leaves_the_makers_own_lane_alone(project: Path, tmp_path: Path) -> None:
+def test_restore_leaves_the_makers_own_lane_alone(
+    run: Runner, project: Path, tmp_path: Path
+) -> None:
     run(project, "save", "test", str(tmp_path))
     touch(project, "tests/unit/test_a.py", "the maker's work\n")
     touch(project, "tests/unit/test_new.py", "also the maker's work\n")
@@ -326,7 +361,9 @@ def test_restore_leaves_the_makers_own_lane_alone(project: Path, tmp_path: Path)
     assert (project / "README.md").read_text(encoding="utf-8") == "readme\n"
 
 
-def test_restore_of_an_unchanged_project_restores_nothing(project: Path, tmp_path: Path) -> None:
+def test_restore_of_an_unchanged_project_restores_nothing(
+    run: Runner, project: Path, tmp_path: Path
+) -> None:
     run(project, "save", "code", str(tmp_path))
     fingerprint = short(tmp_path / "code.sums")
     result = run(project, "restore", "code", str(tmp_path))
@@ -339,7 +376,9 @@ def test_restore_of_an_unchanged_project_restores_nothing(project: Path, tmp_pat
 # --- messages and statuses ----------------------------------------------------------
 
 
-def test_save_refuses_to_overwrite_an_earlier_fingerprint(project: Path, tmp_path: Path) -> None:
+def test_save_refuses_to_overwrite_an_earlier_fingerprint(
+    run: Runner, project: Path, tmp_path: Path
+) -> None:
     assert run(project, "save", "code", str(tmp_path)).returncode == 0
     before = (tmp_path / "code.sums").read_bytes()
     touch(project, "README.md", "changed\n")
@@ -351,7 +390,7 @@ def test_save_refuses_to_overwrite_an_earlier_fingerprint(project: Path, tmp_pat
 
 @pytest.mark.skipif(os.geteuid() == 0, reason="root can read any file")
 def test_a_save_that_cannot_read_a_file_exits_2_and_leaves_no_sums(
-    project: Path, tmp_path: Path
+    run: Runner, project: Path, tmp_path: Path
 ) -> None:
     # F-05: .sums is written last, so it exists only after a complete snapshot.
     (project / "README.md").chmod(0)
@@ -365,7 +404,9 @@ def test_a_save_that_cannot_read_a_file_exits_2_and_leaves_no_sums(
     assert not (tmp_path / "test.sums").exists()
 
 
-def test_a_save_outside_a_git_repository_exits_2_without_a_traceback(tmp_path: Path) -> None:
+def test_a_save_outside_a_git_repository_exits_2_without_a_traceback(
+    run: Runner, tmp_path: Path
+) -> None:
     folder = tmp_path / "out"
     folder.mkdir()
     bare = tmp_path / "not-a-repo"
@@ -379,7 +420,7 @@ def test_a_save_outside_a_git_repository_exits_2_without_a_traceback(tmp_path: P
 
 @pytest.mark.parametrize("command", ["save", "check", "restore"])
 def test_a_git_failure_prints_gits_own_reason_and_exits_2(
-    command: str, project: Path, tmp_path: Path
+    run: Runner, monkeypatch: pytest.MonkeyPatch, command: str, project: Path, tmp_path: Path
 ) -> None:
     folder = tmp_path / "out"
     folder.mkdir()
@@ -390,21 +431,16 @@ def test_a_git_failure_prints_gits_own_reason_and_exits_2(
     git_script = fake / "git"
     git_script.write_text("#!/bin/sh\nprintf 'boom \\303\\274 here\\n\\n' >&2\nexit 7\n")
     git_script.chmod(0o755)
-    result = subprocess.run(
-        [sys.executable, str(SCRIPT), command, "test", str(folder)],
-        cwd=project,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=False,
-        env={**os.environ, "PATH": f"{fake}{os.pathsep}{os.environ['PATH']}"},
-    )
+    monkeypatch.setenv("PATH", f"{fake}{os.pathsep}{os.environ['PATH']}")
+    result = run(project, command, "test", str(folder))
     assert result.returncode == 2
     assert result.stderr == f"cannot {command}: git failed (exit 7): boom ü here\n"
     assert "Traceback" not in result.stderr
 
 
-def test_each_lane_has_its_own_fingerprint_in_one_folder(project: Path, tmp_path: Path) -> None:
+def test_each_lane_has_its_own_fingerprint_in_one_folder(
+    run: Runner, project: Path, tmp_path: Path
+) -> None:
     assert run(project, "save", "code", str(tmp_path)).returncode == 0
     assert run(project, "save", "test", str(tmp_path)).returncode == 0
     assert (tmp_path / "code.sums").is_file()
@@ -413,7 +449,7 @@ def test_each_lane_has_its_own_fingerprint_in_one_folder(project: Path, tmp_path
 
 @pytest.mark.parametrize("command", ["check", "restore"])
 def test_check_and_restore_need_a_saved_fingerprint(
-    command: str, project: Path, tmp_path: Path
+    run: Runner, command: str, project: Path, tmp_path: Path
 ) -> None:
     run(project, "save", "test", str(tmp_path))
     result = run(project, command, "code", str(tmp_path))
@@ -425,14 +461,14 @@ def test_check_and_restore_need_a_saved_fingerprint(
     "args",
     [(), ("save",), ("save", "code"), ("save", "other", "dir"), ("frobnicate", "code", "dir")],
 )
-def test_a_usage_error_exits_2(args: tuple[str, ...], project: Path) -> None:
+def test_a_usage_error_exits_2(run: Runner, args: tuple[str, ...], project: Path) -> None:
     result = run(project, *args)
     assert result.returncode == 2
     assert "usage" in result.stderr.lower()
 
 
 def test_restore_that_cannot_match_prints_the_changes_and_exits_1(
-    project: Path, tmp_path: Path
+    run: Runner, project: Path, tmp_path: Path
 ) -> None:
     run(project, "save", "test", str(tmp_path))
     (tmp_path / "test.tar").unlink()

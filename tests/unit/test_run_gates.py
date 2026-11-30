@@ -81,6 +81,11 @@ def test_the_gate_names_are_the_short_names_of_the_report() -> None:
     ]
 
 
+def test_the_pytest_gate_runs_on_parallel_workers() -> None:
+    (gate,) = [gate for gate in GATES if gate.name == run_gates.PYTEST]
+    assert "--numprocesses=auto" in gate.argv
+
+
 # --- one gate ---------------------------------------------------------------------
 
 
@@ -113,8 +118,8 @@ def test_a_gate_runs_in_the_given_directory_with_the_callers_environment(
 
 
 def test_the_time_of_a_gate_is_measured(tmp_path: Path) -> None:
-    slow = run_gate(py("g", "import time; time.sleep(0.3)"), tmp_path, tmp_path / "g.log")
-    assert 0.25 <= slow.seconds < 5
+    slow = run_gate(py("g", "import time; time.sleep(0.1)"), tmp_path, tmp_path / "g.log")
+    assert 0.08 <= slow.seconds < 5
 
 
 def test_a_gate_that_cannot_start_fails_with_a_message_and_a_log(tmp_path: Path) -> None:
@@ -161,8 +166,10 @@ def test_a_gate_that_cannot_start_does_not_stop_the_others_from_reporting(tmp_pa
 
 
 def test_the_results_come_in_the_given_order_and_each_gate_is_logged(tmp_path: Path) -> None:
-    slow = py("slow", "import time; time.sleep(0.4); print('slow')")
-    gates = [ok("first", "one"), slow, fail("third", "three"), ok("fourth", "four")]
+    # "slow" ends only after "fourth" has: no bound on how fast the machine is.
+    slow = py("slow", WAIT + "wait_for('fourth.done')\nprint('slow')")
+    fourth = py("fourth", "open('fourth.done', 'w').close(); print('four')")
+    gates = [ok("first", "one"), slow, fail("third", "three"), fourth]
     (tmp_path / "logs").mkdir()
     results = run_all(gates, tmp_path, tmp_path / "logs")
     assert [r.gate.name for r in results] == ["first", "slow", "third", "fourth"]
@@ -180,7 +187,7 @@ def test_the_first_gate_runs_alone_and_before_the_others(tmp_path: Path) -> None
     first = py(
         "first",
         WAIT
-        + "import time; time.sleep(0.4)\n"
+        + "import time; time.sleep(0.2)\n"
         + "if any(n.startswith('started-') for n in os.listdir('.')): sys.exit(1)\n"
         + "open('first.done', 'w').close()\n",
     )

@@ -593,3 +593,11 @@ $ tq watch --once
 $ tq watch --once
 ! tq: Cannot write the task data in <ANY>: check that you may write to that folder and the files in it.
 [exit 1]
+
+## QA-152 A mistake typed to add is reported at once under a write lock on a newer database [storage, concurrency, errors, add]
+- origin: R-26, README "Order of errors" (add checks the title before it opens the task database, so a mistake is reported even when the database cannot be used) and specs failure-reporting (a newer database is refused naming its file, at once). Explored in qa/scratch/r26-newer-lock.md (QA-901). The check must not wait for the lock, so a blank title gives its own message and never the busy line
+@db newer
+@lock 6
+$ tq add "   "
+! tq: A title is required.
+[exit 1]

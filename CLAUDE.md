@@ -17,7 +17,9 @@ uv sync
 uv run ruff check --no-cache
 uv run ruff format --check --no-cache
 uv run mypy                    # src/ and scripts/, strict
-uv run pytest --cov            # fails under 100% branch coverage of src/ and scripts/
+uv run pytest --cov --numprocesses=auto --dist=loadfile
+                               # parallel workers (ADR-26); fails under 100% branch
+                               # coverage of src/ and scripts/
 uv run python scripts/check_traceability.py
 openspec validate --all --strict
 ```

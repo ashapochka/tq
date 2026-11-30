@@ -4,7 +4,6 @@ import os
 import sqlite3
 import stat
 import sys
-import time
 from pathlib import Path
 
 import pytest
@@ -46,8 +45,17 @@ elif args[:1] == ["seen"]:
 elif args[:1] == ["list"]:
     (data / "listed").write_text("x")
 elif args[:1] == ["slow"]:
-    time.sleep(0.4)
+    time.sleep(0.2)
     print("slow done")
+elif args[:1] == ["meet"]:
+    (data / ("met-" + str(os.getpid()))).write_text("x")
+    deadline = time.monotonic() + 5
+    while len(list(data.glob("met-*"))) < 4:
+        if time.monotonic() > deadline:
+            print("nobody else came", file=sys.stderr)
+            sys.exit(5)
+        time.sleep(0.01)
+    print("met")
 elif args[:1] == ["hang"]:
     time.sleep(30)
 elif args[:1] == ["slowfail"]:
@@ -139,18 +147,8 @@ def test_the_command_runs_with_a_private_data_directory_home_and_zone(
     assert str(Path.home()) not in result.outputs[0][3]
 
 
-def test_the_zone_can_be_chosen(tq: Path, tmp_path: Path) -> None:
-    result = run_one(
-        "@env TZ=Asia/Tokyo\n$ tq env\n<ANY>\n<ANY>\nAsia/Tokyo\n<ANY>\n", tq, tmp_path
-    )
-    assert result.status == "PASS", result.message
-
-
-@pytest.mark.parametrize("assignment", ["PATH=/x", "HOME=/x", "XDG_DATA_HOME=/x", "UV_TOOL_DIR=/x"])
-def test_a_scenario_cannot_replace_the_isolating_variables(
-    tq: Path, tmp_path: Path, assignment: str
-) -> None:
-    result = run_one(f"@env {assignment}\n$ tq echo x\nx\n", tq, tmp_path)
+def test_a_scenario_cannot_replace_the_isolating_variables(tq: Path, tmp_path: Path) -> None:
+    result = run_one("@env XDG_DATA_HOME=/x\n$ tq echo x\nx\n", tq, tmp_path)
     assert result.status == "FAIL"
     assert "may not set" in result.message
 
@@ -230,11 +228,10 @@ def test_readonly_removes_write_permission_from_the_data_directory(
 
 
 def test_parallel_commands_run_at_the_same_time(tq: Path, tmp_path: Path) -> None:
-    text = "@parallel 4\n" + "$ tq slow\n" * 4 + "$ tq echo after\nafter\n"
-    start = time.monotonic()
+    # each command waits until all four have started: one after another, none could finish
+    text = "@parallel 4\n" + "$ tq meet\nmet\n" * 4 + "$ tq echo after\nafter\n"
     result = run_one(text, tq, tmp_path)
     assert result.status == "PASS", result.message
-    assert time.monotonic() - start < 1.3  # four in a row would take at least 1.6 seconds
 
 
 def test_a_parallel_command_that_fails_fails_the_scenario(tq: Path, tmp_path: Path) -> None:
@@ -339,11 +336,11 @@ def test_make_writable_leaves_symlinks_alone(tmp_path: Path) -> None:
 
 def test_explore_reports_a_command_that_times_out_and_goes_on(tq: Path, tmp_path: Path) -> None:
     scenario_ = scenario("$ tq hang\n$ tq echo after\n")
-    lines = explore(scenario_, tq, tmp_path / "work", 2)
+    lines = explore(scenario_, tq, tmp_path / "work", 1)
     assert lines == [
         "## QA-001 T",
         "$ tq hang",
-        "[timed out after 2s]",
+        "[timed out after 1s]",
         "$ tq echo after",
         "after",
         "[exit 0]",

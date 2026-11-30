@@ -226,6 +226,14 @@ items: which change each one goes to, in what order, and which are parked.
 - why: D-13 was found by QA R-25 and fixed in settle-database-failures (the schema version is now checked before the switch to write-ahead-log mode); its scenario QA-149 passed in the scripted pass of the fixes task, but the QA engineer has not yet verified the fix; the next QA run checks QA-149 and marks D-13 `verified`, then this item closes
 - added: 2026-11-30
 
+### B-98 Area test sets in the `green` task, with a full gate at VERIFY (ADR-26 step 2)
+- kind: tooling
+- trigger: parked at speed-up-test-suite (L-49); comes back when the gate's pytest line is above 30 s as the median of 3 runs, or a time box overruns on the gate (ADR-26, decision 3)
+- estimate: large, $18-32, 40-80 min; about 40 test files moved into `tests/product`, `tests/tooling`, `tests/records` and `tests/shared`, a set selector beside `scripts/flow_steps.py`, a full gate step in `verify`, the profile's watched paths
+- origin: speed-up-test-suite, architect decide (B-78, F-02), 2026-11-30
+- why: the user asked for test sets that run only when their own area changes (B-78, 2026-11-29); ADR-26 adopted parallel workers first (66.7 s to about 15 s) and set this step's trigger; merged from architect F-02 (product tests import `qa_lib.old_database`): put `test_old_database.py` in the shared set and map `scripts/qa_lib/old_database.py` to the product set too
+- added: 2026-11-30
+
 ## Done
 
 ### B-68 Give a damaged task database its own scenario and advice

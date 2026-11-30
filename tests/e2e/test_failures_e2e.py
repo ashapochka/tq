@@ -26,11 +26,11 @@ needs_permissions = pytest.mark.skipif(
 )
 
 HOLD_LOCK = """
-import sqlite3, sys, time
+import sqlite3, sys
 lock = sqlite3.connect(sys.argv[1], isolation_level=None)
 lock.execute("BEGIN IMMEDIATE")
 print("locked", flush=True)
-time.sleep(float(sys.argv[2]))
+sys.stdin.read()  # holds the lock until the test closes this input
 lock.execute("ROLLBACK")
 """
 
@@ -148,7 +148,8 @@ def test_a_data_location_that_cannot_be_opened_is_reported(
 def test_a_lock_held_past_the_real_timeout(tq: Run, folder: Path) -> None:
     assert tq("add", "existing").returncode == 0
     holder = subprocess.Popen(
-        [sys.executable, "-c", HOLD_LOCK, str(folder / SETTINGS.database_file), "7"],
+        [sys.executable, "-c", HOLD_LOCK, str(folder / SETTINGS.database_file)],
+        stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         text=True,
     )
@@ -161,6 +162,8 @@ def test_a_lock_held_past_the_real_timeout(tq: Run, folder: Path) -> None:
         assert time.monotonic() - started >= SETTINGS.busy_timeout_seconds
         assert "busy" in line
     finally:
+        if holder.stdin is not None:
+            holder.stdin.close()
         holder.wait(timeout=15)
         if holder.stdout is not None:
             holder.stdout.close()
@@ -222,9 +225,12 @@ def test_the_seeded_database_is_a_real_task_database(folder: Path) -> None:
 def test_a_short_list_into_head_ends_normally(
     tq_executable: Path, tq_env: dict[str, str], folder: Path
 ) -> None:
-    # 200 lines fit in the pipe's buffer, so tq has finished writing before head leaves.
+    # Python writes to a pipe in 8192-byte chunks. The list must fit in one chunk, so tq
+    # writes once, before head can leave; a longer list could meet a closed pipe (141).
     folder.mkdir(parents=True)
-    seed_active_tasks(folder / SETTINGS.database_file, 200)
+    seed_active_tasks(folder / SETTINGS.database_file, 20)
+    listing = subprocess.run([str(tq_executable), "list"], env=tq_env, capture_output=True)
+    assert 0 < len(listing.stdout) < 4096  # well under one 8192-byte write
     result = subprocess.run(
         ["bash", "-o", "pipefail", "-c", f"'{tq_executable}' list | head -1"],
         env=tq_env,

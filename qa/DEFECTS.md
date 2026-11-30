@@ -149,7 +149,7 @@ rules are in `qa/README.md`; `tests/unit/test_qa_files.py` checks them.
 
 ### D-13 A newer database under another program's write lock reports "busy" for list and add
 - severity: wrong
-- status: fixed
+- status: verified
 - found: working-tree
 - repro: a database made by a newer tq, while another program holds the write lock for 6 seconds: `tq list` and `tq add x` (QA-149 holds this state with `@db newer`, `@lock 6` and the two commands; the runner's newer database is not in write-ahead-log mode, see below). `tq watch --once` in the same state is not affected (QA-150)
 - expected: at once, the newer-version line of settle-database-failures: `tq: The task database <file> was made by a newer version of tq (schema 1000; this version understands up to 3). Upgrade this program instead of using the file.`, exit 1, and no wait (failure-reporting: every command that uses a newer database prints that line; design D3: the version is read before any lock)
@@ -157,4 +157,4 @@ rules are in `qa/README.md`; `tests/unit/test_qa_files.py` checks them.
 - scenario: QA-149
 - fixed-in: settle-database-failures
 - commits: a0ff64143f53fcd30b45bd3496f342e1a6016585
-- deferred: B-97
+- verified: R-26 (2026-11-30, working tree on c56b9fa, installed command): QA-149 passes (`tq list` and `tq add x` print the newer-version line with the database file's path and exit 1, and no busy line, under a 6-second lock; passed in the whole-pack run and in four runs by ID), QA-150 (`tq watch --once`) passes, and the explore QA-902 to QA-908 (qa/scratch/r26-newer-lock.md) shows the same line for every changing command and view under the lock, after a 2- or 3-second lock, and at once for `tq watch --once`. A 6-second lock is longer than the 5-second busy timeout, so the busy line would have shown had the command waited; the runner does not time the command, so "at once" is shown by the output, not measured. The write-ahead-log hypothesis is not checked: no runner state reaches a newer database in that mode

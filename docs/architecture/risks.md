@@ -99,7 +99,7 @@ says `without a commit` in its mitigation and needs no commits line.
 - impact: medium
 - since: 2026-11-28, review-test-suite
 - statement: If each change keeps adding about 200 tests and 3 s to a serial suite, then the gate passes 90 s within about a dozen changes, and makers and the Lead overrun their time boxes, for the lifecycle's turnaround.
-- mitigation: reduce: parallel workers (B-78), lowest-layer assignment (B-75), scripts tested in-process (B-80)
+- mitigation: reduce: parallel workers in the gate command (ADR-26 step 1, done in speed-up-test-suite: 66.7 s to about 15 s); area sets in green on ADR-26's trigger (step 2, B-98); lowest-layer assignment (B-75)
 - owner: solution architect
 - review: when the gate's pytest line exceeds 60 s, or a maker run overruns on the gate
 - links: ADR-18, B-67
@@ -191,3 +191,14 @@ says `without a commit` in its mitigation and needs no commits line.
 - owner: solution architect
 - review: when a change raises the schema version, or a user reports reminders missing after an upgrade
 - links: QS-08, ADR-14, ADR-06
+
+## RK-17 Parallel workers expose tests that share state or time bounds
+- status: open
+- likelihood: medium
+- impact: medium
+- since: 2026-11-30, speed-up-test-suite
+- statement: If a test depends on a shared file, process or wall-clock bound that holds only when tests run one at a time, then the gate fails at random under `--numprocesses=auto`, and makers and the Lead rerun it or overrun their time boxes, against QS-05 for the lifecycle's turnaround.
+- mitigation: reduce: speed-up-test-suite ran the gate three times under workers and fixed the one flaky test it found (a pipe race); the shortened waits bound by a handshake where the test allows it; every data home is in its own tmp_path; a flaky test is fixed, never retried (`.claude/rules/testing.md`)
+- owner: solution architect
+- review: when a gate run fails and passes on rerun with no change, or when pytest-xdist, pytest-cov or coverage is upgraded in `uv.lock`
+- links: QS-05, ADR-18, ADR-26, B-78, B-79

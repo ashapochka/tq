@@ -47,7 +47,8 @@ GATE_COMMAND = ("uv", "run", "python", "scripts/run_gates.py")
 _BASH = (
     "may only run the gates with their reading options (uv run pytest with "
     "-q, -v, -x, -s, -l, -k, -m, -r..., --tb=, --maxfail=, --durations=, --cov, --no-cov, "
-    "--lf, --ff; uv run ruff check --no-cache; uv run ruff format --check or --diff; "
+    "--lf, --ff, --numprocesses=, --dist=loadfile; uv run ruff check --no-cache; "
+    "uv run ruff format --check or --diff; "
     "uv run mypy; uv run ruff check --fix or uv run ruff format on paths inside the lane; "
     "uv run python scripts/check_traceability.py --all or --change), "
     "uv run python scripts/run_gates.py with no options, read-only git, and git mv, "
@@ -95,9 +96,10 @@ _GATES: dict[tuple[str, ...], tuple[frozenset[str], tuple[str, ...]]] = {
                 "--no-cov",
                 "--lf",
                 "--ff",
+                "--dist=loadfile",  # the gate's own distribution, word for word (ADR-26)
             }
         ),
-        ("-r", "--tb=", "--maxfail=", "--durations="),
+        ("-r", "--tb=", "--maxfail=", "--durations=", "--numprocesses="),
     ),
     _CHECK: (
         frozenset({"--no-cache", "--statistics", "--show-fixes"}),

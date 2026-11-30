@@ -50,7 +50,7 @@ GATES = (
     Gate("ruff check", ("uv", "run", "ruff", "check", "--no-cache")),
     Gate("ruff format --check", ("uv", "run", "ruff", "format", "--check", "--no-cache")),
     Gate("mypy", ("uv", "run", "mypy")),
-    Gate(PYTEST, ("uv", "run", "pytest", "--cov")),
+    Gate(PYTEST, ("uv", "run", "pytest", "--cov", "--numprocesses=auto", "--dist=loadfile")),
     Gate("traceability", ("uv", "run", "python", "scripts/check_traceability.py")),
     Gate("openspec validate", ("openspec", "validate", "--all", "--strict")),
 )

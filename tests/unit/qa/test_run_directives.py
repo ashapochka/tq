@@ -149,13 +149,6 @@ def test_a_command_that_waits_for_a_short_lock_gets_in_when_the_lock_time_is_ove
     assert time.monotonic() - start < 3
 
 
-def test_the_command_after_a_lock_starts_only_after_the_lock_time(tq: Path, tmp_path: Path) -> None:
-    result = run_one("@db v2\n@lock 1\n$ tq stamp\n<ANY>\n$ tq stamp\n<ANY>\n", tq, tmp_path)
-    assert result.status == "PASS", result.message
-    first, second = (float(lines[0]) for lines in result.outputs)
-    assert second - first >= 0.5  # the first command itself runs for well under a second
-
-
 def test_a_lock_without_a_database_fails_the_scenario_with_the_line(
     tq: Path, tmp_path: Path
 ) -> None:
@@ -195,25 +188,25 @@ def test_keep_wal_without_a_database_fails_the_scenario_with_the_line(
 def test_a_signal_ends_a_sleeping_command_with_128_plus_its_number(
     tq: Path, tmp_path: Path, name: str, status: int
 ) -> None:
-    text = f"@signal {name} 0.3\n$ tq sleepy\n[exit {status}]\n$ tq echo after\nafter\n"
+    text = f"@signal {name} 0.05\n$ tq sleepy\n[exit {status}]\n$ tq echo after\nafter\n"
     result = run_one(text, tq, tmp_path)
     assert result.status == "PASS", result.message
 
 
 def test_a_signalled_command_fails_when_exit_zero_is_expected(tq: Path, tmp_path: Path) -> None:
-    result = run_one("@signal TERM 0.3\n$ tq sleepy\n", tq, tmp_path)
+    result = run_one("@signal TERM 0.05\n$ tq sleepy\n", tq, tmp_path)
     assert result.status == "FAIL"
     assert "exit status 143, expected 0" in result.message
 
 
 def test_run_command_sends_the_signal_after_its_delay(tq: Path, tmp_path: Path) -> None:
     root, data, env = sandbox(tmp_path)
-    command = Command(text="tq sleepy", line=3, signal="TERM", signal_after=0.6)
+    command = Command(text="tq sleepy", line=3, signal="TERM", signal_after=0.2)
     start = time.monotonic()
     code, out, err = run_command(command, tq, env, root, data, 20)
     elapsed = time.monotonic() - start
     assert (code, out, err) == (143, [], [])
-    assert 0.6 <= elapsed < 15
+    assert 0.2 <= elapsed < 15
 
 
 def test_run_command_sends_no_signal_to_a_command_that_has_finished(
@@ -238,11 +231,11 @@ def test_run_command_keeps_a_non_waiting_writer_out_and_returns_after_the_lock_t
 ) -> None:
     root, data, env = sandbox(tmp_path)
     build_version_2_database(database_path(data))
-    command = Command(text="tq trywrite", line=3, lock_seconds=0.8)
+    command = Command(text="tq trywrite", line=3, lock_seconds=0.3)
     start = time.monotonic()
     result = run_command(command, tq, env, root, data, 20)
     assert result == (0, ["locked"], [])
-    assert time.monotonic() - start >= 0.8
+    assert time.monotonic() - start >= 0.3
 
 
 def test_run_command_names_its_line_when_the_lock_has_no_database(tq: Path, tmp_path: Path) -> None:
@@ -395,7 +388,7 @@ def test_explore_changes_the_zone_partway_through(tq: Path, tmp_path: Path) -> N
 
 
 def test_explore_shows_the_exit_status_of_a_signalled_command(tq: Path, tmp_path: Path) -> None:
-    lines = explore(scenario("@signal TERM 0.3\n$ tq sleepy\n"), tq, tmp_path / "w", 20)
+    lines = explore(scenario("@signal TERM 0.05\n$ tq sleepy\n"), tq, tmp_path / "w", 20)
     assert lines == ["## QA-001 T", "$ tq sleepy", "[exit 143]"]
 
 

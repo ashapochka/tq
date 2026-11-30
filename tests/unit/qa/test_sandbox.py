@@ -216,7 +216,7 @@ def test_a_writer_that_waits_gets_in_after_the_lock_time_while_the_block_still_r
 ) -> None:
     """F-01: the lock is released on time, not when the block ends."""
     db = make_database(tmp_path)
-    with held_write_lock(db, 0.5):
+    with held_write_lock(db, 0.3):
         writer = sqlite3.connect(db, timeout=5, isolation_level=None)
         start = time.monotonic()
         try:
@@ -225,7 +225,7 @@ def test_a_writer_that_waits_gets_in_after_the_lock_time_while_the_block_still_r
             writer.execute("ROLLBACK")
         finally:
             writer.close()
-    assert 0.2 <= waited < 3
+    assert 0.1 <= waited < 3
 
 
 def test_a_held_lock_still_lets_a_reader_read(tmp_path: Path) -> None:
@@ -237,9 +237,9 @@ def test_a_held_lock_still_lets_a_reader_read(tmp_path: Path) -> None:
 def test_leaving_the_lock_waits_for_the_rest_of_its_time(tmp_path: Path) -> None:
     db = make_database(tmp_path)
     start = time.monotonic()
-    with held_write_lock(db, 0.6):
+    with held_write_lock(db, 0.2):
         pass  # the block is instant; leaving must still wait
-    assert time.monotonic() - start >= 0.6
+    assert time.monotonic() - start >= 0.2
 
 
 def test_the_lock_changes_nothing_in_the_database(tmp_path: Path) -> None:

@@ -134,4 +134,19 @@ Approved by the user on 2026-11-26:
 - Fix in-scope review findings without asking; escalate the rest.
 - Change agent tiers within the guardrails by the retro rules.
 
+Approved by the user on 2026-11-30, for wave 4 only (L-51):
+
+- The Lead approves G1 and accepts G2 of each wave-4 change itself, against a full
+  acceptance report, and closes it. For wave-4 changes this replaces the stops after the G1
+  brief and the acceptance report, and the "shown" condition of CLOSE (`change-lifecycle`):
+  the Lead writes the G1 brief and `acceptance.md` as usual, ends `acceptance.md` with the
+  line `Accepted by the Lead under L-51.`, and closes. The Lead's acceptance also accepts
+  the change's proposed ADRs and register entries, as "accept" does.
+- An escalation that is reversible and inside the wave takes the Lead's recommendation and
+  is listed in the acceptance report under a `## Decisions made for you` section, right
+  after `## Decisions for you`, each with the recommendation taken and why. Any other
+  escalation stops the run: the Lead shows it with its recommendation (under
+  `## Decisions for you` in that change's acceptance report once one is written; otherwise
+  in a short message naming the change and its phase) and waits for the user.
+
 Push stays on request only.

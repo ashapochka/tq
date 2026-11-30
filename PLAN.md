@@ -14,7 +14,7 @@ at the close of settle-database-failures.
 - **To do:** 7 changes, $123-227 and 197-460 minutes from G1 to G2, PROPOSE not included.
 - **Open defect:** D-13 (wrong), fixed in settle-database-failures; QA verifies it at the
   next QA run (B-97, in polish-cli-wording at the latest).
-- **Parked:** 5 items, each with when it comes back.
+- **Parked:** 6 items, each with when it comes back.
 - **Watch:** the gate's `pytest --cov` run reached 60 to 66 s in settle-database-failures,
   so the rule fired: speed-up-test-suite is next, ahead of the rest of wave 3. The other
   wave 4 rows keep their place.
@@ -60,7 +60,7 @@ Each row also starts early if the gate's `pytest --cov` run reaches 60 s.
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 8 | speed-up-test-suite | B-78, B-79, B-80, B-81 | next | large | 26-46 | 40-90 | Parallel test workers and test sets that run only when their own area changes (an ADR first), shorter real waits, scripts tested in-process |
+| 8 | speed-up-test-suite | B-78, B-79, B-80, B-81 | in progress (2026-11-30) | large | 26-46 | 40-90 | Parallel test workers in a full gate (ADR-26; area sets parked as B-98), shorter real waits, scripts tested in-process |
 | 9 | slim-test-layers | B-75, B-82, B-83 | planned | large | 18-32 | 25-60 | Each check at the lowest layer that can make it, the duplicated end-to-end tests cut, the guard tables trimmed, the weak tests made able to fail |
 | 10 | tidy-test-support | B-77, B-48, B-96 | planned | medium | 13-26 | 30-70 | One shared CLI runner, git helper, QA fakes and hook payloads; layer tests that check the allowed edges |
 | 11 | improve-qa-runner | B-92 | planned | medium | 10-18 | 30-60 | The QA runner gives a command a pseudo-terminal, makes a database of N tasks and writes IDs of N digits |
@@ -74,6 +74,7 @@ Each row also starts early if the gate's `pytest --cov` run reaches 60 s.
 | B-73 | ADR-23's level 2: an engine that also starts the agents | retro R-06, if BUILD is still above four Lead calls per task group |
 | B-84 | The maker guard allows `git ls-files` and `pytest --collect-only` | a change's test-engineer runs average more than one denied call each |
 | B-90 | The code reviewer reads far more than its diff | retro R-06, with the run figures (its 1 USD trigger fired at reopen-and-purge) |
+| B-98 | Area test sets in the `green` task, with a full gate at VERIFY (ADR-26 step 2) | the gate's pytest line is above 30 s as the median of 3 runs, or a time box overruns on the gate |
 
 ## Not yet placed
 

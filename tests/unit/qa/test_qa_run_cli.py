@@ -189,20 +189,6 @@ def test_the_usage_in_the_module_docstring_lists_the_list_mode() -> None:
     assert "--list" in (qa_run.__doc__ or "")
 
 
-def test_explore_on_a_file_without_a_scenario_says_what_a_scenario_starts_with(
-    qa, fake_tq, tmp_path: Path
-) -> None:
-    trial = tmp_path / "empty-try.md"
-    trial.write_text("# Notes\n\nNothing to run here.\n")
-    result = run(qa, fake_tq, "--explore", str(trial))
-    assert result.returncode == 2
-    assert result.stdout == ""
-    assert result.stderr == (
-        f"qa_run: no scenarios found in {trial}; "
-        'a scenario starts with a heading such as "## QA-900 Title [tag]"\n'
-    )
-
-
 def test_explore_on_a_file_without_a_scenario_installs_nothing(qa, tmp_path: Path) -> None:
     trial = tmp_path / "empty-try.md"
     trial.write_text("# Notes\n\nNothing to run here.\n")

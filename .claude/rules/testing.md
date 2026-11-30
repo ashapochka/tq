@@ -29,3 +29,10 @@ installed `tq` run as a subprocess). Shared steps and helpers are in
   is removed, not excluded.
 - A test that runs a script as a subprocess with `env=` keeps `**os.environ` in it,
   or coverage cannot follow the run.
+- A script that runs as a command (it has an `if __name__ == "__main__":` guard) is tested
+  in-process through its `main(argv)` or the functions it calls. It runs as a subprocess
+  only where a real process is the check: one test that proves it runs as a command, and
+  for a hook, its reading of standard input in each mode.
+- Tests run on parallel workers in the gate (ADR-26): a test owns its files under
+  `tmp_path` and bounds a wait by a handshake, not by how fast the machine is. A test that
+  fails at random under workers is fixed, never rerun or retried by a plugin (RK-17).

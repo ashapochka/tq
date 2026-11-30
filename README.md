@@ -238,13 +238,17 @@ gate: all of them must pass before a change is considered done.
 | What | Command |
 |---|---|
 | Install dependencies | `uv sync` |
-| Lint | `uv run ruff check` |
-| Formatting | `uv run ruff format --check` |
+| Lint | `uv run ruff check --no-cache` |
+| Formatting | `uv run ruff format --check --no-cache` |
 | Types (strict, `src/` and `scripts/`) | `uv run mypy` |
-| All tests, with coverage (fails under 100% of `src/` and `scripts/`) | `uv run pytest --cov` |
+| All tests, with coverage (fails under 100% of `src/` and `scripts/`) | `uv run pytest --cov --numprocesses=auto --dist=loadfile` |
 | One layer of tests | `uv run pytest -m unit`, `-m behavior` or `-m e2e` |
 | Spec-to-test traceability | `uv run python scripts/check_traceability.py` |
+| Spec validation (strict) | `openspec validate --all --strict` |
 | Install the command on your PATH | `uv tool install .` |
+
+`uv run python scripts/run_gates.py` runs every gate at once and prints one line per gate
+(status, time, summary); it exits 0 only when all of them pass.
 
 Conventions for contributors and for Claude Code are in `CLAUDE.md` and
 `.claude/rules/`; this README stays the single copy of the package tree. `STRUCTURE.md`

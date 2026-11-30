@@ -61,3 +61,4 @@ rewritten.
 | [ADR-23](decisions/23-workflow-engine.md) | The workflow's scripted steps run as named tasks in one repository script; the Lead still starts the agents | accepted | 2026-11-28 |
 | [ADR-24](decisions/24-purge-from-bin.md) | Purge erases tasks in the bin for good, after a question or --yes; IDs are never reused and rm still moves to the bin | accepted | 2026-11-29 |
 | [ADR-25](decisions/25-command-texts-in-cli.md) | A command's own parser and texts may live in its `cli` module; texts shared by several commands stay in `render` | accepted | 2026-11-29 |
+| [ADR-26](decisions/26-parallel-full-gate.md) | The gate runs every test on parallel workers; every gate run is a full run, and area test sets never stand in for it | accepted | 2026-11-30 |

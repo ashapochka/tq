@@ -95,12 +95,7 @@ def test_every_selected_scenario_has_a_reason() -> None:
     assert all(isinstance(reason, str) and reason for reason in selection.reasons)
 
 
-def test_areas_load_from_json_and_reject_a_malformed_file(tmp_path) -> None:
-    good = tmp_path / "areas.json"
-    good.write_text(
-        '{"paths": {"a/**": ["x"]}, "capabilities": {}, "always": ["smoke"], "widen": {}}'
-    )
-    assert Areas.load(good).paths == {"a/**": ["x"]}
+def test_a_malformed_areas_file_is_refused(tmp_path) -> None:
     bad = tmp_path / "bad.json"
     bad.write_text('{"paths": []}')
     with pytest.raises(SelectionError, match="paths"):

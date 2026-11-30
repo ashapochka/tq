@@ -77,7 +77,7 @@ before and after your run, and a run that changed any of them is void.
 
 A hook limits your Bash to the gates (profile: Gates) with their reading options only:
 the test run with a selection (paths, test ids, `-k`, `-m`) and terminal options (`-q`,
-`-v`, `-x`, `-r...`, `--tb=`, `--cov`, `--no-cov`, `--lf`), the linter with `--no-cache` (and `--fix` on files in your lane),
+`-v`, `-x`, `-r...`, `--tb=`, `--cov`, `--no-cov`, `--lf`, and the gate's `--numprocesses=` and `--dist=loadfile`), the linter with `--no-cache` (and `--fix` on files in your lane),
 the formatter with `--check` (or without it, on files in your lane), the type checker, and the traceability check, plus
 read-only `git` (`diff`, `log`, `show`, `status`), and one read-only search command: `grep`, `find` (without `-exec`, `-delete` or `-fprint`), `ls`, `cat`, `head`, `tail` (without `-f`) or `wc`, with every shell character of a pattern (`|`, `(`, `)`, `{`, `}`, `$`, `;`, `&`, `<`, `>`, a backtick, `"` or `\`) inside single quotes, as in `grep -rn 'def \|class' <folder>`. Any other option is denied. The dependency sync and the spec validation are the Lead's. Run each command as one
 plain command from the project directory, with no pipes, redirects, `&&`, `;`, `$` or

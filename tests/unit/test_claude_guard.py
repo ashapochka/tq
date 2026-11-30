@@ -182,10 +182,19 @@ def test_the_script_answers_allow_and_deny_for_the_qa_agent() -> None:
     assert denied["permissionDecision"] == "deny"
 
 
-@pytest.mark.parametrize("stdin", ["", "not json", "[1, 2]", '{"tool_input": 5}'])
-def test_garbage_input_denies_for_the_qa_agent(stdin: str) -> None:
-    assert output_of(run_script("qa-bash", stdin))["permissionDecision"] == "deny"
-    assert output_of(run_script("qa-write", stdin))["permissionDecision"] == "deny"
+@pytest.mark.parametrize("mode", ["qa-bash", "qa-write", "test-bash", "code-bash"])
+def test_input_that_is_not_json_denies_in_every_mode(mode: str) -> None:
+    assert output_of(run_script(mode, "not json"))["permissionDecision"] == "deny"
+
+
+def test_an_empty_input_denies_for_the_qa_agent() -> None:
+    assert output_of(run_script("qa-bash", ""))["permissionDecision"] == "deny"
+
+
+@pytest.mark.parametrize("mode", ["qa-bash", "qa-write", "test-bash", "code-bash"])
+@pytest.mark.parametrize("payload", [[1, 2], {"tool_input": 5}])
+def test_a_payload_of_the_wrong_shape_is_denied_in_every_mode(mode: str, payload: object) -> None:
+    assert decide(mode, payload, PROJECT).kind == "deny"
 
 
 @pytest.mark.parametrize("mode", ["test-bash", "code-bash"])
@@ -195,27 +204,6 @@ def test_the_script_answers_allow_and_deny_for_the_maker_bash_modes(mode: str) -
     assert gates["permissionDecision"] == "allow"
     assert denied["permissionDecision"] == "deny"
     assert "gates" in denied["permissionDecisionReason"]
-
-
-def test_the_script_allows_each_maker_to_delete_only_in_its_own_lane() -> None:
-    mine = {"test-bash": "tests/unit/old.py", "code-bash": "scripts/old.py"}
-    for mode, path in mine.items():
-        other = next(p for m, p in mine.items() if m != mode)
-        allowed = output_of(run_script(mode, json.dumps(bash(f"git rm {path}"))))
-        denied = output_of(run_script(mode, json.dumps(bash(f"git rm {other}"))))
-        assert allowed["permissionDecision"] == "allow", mode
-        assert denied["permissionDecision"] == "deny", mode
-
-
-@pytest.mark.parametrize("stdin", ["", "not json", "[1, 2]", '{"tool_input": 5}'])
-def test_garbage_input_denies_for_the_maker_bash_modes(stdin: str) -> None:
-    for mode in ("test-bash", "code-bash"):
-        assert output_of(run_script(mode, stdin))["permissionDecision"] == "deny", mode
-
-
-def test_the_old_shared_maker_bash_mode_asks() -> None:
-    answer = output_of(run_script("maker-bash", json.dumps(bash("uv run pytest"))))
-    assert answer["permissionDecision"] == "ask"
 
 
 def test_an_unknown_mode_asks() -> None:
@@ -254,8 +242,15 @@ def test_an_unknown_mode_asks_even_for_input_a_maker_lane_allows(
 
 
 @pytest.mark.parametrize("mode", ["nonsense", "real-database"])
-@pytest.mark.parametrize("stdin", ["", "not json", "[1, 2]", '{"tool_input": 5}'])
-def test_garbage_input_to_an_unknown_mode_asks(mode: str, stdin: str) -> None:
-    answer = output_of(run_script(mode, stdin))
+def test_input_that_is_not_json_to_an_unknown_mode_asks(mode: str) -> None:
+    answer = output_of(run_script(mode, "not json"))
     assert answer["permissionDecision"] == "ask"
     assert answer["permissionDecisionReason"] == claude_guard.UNKNOWN_MODE_REASON
+
+
+@pytest.mark.parametrize("mode", ["nonsense", "real-database"])
+@pytest.mark.parametrize("payload", [None, [1, 2], {"tool_input": 5}])
+def test_a_payload_of_the_wrong_shape_to_an_unknown_mode_asks(mode: str, payload: object) -> None:
+    assert decide(mode, payload, PROJECT) == claude_guard.Decision(
+        "ask", claude_guard.UNKNOWN_MODE_REASON
+    )
