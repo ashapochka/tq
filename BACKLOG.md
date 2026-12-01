@@ -114,7 +114,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-103 Start-up of `tq watch --once` is above RK-01's 45 ms trigger: re-measure the installed command and decide
 - kind: decision
-- trigger: the next grooming, placed at the CLOSE of polish-cli-wording by the user's G2 decision
+- trigger: the change check-hook-startup (wave 3 of the grooming plan of 2026-12-01)
 - estimate: small, $3-8, 10-25 min; ADR-14's spike method (installed command, 50 runs, median and p95), then RK-01's planned answer (lazy-import `cli.capture`) or a new threshold
 - origin: G2 of polish-cli-wording, 2026-12-01 (RK-01)
 - why: the Lead's check during polish-cli-wording measured `tq watch --once` at a median of 62 ms in the working tree and 71 ms at HEAD, by a quicker method than ADR-14's spike (which measured 37.8 ms at add-task-notifications); both are above RK-01's 45 ms trigger and near QS-06's 50 ms for the prompt hook (B-07), so either the method differs or start-up grew in the changes since; measure the installed command as the spike did, and lazy-import `cli.capture` if the median is above 45 ms
@@ -122,7 +122,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-104 Reads that take the write lock: `tq 3` and purge's listing wait for a busy database where `tq list` does not
 - kind: code
-- trigger: the next change that touches `storage/connection.py` or `TaskStore.find`, or a defect of `tq <ID>` failing as busy, whichever comes first
+- trigger: the change polish-task-id-form (wave 3 of the grooming plan of 2026-12-01), or the next change that touches `storage/connection.py` or `TaskStore.find`, or a defect of `tq <ID>` failing as busy, whichever comes first
 - estimate: small, $3-8, 10-25 min; a read-only transaction helper in `connection.py` (deferred `BEGIN`), used by `find` and `erasure.bin_tasks`, with a storage test under another connection's write lock
 - origin: code review of reschedule-and-duplicate, 2026-12-01 (F-05, minor, a hypothesis)
 - why: `TaskStore.find` reads the named tasks inside `transaction()`, which is `BEGIN IMMEDIATE`, so the read-only `tq 3` waits for, and can fail on, another program's write lock, while `tq list` reads without one; `erasure.bin_tasks` (purge's listing) does the same; a deferred read transaction gives `load_tasks`'s chunked reads one snapshot without the lock
@@ -130,7 +130,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-105 Hint the command when a task ID comes first: `tq 3 done`
 - kind: feature
-- trigger: the first user report of typing `tq 3 done` (or another command after an ID), or the next change to the task ID form, whichever comes first
+- trigger: the change polish-task-id-form (wave 3 of the grooming plan of 2026-12-01), or the first user report of typing `tq 3 done` (or another command after an ID), or the next change to the task ID form, whichever comes first
 - estimate: small, $4-9, 15-30 min; a task-show scenario and one extra usage line, built as `format_dash_title_hint` builds add's
 - origin: UX review of reschedule-and-duplicate, 2026-12-01 (F-04, minor)
 - why: now that a command can start with task IDs, `tq 3 done` gives `argument ID: 'done' is not a task ID. Write the number, like 3 or #3.`, which tells the user to write a number they wrote and does not point to the command they meant; when a word after the IDs is a command name, a last line such as `tq: to run done on these tasks, write: tq done 3` would; it is new user-visible text no scenario states, so it needs a spec change
