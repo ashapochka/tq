@@ -7,7 +7,7 @@ Lets a user erase tasks for good, so that something private or no longer wanted 
 ## Requirements
 
 ### Requirement: Erase tasks from the bin for good
-The system SHALL provide a `purge` command that takes one or more task IDs, written `3` or `#3`, or `--all` for every task in the bin. It SHALL first print on standard output the tasks it would erase, in the line format of `list --bin`, and then the question `Erase <n> task for good? [y/N]` (`tasks` when there is more than one); on the answer `y` or `yes`, in any letter case, it SHALL erase them, print one line `erased #<id>  <title>` per task, and exit with status 0. A repeated ID counts once.
+The system SHALL provide a `purge` command that takes task IDs, written `3` or `#3`, or `--all` for every task in the bin. It SHALL first show, as a prompt (program-help), the tasks it would erase in the line format of `list --bin` and the question `Erase <n> task for good? [y/N]` (`tasks` for more than one). On `y` or `yes`, in any letter case and with spaces around it, it SHALL erase them, print `erased #<id>  <title>` per task, and exit with status 0. A repeated ID counts once.
 
 #### Scenario: Purge after confirming
 - **GIVEN** the local date is Tuesday 24 November 2026
@@ -16,7 +16,7 @@ The system SHALL provide a `purge` command that takes one or more task IDs, writ
 - **AND** the user has run `tq rm 1`
 - **WHEN** the user runs `tq purge 1` at a terminal and answers `y`
 - **THEN** the command prints the line `#1  -  Tue 24 Nov 08:00  buy milk`
-- **AND** the command asks `Erase 1 task for good? [y/N]` on standard output
+- **AND** the command asks `Erase 1 task for good? [y/N]` on standard error
 - **AND** the command prints the line `erased #1  buy milk`
 - **AND** the command exits with status 0
 - **AND** `tq list --bin` prints `Nothing in the bin.`
@@ -25,6 +25,13 @@ The system SHALL provide a `purge` command that takes one or more task IDs, writ
 - **GIVEN** the user has added `tq add buy milk`
 - **AND** the user has run `tq rm 1`
 - **WHEN** the user runs `tq purge 1` at a terminal and answers `Yes`
+- **THEN** the command prints the line `erased #1  buy milk`
+- **AND** `tq list --bin` prints `Nothing in the bin.`
+
+#### Scenario: Purge accepts yes with spaces around it
+- **GIVEN** the user has added `tq add buy milk`
+- **AND** the user has run `tq rm 1`
+- **WHEN** the user runs `tq purge 1` at a terminal and answers `  yes  `
 - **THEN** the command prints the line `erased #1  buy milk`
 - **AND** `tq list --bin` prints `Nothing in the bin.`
 
@@ -109,7 +116,7 @@ The system SHALL treat an erased task as one that no longer exists, for every co
 - **THEN** the command prints a line starting `added #2  second`
 
 ### Requirement: Purge erases nothing unless the user agrees
-The system SHALL erase nothing when the user answers the question with anything other than `y` or `yes`, with an empty line, or with the end of input: it SHALL then print the error `Nothing erased.` and exit with status 1. When interrupted at the question it SHALL erase nothing and exit with status 130.
+The system SHALL erase nothing when the user answers the question with anything other than `y` or `yes` (in any letter case, with spaces around it), with an empty line, or with the end of input: it SHALL then print the error `Nothing erased.` and exit with status 1. When interrupted at the question it SHALL erase nothing and exit with status 130.
 
 #### Scenario: Purge declined
 - **GIVEN** the local date is Tuesday 24 November 2026
@@ -307,3 +314,12 @@ The system SHALL accept up to 1000 task IDs in one `purge` command, and SHALL re
 - **WHEN** the user runs `tq purge --yes` with the ID 1 given 1001 times
 - **THEN** the command prints an error saying at most 1000 task IDs can be given at once and exits with a non-zero status
 - **AND** `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  first`
+
+### Requirement: One hint names every task not in the bin
+When `purge` refuses tasks that are not in the bin, the system SHALL print one line that names every such task, in the order given, with one `rm` command for all of them: `tq: Task #1 is not in the bin; remove it first with: tq rm 1` for one task, and `tq: Tasks #1 and #2 are not in the bin; remove them first with: tq rm 1 2` for more, with the task names joined as for the bin hint of `done` and `undo`.
+
+#### Scenario: Several tasks not in the bin refused by purge
+- **GIVEN** the user has added `tq add first`, then `tq add second`
+- **WHEN** the user runs `tq purge --yes 2 1`
+- **THEN** the command prints `tq: Tasks #2 and #1 are not in the bin; remove them first with: tq rm 2 1` and exits with status 1
+- **AND** `tq list` prints the line `#1  -  -  first`

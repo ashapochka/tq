@@ -48,22 +48,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: ADR-17 puts per-project records in the core (the cost ledger, the work records, `.retro`, the retro log) and says the core is copied unchanged, so a copy would bring this project's runs and retros along; the retro log already names the product, and the project-term check covers only agents, skills and (from ADR-20) the lessons record; decide which `docs/team` files are copied and which start empty, in a record that names the ADR-17 sentence it changes
 - added: 2026-11-27
 
-### B-61 Polish the command-line wording that settle-add-and-due-behavior moved or touched
-- kind: spec
-- trigger: the change polish-cli-wording (wave 3 of the grooming plan of 2026-11-30), after B-93 in the same change
-- estimate: medium, $15-28, 30-60 min; raised at the grooming after R-06 (F-09 of 2026-11-30, the data-folder wording)
-- origin: UX review and QA run R-12 of settle-add-and-due-behavior, 2026-11-27
-- why: ADR-16 rule 5 keeps wording changes out of a move, so these wait for a spec change: (1) with several IDs, `done`'s restore hint glues the sentence's full stop to the command (`tq restore 1.` is not a task ID) and gives one restore per task, though `restore` takes several; one hint `Restore them first with: tq restore 1 2` reads better; (2) `add`'s "give a time" example is an option fragment (`--due today 17:00`) while `when`'s is a whole command, and it shows for `--due 2026-11-24` too; (3) `tq --versoin` or `tq -V` gets "unknown command", calling an option a command; (4) QA saw `tq --version x` and `tq --version --help` print the version, and `13 pm` or `0 am` get "is not a real date and time" without the accepted forms (QA also saw `-p=high` accepted, which the fixes pass of the same change now refuses); (5) the UX rerun: `-phigh` and `-p=high` are now refused with the title hint only, so add a second line such as `tq add: for a priority, write -p high (with a space).`, built in `render`, with a scenario; (6) the architecture rerun: reading `add`'s arguments is split between `cli/parsers.py` and `cli/capture.py` (`_parse_add_arguments`, `_short_option_lookalike`); move both to `parsers.py` as `read_add_arguments`, next to `read_when_words`, with no behavior change, and cover `add x --priority -hot`, which the tests skip; (7) the UX review of close-qa-runner-gaps (F-01): when the data location reaches `/mnt` through a symbolic link, the refusal names only the path the user gave (`The data directory /home/u/.local/share/tq is under /mnt`), which looks false; name both, as `The data directory {directory} leads to {resolved}, which is under /mnt, ...`, when they differ; (8) QA R-17 (close-qa-runner-gaps): Ctrl-C (INT) while a command waits ends with exit 130 and one blank line on standard error, no message, and no spec says what an interrupt prints; decide each, then specify it; added at reopen-and-purge (QA run R-23, 2026-11-29): the same glued form now also comes from `undo`'s bin refusal and from `purge`'s not-in-bin refusal (`... remove it first with: tq rm 3. Task #1 is not in the bin; ...`), so one fix covers all three; and `tq add call mom -p` with no value gets argparse's `expected one argument` with no title hint; and, by the user's choice at the G2 of reopen-and-purge: whether the prompts (`add`'s `Title:`, `purge`'s list and question) go to standard error, so that `tq purge 1 > out.txt` at a terminal still shows the question; added at the grooming after R-06 from the whole-spec review of 2026-11-30 (`docs/reviews/spec-review/2026-11-30-all.md`): F-09, what Ctrl-D (end of input) and Ctrl-C do at `add`'s `Title:` prompt (the message, the exit status, and that nothing is stored), as purge's question already specifies; and, seen in passing, `tq: Cannot open the data folder <folder>: ...` says "data folder" where the specs and the other messages say "data location"
-- added: 2026-11-27
-
-### B-63 Five minor points from the fixes-pass code review of settle-add-and-due-behavior
-- kind: code
-- trigger: the change polish-cli-wording (wave 3 of the grooming plan of 2026-11-30)
-- estimate: medium, $8-15, 15-35 min
-- origin: code review rerun of settle-add-and-due-behavior, 2026-11-27 (second-round findings, sent to G2 as they were)
-- why: (1) the "is in the past or now" sentence is built in two places with two date forms: `_at` writes `0001-01-01 00:30`, `require_future` writes `DISPLAY_FORMAT`, which shows year 999 as `999-01-01`; one `_past_error(moment)` helper for both, a `0999-01-01 09:00` case, and the design's "as typed" corrected; (2) `_short_option_lookalike` skips the word after `-p`, but no test can tell the skip from its removal (mutation `is_value_of_priority = False` survives): pin `add call -p -hot` or remove the skip; (3) the fitness checker's bare-`--` pattern misses a quoted `'--'` or `(--)`: use `(?<![\w-])--(?![\w-])` with those samples; (4) `run_probe` in the start-up fitness test discards the child's stderr when it crashes: assert the return code with stderr first; (5) `tests/unit/test_qa_files.py` writes the archive match twice (`_is_archived`, `_status_problems`): use one
-- added: 2026-11-27
-
 ### B-69 Spec gaps from the whole-spec review of 2026-11-28: view tie order, duplicated rules, error messages
 - kind: spec
 - trigger: the change close-spec-gaps (wave 3 of the grooming plan of 2026-11-30), or the next change that edits the task-list, task-capture or task-priority spec, whichever comes first (it fired at reopen-and-purge, which edited task-capture; the grooming of 2026-11-29 kept it in close-spec-gaps by the user's wave order)
@@ -88,30 +72,12 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the hook denied 26 Bash calls in six test-engineer runs; B-74 first gives the agent working replacements, and widening a security guard is worth it only if denials stay
 - added: 2026-11-28
 
-### B-86 Command-level spec gaps: `tq --help`, an unknown command, and `tq when` with no words
-- kind: spec
-- trigger: the change polish-cli-wording (wave 3 of the grooming plan of 2026-11-30)
-- estimate: small, $5-10, 15-30 min; raised at the grooming after R-06 (F-01 of 2026-11-30, per-command `--help`)
-- origin: the whole-spec review of 2026-11-28 (second run, `docs/reviews/spec-review/2026-11-28-all-2.md`, F-01, F-02)
-- why: these commands have no specified behavior:; added at the grooming after R-06 from the whole-spec review of 2026-11-30 (`docs/reviews/spec-review/2026-11-30-all.md`): F-01 (major), task-reminders says `--help` shows the help and exits with status 0 "as it does for every command", while task-list and task-capture say `list` and `add` refuse any other option; state the per-command `--help` once in program-help, with a scenario such as `tq list --help`, and let the other specs refer to it; its F-10 and F-11 repeat F-01 and F-02 above
-  - F-01: program-help never states the stream or exit status of `tq --help`, and no spec covers a mistyped command such as `tq lsit`;
-  - F-02: due-preview does not say what `tq when` with no words does; add, for example, a usage error with exit status 2, as the code does today, which QA can confirm.
-- added: 2026-11-28
-
 ### B-90 The code reviewer reads far more than the diff it reviews
 - kind: tooling
 - trigger: parked at the grooming after R-06 (L-49; R-06 measured $0.79 to $1.02 per code-review run, $0.86 on average, under the $1.02 that raised it); comes back when a change's code reviews average above $1.20 a run
 - estimate: small, $3-6, 15-30 min; the reviewer's brief and agent file (what to read, when to widen), measured against its runs
 - origin: fix-red-ids-and-qa-commands, G2 (the user), 2026-11-29
 - why: the user: "it looks like code reviewer still reaches for far more content that it actually needs to review (still inefficient localization instructions or diffs?)"; in this change its two runs used 1,167,721 tokens ($2.05, $1.02 per run), against 441,679 for the prompt auditor's two runs, and each listed several widenings (whole files, other tests) beyond the diff; find whether the brief, the diff (full files instead of hunks) or the agent file's reading rules cause it
-- added: 2026-11-29
-
-### B-93 Split `render.py` and `cli/parsers.py` by job before the next wording change
-- kind: code
-- trigger: the change polish-cli-wording (wave 3 of the grooming plan of 2026-11-30), first in it, before B-61's wording changes
-- estimate: small, $4-8, 10-25 min; a move of functions into one or two new presentation modules, with the README tree and the layer tests
-- origin: architecture review of reopen-and-purge (F-01, RK-12), 2026-11-29
-- why: `render.py` is at 198 of 200 lines and `cli/parsers.py` at 195, so the next text or parser lands wherever there is room (RK-12); ADR-25 lets a single command's texts live in its `cli` module, but shared texts stay in `render`, which has no room for polish-cli-wording's changes; split `render.py` by job (for example the task table and its cells apart from the one-line messages) and `parsers.py` likewise, changing no text (ADR-16 rule 5)
 - added: 2026-11-29
 
 ### B-94 The workflow `red` task takes parametrized test ids and reports a collection error as red
@@ -138,14 +104,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the user asked for test sets that run only when their own area changes (B-78, 2026-11-29); ADR-26 adopted parallel workers first (66.7 s to about 15 s) and set this step's trigger; merged from architect F-02 (product tests import `qa_lib.old_database`): put `test_old_database.py` in the shared set and map `scripts/qa_lib/old_database.py` to the product set too
 - added: 2026-11-30
 
-### B-99 Settle three small wording and documentation gaps QA found: `-p 01`, a weekday with a date, and `tq when -p`
-- kind: spec
-- trigger: the change polish-cli-wording (wave 3 of the grooming plan of 2026-11-30)
-- estimate: small, $2-4, 5-10 min; one README line, one usage hint, and a decision on `-p 01`
-- origin: QA run R-27 (slim-test-layers), 2026-11-30, observations 3 to 5
-- why: `-p 01` is refused while the spec names only 1, 2 and 3, so whether a zero-padded number counts is unstated; `--due Tuesday 2027-01-01` is refused with a clear message but the README does not list the combination; `tq when -p high` says `unrecognized arguments: -p` with no hint, while `add` gives the `--` hint; added at tidy-test-support (QA run R-29, observation 3): under `/mnt`, `tq add` asks for the title and refuses only after it is typed, which costs the user the typing (the spec only orders typed mistakes first); added at improve-qa-runner (QA run R-30, observations 3, 4, 5 and 7): under a damaged database the watch loop prints its start line before the damaged-database line, while the other storage failures stop it before the start line; purge's question and the quick check accept spaces around the answer, which the spec does not decide; Ctrl-D at the question may leave `tq: Nothing erased.` on the prompt's line on a real terminal; the `/mnt`-link line names the link path, which does not look like `/mnt`; observation 2 (which instant an autumn-overlap time takes) is already B-01
-- added: 2026-11-30
-
 ### B-101 Let QA move the clock for the installed `tq`, and set `XDG_DATA_HOME` values
 - kind: tooling
 - trigger: parked at improve-qa-runner and again at the grooming after R-06 (L-49); comes back when the QA scripted pass takes more than 12 minutes, or a QA run reports the data-home cases as not covered again
@@ -154,7 +112,58 @@ items: which change each one goes to, in what order, and which are parked.
 - why: B-92's 60-second cap on one command makes the watch-loop scenarios (QA-127 to QA-129, about 3.5 minutes of the pack) and QA-153 (65 s) wait on real due times; the installed `tq` reads the real clock, so a runner directive cannot move it without a product hook or a tool that fakes time for a process; `@env XDG_DATA_HOME` values (empty, relative) stay refused because they touch the data-home safety rule (L-47), although the runner's `HOME` is a sandbox; added at improve-qa-runner (QA run R-30): the toast's title and text are not visible to a scenario (the fake `powershell.exe` could echo its input where the runner can read it), expected output cannot name a run of n digits (QA-171 to QA-173 check `#<ANY>`), and QA-174 and QA-175 wait 62 s each on the real clock
 - added: 2026-11-30
 
+### B-102 Two small wording leftovers of polish-cli-wording: the piped empty title answer and the priority refusal's quotes
+- kind: spec
+- trigger: the change close-spec-gaps (wave 3 of the grooming plan of 2026-11-30), placed at the CLOSE of polish-cli-wording
+- estimate: small, $2-5, 5-15 min; one requirement sentence and a scenario each, or a decision to keep
+- origin: QA run R-31 (observation 1) and the G2 of polish-cli-wording, 2026-12-01
+- why: (1) `printf '\n' | tq add` writes `Title: tq: A title is required.` on one line of standard error: the spec ends the prompt's line only when the input has no line end, and a terminal's echo hides it, but a piped answer leaves the error on the prompt's line; decide whether the prompt's line is always ended; (2) the priority refusal quotes the word with Python's repr (`Unknown priority "don't"`, `'urgent'` otherwise), unlike the other messages' single quotes
+- added: 2026-12-01
+
+### B-103 Start-up of `tq watch --once` is above RK-01's 45 ms trigger: re-measure the installed command and decide
+- kind: decision
+- trigger: the next grooming, placed at the CLOSE of polish-cli-wording by the user's G2 decision
+- estimate: small, $3-8, 10-25 min; ADR-14's spike method (installed command, 50 runs, median and p95), then RK-01's planned answer (lazy-import `cli.capture`) or a new threshold
+- origin: G2 of polish-cli-wording, 2026-12-01 (RK-01)
+- why: the Lead's check during polish-cli-wording measured `tq watch --once` at a median of 62 ms in the working tree and 71 ms at HEAD, by a quicker method than ADR-14's spike (which measured 37.8 ms at add-task-notifications); both are above RK-01's 45 ms trigger and near QS-06's 50 ms for the prompt hook (B-07), so either the method differs or start-up grew in the changes since; measure the installed command as the spike did, and lazy-import `cli.capture` if the median is above 45 ms
+- added: 2026-12-01
+
 ## Done
+
+### B-93 Split `render.py` and `cli/parsers.py` by job before the next wording change
+- kind: code
+- estimate: small, $4-8, 10-25 min; a move of functions into one or two new presentation modules, with the README tree and the layer tests
+- closed: change 2026-12-01-polish-cli-wording
+- commits: dd2d857b07344c67851669b572e5933800a1dea8
+- date: 2026-12-01
+
+### B-61 Polish the command-line wording that settle-add-and-due-behavior moved or touched
+- kind: spec
+- estimate: medium, $15-28, 30-60 min; raised at the grooming after R-06 (F-09 of 2026-11-30, the data-folder wording)
+- closed: change 2026-12-01-polish-cli-wording
+- commits: dd2d857b07344c67851669b572e5933800a1dea8
+- date: 2026-12-01
+
+### B-63 Five minor points from the fixes-pass code review of settle-add-and-due-behavior
+- kind: code
+- estimate: medium, $8-15, 15-35 min
+- closed: change 2026-12-01-polish-cli-wording
+- commits: dd2d857b07344c67851669b572e5933800a1dea8
+- date: 2026-12-01
+
+### B-86 Command-level spec gaps: `tq --help`, an unknown command, and `tq when` with no words
+- kind: spec
+- estimate: small, $5-10, 15-30 min; raised at the grooming after R-06 (F-01 of 2026-11-30, per-command `--help`)
+- closed: change 2026-12-01-polish-cli-wording
+- commits: dd2d857b07344c67851669b572e5933800a1dea8
+- date: 2026-12-01
+
+### B-99 Settle three small wording and documentation gaps QA found: `-p 01`, a weekday with a date, and `tq when -p`
+- kind: spec
+- estimate: small, $2-4, 5-10 min; one README line, one usage hint, and a decision on `-p 01`
+- closed: change 2026-12-01-polish-cli-wording
+- commits: dd2d857b07344c67851669b572e5933800a1dea8
+- date: 2026-12-01
 
 ### B-92 Give the QA runner a pseudo-terminal, a many-task database and long-ID tokens
 - kind: tooling

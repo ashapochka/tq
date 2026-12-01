@@ -138,15 +138,16 @@ says `without a commit` in its mitigation and needs no commits line.
 - links: QS-07, ADR-24, B-15
 
 ## RK-12 The presentation modules have no room left, so new texts land outside them
-- status: open
+- status: closed
 - likelihood: high
 - impact: low
 - since: 2026-11-29, reopen-and-purge
 - statement: If `render.py` (198/200) and `cli/parsers.py` (195/200) stay at the limit, then each new text or parser is put wherever there is room, and a reviewer can no longer tell where a command's wording lives, against QS-03 for the user who reviews the code.
-- mitigation: reduce: ADR-25 says where a single command's texts go; split `render.py` by job before polish-cli-wording (plan row 19)
+- mitigation: reduce: ADR-25 says where a single command's texts go; split `render.py` by job before polish-cli-wording (plan row 19); closed by polish-cli-wording, which made `render.py` the package `render/` (`table`, `results`, `hints`) and moved add's and when's parsers to `cli/capture_parsers.py`
 - owner: solution architect
 - review: the PROPOSE of the next change that adds user-visible text or a parser
 - links: QS-03, ADR-16, ADR-25
+- commits: dd2d857b07344c67851669b572e5933800a1dea8
 
 ## RK-13 The Windows toast depends on WSL interop and Windows PowerShell's WinRT call
 - status: accepted

@@ -1,14 +1,14 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-11-30,
-at the grooming after retro R-06, approved by the user.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-01,
+at the CLOSE of polish-cli-wording.
 
 ## At a glance
 
-- **Next:** polish-cli-wording (B-93, B-61, B-63, B-86, B-99), then the user's feature
-  reschedule-and-duplicate (B-95), then the two spec-gap changes.
-- **To do:** 4 changes, $90-167 and 140-310 minutes from G1 to G2, PROPOSE not included.
+- **Next:** the user's feature reschedule-and-duplicate (B-95), then the two spec-gap
+  changes.
+- **To do:** 3 changes, $65-119 and 105-235 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 8 items, each with when it comes back.
 - **Watch:** the gate's `pytest --cov` run is about 14-26 s on parallel workers (ADR-26);
@@ -40,9 +40,9 @@ first).
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 5 | polish-cli-wording | B-93, B-61, B-63, B-86, B-99 | in progress (2026-11-30) | large | 30-52 | 60-120 | `render.py` and `cli/parsers.py` split by job first (RK-12); then the wording polish, the prompts on standard error and their Ctrl-D and Ctrl-C, five small code points, and `tq --help`, `--help` on every command, an unknown command and a bare `tq when` specified |
-| 12 | reschedule-and-duplicate | B-95 | planned | large | 25-45 | 50-100 | `tq <id> --due <value>` changes a task's due time, and `tq dup <id> --due <value>` adds a copy with a new due time |
-| 6 | close-spec-gaps | B-69 | planned | medium | 10-20 | 20-45 | The views' tie order, rules stated twice, error-message checks, and the gaps of the whole-spec review of 2026-11-30 (purge's Purpose, abbreviated options, `done`'s usage errors, the version file) |
+| 5 | polish-cli-wording | B-93, B-61, B-63, B-86, B-99 | done (2026-12-01, dd2d857) | large | 30-52 | 60-120 | `render.py` and `cli/parsers.py` split by job first (RK-12); then the wording polish, the prompts on standard error and their Ctrl-D and Ctrl-C, five small code points, and `tq --help`, `--help` on every command, an unknown command and a bare `tq when` specified |
+| 12 | reschedule-and-duplicate | B-95 | next | large | 25-45 | 50-100 | `tq <id> --due <value>` changes a task's due time, and `tq dup <id> --due <value>` adds a copy with a new due time |
+| 6 | close-spec-gaps | B-69, B-102 | planned | medium | 12-24 | 25-55 | The views' tie order, rules stated twice, error-message checks, and the gaps of the whole-spec review of 2026-11-30 (purge's Purpose, abbreviated options, `done`'s usage errors, the version file); the piped empty title answer and the priority refusal's quotes |
 | 7 | split-due-expressions | B-01 | planned | large | 28-50 | 30-80 | The due-expression grammar and the data location each become their own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
 
 ## Parked
@@ -60,13 +60,17 @@ first).
 
 ## Not yet placed
 
-None.
+- B-103: start-up of `tq watch --once` above RK-01's 45 ms trigger; re-measure and decide
+  (the user's G2 decision at polish-cli-wording: raise it at the next grooming).
 
 ## Changes to this plan
 
 The latest first. Earlier entries, from 2026-11-27 on, are in the versions of this file at
 commits d68597a and 76bd701 (`git show 76bd701:PLAN.md`).
 
+- 2026-12-01, CLOSE of polish-cli-wording: done with dd2d857; reschedule-and-duplicate
+  next; B-102 placed in close-spec-gaps (estimate raised from $10-20, 20-45 min);
+  B-103 waits for the next grooming.
 - 2026-11-30, grooming after retro R-06, approved by the user:
   - nothing dropped or merged; the whole-spec review of 2026-11-30 deferred its 13
     findings into B-86, B-61 (polish-cli-wording), B-69 (close-spec-gaps) and B-01
@@ -101,3 +105,4 @@ commits d68597a and 76bd701 (`git show 76bd701:PLAN.md`).
 | slim-test-layers | 2026-11-30 | 5b4a18d | B-75, B-82, B-83 |
 | tidy-test-support | 2026-11-30 | 441ca93 | B-77, B-48, B-96, B-100 |
 | improve-qa-runner | 2026-11-30 | 20d1b1f | B-92 |
+| polish-cli-wording | 2026-12-01 | dd2d857 | B-93, B-61, B-63, B-86, B-99 |

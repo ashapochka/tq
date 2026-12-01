@@ -264,7 +264,7 @@ uses `-q --tb=line -rf`.
   - a weekday together with a date (`--due tuesday 2027-01-01`) is refused;
   - `-p 01` is read as `1`;
   - the help and unknown-command lines.
-- [ ] 7.2 At archive: program-help's Purpose is rewritten (spec review F-03, F-04) as
+- [x] 7.2 At archive: program-help's Purpose is rewritten (spec review F-03, F-04) as
   "Says how `tq`'s command line works as a whole: `tq` alone and `--help` list the
   commands, `--version` names the installed version, an unknown command or option is
   refused, prompts go to standard error, and an interrupt ends with status 130."

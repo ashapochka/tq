@@ -130,7 +130,7 @@ The system SHALL leave every stored task exactly as it was when `list` runs, so 
 - **AND** the stored task is unchanged
 
 ### Requirement: List accepts only a view option
-The system SHALL accept after `list` only the option `--done` or the option `--bin`, written in full and one at a time, and SHALL reject any other argument, an abbreviation of either option, or both options together, with a usage error and a non-zero exit status, and SHALL NOT print the task list in that case.
+The system SHALL accept after `list` only the option `--done` or the option `--bin`, written in full and one at a time, besides `--help` as program-help says, and SHALL reject any other argument, an abbreviation of either option, or both options together, with a usage error and a non-zero exit status, and SHALL NOT print the task list in that case.
 
 #### Scenario: Extra argument rejected
 - **GIVEN** the user has added `tq add buy milk`
