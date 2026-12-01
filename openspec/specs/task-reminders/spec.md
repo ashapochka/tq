@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Tells a user, while they work in a terminal, that a task has come due: `tq watch` checks until stopped and `tq watch --once` checks once from a shell prompt, each active task with a due time is reminded once at or after that time, a Windows notification can join the terminal line, and a database the check cannot use is reported as every command reports it, except that a busy one is skipped.
+Tells a user, while they work in a terminal, that a task has come due: `tq watch` checks until stopped and `tq watch --once` checks once from a shell prompt, each active task with a due time is reminded once for each due time it is given, at or after that time, a Windows notification can join the terminal line, and a database the check cannot use is reported as every command reports it, except that a busy one is skipped.
 
 ## Requirements
 
@@ -50,7 +50,7 @@ The system SHALL write a reminder as `due #<id>  <title>  (<due time>)`, with ` 
 - **THEN** the command prints the line `due #1  pay rent  [high]  (Tue 24 Nov 17:00)` and then the line `due #2  water plants  [low]  (Tue 24 Nov 17:00)`
 
 ### Requirement: Each task is reminded once
-The system SHALL remind each task once at most, whichever `watch` command or check reminds it: a later check, and a later `watch` command, SHALL NOT remind it again. A check SHALL remind every task that came due before it and was not reminded yet, the earliest due time first and, for equal due times, the lowest ID first. When two checks run at the same time, each task SHALL be reminded by only one of them.
+The system SHALL remind each task once at most for each due time it is given ("A rescheduled task is reminded at its new due time"), whichever `watch` command or check reminds it. A check SHALL remind every task that came due before it and was not reminded yet, the earliest due time first and, for equal due times, the lowest ID first. When two checks run at the same time, each task SHALL be reminded by only one of them.
 
 #### Scenario: A reminded task is not reminded again
 - **GIVEN** the local date is Tuesday 24 November 2026
@@ -256,3 +256,28 @@ The system SHALL accept only the options `--once` and `--toast` after `watch`, i
 - **WHEN** the user runs `tq watch` for 1 minute and then presses Ctrl-C
 - **THEN** standard error is one line, starting `tq: The task database `
 - **AND** the command exits with status 1
+
+### Requirement: A rescheduled task is reminded at its new due time
+The system SHALL treat a task given a new due time with `--due` (task-rescheduling, "Reschedule tasks with --due") as not reminded, so that it is reminded once when its new due time comes, even if it was reminded before. A task whose due time is removed is not reminded.
+
+#### Scenario: A rescheduled task is reminded again
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 08:00
+- **AND** the user has added `tq add call mom --due today 09:00`
+- **AND** the local time is now 10:00
+- **AND** the user has run `tq watch --once`, then `tq 1 --due today 11:00`
+- **AND** the local time is now 11:30
+- **WHEN** the user runs `tq watch --once`
+- **THEN** the command prints the line `due #1  call mom  (Tue 24 Nov 11:00)`
+- **AND** the first `tq watch --once` printed the line `due #1  call mom  (Tue 24 Nov 09:00)`
+
+#### Scenario: A rescheduled task is not reminded before its new due time
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 08:00
+- **AND** the user has added `tq add call mom --due today 09:00`
+- **AND** the user has run `tq 1 --due today 11:00`
+- **AND** the local time is now 10:00
+- **WHEN** the user runs `tq watch --once`
+- **THEN** standard output is empty
+- **AND** the command exits with status 0
+- **AND** `tq list` prints the line `#1  -  Tue 24 Nov 11:00  call mom`

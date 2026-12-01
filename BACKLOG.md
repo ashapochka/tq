@@ -88,14 +88,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: in add-task-notifications the Lead checked failures by hand four times: a node id such as `test_x[= -1-watch_interval_seconds]` is split by the shell into several arguments, and a test module that fails at collection (a new module not written yet, the usual red for a new module) aborts the whole red run, so every other id reads "no test ran"; read the ids from a file or quote them, and count a collection error with the expected import failure as red for each id of that module
 - added: 2026-11-29
 
-### B-95 Reschedule a task with `tq <id> --due <value>`, and duplicate one with `tq dup <id> --due <value>`
-- kind: feature
-- trigger: the change reschedule-and-duplicate (wave 3 of the grooming plan of 2026-11-30), after polish-cli-wording, which splits `cli/parsers.py` (B-93)
-- estimate: large, $25-45, 50-100 min; one or two capabilities (a new command, a bare-ID command form, a due change and a copy in storage, help); comparable to reopen-and-purge (two commands, $28.87, 65 min); after B-93, since `cli/parsers.py` has no room (RK-12)
-- origin: the user, 2026-11-30, during settle-database-failures
-- why: today a task's due time is fixed once it is added. `tq <task id> --due <new value>` should change it, taking any due value `add` accepts. `tq dup <task id> --due <value>` should add a new task that copies the given one, with its due time set to `<value>`. Questions for the PROPOSE interview: can `--due` clear a due time (for example `--due none`); does `tq <id>` also take `-p` or a new title; may a done task or one in the bin be rescheduled or copied; does `dup` copy the priority and print the new task's ID like `add`; is the reminded mark reset when the due time changes (task-reminders); how the bare `tq <id>` form fits the command parser and `tq --help`
-- added: 2026-11-30
-
 ### B-98 Area test sets in the `green` task, with a full gate at VERIFY (ADR-26 step 2)
 - kind: tooling
 - trigger: parked at speed-up-test-suite (L-49); comes back when the gate's pytest line is above 30 s as the median of 3 runs, or a time box overruns on the gate (ADR-26, decision 3)
@@ -145,6 +137,13 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-01
 
 ## Done
+
+### B-95 Reschedule a task with `tq <id> --due <value>`, and duplicate one with `tq dup <id> --due <value>`
+- kind: feature
+- estimate: large, $25-45, 50-100 min; one or two capabilities (a new command, a bare-ID command form, a due change and a copy in storage, help); comparable to reopen-and-purge (two commands, $28.87, 65 min); after B-93, since `cli/parsers.py` has no room (RK-12)
+- closed: change 2026-12-01-reschedule-and-duplicate
+- commits: f5a7eb308932b9611be55d47bd4a3877a5f3955c
+- date: 2026-12-01
 
 ### B-93 Split `render.py` and `cli/parsers.py` by job before the next wording change
 - kind: code

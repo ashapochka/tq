@@ -138,7 +138,7 @@ run, so its green gate sees them. Every `Run:` line uses `-q --tb=line -rf`.
 
 ## 4. Integration (Lead)
 
-- [ ] 4.1 At archive: the Purpose of the new specs. task-show: "Lets a user look at tasks
+- [x] 4.1 At archive: the Purpose of the new specs. task-show: "Lets a user look at tasks
   by their IDs with `tq <ID>...`, whatever their state." task-rescheduling: "Lets a user
   give active tasks a new due time, or none, with `tq <ID>... --due`." task-duplication:
   "Lets a user add a copy of any task, with the same title and priority and a due time of
