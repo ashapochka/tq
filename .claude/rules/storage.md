@@ -30,7 +30,9 @@ paths:
 - The data directory (ADR-10) is `$XDG_DATA_HOME/<data folder>/` when that is an absolute
   path, otherwise `~/.local/share/<data folder>/`, the names coming from `Settings` (ADR-22), and must
   not be under `/mnt/` (weak locking).
-- `announced_utc` marks a task as reminded. Only `reminders.claim_due_tasks` sets it, and it
+- `announced_utc` marks a task as reminded and is written only in `storage/reminders.py`:
+  `clear_reminded` clears it for a rescheduled task, inside the reschedule's transaction, so
+  `watch` reminds the task again (ADR-14, consequences). Only `reminders.claim_due_tasks` sets it, and it
   opens the database its own way: it creates no file or folder, never migrates (an older
   database gives nothing; a newer one is refused as every command refuses it), waits only
   `tuning.reminder_busy_timeout_seconds` for a lock (ADR-14 rule 2), reads before it locks, and re-selects the due tasks under `BEGIN IMMEDIATE` before marking

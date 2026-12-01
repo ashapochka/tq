@@ -212,10 +212,11 @@ def _then_no_task_with_long_id(world: World, digits: str) -> None:
 @then(
     parsers.re(
         r"standard error holds the text that `tq --help` prints, with the lines for the "
-        r"commands (?P<names>.+)$"
+        r"commands (?P<names>.+), and the line for the task ID form, which starts with "
+        r"`(?P<id_start>[^`]+)`$"
     )
 )
-def _then_stderr_is_the_help(world: World, names: str) -> None:
+def _then_stderr_is_the_help(world: World, names: str, id_start: str) -> None:
     shown = world.stderr
     first_stdout, first_codes, first_outputs = world.stdout, world.exit_codes[:], world.outputs[:]
     first_code = world.exit_code
@@ -228,6 +229,7 @@ def _then_stderr_is_the_help(world: World, names: str) -> None:
     lines = [line.strip() for line in shown.splitlines()]
     for command in names.replace("`", "").replace(" and ", ", ").split(", "):
         assert any(line.startswith(command + " ") for line in lines), f"{command}: {lines}"
+    assert any(line.startswith(id_start) for line in shown.splitlines()), shown
 
 
 @then(
@@ -291,11 +293,12 @@ def _then_each_exits_with_status(each_command: list[CommandRun], code: str) -> N
 @then(
     parsers.re(
         r"standard output starts with `(?P<start>[^`]+)` and holds the lines for the "
-        r"commands (?P<names>.+)$"
+        r"commands (?P<names>.+), and the line for the task ID form, which starts with "
+        r"`(?P<id_start>[^`]+)`$"
     )
 )
 def _then_each_stdout_is_program_help(
-    each_command: list[CommandRun], start: str, names: str
+    each_command: list[CommandRun], start: str, names: str, id_start: str
 ) -> None:
     """Each run printed the program help on standard output and nothing on standard error."""
     for run in each_command:
@@ -304,6 +307,7 @@ def _then_each_stdout_is_program_help(
         lines = [line.strip() for line in run.stdout.splitlines()]
         for command in names.replace("`", "").replace(" and ", ", ").split(", "):
             assert any(line.startswith(command + " ") for line in lines), f"{command}: {lines}"
+        assert any(line.startswith(id_start) for line in run.stdout.splitlines()), run
 
 
 @then(parsers.re(r"standard output starts with `(?P<start>[^`]+)`$"))

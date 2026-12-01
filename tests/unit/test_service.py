@@ -360,44 +360,44 @@ def titles(tasks: list[Task]) -> list[str]:
 
 
 def test_complete_tasks_marks_them_done_and_they_leave_the_active_list(three: TaskService) -> None:
-    outcomes = three.complete_tasks([1, 3], NOW)
+    outcomes = three.changes.complete_tasks([1, 3], NOW)
     assert [(o.task.title, o.changed) for o in outcomes] == [("first", True), ("third", True)]
     assert titles(three.list_tasks()) == ["second"]
     assert titles(three.list_tasks(View.DONE)) == ["third", "first"]
 
 
 def test_remove_tasks_moves_them_to_the_bin(three: TaskService) -> None:
-    three.remove_tasks([2], NOW)
+    three.changes.remove_tasks([2], NOW)
     assert titles(three.list_tasks()) == ["first", "third"]
     assert titles(three.list_tasks(View.BIN)) == ["second"]
 
 
 def test_restore_tasks_puts_them_back(three: TaskService) -> None:
-    three.remove_tasks([2], NOW)
-    outcomes = three.restore_tasks([2])
+    three.changes.remove_tasks([2], NOW)
+    outcomes = three.changes.restore_tasks([2])
     assert [o.changed for o in outcomes] == [True]
     assert titles(three.list_tasks()) == ["first", "second", "third"]
 
 
 def test_a_restored_done_task_stays_done(three: TaskService) -> None:
-    three.complete_tasks([1], NOW)
-    three.remove_tasks([1], NOW)
-    three.restore_tasks([1])
+    three.changes.complete_tasks([1], NOW)
+    three.changes.remove_tasks([1], NOW)
+    three.changes.restore_tasks([1])
     assert titles(three.list_tasks(View.DONE)) == ["first"]
     assert "first" not in titles(three.list_tasks())
 
 
 def test_the_service_passes_the_store_refusals_on(three: TaskService) -> None:
-    three.remove_tasks([3], NOW)
+    three.changes.remove_tasks([3], NOW)
     with pytest.raises(UnknownTaskError):
-        three.complete_tasks([1, 9], NOW)
+        three.changes.complete_tasks([1, 9], NOW)
     with pytest.raises(TaskInBinError):
-        three.complete_tasks([1, 3], NOW)
+        three.changes.complete_tasks([1, 3], NOW)
     assert titles(three.list_tasks()) == ["first", "second"]
 
 
 def test_list_tasks_defaults_to_the_active_view(three: TaskService) -> None:
-    three.complete_tasks([1], NOW)
+    three.changes.complete_tasks([1], NOW)
     assert three.list_tasks() == three.list_tasks(View.ACTIVE)
 
 
@@ -413,9 +413,9 @@ def test_more_than_a_thousand_ids_are_refused_before_any_read(
     monkeypatch.setattr("tq.storage.transitions.load_tasks", lambda *a: reads.append(a) or [])
     ids = list(range(1, SETTINGS.max_ids_per_command + 2))
     calls = {
-        "complete": lambda: service.complete_tasks(ids, NOW),
-        "remove": lambda: service.remove_tasks(ids, NOW),
-        "restore": lambda: service.restore_tasks(ids),
+        "complete": lambda: service.changes.complete_tasks(ids, NOW),
+        "remove": lambda: service.changes.remove_tasks(ids, NOW),
+        "restore": lambda: service.changes.restore_tasks(ids),
     }
     with pytest.raises(TooManyTaskIdsError):
         calls[action]()
@@ -430,9 +430,9 @@ def test_the_limit_on_task_ids_is_the_one_in_the_settings(db_path: Path) -> None
     try:
         for title in ("a", "b", "c", "d"):
             add(limited, title, None, NOW, settings=settings)
-        assert len(limited.complete_tasks([1, 2, 3], NOW)) == 3  # exactly the limit: accepted
+        assert len(limited.changes.complete_tasks([1, 2, 3], NOW)) == 3  # exactly the limit
         with pytest.raises(TooManyTaskIdsError):
-            limited.remove_tasks([1, 2, 3, 4], NOW)
+            limited.changes.remove_tasks([1, 2, 3, 4], NOW)
     finally:
         limited.close()
 
@@ -441,8 +441,8 @@ def test_the_limit_on_task_ids_is_the_one_in_the_settings(db_path: Path) -> None
 
 
 def test_undo_done_tasks_puts_done_tasks_back_on_the_active_list(three: TaskService) -> None:
-    three.complete_tasks([1, 3], NOW)
-    outcomes = three.undo_done_tasks([3, 2, 1])
+    three.changes.complete_tasks([1, 3], NOW)
+    outcomes = three.changes.undo_done_tasks([3, 2, 1])
     assert [(o.task.title, o.changed) for o in outcomes] == [
         ("third", True),
         ("second", False),
@@ -464,20 +464,20 @@ def test_undo_done_tasks_refuses_more_ids_than_the_limit_before_any_read(
 
     monkeypatch.setattr("tq.storage.transitions.load_tasks", fake_load)
     with pytest.raises(TooManyTaskIdsError):
-        service.undo_done_tasks(list(range(1, SETTINGS.max_ids_per_command + 2)))
+        service.changes.undo_done_tasks(list(range(1, SETTINGS.max_ids_per_command + 2)))
     assert reads == []
 
 
 def test_tasks_to_purge_without_ids_is_the_bin_latest_removal_first(three: TaskService) -> None:
-    three.remove_tasks([1], NOW)
-    three.remove_tasks([3], NOW + timedelta(hours=1))
-    three.remove_tasks([2], NOW + timedelta(hours=2))
+    three.changes.remove_tasks([1], NOW)
+    three.changes.remove_tasks([3], NOW + timedelta(hours=1))
+    three.changes.remove_tasks([2], NOW + timedelta(hours=2))
     assert titles(three.tasks_to_purge(None)) == titles(three.list_tasks(View.BIN))
     assert titles(three.tasks_to_purge(None)) == ["second", "third", "first"]
 
 
 def test_tasks_to_purge_with_ids_checks_them_and_erases_nothing(three: TaskService) -> None:
-    three.remove_tasks([1, 2], NOW)
+    three.changes.remove_tasks([1, 2], NOW)
     assert titles(three.tasks_to_purge([2, 1])) == ["second", "first"]
     assert len(three.list_tasks(View.BIN)) == 2
     with pytest.raises(UnknownTaskError):
@@ -492,7 +492,7 @@ def test_tasks_to_purge_refuses_more_ids_than_the_limit(service: TaskService) ->
 
 
 def test_purge_tasks_erases_the_tasks_for_good(three: TaskService) -> None:
-    three.remove_tasks([1, 2], NOW)
+    three.changes.remove_tasks([1, 2], NOW)
     erased = three.purge_tasks([1, 2])
     assert titles(erased) == ["first", "second"]
     assert three.list_tasks(View.BIN) == []
@@ -505,8 +505,140 @@ def test_purge_tasks_has_no_limit_on_the_number_of_ids(db_path: Path) -> None:
     try:
         for title in ("a", "b", "c"):
             add(limited, title, None, NOW, settings=settings)
-        limited.remove_tasks([1, 2], NOW)
-        limited.remove_tasks([3], NOW)
+        limited.changes.remove_tasks([1, 2], NOW)
+        limited.changes.remove_tasks([3], NOW)
         assert len(limited.purge_tasks([1, 2, 3])) == 3
     finally:
         limited.close()
+
+
+# --- show, reschedule and duplicate ---------------------------------------------------
+
+DUE = datetime(2026, 12, 4, 17, 0, tzinfo=UTC)
+
+
+def test_show_tasks_returns_tasks_in_any_state_in_the_order_first_given(three: TaskService) -> None:
+    three.changes.complete_tasks([1], NOW)
+    three.changes.remove_tasks([2], NOW)
+    shown = three.show_tasks([3, 1, 3, 2])
+    assert titles(shown) == ["third", "first", "second"]
+    assert [(t.is_done, t.is_removed) for t in shown] == [
+        (False, False),
+        (True, False),
+        (False, True),
+    ]
+
+
+def test_show_tasks_changes_nothing_and_refuses_an_unknown_task(
+    three: TaskService, db_path: Path
+) -> None:
+    before = three.list_tasks()
+    with pytest.raises(UnknownTaskError):
+        three.show_tasks([1, 9])
+    three.show_tasks([1])
+    assert three.list_tasks() == before
+
+
+def test_reschedule_tasks_gives_a_new_due_time_or_none(three: TaskService) -> None:
+    assert [t.due for t in three.reschedule_tasks([1, 2], DUE)] == [DUE, DUE]
+    assert [t.due for t in three.list_tasks()] == [DUE, DUE, None]
+    (task,) = three.reschedule_tasks([1], None)
+    assert task.due is None
+    assert [t.due for t in three.show_tasks([1, 2])] == [None, DUE]
+
+
+def test_reschedule_tasks_passes_the_refusals_on_and_changes_nothing(three: TaskService) -> None:
+    from tq.domain.errors import TaskDoneError
+
+    three.changes.complete_tasks([1], NOW)
+    three.changes.remove_tasks([2], NOW)
+    before = three.show_tasks([1, 2, 3])
+    with pytest.raises(UnknownTaskError):
+        three.reschedule_tasks([3, 9], DUE)
+    with pytest.raises(TaskInBinError):
+        three.reschedule_tasks([3, 2], DUE)
+    with pytest.raises(TaskDoneError):
+        three.reschedule_tasks([3, 1], DUE)
+    assert three.show_tasks([1, 2, 3]) == before
+
+
+@pytest.mark.parametrize("action", ["show", "reschedule"])
+def test_show_and_reschedule_refuse_more_ids_than_the_limit_before_reading(
+    service: TaskService, action: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tq.domain.errors import TooManyTaskIdsError
+    from tq.storage.task_changes import TaskChanges
+
+    calls: list[object] = []
+
+    def record(*args: object) -> list[object]:
+        calls.append(args)
+        return []
+
+    monkeypatch.setattr(TaskStore, "find", record)
+    monkeypatch.setattr(TaskChanges, "reschedule", record)
+    ids = list(range(1, SETTINGS.max_ids_per_command + 2))
+    call = {
+        "show": lambda: service.show_tasks(ids),
+        "reschedule": lambda: service.reschedule_tasks(ids, DUE),
+    }[action]
+    with pytest.raises(TooManyTaskIdsError):
+        call()
+    assert calls == []
+
+
+def test_exactly_the_limit_of_ids_is_accepted_by_show_and_reschedule(db_path: Path) -> None:
+    settings = replace(SETTINGS, max_ids_per_command=2)
+    limited = TaskService(TaskStore(db_path, settings), settings)
+    try:
+        for title in ("a", "b", "c"):
+            add(limited, title, None, NOW, settings=settings)
+        assert len(limited.show_tasks([1, 2])) == 2
+        assert len(limited.reschedule_tasks([1, 2], DUE)) == 2
+    finally:
+        limited.close()
+
+
+def test_duplicate_task_adds_a_new_active_task_with_the_title_and_priority(
+    service: TaskService,
+) -> None:
+    source = add(service, "call dentist", "tomorrow 9am", NOW, "high")
+    copy = service.duplicate_task(source.id, DUE, NOW)
+    assert copy.id != source.id
+    assert (copy.title, copy.priority, copy.due, copy.created) == (
+        "call dentist",
+        Priority.HIGH,
+        DUE,
+        NOW,
+    )
+    assert copy.is_active
+    assert service.show_tasks([copy.id]) == [copy]
+    assert service.show_tasks([source.id]) == [source]
+
+
+def test_duplicate_task_without_a_due_time_has_none(service: TaskService) -> None:
+    source = add(service, "pay rent", "tomorrow 9am", NOW)
+    assert service.duplicate_task(source.id, None, NOW).due is None
+
+
+@pytest.mark.parametrize("state", ["done", "bin", "both"])
+def test_duplicate_task_copies_a_task_in_any_state_and_leaves_it_as_it_was(
+    service: TaskService, state: str
+) -> None:
+    source = add(service, "water plants", None, NOW, "low")
+    if state in ("done", "both"):
+        service.changes.complete_tasks([source.id], NOW)
+    if state in ("bin", "both"):
+        service.changes.remove_tasks([source.id], NOW)
+    before = service.show_tasks([source.id])
+    copy = service.duplicate_task(source.id, None, NOW)
+    assert (copy.title, copy.priority) == ("water plants", Priority.LOW)
+    assert copy.is_active
+    assert service.show_tasks([source.id]) == before
+
+
+def test_duplicate_task_of_an_unknown_task_stores_nothing(service: TaskService) -> None:
+    add(service, "only", None, NOW)
+    with pytest.raises(UnknownTaskError):
+        service.duplicate_task(9, None, NOW)
+    assert titles(service.list_tasks()) == ["only"]

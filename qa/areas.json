@@ -50,6 +50,9 @@
     "task-purge": ["purge", "rm", "errors", "storage"],
     "failure-reporting": ["errors", "storage", "undo", "purge", "watch"],
     "program-help": ["args", "undo", "purge", "watch"],
+    "task-show": ["list", "args", "errors"],
+    "task-rescheduling": ["due", "args", "errors", "watch"],
+    "task-duplication": ["add", "due", "args", "errors"],
     "task-reminders": ["watch", "due", "errors", "storage"]
   },
   "always": ["smoke"],

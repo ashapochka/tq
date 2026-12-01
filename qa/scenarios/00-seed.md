@@ -16,7 +16,7 @@ $ tq list
 #1  -  -  buy milk
 
 ## QA-003 The help lists every command [smoke, args]
-- origin: seed; expectation extended by settle-add-and-due-behavior (program-help: the help lists --version) and by reopen-and-purge (program-help: the list names undo and purge) and by add-task-notifications (program-help: the list names watch)
+- origin: seed; expectation extended by settle-add-and-due-behavior (program-help: the help lists --version) and by reopen-and-purge (program-help: the list names undo and purge) and by add-task-notifications (program-help: the list names watch) and by reschedule-and-duplicate (R-32; program-help: the list names dup and the task ID form; the wording of the two new lines is not in a spec, so it is pinned as the program prints it)
 $ tq --help
 usage: tq <command> [options]
 <BLANK>
@@ -28,7 +28,9 @@ options:
 <BLANK>
 commands:
   add      add a task (see 'tq add --help')
+  dup      add a copy of a task, with a new due time if given (--due)
   list     show the active tasks, most urgent first (--done, --bin for the others)
+  ID       show tasks by ID; with --due, give them a new due time (see 'tq 1 --help')
   done     mark tasks done; they leave the list and are kept
   undo     put done tasks back on the list
   rm       move tasks to the bin; nothing is erased

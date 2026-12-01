@@ -55,3 +55,17 @@ def test_the_limit_is_the_one_given_not_a_fixed_number() -> None:
     with pytest.raises(TooManyTaskIdsError) as raised:
         check_id_count([1, 2, 3, 4], 3)
     assert str(raised.value) == "At most 3 task IDs can be given at once; 4 were given."
+
+
+@pytest.mark.parametrize("word", ["3", "#3", "0", "#0", "007", "9" * 1000])
+def test_a_word_written_as_a_task_id_looks_like_one(word: str) -> None:
+    from tq.domain.task_ids import looks_like_task_id
+
+    assert looks_like_task_id(word) is True
+
+
+@pytest.mark.parametrize("word", ["-3", "3a", "#", "add", "", "##3", "1 2", "#-1", "٣"])
+def test_any_other_word_does_not_look_like_a_task_id(word: str) -> None:
+    from tq.domain.task_ids import looks_like_task_id
+
+    assert looks_like_task_id(word) is False

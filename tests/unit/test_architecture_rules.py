@@ -353,6 +353,7 @@ def test_every_command_of_the_program_is_a_command_name() -> None:
     assert command_names() == [
         "add",
         "done",
+        "dup",
         "list",
         "purge",
         "restore",
@@ -743,6 +744,7 @@ def test_the_service_reaches_storage_only_through_its_boundary() -> None:
             "tq.storage.reminders": {"claim_due_tasks"},
         },
         "settings.py": {"tq.storage.configuration": {"ConfigurationFile"}},
+        "state_changes.py": {"tq.storage.task_store": {"TaskStore"}},
         "tasks.py": {"tq.storage.task_store": {"TaskStore"}},
         "time_zone.py": {
             "tq.storage.environment": {"Environment"},
@@ -1224,10 +1226,130 @@ def test_a_write_of_announced_utc_is_found_and_a_read_is_not(
     assert announced_writes([breaking, equals, clean]) == ["other.py:1", "equals.py:1"]
 
 
-def test_only_the_claim_writes_announced_utc() -> None:
+def test_only_storage_reminders_writes_announced_utc() -> None:
     """ADR-14 rule 1: exactly one module sets the mark, ``storage/reminders.py``.
 
     It cannot see SQL built from pieces at run time.
     """
     found = announced_writes(modules())
     assert {entry.split(":")[0] for entry in found} == MAY_WRITE_ANNOUNCED
+
+
+CLEARS_ANNOUNCED = re.compile(r"announced_utc\s*=\s*NULL", re.IGNORECASE)
+
+
+def announced_writes_outside_their_function(source: str) -> list[str]:
+    """Writes of ``announced_utc`` in a function that may not make them.
+
+    A string that sets it to NULL belongs in ``clear_reminded``; any other write belongs in
+    ``_claim``. Each wrong one is listed as ``"<function>:<line>"``.
+    A write constant outside any function body is listed as ``"<module>:<line>"``.
+    """
+    found = []
+    inside = set()
+    parsed = tree(source)
+    for function in ast.walk(parsed):
+        if not isinstance(function, ast.FunctionDef | ast.AsyncFunctionDef):
+            continue
+        for node in ast.walk(function):
+            inside.add(id(node))
+            if not (
+                isinstance(node, ast.Constant)
+                and isinstance(node.value, str)
+                and ANNOUNCED_WRITE.search(node.value)
+            ):
+                continue
+            allowed = "clear_reminded" if CLEARS_ANNOUNCED.search(node.value) else "_claim"
+            if function.name != allowed:
+                found.append(f"{function.name}:{node.lineno}")
+    for node in ast.walk(parsed):
+        if (
+            id(node) not in inside
+            and isinstance(node, ast.Constant)
+            and isinstance(node.value, str)
+            and ANNOUNCED_WRITE.search(node.value)
+        ):
+            found.append(f"<module>:{node.lineno}")
+    return found
+
+
+ANNOUNCED_SAMPLE = """
+def clear_reminded(c):
+    c.execute("UPDATE tasks SET announced_utc = NULL WHERE id = ?")
+
+def _claim(c):
+    c.execute(f"UPDATE tasks SET announced_utc = ? WHERE {_DUE}")
+
+def other(c):
+    c.execute("UPDATE tasks SET announced_utc = NULL")
+    c.execute("UPDATE tasks SET announced_utc = ?")
+    c.execute("SELECT announced_utc FROM tasks")
+
+_RESET = "UPDATE tasks SET announced_utc = NULL"
+"""
+
+
+def test_a_write_of_announced_utc_in_the_wrong_function_is_found() -> None:
+    assert announced_writes_outside_their_function(ANNOUNCED_SAMPLE) == [
+        "other:9",
+        "other:10",
+        "<module>:13",
+    ]
+    wrong_way = ANNOUNCED_SAMPLE.replace("def _claim", "def clear_reminded", 1)
+    assert announced_writes_outside_their_function(wrong_way) == [
+        "clear_reminded:6",
+        "other:9",
+        "other:10",
+        "<module>:13",
+    ]
+
+
+def test_announced_utc_is_cleared_in_clear_reminded_and_set_in_claim_only() -> None:
+    source = (SRC / "storage" / "reminders.py").read_text()
+    assert CLEARS_ANNOUNCED.search(source)  # the rule checks something
+    assert announced_writes_outside_their_function(source) == []
+
+
+# --- no inheritance for code reuse (architecture.md, Design judgment) ---------------
+
+ALLOWED_BASES = {"Exception", "TqError", "Enum", "IntEnum"}
+
+
+def disallowed_bases(sources: Iterable[str]) -> list[str]:
+    """``Class(Base)`` pairs whose base is not the error family, ``Enum`` or ``IntEnum``.
+
+    Rule "no inheritance for code reuse" (``.claude/rules/architecture.md``, Design
+    judgment): a base may be ``Exception``, ``TqError`` or a subclass of it defined in the
+    same sources, ``Enum`` or ``IntEnum``.
+    """
+    trees = [tree(source) for source in sources]
+    classes = [n for t in trees for n in ast.walk(t) if isinstance(n, ast.ClassDef)]
+    family = set(ALLOWED_BASES)
+    for _ in classes:  # each pass adds the subclasses of what is already in the family
+        family |= {
+            node.name
+            for node in classes
+            if any(ast.unparse(base).split(".")[-1] in family for base in node.bases)
+        }
+    found = []
+    for node in classes:
+        for base in node.bases:
+            if ast.unparse(base).split(".")[-1] not in family:
+                found.append(f"{node.name}({ast.unparse(base)})")
+    return found
+
+
+def test_a_class_that_inherits_for_reuse_is_found() -> None:
+    sample = "class A(B): ...\nclass E(TqError): ...\nclass F(E): ...\nclass K(Enum): ...\n"
+    assert disallowed_bases([sample]) == ["A(B)"]
+
+
+def test_a_class_deriving_from_a_non_error_class_of_the_sources_is_found() -> None:
+    sample = "class B: ...\nclass A(B): ...\nclass E(Exception): ...\nclass M(IntEnum): ...\n"
+    assert disallowed_bases([sample]) == ["A(B)"]
+
+
+def test_no_class_of_tq_inherits_for_code_reuse() -> None:
+    """The rule "no inheritance for code reuse": only errors and enums have a base."""
+    assert modules()  # the walk checks something
+    assert disallowed_bases(p.read_text() for p in modules()) == []

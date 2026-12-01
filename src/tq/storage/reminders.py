@@ -2,9 +2,14 @@
 
 The check runs at every shell prompt, so it opens the database its own way: it
 creates nothing, never migrates, and takes the write lock only when something is due.
+
+It also clears the mark of a rescheduled task (``clear_reminded``), on the caller's
+connection and inside its transaction, so every write of ``announced_utc`` stays in this
+module (ADR-14).
 """
 
 import sqlite3
+from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
 
@@ -75,3 +80,16 @@ def _claim(connection: sqlite3.Connection, database: Path, moment: int, program:
         tasks = [task_from_row(row) for row in connection.execute(select, (moment,)).fetchall()]
         connection.execute(f"UPDATE tasks SET announced_utc = ? WHERE {_DUE}", (moment, moment))
     return tasks
+
+
+def clear_reminded(connection: sqlite3.Connection, ids: Sequence[int]) -> None:
+    """Clear the reminded mark of tasks, so that ``watch`` reminds them again.
+
+    Runs on the caller's connection, inside the caller's transaction; commits nothing.
+
+    Args:
+        connection: A connection from ``open_connection``, in a transaction.
+        ids: The IDs of the tasks. An unknown ID changes nothing.
+    """
+    for task_id in ids:
+        connection.execute("UPDATE tasks SET announced_utc = NULL WHERE id = ?", (task_id,))

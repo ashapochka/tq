@@ -38,9 +38,13 @@ def done_command(argv: list[str], stdin: TextIO, now: datetime, settings: Settin
 
     See the module docstring for the Args, Returns and Raises of a handler.
     """
+
+    def complete(service: TaskService, ids: Sequence[int], moment: datetime) -> list[Outcome]:
+        return service.changes.complete_tasks(ids, moment)
+
     parser = done_parser(settings.command)
     try:
-        return _change_tasks(parser, argv, now, settings, TaskService.complete_tasks, format_done)
+        return _change_tasks(parser, argv, now, settings, complete, format_done)
     except TaskInBinError as error:
         raise TqError(format_task_in_bin(settings.command, error.ids)) from error
 
@@ -52,7 +56,7 @@ def undo_command(argv: list[str], stdin: TextIO, now: datetime, settings: Settin
     """
 
     def undo(service: TaskService, ids: Sequence[int], moment: datetime) -> list[Outcome]:
-        return service.undo_done_tasks(ids)
+        return service.changes.undo_done_tasks(ids)
 
     parser = undo_parser(settings.command)
     try:
@@ -67,11 +71,14 @@ def rm_command(argv: list[str], stdin: TextIO, now: datetime, settings: Settings
     See the module docstring for the Args, Returns and Raises of a handler.
     """
 
+    def remove(service: TaskService, ids: Sequence[int], moment: datetime) -> list[Outcome]:
+        return service.changes.remove_tasks(ids, moment)
+
     def describe(outcome: Outcome) -> str:
         return format_removed(settings.command, outcome)
 
     parser = rm_parser(settings.command)
-    return _change_tasks(parser, argv, now, settings, TaskService.remove_tasks, describe)
+    return _change_tasks(parser, argv, now, settings, remove, describe)
 
 
 def restore_command(argv: list[str], stdin: TextIO, now: datetime, settings: Settings) -> int:
@@ -81,7 +88,7 @@ def restore_command(argv: list[str], stdin: TextIO, now: datetime, settings: Set
     """
 
     def restore(service: TaskService, ids: Sequence[int], moment: datetime) -> list[Outcome]:
-        return service.restore_tasks(ids)
+        return service.changes.restore_tasks(ids)
 
     parser = restore_parser(settings.command)
     return _change_tasks(parser, argv, now, settings, restore, format_restored)

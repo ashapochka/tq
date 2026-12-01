@@ -42,15 +42,20 @@ checks the files match).
   `docs/architecture/decisions/`. A change that contradicts one stops and raises
   it: a decision is superseded by a new record, never edited into its opposite.
 
-## Design judgment (no tool checks these)
+## Design judgment
+
+Review judges these; the bullets that name a test are also checked at the gates.
 
 - Plain functions for transformations (parsing, validation); objects where
   state needs protecting (a connection, a service holding its store). Value
   objects are frozen.
 - SOLID in a small way: one reason to change per module, dependencies passed
-  in through constructors, no inheritance for code reuse.
-- Do not over-abstract: no ABC, `Protocol`, factory, registry or plugin
-  mechanism until two concrete uses exist; no single-method stateless classes.
+  in through constructors, no inheritance for code reuse: a class's base is only
+  `Exception`, the `TqError` family, `Enum` or `IntEnum` (checked by
+  `test_no_class_of_tq_inherits_for_code_reuse` in `tests/unit/test_architecture_rules.py`).
+- Do not over-abstract: no factory, registry or plugin mechanism until two concrete
+  uses exist; no single-method stateless classes. An ABC or `Protocol` base is a
+  decision even then: the base-class rule above allows neither, so stop and raise it.
 - A layer package's `__init__.py` (`domain`, `storage`, `service`, `render`) is a marker: a
   docstring that re-exports nothing, so each name is imported from the module that
   holds it (`tests/unit/test_architecture_rules.py`). Code in an `__init__.py` is the

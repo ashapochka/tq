@@ -16,6 +16,7 @@ pytest_plugins = [
     "support.steps_command_line",
     "support.steps_purge",
     "support.steps_reminders",
+    "support.steps_by_id",
     "support.cli_runner",
 ]
 

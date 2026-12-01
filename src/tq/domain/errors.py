@@ -134,6 +134,28 @@ class TaskInBinError(TqError):
         super().__init__(" ".join(f"Task #{task_id} is in the bin." for task_id in self.ids))
 
 
+class TaskDoneError(TqError):
+    """A command needs done tasks to be put back on the list first.
+
+    Attributes:
+        ids: The IDs of the done tasks, in the order they were given.
+    """
+
+    def __init__(self, ids: Sequence[int]) -> None:
+        """Build the message from the IDs of the done tasks.
+
+        Args:
+            ids: The IDs of done tasks. Must not be empty.
+
+        Raises:
+            ValueError: If ``ids`` is empty.
+        """
+        if not ids:
+            raise ValueError("a TaskDoneError needs at least one ID")
+        self.ids = list(ids)
+        super().__init__(" ".join(f"Task #{task_id} is done." for task_id in self.ids))
+
+
 class TaskNotInBinError(TqError):
     """A command needs tasks to be in the bin, and some are not.
 

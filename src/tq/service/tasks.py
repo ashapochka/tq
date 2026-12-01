@@ -8,10 +8,11 @@ from collections.abc import Sequence
 from datetime import datetime
 
 from tq.domain.settings import Settings
-from tq.domain.task import Outcome, Task
+from tq.domain.task import Task
 from tq.domain.task_ids import check_id_count
 from tq.domain.views import View, select
 from tq.service.new_task import NewTask
+from tq.service.state_changes import StateChangeService
 from tq.storage.task_store import TaskStore
 
 
@@ -19,7 +20,8 @@ class TaskService:
     """The things a user can do with tasks.
 
     A service uses the ``TaskStore`` it was given, which makes it easy to test
-    with a store on a temporary database. Call ``close`` when done.
+    with a store on a temporary database. Call ``close`` when done. The state
+    changes (done, rm, restore, undo) are on ``changes``.
     """
 
     def __init__(self, store: TaskStore, settings: Settings) -> None:
@@ -31,6 +33,7 @@ class TaskService:
         """
         self._store = store
         self._settings = settings
+        self.changes = StateChangeService(store, settings)
 
     def store_new_task(self, new: NewTask, now: datetime) -> Task:
         """Store a task that ``check_new_task`` has accepted.
@@ -56,81 +59,61 @@ class TaskService:
         """
         return select(self._store.all_tasks(), view)
 
-    def complete_tasks(self, ids: Sequence[int], now: datetime) -> list[Outcome]:
-        """Mark tasks done, all or none.
+    def show_tasks(self, ids: Sequence[int]) -> list[Task]:
+        """Return the named tasks, in any state, in the order first given.
+
+        Nothing is changed.
 
         Args:
             ids: The IDs of the tasks. A repeated ID counts once.
-            now: The completion time. Must be timezone-aware.
 
         Returns:
-            One outcome per distinct ID, in the order first given; ``changed`` is
-            ``False`` for a task that was already done.
+            The tasks, in the order each ID first appears.
+
+        Raises:
+            TooManyTaskIdsError: If more IDs than the configured limit are given.
+                Nothing is read.
+            UnknownTaskError: If a task does not exist.
+        """
+        check_id_count(ids, self._settings.max_ids_per_command)
+        return self._store.find(ids)
+
+    def reschedule_tasks(self, ids: Sequence[int], due: datetime | None) -> list[Task]:
+        """Give active tasks a new due time, or none, all or none.
+
+        Args:
+            ids: The IDs of the tasks. A repeated ID counts once.
+            due: The new due time (timezone-aware), or ``None`` to remove it.
+
+        Returns:
+            The tasks as they are afterwards, in the order each ID first appears.
 
         Raises:
             TooManyTaskIdsError: If more IDs than the configured limit are given.
                 Nothing is read.
             UnknownTaskError: If a task does not exist. Nothing is changed.
             TaskInBinError: If a task is in the bin. Nothing is changed.
+            TaskDoneError: If a task is done. Nothing is changed.
         """
         check_id_count(ids, self._settings.max_ids_per_command)
-        return self._store.changes.complete(ids, now)
+        return self._store.changes.reschedule(ids, due)
 
-    def remove_tasks(self, ids: Sequence[int], now: datetime) -> list[Outcome]:
-        """Move tasks to the bin, all or none. Nothing is erased.
+    def duplicate_task(self, task_id: int, due: datetime | None, now: datetime) -> Task:
+        """Add a new active task with the title and priority of another, in any state.
 
         Args:
-            ids: The IDs of the tasks. A repeated ID counts once.
-            now: The removal time. Must be timezone-aware.
+            task_id: The task to copy. It is left as it was.
+            due: The copy's due time, or ``None``.
+            now: The creation time of the copy. Must be timezone-aware.
 
         Returns:
-            One outcome per distinct ID, in the order first given; ``changed`` is
-            ``False`` for a task that was already in the bin.
+            The stored copy, with its new ID.
 
         Raises:
-            TooManyTaskIdsError: If more IDs than the configured limit are given.
-                Nothing is read.
-            UnknownTaskError: If a task does not exist. Nothing is changed.
+            UnknownTaskError: If the task does not exist. Nothing is stored.
         """
-        check_id_count(ids, self._settings.max_ids_per_command)
-        return self._store.changes.remove(ids, now)
-
-    def restore_tasks(self, ids: Sequence[int]) -> list[Outcome]:
-        """Take tasks out of the bin, all or none. A done task stays done.
-
-        Args:
-            ids: The IDs of the tasks. A repeated ID counts once.
-
-        Returns:
-            One outcome per distinct ID, in the order first given; ``changed`` is
-            ``False`` for a task that was not in the bin.
-
-        Raises:
-            TooManyTaskIdsError: If more IDs than the configured limit are given.
-                Nothing is read.
-            UnknownTaskError: If a task does not exist. Nothing is changed.
-        """
-        check_id_count(ids, self._settings.max_ids_per_command)
-        return self._store.changes.restore(ids)
-
-    def undo_done_tasks(self, ids: Sequence[int]) -> list[Outcome]:
-        """Put done tasks back on the active list, all or none.
-
-        Args:
-            ids: The IDs of the tasks. A repeated ID counts once.
-
-        Returns:
-            One outcome per distinct ID, in the order first given; ``changed`` is
-            ``False`` for a task that was not done.
-
-        Raises:
-            TooManyTaskIdsError: If more IDs than the configured limit are given.
-                Nothing is read.
-            UnknownTaskError: If a task does not exist. Nothing is changed.
-            TaskInBinError: If a task is in the bin. Nothing is changed.
-        """
-        check_id_count(ids, self._settings.max_ids_per_command)
-        return self._store.changes.undo_done(ids)
+        source = self._store.find([task_id])[0]
+        return self._store.add(source.title, due, now, source.priority)
 
     def tasks_to_purge(self, ids: Sequence[int] | None) -> list[Task]:
         """Return the tasks a purge would erase, checked. Nothing is changed.

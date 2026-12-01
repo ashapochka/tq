@@ -44,6 +44,18 @@ def test_when_reads_a_word_starting_with_a_dash_and_a_digit_as_a_due_value(word:
     assert result.out == ""
 
 
+@pytest.mark.parametrize("argv", [["1", "--due"], ["dup", "1", "--due"]])
+@pytest.mark.parametrize("word", ["-1h", "-0d"])
+def test_by_id_commands_read_a_dash_digit_due_value_as_a_due_value(
+    argv: list[str], word: str, run
+) -> None:
+    assert run("add", "call").code == 0
+    result = run(*argv, word)
+    assert result.code == 1
+    assert result.err.startswith(f"tq: Unrecognized due time {word!r}. Use ")
+    assert stored_titles() == ["call"]
+
+
 def test_a_dash_digit_word_among_other_due_words_is_part_of_the_due_value(run) -> None:
     result = run("add", "call", "--due", "tomorrow", "-1h")
     assert result.code == 1

@@ -91,3 +91,39 @@ def test_the_when_hint_uses_the_program_it_is_given() -> None:
     assert format_when_hint("tqx") == (
         "tqx when: give only the words of a due time, for example: tqx when tomorrow 9am."
     )
+
+
+def test_the_done_refusal_names_the_command_that_puts_a_task_back() -> None:
+    from tq.render.hints import format_task_done
+
+    assert (
+        format_task_done("tq", [2])
+        == "Task #2 is done; put it back on the list first with: tq undo 2"
+    )
+
+
+def test_the_done_refusal_gives_one_hint_for_several_tasks_in_the_order_given() -> None:
+    from tq.render.hints import format_task_done
+
+    assert format_task_done("tqx", [3, 1, 2]) == (
+        "Tasks #3, #1 and #2 are done; put them back on the list first with: tqx undo 3 1 2"
+    )
+    assert format_task_done("tq", [3, 1]) == (
+        "Tasks #3 and #1 are done; put them back on the list first with: tq undo 3 1"
+    )
+
+
+def test_the_due_example_puts_a_time_after_the_due_words() -> None:
+    from tq.render.hints import format_due_example
+
+    assert format_due_example("tq", ["1"], ["today"]) == "tq 1 --due today 17:00"
+    assert format_due_example("tq", ["dup", "1"], ["today"]) == "tq dup 1 --due today 17:00"
+    assert format_due_example("tqx", ["2", "1"], ["next", "fri"]) == (
+        "tqx 2 1 --due next fri 17:00"
+    )
+
+
+def test_the_due_example_quotes_a_word_the_shell_would_read_as_a_comment() -> None:
+    from tq.render.hints import format_due_example
+
+    assert format_due_example("tq", ["#1"], ["today"]) == "tq '#1' --due today 17:00"

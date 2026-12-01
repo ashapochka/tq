@@ -7,7 +7,7 @@ from pathlib import Path
 
 from tq.domain.settings import Settings
 from tq.domain.task import Outcome, Task
-from tq.storage import erasure, transitions
+from tq.storage import erasure, rescheduling, transitions
 from tq.storage.failures import reported_as_tq_errors
 
 
@@ -123,6 +123,31 @@ class TaskChanges:
         """
         with reported_as_tq_errors(self._db_path, self._settings):
             return transitions.undo_done(self._connection, ids)
+
+    def reschedule(self, ids: Sequence[int], due: datetime | None) -> list[Task]:
+        """Give active tasks a new due time, or none, all or none.
+
+        The reminded mark is cleared, so ``watch`` reminds each task at its new time.
+
+        Args:
+            ids: The IDs of the tasks. An ID given twice counts once.
+            due: The new due time (timezone-aware), or ``None`` to remove it.
+
+        Returns:
+            The tasks as they are afterwards, in the order each ID first appears.
+
+        Raises:
+            ValueError: If ``due`` is not timezone-aware.
+            UnknownTaskError: If any ID has no task. Nothing is changed.
+            TaskInBinError: If any task is in the bin. Nothing is changed.
+            TaskDoneError: If any task is done. Nothing is changed.
+            DataNotWritableError: If this user may not write the data. Nothing is changed.
+            NotADatabaseError: If the file is not a tq database. Nothing is changed.
+            DatabaseBusyError: If another program keeps it locked. Nothing is changed.
+            DatabaseFailedError: If the file cannot be read or written. Nothing is changed.
+        """
+        with reported_as_tq_errors(self._db_path, self._settings):
+            return rescheduling.reschedule(self._connection, ids, due)
 
     def bin_tasks(self, ids: Sequence[int]) -> list[Task]:
         """Read tasks and check that every one is in the bin. Nothing is changed.

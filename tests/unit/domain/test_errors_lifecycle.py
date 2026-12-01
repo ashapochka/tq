@@ -58,3 +58,25 @@ def test_a_task_not_in_the_bin_error_without_ids_is_not_allowed() -> None:
 
     with pytest.raises(ValueError, match="a TaskNotInBinError needs at least one ID"):
         TaskNotInBinError([])
+
+
+def test_a_done_task_is_named_without_a_command_line_hint() -> None:
+    from tq.domain.errors import TaskDoneError
+
+    assert issubclass(TaskDoneError, TqError)
+    assert str(TaskDoneError([2])) == "Task #2 is done."
+
+
+def test_several_done_tasks_are_all_named_in_the_order_given() -> None:
+    from tq.domain.errors import TaskDoneError
+
+    error = TaskDoneError([5, 2])
+    assert error.ids == [5, 2]
+    assert str(error) == "Task #5 is done. Task #2 is done."
+
+
+def test_a_done_error_without_ids_is_not_allowed() -> None:
+    from tq.domain.errors import TaskDoneError
+
+    with pytest.raises(ValueError, match="a TaskDoneError needs at least one ID"):
+        TaskDoneError([])

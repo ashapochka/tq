@@ -6,7 +6,7 @@ Feature: Program help
 
   Scenario: No command given
     When the user runs `tq` with no arguments
-    Then standard error holds the text that `tq --help` prints, with the lines for the commands `add`, `list`, `done`, `undo`, `rm`, `restore`, `purge`, `when` and `watch`
+    Then standard error holds the text that `tq --help` prints, with the lines for the commands `add`, `dup`, `list`, `done`, `undo`, `rm`, `restore`, `purge`, `when` and `watch`, and the line for the task ID form, which starts with `  ID `
     And the command exits with status 2
 
   # Requirement: Show the installed version
@@ -30,7 +30,7 @@ Feature: Program help
 
   Scenario: Program help on standard output
     When the user runs each of `tq --help` and `tq -h`
-    Then standard output starts with `usage: tq <command> [options]` and holds the lines for the commands `add`, `list`, `done`, `undo`, `rm`, `restore`, `purge`, `when` and `watch`
+    Then standard output starts with `usage: tq <command> [options]` and holds the lines for the commands `add`, `dup`, `list`, `done`, `undo`, `rm`, `restore`, `purge`, `when` and `watch`, and the line for the task ID form, which starts with `  ID `
     And standard error is empty
     And each exits with status 0
 

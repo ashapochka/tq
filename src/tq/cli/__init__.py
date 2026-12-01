@@ -4,7 +4,7 @@ This package is the only code that touches the terminal: command-line arguments,
 standard input, standard output and error, and the process exit status. It
 turns what the user typed into calls on ``TaskService`` and turns the results
 and any ``TqError`` into text. This module dispatches; the commands are in
-``capture``, ``listing``, ``changes``, ``purge`` and ``watch``.
+``capture``, ``listing``, ``changes``, ``schedule``, ``purge`` and ``watch``.
 
 Exit codes: 0 success, 1 the request was refused (a ``TqError``), 2 the command
 line itself was wrong, 130 interrupted with Ctrl-C, 141 the reader of the output
@@ -24,9 +24,11 @@ from tq.cli.exits import EXIT_INTERRUPTED, EXIT_OK, EXIT_REFUSED, EXIT_USAGE
 from tq.cli.listing import list_command
 from tq.cli.parsers import top_parser
 from tq.cli.purge import purge_command
+from tq.cli.schedule import dup_command, id_command
 from tq.cli.watch import watch_command
 from tq.domain.errors import TqError
 from tq.domain.settings import Settings
+from tq.domain.task_ids import looks_like_task_id
 from tq.render.hints import (
     format_after_version,
     format_unknown_command,
@@ -109,6 +111,8 @@ def _dispatch(argv: list[str], stdin: TextIO, now: datetime, settings: Settings)
             return EXIT_USAGE
         print(format_version(program, settings.version))
         return EXIT_OK
+    if looks_like_task_id(argv[0]):
+        return id_command(argv, stdin, now, settings)
     handler = _COMMANDS.get(argv[0])
     if handler is None:
         print(format_unknown_command(program, argv[0]), file=sys.stderr)
@@ -119,6 +123,7 @@ def _dispatch(argv: list[str], stdin: TextIO, now: datetime, settings: Settings)
 _COMMANDS: dict[str, Callable[[list[str], TextIO, datetime, Settings], int]] = {
     "add": add_command,
     "when": when_command,
+    "dup": dup_command,
     "list": list_command,
     "done": done_command,
     "undo": undo_command,

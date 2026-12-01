@@ -9,6 +9,18 @@ from tq.domain.errors import InvalidTaskIdError, TooManyTaskIdsError
 _TASK_ID = re.compile(r"#?([0-9]+)")
 
 
+def looks_like_task_id(word: str) -> bool:
+    """Whether a word is written as a task ID, ``3`` or ``#3`` (any number of digits).
+
+    Args:
+        word: One word from the command line.
+
+    Returns:
+        ``True`` if ``parse_task_id`` would read it. There may be no such task.
+    """
+    return _TASK_ID.fullmatch(word) is not None
+
+
 def parse_task_id(text: str) -> int:
     """Read a task ID written ``3`` or ``#3``, the form ``tq list`` prints.
 

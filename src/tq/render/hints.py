@@ -82,6 +82,24 @@ def format_task_in_bin(program: str, ids: Sequence[int]) -> str:
     )
 
 
+def format_task_done(program: str, ids: Sequence[int]) -> str:
+    """The refusal of a reschedule for done tasks, with the command that undoes ``done``."""
+    if len(ids) == 1:
+        return (
+            f"Task #{ids[0]} is done; put it back on the list first with: {program} undo {ids[0]}"
+        )
+    numbers = " ".join(map(str, ids))
+    return (
+        f"Tasks {format_task_names(ids)} are done; "
+        f"put them back on the list first with: {program} undo {numbers}"
+    )
+
+
+def format_due_example(program: str, command_words: Sequence[str], due_words: Sequence[str]) -> str:
+    """A command that gives the due words a time, as ``tq 1 --due today 17:00``, shell-quoted."""
+    return shlex.join([program, *command_words, "--due", *due_words, "17:00"])
+
+
 def format_add_example(program: str, title_words: Sequence[str], due_words: Sequence[str]) -> str:
     """An ``add`` command that gives the due words a time: ``tq add review --due today 17:00``.
 

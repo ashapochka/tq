@@ -21,7 +21,7 @@ says `without a commit` in its mitigation and needs no commits line.
 - impact: medium
 - since: 2026-11-27, H-02
 - statement: If modules are added to the start-up path while no one re-measures start-up, then a prompt hook built for B-07 misses QS-06's 50 ms for the user at every prompt.
-- mitigation: reduce: a start-up import test in `tests/unit/test_architecture_rules.py` keeps `importlib.metadata` off ordinary commands (settle-add-and-due-behavior); run ADR-14's spike step 1 (installed command, 50 runs, median and p95) before deciding ADR-14, and record the figure in QS-06's measure; route-external-reads-through-storage measured `tq list` at median 31 ms before and 37 ms after adding the configuration read (p95 up to 43 ms, QS-06); importing `tomllib` costs about 1.4 ms of it, and a Python constants module generated at build time is the fallback if the prompt hook needs the time back (ADR-22, Options); ADR-14's spike measured `tq list` at a median of 37.7 to 38.3 ms; the hook `tq watch --once` reads before it locks and creates and migrates nothing, and measured a median of 37.8 and 37.9 ms (p95 40.5 and 40.7 ms, add-task-notifications); the toast is imported only with `--toast`, which the start-up import test checks; above 45 ms, lazy-import `cli.capture`; 2026-12-01, polish-cli-wording: trigger checked: watch --once median 62 ms (HEAD 71 ms), unchanged by this change; above 45 ms before it
+- mitigation: reduce: a start-up import test in `tests/unit/test_architecture_rules.py` keeps `importlib.metadata` off ordinary commands (settle-add-and-due-behavior); run ADR-14's spike step 1 (installed command, 50 runs, median and p95) before deciding ADR-14, and record the figure in QS-06's measure; route-external-reads-through-storage measured `tq list` at median 31 ms before and 37 ms after adding the configuration read (p95 up to 43 ms, QS-06); importing `tomllib` costs about 1.4 ms of it, and a Python constants module generated at build time is the fallback if the prompt hook needs the time back (ADR-22, Options); ADR-14's spike measured `tq list` at a median of 37.7 to 38.3 ms; the hook `tq watch --once` reads before it locks and creates and migrates nothing, and measured a median of 37.8 and 37.9 ms (p95 40.5 and 40.7 ms, add-task-notifications); the toast is imported only with `--toast`, which the start-up import test checks; above 45 ms, lazy-import `cli.capture`; 2026-12-01, polish-cli-wording: trigger checked: watch --once median 62 ms (HEAD 71 ms), unchanged by this change; above 45 ms before it; 2026-12-01, reschedule-and-duplicate: trigger checked (`cli.schedule` joins the start-up path): `watch --once` started from the source tree with the venv's Python, 50 runs interleaved with HEAD, median 39.7 ms (HEAD 40.2 ms), p95 43.6 ms (HEAD 43.0 ms), unchanged by this change; the installed command is still to be measured (B-103)
 - owner: solution architect
 - review: when the installed `tq watch --once` measures above 45 ms median, or a change adds an import on its path
 - links: QS-06, QS-08, ADR-01, ADR-14, ADR-22, B-07
@@ -214,3 +214,25 @@ says `without a commit` in its mitigation and needs no commits line.
 - owner: solution architect
 - review: the PROPOSE of the next change that adds a storage failure or its message
 - links: QS-03, ADR-16, ADR-04
+
+## RK-19 Crowded modules get split during BUILD, under time pressure
+- status: open
+- likelihood: medium
+- impact: medium
+- since: 2026-12-01, reschedule-and-duplicate
+- statement: If a change adds code to a module already near its 200-line limit (`storage/task_changes.py` 190, `cli/parsers.py` 197, `domain/errors.py` 178; RK-12 and RK-18 are earlier cases) and its design does not plan the split, then the module is split mid-BUILD by a maker under its time box, the design is amended after G1 and the split's shape is chosen in a hurry, against QS-03 for the user who reviews the code.
+- mitigation: reduce: the design of every change names each module it touches above 85% of its limit and plans that module's split by job as its first task group
+- owner: solution architect
+- review: the PROPOSE of every change that touches a module above 170 lines
+- links: QS-03, ADR-04
+
+## RK-20 An overdue task rescheduled by mistake loses its old due time
+- status: open
+- likelihood: medium
+- impact: medium
+- since: 2026-12-01, reschedule-and-duplicate
+- statement: If the user reschedules a task already past its due time, or gives it `--due none`, by mistake, then its old due time cannot be given back, because `--due` refuses past times as `add` does, against "Recoverable by default" for the user.
+- mitigation: transfer: the user accepted the trade-off at reschedule-and-duplicate's G2; the drivers and ADR-14 record it
+- owner: solution architect
+- review: the first report of a lost due time, or the next change to how `--due` is read
+- links: QS-07, ADR-14

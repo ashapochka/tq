@@ -417,3 +417,98 @@ def test_each_view_has_its_own_empty_message() -> None:
     assert format_task_table([], NOW, View.ACTIVE) == ["No tasks."]
     assert format_task_table([], NOW, View.DONE) == [NO_DONE_TASKS] == ["No done tasks."]
     assert format_task_table([], NOW, View.BIN) == [NOTHING_IN_BIN] == ["Nothing in the bin."]
+
+
+# --- format_rescheduled ------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("changes", "expected"),
+    [
+        (
+            {"title": "call dentist", "due": utc(2026, 12, 4, 17, 0)},
+            "rescheduled #1  call dentist  (due Fri 4 Dec 17:00)",
+        ),
+        (
+            {"title": "call dentist", "priority": Priority.HIGH, "due": utc(2026, 11, 25, 10, 0)},
+            "rescheduled #1  call dentist  [high]  (due Wed 25 Nov 10:00)",
+        ),
+        ({"title": "call", "due": None}, "rescheduled #1  call  (no due time)"),
+        (
+            {"id": 12, "title": "call", "priority": Priority.LOW, "due": utc(2027, 3, 5, 14, 0)},
+            "rescheduled #12  call  [low]  (due Fri 5 Mar 2027 14:00)",
+        ),
+    ],
+)
+def test_format_rescheduled(changes: dict[str, object], expected: str) -> None:
+    from tq.render.results import format_rescheduled
+
+    assert format_rescheduled(task(**changes), NOW) == expected
+
+
+# --- format_task_lines -------------------------------------------------------------
+
+
+def marks(tasks: list[Task], now: datetime = NOW) -> list[str]:
+    from tq.render.table import format_task_lines
+
+    return format_task_lines(tasks, now)
+
+
+def test_an_active_task_with_a_due_time_shows_it_without_a_mark() -> None:
+    line = task(title="buy milk", due=utc(2026, 11, 25, 9, 0), priority=Priority.HIGH)
+    assert marks([line]) == ["#1  high  Wed 25 Nov 09:00  buy milk"]
+
+
+def test_an_active_overdue_task_is_marked_overdue() -> None:
+    line = task(title="stand-up", due=utc(2026, 11, 24, 9, 0))
+    assert marks([line], TEN_AM) == ["#1  -  Tue 24 Nov 09:00 (overdue)  stand-up"]
+
+
+def test_a_task_with_no_due_time_shows_a_dash_and_never_overdue() -> None:
+    assert marks([task()], TEN_AM) == ["#1  -  -  buy milk"]
+
+
+@pytest.mark.parametrize(
+    ("completed", "removed", "mark"),
+    [
+        (NOW, None, "(done)"),
+        (None, NOW, "(in the bin)"),
+        (NOW, NOW, "(done, in the bin)"),
+    ],
+)
+def test_each_state_has_its_mark_and_none_is_overdue(
+    completed: datetime | None, removed: datetime | None, mark: str
+) -> None:
+    past = task(title="late", due=utc(2026, 11, 1, 9, 0), completed=completed, removed=removed)
+    assert marks([past], TEN_AM) == [f"#1  -  Sun 1 Nov 09:00 {mark}  late"]
+    assert "overdue" not in marks([past], TEN_AM)[0]
+
+
+def test_a_dash_is_followed_by_the_mark_for_a_task_with_no_due_time() -> None:
+    done = task(title="buy milk", completed=NOW)
+    assert marks([done]) == ["#1  -  - (done)  buy milk"]
+
+
+def test_the_columns_are_as_wide_as_their_widest_entry_marks_included() -> None:
+    tasks = [
+        task(id=1, title="a", priority=Priority.HIGH, due=utc(2026, 11, 24, 7, 0)),
+        task(id=10, title="b", completed=NOW),
+        task(id=3, title="c", priority=Priority.LOW, due=utc(2027, 3, 5, 14, 0), removed=NOW),
+    ]
+    cells = [
+        ("#1", "high", "Tue 24 Nov 07:00 (overdue)", "a"),
+        ("#10", "-", "- (done)", "b"),
+        ("#3", "low", "Fri 5 Mar 2027 14:00 (in the bin)", "c"),
+    ]
+    widths = [max(len(row[column]) for row in cells) for column in range(3)]
+    expected = [
+        "  ".join(cell.ljust(widths[column]) for column, cell in enumerate(row[:3])) + "  " + row[3]
+        for row in cells
+    ]
+    assert marks(tasks) == expected
+
+
+def test_the_order_given_is_kept_by_the_task_lines() -> None:
+    lines = marks([task(id=3, title="c"), task(id=1, title="a")])
+    assert [line.split("  ")[-1] for line in lines] == ["c", "a"]

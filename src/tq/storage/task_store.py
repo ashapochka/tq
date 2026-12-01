@@ -7,6 +7,7 @@ Linux filesystem (see ``tq.storage.paths``); the schema and its upgrades are in
 ``tq.storage.task_changes``.
 """
 
+from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
 
@@ -16,7 +17,7 @@ from tq.domain.task import Task
 from tq.storage.connection import enable_write_ahead_log, open_connection, transaction
 from tq.storage.epoch import from_epoch, to_epoch
 from tq.storage.failures import reported_as_tq_errors
-from tq.storage.rows import COLUMNS, task_from_row
+from tq.storage.rows import COLUMNS, load_tasks, task_from_row
 from tq.storage.schema import ensure_schema
 from tq.storage.task_changes import TaskChanges
 
@@ -127,6 +128,25 @@ class TaskStore:
         with reported_as_tq_errors(self._db_path, self._settings):
             rows = self._connection.execute(f"SELECT {COLUMNS} FROM tasks ORDER BY id").fetchall()
             return [task_from_row(row) for row in rows]
+
+    def find(self, ids: Sequence[int]) -> list[Task]:
+        """Read the named tasks, in any state, in one transaction. Nothing is changed.
+
+        Args:
+            ids: The IDs wanted. An ID given twice counts once.
+
+        Returns:
+            The tasks, in the order each ID first appears.
+
+        Raises:
+            UnknownTaskError: If any ID has no task.
+            DataNotWritableError: If this user may not write the data.
+            NotADatabaseError: If the file is not a tq database.
+            DatabaseBusyError: If another program keeps it locked.
+            DatabaseFailedError: If the file cannot be read or written.
+        """
+        with reported_as_tq_errors(self._db_path, self._settings), transaction(self._connection):
+            return load_tasks(self._connection, ids)
 
     def close(self) -> None:
         """Close the database connection. The store cannot be used afterwards."""

@@ -31,6 +31,25 @@ def format_confirmation(task: Task, now: datetime) -> str:
     return line
 
 
+def format_rescheduled(task: Task, now: datetime) -> str:
+    """Describe a rescheduled task in one line.
+
+    Args:
+        task: The task as it is after the change.
+        now: The current time, passed on to ``format_due``.
+
+    Returns:
+        For example ``rescheduled #1  call dentist  [high]  (due Wed 25 Nov 10:00)``, or
+        ``rescheduled #1  call  (no due time)``.
+    """
+    line = f"rescheduled #{task.id}  {task.title}"
+    if task.priority != DEFAULT_PRIORITY:
+        line += f"  [{task.priority.label}]"
+    if task.due is None:
+        return f"{line}  (no due time)"
+    return f"{line}  (due {format_due(task.due, now)})"
+
+
 def format_done(outcome: Outcome) -> str:
     """Describe the result of marking one task done, or that it already was."""
     task = outcome.task

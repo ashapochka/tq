@@ -43,3 +43,23 @@ def check_due_text(due_text: str, now: datetime, settings: Settings) -> datetime
         raise PartlyRecognizedDueError(
             f"{error} Only {prefix!r} reads as a due time.", prefix
         ) from error
+
+
+def check_due_or_none(due_text: str, now: datetime, settings: Settings) -> datetime | None:
+    """Read a ``--due`` text that may also be ``none`` (any letter case): no due time.
+
+    Args:
+        due_text: The words after ``--due``, joined by spaces.
+        now: The current time. Must be timezone-aware.
+        settings: The configured default due time and command name.
+
+    Returns:
+        ``None`` for ``none``; otherwise what ``check_due_text`` returns.
+
+    Raises:
+        DueTimeError: As ``check_due_text`` raises it.
+        ValueError: If ``now`` is not timezone-aware.
+    """
+    if due_text.strip().casefold() == "none":
+        return None
+    return check_due_text(due_text, now, settings)

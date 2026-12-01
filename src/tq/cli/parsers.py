@@ -1,4 +1,6 @@
-"""Argument parsers of the top level and of list, done, undo, rm and restore.
+"""Argument parsers of the top level, of list, done, undo, rm, restore, dup and the task ID form.
+
+Also the dash-word rule they share with add and when.
 
 The parsers of add and when are in ``capture_parsers``, those of purge and watch in their
 own modules.
@@ -8,9 +10,26 @@ and read arguments; running a command is done in ``tq.cli``.
 """
 
 import argparse
+import re
 
+from tq.domain.due import ACCEPTED_FORMS_HELP
 from tq.domain.errors import InvalidTaskIdError
 from tq.domain.task_ids import parse_task_id
+
+
+def dash_digit_words_are_values(parser: argparse.ArgumentParser) -> None:
+    """Make a word that starts with a dash and a digit (``-1h``, ``-5``) a value, never an option.
+
+    argparse already does this for words that are whole negative numbers. It decides with a
+    private pattern, ``_negative_number_matcher``, which has no public setting; widening it to
+    a dash and a digit is the smallest way to cover ``-1h`` too. The test
+    ``tests/unit/test_cli_dash_words.py`` runs the real command line, so it fails if a later
+    Python stops using the pattern.
+
+    Args:
+        parser: The parser to change.
+    """
+    parser._negative_number_matcher = re.compile(r"^-\d")
 
 
 def top_parser(program: str) -> argparse.ArgumentParser:
@@ -23,7 +42,10 @@ def top_parser(program: str) -> argparse.ArgumentParser:
         epilog=(
             "commands:\n"
             f"  add      add a task (see '{program} add --help')\n"
+            f"  dup      add a copy of a task, with a new due time if given (--due)\n"
             f"  list     show the active tasks, most urgent first (--done, --bin for the others)\n"
+            f"  ID       show tasks by ID; with --due, give them a new due time "
+            f"(see '{program} 1 --help')\n"
             f"  done     mark tasks done; they leave the list and are kept\n"
             f"  undo     put done tasks back on the list\n"
             f"  rm       move tasks to the bin; nothing is erased\n"
@@ -38,6 +60,65 @@ def top_parser(program: str) -> argparse.ArgumentParser:
         "--version",
         action="store_true",  # only listed in the help; ``_dispatch`` answers it
         help="show the installed version and exit",
+    )
+    return parser
+
+
+def id_parser(program: str) -> argparse.ArgumentParser:
+    """Build the parser for the task ID form: task IDs, then an optional --due."""
+    parser = argparse.ArgumentParser(
+        prog=program,
+        usage=f"{program} ID [ID ...] [--due WORD [WORD ...]]",
+        description="Show tasks by ID, or give them a new due time with --due.",
+        allow_abbrev=False,
+    )
+    dash_digit_words_are_values(parser)
+    parser.add_argument(
+        "ids",
+        nargs="+",
+        type=task_id_argument,
+        metavar="ID",
+        help="the task IDs, as '3' or '#3' (the second needs quotes in most shells)",
+    )
+    parser.add_argument(
+        "--due",
+        nargs="+",
+        metavar="WORD",
+        help=(
+            "the new due time; all following words up to the next option are read: "
+            f"{ACCEPTED_FORMS_HELP}; "
+            "or none to remove the due time"
+        ),
+    )
+    return parser
+
+
+def dup_parser(program: str) -> argparse.ArgumentParser:
+    """Build the parser for ``dup``: one task ID, then an optional --due."""
+    parser = argparse.ArgumentParser(
+        prog=f"{program} dup",
+        description=(
+            "Add a copy of a task as a new active task, with the same title and priority. "
+            "Without --due the copy has no due time."
+        ),
+        allow_abbrev=False,
+    )
+    dash_digit_words_are_values(parser)
+    parser.add_argument(
+        "id",
+        type=task_id_argument,
+        metavar="ID",
+        help="the task to copy, as '3' or '#3' (the second needs quotes in most shells)",
+    )
+    parser.add_argument(
+        "--due",
+        nargs="+",
+        metavar="WORD",
+        help=(
+            "the copy's due time; all following words up to the next option are read: "
+            f"{ACCEPTED_FORMS_HELP}; "
+            "or none for no due time"
+        ),
     )
     return parser
 

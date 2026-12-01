@@ -6,9 +6,9 @@ at the CLOSE of polish-cli-wording.
 
 ## At a glance
 
-- **Next:** the user's feature reschedule-and-duplicate (B-95), then the two spec-gap
+- **Next:** the user's feature reschedule-and-duplicate (B-95, in progress), then the two spec-gap
   changes.
-- **To do:** 3 changes, $65-119 and 105-235 minutes from G1 to G2, PROPOSE not included.
+- **To do:** 3 changes, $65-119 and 115-245 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 8 items, each with when it comes back.
 - **Watch:** the gate's `pytest --cov` run is about 14-26 s on parallel workers (ADR-26);
@@ -41,7 +41,7 @@ first).
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
 | 5 | polish-cli-wording | B-93, B-61, B-63, B-86, B-99 | done (2026-12-01, dd2d857) | large | 30-52 | 60-120 | `render.py` and `cli/parsers.py` split by job first (RK-12); then the wording polish, the prompts on standard error and their Ctrl-D and Ctrl-C, five small code points, and `tq --help`, `--help` on every command, an unknown command and a bare `tq when` specified |
-| 12 | reschedule-and-duplicate | B-95 | next | large | 25-45 | 50-100 | `tq <id> --due <value>` changes a task's due time, and `tq dup <id> --due <value>` adds a copy with a new due time |
+| 12 | reschedule-and-duplicate | B-95 | in progress (2026-12-01) | large | 25-45 | 60-110 | `tq <id>` shows tasks, `tq <id>... --due <value>` changes their due time (or removes it with `none`), and `tq dup <id> [--due <value>]` adds a copy |
 | 6 | close-spec-gaps | B-69, B-102 | planned | medium | 12-24 | 25-55 | The views' tie order, rules stated twice, error-message checks, and the gaps of the whole-spec review of 2026-11-30 (purge's Purpose, abbreviated options, `done`'s usage errors, the version file); the piped empty title answer and the priority refusal's quotes |
 | 7 | split-due-expressions | B-01 | planned | large | 28-50 | 30-80 | The due-expression grammar and the data location each become their own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
 
@@ -62,6 +62,10 @@ first).
 
 - B-103: start-up of `tq watch --once` above RK-01's 45 ms trigger; re-measure and decide
   (the user's G2 decision at polish-cli-wording: raise it at the next grooming).
+- B-104: `tq 3` and purge's listing read under the write lock (code review of
+  reschedule-and-duplicate, F-05).
+- B-105: hint the command when a task ID comes first, `tq 3 done` (UX review of
+  reschedule-and-duplicate, F-04).
 
 ## Changes to this plan
 

@@ -1,0 +1,122 @@
+"""Steps for the task ID form (task-show, task-rescheduling) that no other module has."""
+
+import re
+
+from pytest_bdd import given, parsers, then, when
+
+from support.command_run import CommandRun
+from support.world import World
+
+TASK_ID_LIMIT = 1000
+
+
+# --- Given -------------------------------------------------------------------
+
+
+@given(parsers.re(r"the user has run (?P<commands>`[^`]+`(?:, then `[^`]+`)+)$"))
+def _given_ran_one_after_another(world: World, commands: str) -> None:
+    for command in re.findall(r"`([^`]+)`", commands):
+        assert world.run_command_line(command) == 0, world.stderr
+
+
+# --- When --------------------------------------------------------------------
+
+
+@when(
+    parsers.re(
+        r"the user runs `tq` with the (?P<count>\d+) IDs 1 to (?P=count)"
+        r"(?P<again>, and then the same followed by `--due \+1h`)?$"
+    ),
+    target_fixture="each_command",
+)
+def _when_run_with_many_ids(world: World, count: str, again: str | None) -> list[CommandRun]:
+    ids = [str(number) for number in range(1, int(count) + 1)]
+    variants = [ids, [*ids, "--due", "+1h"]] if again else [ids]
+    runs: list[CommandRun] = []
+    for words in variants:
+        code = world.run(words)
+        runs.append(CommandRun(words, code, world.stdout, world.stderr))
+    return runs
+
+
+# --- Then --------------------------------------------------------------------
+
+
+@then(
+    parsers.re(
+        r"standard output is the line `(?P<first>[^`]+)` followed by the line `(?P<second>[^`]+)`$"
+    )
+)
+def _then_stdout_is_two_lines(world: World, first: str, second: str) -> None:
+    assert world.stdout == f"{first}\n{second}\n", world.stdout
+
+
+@then(parsers.re(r"standard output holds no line with `(?P<text>[^`]+)`$"))
+def _then_stdout_has_no_line_with(world: World, text: str) -> None:
+    assert world.stdout.strip(), "the command should have printed its help"
+    assert not any(text in line for line in world.stdout.splitlines()), world.stdout
+
+
+@then(parsers.re(r"`(?P<command>tq [^`]+)` prints exactly the line `(?P<line>[^`]+)`$"))
+def _then_command_prints_exactly_line(world: World, command: str, line: str) -> None:
+    assert world.run_command_line(command) == 0, world.stderr
+    assert world.stdout == line + "\n", world.stdout
+
+
+@then(parsers.re(r"`(?P<command>tq [^`]+)` prints a line starting `(?P<start>[^`]+)`$"))
+def _then_command_prints_line_starting(world: World, command: str, start: str) -> None:
+    assert world.run_command_line(command) == 0, world.stderr
+    assert any(line.startswith(start) for line in world.stdout.splitlines()), world.stdout
+
+
+@then(
+    parsers.re(r"they print the lines (?P<lines>`[^`]+`(?:, `[^`]+`)* and `[^`]+`) respectively$")
+)
+def _then_each_prints_its_line(each_command: list[CommandRun], lines: str) -> None:
+    expected = re.findall(r"`([^`]+)`", lines)
+    assert len(expected) == len(each_command)
+    for run, line in zip(each_command, expected, strict=True):
+        assert run.code == 0, run
+        assert run.stdout == line + "\n", run
+
+
+@then(parsers.re(r"each prints the line `(?P<line>[^`]+)`$"))
+def _then_each_prints_line(each_command: list[CommandRun], line: str) -> None:
+    for run in each_command:
+        assert run.code == 0, run
+        assert run.stdout == line + "\n", run
+
+
+@then(parsers.re(r"each prints a usage error and exits with status 2$"))
+def _then_each_usage_error(each_command: list[CommandRun]) -> None:
+    for run in each_command:
+        assert run.code == 2, run
+        assert "usage" in run.stderr.lower(), run
+        assert run.stdout == "", run
+
+
+@then(
+    parsers.re(
+        r"each prints an error saying at most 1000 task IDs can be given at once and exits "
+        r"with status 1$"
+    )
+)
+def _then_each_too_many_ids(each_command: list[CommandRun]) -> None:
+    for run in each_command:
+        assert run.code == 1, run
+        assert f"at most {TASK_ID_LIMIT} task ids" in run.stderr.lower(), run
+
+
+@then(parsers.re(r"the command prints (?P<count>\d+) lines$"))
+def _then_prints_lines(world: World, count: str) -> None:
+    assert len(world.stdout.splitlines()) == int(count), world.stderr
+
+
+@then(
+    parsers.re(
+        r"the command prints an error saying the due time is in the past and exits with status 1$"
+    )
+)
+def _then_past_status_1(world: World) -> None:
+    assert world.exit_code == 1, world.stderr
+    assert "past" in world.stderr.lower(), world.stderr

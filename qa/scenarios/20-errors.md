@@ -118,7 +118,7 @@ $ tq list
 No tasks.
 
 ## QA-028 Usage mistakes are refused with a usage line [args, errors, list]
-- origin: R-01, charter "Fat-finger day"; specs task-list (only a view option), task-completion and task-removal (no ID given); R-23, program-help (the command list names undo and purge); R-24, program-help (the command list names watch, add-task-notifications)
+- origin: R-01, charter "Fat-finger day"; specs task-list (only a view option), task-completion and task-removal (no ID given); R-23, program-help (the command list names undo and purge); R-24, program-help (the command list names watch, add-task-notifications); R-32, program-help (the command list names dup and the task ID form, reschedule-and-duplicate; the two new lines are pinned as the program prints them)
 $ tq add buy milk
 added #1  buy milk
 $ tq frob
@@ -138,7 +138,9 @@ $ tq
 ! 
 ! commands:
 !   add      add a task (see 'tq add --help')
+!   dup      add a copy of a task, with a new due time if given (--due)
 !   list     show the active tasks, most urgent first (--done, --bin for the others)
+!   ID       show tasks by ID; with --due, give them a new due time (see 'tq 1 --help')
 !   done     mark tasks done; they leave the list and are kept
 !   undo     put done tasks back on the list
 !   rm       move tasks to the bin; nothing is erased

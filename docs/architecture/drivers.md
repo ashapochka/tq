@@ -24,8 +24,12 @@ In rough order of weight:
   unrecoverable: `undo` takes back `done`, and `restore` takes back `rm`. The one
   irreversible command, `purge`, erases only tasks already in the bin, lists them and
   asks first, unless `--yes` is given, and refuses to read an answer that does not come
-  from a terminal (add-done-and-rm; reopen-and-purge, ADR-24).
-- **Reaches the user on time.** A task that comes due is reminded once, while the user
+  from a terminal (add-done-and-rm; reopen-and-purge, ADR-24). A reschedule
+  (`tq 3 --due …`, `--due none`) is taken back by giving the old due time again while
+  that time is still ahead; the old due time of a task already past it is not kept, so
+  that reschedule cannot be taken back (reschedule-and-duplicate, a trade-off for `add`'s
+  refusal of past times, accepted by the user at its G2; RK-20).
+- **Reaches the user on time.** A task that comes due is reminded once for each due time it is given, while the user
   works in a terminal: by `tq watch` in a pane, by the prompt hook, or by a Windows
   notification (add-task-notifications, ADR-14).
 
@@ -110,7 +114,7 @@ has not been confirmed says "assumed".
 - artifact: the task database
 - environment: normal operation
 - response: one command brings the task back as it was
-- measure: a removed task is restored by one command, and a task done by mistake is put back by `undo`; the one irreversible command, `purge`, erases only tasks in the bin and asks first unless given `--yes`, and refuses without a terminal
+- measure: a removed task is restored by one command, and a task done by mistake is put back by `undo`; the one irreversible command, `purge`, erases only tasks in the bin and asks first unless given `--yes`, and refuses without a terminal; a reschedule of a task already past its due time loses that due time (reschedule-and-duplicate)
 - rating: H/L
 - origin: add-done-and-rm
 
@@ -120,7 +124,7 @@ has not been confirmed says "assumed".
 - stimulus: a task's due time passes while the user works in a terminal
 - artifact: `tq watch`, its prompt-hook form `tq watch --once`, and `--toast`
 - environment: WSL, `tq watch` running in a pane or the hook in the shell's start-up file
-- response: one reminder, in one channel; a task done, in the bin or with no due time is never reminded
+- response: one reminder for each due time, in one channel; a task done, in the bin or with no due time is never reminded
 - measure: within one watch interval (30 s) of the due time, plus about 0.45 s with `--toast` (assumed target; ADR-14)
 - rating: H/M
 - origin: add-task-notifications

@@ -28,6 +28,10 @@ tq add --due friday 5pm -- call dentist  # due words first: end them with --
 tq add                                   # asks "Title:" and reads the line as typed
 tq when fri 5pm                          # shows how a due time is read; adds nothing
 tq list                                  # shows the active tasks, most urgent first
+tq 3 5                                   # shows tasks 3 and 5, whatever their state
+tq 3 --due fri 17:00                     # gives task 3 a new due time
+tq 3 5 --due none                        # removes the due time of tasks 3 and 5
+tq dup 3 --due mon 9am                   # adds a copy of task 3, due on Monday
 tq done 3                                # marks task 3 done; it leaves the list
 tq undo 3                                # puts done task 3 back on the list
 tq rm 2 4                                # moves tasks 2 and 4 to the bin; nothing is erased
@@ -158,6 +162,25 @@ harmless and says so.
   was done: a task that was done stays done (`tq undo` takes back `done`).
 - A task in the bin cannot be marked done until it is restored.
 
+**Showing, rescheduling and copying (`tq <ID>`, `dup`).** A command that starts with
+task IDs, written as for `done`, works on those tasks, at most 1000 at once.
+
+- `tq 3 5` shows the tasks one line each, in the order given, in the layout of
+  `tq list`. It shows any task: one that is done or in the bin gets `(done)`,
+  `(in the bin)` or `(done, in the bin)` after its due time (`#4  -  - (done)  water
+  plants`). It changes nothing.
+- `tq 3 5 --due fri 17:00` gives the tasks a new due time, all or nothing, and prints
+  `rescheduled #3  call dentist  (due Fri 4 Dec 17:00)` once for each task. The words after
+  `--due` are read as `add` reads them and refused the same way; `--due none` removes the
+  due time (`(no due time)`). Priority and title stay as they were. Only active tasks
+  can be rescheduled: a done task is refused with `put it back on the list first with:
+  tq undo 3`, and one in the bin with `restore it first with: tq restore 3`. `watch`
+  reminds a rescheduled task again at its new time.
+- `tq dup 3` adds a copy of task 3, with its title and priority, as a new active task
+  with a new ID, and confirms as `add` does (`added #7  water plants`). It copies a task
+  in any state; the copy has the due time `--due` gives (`tq dup 3 --due sat 10am`), or
+  none.
+
 **Erasing for good (`purge`).** `tq purge 4 5` erases tasks that are in the bin;
 `tq purge --all` empties the whole bin. It first lists the tasks in the line format of
 `tq list --bin`, in the order given (for `--all`, the order `tq list --bin` shows), and
@@ -175,7 +198,8 @@ erased title can stay readable in `tq.db` until SQLite reuses the space.
 **Reminders (`watch`).** `tq watch` runs in a spare tab or pane until Ctrl-C. It checks
 when it starts and then every 30 seconds, and prints one line for each task whose due
 time has come: `due #3  call mom  [high]  (Tue 24 Nov 17:00)`. Each task is reminded
-once, whichever `watch` reminds it. Every task already past due and never reminded is
+once for each due time it is given, whichever `watch` reminds it: after `tq 3 --due …`
+it is reminded again at the new time. Every task already past due and never reminded is
 reminded at the next check, earliest first: the first `watch` after you upgrade can print
 all your overdue tasks at once. Done tasks, tasks in the bin and
 tasks with no due time are never reminded, and `undo` or `restore` does not remind a task
@@ -293,25 +317,27 @@ src/tq/
   config.toml          the version, the names and the tuning values, read at every start
   cli/                 PRESENTATION: arguments, the "Title:" prompt, printing, exit codes
     __init__.py          run(), main(), the table of commands and dispatch to their handlers
-    parsers.py           the top-level parser and those of list, done, undo, rm and restore
+    parsers.py           the top-level parser and those of list, done, undo, rm, restore, dup and the task ID form; the rule that reads -1h as a value
     capture_parsers.py   the parsers of add and when: the words of a title and of a due time, split at "--"
     prompts.py           ask(): a question on standard error and one line of the answer
     exits.py             the exit codes; finish(): flushes output; a closed output pipe ends silently with status 141
     capture.py           add and when: the "Title:" prompt, storing a task, previewing a due time
     listing.py           list: the active tasks, the done tasks or the bin
     changes.py           done, undo, rm and restore: one all-or-nothing step, one line per task
+    schedule.py          the task ID form (show, reschedule with --due) and dup: one line per task
     purge.py             purge: its parser, the question, its texts and the command
     watch.py             watch: its parser, its texts and the loop that reminds of due tasks (--once, --toast)
   render/              PRESENTATION helpers: pure text builders (ADR-16); no printing
     __init__.py          package marker and the layer's docstring; re-exports nothing
-    table.py             the task table and format_due, and the empty-list lines
-    results.py           the one-line results: format_confirmation, format_done, format_undone, format_removed, format_restored
+    table.py             the task table, the task ID form's lines (format_task_lines) and format_due, and the empty-list lines
+    results.py           the one-line results: format_confirmation, format_done, format_undone, format_removed, format_restored, format_rescheduled
     hints.py             the command-line hints, the version line and the time-zone and configuration warnings
   service/             APPLICATION: the sequence of steps for each user action
     __init__.py          package marker and the layer's docstring; re-exports nothing
     tasks.py             TaskService: one method per user action
+    state_changes.py     StateChangeService, reached as TaskService.changes: done, undo, rm and restore, all or none
     new_task.py          NewTask, check_new_task(): the checks of a new task before it is stored
-    due_text.py          check_due_text(): reads --due text, explaining a likely slip
+    due_text.py          check_due_text(), check_due_or_none(): reads --due text, explaining a likely slip
     opening.py           open_task_service(): the service on the user's real database
     reminders.py         claim_reminders(), show_desktop_notification(): what tq watch reminds, and how
     settings.py          load_settings(): the configuration file, read once at every start
@@ -321,10 +347,10 @@ src/tq/
     settings.py          Settings: the configuration's values (frozen), passed down from cli.run
     task.py              Task (frozen value object: is_overdue(), is_done, is_removed, is_active),
                          Outcome, and validate_title()
-    task_ids.py          parse_task_id(): "3" or "#3" to a number
+    task_ids.py          parse_task_id(), looks_like_task_id(): "3" or "#3" to a number
     digits.py            int_from_digits(), digits_of(): numbers of any length to and from digits
     views.py             View (active, done, bin) and select(): which tasks a view shows
-    state_rules.py       check_none_in_bin(), check_all_in_bin(): which state changes the tasks allow (B-49)
+    state_rules.py       check_none_in_bin(), check_all_in_bin(), check_none_done(): which state changes the tasks allow (B-49)
     priority.py          Priority (high=1, medium=2, low=3) and parse_priority()
     ordering.py          sort_by_urgency(), sort_by_completion(), sort_by_removal(): list orders
     due/                 parse_due(): pure function from text and "now" to a UTC moment
@@ -347,10 +373,11 @@ src/tq/
     epoch.py             to_epoch(), from_epoch(): moments to and from the stored whole seconds
     rows.py              task_from_row(), load_tasks(): reading tasks, refusing unknown IDs (in chunks)
     transitions.py       complete(), undo_done(), remove(), restore(): changing the state of tasks, all or none
+    rescheduling.py      reschedule(): a new due time, or none, for active tasks, all or none; clears the reminded mark
     erasure.py           bin_tasks(), purge(): erasing tasks from the bin for good, the only module that deletes rows (ADR-24)
-    task_store.py        TaskStore: owns the SQLite connection; add(), all_tasks(), close(), and .changes
-    task_changes.py      TaskChanges: complete(), undo_done(), remove(), restore(), bin_tasks(), purge() on the store's connection
-    reminders.py         claim_due_tasks(): marks the due tasks not yet reminded; reads before it locks, creates nothing (ADR-14)
+    task_store.py        TaskStore: owns the SQLite connection; add(), all_tasks(), find(), close(), and .changes
+    task_changes.py      TaskChanges: complete(), undo_done(), remove(), restore(), reschedule(), bin_tasks(), purge() on the store's connection
+    reminders.py         claim_due_tasks(): marks the due tasks not yet reminded; reads before it locks, creates nothing (ADR-14); clear_reminded()
     desktop.py           WindowsToast: a Windows notification through powershell.exe; the only module that starts a program (ADR-14)
 ```
 

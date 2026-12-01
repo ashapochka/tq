@@ -370,7 +370,9 @@ def _then_stdout_holds_two_lines(world: World, first: str, second: str) -> None:
 
 @then(parsers.re(r"the first `tq watch --once` printed the line `(?P<line>[^`]+)`$"))
 def _then_first_check_printed(world: World, line: str) -> None:
-    assert line in world.outputs[-2].splitlines(), world.outputs
+    # Any earlier run may be the first check: a reschedule can come between the two checks.
+    earlier = [text for output in world.outputs[:-1] for text in output.splitlines()]
+    assert line in earlier, world.outputs
 
 
 @then(parsers.re(r"the options it lists include `--once` and `--toast`$"))

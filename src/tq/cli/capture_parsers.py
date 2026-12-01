@@ -4,8 +4,8 @@ Part of the presentation layer (see ``tq.cli``).
 """
 
 import argparse
-import re
 
+from tq.cli.parsers import dash_digit_words_are_values
 from tq.domain.due import ACCEPTED_FORMS_HELP
 from tq.render.hints import format_dash_title_hint, format_priority_hint, format_when_hint
 
@@ -23,24 +23,12 @@ def split_at_double_dash(argv: list[str]) -> tuple[list[str], list[str]]:
     return argv[:index], argv[index + 1 :]
 
 
-def _dash_digit_words_are_values(parser: argparse.ArgumentParser) -> None:
-    """Make a word that starts with a dash and a digit (``-1h``, ``-5``) a value, never an option.
-
-    argparse already does this for words that are whole negative numbers. It decides with a
-    private pattern, ``_negative_number_matcher``, which has no public setting; widening it to
-    a dash and a digit is the smallest way to cover ``-1h`` too. The test
-    ``tests/unit/test_cli_dash_words.py`` runs the real command line, so it fails if a later
-    Python stops using the pattern.
-    """
-    parser._negative_number_matcher = re.compile(r"^-\d")
-
-
 def add_parser(program: str) -> argparse.ArgumentParser:
     """Build the parser for the options of ``add``."""
     parser = argparse.ArgumentParser(
         prog=f"{program} add", description="Add a task.", allow_abbrev=False
     )
-    _dash_digit_words_are_values(parser)
+    dash_digit_words_are_values(parser)
     parser.add_argument(
         "title",
         nargs="*",
@@ -136,7 +124,7 @@ def when_parser(program: str) -> argparse.ArgumentParser:
         description="Show how a due time would be read, without adding a task.",
         allow_abbrev=False,
     )
-    _dash_digit_words_are_values(parser)
+    dash_digit_words_are_values(parser)
     # nargs="*", not "+": argparse reports a missing word before an unknown option, and
     # `when` must name the unknown option (see ``read_when_words``).
     parser.add_argument(

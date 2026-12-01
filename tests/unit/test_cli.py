@@ -2,6 +2,7 @@
 
 import io
 import os
+import re
 import sqlite3
 import stat
 import sys
@@ -149,6 +150,33 @@ def test_help_lists_the_add_command_and_exits_zero(run) -> None:
     result = run("--help")
     assert result.code == 0
     assert "add" in result.out
+
+
+def test_top_help_lines_up_every_command_description_in_one_column(run) -> None:
+    lines = run("--help").out.split("commands:\n", 1)[1].splitlines()
+    command_lines = [line for line in lines if line.startswith("  ") and line[2:3].strip()]
+    assert len(command_lines) >= 10
+    starts = {line: re.match(r"  \S+ +", line).end() for line in command_lines}
+    assert len(set(starts.values())) == 1, command_lines
+
+
+def flat(text: str) -> str:
+    return " ".join(text.split())
+
+
+def test_the_by_id_due_help_says_all_following_words_are_read(run) -> None:
+    reschedule = flat(run("1", "--help").out)
+    assert "all following words up to the next option are read" in reschedule
+    assert "or none to remove the due time" in reschedule
+    duplicate = flat(run("dup", "--help").out)
+    assert "all following words up to the next option are read" in duplicate
+    assert "or none for no due time" in duplicate
+
+
+def test_dup_help_describes_its_id_as_reschedule_help_does(run) -> None:
+    phrase = "as '3' or '#3' (the second needs quotes in most shells)"
+    assert phrase in flat(run("1", "--help").out)
+    assert "the task to copy, " + phrase in flat(run("dup", "--help").out)
 
 
 def test_add_help_describes_the_due_option_and_exits_zero(run) -> None:

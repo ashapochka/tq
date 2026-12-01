@@ -159,3 +159,11 @@ Changed with this record:
   arguments; the claim takes no lock when nothing is due, creates nothing, migrates
   nothing, and agrees with the domain's state rule.
 - QS-06's measure gets the spike's figures, and QS-08 is a new driver.
+- 2026-12-01, reschedule-and-duplicate: a new due time re-arms the reminder, as the "Out
+  of reach" paragraph left to the change that first changes a due time.
+  `storage/reminders.py`'s `clear_reminded` clears `announced_utc` inside the reschedule's
+  own transaction; only the claim sets it, and every write stays in that module. A task is
+  reminded once for each due time it is given (task-reminders; QS-08).
+  The trade-off, accepted at its G2: `--due` refuses past times, as `add` does, so the old
+  due time of an overdue task is not kept, and a reschedule of one cannot be taken back
+  ("Recoverable by default" in the drivers; RK-20).

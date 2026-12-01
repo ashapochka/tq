@@ -68,7 +68,33 @@ def format_task_table(tasks: Sequence[Task], now: datetime, view: View = View.AC
     """
     if not tasks:
         return [_EMPTY[view]]
-    rows = [(f"#{task.id}", _priority_cell(task), _time_cell(task, now, view)) for task in tasks]
+    return _aligned(tasks, [_time_cell(task, now, view) for task in tasks])
+
+
+def format_task_lines(tasks: Sequence[Task], now: datetime) -> list[str]:
+    """Lay tasks out as the active list does, with each task's state after its due time.
+
+    The time cell is the due time as ``format_task_table`` writes it (``-`` when there
+    is none), followed by ``(overdue)`` for an active overdue task only, ``(done)``,
+    ``(in the bin)`` or ``(done, in the bin)``: a done task past its due time is not
+    overdue. The columns are aligned as in ``format_task_table``.
+
+    Args:
+        tasks: The tasks to show, in any state. The caller names at least one.
+        now: The current time, used for the overdue marker and the year rule.
+
+    Returns:
+        One line per task, in the order given.
+    """
+    return _aligned(tasks, [_state_cell(task, now) for task in tasks])
+
+
+def _aligned(tasks: Sequence[Task], time_cells: Sequence[str]) -> list[str]:
+    """Pad the ID, priority and time columns to their widest entry and add each title."""
+    rows = [
+        (f"#{task.id}", _priority_cell(task), time_cell)
+        for task, time_cell in zip(tasks, time_cells, strict=True)
+    ]
     widths = [max(len(row[column]) for row in rows) for column in range(3)]
     return [
         _COLUMN_GAP.join(cell.ljust(width) for cell, width in zip(row, widths, strict=True))
@@ -76,6 +102,16 @@ def format_task_table(tasks: Sequence[Task], now: datetime, view: View = View.AC
         + task.title
         for row, task in zip(rows, tasks, strict=True)
     ]
+
+
+def _state_cell(task: Task, now: datetime) -> str:
+    """The due time of a task in any state, followed by its state mark."""
+    if task.is_active:
+        return _due_cell(task, now)
+    due = _NOTHING if task.due is None else format_due(task.due, now)
+    if task.is_removed:
+        return f"{due} (done, in the bin)" if task.is_done else f"{due} (in the bin)"
+    return f"{due} (done)"
 
 
 def _priority_cell(task: Task) -> str:
