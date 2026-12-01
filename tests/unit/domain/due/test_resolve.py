@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from tq.domain.due.dates import FixedDate, WeekdayDate, YearlessDate
+from tq.domain.due.resolve import require_future
 from tq.domain.due.resolve import resolve as resolve_with
 from tq.domain.errors import DefaultTimePassedError, DueTimeError
 
@@ -92,6 +93,21 @@ def test_a_fixed_date_without_a_time_gets_the_default_time() -> None:
 def test_a_fixed_date_and_time_in_the_past_is_refused() -> None:
     with pytest.raises(DueTimeError, match="past"):
         resolve(FixedDate(date(2020, 1, 1)), time(9, 0), TUESDAY_8AM)
+
+
+PAST_SENTENCE = "The due time 0999-01-01 09:00 is in the past or now. It must be in the future."
+
+
+def test_require_future_writes_the_year_with_four_digits() -> None:
+    with pytest.raises(DueTimeError) as caught:
+        require_future(local(999, 1, 1, 9, 0), TUESDAY_8AM)
+    assert str(caught.value) == PAST_SENTENCE
+
+
+def test_resolve_writes_a_past_year_with_four_digits() -> None:
+    with pytest.raises(DueTimeError) as caught:
+        resolve(FixedDate(date(999, 1, 1)), time(9, 0), TUESDAY_8AM)
+    assert str(caught.value) == PAST_SENTENCE
 
 
 def test_today_with_a_time_that_has_passed_is_refused() -> None:

@@ -33,7 +33,7 @@ from tq.domain.errors import TqError
 from tq.domain.priority import DEFAULT_PRIORITY
 from tq.domain.settings import Settings
 from tq.domain.task import Task
-from tq.render import format_due
+from tq.render.table import format_due
 from tq.service.opening import open_task_service
 from tq.service.reminders import claim_reminders, show_desktop_notification
 
@@ -132,7 +132,11 @@ def run_watch(
     try:
         # Open once at the start, so that watch creates, upgrades or refuses the database
         # as every command does; no connection is kept between checks.
-        open_task_service(settings).close()
+        service = open_task_service(settings)
+        try:
+            service.list_tasks()  # reads the tasks, so damage is reported before the start line
+        finally:
+            service.close()
         print(format_watch_start(settings.watch_interval_seconds), file=sys.stderr)
         while True:
             failure_shown = _check(settings, args.toast, moment, failure_shown)

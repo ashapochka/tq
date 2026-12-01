@@ -8,6 +8,7 @@ from pytest_bdd import given, parsers, then, when
 
 from qa_lib.old_database import EARLIER_TITLES, build_version_1_database
 from support import crash_writer
+from support.command_run import CommandRun
 from support.world import World
 
 PRIORITY_NUMBER = {"high": 1, "medium": 2, "low": 3}
@@ -77,6 +78,20 @@ def _then_high_priority_and_due(world: World) -> None:
 def _then_lists_priorities(world: World) -> None:
     for value in ("high", "medium", "low"):
         assert value in world.stderr, f"{value!r} missing from: {world.stderr!r}"
+
+
+@then(parsers.re(r"the command prints a usage error whose last line is `(?P<line>[^`]+)`$"))
+def _then_usage_error_last_line(world: World, line: str) -> None:
+    assert "usage" in world.stderr.lower(), world.stderr
+    assert world.stderr.splitlines()[-1] == line, world.stderr
+
+
+@then(parsers.re(r"each prints a usage error whose last line is `(?P<line>[^`]+)`$"))
+def _then_each_usage_error_last(each_command: list[CommandRun], line: str) -> None:
+    assert len(each_command) == 2, each_command
+    for run in each_command:
+        assert "usage" in run.stderr.lower(), run
+        assert run.stderr.splitlines()[-1] == line, run
 
 
 @then(parsers.re(r"the confirmation line contains `\[high\]`$"))

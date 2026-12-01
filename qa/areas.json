@@ -4,7 +4,7 @@
     "src/tq/__init__.py": ["args"],
     "src/tq/domain/__init__.py": [],
     "src/tq/domain/state_rules.py": ["undo", "purge", "done", "rm", "restore"],
-    "src/tq/render.py": ["add", "list", "done", "rm", "restore", "undo", "purge"],
+    "src/tq/render/**": ["add", "list", "done", "rm", "restore", "undo", "purge"],
     "src/tq/service/**": ["add", "list", "done", "rm", "restore", "when", "undo", "purge"],
     "src/tq/domain/due/**": ["due", "add", "when"],
     "src/tq/domain/priority.py": ["priority", "add"],

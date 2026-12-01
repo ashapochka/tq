@@ -239,3 +239,10 @@ Feature: Task reminders
     Then the command prints one line starting `tq: ` that names the file, says it is not a tq task database, and suggests moving it aside to start a new one
     And the command exits with status 1
     And the file's content is unchanged
+
+  Scenario: Watch reports a damaged database before it starts
+    Given the task database holds 200 tasks
+    And the beginning of the file is intact, but the part of the file that holds the tasks is overwritten with other bytes, so that `tq list` must read the damaged part
+    When the user runs `tq watch` for 1 minute and then presses Ctrl-C
+    Then standard error is one line, starting `tq: The task database `
+    And the command exits with status 1

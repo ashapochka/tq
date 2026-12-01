@@ -194,7 +194,7 @@ $ tq watch
 - origin: R-25, specs failure-reporting (requirement "A data location under /mnt is refused": `watch` included); B-85
 @data-under-mnt
 $ tq watch
-! tq: The data directory <ANY>/tq is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
+! tq: The data location <ANY>/tq is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
 [exit 1]
 
 ## QA-174 A quick check with --toast prints the due tasks, and its notification succeeds [watch, due]

@@ -38,3 +38,15 @@ Feature: Due preview
     When the user runs `tq when -1h`
     Then the command prints an error listing the accepted due formats
     And the command exits with status 1
+
+  # Requirement: Preview takes only the words of a due time
+
+  Scenario: Preview with no expression
+    When the user runs `tq when`
+    Then standard error starts with `usage: tq when`
+    And the command exits with status 2
+
+  Scenario: Option given to preview
+    When the user runs `tq when -p high`
+    Then the command prints a usage error naming `-p` whose last line is `tq when: give only the words of a due time, for example: tq when tomorrow 9am.`
+    And the command exits with status 2

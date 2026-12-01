@@ -23,6 +23,16 @@ def _when_answers(world: World, command: str, answer: str) -> None:
     world.run(_purge_argv(command), stdin=TerminalInput(answer))
 
 
+@when(
+    parsers.re(
+        _PURGE + r" at a terminal, types `(?P<answer>[^`]*)` and ends the input without a "
+        r"line end$"
+    )
+)
+def _when_types_and_ends_input(world: World, command: str, answer: str) -> None:
+    world.run(_purge_argv(command), stdin=TerminalInput(answer, no_line_end=True))
+
+
 @when(parsers.re(_PURGE + r" at a terminal and answers with an empty line$"))
 def _when_answers_empty(world: World, command: str) -> None:
     world.run(_purge_argv(command), stdin=TerminalInput(""))
@@ -74,16 +84,36 @@ def _then_not_in_bin(world: World, number: str) -> None:
     assert "remove it first" in world.stderr, world.stderr
 
 
-@then(parsers.re(r"the command asks `(?P<text>[^`]+)`(?: on standard output)?$"))
+@then(parsers.re(r"the command asks `(?P<text>[^`]+)`(?: on standard error)?$"))
 def _then_asks(world: World, text: str) -> None:
-    lines = world.stdout.splitlines()
+    lines = world.stderr.splitlines()
     assert any(line.startswith(text + " ") for line in lines), lines
+    assert "for good?" not in world.stdout, world.stdout
 
 
 @then(parsers.re(r"the command asks nothing$"))
 def _then_asks_nothing(world: World) -> None:
     assert world.stdout != "", "the command should have printed something"
     assert "for good?" not in world.stdout, world.stdout
+    assert "for good?" not in world.stderr, world.stderr
+
+
+@then(
+    parsers.re(r"standard error is the line `(?P<line>[^`]+)` followed by `(?P<question>[^`]+)`$")
+)
+def _then_stderr_list_and_question(world: World, line: str, question: str) -> None:
+    assert world.stderr.startswith(line + "\n" + question), world.stderr
+    assert world.stderr.count("for good?") == 1, world.stderr
+
+
+@then(
+    parsers.re(
+        r"standard error ends with `(?P<question>[^`]+)`, a line end, and the line "
+        r"`(?P<line>[^`]+)`$"
+    )
+)
+def _then_stderr_question_line_end_line(world: World, question: str, line: str) -> None:
+    assert world.stderr.endswith(question + "\n" + line + "\n"), world.stderr
 
 
 @then(parsers.re(r"the command prints nothing on standard output$"))

@@ -132,10 +132,9 @@ def _deferred_problems(
 def _status_problems(defect: Defect, archived: list[str]) -> list[str]:
     """A fixed or verified defect names its archived change; a wontfix one says why."""
     problems = []
-    if defect.status in ("fixed", "verified"):
+    if defect.status in ("fixed", "verified") and not _is_archived(defect, archived):
         name = defect.fields.get("fixed-in", "")
-        if not _names_change(name, archived):
-            problems.append(f"{defect.id}: 'fixed-in' must name an archived change, not '{name}'")
+        problems.append(f"{defect.id}: 'fixed-in' must name an archived change, not '{name}'")
     if defect.status == "wontfix" and not defect.fields.get("reason"):
         problems.append(f"{defect.id}: a wontfix defect needs a 'reason'")
     return problems

@@ -114,6 +114,34 @@ def test_a_directory_under_mnt_is_refused_and_not_created(location: str) -> None
     assert not Path(location, FOLDER).exists()
 
 
+MOUNT_ADVICE = (
+    "where Windows drives are mounted and SQLite file locking is unreliable. "
+    "Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share."
+)
+
+
+def test_the_mnt_refusal_names_the_data_location() -> None:
+    location = "/mnt/tq-test-nonexistent"
+    with pytest.raises(DataDirectoryError) as caught:
+        data_directory(environment_with(location), FOLDER)
+    assert str(caught.value) == (
+        f"The data location {location}/{FOLDER} is under /mnt, {MOUNT_ADVICE}"
+    )
+
+
+def test_the_mnt_refusal_for_a_link_names_both_paths(tmp_path: Path) -> None:
+    target = Path("/mnt/tq-test-nonexistent")
+    assert not target.exists()
+    link = tmp_path / "link"
+    link.symlink_to(target)
+    with pytest.raises(DataDirectoryError) as caught:
+        data_directory(environment_with(link), FOLDER)
+    assert str(caught.value) == (
+        f"The data location {link / FOLDER} leads to {target / FOLDER}, "
+        f"which is under /mnt, {MOUNT_ADVICE}"
+    )
+
+
 def test_a_symlink_that_leads_under_mnt_is_refused(tmp_path: Path) -> None:
     if not Path("/mnt").is_dir():
         pytest.skip("/mnt does not exist here")

@@ -6,6 +6,7 @@ from datetime import date, timedelta
 import pytest
 from pytest_bdd import given, parsers, then
 
+from support.command_run import CommandRun
 from support.expectations import MONTHS, WEEKDAYS, expected_due
 from support.world import World, set_time_zone
 from tq.domain.due import ACCEPTED_FORMS_HELP
@@ -123,7 +124,12 @@ def _then_titled_due_one_hour_after_now(world: World, title: str) -> None:
 
 @then(parsers.re(r"the command prints `(?P<line>[^`]+)` and exits with status (?P<code>[1-9]\d*)$"))
 def _then_prints_error_and_exits(world: World, line: str, code: str) -> None:
-    assert world.stderr.strip() == line
+    lines = world.stderr.strip().splitlines()
+    assert lines[-1] == line, world.stderr
+    # Only purge asks before it fails: its table and question come first.
+    before = lines[:-1]
+    if before:
+        assert before[-1].rstrip().endswith("for good? [y/N]"), world.stderr
     assert world.exit_code == int(code)
 
 
@@ -148,10 +154,55 @@ def _then_formats_then_tail(world: World, tail: str) -> None:
     assert world.stderr.strip().endswith(tail), world.stderr
 
 
-@then(parsers.re(r"the command prints an error saying 09:00 has passed and a time is needed$"))
-def _then_default_time_passed(world: World) -> None:
-    for fragment in ("09:00", "passed", "time"):
-        assert fragment in world.stderr, f"{fragment!r} missing from: {world.stderr!r}"
+@then(
+    parsers.re(
+        r"each prints an error that starts `(?P<start>[^`]*<value>[^`]*)`, with `<value>` being "
+        r"(?P<values>.+) respectively, and lists the accepted due formats$"
+    )
+)
+def _then_each_error_starts_and_lists_formats(
+    each_command: list[CommandRun], start: str, values: str
+) -> None:
+    expected = re.findall(r"`([^`]+)`", values)
+    assert len(expected) == len(each_command)
+    for run, value in zip(each_command, expected, strict=True):
+        assert run.stderr.startswith(start.replace("<value>", value) + " "), run
+        assert ACCEPTED_FORMS_HELP in run.stderr, run
+        assert run.stdout == "", run
+
+
+@then(
+    parsers.re(
+        r"the command prints an error that starts `(?P<start>[^`]+)` and lists the accepted "
+        r"due formats$"
+    )
+)
+def _then_error_starts_and_lists_formats(world: World, start: str) -> None:
+    assert world.stderr.startswith(start + " "), world.stderr
+    assert ACCEPTED_FORMS_HELP in world.stderr, world.stderr
+
+
+@then(parsers.re(r"standard error starts with `(?P<start>[^`]+)`$"))
+def _then_stderr_starts_with(world: World, start: str) -> None:
+    assert world.stderr.startswith(start), world.stderr
+
+
+@then(
+    parsers.re(
+        r"the command prints a usage error naming `(?P<word>[^`]+)` whose last line is "
+        r"`(?P<line>[^`]+)`$"
+    )
+)
+def _then_usage_error_naming_word_ending_in(world: World, word: str, line: str) -> None:
+    assert world.stderr.startswith("usage: tq when"), world.stderr
+    lines = world.stderr.splitlines()
+    assert word in "\n".join(lines[:-1]), world.stderr
+    assert lines[-1] == line, world.stderr
+
+
+@then(parsers.re(r"exits with status (?P<code>[1-9]\d*)$"))
+def _then_and_exits_with_status(world: World, code: str) -> None:
+    assert world.exit_code == int(code)
 
 
 @then(parsers.re(r"the command prints an error suggesting YYYY-MM-DD or a month name$"))

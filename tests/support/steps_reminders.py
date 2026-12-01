@@ -12,6 +12,7 @@ import io
 import re
 import shlex
 import sqlite3
+import sys
 import threading
 import time
 from collections.abc import Callable
@@ -25,6 +26,7 @@ from pytest_bdd import given, parsers, then, when
 from support.fake_powershell import install_fake_powershell, shown_notifications
 from support.steps_failures import Surroundings, _run_into_pipe
 from support.world import World
+from tq.domain.errors import TqError
 
 SECONDS_PER_UNIT = {"second": 1, "minute": 60, "hour": 3600}
 
@@ -259,7 +261,11 @@ def _when_watch_runs_then_ctrl_c(
 
     out, err = io.StringIO(), io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-        code = run_watch(argv, start, world.settings, clock, sleep)
+        try:
+            code = run_watch(argv, start, world.settings, clock, sleep)
+        except TqError as error:  # reported as `tq.cli.main` reports it
+            print(f"{world.settings.command}: {error}", file=sys.stderr)
+            code = 1
     world.exit_code, world.stdout, world.stderr = code, out.getvalue(), err.getvalue()
     world.exit_codes.append(code)
     world.outputs.append(world.stdout)
@@ -317,6 +323,13 @@ def _then_stdout_empty(world: World) -> None:
 def _then_stderr_is_empty(world: World) -> None:
     assert world.exit_code is not None
     assert world.stderr == ""
+
+
+@then(parsers.re(r"standard error is one line, starting `(?P<start>[^`]+)`$"))
+def _then_stderr_is_one_line_starting(world: World, start: str) -> None:
+    lines = world.stderr.splitlines()
+    assert len(lines) == 1, world.stderr
+    assert lines[0].startswith(start), world.stderr
 
 
 @then(parsers.re(r"standard error starts with `(?P<text>[^`]+)`$"))

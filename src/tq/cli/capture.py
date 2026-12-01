@@ -21,20 +21,18 @@ import argparse
 from datetime import datetime
 from typing import TextIO
 
+from tq.cli.capture_parsers import read_add_arguments, read_when_words, split_at_double_dash
 from tq.cli.exits import EXIT_OK
-from tq.cli.parsers import add_parser, read_when_words, split_at_double_dash
+from tq.cli.prompts import ask
 from tq.domain.errors import DefaultTimePassedError, PartlyRecognizedDueError, TqError
+from tq.domain.priority import parse_priority
 from tq.domain.settings import Settings
-from tq.render import (
-    TITLE_FIRST_HINT,
-    format_confirmation,
-    format_dash_title_hint,
-    format_due,
-    format_give_a_time,
-)
+from tq.render.hints import TITLE_FIRST_HINT, format_add_example, format_give_a_time
+from tq.render.results import format_confirmation
+from tq.render.table import format_due
 from tq.service.due_text import check_due_text
 from tq.service.new_task import check_new_task
-from tq.service.opening import open_task_service
+from tq.service.opening import check_data_location, open_task_service
 
 
 def add_command(argv: list[str], stdin: TextIO, now: datetime, settings: Settings) -> int:
@@ -43,13 +41,11 @@ def add_command(argv: list[str], stdin: TextIO, now: datetime, settings: Setting
     See the module docstring for the Args, Returns and Raises of a handler.
     """
     before, after = split_at_double_dash(argv)
-    args = _parse_add_arguments(before, settings.command)
+    args = read_add_arguments(before, settings.command)
     due_text = " ".join(args.due) if args.due else None
     words = [*args.title, *after]
     try:
-        if not words and due_text is not None:
-            check_due_text(due_text, now, settings)  # a mistake in the due time comes before asking
-        title = " ".join(words) if words else _ask_for_title(stdin)
+        title = _title(words, stdin, settings, args, now)
         # Checked before the database is opened.
         new = check_new_task(title, due_text, now, args.priority, settings)
         service = open_task_service(settings)
@@ -60,7 +56,8 @@ def add_command(argv: list[str], stdin: TextIO, now: datetime, settings: Setting
     except PartlyRecognizedDueError as error:
         raise TqError(f"{error} {TITLE_FIRST_HINT}") from error
     except DefaultTimePassedError as error:
-        raise TqError(f"{error} {format_give_a_time('--due today 17:00')}") from error
+        example = format_add_example(settings.command, words, args.due or [])
+        raise TqError(f"{error} {format_give_a_time(example)}") from error
     print(format_confirmation(task, now))
     return EXIT_OK
 
@@ -80,43 +77,22 @@ def when_command(argv: list[str], stdin: TextIO, now: datetime, settings: Settin
     return EXIT_OK
 
 
-def _parse_add_arguments(argv: list[str], program: str) -> argparse.Namespace:
-    """Read the arguments of ``add``; a first unknown word with one dash gets a title hint."""
-    parser = add_parser(program)
-    lookalike = _short_option_lookalike(argv)
-    if lookalike is not None:
-        hint = format_dash_title_hint(program, lookalike)
-        parser.error(f"unrecognized arguments: {lookalike}\n{hint}")
-    args, extras = parser.parse_known_intermixed_args(argv)
-    if extras:
-        message = f"unrecognized arguments: {' '.join(extras)}"
-        if extras[0].startswith("-") and not extras[0].startswith("--"):
-            message += f"\n{format_dash_title_hint(program, extras[0])}"
-        parser.error(message)
-    return args
+def _title(
+    words: list[str],
+    stdin: TextIO,
+    settings: Settings,
+    args: argparse.Namespace,
+    now: datetime,
+) -> str:
+    """Join the title words, or ask for the title once the other arguments are checked.
 
-
-def _short_option_lookalike(argv: list[str]) -> str | None:
-    """The first word that argparse would read as a short option plus text, like ``-pizza``.
-
-    argparse reads ``-pizza`` as ``-p izza`` and ``-hot`` as ``-h``; such a word is more likely
-    a title word, so it is refused. Dash-digit words (``-5``, ``-1h``) are values, a bare
-    two-character option (``-p``, ``-x``) is left to argparse, and the value right after
-    ``-p`` is not a lookalike.
+    The checks come first, so that a user is not asked for a title that is refused anyway.
     """
-    previous = ""
-    for word in argv:
-        is_value_of_priority = previous == "-p"
-        previous = word
-        if is_value_of_priority:
-            continue
-        one_dash = word.startswith("-") and not word.startswith("--")
-        if one_dash and len(word) > 2 and not word[1].isdigit():
-            return word
-    return None
-
-
-def _ask_for_title(stdin: TextIO) -> str:
-    """Prompt for a title and return the line typed, read as is (no shell involved)."""
-    print("Title: ", end="", flush=True)
-    return stdin.readline()
+    if words:
+        return " ".join(words)
+    if args.due:
+        check_due_text(" ".join(args.due), now, settings)
+    if args.priority is not None:
+        parse_priority(args.priority)
+    check_data_location(settings)
+    return ask("Title: ", stdin)

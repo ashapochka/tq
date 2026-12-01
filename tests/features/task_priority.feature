@@ -46,7 +46,23 @@ Feature: Task priority
   Scenario: Priority option without a value
     When the user runs `tq add call dentist -p`
     Then no task is created
-    And the command exits with a non-zero status
+    And the command prints a usage error whose last line is `tq add: for a priority, write -p high (with a space).`
+    And the command exits with status 2
+
+  Scenario: Dash word after the priority option
+    When the user runs each of `tq add call -p -hot` and `tq add call --priority -hot`
+    Then each prints a usage error whose last line is `tq add: for a priority, write -p high (with a space).`
+    And each exits with status 2
+    And `tq list` prints `No tasks.`
+
+  Scenario: Priority number with a leading zero
+    When the user runs `tq add call -p 01`
+    Then the command prints the line `added #1  call  [high]`
+
+  Scenario: Zero priority refused
+    When the user runs `tq add call -p 00`
+    Then the command prints an error listing the accepted priority values and exits with status 1
+    And `tq list` prints `No tasks.`
 
   # Requirement: Priority may be combined with other options in any order
 

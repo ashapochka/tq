@@ -24,7 +24,7 @@ from tq.cli.exits import EXIT_OK
 from tq.cli.parsers import list_parser
 from tq.domain.settings import Settings
 from tq.domain.views import View
-from tq.render import format_task_table
+from tq.render.table import format_task_table
 from tq.service.opening import open_task_service
 
 

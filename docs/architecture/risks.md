@@ -21,7 +21,7 @@ says `without a commit` in its mitigation and needs no commits line.
 - impact: medium
 - since: 2026-11-27, H-02
 - statement: If modules are added to the start-up path while no one re-measures start-up, then a prompt hook built for B-07 misses QS-06's 50 ms for the user at every prompt.
-- mitigation: reduce: a start-up import test in `tests/unit/test_architecture_rules.py` keeps `importlib.metadata` off ordinary commands (settle-add-and-due-behavior); run ADR-14's spike step 1 (installed command, 50 runs, median and p95) before deciding ADR-14, and record the figure in QS-06's measure; route-external-reads-through-storage measured `tq list` at median 31 ms before and 37 ms after adding the configuration read (p95 up to 43 ms, QS-06); importing `tomllib` costs about 1.4 ms of it, and a Python constants module generated at build time is the fallback if the prompt hook needs the time back (ADR-22, Options); ADR-14's spike measured `tq list` at a median of 37.7 to 38.3 ms; the hook `tq watch --once` reads before it locks and creates and migrates nothing, and measured a median of 37.8 and 37.9 ms (p95 40.5 and 40.7 ms, add-task-notifications); the toast is imported only with `--toast`, which the start-up import test checks; above 45 ms, lazy-import `cli.capture`
+- mitigation: reduce: a start-up import test in `tests/unit/test_architecture_rules.py` keeps `importlib.metadata` off ordinary commands (settle-add-and-due-behavior); run ADR-14's spike step 1 (installed command, 50 runs, median and p95) before deciding ADR-14, and record the figure in QS-06's measure; route-external-reads-through-storage measured `tq list` at median 31 ms before and 37 ms after adding the configuration read (p95 up to 43 ms, QS-06); importing `tomllib` costs about 1.4 ms of it, and a Python constants module generated at build time is the fallback if the prompt hook needs the time back (ADR-22, Options); ADR-14's spike measured `tq list` at a median of 37.7 to 38.3 ms; the hook `tq watch --once` reads before it locks and creates and migrates nothing, and measured a median of 37.8 and 37.9 ms (p95 40.5 and 40.7 ms, add-task-notifications); the toast is imported only with `--toast`, which the start-up import test checks; above 45 ms, lazy-import `cli.capture`; 2026-12-01, polish-cli-wording: trigger checked: watch --once median 62 ms (HEAD 71 ms), unchanged by this change; above 45 ms before it
 - owner: solution architect
 - review: when the installed `tq watch --once` measures above 45 ms median, or a change adds an import on its path
 - links: QS-06, QS-08, ADR-01, ADR-14, ADR-22, B-07
@@ -55,7 +55,7 @@ says `without a commit` in its mitigation and needs no commits line.
 - impact: medium
 - since: 2026-11-27, settle-add-and-due-behavior
 - statement: If a Python upgrade renames or changes argparse's private `_negative_number_matcher`, then `--due -1h` and `tq when -1h` are read as options again and the user gets a misleading usage error, against QS-04.
-- mitigation: accept: `tests/unit/test_cli_dash_words.py` runs the real command line and fails on the new version before release; replace with a pre-pass in `cli/parsers.py` if it does; trigger checked at route-external-reads-through-storage: the floor rose to 3.11 and `tests/unit/test_cli_dash_words.py` passes under the gate interpreter
+- mitigation: accept: `tests/unit/test_cli_dash_words.py` runs the real command line and fails on the new version before release; replace with a pre-pass in `cli/capture_parsers.py` if it does; trigger checked at route-external-reads-through-storage: the floor rose to 3.11 and `tests/unit/test_cli_dash_words.py` passes under the gate interpreter
 - owner: solution architect
 - review: when `requires-python` rises, or `tests/unit/test_cli_dash_words.py` fails after a Python upgrade
 - links: QS-04, ADR-01
@@ -202,3 +202,14 @@ says `without a commit` in its mitigation and needs no commits line.
 - owner: solution architect
 - review: when a gate run fails and passes on rerun with no change, or when pytest-xdist, pytest-cov or coverage is upgraded in `uv.lock`
 - links: QS-05, ADR-18, ADR-26, B-78, B-79
+
+## RK-18 The storage failure messages have no room left
+- status: open
+- likelihood: medium
+- impact: low
+- since: 2026-12-01, polish-cli-wording
+- statement: If `storage/failures.py` (195/200 lines) must take another failure class or message, then the new text lands in another storage module or the file is split under time pressure, and a reviewer can no longer tell where a storage failure's wording lives, against QS-03 for the user who reviews the code.
+- mitigation: reduce: split `storage/failures.py` by job (data location and folder failures apart from database-file and locking failures) before the next change that adds a storage failure message
+- owner: solution architect
+- review: the PROPOSE of the next change that adds a storage failure or its message
+- links: QS-03, ADR-16, ADR-04

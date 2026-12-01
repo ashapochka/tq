@@ -335,7 +335,7 @@ def test_a_noenter_scenario_runs_and_leaves_nothing_unremovable(tq: Path, tmp_pa
 def test_a_noenter_scenario_with_a_new_database_is_destroyed(real_tq: Path, tmp_path: Path) -> None:
     text = (
         "@noenter\n@db new\n$ tq list\n"
-        "! tq: Cannot open the data folder <ANY>: permission denied. "
+        "! tq: Cannot open the data location <ANY>: permission denied. "
         "Check that you may open that folder and read and write the files in it.\n"
         "[exit 1]\n"
     )

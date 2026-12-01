@@ -40,9 +40,11 @@ class TerminalInput(io.StringIO):
         at_end: bool = False,
         interrupt: bool = False,
         before_answer: Callable[[], None] | None = None,
+        no_line_end: bool = False,
     ) -> None:
         super().__init__("")
         self._answer, self._at_end, self._interrupt = answer, at_end, interrupt
+        self._no_line_end = no_line_end  # the answer is typed, then the input ends (Ctrl-D)
         self._before_answer = before_answer
 
     def isatty(self) -> bool:
@@ -55,7 +57,9 @@ class TerminalInput(io.StringIO):
             raise KeyboardInterrupt
         if self._at_end:
             return ""
-        print()  # the terminal echoes the Enter key
+        if self._no_line_end:
+            return self._answer  # no Enter key, so no echo
+        print(file=sys.stderr)  # the terminal echoes the Enter key, next to the prompt
         return self._answer + "\n"
 
 

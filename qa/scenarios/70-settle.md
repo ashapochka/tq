@@ -123,7 +123,8 @@ $ tq add "	"
 [exit 1]
 @stdin   padded title  
 $ tq add
-Title: <ANY>
+! Title: <ANY>
+added #3  padded title
 $ tq list
 #1  -  -  a b
 #2  -  -  x
@@ -170,8 +171,8 @@ $ tq add call
 ! tq: <ANY>tq.db is not a tq task database. It has not been changed; <ANY>
 [exit 1]
 
-## QA-073 add with its output closed stores the task, but not when cut off at the title prompt [add, errors, list]
-- origin: R-10; spec failure-reporting (A closed output pipe ends quietly), B-31
+## QA-073 add with its output closed stores the task, title prompt included, and the title prompt is not stopped [add, errors, list]
+- origin: R-10; spec failure-reporting (A closed output pipe ends quietly; "Reader goes away before the title is asked for", modified in polish-cli-wording: the prompt is on standard error, so a closed output does not stop it), B-31
 @stdout-closed
 $ tq add some title
 [exit 141]
@@ -180,9 +181,11 @@ $ tq list
 @stdin call mom
 @stdout-closed
 $ tq add
+! Title: <ANY>
 [exit 141]
 $ tq list
 #1  -  -  some title
+#2  -  -  call mom
 
 ## QA-074 An ID with leading zeros is named without them [done, rm, restore, args, errors]
 - origin: R-10; spec task-completion (an ID with leading zeros is named without them)
@@ -215,17 +218,19 @@ $ tq --version
 tq <version>
 ! tq: warning: TZ is 'Nowhere/Land', which is not a known time zone; times are read and shown in UTC.
 
-## QA-077 A priority written attached to -p is refused with the title hint, as the README says [add, args, errors]
-- origin: R-13; README (a priority is written with a space; counted flags such as -pp are not supported). Behavior changed in route-external-reads-through-storage: -p3, -phigh and -p=high were accepted before.
+## QA-077 A priority written attached to -p is refused with the title hint and the priority hint, as the README says [add, args, errors]
+- origin: R-13; README (a priority is written with a space; counted flags such as -pp are not supported). Behavior changed in route-external-reads-through-storage: -p3, -phigh and -p=high were accepted before. The last line is the priority hint of polish-cli-wording (task-capture, "A priority attached to its option is a dash word")
 $ tq add call -phigh
 ! usage: tq add [-h] [--due WORD [WORD ...]] [-p LEVEL] [title ...]
 ! tq add: error: unrecognized arguments: -phigh
 ! tq add: if '-phigh' is part of the title, write -- before the title words.
+! tq add: for a priority, write -p high (with a space).
 [exit 2]
 $ tq add call -p=high
 ! usage: tq add [-h] [--due WORD [WORD ...]] [-p LEVEL] [title ...]
 ! tq add: error: unrecognized arguments: -p=high
 ! tq add: if '-p=high' is part of the title, write -- before the title words.
+! tq add: for a priority, write -p high (with a space).
 [exit 2]
 $ tq add call --priority=high
 added #1  call  [high]

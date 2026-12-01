@@ -54,9 +54,9 @@ Feature: Failure reporting
   Scenario: Reader goes away before the title is asked for
     Given the line `call mom` is waiting on standard input
     When the user runs `tq add` with no title words and the program reading its output has already closed the pipe
-    Then nothing is written to standard error
+    Then standard error is `Title: ` with no line end
     And the command exits with status 141
-    And `tq list` prints `No tasks.`
+    And `tq list` prints the line `#1  -  -  call mom`
 
   Scenario: Reader of undo output goes away
     Given the user has added `tq add first`
@@ -98,10 +98,10 @@ Feature: Failure reporting
     And the local time is now 08:00
     And the user has added `tq add first`
     And the user has run `tq rm 1`
-    When the user runs `tq purge 1` at a terminal and the program reading its output has already closed the pipe
-    Then nothing is written to standard error
+    When the user runs `tq purge 1` at a terminal, answers `y`, and the program reading its output has already closed the pipe
+    Then standard error is the line `#1  -  Tue 24 Nov 08:00  first` followed by `Erase 1 task for good? [y/N] `
     And the command exits with status 141
-    And `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  first`
+    And `tq list --bin` prints `Nothing in the bin.`
 
   # Requirement: Mistakes in an add command are reported before the database is used
 
@@ -143,7 +143,7 @@ Feature: Failure reporting
   Scenario: Data location linked to a Windows mount refused
     Given the data location is a symbolic link to a folder under `/mnt`
     When the user runs `tq list`
-    Then the command prints on standard error one line starting `tq: ` that names the data location and tells the user to set `XDG_DATA_HOME` to a folder on the Linux filesystem
+    Then the command prints on standard error one line starting `tq: ` that names the data location and the folder under `/mnt` it leads to, and tells the user to set `XDG_DATA_HOME` to a folder on the Linux filesystem
     And the command exits with a non-zero status
     And nothing is created at the folder the link points to
 
@@ -265,7 +265,7 @@ Feature: Failure reporting
     Given the data location holds a task database with the task "first"
     And the user has no permission at all on the data location: not to enter it, list it or write to it
     When the user runs `tq list`
-    Then standard error is the line `tq: Cannot open the data folder <folder>: permission denied. Check that you may open that folder and read and write the files in it.`, with the path of the data location for `<folder>`
+    Then standard error is the line `tq: Cannot open the data location <folder>: permission denied. Check that you may open that folder and read and write the files in it.`, with the path of the data location for `<folder>`
     And the command exits with status 1
     And once the user has every permission on the data location again, `tq list` prints the line `#1  -  -  first`
 
@@ -273,5 +273,5 @@ Feature: Failure reporting
     Given the data location holds a task database
     And the user has no permission at all on the data location: not to enter it, list it or write to it
     When the user runs `tq watch --once`
-    Then standard error is the line `tq: Cannot open the data folder <folder>: permission denied. Check that you may open that folder and read and write the files in it.`, with the path of the data location for `<folder>`
+    Then standard error is the line `tq: Cannot open the data location <folder>: permission denied. Check that you may open that folder and read and write the files in it.`, with the path of the data location for `<folder>`
     And the command exits with status 1

@@ -81,9 +81,12 @@ def test_a_word_that_starts_with_a_known_short_option_is_refused_with_the_title_
     assert result.out == ""
     assert result.err.startswith("usage: tq add ")
     assert f"tq add: error: unrecognized arguments: {word}" in result.err
-    assert result.err.endswith(
-        f"tq add: if '{word}' is part of the title, write -- before the title words.\n"
-    )
+    title_hint = f"tq add: if '{word}' is part of the title, write -- before the title words.\n"
+    priority_hint = "tq add: for a priority, write -p high (with a space).\n"
+    if word.startswith("-p"):
+        assert result.err.endswith(title_hint + priority_hint)
+    else:
+        assert result.err.endswith(title_hint)
     assert stored_titles() == []
 
 

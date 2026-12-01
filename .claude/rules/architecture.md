@@ -33,7 +33,7 @@ checks the files match).
 - `service`: one method per user action; never imports `cli`, `argparse`, `sys`.
 - `render`: pure text builders; returns strings, never prints. A parser or text that only
   one command uses may instead live, as a pure function or constant, in that command's
-  `cli` module (ADR-25).
+  `cli` module (ADR-25); a command's `cli` module never imports another command's.
 - `cli`: the only module that reads arguments or stdin, prints, or exits.
   It never imports `sqlite3` or `tq.storage`.
 - If a change needs a forbidden import, stop and raise it. Do not add it.
@@ -51,7 +51,7 @@ checks the files match).
   in through constructors, no inheritance for code reuse.
 - Do not over-abstract: no ABC, `Protocol`, factory, registry or plugin
   mechanism until two concrete uses exist; no single-method stateless classes.
-- A layer package's `__init__.py` (`domain`, `storage`, `service`) is a marker: a
+- A layer package's `__init__.py` (`domain`, `storage`, `service`, `render`) is a marker: a
   docstring that re-exports nothing, so each name is imported from the module that
   holds it (`tests/unit/test_architecture_rules.py`). Code in an `__init__.py` is the
   exception and is its package's entry point: `cli` (`run`, `main`, dispatch) and

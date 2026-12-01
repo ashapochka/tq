@@ -19,7 +19,8 @@
 1. A parser, a text builder or a text constant that only one command uses may live in that
    command's `cli` module. It stays a pure function or a constant: it returns text and never
    prints.
-2. A text that two or more commands use stays in `render.py`.
+2. A text that two or more commands use stays in the `render` package (`render.py` until
+   polish-cli-wording).
 3. ADR-16 rule 2's "built by a pure function in `render`" becomes "built by a pure function
    in `render`, or in the command's own `cli` module under rule 1".
 
@@ -40,3 +41,8 @@
 - `.claude/rules/architecture.md`'s `render` line names the exception.
 - RK-12 stays open: `render.py` and `cli/parsers.py` still have no room. It is to be split
   by job before polish-cli-wording.
+- 2026-12-01, polish-cli-wording: `render.py` became the package `render/` (`table`,
+  `results`, `hints`), and the parsers of add and when moved from `cli/parsers.py` to
+  `cli/capture_parsers.py`. Rule 2 now reads "stays in the `render` package"; RK-12 closes
+  with that change. `tests/unit/test_architecture_rules.py` checks rule 2's other side: a
+  command's `cli` module never imports another command's module.

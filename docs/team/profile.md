@@ -37,7 +37,7 @@ script in Scripts exists. Detailed conventions stay in `CLAUDE.md` and
 - scripts: `scripts/`
 - guard and gate scripts (outside the software engineer's lane): `scripts/claude_guard.py`, `scripts/guard_makers.py`, `scripts/guard_shell.py`, `scripts/check_traceability.py`, `scripts/run_gates.py`, `scripts/lane_fingerprint.py`, `scripts/guard_moves.py`, `scripts/flow.py`, `scripts/flow_steps.py`, `scripts/flow_red.py`, `scripts/guard_search.py`
 - guard roles: the maker guard is `scripts/guard_makers.py` with `scripts/guard_moves.py` and `scripts/guard_search.py`; the QA guard's qa-bash mode also uses `scripts/guard_search.py`; both use the shell rules in `scripts/guard_shell.py`
-- user-visible text (what the UX reviewer checks): `src/tq/cli/`, `src/tq/render.py`, `src/tq/domain/errors.py`, `src/tq/domain/due/`, `src/tq/storage/failures.py`, `README.md`
+- user-visible text (what the UX reviewer checks): `src/tq/cli/`, `src/tq/render/`, `src/tq/domain/errors.py`, `src/tq/domain/due/`, `src/tq/storage/failures.py`, `README.md`
 - tests: `tests/`
 - architecture tests: `tests/unit/test_architecture.py`
 - user docs and package tree: `README.md`

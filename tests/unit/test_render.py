@@ -10,20 +10,20 @@ from support.configuration import configured_settings
 from tq.domain.priority import Priority
 from tq.domain.task import Outcome, Task
 from tq.domain.views import View
-from tq.render import (
-    NO_DONE_TASKS,
-    NOTHING_IN_BIN,
+from tq.render.hints import (
     TITLE_FIRST_HINT,
-    format_confirmation,
-    format_done,
-    format_due,
     format_give_a_time,
-    format_removed,
-    format_restored,
     format_task_in_bin,
-    format_task_table,
     format_unreadable_configuration,
 )
+from tq.render.results import (
+    format_confirmation,
+    format_done,
+    format_removed,
+    format_restored,
+    format_undone,
+)
+from tq.render.table import NO_DONE_TASKS, NOTHING_IN_BIN, format_due, format_task_table
 
 COMMAND = configured_settings().command
 NOW = datetime(2026, 11, 24, 8, 0, tzinfo=UTC)  # a Tuesday; unit tests run in UTC
@@ -238,15 +238,11 @@ def test_format_done_says_what_was_done() -> None:
 
 
 def test_format_undone_says_what_was_put_back() -> None:
-    from tq.render import format_undone
-
     task = replace(stamped(), id=1, title="buy milk")
     assert format_undone(Outcome(task, True)) == "undone #1  buy milk"
 
 
 def test_format_undone_says_so_when_the_task_was_not_done() -> None:
-    from tq.render import format_undone
-
     task = replace(stamped(), id=1, title="buy milk")
     assert format_undone(Outcome(task, False)) == "#1 is not done"
 
@@ -304,11 +300,43 @@ def test_format_task_in_bin_names_the_command_that_restores_the_task() -> None:
     )
 
 
-def test_format_task_in_bin_joins_several_tasks_with_a_full_stop_and_a_space() -> None:
-    assert format_task_in_bin("tqx", [2, 5]) == (
-        "Task #2 is in the bin; restore it first with: tqx restore 2. "
-        "Task #5 is in the bin; restore it first with: tqx restore 5"
+def test_format_task_in_bin_gives_one_hint_for_several_tasks_in_the_order_given() -> None:
+    assert format_task_in_bin("tqx", [5, 2]) == (
+        "Tasks #5 and #2 are in the bin; restore them first with: tqx restore 5 2"
     )
+    assert format_task_in_bin("tqx", [3, 1, 2]) == (
+        "Tasks #3, #1 and #2 are in the bin; restore them first with: tqx restore 3 1 2"
+    )
+
+
+@pytest.mark.parametrize(
+    ("ids", "expected"), [([1], "#1"), ([1, 2], "#1 and #2"), ([1, 2, 3], "#1, #2 and #3")]
+)
+def test_format_task_names(ids: list[int], expected: str) -> None:
+    from tq.render.hints import format_task_names
+
+    assert format_task_names(ids) == expected
+
+
+@pytest.mark.parametrize(
+    ("title", "due", "expected"),
+    [
+        (["review"], ["today"], "tq add review --due today 17:00"),
+        ([], ["today"], "tq add --due today 17:00"),
+        (["-x", "go"], ["today"], "tq add --due today 17:00 -- -x go"),
+        (["call", "mom", "&", "dad"], ["today"], "tq add call mom '&' dad --due today 17:00"),
+    ],
+)
+def test_format_add_example(title: list[str], due: list[str], expected: str) -> None:
+    from tq.render.hints import format_add_example
+
+    assert format_add_example("tq", title, due) == expected
+
+
+def test_format_priority_hint() -> None:
+    from tq.render.hints import format_priority_hint
+
+    assert format_priority_hint("tqx") == "tqx add: for a priority, write -p high (with a space)."
 
 
 def test_format_unreadable_configuration_names_the_program_the_error_and_the_cure() -> None:

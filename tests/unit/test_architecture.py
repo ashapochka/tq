@@ -116,7 +116,7 @@ ALLOWED_EDGES = {
 def _edge_violations(sources: dict[str, set[str]]) -> list[str]:
     """List ``file: module`` where a ``tq.*`` import crosses an edge ADR-04 forbids.
 
-    ``sources`` maps a path relative to ``src/tq`` (``storage/rows.py``, ``render.py``)
+    ``sources`` maps a path relative to ``src/tq`` (``storage/rows.py``, ``render/table.py``)
     to the module names it imports.
     """
     problems = []
@@ -169,15 +169,37 @@ def test_cli_does_not_import_sqlite() -> None:
     assert _violations("cli", ["sqlite3"]) == []
 
 
-def test_render_uses_only_the_standard_library_and_the_domain() -> None:
+def _render_problems(sources: dict[str, set[str]]) -> list[str]:
+    """Report imports a render module may not make: the standard library, the domain and
+    the render package itself are allowed."""
     problems = []
-    for path in _modules("render"):
-        for name in sorted(_imports(path)):
-            if _is(name, "tq.domain") or name == "tq":
+    for path, names in sources.items():
+        for name in sorted(names):
+            if _is(name, "tq.domain") or _is(name, "tq.render") or name == "tq":
                 continue
             if name.split(".")[0] not in sys.stdlib_module_names:
-                problems.append(f"{path.relative_to(SRC)}: imports {name}")
-    assert problems == []
+                problems.append(f"{path}: imports {name}")
+    return problems
+
+
+def test_render_uses_only_the_standard_library_and_the_domain() -> None:
+    sources = {str(path.relative_to(SRC)): _imports(path) for path in _modules("render")}
+    assert _render_problems(sources) == []
+
+
+def test_render_check_reports_other_layers_and_third_party_but_not_its_own_package() -> None:
+    sources = {
+        "render/a.py": _imports_in(
+            "from tq.render.table import x\nimport tq.service\nfrom tq import storage\n"
+            "import tq.cli\nimport yaml\nimport re\nfrom tq.domain import y\n"
+        )
+    }
+    assert _render_problems(sources) == [
+        "render/a.py: imports tq.cli",
+        "render/a.py: imports tq.service",
+        "render/a.py: imports tq.storage",
+        "render/a.py: imports yaml",
+    ]
 
 
 def test_render_does_no_input_or_output() -> None:

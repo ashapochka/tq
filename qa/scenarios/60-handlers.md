@@ -46,8 +46,7 @@ $ tq list --done
 [exit 1]
 @stdin buy milk
 $ tq add
-Title: <ANY>
-! tq: <ANY>tq.db is not a tq task database.<ANY>
+! Title: <ANY>tq: <ANY>tq.db is not a tq task database.<ANY>
 [exit 1]
 $ tq when 2099-01-02 14:00
 Fri 2 Jan 2099 14:00

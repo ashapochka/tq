@@ -66,11 +66,13 @@ def test_a_mistake_in_add_is_reported_although_the_database_is_unusable(
 ) -> None:
     result = run(*argv, stdin=stdin)
     assert result.code == 1
-    assert len(result.err.splitlines()) == 1
-    assert result.err.startswith("tq: ")
-    assert "not a tq task database" not in result.err
+    # With no title words, the Title prompt comes first on standard error.
+    err = result.err.removeprefix("Title: ") if argv == ["add"] else result.err
+    assert len(err.splitlines()) == 1
+    assert err.startswith("tq: ")
+    assert "not a tq task database" not in err
     for fragment in fragments:
-        assert fragment in result.err
+        assert fragment in err
     assert unusable_path().read_bytes() == NOT_A_DATABASE
 
 

@@ -67,7 +67,9 @@ def parse_due(text: str, now: datetime, settings: Settings) -> datetime:
     except OverflowError as error:  # the moment cannot be computed at all
         raise _too_far(shown, settings.command) from error
     except ValueError as error:
-        raise DueTimeError(f"{shown!r} is not a real date and time.") from error
+        raise DueTimeError(
+            f"{shown!r} is not a real date and time. Use {ACCEPTED_FORMS_HELP}."
+        ) from error
     if due.date() >= _LIMIT:
         raise _too_far(shown, settings.command)
     require_future(due, now)

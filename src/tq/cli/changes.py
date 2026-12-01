@@ -27,13 +27,8 @@ from tq.cli.parsers import done_parser, restore_parser, rm_parser, undo_parser
 from tq.domain.errors import TaskInBinError, TqError
 from tq.domain.settings import Settings
 from tq.domain.task import Outcome
-from tq.render import (
-    format_done,
-    format_removed,
-    format_restored,
-    format_task_in_bin,
-    format_undone,
-)
+from tq.render.hints import format_task_in_bin
+from tq.render.results import format_done, format_removed, format_restored, format_undone
 from tq.service.opening import open_task_service
 from tq.service.tasks import TaskService
 

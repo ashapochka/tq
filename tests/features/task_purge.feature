@@ -14,7 +14,7 @@ Feature: Task purge
     And the user has run `tq rm 1`
     When the user runs `tq purge 1` at a terminal and answers `y`
     Then the command prints the line `#1  -  Tue 24 Nov 08:00  buy milk`
-    And the command asks `Erase 1 task for good? [y/N]` on standard output
+    And the command asks `Erase 1 task for good? [y/N]` on standard error
     And the command prints the line `erased #1  buy milk`
     And the command exits with status 0
     And `tq list --bin` prints `Nothing in the bin.`
@@ -23,6 +23,13 @@ Feature: Task purge
     Given the user has added `tq add buy milk`
     And the user has run `tq rm 1`
     When the user runs `tq purge 1` at a terminal and answers `Yes`
+    Then the command prints the line `erased #1  buy milk`
+    And `tq list --bin` prints `Nothing in the bin.`
+
+  Scenario: Purge accepts yes with spaces around it
+    Given the user has added `tq add buy milk`
+    And the user has run `tq rm 1`
+    When the user runs `tq purge 1` at a terminal and answers `  yes  `
     Then the command prints the line `erased #1  buy milk`
     And `tq list --bin` prints `Nothing in the bin.`
 
@@ -174,6 +181,12 @@ Feature: Task purge
     When the user runs `tq purge --yes 1`
     Then the command prints `tq: Task #1 is not in the bin; remove it first with: tq rm 1` and exits with status 1
     And `tq list` prints the line `#1  -  -  buy milk`
+
+  Scenario: Several tasks not in the bin refused by purge
+    Given the user has added `tq add first`, then `tq add second`
+    When the user runs `tq purge --yes 2 1`
+    Then the command prints `tq: Tasks #2 and #1 are not in the bin; remove them first with: tq rm 2 1` and exits with status 1
+    And `tq list` prints the line `#1  -  -  first`
 
   Scenario: One task not in the bin changes nothing for purge
     Given the local date is Tuesday 24 November 2026

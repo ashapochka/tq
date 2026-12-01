@@ -39,7 +39,8 @@ def parse_priority(text: str) -> Priority:
 
     Accepts a name (``high``, ``medium``, ``low``), its first letter (``h``,
     ``m``, ``l``) or its number (``1``, ``2``, ``3``), in any letter case and
-    with surrounding whitespace.
+    with surrounding whitespace. A number may have leading zeros (``01`` is 1); ``0`` and
+    ``00`` are refused.
 
     Args:
         text: The text as typed.
@@ -51,8 +52,11 @@ def parse_priority(text: str) -> Priority:
         InvalidPriorityError: If the text is none of the accepted spellings. The
             message names the bad value and lists the accepted ones.
     """
+    key = text.strip().lower()
+    if key.isdigit():
+        key = key.lstrip("0")
     try:
-        return _SPELLINGS[text.strip().lower()]
+        return _SPELLINGS[key]
     except KeyError:
         raise InvalidPriorityError(
             f"Unknown priority {text!r}. Use high, medium or low (or h, m, l, or 1, 2, 3)."

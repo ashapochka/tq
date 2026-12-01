@@ -159,7 +159,17 @@ def test_each_checker_finds_its_rule_broken(
 
 # --- the layers below the command line name no command and no option (ADR-16) ----
 
-OPTION = re.compile(r"(?<![\w-])--[a-z]|(?<![\w-])-[a-z]\b|(?<![\w-])--(?=\s|$|[.,])")
+OPTION = re.compile(r"(?<![\w-])--[a-z]|(?<![\w-])-[a-z]\b|(?<![\w-])--(?![\w-])")
+
+
+@pytest.mark.parametrize("text", ["--", "write -- after", "(--)", "use '--'.", "a --, b"])
+def test_the_option_pattern_finds_a_bare_double_dash(text: str) -> None:
+    assert OPTION.search(text)
+
+
+@pytest.mark.parametrize("text", ["a---b", "x--y", "plain words"])
+def test_the_option_pattern_ignores_a_dash_run_inside_a_word(text: str) -> None:
+    assert OPTION.search(text) is None
 
 
 def command_names() -> list[str]:
@@ -387,6 +397,7 @@ def run_probe(tmp_path: Path, *argv: str) -> tuple[int, bool]:
         text=True,
         check=False,
     )
+    assert result.returncode == 0, f"probe crashed: {result.stderr}"
     code, loaded = result.stdout.split()[-2:]
     return int(code), loaded == "True"
 
@@ -509,6 +520,55 @@ def test_only_the_notification_module_imports_subprocess() -> None:
         if p != desktop
     }
     assert {name: imports for name, imports in found.items() if imports} == {}
+
+
+SHARED_CLI_MODULES = {"exits", "parsers", "capture_parsers", "prompts"}
+
+
+def cli_imports(source: str) -> set[str]:
+    """The ``tq.cli`` modules a source imports, by their short name."""
+    found: set[str] = set()
+    for node in ast.walk(tree(source)):
+        if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            parts = node.module.split(".")
+            if parts[:2] == ["tq", "cli"]:
+                if len(parts) > 2:
+                    found.add(parts[2])
+                else:
+                    found |= {alias.name for alias in node.names}
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                parts = alias.name.split(".")
+                if parts[:2] == ["tq", "cli"] and len(parts) > 2:
+                    found.add(parts[2])
+    return found
+
+
+@pytest.mark.parametrize(
+    "sample",
+    [
+        "from tq.cli.purge import format_erased\n",
+        "from tq.cli import purge\n",
+        "import tq.cli.purge\n",
+    ],
+)
+def test_an_import_of_another_command_module_is_found(sample: str) -> None:
+    assert cli_imports(sample) - SHARED_CLI_MODULES == {"purge"}
+
+
+def test_a_command_module_imports_only_the_shared_cli_modules() -> None:
+    """ADR-25 rule 2: a command's module never imports another command's."""
+    command_modules = sorted(
+        p.stem
+        for p in (SRC / "cli").glob("*.py")
+        if p.stem != "__init__" and p.stem not in SHARED_CLI_MODULES
+    )
+    assert command_modules
+    found = {
+        name: sorted(cli_imports((SRC / "cli" / f"{name}.py").read_text()) - SHARED_CLI_MODULES)
+        for name in command_modules
+    }
+    assert {name: bad for name, bad in found.items() if bad} == {}
 
 
 # --- the package keeps the rules ---------------------------------------------
@@ -672,7 +732,7 @@ def test_the_service_reaches_storage_only_through_its_boundary() -> None:
         "new_task.py": {},
         "opening.py": {
             "tq.storage.environment": {"Environment"},
-            "tq.storage.paths": {"database_path"},
+            "tq.storage.paths": {"database_location", "database_path"},
             "tq.storage.task_store": {"TaskStore"},
         },
         "reminders.py": {
@@ -853,11 +913,7 @@ def test_a_bare_astimezone_is_found_and_a_zone_argument_is_not() -> None:
 
 
 def test_a_bare_astimezone_is_allowed_only_in_the_domain_and_the_renderer() -> None:
-    allowed = [
-        p
-        for p in modules()
-        if p.relative_to(SRC).parts[0] == "domain" or p.relative_to(SRC).as_posix() == "render.py"
-    ]
+    allowed = [p for p in modules() if p.relative_to(SRC).parts[0] in ("domain", "render")]
     assert allowed  # the allowance names modules that exist
     found = {
         p.relative_to(SRC).as_posix(): bare_astimezone_calls(p.read_text())
@@ -1038,7 +1094,7 @@ def test_a_marker_that_re_exports_is_found() -> None:
     assert imports_in_marker('"""Marker."""\n') == []
 
 
-@pytest.mark.parametrize("layer", ["domain", "storage", "service"])
+@pytest.mark.parametrize("layer", ["domain", "storage", "service", "render"])
 def test_a_layer_marker_re_exports_nothing(layer: str) -> None:
     path = SRC / layer / "__init__.py"
     assert imports_in_marker(path.read_text()) == []

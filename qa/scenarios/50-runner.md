@@ -8,9 +8,10 @@ output), so a change to the runner is noticed. They assert only what the specs a
 - origin: R-05 (sandbox.py edited for type-checking, change gate-script-coverage); qa/README.md (`@stdin`: input for the next command); specs task-capture (prompt for a missing title, empty line refused)
 @stdin first title
 $ tq add
-Title: added #1  first title
+! Title: <ANY>
+added #1  first title
 $ tq add
-Title: <ANY>
+! Title: <ANY>
 ! tq: A title is required.
 [exit 1]
 $ tq list
@@ -37,7 +38,8 @@ done #1  first
 @db new
 @stdin x\ty\\z
 $ tq add
-Title: added #1  x y\z
+! Title: <ANY>
+added #1  x y\z
 $ tq list
 #1  -  -  x y\z
 
@@ -45,8 +47,7 @@ $ tq list
 - origin: R-17, qa/README.md (`@stdin` escape `\x20` writes a whitespace-only line); specs task-capture (prompt answered with an empty line; reject an empty title)
 @stdin \x20\x20
 $ tq add
-Title: <ANY>
-! tq: A title is required.
+! Title: <ANY>tq: A title is required.
 [exit 1]
 $ tq list
 No tasks.

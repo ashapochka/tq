@@ -11,6 +11,7 @@ import pytest
 from pytest_bdd import given, parsers, then, when
 
 from support import crash_writer
+from support.command_run import CommandRun
 from support.world import World
 
 # --- Given: where the data location is ---------------------------------------
@@ -99,15 +100,15 @@ def _then_no_folder_in_cwd(name: str) -> None:
         r"the user runs each of "
         r"(?P<commands>`tq add [^`]+`(?:, `tq add [^`]+`)* and `tq add [^`]+`)$"
     ),
-    target_fixture="each_run",
+    target_fixture="each_command",
 )
-def _when_user_runs_each(world: World, commands: str) -> list[tuple[str, int, str]]:
-    """Run every quoted command in turn; keep its last word, exit code and standard error."""
-    runs: list[tuple[str, int, str]] = []
+def _when_user_runs_each(world: World, commands: str) -> list[CommandRun]:
+    """Run every quoted `tq add` command in turn; keep its words, exit code and both streams."""
+    runs: list[CommandRun] = []
     for command in re.findall(r"`(tq [^`]+)`", commands):
         words = shlex.split(command)
         code = world.run(words[1:])
-        runs.append((words[-1], code, world.stderr))
+        runs.append(CommandRun(words, code, world.stdout, world.stderr))
     return runs
 
 
@@ -158,16 +159,18 @@ def _then_no_task(world: World) -> None:
 
 @then(
     parsers.re(
-        r"each prints a usage error whose last line is `(?P<template>[^`]+)`, with `<word>` the "
-        r"attached form, and exits with status 2$"
+        r"each prints a usage error with the line `(?P<template>[^`]+)`, with `<word>` the "
+        r"attached form, followed by the last line `(?P<last>[^`]+)`, and exits with status 2$"
     )
 )
-def _then_each_usage_error_last_line(each_run: list[tuple[str, int, str]], template: str) -> None:
-    assert len(each_run) >= 2, each_run
-    for word, code, stderr in each_run:
-        assert code == 2, (word, stderr)
-        assert "usage" in stderr.lower(), (word, stderr)
-        assert stderr.splitlines()[-1] == template.replace("<word>", word), (word, stderr)
+def _then_each_usage_error_lines(each_command: list[CommandRun], template: str, last: str) -> None:
+    assert len(each_command) >= 2, each_command
+    for run in each_command:
+        lines = run.stderr.splitlines()
+        assert run.code == 2, run
+        assert "usage" in run.stderr.lower(), run
+        assert lines[-2] == template.replace("<word>", run.words[-1]), run
+        assert lines[-1] == last, run
 
 
 @then(parsers.re(r"the task is created with no due time$"))

@@ -120,7 +120,7 @@ def test_a_data_location_that_cannot_be_opened_is_reported(
     shut.chmod(mode)
     line = assert_one_clean_line(tq(*command))
     assert line == (
-        f"tq: Cannot open the data folder {folder}: permission denied. "
+        f"tq: Cannot open the data location {folder}: permission denied. "
         "Check that you may open that folder and read and write the files in it."
     )
     folder.parent.chmod(stat.S_IRWXU)

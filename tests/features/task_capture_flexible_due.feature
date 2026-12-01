@@ -46,8 +46,27 @@ Feature: Flexible due input
     Given the local time is 10:00
     When the user runs `tq add review --due today`
     Then no task is created
-    And the command prints an error saying 09:00 has passed and a time is needed
-    And the command exits with a non-zero status
+    And the command prints `tq: Today at 09:00 has already passed. Give a time, for example: tq add review --due today 17:00.`
+    And exits with status 1
+
+  Scenario: Example of a time without title words
+    Given the local time is 10:00
+    When the user runs `tq add --due today`
+    Then the command prints `tq: Today at 09:00 has already passed. Give a time, for example: tq add --due today 17:00.`
+    And the command does not print the `Title:` prompt
+    And exits with status 1
+
+  Scenario: Example of a time quotes a title word
+    Given the local time is 10:00
+    When the user runs `tq add "call mom & dad" --due today`
+    Then the command prints `tq: Today at 09:00 has already passed. Give a time, for example: tq add 'call mom & dad' --due today 17:00.`
+    And exits with status 1
+
+  Scenario: Example of a time puts a dash title word after the separator
+    Given the local time is 10:00
+    When the user runs `tq add --due today -- -x go`
+    Then the command prints `tq: Today at 09:00 has already passed. Give a time, for example: tq add --due today 17:00 -- -x go.`
+    And exits with status 1
 
   Scenario: Today's weekday without a time after the default time
     Given the local date is Monday 23 November 2026
@@ -66,8 +85,8 @@ Feature: Flexible due input
     And the local time is now 10:00
     When the user runs `tq add review --due 2026-11-24`
     Then no task is created
-    And the command prints an error saying 09:00 has passed and a time is needed
-    And the command exits with a non-zero status
+    And the command prints `tq: Today at 09:00 has already passed. Give a time, for example: tq add review --due 2026-11-24 17:00.`
+    And exits with status 1
 
   # Requirement: Month-name dates
 

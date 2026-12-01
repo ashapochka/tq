@@ -21,7 +21,8 @@ def utc_now() -> datetime:
 def test_title_prompt_reads_the_line_as_typed(tq, data_home: Path) -> None:
     result = tq("add", stdin="call mom & dad\n")
     assert result.returncode == 0
-    assert "Title:" in result.stdout
+    assert "Title:" in result.stderr
+    assert result.stdout == "added #1  call mom & dad\n"
     assert [row["title"] for row in stored_tasks(data_home)] == ["call mom & dad"]
 
 
@@ -39,8 +40,8 @@ def test_add_without_words_and_with_standard_input_closed_asks_for_a_title(
     )
     assert "Traceback" not in result.stderr
     assert result.returncode == 1
-    assert result.stderr == "tq: A title is required.\n"
-    assert result.stdout == "Title: "
+    assert result.stderr == "Title: \ntq: A title is required.\n"
+    assert result.stdout == ""
     assert not database_path(data_home).exists()
 
 

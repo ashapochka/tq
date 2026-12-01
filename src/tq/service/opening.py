@@ -3,8 +3,23 @@
 from tq.domain.settings import Settings
 from tq.service.tasks import TaskService
 from tq.storage.environment import Environment
-from tq.storage.paths import database_path
+from tq.storage.paths import database_location, database_path
 from tq.storage.task_store import TaskStore
+
+
+def check_data_location(settings: Settings) -> None:
+    """Refuse the data location that ``open_task_service`` would refuse, creating nothing.
+
+    Lets ``add`` refuse a location before it asks for a title.
+
+    Args:
+        settings: The configured names of the data directory and the database file.
+
+    Raises:
+        DataDirectoryError: If the data location is, or leads to, a folder under ``/mnt``.
+        DataFolderNotOpenedError: If this user may not open the data location.
+    """
+    database_location(Environment.of_this_process(), settings)
 
 
 def open_task_service(settings: Settings) -> TaskService:

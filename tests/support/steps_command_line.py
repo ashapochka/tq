@@ -1,11 +1,13 @@
 """Gherkin steps for the command line itself: titles, usage errors, help, version, long IDs."""
 
 import re
+import shlex
 
 from pytest_bdd import parsers, then, when
 
+from support.command_run import CommandRun
 from support.configuration import configured_settings
-from support.world import World
+from support.world import TerminalInput, World
 
 CONTROL_WORDS = {"a tab": "\t", "a line break": "\n"}
 
@@ -39,6 +41,51 @@ def _when_control_character_at_prompt(world: World, first: str, second: str) -> 
 def _when_run_without_due_option(world: World, command: str) -> None:
     assert "--due" not in command
     world.run_command_line(command)
+
+
+@when(
+    parsers.re(
+        r"the user runs `tq add` with no title words and enters `(?P<line>[^`]+)` at the "
+        r'"Title:" prompt$'
+    )
+)
+def _when_title_entered(world: World, line: str) -> None:
+    world.run(["add"], stdin_text=line + "\n")
+
+
+@when(
+    parsers.re(
+        r"the user runs `tq add` with no title words, types `(?P<text>[^`]+)` at the "
+        r'"Title:" prompt and ends the input without a line end$'
+    )
+)
+def _when_title_ended_without_line_end(world: World, text: str) -> None:
+    world.run(["add"], stdin_text=text)  # a stream with no "\n" after the text
+
+
+@when(
+    parsers.re(
+        r'the user runs `tq add` with no title words and ends the input at the "Title:" prompt '
+        r"without typing$"
+    )
+)
+def _when_title_prompt_ended(world: World) -> None:
+    world.run(["add"], stdin_text="")
+
+
+@when(
+    parsers.re(
+        r'the user runs `tq add` with no title words and presses Ctrl-C at the "Title:" prompt$'
+    )
+)
+def _when_title_prompt_interrupted(world: World) -> None:
+    world.run(["add"], stdin=TerminalInput(interrupt=True))
+
+
+@when(parsers.re(r"the user runs `(?P<command>tq add[^`]*)` with no title words$"))
+def _when_run_with_no_title_words(world: World, command: str) -> None:
+    words = shlex.split(command)
+    world.run(words[1:])  # the input is empty: a run that asks for the title ends at once
 
 
 @when(parsers.re(r"the user runs `tq` with no arguments$"))
@@ -93,6 +140,28 @@ def _then_usage_error_naming(world: World, word: str) -> None:
     assert world.exit_code == 2, world.stderr
     assert "usage" in world.stderr.lower(), world.stderr
     assert word in world.stderr, world.stderr
+
+
+@then(parsers.re(r"standard output is the line `(?P<line>[^`]+)`$"))
+def _then_stdout_is_line(world: World, line: str) -> None:
+    assert world.stdout == line + "\n", world.stdout
+
+
+@then(parsers.re(r"standard error is `(?P<text>[^`]+)` with no line end$"))
+def _then_stderr_is_text(world: World, text: str) -> None:
+    assert world.stderr == text, world.stderr
+
+
+@then(parsers.re(r"standard error is `(?P<text>[^`]+)` followed by one line end$"))
+def _then_stderr_is_text_and_line_end(world: World, text: str) -> None:
+    assert world.stderr == text + "\n", world.stderr
+
+
+@then(
+    parsers.re(r"standard error is `(?P<text>[^`]+)`, a line end, and the line `(?P<line>[^`]+)`$")
+)
+def _then_stderr_text_line_end_line(world: World, text: str, line: str) -> None:
+    assert world.stderr == text + "\n" + line + "\n", world.stderr
 
 
 @then(parsers.re(r"the command does not print the `Title:` prompt$"))
@@ -175,3 +244,73 @@ def _then_prints_the_version(world: World) -> None:
 def _then_help_lists_version(world: World) -> None:
     assert world.exit_code == 0, world.stderr
     assert "--version" in world.stdout
+
+
+# --- Several runs of one scenario: version words, help, unknown words ---------------
+
+
+@when(
+    parsers.re(
+        r"the user runs each of "
+        r"(?P<commands>`tq (?!add )[^`]+`(?:, `tq [^`]+`)* and `tq [^`]+`)$"
+    ),
+    target_fixture="each_command",
+)
+def _when_user_runs_each_command(world: World, commands: str) -> list[CommandRun]:
+    """Run every quoted command in turn; keep its words, exit code and both streams."""
+    runs: list[CommandRun] = []
+    for command in re.findall(r"`tq ([^`]+)`", commands):
+        words = shlex.split(command)
+        code = world.run(words)
+        runs.append(CommandRun(words, code, world.stdout, world.stderr))
+    return runs
+
+
+@then(
+    parsers.re(
+        r"standard error is the line `(?P<line>[^`]*<word>[^`]*)`, with `<word>` being "
+        r"(?P<words>.+) respectively$"
+    )
+)
+def _then_each_stderr_is_line_with_word(
+    each_command: list[CommandRun], line: str, words: str
+) -> None:
+    """Each run's standard error is the line with its word; its standard output is empty."""
+    expected_words = re.findall(r"`([^`]+)`", words)
+    assert len(expected_words) == len(each_command)
+    for run, word in zip(each_command, expected_words, strict=True):
+        assert run.stderr == line.replace("<word>", word) + "\n", run
+        assert run.stdout == "", run
+
+
+@then(parsers.re(r"each exits with status (?P<code>\d+)$"))
+def _then_each_exits_with_status(each_command: list[CommandRun], code: str) -> None:
+    assert [run.code for run in each_command] == [int(code)] * len(each_command), each_command
+
+
+@then(
+    parsers.re(
+        r"standard output starts with `(?P<start>[^`]+)` and holds the lines for the "
+        r"commands (?P<names>.+)$"
+    )
+)
+def _then_each_stdout_is_program_help(
+    each_command: list[CommandRun], start: str, names: str
+) -> None:
+    """Each run printed the program help on standard output and nothing on standard error."""
+    for run in each_command:
+        assert run.stdout.startswith(start), run
+        assert run.stderr == "", run
+        lines = [line.strip() for line in run.stdout.splitlines()]
+        for command in names.replace("`", "").replace(" and ", ", ").split(", "):
+            assert any(line.startswith(command + " ") for line in lines), f"{command}: {lines}"
+
+
+@then(parsers.re(r"standard output starts with `(?P<start>[^`]+)`$"))
+def _then_stdout_starts_with(world: World, start: str) -> None:
+    assert world.stdout.startswith(start), world.stdout
+
+
+@then(parsers.re(r"the command does not print the task list$"))
+def _then_no_task_list(world: World) -> None:
+    assert "buy milk" not in world.stdout, world.stdout

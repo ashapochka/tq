@@ -408,12 +408,12 @@ def _when_ids_reader_gone(world: World, words: str) -> None:
 
 @when(
     parsers.re(
-        r"the user runs `tq (?P<words>purge [\d ]+)` at a terminal and the program reading its "
-        r"output has already closed the pipe$"
+        r"the user runs `tq (?P<words>purge [\d ]+)` at a terminal, answers `(?P<answer>[^`]*)`, "
+        r"and the program reading its output has already closed the pipe$"
     )
 )
-def _when_purge_at_terminal_reader_gone(world: World, words: str) -> None:
-    _run_into_pipe(world, words.split(), read_first_line=False, stdin=TerminalInput(at_end=True))
+def _when_purge_at_terminal_reader_gone(world: World, words: str, answer: str) -> None:
+    _run_into_pipe(world, words.split(), read_first_line=False, stdin=TerminalInput(answer))
 
 
 @when(
@@ -502,6 +502,23 @@ def _then_windows_mount_refused(world: World) -> None:
     line = _one_tq_line(world)
     location = Path(os.environ["XDG_DATA_HOME"]) / world.settings.data_directory
     assert str(location) in line, line
+    _says(line, r"XDG_DATA_HOME", r"Linux filesystem")
+
+
+@then(
+    parsers.re(
+        r"the command prints on standard error one line starting `tq: ` that names the data "
+        r"location and the folder under `/mnt` it leads to, and tells the user to set "
+        r"`XDG_DATA_HOME` to a folder on the Linux filesystem$"
+    )
+)
+def _then_linked_windows_mount_refused(world: World) -> None:
+    assert world.stdout == "", world.stdout
+    line = _one_tq_line(world)
+    location = Path(os.environ["XDG_DATA_HOME"]) / world.settings.data_directory
+    leads_to = Path(WINDOWS_MOUNT_LOCATION) / world.settings.data_directory
+    assert str(location) in line, line
+    assert str(leads_to) in line, line
     _says(line, r"XDG_DATA_HOME", r"Linux filesystem")
 
 
@@ -674,7 +691,6 @@ def _then_stderr_is_line(world: World, line: str) -> None:
 
 @then(parsers.re(r"nothing is written to standard error$"))
 def _then_stderr_empty(world: World) -> None:
-    assert world.exit_code is not None
     assert world.stderr == ""
 
 

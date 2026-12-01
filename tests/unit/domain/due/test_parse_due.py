@@ -117,6 +117,15 @@ def test_dates_and_times_that_do_not_exist_are_refused(text: str) -> None:
         parse_due(text, TUESDAY_8AM)
 
 
+@pytest.mark.parametrize("text", ["13 pm", "2026-02-30 10:00"])
+def test_a_date_or_time_that_does_not_exist_says_so_and_lists_the_forms(text: str) -> None:
+    with pytest.raises(DueTimeError) as caught:
+        parse_due(text, TUESDAY_8AM)
+    assert str(caught.value) == (
+        f"{text!r} is not a real date and time. Use {ACCEPTED_FORMS_HELP}."
+    )
+
+
 def test_today_without_a_time_after_nine_says_nine_has_passed() -> None:
     with pytest.raises(DefaultTimePassedError) as caught:
         parse_due("today", utc(2026, 11, 24, 10, 0))

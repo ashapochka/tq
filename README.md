@@ -40,11 +40,20 @@ tq watch --once                          # one quick check, for your shell promp
 tq watch --toast                         # also shows a Windows notification (WSL)
 tq --version                             # the installed version: "tq <version>"
 tq                                       # with no command: the list of commands
+tq --help                                # the same list; tq add --help and the like for one command
 ```
 
 Options are written in full: `--pri` or `--don` is refused, not taken as an
 abbreviation. When an option is given twice (`-p high -p low`), the last one
-counts and the earlier one is not checked.
+counts and the earlier one is not checked. A mistyped command or option is refused
+with exit status 2 (`tq: unknown command 'lsit'. Try 'tq --help'.`), and so is a word
+after `--version`.
+
+**Output and prompts.** Results go to standard output; errors, warnings and the
+questions `tq` asks (the `Title:` prompt, and purge's list and question) go to standard
+error, so `tq add > out.txt` still shows the prompt and `out.txt` holds only the
+`added` line. Ctrl-C stops any command (but `watch`, see below) with status 130,
+printing only a line end; at the `Title:` prompt nothing is stored.
 
 **Title.** All words that are not options are joined with single spaces. The
 shell still interprets some characters before `tq` sees them (`' " ; & | ( ) * ? < > $ #`
@@ -53,7 +62,7 @@ or use plain `tq add` and type the title at the prompt. A title word that looks
 like a negative number works as it is (`tq add -5 degrees outside`); a title with
 any other word that starts with a dash (`-x`, `-pizza`) goes after `--`
 (`tq add -- buy -pizza tonight`), and the error says so if you forget. A priority is
-written with a space: `-p high`, not `-phigh`. Tabs, line breaks and other control characters
+written with a space: `-p high`, not `-phigh`; the error says that too. Tabs, line breaks and other control characters
 in a title become spaces. A title that is empty or only spaces is refused.
 
 **Due time (`--due`).** Say it the way you would say it; case, extra spaces and
@@ -74,9 +83,13 @@ the error says which words were understood as the due time.
 | a time alone, such as `17:30` | the next time the clock shows it: today if still ahead, otherwise tomorrow |
 
 - A date with **no time** gets **09:00**. If that is already past today,
-  `--due today` and a full date such as `2026-11-24` are refused with a request to
-  give a time, while a weekday (`mon`) moves to next week and a month and day
-  (`nov 24`) to next year.
+  `--due today` and a full date such as `2026-11-24` are refused with an example
+  command that gives a time (`tq add review --due today 17:00`), while a weekday
+  (`mon`) moves to next week and a month and day (`nov 24`) to next year.
+- A weekday together with a date (`tuesday 2027-01-01`) is refused: give one or the
+  other.
+- A date or time that is not on the calendar or the clock (`2026-02-30`, `13 pm`,
+  `25:00`) is refused, with the forms that are accepted.
 - A time that is **not in the future** is refused, `today 8am` after 08:00 included.
 - A time that the clocks skip when daylight-saving time starts (02:30 on that
   night in much of Europe) moves forward by the length of the jump; the
@@ -105,7 +118,8 @@ as a typo, `tq` prints one `tq: warning: ...` line, then goes on in UTC.
 
 **Order of errors.** `add` checks the title, priority and due time before it
 opens the task database, so a mistake you typed is reported even when the
-database cannot be used.
+database cannot be used. Plain `tq add` checks the priority, the due time and
+the data location before it asks for the title, so you do not type a title for nothing.
 
 **Listing (`tq list`).** One line per active task: `#id`, priority, due time, title.
 
@@ -147,8 +161,8 @@ harmless and says so.
 **Erasing for good (`purge`).** `tq purge 4 5` erases tasks that are in the bin;
 `tq purge --all` empties the whole bin. It first lists the tasks in the line format of
 `tq list --bin`, in the order given (for `--all`, the order `tq list --bin` shows), and
-asks `Erase 2 tasks for good? [y/N]`: only
-`y` or `yes`, in any letter case, erases, and any other answer, an empty line or Ctrl-D
+asks `Erase 2 tasks for good? [y/N]`, both on standard error: only
+`y` or `yes`, in any letter case and with spaces around it allowed, erases, and any other answer, an empty line or Ctrl-D
 prints `Nothing erased.` and exits with status 1. `--yes` (`-y`) erases without asking,
 for scripts. Without `--yes`, purge asks only at a terminal: with input from a pipe it
 refuses and erases nothing. A task that is not in the bin is refused (`remove it first
@@ -198,7 +212,7 @@ comes due; it reports a failure at each such prompt, since every prompt is a new
 
 **Priority (`-p` / `--priority`).** One value: `high`, `medium` or `low`, or the
 first letter (`h`, `m`, `l`), or a number (`1`, `2`, `3`, where 1 is the most
-urgent), in any letter case. The default is medium. The confirmation shows the
+urgent; leading zeros count, so `01` is `1`), in any letter case. The default is medium. The confirmation shows the
 priority only when it is not medium: `added #4  call dentist  [high]`.
 
 Priority is not written inline in the title (such as `!!` or `#1`) because an
@@ -206,7 +220,7 @@ interactive shell would act on those characters first: `!` triggers history
 expansion and `#` starts a comment, so `tq` would never see them. Counted
 flags such as `-pp` are not supported either.
 
-**Data.** Tasks are kept in `tq.db` inside the data directory. The database
+**Data.** Tasks are kept in `tq.db` inside the data location. The database
 carries a schema version; an older database is upgraded in place the first time
 the new `tq` opens it (version 2 added the priority column, and earlier tasks
 become medium priority; version 3 added the done and removed times, and earlier
@@ -218,11 +232,11 @@ When the database cannot be used, every command stops with one `tq: ` line that 
 the file or folder and says what to do. A damaged database (`database disk image is
 malformed`) is left as it is. SQLite's `.recover` command may save its tasks: with the
 `sqlite3` shell installed (`sudo apt install sqlite3`), run `sqlite3 tq.db .recover |
-sqlite3 recovered.db` in the data folder (a message about `sqlite_sequence` does no harm),
+sqlite3 recovered.db` in the data location (a message about `sqlite_sequence` does no harm),
 then move `tq.db`, and any `tq.db-wal` and `tq.db-shm` next to it, aside and rename
 `recovered.db` to `tq.db`. Otherwise restore the damaged file from a backup, or move it
 aside (with those two files) and `tq` starts a new one. A folder in place of `tq.db`, or a
-data folder you may not open, is named as such; if that folder's own permissions look
+data location you may not open, is named as such; if that folder's own permissions look
 right, check the folders above it (such as `~/.local/share`).
 
 **Configuration file.** If the configuration file installed with `tq` is missing or
@@ -279,16 +293,20 @@ src/tq/
   config.toml          the version, the names and the tuning values, read at every start
   cli/                 PRESENTATION: arguments, the "Title:" prompt, printing, exit codes
     __init__.py          run(), main(), the table of commands and dispatch to their handlers
-    parsers.py           the argument parsers and the splitting of the command line at "--"
+    parsers.py           the top-level parser and those of list, done, undo, rm and restore
+    capture_parsers.py   the parsers of add and when: the words of a title and of a due time, split at "--"
+    prompts.py           ask(): a question on standard error and one line of the answer
     exits.py             the exit codes; finish(): flushes output; a closed output pipe ends silently with status 141
     capture.py           add and when: the "Title:" prompt, storing a task, previewing a due time
     listing.py           list: the active tasks, the done tasks or the bin
     changes.py           done, undo, rm and restore: one all-or-nothing step, one line per task
     purge.py             purge: its parser, the question, its texts and the command
     watch.py             watch: its parser, its texts and the loop that reminds of due tasks (--once, --toast)
-  render.py            PRESENTATION helpers: pure text builders (format_due, format_confirmation,
-                       format_task_table, format_done, format_undone, format_removed, format_restored, and the
-                       command-line hints and the time-zone warning, ADR-16); no printing
+  render/              PRESENTATION helpers: pure text builders (ADR-16); no printing
+    __init__.py          package marker and the layer's docstring; re-exports nothing
+    table.py             the task table and format_due, and the empty-list lines
+    results.py           the one-line results: format_confirmation, format_done, format_undone, format_removed, format_restored
+    hints.py             the command-line hints, the version line and the time-zone and configuration warnings
   service/             APPLICATION: the sequence of steps for each user action
     __init__.py          package marker and the layer's docstring; re-exports nothing
     tasks.py             TaskService: one method per user action

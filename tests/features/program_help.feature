@@ -19,3 +19,79 @@ Feature: Program help
   Scenario: Help names the version option
     When the user runs `tq --help`
     Then the options it lists include `--version`
+
+  Scenario: Words after the version option refused
+    When the user runs each of `tq --version x` and `tq --version --help`
+    Then standard error is the line `tq: unexpected '<word>' after --version. Try 'tq --version'.`, with `<word>` being `x` and `--help` respectively
+    And standard output is empty
+    And each exits with status 2
+
+  # Requirement: Help is printed on standard output
+
+  Scenario: Program help on standard output
+    When the user runs each of `tq --help` and `tq -h`
+    Then standard output starts with `usage: tq <command> [options]` and holds the lines for the commands `add`, `list`, `done`, `undo`, `rm`, `restore`, `purge`, `when` and `watch`
+    And standard error is empty
+    And each exits with status 0
+
+  Scenario: Help for the list command
+    Given the user has added `tq add buy milk`
+    When the user runs `tq list --help`
+    Then standard output starts with `usage: tq list`
+    And the command does not print the task list
+    And the command exits with status 0
+
+  Scenario: Help for the add command stores nothing
+    When the user runs `tq add --help`
+    Then standard output starts with `usage: tq add`
+    And the command exits with status 0
+    And `tq list` prints `No tasks.`
+
+  # Requirement: Prompts are written on standard error
+
+  Scenario: Title prompt on standard error
+    When the user runs `tq add` with no title words and enters `call mom` at the "Title:" prompt
+    Then standard output is the line `added #1  call mom`
+    And standard error is `Title: ` with no line end
+
+  Scenario: Purge question on standard error
+    Given the local date is Tuesday 24 November 2026
+    And the local time is now 08:00
+    And the user has added `tq add buy milk`
+    And the user has run `tq rm 1`
+    When the user runs `tq purge 1` at a terminal and answers `y`
+    Then standard output is the line `erased #1  buy milk`
+    And standard error is the line `#1  -  Tue 24 Nov 08:00  buy milk` followed by `Erase 1 task for good? [y/N] `
+
+  Scenario: Title ended without a line end
+    When the user runs `tq add` with no title words, types `call` at the "Title:" prompt and ends the input without a line end
+    Then standard error is `Title: ` followed by one line end
+    And standard output is the line `added #1  call`
+    And the command exits with status 0
+
+  Scenario: Answer ended without a line end
+    Given the user has added `tq add buy milk`
+    And the user has run `tq rm 1`
+    When the user runs `tq purge 1` at a terminal, types `n` and ends the input without a line end
+    Then standard error ends with `Erase 1 task for good? [y/N] `, a line end, and the line `tq: Nothing erased.`
+    And the command exits with status 1
+
+  # Requirement: An interrupted command prints only a line end
+
+  Scenario: Add interrupted at the title prompt
+    When the user runs `tq add` with no title words and presses Ctrl-C at the "Title:" prompt
+    Then standard error is `Title: ` followed by one line end
+    And the command exits with status 130
+    And `tq list` prints `No tasks.`
+
+  # Requirement: An unknown command or option is refused
+
+  Scenario: Mistyped command refused
+    When the user runs `tq lsit`
+    Then standard error is the line `tq: unknown command 'lsit'. Try 'tq --help'.`
+    And the command exits with status 2
+
+  Scenario: Unknown option in the place of a command refused
+    When the user runs each of `tq --versoin`, `tq --vers` and `tq -V`
+    Then standard error is the line `tq: unknown option '<word>'. Try 'tq --help'.`, with `<word>` being `--versoin`, `--vers` and `-V` respectively
+    And each exits with status 2

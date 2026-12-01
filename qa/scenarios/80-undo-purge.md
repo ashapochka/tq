@@ -328,21 +328,25 @@ $ tq add call mom -p3
 ! usage: <ANY>
 ! tq add: error: <ANY>
 ! tq add: if '-p3' is part of the title, write -- before the title words.
+! tq add: for a priority, write -p high (with a space).
 [exit 2]
 $ tq add call mom -phigh
 ! usage: <ANY>
 ! tq add: error: <ANY>
 ! tq add: if '-phigh' is part of the title, write -- before the title words.
+! tq add: for a priority, write -p high (with a space).
 [exit 2]
 $ tq add call mom -p=high
 ! usage: <ANY>
 ! tq add: error: <ANY>
 ! tq add: if '-p=high' is part of the title, write -- before the title words.
+! tq add: for a priority, write -p high (with a space).
 [exit 2]
 $ tq add call mom -pp
 ! usage: <ANY>
 ! tq add: error: <ANY>
 ! tq add: if '-pp' is part of the title, write -- before the title words.
+! tq add: for a priority, write -p high (with a space).
 [exit 2]
 $ tq list
 No tasks.
@@ -426,8 +430,9 @@ removed #1  buy milk  (restore with: tq restore 1)
 @tty
 @stdin y
 $ tq purge 1
-#1  -  <TIME>  buy milk
-Erase 1 task for good? [y/N] erased #1  buy milk
+! #1  -  <TIME>  buy milk
+! Erase 1 task for good? [y/N] <ANY>
+erased #1  buy milk
 $ tq list --bin
 Nothing in the bin.
 
@@ -440,8 +445,9 @@ removed #1  buy milk  (restore with: tq restore 1)
 @tty
 @stdin Yes
 $ tq purge 1
-#1  -  <TIME>  buy milk
-Erase 1 task for good? [y/N] erased #1  buy milk
+! #1  -  <TIME>  buy milk
+! Erase 1 task for good? [y/N] <ANY>
+erased #1  buy milk
 $ tq list --bin
 Nothing in the bin.
 
@@ -454,9 +460,8 @@ removed #1  buy milk  (restore with: tq restore 1)
 @tty
 @stdin n
 $ tq purge 1
-#1  -  <TIME>  buy milk
-Erase 1 task for good? [y/N] <ANY>
-! tq: Nothing erased.
+! #1  -  <TIME>  buy milk
+! Erase 1 task for good? [y/N] <ANY>tq: Nothing erased.
 [exit 1]
 $ tq list --bin
 #1  -  <TIME>  buy milk
@@ -473,15 +478,14 @@ removed #2  second  (restore with: tq restore 2)
 @tty
 @stdin \n
 $ tq purge 1
-#1  -  <TIME>  first
-Erase 1 task for good? [y/N] <ANY>
-! tq: Nothing erased.
+! #1  -  <TIME>  first
+! Erase 1 task for good? [y/N] <ANY>tq: Nothing erased.
 [exit 1]
 @tty
 @stdin \x04
 $ tq purge 2
-#2  -  <TIME>  second
-Erase 1 task for good? [y/N] <ANY>
+! #2  -  <TIME>  second
+! Erase 1 task for good? [y/N] <ANY>
 ! tq: Nothing erased.
 [exit 1]
 $ tq purge --yes 1 2
@@ -497,15 +501,14 @@ removed #1  buy milk  (restore with: tq restore 1)
 @tty
 @stdin y please
 $ tq purge 1
-#1  -  <TIME>  buy milk
-Erase 1 task for good? [y/N] <ANY>
-! tq: Nothing erased.
+! #1  -  <TIME>  buy milk
+! Erase 1 task for good? [y/N] <ANY>tq: Nothing erased.
 [exit 1]
 $ tq list --bin
 #1  -  <TIME>  buy milk
 
 ## QA-162 Purge at a terminal: Ctrl-C at the question erases nothing and exits 130 [purge, errors]
-- origin: R-30, task-purge ("When interrupted at the question it SHALL erase nothing and exit with status 130"). The blank standard-error line is what the runner shows for an interrupt (as in QA-127); the spec does not mention standard error
+- origin: R-30, task-purge ("When interrupted at the question it SHALL erase nothing and exit with status 130"). Since polish-cli-wording (program-help, "An interrupted command prints only a line end") the question is on standard error and the interrupt adds nothing after it: the expected lines have no blank line after the question
 $ tq add buy milk
 added #1  buy milk
 $ tq rm 1
@@ -513,9 +516,8 @@ removed #1  buy milk  (restore with: tq restore 1)
 @tty
 @signal INT 1
 $ tq purge 1
-#1  -  <TIME>  buy milk
-Erase 1 task for good? [y/N] <ANY>
-! <BLANK>
+! #1  -  <TIME>  buy milk
+! Erase 1 task for good? [y/N] <ANY>
 [exit 130]
 $ tq list --bin
 #1  -  <TIME>  buy milk
@@ -529,8 +531,9 @@ removed #1  first  (restore with: tq restore 1)
 @tty
 @stdin y
 $ tq purge --all
-#1  -  <TIME>  first
-Erase 1 task for good? [y/N] erased #1  first
+! #1  -  <TIME>  first
+! Erase 1 task for good? [y/N] <ANY>
+erased #1  first
 $ tq list --bin
 Nothing in the bin.
 
@@ -543,9 +546,8 @@ removed #1  first  (restore with: tq restore 1)
 @tty
 @stdin n
 $ tq purge --all
-#1  -  <TIME>  first
-Erase 1 task for good? [y/N] <ANY>
-! tq: Nothing erased.
+! #1  -  <TIME>  first
+! Erase 1 task for good? [y/N] <ANY>tq: Nothing erased.
 [exit 1]
 $ tq list --bin
 #1  -  <TIME>  first
@@ -586,10 +588,11 @@ $ tq rm <RANGE:1-1000>
 @tty
 @stdin y
 $ tq purge <RANGE:1-1000>
-#1     -  <TIME>  task 1
-...
-#1000  -  <TIME>  task 1000
-Erase 1000 tasks for good? [y/N] erased #1  task 1
+! #1     -  <TIME>  task 1
+! ...
+! #1000  -  <TIME>  task 1000
+! Erase 1000 tasks for good? [y/N] <ANY>
+erased #1  task 1
 ...
 erased #1000  task 1000
 $ tq list --bin
@@ -603,11 +606,10 @@ $ tq rm <RANGE:1-1000>
 @tty
 @stdin n
 $ tq purge <RANGE:1-1000>
-#1     -  <TIME>  task 1
-...
-#1000  -  <TIME>  task 1000
-Erase 1000 tasks for good? [y/N] <ANY>
-! tq: Nothing erased.
+! #1     -  <TIME>  task 1
+! ...
+! #1000  -  <TIME>  task 1000
+! Erase 1000 tasks for good? [y/N] <ANY>tq: Nothing erased.
 [exit 1]
 $ tq purge --yes <RANGE:1-1000>
 erased #1  task 1
@@ -622,8 +624,8 @@ $ tq rm <RANGE:1-1000>
 @tty
 @stdin y
 $ tq purge --all
-...
-Erase 1000 tasks for good? [y/N] <ANY>
+! ...
+! Erase 1000 tasks for good? [y/N] <ANY>
 ...
 $ tq list --bin
 Nothing in the bin.

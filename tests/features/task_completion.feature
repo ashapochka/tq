@@ -89,6 +89,12 @@ Feature: Task completion
     Then the command prints an error saying task #1 is in the bin and to restore it first, and exits with a non-zero status
     And `tq list --done` prints `No done tasks.`
 
+  Scenario: Several tasks in the bin refused by done
+    Given the user has added `tq add first`, then `tq add second`
+    And the user has run `tq rm 1 2`
+    When the user runs `tq done 1 2`
+    Then the command prints `tq: Tasks #1 and #2 are in the bin; restore them first with: tq restore 1 2` and exits with status 1
+
   Scenario: One task in the bin changes nothing
     Given the user has added `tq add first`
     And the user has added `tq add second`
@@ -224,6 +230,13 @@ Feature: Task completion
     When the user runs `tq undo 1`
     Then the command prints `tq: Task #1 is in the bin; restore it first with: tq restore 1` and exits with status 1
     And `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00 (done)  buy milk`
+
+  Scenario: Several tasks in the bin refused by undo
+    Given the user has added `tq add first`, then `tq add second`, then `tq add third`
+    And the user has run `tq done 1 2 3`
+    And the user has run `tq rm 3 1 2`
+    When the user runs `tq undo 3 1 2`
+    Then the command prints `tq: Tasks #3, #1 and #2 are in the bin; restore them first with: tq restore 3 1 2` and exits with status 1
 
   Scenario: One task in the bin changes nothing for undo
     Given the local date is Tuesday 24 November 2026

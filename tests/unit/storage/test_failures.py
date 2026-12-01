@@ -308,10 +308,18 @@ def test_the_damaged_message_is_exact(tmp_path: Path) -> None:
     assert isinstance(error, TqError)
 
 
+def test_the_data_location_not_created_message_is_exact(tmp_path: Path) -> None:
+    error = failures.DataFolderNotCreatedError(tmp_path, "Permission denied")
+    assert str(error) == (
+        f"Cannot create the data location {tmp_path}: Permission denied. "
+        "Create it yourself or set XDG_DATA_HOME to a folder you own."
+    )
+
+
 def test_the_data_folder_message_is_exact(tmp_path: Path) -> None:
     error = failures.DataFolderNotOpenedError(tmp_path)
     assert str(error) == (
-        f"Cannot open the data folder {tmp_path}: permission denied. "
+        f"Cannot open the data location {tmp_path}: permission denied. "
         "Check that you may open that folder and read and write the files in it."
     )
     assert isinstance(error, TqError)

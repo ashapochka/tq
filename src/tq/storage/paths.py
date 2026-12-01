@@ -16,6 +16,10 @@ from tq.storage.environment import Environment
 from tq.storage.failures import DataFolderNotCreatedError, DataFolderNotOpenedError
 
 _WINDOWS_MOUNTS = Path("/mnt")
+_MOUNT_ADVICE = (
+    "where Windows drives are mounted and SQLite file locking is unreliable. Set "
+    "XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share."
+)
 
 
 class DataDirectoryError(TqError):
@@ -28,11 +32,13 @@ def _checked_directory(environment: Environment, folder: str) -> Path:
     Creates nothing.
     """
     directory = environment.data_home() / folder
-    if _is_under_windows_mounts(directory) or _is_under_windows_mounts(directory.resolve()):
+    if _is_under_windows_mounts(directory):
+        raise DataDirectoryError(f"The data location {directory} is under /mnt, {_MOUNT_ADVICE}")
+    resolved = directory.resolve()
+    if _is_under_windows_mounts(resolved):
         raise DataDirectoryError(
-            f"The data directory {directory} is under /mnt, where Windows drives are "
-            "mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a "
-            "folder on the Linux filesystem, such as ~/.local/share."
+            f"The data location {directory} leads to {resolved}, which is under /mnt, "
+            f"{_MOUNT_ADVICE}"
         )
     try:
         is_folder = stat.S_ISDIR(os.stat(directory).st_mode)

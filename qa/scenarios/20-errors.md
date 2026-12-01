@@ -18,7 +18,7 @@ $ tq add call --due 9
 ! tq: Unrecognized due time '9'. Use <ANY>
 [exit 1]
 $ tq add report --due 2026-13-45 25:99
-! tq: '2026-13-45 25:99' is not a real date and time.
+! tq: '2026-13-45 25:99' is not a real date and time. Use YYYY-MM-DD HH:MM (for example 2026-11-25 09:00), a day or date with an optional time (tomorrow 9am, fri 17:30, nov 25, 25 nov 10:00), +30m, +2h, +1d, +1h30m, in 2 hours, or HH:MM.
 [exit 1]
 $ tq add report --due 3/4 10:00
 ! tq: '3/4' could be day-month or month-day. Write the date as YYYY-MM-DD, or use a month name, for example 2026-04-03 or apr 3.
@@ -33,7 +33,7 @@ $ tq add --due tomorrow 9am call dentist
 ! tq: Unrecognized due time 'tomorrow 9am call dentist'. <ANY> If the rest is your title, put the title first, or write -- after the due time.
 [exit 1]
 $ tq add report --due 24:00
-! tq: '24:00' is not a real date and time.
+! tq: '24:00' is not a real date and time. Use YYYY-MM-DD HH:MM (for example 2026-11-25 09:00), a day or date with an optional time (tomorrow 9am, fri 17:30, nov 25, 25 nov 10:00), +30m, +2h, +1d, +1h30m, in 2 hours, or HH:MM.
 [exit 1]
 $ tq add report --due lundi
 ! tq: Unrecognized due time 'lundi'. <ANY>
@@ -57,7 +57,7 @@ $ tq when blah blah
 ! tq: Unrecognized due time 'blah blah'. <ANY>
 [exit 1]
 $ tq when 2099-02-29
-! tq: '2099-02-29' is not a real date and time.
+! tq: '2099-02-29' is not a real date and time. Use YYYY-MM-DD HH:MM (for example 2026-11-25 09:00), a day or date with an optional time (tomorrow 9am, fri 17:30, nov 25, 25 nov 10:00), +30m, +2h, +1d, +1h30m, in 2 hours, or HH:MM.
 [exit 1]
 $ tq when
 ! usage: tq when [-h] words [words ...]
@@ -84,10 +84,12 @@ $ tq add -pp call dentist
 ! usage: tq add [-h] [--due WORD [WORD ...]] [-p LEVEL] [title ...]
 ! tq add: error: unrecognized arguments: -pp
 ! tq add: if '-pp' is part of the title, write -- before the title words.
+! tq add: for a priority, write -p high (with a space).
 [exit 2]
 $ tq add call dentist -p
 ! usage: tq add [-h] [--due WORD [WORD ...]] [-p LEVEL] [title ...]
 ! tq add: error: argument -p/--priority: expected one argument
+! tq add: for a priority, write -p high (with a space).
 [exit 2]
 $ tq list
 No tasks.
@@ -102,16 +104,14 @@ $ tq add ""
 [exit 1]
 @stdin
 $ tq add
-Title: <ANY>
-! tq: A title is required.
+! Title: <ANY>tq: A title is required.
 [exit 1]
 @stdin \nsecond line is not read
 $ tq add --due 2099-01-02 09:00
-Title: <ANY>
-! tq: A title is required.
+! Title: <ANY>tq: A title is required.
 [exit 1]
 $ tq add --
-Title: <ANY>
+! Title: <ANY>
 ! tq: A title is required.
 [exit 1]
 $ tq list

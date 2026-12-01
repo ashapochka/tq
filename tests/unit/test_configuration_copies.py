@@ -334,7 +334,7 @@ COPIES: list[tuple[str, str, str]] = [
         r"keeps it for longer than (\w+) seconds",
         "busy_timeout_seconds",
     ),
-    ("README.md", r"Tasks are kept in `([^`]+)` inside the data directory", "database_file"),
+    ("README.md", r"Tasks are kept in `([^`]+)` inside the data location", "database_file"),
     ("README.md", r"under `~/.local/share/([^/`]+)/`", "data_directory"),
 ]
 

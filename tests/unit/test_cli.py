@@ -1,7 +1,9 @@
 """Tests of the command line layer: arguments, prompting, printing and exit codes."""
 
 import io
+import os
 import sqlite3
+import stat
 import sys
 import time
 from datetime import UTC, datetime
@@ -11,7 +13,7 @@ import pytest
 
 from support.cli_runner import NOW, SETTINGS
 from tq import cli
-from tq.render import TITLE_FIRST_HINT
+from tq.render.hints import TITLE_FIRST_HINT
 from tq.storage import configuration
 from tq.storage.environment import Environment
 from tq.storage.paths import database_path
@@ -62,7 +64,9 @@ def test_an_empty_answer_at_the_prompt_is_an_error_naming_the_missing_title(
 ) -> None:
     result = run("add", stdin=typed)
     assert result.code == 1
-    assert result.err == "tq: A title is required.\n"
+    # The prompt is on standard error; its line ends when the input did not end one.
+    prompt = "Title: " if typed.endswith("\n") else "Title: \n"
+    assert result.err == prompt + "tq: A title is required.\n"
     assert stored() == []
 
 
@@ -100,10 +104,12 @@ def test_user_errors_print_one_line_exit_one_and_write_nothing(
 ) -> None:
     result = run(*argv, stdin=stdin)
     assert result.code == 1
-    assert result.out.replace("Title: ", "") == ""
-    assert len(result.err.splitlines()) == 1
-    assert result.err.startswith("tq: ")
-    assert fragment in result.err
+    assert result.out == ""
+    # Only the Title prompt (standard error, no line end of its own) may come first.
+    err = result.err.removeprefix("Title: ") if argv == ["add", "--due", "+1h"] else result.err
+    assert len(err.splitlines()) == 1
+    assert err.startswith("tq: ")
+    assert fragment in err
     assert stored() == []
 
 
@@ -114,6 +120,29 @@ def test_unknown_command_exits_two_and_names_it(run) -> None:
     result = run("remove", "3")
     assert result.code == 2
     assert "remove" in result.err
+
+
+def test_version_followed_by_two_words_names_the_first(run) -> None:
+    result = run("--version", "x", "y")
+    assert result.code == 2
+    assert result.err == "tq: unexpected 'x' after --version. Try 'tq --version'.\n"
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root may enter any folder")
+def test_add_refuses_a_data_location_that_cannot_be_entered_before_the_prompt(
+    run, data_home: Path
+) -> None:
+    folder = data_home / SETTINGS.data_directory
+    folder.mkdir(parents=True)
+    folder.chmod(0)
+    try:
+        result = run("add", stdin="")
+        assert result.code == 1
+        assert result.err.startswith("tq: Cannot open the data location")
+        assert "Title:" not in result.err
+    finally:
+        folder.chmod(stat.S_IRWXU)
+    assert list(folder.iterdir()) == []
 
 
 def test_help_lists_the_add_command_and_exits_zero(run) -> None:

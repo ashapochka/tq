@@ -2,7 +2,7 @@
 
 import pytest
 
-from tq.render import format_version
+from tq.render.hints import format_version
 
 
 @pytest.mark.parametrize("version", ["3.4.5", "12.0.3", "1.0.0.dev1"])

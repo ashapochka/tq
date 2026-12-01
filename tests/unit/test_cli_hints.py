@@ -25,7 +25,8 @@ def test_add_today_after_the_default_time_asks_for_a_time_with_an_add_example(ru
     result = run("add", "review", "--due", "today")
     assert result.code == 1
     assert result.err == (
-        "tq: Today at 09:00 has already passed. Give a time, for example: --due today 17:00.\n"
+        "tq: Today at 09:00 has already passed. "
+        "Give a time, for example: tq add review --due today 17:00.\n"
     )
 
 
@@ -70,6 +71,5 @@ def test_done_on_several_tasks_in_the_bin_names_each_restore_command(run) -> Non
     result = run("done", "1", "2")
     assert result.code == 1
     assert result.err == (
-        "tq: Task #1 is in the bin; restore it first with: tq restore 1. "
-        "Task #2 is in the bin; restore it first with: tq restore 2\n"
+        "tq: Tasks #1 and #2 are in the bin; restore them first with: tq restore 1 2\n"
     )

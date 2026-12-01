@@ -100,6 +100,8 @@ def _then_stdout_is_exactly_line(world: World, line: str) -> None:
 def _then_prints_two_lines_in_order(world: World, first: str, second: str) -> None:
     # Adjacent lines: a command that shows tasks and asks first prints other lines around them.
     lines = _lines(world)
+    if "for good? [y/N]" in world.stderr:  # purge's list is part of its question, on stderr
+        lines = [*lines, *world.stderr.splitlines()]
     assert (first, second) in itertools.pairwise(lines), lines
 
 

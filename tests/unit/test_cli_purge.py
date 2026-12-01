@@ -103,12 +103,14 @@ def test_the_refusal_for_one_task_not_in_the_bin() -> None:
     assert format_task_not_in_bin("tq", [2]) == expected
 
 
-def test_the_refusal_for_two_tasks_joins_them_with_a_full_stop() -> None:
+def test_the_refusal_for_several_tasks_is_one_hint_in_the_order_given() -> None:
     from tq.cli.purge import format_task_not_in_bin
 
-    assert format_task_not_in_bin("tq", [2, 3]) == (
-        "Task #2 is not in the bin; remove it first with: tq rm 2. "
-        "Task #3 is not in the bin; remove it first with: tq rm 3"
+    assert format_task_not_in_bin("tq", [2, 1]) == (
+        "Tasks #2 and #1 are not in the bin; remove them first with: tq rm 2 1"
+    )
+    assert format_task_not_in_bin("tq", [3, 1, 2]) == (
+        "Tasks #3, #1 and #2 are not in the bin; remove them first with: tq rm 3 1 2"
     )
 
 
@@ -160,7 +162,9 @@ def test_the_answer_y_shows_the_tasks_asks_and_erases(
     milk_in_bin, capsys: pytest.CaptureFixture[str]
 ) -> None:
     assert purge(["1"], Terminal("y\n")) == 0
-    assert capsys.readouterr().out == f"{BIN_LINE}\n{QUESTION_ONE}erased #1  buy milk\n"
+    captured = capsys.readouterr()
+    assert captured.err == f"{BIN_LINE}\n{QUESTION_ONE}"
+    assert captured.out == "erased #1  buy milk\n"
     assert stored_titles() == []
 
 
@@ -172,7 +176,9 @@ def test_the_answer_is_trimmed_and_any_letter_case(milk_in_bin) -> None:
 def test_another_answer_erases_nothing(milk_in_bin, capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(TqError, match=r"^Nothing erased\.$"):
         purge(["1"], Terminal("no\n"))
-    assert capsys.readouterr().out == f"{BIN_LINE}\n{QUESTION_ONE}"
+    captured = capsys.readouterr()
+    assert captured.err == f"{BIN_LINE}\n{QUESTION_ONE}"
+    assert captured.out == ""
     assert stored_titles() == ["buy milk"]
 
 
@@ -187,12 +193,14 @@ def test_the_end_of_input_prints_a_line_break_before_the_error(
 ) -> None:
     with pytest.raises(TqError, match=r"^Nothing erased\.$"):
         purge(["1"], Terminal(""))
-    assert capsys.readouterr().out == f"{BIN_LINE}\n{QUESTION_ONE}\n"
+    captured = capsys.readouterr()
+    assert captured.err == f"{BIN_LINE}\n{QUESTION_ONE}\n"
+    assert captured.out == ""
     assert stored_titles() == ["buy milk"]
 
 
 class FlushOnlyOutput(io.StringIO):
-    """Standard output that shows text only after ``flush()``.
+    """Standard error that shows text only after ``flush()``.
 
     The question has no line break, so even a line-buffered terminal would hold it back
     until a flush.
@@ -229,7 +237,7 @@ def test_the_question_is_flushed_before_the_answer_is_read(
     milk_in_bin, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     output = FlushOnlyOutput()
-    monkeypatch.setattr("sys.stdout", output)
+    monkeypatch.setattr("sys.stderr", output)
     stdin = AnswersAfterCheck(output)
     with pytest.raises(TqError, match=r"^Nothing erased\.$"):
         purge(["1"], stdin)
@@ -292,11 +300,12 @@ def test_the_tasks_and_the_erased_lines_keep_the_order_given(
     two_in_bin, capsys: pytest.CaptureFixture[str]
 ) -> None:
     assert purge(["2", "1"], Terminal("y\n")) == 0
-    lines = capsys.readouterr().out.splitlines()
-    assert lines[0].endswith("  second")
-    assert lines[1].endswith("  first")
-    assert lines[2] == "Erase 2 tasks for good? [y/N] erased #2  second"
-    assert lines[3] == "erased #1  first"
+    captured = capsys.readouterr()
+    shown = captured.err.splitlines()
+    assert shown[0].endswith("  second")
+    assert shown[1].endswith("  first")
+    assert shown[2] == "Erase 2 tasks for good? [y/N] "
+    assert captured.out.splitlines() == ["erased #2  second", "erased #1  first"]
 
 
 def test_a_repeated_id_counts_once(milk_in_bin, capsys: pytest.CaptureFixture[str]) -> None:

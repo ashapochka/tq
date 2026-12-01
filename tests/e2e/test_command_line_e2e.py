@@ -93,10 +93,10 @@ def test_add_whose_reader_has_gone_away_stores_the_task_and_ends_quietly(
     assert tq("list").stdout == "#1  -  -  some title\n"
 
 
-def test_add_whose_reader_has_gone_away_before_the_title_is_asked_for_stores_nothing(
+def test_add_whose_reader_has_gone_away_before_the_title_is_asked_for_stores_the_title_read(
     tq: Run, tq_executable: Path, tq_env: dict[str, str]
 ) -> None:
     result = _run_into_a_closed_pipe(tq_executable, tq_env, "add", stdin="call mom\n")
     assert result.returncode == 141
-    assert result.stderr == ""
-    assert tq("list").stdout == "No tasks.\n"
+    assert result.stderr == "Title: "
+    assert tq("list").stdout == "#1  -  -  call mom\n"

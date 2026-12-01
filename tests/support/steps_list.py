@@ -108,12 +108,16 @@ def _when_run_twice(world: World, command: str) -> None:
 
 @then(parsers.re(r"the command prints the line `(?P<line>[^`]+)`$"))
 def _then_prints_line(world: World, line: str) -> None:
-    assert line in _lines(world), f"{line!r} not in {_lines(world)!r}"
+    shown = _lines(world)
+    if "for good? [y/N]" in world.stderr:  # purge's list is part of its question, on stderr
+        shown += world.stderr.splitlines()
+    assert line in shown, f"{line!r} not in {shown!r}"
 
 
 @then(parsers.re(r"the command prints `(?P<text>[^`]+)`$"))
 def _then_prints_text(world: World, text: str) -> None:
-    assert world.stdout.strip() == text
+    shown = world.stdout if world.exit_code == 0 else world.stderr
+    assert shown.strip() == text
 
 
 @then(parsers.re(r"the tasks are listed in the order (?P<titles>.+)$"))

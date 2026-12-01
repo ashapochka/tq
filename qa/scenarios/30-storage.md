@@ -193,10 +193,10 @@ $ tq when +1h
 - origin: R-01, corner-case class "Storage" (no data directory, read-only parent); defect D-02, verified in R-03; specs failure-reporting (data location cannot be created)
 @readonly
 $ tq add buy milk
-! tq: Cannot create the data folder <ANY>XDG_DATA_HOME<ANY>
+! tq: Cannot create the data location <ANY>: you may not write to the folder that would contain it. Create it yourself or set XDG_DATA_HOME to a folder you own.
 [exit 1]
 $ tq list
-! tq: Cannot create the data folder <ANY>XDG_DATA_HOME<ANY>
+! tq: Cannot create the data location <ANY>: you may not write to the folder that would contain it. Create it yourself or set XDG_DATA_HOME to a folder you own.
 [exit 1]
 
 ## QA-045 A corrupt database file gives a one-line error, not a traceback [storage, errors]
@@ -352,10 +352,10 @@ $ tq list
 - origin: R-17, qa/README.md (`@data-under-mnt`); specs failure-reporting (a data location under /mnt is refused, one line, nothing created there)
 @data-under-mnt
 $ tq add first task
-! tq: The data directory <ANY>is under /mnt<ANY>Set XDG_DATA_HOME to a folder on the Linux filesystem<ANY>
+! tq: The data location <ANY>is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
 [exit 1]
 $ tq list
-! tq: The data directory <ANY>is under /mnt<ANY>Set XDG_DATA_HOME to a folder on the Linux filesystem<ANY>
+! tq: The data location <ANY>is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
 [exit 1]
 
 ## QA-089 Mistakes typed to add under /mnt are reported before the refusal [storage, errors, add]
@@ -521,32 +521,32 @@ No tasks.
 - origin: R-25, specs failure-reporting (requirement "A data location under /mnt is refused", scenarios for `done` and `watch --once`); B-85
 @data-under-mnt
 $ tq done 1
-! tq: The data directory <ANY>/tq is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
+! tq: The data location <ANY>/tq is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
 [exit 1]
 $ tq watch --once
-! tq: The data directory <ANY>/tq is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
+! tq: The data location <ANY>/tq is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
 [exit 1]
 
 ## QA-139 A data location under /mnt is refused by every other changing command and view [storage, errors, rm, restore, undo, purge, list]
 - origin: R-25, specs failure-reporting (requirement "A data location under /mnt is refused", every command that reads or changes the tasks); B-85
 @data-under-mnt
 $ tq rm 1
-! tq: The data directory <ANY>/tq is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
+! tq: The data location <ANY>/tq is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
 [exit 1]
 $ tq restore 1
-! tq: The data directory <ANY>/tq is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
+! tq: The data location <ANY>/tq is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
 [exit 1]
 $ tq undo 1
-! tq: The data directory <ANY>/tq is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
+! tq: The data location <ANY>/tq is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
 [exit 1]
 $ tq purge --yes 1
-! tq: The data directory <ANY>/tq is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
+! tq: The data location <ANY>/tq is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
 [exit 1]
 $ tq list --done
-! tq: The data directory <ANY>/tq is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
+! tq: The data location <ANY>/tq is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
 [exit 1]
 $ tq list --bin
-! tq: The data directory <ANY>/tq is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
+! tq: The data location <ANY>/tq is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
 [exit 1]
 
 ## QA-140 Writes and reads that overlap in time all succeed, and the tasks are saved in order [concurrency, add, list]
@@ -602,23 +602,22 @@ $ tq add "   "
 ! tq: A title is required.
 [exit 1]
 
-## QA-155 A title typed at the prompt is refused under /mnt, after the prompt [storage, errors, add]
-- origin: R-29 explore (qa/scratch/r30-mnt-b.md, QA-931); specs failure-reporting (requirement "A data location under /mnt is refused": every command that changes the tasks, one line, nothing created there). The prompt does not use the database, so it is shown first, as in QA-020
+## QA-155 A data location under /mnt is refused by add before the title prompt, so no title is asked for [storage, errors, add]
+- origin: R-29 explore (qa/scratch/r30-mnt-b.md, QA-931); specs failure-reporting (requirement "A data location under /mnt is refused": a mistake typed to add is reported first); task-capture (requirement "Mistakes are reported before the title prompt", modified in polish-cli-wording: the refusal comes before the prompt, where R-29 had the prompt first)
 @data-under-mnt
 @stdin buy milk
 $ tq add
-Title: <ANY>
-! tq: The data directory <ANY>is under /mnt<ANY>Set XDG_DATA_HOME to a folder on the Linux filesystem<ANY>
+! tq: The data location <ANY>is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
 [exit 1]
 
 ## QA-156 Task IDs under /mnt are refused, not looked up [storage, errors, done, rm]
-- origin: R-29 explore (qa/scratch/r30-mnt-c.md, QA-932); specs failure-reporting (requirement "A data location under /mnt is refused": every command that reads or changes the tasks, so the refusal comes before any task is looked up, and "There is no task" is never shown there)
+- origin: R-29 explore (qa/scratch/r30-mnt-c.md, QA-932); specs failure-reporting (requirement "A data location under /mnt is refused": every command that reads or changes the tasks, so the refusal comes before any task is looked up, and "There is no task" is never shown there). Wording: "data location" since polish-cli-wording
 @data-under-mnt
 $ tq done 0
-! tq: The data directory <ANY>is under /mnt<ANY>Set XDG_DATA_HOME to a folder on the Linux filesystem<ANY>
+! tq: The data location <ANY>is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
 [exit 1]
 $ tq rm 1 2 3
-! tq: The data directory <ANY>is under /mnt<ANY>Set XDG_DATA_HOME to a folder on the Linux filesystem<ANY>
+! tq: The data location <ANY>is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
 [exit 1]
 
 ## QA-176 A damaged task database is reported by every command that reads or changes tasks [storage, errors, list, add, done, rm, undo, purge]
@@ -643,51 +642,48 @@ $ tq purge --yes 1
 ! tq: The task database <ANY>tq.db is damaged<ANY>It has not been changed.<ANY>.recover<ANY>backup<ANY>aside<ANY>
 [exit 1]
 
-## QA-177 A damaged task database is reported by the quick check and by the watch loop [storage, errors, watch]
-- origin: R-30, specs failure-reporting (damaged database) and task-reminders (a database watch cannot use is reported as every command reports it, with status 1). The loop prints its start line first here, because the damaged page is found by its first check, not when the file is opened (observation in R-30)
+## QA-177 A damaged task database is reported by the quick check and by the watch loop, before any start line [storage, errors, watch]
+- origin: R-30, specs failure-reporting (damaged database) and task-reminders (a database watch cannot use is reported as every command reports it, with status 1). Modified in polish-cli-wording: watch reads the tasks before it prints its start line, so the loop prints only the damaged-database line and exits at once (task-reminders, "Watch reports a damaged database before it starts")
 @db damaged
 $ tq watch --once
 ! tq: The task database <ANY>tq.db is damaged<ANY>It has not been changed.<ANY>.recover<ANY>backup<ANY>aside<ANY>
 [exit 1]
-@signal INT 5
 $ tq watch
-! Watching for due tasks every 30 seconds. Press Ctrl-C to stop.
 ! tq: The task database <ANY>tq.db is damaged<ANY>It has not been changed.<ANY>.recover<ANY>backup<ANY>aside<ANY>
 [exit 1]
 
-## QA-178 A data folder that cannot be entered is reported by list, add, done and both watch checks [storage, errors, list, add, done, watch]
-- origin: R-30, specs failure-reporting (requirement "A data location that cannot be entered is reported": the exact line with the data location's path, exit 1). The runner's `@noenter` gives the folder mode 0o600 (no search permission); the scenario checks the messages only, not that nothing changed, since the runner restores the folder only at the end
+## QA-178 A data location that cannot be entered is reported by list, add, done and both watch checks [storage, errors, list, add, done, watch]
+- origin: R-30, specs failure-reporting (requirement "A data location that cannot be entered is reported": the exact line with the data location's path, exit 1). The runner's `@noenter` gives the folder mode 0o600 (no search permission); the scenario checks the messages only, not that nothing changed, since the runner restores the folder only at the end. Wording "data location" since polish-cli-wording
 @db tasks 3
 @noenter
 $ tq list
-! tq: Cannot open the data folder <ANY>: permission denied. Check that you may open that folder and read and write the files in it.
+! tq: Cannot open the data location <ANY>: permission denied. Check that you may open that folder and read and write the files in it.
 [exit 1]
 $ tq add first
-! tq: Cannot open the data folder <ANY>: permission denied. Check that you may open that folder and read and write the files in it.
+! tq: Cannot open the data location <ANY>: permission denied. Check that you may open that folder and read and write the files in it.
 [exit 1]
 $ tq done 1
-! tq: Cannot open the data folder <ANY>: permission denied. Check that you may open that folder and read and write the files in it.
+! tq: Cannot open the data location <ANY>: permission denied. Check that you may open that folder and read and write the files in it.
 [exit 1]
 $ tq watch --once
-! tq: Cannot open the data folder <ANY>: permission denied. Check that you may open that folder and read and write the files in it.
+! tq: Cannot open the data location <ANY>: permission denied. Check that you may open that folder and read and write the files in it.
 [exit 1]
-@signal INT 5
 $ tq watch
-! tq: Cannot open the data folder <ANY>: permission denied. Check that you may open that folder and read and write the files in it.
+! tq: Cannot open the data location <ANY>: permission denied. Check that you may open that folder and read and write the files in it.
 [exit 1]
 
-## QA-179 A data location that is a link to /mnt is refused by list, add, done and the quick check [storage, errors, list, add, done, watch]
-- origin: R-30, specs failure-reporting (requirement "A data location under /mnt is refused", scenario "Data location linked to a Windows mount refused": the link is named, nothing is created at the folder it points to). The runner's `@data-link-to-mnt` makes the link to `/mnt/tq-qa-<name>`, which does not exist and must not be created
+## QA-179 A data location that is a link to /mnt is refused by list, add, done and the quick check, naming both paths [storage, errors, list, add, done, watch]
+- origin: R-30, specs failure-reporting (requirement "A data location under /mnt is refused", scenario "Data location linked to a Windows mount refused": the link is named, nothing is created at the folder it points to). The runner's `@data-link-to-mnt` makes the link to `/mnt/tq-qa-<name>`, which does not exist and must not be created. Modified in polish-cli-wording: the message names the link and the folder it leads to
 @data-link-to-mnt
 $ tq list
-! tq: The data directory <ANY>is under /mnt<ANY>Set XDG_DATA_HOME to a folder on the Linux filesystem<ANY>
+! tq: The data location <ANY>leads to <ANY>, which is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
 [exit 1]
 $ tq add first
-! tq: The data directory <ANY>is under /mnt<ANY>Set XDG_DATA_HOME to a folder on the Linux filesystem<ANY>
+! tq: The data location <ANY>leads to <ANY>, which is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
 [exit 1]
 $ tq done 1
-! tq: The data directory <ANY>is under /mnt<ANY>Set XDG_DATA_HOME to a folder on the Linux filesystem<ANY>
+! tq: The data location <ANY>leads to <ANY>, which is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
 [exit 1]
 $ tq watch --once
-! tq: The data directory <ANY>is under /mnt<ANY>Set XDG_DATA_HOME to a folder on the Linux filesystem<ANY>
+! tq: The data location <ANY>leads to <ANY>, which is under /mnt, where Windows drives are mounted and SQLite file locking is unreliable. Set XDG_DATA_HOME to a folder on the Linux filesystem, such as ~/.local/share.
 [exit 1]

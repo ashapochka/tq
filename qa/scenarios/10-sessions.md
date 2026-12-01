@@ -174,10 +174,10 @@ Thu 31 Dec 2099 23:59
 $ tq when 2100-01-01 00:00
 Fri 1 Jan 2100 00:00
 $ tq when 2100-02-29
-! tq: '2100-02-29' is not a real date and time.
+! tq: '2100-02-29' is not a real date and time. Use YYYY-MM-DD HH:MM (for example 2026-11-25 09:00), a day or date with an optional time (tomorrow 9am, fri 17:30, nov 25, 25 nov 10:00), +30m, +2h, +1d, +1h30m, in 2 hours, or HH:MM.
 [exit 1]
 $ tq when 2099-04-31
-! tq: '2099-04-31' is not a real date and time.
+! tq: '2099-04-31' is not a real date and time. Use YYYY-MM-DD HH:MM (for example 2026-11-25 09:00), a day or date with an optional time (tomorrow 9am, fri 17:30, nov 25, 25 nov 10:00), +30m, +2h, +1d, +1h30m, in 2 hours, or HH:MM.
 [exit 1]
 
 ## QA-019 Titles are kept as typed: Unicode, quotes, punctuation, leading dash [add, list]
@@ -206,10 +206,12 @@ $ tq list
 - origin: R-01; specs task-capture (prompt for a missing title)
 @stdin call mom & dad; echo $HOME `x`
 $ tq add
-Title: added #1  call mom & dad; echo $HOME `x`
+! Title: <ANY>
+added #1  call mom & dad; echo $HOME `x`
 @stdin first line\nsecond line
 $ tq add -p low
-Title: added #2  first line  [low]
+! Title: <ANY>
+added #2  first line  [low]
 $ tq list
 #1  -    -  call mom & dad; echo $HOME `x`
 #2  low  -  first line

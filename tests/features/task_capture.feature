@@ -41,6 +41,34 @@ Feature: Task capture
     And the command prints an error saying a title is required
     And the command exits with a non-zero status
 
+  # Requirement: An ended or interrupted title prompt stores nothing
+
+  Scenario: Prompt ended without a title
+    When the user runs `tq add` with no title words and ends the input at the "Title:" prompt without typing
+    Then standard error is `Title: `, a line end, and the line `tq: A title is required.`
+    And the command exits with status 1
+    And `tq list` prints `No tasks.`
+
+  # Requirement: Mistakes are reported before the title prompt
+
+  Scenario: Bad due value reported before the title prompt
+    When the user runs `tq add --due blah` with no title words
+    Then the command prints an error listing the accepted due formats and exits with status 1
+    And the command does not print the `Title:` prompt
+
+  Scenario: Bad priority reported before the title prompt
+    When the user runs `tq add -p urgent` with no title words
+    Then the command prints an error listing the accepted priority values and exits with status 1
+    And the command does not print the `Title:` prompt
+
+  Scenario: Windows mount refused before the title prompt
+    Given the data location is under `/mnt`
+    When the user runs `tq add` with no title words
+    Then the command prints on standard error one line starting `tq: ` that names the data location and tells the user to set `XDG_DATA_HOME` to a folder on the Linux filesystem
+    And the command does not print the `Title:` prompt
+    And the command exits with a non-zero status
+    And nothing is created at that location
+
   # Requirement: Reject an empty title
 
   Scenario: Only options given
@@ -172,7 +200,7 @@ Feature: Task capture
 
   Scenario: Attached priority forms refused
     When the user runs each of `tq add call mom -p3`, `tq add call mom -phigh`, `tq add call mom -p=high` and `tq add call mom -pp`
-    Then each prints a usage error whose last line is `tq add: if '<word>' is part of the title, write -- before the title words.`, with `<word>` the attached form, and exits with status 2
+    Then each prints a usage error with the line `tq add: if '<word>' is part of the title, write -- before the title words.`, with `<word>` the attached form, followed by the last line `tq add: for a priority, write -p high (with a space).`, and exits with status 2
     And `tq list` prints `No tasks.`
 
   # Requirement: Control characters in a title become spaces
@@ -213,6 +241,20 @@ Feature: Task capture
     When the user runs `tq add write report --due "2026-13-45 25:99"`
     Then no task is created
     And the command exits with a non-zero status
+
+  # Requirement: A date or time outside the calendar or the clock lists the accepted forms
+
+  Scenario: Hour outside the clock refused with the accepted forms
+    When the user runs each of `tq add call --due 13 pm` and `tq add call --due 0 am`
+    Then each prints an error that starts `tq: '<value>' is not a real date and time.`, with `<value>` being `13 pm` and `0 am` respectively, and lists the accepted due formats
+    And each exits with status 1
+    And `tq list` prints `No tasks.`
+
+  Scenario: Day outside the calendar refused with the accepted forms
+    When the user runs `tq add call --due 2026-02-30 10:00`
+    Then the command prints an error that starts `tq: '2026-02-30 10:00' is not a real date and time.` and lists the accepted due formats
+    And exits with status 1
+    And `tq list` prints `No tasks.`
 
   # Requirement: Task identifiers are never reused
 

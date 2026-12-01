@@ -31,11 +31,26 @@ def test_surrounding_whitespace_is_ignored(text: str, expected: Priority) -> Non
 
 @pytest.mark.parametrize(
     "text",
-    ["urgent", "4", "0", "-1", "", "   ", "hi", "highest", "1.0", "01", "none", "٢", "h m"],
+    ["urgent", "4", "0", "-1", "", "   ", "hi", "highest", "1.0", "none", "٢", "h m"],
 )
 def test_anything_else_is_rejected(text: str) -> None:
     with pytest.raises(InvalidPriorityError):
         parse_priority(text)
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [("01", Priority.HIGH), ("003", Priority.LOW), (" 02 ", Priority.MEDIUM)],
+)
+def test_leading_zeros_count_in_a_number(text: str, expected: Priority) -> None:
+    assert parse_priority(text) is expected
+
+
+@pytest.mark.parametrize("text", ["0", "00"])
+def test_zero_with_any_number_of_zeros_is_refused_quoting_the_text(text: str) -> None:
+    with pytest.raises(InvalidPriorityError) as caught:
+        parse_priority(text)
+    assert repr(text) in str(caught.value)
 
 
 def test_the_error_names_the_bad_value_and_lists_every_accepted_one() -> None:

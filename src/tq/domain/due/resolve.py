@@ -17,9 +17,6 @@ from datetime import date, datetime, time, timedelta
 from tq.domain.due.dates import DateSpec, FixedDate, WeekdayDate, YearlessDate
 from tq.domain.errors import DefaultTimePassedError, DueTimeError
 
-DISPLAY_FORMAT = "%Y-%m-%d %H:%M"
-"""How a moment is written inside error messages."""
-
 _DAYS_PER_WEEK = 7
 _YEARS_TO_SEARCH = 9  # enough to get past the longest gap between leap years (2096 to 2104)
 
@@ -35,8 +32,13 @@ def require_future(due: datetime, now: datetime) -> None:
         DueTimeError: If ``due`` is now or earlier.
     """
     if due <= now:
-        shown = due.strftime(DISPLAY_FORMAT)
-        raise DueTimeError(f"The due time {shown} is in the past or now. It must be in the future.")
+        raise _past_error(due)
+
+
+def _past_error(moment: datetime) -> DueTimeError:
+    """The error for a due time that is not in the future, the year written with four digits."""
+    shown = f"{moment.year:04d}-{moment:%m-%d %H:%M}"
+    return DueTimeError(f"The due time {shown} is in the past or now. It must be in the future.")
 
 
 def resolve(
@@ -89,10 +91,7 @@ def _at(day: date, wanted: time) -> datetime:
         if day.year == datetime.max.year:
             raise OverflowError("the moment is outside the supported years") from error
         # Year 1: the UTC moment is before year 1, so the date is in the past.
-        raise DueTimeError(
-            f"The due time {day.isoformat()} {wanted:%H:%M} is in the past or now. "
-            "It must be in the future."
-        ) from error
+        raise _past_error(datetime.combine(day, wanted)) from error
 
 
 def _next_time_of_day(wanted: time, local_now: datetime) -> datetime:

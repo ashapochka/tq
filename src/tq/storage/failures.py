@@ -47,7 +47,7 @@ class DataFolderNotCreatedError(TqError):
     def __init__(self, folder: Path, reason: str) -> None:
         """Build the message from the folder and the reason the system gave."""
         super().__init__(
-            f"Cannot create the data folder {folder}: {reason}. Create it yourself or set "
+            f"Cannot create the data location {folder}: {reason}. Create it yourself or set "
             "XDG_DATA_HOME to a folder you own."
         )
 
@@ -92,7 +92,7 @@ class DataFolderNotOpenedError(TqError):
     def __init__(self, folder: Path) -> None:
         """Build the message from the data folder."""
         super().__init__(
-            f"Cannot open the data folder {folder}: permission denied. Check that you may "
+            f"Cannot open the data location {folder}: permission denied. Check that you may "
             "open that folder and read and write the files in it."
         )
 

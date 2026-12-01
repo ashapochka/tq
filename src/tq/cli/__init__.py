@@ -27,7 +27,13 @@ from tq.cli.purge import purge_command
 from tq.cli.watch import watch_command
 from tq.domain.errors import TqError
 from tq.domain.settings import Settings
-from tq.render import format_unknown_time_zone, format_unreadable_configuration, format_version
+from tq.render.hints import (
+    format_after_version,
+    format_unknown_command,
+    format_unknown_time_zone,
+    format_unreadable_configuration,
+    format_version,
+)
 from tq.service.settings import load_settings
 from tq.service.time_zone import unknown_time_zone
 
@@ -98,14 +104,14 @@ def _dispatch(argv: list[str], stdin: TextIO, now: datetime, settings: Settings)
         top_parser(program).print_help()
         return EXIT_OK
     if argv[0] == "--version":
+        if len(argv) > 1:
+            print(format_after_version(program, argv[1]), file=sys.stderr)
+            return EXIT_USAGE
         print(format_version(program, settings.version))
         return EXIT_OK
     handler = _COMMANDS.get(argv[0])
     if handler is None:
-        print(
-            f"{program}: unknown command {argv[0]!r}. Try '{program} --help'.",
-            file=sys.stderr,
-        )
+        print(format_unknown_command(program, argv[0]), file=sys.stderr)
         return EXIT_USAGE
     return handler(argv[1:], stdin, now, settings)
 

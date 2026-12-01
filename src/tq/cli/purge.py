@@ -4,17 +4,20 @@
 """
 
 import argparse
+import sys
 from collections.abc import Sequence
 from datetime import datetime
 from typing import TextIO
 
 from tq.cli.exits import EXIT_OK
 from tq.cli.parsers import task_id_argument
+from tq.cli.prompts import ask
 from tq.domain.errors import TaskNotInBinError, TqError
 from tq.domain.settings import Settings
 from tq.domain.task import Task
 from tq.domain.views import View
-from tq.render import NOTHING_IN_BIN, format_task_table
+from tq.render.hints import format_task_names
+from tq.render.table import NOTHING_IN_BIN, format_task_table
 from tq.service.opening import open_task_service
 
 NOTHING_ERASED = "Nothing erased."
@@ -67,10 +70,13 @@ def format_erased(task: Task) -> str:
 
 
 def format_task_not_in_bin(program: str, ids: Sequence[int]) -> str:
-    """The refusal of ``purge`` for tasks not in the bin, with the command that removes each."""
-    return ". ".join(
-        f"Task #{task_id} is not in the bin; remove it first with: {program} rm {task_id}"
-        for task_id in ids
+    """The refusal of ``purge`` for tasks not in the bin, with one ``rm`` command for them all."""
+    if len(ids) == 1:
+        return f"Task #{ids[0]} is not in the bin; remove it first with: {program} rm {ids[0]}"
+    numbers = " ".join(map(str, ids))
+    return (
+        f"Tasks {format_task_names(ids)} are not in the bin; "
+        f"remove them first with: {program} rm {numbers}"
     )
 
 
@@ -108,11 +114,7 @@ def _ask(tasks: list[Task], stdin: TextIO, now: datetime) -> None:
     if not stdin.isatty():
         raise TqError(NO_TERMINAL)
     for line in format_task_table(tasks, now, View.BIN):
-        print(line)
-    print(format_purge_question(len(tasks)), end="", flush=True)
-    answer = stdin.readline()
-    if answer == "":
-        print()
-        raise TqError(NOTHING_ERASED)
+        print(line, file=sys.stderr)
+    answer = ask(format_purge_question(len(tasks)), stdin)
     if answer.strip().lower() not in ("y", "yes"):
         raise TqError(NOTHING_ERASED)
