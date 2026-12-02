@@ -112,6 +112,22 @@ items: which change each one goes to, in what order, and which are parked.
 - why: B-109's build half: the user often misses the moment the team needs them, and time is wasted; the channel and the secret's home come from choose-notification-channel's ADR
 - added: 2026-12-02
 
+### B-113 Rename the project folder to `tq` and publish the repository on GitHub
+- kind: tooling
+- trigger: the next grooming, where the user places it, or the user's request to publish, whichever comes first
+- estimate: medium, $8-18, 30-60 min; a pre-publication check (no secret, no real task data, no personal path or address in the files or the history; the user's email in commits is the user's call), the license and the visibility (public or private) decided with the user, `gh repo create` and the first push on the user's go-ahead, then the folder rename and what it moves (the Claude project folder and its memory and transcripts, which the agent-costs script finds by the repository's path)
+- origin: the user, 2026-12-02, after the grooming after R-07
+- why: the user asked to "rename project dir to tq and publish it on github"; the folder is still named after the OpenSpec trial (`openspectest`) and the repository has no remote; publishing is outward-facing and cannot be taken back once pushed, so every step that sends something out waits for the user's confirmation at the time; `scripts/team_lib/transcripts.py` derives the session folder from the repository's path (`~/.claude/projects/-home-asher-prj-openspectest`), so a rename must move or link that folder or the cost ledger loses its history
+- added: 2026-12-02
+
+### B-114 The team's stats and analytics as executable Jupyter notebooks
+- kind: tooling
+- trigger: the next grooming, where the user places it; before the next retro (R-08) at the latest, since a retro is where the reports are used
+- estimate: large, $25-45, 60-120 min; a decision first (`/stack` and an ADR: Jupyter and a plotting library as dev dependencies only, the product staying standard-library at run time; outputs stripped before commit or kept; how a gate executes the notebooks), then notebooks that read the committed records (`docs/team/agent-runs.csv`, `work-records.csv`, `estimates.md`, the transcripts) through `scripts/team_lib`, and the R-07 time analysis rebuilt as one; may split into a decision change and a build change
+- origin: the user, 2026-12-02, after the grooming after R-07
+- why: the user asked to "make all project stats and analytics reports and charts into executable jupyter notebooks to improve both visualization and reproducability"; today the cost and work reports are text tables from `scripts/agent_costs.py`, the estimates are a hand-kept table, and R-07's charts were drawn by one-off scripts, now kept in `docs/team/retro/R-07/scripts/` with a README (their data files stayed in that session's scratchpad); notebooks put the data, the code and the charts in one place anyone can execute again; open points: where notebooks live (a `notebooks/` folder outside the coverage gate, or under `docs/team/`), whether they join the gates (executed with a fixed data snapshot) or stay a retro tool, and which existing text reports they replace
+- added: 2026-12-02
+
 ### B-106 A devops engineer on the team: its agent definition and skill
 - kind: tooling
 - trigger: the change add-devops-engineer (wave 5 of the grooming plan of 2026-12-02); its PROPOSE interview settles an advisory role or its own write lane

@@ -67,7 +67,8 @@ product items when they come.
 
 ## Not yet placed
 
-None.
+- B-113: rename the project folder to `tq` and publish it on GitHub (the user, 2026-12-02)
+- B-114: the team's stats and analytics as executable Jupyter notebooks (the user, 2026-12-02)
 
 ## Changes to this plan
 
