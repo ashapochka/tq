@@ -2,17 +2,19 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-02,
-at the grooming after R-07.
+at the CLOSE of choose-notification-channel.
 
 ## At a glance
 
-- **Next:** choose-notification-channel (B-109), then speed-up-qa, build-notifier,
-  lessons-into-skills and add-devops-engineer; fix-red-collection-errors in the light lane.
-- **To do:** 6 changes, $78-162 and 240-510 minutes from G1 to G2, PROPOSE not included.
+- **Next:** speed-up-qa (B-110, B-111), then build-notifier, lessons-into-skills and
+  add-devops-engineer; fix-red-collection-errors in the light lane. A grooming is due
+  first: 4 items wait under "Not yet placed".
+- **To do:** 5 changes, $71-148 and 220-465 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 6 items; the next grooming places each in the plan (the user, 2026-12-02).
 - **Watch:** the gate's `pytest --cov` run is about 16-30 s on parallel workers (ADR-26);
-  B-98 comes back if it passes 30 s. A full QA pass is about 12.5 minutes; speed-up-qa
+  B-98 comes back if it passes 30 s; at choose-notification-channel four runs took 36.0,
+  28.9, 28.2 and 31.7 s (median 30.3 s). A full QA pass is about 12.5 minutes; speed-up-qa
   targets about 2.5.
 
 ## How the plan is kept
@@ -42,8 +44,8 @@ product items when they come.
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 15 | choose-notification-channel | B-109 | in progress (2026-12-02) | medium | 7-14 | 20-45 | A `/stack` comparison of channels (ntfy, a Telegram bot, Pushover, email) for phone and desktop notices, an ADR, and the secret's home |
-| 16 | speed-up-qa | B-110, B-111 | planned | medium | 14-29 | 45-90 | The QA engineer runs no full pack of its own; the real-time scenarios on a fake clock or in a slow set; the scripted pass selects by the delta's capabilities |
+| 15 | choose-notification-channel | B-109 | done (2026-12-02, 64e0619) | medium | 7-14 | 20-45 | A `/stack` comparison of channels (ntfy, a Telegram bot, Pushover, email) for phone and desktop notices, an ADR, and the secret's home |
+| 16 | speed-up-qa | B-110, B-111 | next | medium | 14-29 | 45-90 | The QA engineer runs no full pack of its own; the real-time scenarios on a fake clock or in a slow set; the scripted pass selects by the delta's capabilities |
 | 17 | build-notifier | B-112 | planned | large | 18-34 | 60-125 | Notices on the phone and the desktop at every point the team waits for the user, with a short brief, and a watchdog for failures outside the session |
 | 18 | lessons-into-skills | B-107 | planned | large | 26-47 | 75-130 | The 22 lessons that live only outside skills move into skills; ADR-20's record keeps the evidence |
 | 19 | add-devops-engineer | B-106 | planned | medium | 10-32 | 30-100 | A devops engineer's agent and skill; an advisory role or its own write lane, settled at PROPOSE |
@@ -76,6 +78,13 @@ product items when they come.
 
 The latest first. Earlier entries, from 2026-11-27 on, are in the versions of this file at
 commits d68597a and 76bd701 (`git show 76bd701:PLAN.md`).
+
+- 2026-12-02, CLOSE of choose-notification-channel: done with 64e0619 (ADR-27: a
+  Telegram bot, healthchecks.io, an owner-only secret file); speed-up-qa next; B-112's
+  estimate raised from $16-30, 50-110 min to $18-34, 60-125 min for ADR-27's added work;
+  B-115 (replies from the phone, the user at the interview) and B-116 (the Pushover
+  fallback, which the user put in the backlog at G2 until Telegram is built and used) wait
+  under "Not yet placed", which now holds 4 items, so a grooming is due before speed-up-qa.
 
 - 2026-12-02, grooming after R-07, approved by the user: B-101 merged into B-110; B-109
   split into a decision (choose-notification-channel) and a build (B-112, build-notifier);
@@ -144,3 +153,4 @@ commits d68597a and 76bd701 (`git show 76bd701:PLAN.md`).
 | check-hook-startup | 2026-12-02 | 4221ef1 | B-103 |
 | polish-task-id-form | 2026-12-02 | f93b586 | B-105, B-104, B-108 |
 | split-due-expressions | 2026-12-02 | 5be8f01 | B-01 |
+| choose-notification-channel | 2026-12-02 | 64e0619 | B-109 |

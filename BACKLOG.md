@@ -80,14 +80,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the user asked for test sets that run only when their own area changes (B-78, 2026-11-29); ADR-26 adopted parallel workers first (66.7 s to about 15 s) and set this step's trigger; merged from architect F-02 (product tests import `qa_lib.old_database`): put `test_old_database.py` in the shared set and map `scripts/qa_lib/old_database.py` to the product set too
 - added: 2026-11-30
 
-### B-109 Notify the user, on the phone and the desktop, when the team needs them
-- kind: tooling
-- trigger: the change choose-notification-channel (wave 5 of the grooming plan of 2026-12-02); the user rates it important
-- estimate: large, $20-40, 60-150 min; a `/stack` comparison of channels (a messenger bot such as Telegram, a push service such as ntfy or Pushover, email) against reliability, phone and desktop reach and setup cost, then an ADR, the notifier script with its secret kept out of the repository, the hooks or lifecycle steps that call it, and tests with a fake channel; may split into a decision change and a build change at the grooming
-- origin: the user, 2026-12-02, during polish-task-id-form
-- why: the user said: "explore, select and implement the notification tool, which the AI would use to notify me that my involvement is needed such as: answer interview, clear the session, start next change, approve/apply/accept, look at the found issue or a malfunction (e.g. claude API is unreacheable, connection broken, a dangerous activity is identified etc.); notification should come to my phone and also draw my attention on the desktop, it should contain enough information to brief me on the subject before I come to the AI terminal; the notification channel must b reliable, and ideally use a messenger, maybe email... this item is important since currently I often miss the time I am needed by AI and time is wasted"; so a notification carries a short brief (what is asked, which change and phase, the options and the Lead's recommendation), reaches the phone and the desktop, and is sent at every point where the team waits for the user: the PROPOSE interview, G1, G2, a grooming's plan brief, an escalation, a request to clear the session or start the next change, and a failure the team cannot fix itself (the API unreachable, a broken connection, a dangerous action stopped by a guard); the sending must not need the Claude session to be alive for the failure cases
-- added: 2026-12-02
-
 ### B-110 Cut QA's wall time: no full pack of the QA engineer's own, and the real-time scenarios off the default pass
 - kind: tooling
 - trigger: the change speed-up-qa (wave 5 of the grooming plan of 2026-12-02)
@@ -161,6 +153,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-01
 
 ## Done
+
+### B-109 Notify the user, on the phone and the desktop, when the team needs them
+- kind: tooling
+- trigger: the change choose-notification-channel (wave 5 of the grooming plan of 2026-12-02); the user rates it important
+- estimate: large, $20-40, 60-150 min; a `/stack` comparison of channels (a messenger bot such as Telegram, a push service such as ntfy or Pushover, email) against reliability, phone and desktop reach and setup cost, then an ADR, the notifier script with its secret kept out of the repository, the hooks or lifecycle steps that call it, and tests with a fake channel; may split into a decision change and a build change at the grooming
+- origin: the user, 2026-12-02, during polish-task-id-form
+- why: the user said: "explore, select and implement the notification tool, which the AI would use to notify me that my involvement is needed such as: answer interview, clear the session, start next change, approve/apply/accept, look at the found issue or a malfunction (e.g. claude API is unreacheable, connection broken, a dangerous activity is identified etc.); notification should come to my phone and also draw my attention on the desktop, it should contain enough information to brief me on the subject before I come to the AI terminal; the notification channel must b reliable, and ideally use a messenger, maybe email... this item is important since currently I often miss the time I am needed by AI and time is wasted"; so a notification carries a short brief (what is asked, which change and phase, the options and the Lead's recommendation), reaches the phone and the desktop, and is sent at every point where the team waits for the user: the PROPOSE interview, G1, G2, a grooming's plan brief, an escalation, a request to clear the session or start the next change, and a failure the team cannot fix itself (the API unreachable, a broken connection, a dangerous action stopped by a guard); the sending must not need the Claude session to be alive for the failure cases
+- added: 2026-12-02
+- closed: change 2026-12-02-choose-notification-channel
+- commits: 64e061955dc82c895e2eaa74eefbf97b71d1f687
+- date: 2026-12-02
 
 ### B-101 Let QA move the clock for the installed `tq`, and set `XDG_DATA_HOME` values
 - kind: tooling
