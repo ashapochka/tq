@@ -427,3 +427,60 @@ and any other run keep 20.
 
 **Escalated:** the code reviewer's sonnet / high tier (recommended: keep opus / high), and a
 regular sonnet tier for exploratory QA (recommended: none).
+
+## R-07 2026-12-02 | changes: polish-cli-wording, reschedule-and-duplicate, close-spec-gaps, check-hook-startup, polish-task-id-form, split-due-expressions | rows: 103
+
+Six changes since R-06, run early, after the fourth change of the unattended run (L-53; the
+user's authorization put R-07 there although fewer than 8 archives waited). The ledger rows
+are 103 (agent runs since 2026-12-01 and 3 Lead sessions; the last session carried the
+four changes of L-53 and this retro). Costs are list-price equivalents.
+
+| Agent | Runs | Cost | Per run | Accepted | Dismissed | Escaped | Accepted rated major or blocker |
+|---|---|---|---|---|---|---|---|
+| code-reviewer (opus / high) | 10 | 9.25 | 0.92 | 31 | 0 | 0 | yes (4 majors) |
+| test-engineer (sonnet / low) | 39 | 8.71 | 0.22 | 0 disputes from it | 0 | 0 | – |
+| solution-architect (review) | 8 | 5.22 | 0.65 | 12 | 0 | 0 | yes (close-spec-gaps F-01) |
+| prompt-auditor | 9 | 3.71 | 0.41 | 20 | 0 | 0 | yes (8 majors) |
+| software-engineer (sonnet / medium) | 17 | 3.23 | 0.19 | 4 test disputes and gaps, all acted on | 0 | 0 | yes (2 majors) |
+| ux-reviewer | 7 | 3.06 | 0.44 | 4 | 0 | 0 | yes (close-spec-gaps F-01) |
+| qa-engineer (haiku / high) | 5 | 2.61 | 0.52 | no defect; observations fixed or noted | 0 | 0 | – |
+| spec-reviewer (deltas) | 4 | 2.39 | 0.60 | 26 | 0 | 0 | yes (8 majors) |
+| Lead (3 sessions) | 3 | 78.30 (to this retro) | about 12 per change | – | – | – | – |
+
+The six changes cost 110.59 by the estimates record (28.23, 24.45, 18.80, 3.79, 20.61,
+14.71). **The Lead is about 67%**, as at R-05 and R-06: its share rose in the waits of the
+unattended run until L-54. Product work (all six changes touched the product or its specs)
+took the whole window, against 49% at R-06 (L-46).
+
+**Escapes: none.** No defect was found after a change's G2 in the window.
+
+**Time (the user's request, L-53's evidence):** charts in `docs/team/retro/R-07/` (eight SVG
+files) and on a private artifact page. Of 403 minutes from G1 to G2 over the six changes,
+the QA engineer's runs took 135 (5 runs, median 16, longest 64) and the scripted QA passes
+113 (17 passes, median 9 min); makers took 60, reviewers 71 and gate pytest runs 49
+(activities overlap). Seven QA scenarios that wait on real time (the watch loop, overdue,
+lock waits) take 610 of a full pass's 747 seconds; the median scenario takes 0.2 s. The
+whole suite runs in 64 s serially (unit 30, end-to-end 20, behavior 5); three end-to-end tests
+that wait on real lock timeouts take 12 s.
+
+**Time boxes (L-40).** Makers: test engineer median 0.9 min (longest 2.7), software engineer
+1.1 (2.3). Checkers on a diff: medians 0.9 to 2.9 (longest 4.7). QA: median 16.3, two
+overruns: 24.3 min in reschedule-and-duplicate, and 64 min in split-due-expressions, where
+the QA engineer ran the whole pack twice and explored beyond the brief (L-52). The boxes
+stay (10 for makers and diff checkers, 20 for QA); the QA overruns go to the grooming as
+B-110 (no full-pack run of the QA engineer's own; the real-time scenarios on a fake clock or
+in a slow set).
+
+**Tier changes: none.** Every checker had an accepted major; nothing escaped; the makers have
+no escape.
+
+**Lessons.** L-53 was due: applied (the four changes cost 57.91 against 51-98 and took 217
+minutes against 90-210, over by the QA runs; nothing escaped; the Lead took 11 decisions
+alone, each under `Decisions made for you`; the user came back during the run and added
+B-109, R-07's time analysis and L-54; the grooming brief asks whether any decision has to
+be undone). L-54 (work in parallel, explore ahead) is a trial until R-08; its rule was
+corrected after its prompt audit (what each running job guards; drafts for a later session
+go into the plan's rows).
+
+**To the grooming:** B-106, B-107, B-109 (the user's), B-110 and B-111 (this retro's), and the
+backlog research of 2026-12-02 (scopes and order for B-106, B-107, B-109).

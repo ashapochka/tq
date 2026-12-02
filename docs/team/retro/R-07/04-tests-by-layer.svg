@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="162" viewBox="0 0 900 162" font-family="DejaVu Sans, Arial, sans-serif" font-size="13">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16" y="26" font-size="17" font-weight="bold" fill="#1a1a1a">Test time by layer (one serial run)</text>
+<text x="16" y="44" font-size="12" fill="#555">pytest --durations=0, no workers; the gate runs them on parallel workers (ADR-26).</text>
+<text x="292" y="72" text-anchor="end" fill="#1a1a1a">unit</text>
+<rect x="300.0" y="60" width="470.0" height="16" fill="#2f6db3"/>
+<text x="776.0" y="72" fill="#333">30.1 s</text>
+<text x="292" y="96" text-anchor="end" fill="#1a1a1a">e2e</text>
+<rect x="300.0" y="84" width="308.1" height="16" fill="#2f6db3"/>
+<text x="614.1" y="96" fill="#333">19.8 s</text>
+<text x="292" y="120" text-anchor="end" fill="#1a1a1a">features</text>
+<rect x="300.0" y="108" width="83.6" height="16" fill="#2f6db3"/>
+<text x="389.6" y="120" fill="#333">5.4 s</text>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="282" viewBox="0 0 900 282" font-family="DejaVu Sans, Arial, sans-serif" font-size="13">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16" y="26" font-size="17" font-weight="bold" fill="#1a1a1a">Agent wall time by role, R-07 window (6 changes)</text>
+<text x="16" y="44" font-size="12" fill="#555">Sum of each run&#x27;s first-to-last transcript timestamp; runs overlap in time.</text>
+<text x="292" y="72" text-anchor="end" fill="#1a1a1a">qa-engineer</text>
+<rect x="300.0" y="60" width="470.0" height="16" fill="#2f6db3"/>
+<text x="776.0" y="72" fill="#333">135.0 min</text>
+<text x="292" y="96" text-anchor="end" fill="#1a1a1a">test-engineer</text>
+<rect x="300.0" y="84" width="138.1" height="16" fill="#2f6db3"/>
+<text x="444.1" y="96" fill="#333">39.6 min</text>
+<text x="292" y="120" text-anchor="end" fill="#1a1a1a">code-reviewer</text>
+<rect x="300.0" y="108" width="98.9" height="16" fill="#2f6db3"/>
+<text x="404.9" y="120" fill="#333">28.4 min</text>
+<text x="292" y="144" text-anchor="end" fill="#1a1a1a">software-engineer</text>
+<rect x="300.0" y="132" width="70.9" height="16" fill="#2f6db3"/>
+<text x="376.9" y="144" fill="#333">20.4 min</text>
+<text x="292" y="168" text-anchor="end" fill="#1a1a1a">solution-architect</text>
+<rect x="300.0" y="156" width="54.1" height="16" fill="#2f6db3"/>
+<text x="360.1" y="168" fill="#333">15.5 min</text>
+<text x="292" y="192" text-anchor="end" fill="#1a1a1a">prompt-auditor</text>
+<rect x="300.0" y="180" width="42.4" height="16" fill="#2f6db3"/>
+<text x="348.4" y="192" fill="#333">12.2 min</text>
+<text x="292" y="216" text-anchor="end" fill="#1a1a1a">spec-reviewer</text>
+<rect x="300.0" y="204" width="25.6" height="16" fill="#2f6db3"/>
+<text x="331.6" y="216" fill="#333">7.4 min</text>
+<text x="292" y="240" text-anchor="end" fill="#1a1a1a">ux-reviewer</text>
+<rect x="300.0" y="228" width="24.3" height="16" fill="#2f6db3"/>
+<text x="330.3" y="240" fill="#333">7.0 min</text>
+</svg>

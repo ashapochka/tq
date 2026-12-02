@@ -96,6 +96,22 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the user said: "explore, select and implement the notification tool, which the AI would use to notify me that my involvement is needed such as: answer interview, clear the session, start next change, approve/apply/accept, look at the found issue or a malfunction (e.g. claude API is unreacheable, connection broken, a dangerous activity is identified etc.); notification should come to my phone and also draw my attention on the desktop, it should contain enough information to brief me on the subject before I come to the AI terminal; the notification channel must b reliable, and ideally use a messenger, maybe email... this item is important since currently I often miss the time I am needed by AI and time is wasted"; so a notification carries a short brief (what is asked, which change and phase, the options and the Lead's recommendation), reaches the phone and the desktop, and is sent at every point where the team waits for the user: the PROPOSE interview, G1, G2, a grooming's plan brief, an escalation, a request to clear the session or start the next change, and a failure the team cannot fix itself (the API unreachable, a broken connection, a dangerous action stopped by a guard); the sending must not need the Claude session to be alive for the failure cases
 - added: 2026-12-02
 
+### B-110 Cut QA's wall time: no full pack of the QA engineer's own, and the real-time scenarios off the default pass
+- kind: tooling
+- trigger: the grooming after retro R-07, where the user places it
+- estimate: medium, $10-20, 30-60 min; the qa-engineer agent file and the `/qa` command (the QA engineer runs the gaps' scenarios by ID; `qa-end` runs the pack), and in the QA runner a slow set or a fake clock for the scenarios that wait on real time, with its tests
+- origin: retro R-07, 2026-12-02 (the time analysis)
+- why: in the six changes of R-07 the QA engineer's runs took 135 of 403 G1-to-G2 minutes and the scripted passes 113 (17 passes, median 9 min); the QA engineer ran the whole pack itself, which `qa-end` runs again (split-due-expressions: two full passes and a 64-minute run against a 20-minute box); seven scenarios that wait on real time (QA-191, QA-127, QA-128, QA-153, QA-174, QA-129, QA-175: the watch loop, overdue marking, lock waits) take 610 of a full pass's 747 seconds, the median scenario 0.2 s; running them only when the watch, due or storage area changes, or on a fake clock, would take a pass from about 12.5 to about 2.5 minutes
+- added: 2026-12-02
+
+### B-111 The scripted QA pass selects too much for test-only and spec-only changes
+- kind: tooling
+- trigger: the grooming after retro R-07, where the user places it
+- estimate: small, $4-9, 15-30 min; `qa/areas.json`'s rules for specs and new modules, the selection in `scripts/qa_lib`, and their tests
+- origin: retro R-07, 2026-12-02 (the time analysis)
+- why: a new source module not yet in `qa/areas.json` (close-spec-gaps' `quoting.py`) and any spec change make the pass run every scenario, so split-due-expressions, which changed no product code, ran all 200 scenarios three times; a delta's capabilities could select their areas through `capabilities`, and a new module could be refused at the gate until it is mapped
+- added: 2026-12-02
+
 ### B-106 A devops engineer on the team: its agent definition and skill
 - kind: tooling
 - trigger: the grooming after retro R-07 (the end of the unattended run of 2026-12-01, L-53), where the user places it

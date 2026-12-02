@@ -74,6 +74,8 @@ or reorders it.
 
 - B-106: a devops engineer on the team, its agent definition and skill (the user, 2026-12-01)
 - B-107: turn the lessons record into skills (the user, 2026-12-01)
+- B-110: cut QA's wall time (retro R-07)
+- B-111: the scripted QA pass selects too much (retro R-07)
 
 ## Changes to this plan
 

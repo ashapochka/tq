@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="378" viewBox="0 0 900 378" font-family="DejaVu Sans, Arial, sans-serif" font-size="13">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16" y="26" font-size="17" font-weight="bold" fill="#1a1a1a">The 12 slowest QA scenarios (outliers)</text>
+<text x="16" y="44" font-size="12" fill="#555">7 scenarios that wait on real time (watch, overdue, locks) take 610 of 747 s; the median is 0.2 s.</text>
+<text x="292" y="72" text-anchor="end" fill="#1a1a1a">QA-191 A task reminded before a reschedule </text>
+<rect x="300.0" y="60" width="470.0" height="16" fill="#2f6db3"/>
+<text x="776.0" y="72" fill="#333">186.3 s</text>
+<text x="292" y="96" text-anchor="end" fill="#1a1a1a">QA-127 The watch loop reminds each due task</text>
+<rect x="300.0" y="84" width="190.7" height="16" fill="#2f6db3"/>
+<text x="496.7" y="96" fill="#333">75.6 s</text>
+<text x="292" y="120" text-anchor="end" fill="#1a1a1a">QA-128 A quick check waits out a busy datab</text>
+<rect x="300.0" y="108" width="168.8" height="16" fill="#2f6db3"/>
+<text x="474.8" y="120" fill="#333">66.9 s</text>
+<text x="292" y="144" text-anchor="end" fill="#1a1a1a">QA-153 A task is marked overdue once its du</text>
+<rect x="300.0" y="132" width="164.8" height="16" fill="#2f6db3"/>
+<text x="470.8" y="144" fill="#333">65.4 s</text>
+<text x="292" y="168" text-anchor="end" fill="#1a1a1a">QA-174 A quick check with --toast prints th</text>
+<rect x="300.0" y="156" width="157.3" height="16" fill="#2f6db3"/>
+<text x="463.3" y="168" fill="#333">62.4 s</text>
+<text x="292" y="192" text-anchor="end" fill="#1a1a1a">QA-129 A quick check whose output is closed</text>
+<rect x="300.0" y="180" width="157.1" height="16" fill="#2f6db3"/>
+<text x="463.1" y="192" fill="#333">62.3 s</text>
+<text x="292" y="216" text-anchor="end" fill="#1a1a1a">QA-175 A quick check with --toast whose not</text>
+<rect x="300.0" y="204" width="157.1" height="16" fill="#2f6db3"/>
+<text x="463.1" y="216" fill="#333">62.3 s</text>
+<text x="292" y="240" text-anchor="end" fill="#1a1a1a">QA-135 Every changing command waits for the</text>
+<rect x="300.0" y="228" width="76.5" height="16" fill="#2f6db3"/>
+<text x="382.5" y="240" fill="#333">30.3 s</text>
+<text x="292" y="264" text-anchor="end" fill="#1a1a1a">QA-134 Every view of the task list shows th</text>
+<rect x="300.0" y="252" width="61.1" height="16" fill="#2f6db3"/>
+<text x="367.1" y="264" fill="#333">24.2 s</text>
+<text x="292" y="288" text-anchor="end" fill="#1a1a1a">QA-204 Showing a task answers at once while</text>
+<rect x="300.0" y="276" width="30.7" height="16" fill="#2f6db3"/>
+<text x="336.7" y="288" fill="#333">12.2 s</text>
+<text x="292" y="312" text-anchor="end" fill="#1a1a1a">QA-149 A database from a newer tq is refuse</text>
+<rect x="300.0" y="300" width="30.3" height="16" fill="#2f6db3"/>
+<text x="336.3" y="312" fill="#333">12.0 s</text>
+<text x="292" y="336" text-anchor="end" fill="#1a1a1a">QA-091 An add killed while it waits for a l</text>
+<rect x="300.0" y="324" width="15.8" height="16" fill="#2f6db3"/>
+<text x="321.8" y="336" fill="#333">6.3 s</text>
+</svg>

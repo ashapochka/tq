@@ -449,5 +449,6 @@ ae1cc5bf600f927a9,2026-12-02,close-spec-gaps,code-reviewer,B-69 B-102,,F-01:majo
 aeb5d919a148d701d,2026-12-02,polish-task-id-form,ux-reviewer,B-105 B-104 B-108,,F-01:minor F-02:minor,,yes
 af15d7fc4da733361,2026-12-02,split-due-expressions,prompt-auditor,,,F-01:major F-02:major F-03:major,,yes
 af2e50a2b2faacecf,2026-12-02,close-spec-gaps,code-reviewer,B-69 B-102,,F-01:major F-02:minor F-03:minor,,yes
+af4fd2b9271206bb5,2026-12-02,split-due-expressions,test-engineer,B-01,,,tests/unit/test_configuration_copies.py,yes
 af58f183864d81d86,2026-12-02,polish-task-id-form,test-engineer,B-105 B-104 B-108,,,tests/unit/test_architecture_rules.py,yes
 af9daad068d1ddc38,2026-12-02,split-due-expressions,code-reviewer,B-01,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes

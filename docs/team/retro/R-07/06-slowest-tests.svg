@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="450" viewBox="0 0 900 450" font-family="DejaVu Sans, Arial, sans-serif" font-size="13">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16" y="26" font-size="17" font-weight="bold" fill="#1a1a1a">The 15 slowest tests (outliers)</text>
+<text x="16" y="44" font-size="12" fill="#555">setup + call + teardown of one test.</text>
+<text x="292" y="72" text-anchor="end" fill="#1a1a1a">test_a_lock_held_past_the_real_timeout</text>
+<rect x="300.0" y="60" width="470.0" height="16" fill="#2f6db3"/>
+<text x="776.0" y="72" fill="#333">5.3 s</text>
+<text x="292" y="96" text-anchor="end" fill="#1a1a1a">test_listing_while_another_process_holds_the_w</text>
+<rect x="300.0" y="84" width="363.3" height="16" fill="#2f6db3"/>
+<text x="669.3" y="96" fill="#333">4.1 s</text>
+<text x="292" y="120" text-anchor="end" fill="#1a1a1a">test_a_tty_command_that_never_reads_a_long_std</text>
+<rect x="300.0" y="108" width="266.3" height="16" fill="#2f6db3"/>
+<text x="572.3" y="120" fill="#333">3.0 s</text>
+<text x="292" y="144" text-anchor="end" fill="#1a1a1a">test_no_test_runs_a_writing_git_command_outsid</text>
+<rect x="300.0" y="132" width="133.2" height="16" fill="#2f6db3"/>
+<text x="439.2" y="144" fill="#333">1.5 s</text>
+<text x="292" y="168" text-anchor="end" fill="#1a1a1a">test_explore_reports_a_command_that_times_out_</text>
+<rect x="300.0" y="156" width="95.2" height="16" fill="#2f6db3"/>
+<text x="401.2" y="168" fill="#333">1.1 s</text>
+<text x="292" y="192" text-anchor="end" fill="#1a1a1a">test_a_task_goes_through_done_rm_restore_and_t</text>
+<rect x="300.0" y="180" width="84.7" height="16" fill="#2f6db3"/>
+<text x="390.7" y="192" fill="#333">1.0 s</text>
+<text x="292" y="216" text-anchor="end" fill="#1a1a1a">test_several_processes_creating_and_writing_at</text>
+<rect x="300.0" y="204" width="75.8" height="16" fill="#2f6db3"/>
+<text x="381.8" y="216" fill="#333">0.9 s</text>
+<text x="292" y="240" text-anchor="end" fill="#1a1a1a">test_title_prompt_reads_the_line_as_typed</text>
+<rect x="300.0" y="228" width="73.2" height="16" fill="#2f6db3"/>
+<text x="379.2" y="240" fill="#333">0.8 s</text>
+<text x="292" y="264" text-anchor="end" fill="#1a1a1a">test_commands_killed_at_random_moments_never_c</text>
+<rect x="300.0" y="252" width="58.2" height="16" fill="#2f6db3"/>
+<text x="364.2" y="264" fill="#333">0.7 s</text>
+<text x="292" y="288" text-anchor="end" fill="#1a1a1a">test_a_command_that_waits_for_a_short_lock_get</text>
+<rect x="300.0" y="276" width="51.1" height="16" fill="#2f6db3"/>
+<text x="357.1" y="288" fill="#333">0.6 s</text>
+<text x="292" y="312" text-anchor="end" fill="#1a1a1a">test_a_command_run_under_a_lock_cannot_write</text>
+<rect x="300.0" y="300" width="47.6" height="16" fill="#2f6db3"/>
+<text x="353.6" y="312" fill="#333">0.5 s</text>
+<text x="292" y="336" text-anchor="end" fill="#1a1a1a">test_several_programs_upgrading_the_same_datab</text>
+<rect x="300.0" y="324" width="45.9" height="16" fill="#2f6db3"/>
+<text x="351.9" y="336" fill="#333">0.5 s</text>
+<text x="292" y="360" text-anchor="end" fill="#1a1a1a">test_a_tq_add_that_hangs_in_db_set_up_is_a_fai</text>
+<rect x="300.0" y="348" width="45.0" height="16" fill="#2f6db3"/>
+<text x="351.0" y="360" fill="#333">0.5 s</text>
+<text x="292" y="384" text-anchor="end" fill="#1a1a1a">test_a_parallel_group_that_times_out_fails_the</text>
+<rect x="300.0" y="372" width="44.1" height="16" fill="#2f6db3"/>
+<text x="350.1" y="384" fill="#333">0.5 s</text>
+<text x="292" y="408" text-anchor="end" fill="#1a1a1a">test_the_real_pytest_summary_reads_as_expected</text>
+<rect x="300.0" y="396" width="44.1" height="16" fill="#2f6db3"/>
+<text x="350.1" y="408" fill="#333">0.5 s</text>
+</svg>

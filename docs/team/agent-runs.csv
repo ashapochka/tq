@@ -436,7 +436,7 @@ afe806c1d85b2db49,2026-12-01,polish-cli-wording,test-engineer,claude-sonnet-5-5,
 afee2ce71e1898441,2026-12-01,reschedule-and-duplicate,software-engineer,claude-sonnet-5-5,medium,10,22,28696,0,254363,8065,0,0.177870
 afffb602a1dd11be0,2026-12-01,polish-cli-wording,test-engineer,claude-sonnet-5-5,low,24,56,72657,0,1169576,13036,0,0.429072
 fcac42b9-f89f-4d55-beb0-c2127fffd51e,2026-12-01,session,lead,claude-opus-5-5,high,250,568,0,602057,45332061,222844,0,18.342020
-92c4cae1-ddac-4b39-9c8a-84d89b2cd5b7,2026-12-02,session,lead,claude-opus-5-5,high,405,978,0,731698,149301287,278540,0,41.288553
+92c4cae1-ddac-4b39-9c8a-84d89b2cd5b7,2026-12-02,session,lead,claude-opus-5-5,high,418,1006,0,744348,157981637,286311,0,43.281355
 a05c30b1b5263788c,2026-12-02,split-due-expressions,test-engineer,claude-sonnet-5-5,low,11,22,51014,0,392326,7127,0,0.238082
 a0c9c964bdbd00971,2026-12-02,close-spec-gaps,ux-reviewer,claude-opus-5-5,medium,8,20,53772,0,296733,4748,0,0.423247
 a0ced55519695b81d,2026-12-02,polish-task-id-form,test-engineer,claude-sonnet-5-5,low,19,42,64491,0,833429,15616,0,0.400814
@@ -479,5 +479,6 @@ ae1cc5bf600f927a9,2026-12-02,close-spec-gaps,code-reviewer,claude-opus-5-5,high,
 aeb5d919a148d701d,2026-12-02,polish-task-id-form,ux-reviewer,claude-opus-5-5,medium,4,10,54112,0,103609,5305,0,0.397422
 af15d7fc4da733361,2026-12-02,split-due-expressions,prompt-auditor,claude-opus-5-5,high,9,20,39128,0,233248,10917,0,0.460710
 af2e50a2b2faacecf,2026-12-02,close-spec-gaps,code-reviewer,claude-opus-5-5,high,16,38,61654,0,720870,12860,0,0.709796
+af4fd2b9271206bb5,2026-12-02,split-due-expressions,test-engineer,claude-sonnet-5-5,low,4,10,15880,0,42225,1138,0,0.055322
 af58f183864d81d86,2026-12-02,polish-task-id-form,test-engineer,claude-sonnet-5-5,low,5,12,23084,0,71322,3403,0,0.098896
 af9daad068d1ddc38,2026-12-02,split-due-expressions,code-reviewer,claude-opus-5-5,high,18,40,85945,0,1184185,15018,0,0.967082
