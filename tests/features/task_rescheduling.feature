@@ -55,7 +55,7 @@ Feature: Reschedule tasks
     And the local time is now 08:00
     And the user has added `tq add call --due today 09:00`
     When the user runs `tq 1 --due blah`
-    Then the command prints an error listing the accepted due formats and exits with status 1
+    Then the command prints an error listing the accepted forms and exits with status 1
     And `tq list` prints the line `#1  -  Tue 24 Nov 09:00  call`
 
   Scenario: Reschedule to a day whose default time has passed

@@ -145,7 +145,7 @@ def _then_exits_with_status(world: World, code: str) -> None:
 
 @then(
     parsers.re(
-        r"the command prints an error listing the accepted due formats that ends with "
+        r"the command prints an error listing the accepted forms that ends with "
         r"`(?P<tail>[^`]+)`$"
     )
 )
@@ -157,7 +157,7 @@ def _then_formats_then_tail(world: World, tail: str) -> None:
 @then(
     parsers.re(
         r"each prints an error that starts `(?P<start>[^`]*<value>[^`]*)`, with `<value>` being "
-        r"(?P<values>.+) respectively, and lists the accepted due formats$"
+        r"(?P<values>.+) respectively, and lists the accepted forms$"
     )
 )
 def _then_each_error_starts_and_lists_formats(
@@ -174,12 +174,23 @@ def _then_each_error_starts_and_lists_formats(
 @then(
     parsers.re(
         r"the command prints an error that starts `(?P<start>[^`]+)` and lists the accepted "
-        r"due formats$"
+        r"forms$"
     )
 )
 def _then_error_starts_and_lists_formats(world: World, start: str) -> None:
     assert world.stderr.startswith(start + " "), world.stderr
     assert ACCEPTED_FORMS_HELP in world.stderr, world.stderr
+
+
+@then(
+    parsers.re(
+        r"the command prints an error that ends with `(?P<tail>[^`]+)` and exits with status "
+        r"(?P<code>[1-9]\d*)$"
+    )
+)
+def _then_error_ends_with(world: World, tail: str, code: str) -> None:
+    assert world.stderr.strip().endswith(tail), world.stderr
+    assert world.exit_code == int(code), world.stderr
 
 
 @then(parsers.re(r"standard error starts with `(?P<start>[^`]+)`$"))
@@ -205,15 +216,39 @@ def _then_and_exits_with_status(world: World, code: str) -> None:
     assert world.exit_code == int(code)
 
 
-@then(parsers.re(r"the command prints an error suggesting YYYY-MM-DD or a month name$"))
+@then(
+    parsers.re(
+        r"the command prints an error suggesting `YYYY-MM-DD` or a month name and exits with a "
+        r"non-zero status$"
+    )
+)
 def _then_suggests_unambiguous_forms(world: World) -> None:
     assert "YYYY-MM-DD" in world.stderr
     assert "month name" in world.stderr
+    assert world.exit_code not in (None, 0)
 
 
-@then(parsers.re(r"the command prints an error mentioning the -- separator$"))
+@then(
+    parsers.re(
+        r"the command prints an error mentioning the `--` separator and exits with a non-zero "
+        r"status$"
+    )
+)
 def _then_mentions_separator(world: World) -> None:
     assert re.search(r"(?<![\w-])--(?![\w-])", world.stderr), world.stderr
+    assert world.exit_code not in (None, 0)
+
+
+@then(
+    parsers.re(
+        r"the command prints an error listing the accepted forms and exits with a non-zero "
+        r"status$"
+    )
+)
+def _then_lists_forms_nonzero(world: World) -> None:
+    for form in ("YYYY-MM-DD HH:MM", "+30m", "HH:MM"):
+        assert form in world.stderr, f"{form!r} missing from: {world.stderr!r}"
+    assert world.exit_code not in (None, 0)
 
 
 @then(parsers.re(r"the confirmation line shows the due time as `(?P<shown>[^`]+)`$"))

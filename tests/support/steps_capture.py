@@ -118,7 +118,7 @@ def _when_two_tasks_in_a_row(world: World) -> None:
     world.run(["add", "second task"])
 
 
-@when(parsers.re(r"two `tq add` commands run at the same moment$"))
+@when(parsers.re(r"two `tq add` commands run at the same moment in different terminals$"))
 def _when_two_run_together(world: World) -> None:
     barrier = threading.Barrier(2)
     errors: list[BaseException] = []
@@ -139,7 +139,7 @@ def _when_two_run_together(world: World) -> None:
         raise errors[0]
 
 
-@when(parsers.re(r"`tq add` is interrupted before it prints its confirmation$"))
+@when(parsers.re(r"`tq add` is interrupted at any point before it prints its confirmation$"))
 def _when_interrupted(world: World) -> None:
     crash_writer.kill_writer_mid_transaction()
 
@@ -189,23 +189,6 @@ def _then_prints_id_and_title(world: World) -> None:
     assert re.search(pattern, world.stdout), world.stdout
 
 
-@then(parsers.re(r"the confirmation shows no due time$"))
-def _then_confirmation_no_due(world: World) -> None:
-    assert "due" not in world.stdout.lower()
-
-
-@then(parsers.re(r"the confirmation shows that due time in local time$"))
-def _then_confirmation_shows_due(world: World) -> None:
-    assert "Wed 25 Nov 09:00" in world.stdout, world.stdout
-
-
-@then(parsers.re(r"the confirmation shows the due time in the local time zone$"))
-def _then_confirmation_local_zone(world: World) -> None:
-    # The scenario sets the zone to UTC+03:00; 09:00 local is 06:00 UTC.
-    assert "Wed 25 Nov 09:00" in world.stdout, world.stdout
-    assert "06:00" not in world.stdout
-
-
 # --- Then: IDs and durability ----------------------------------------------
 
 
@@ -229,7 +212,7 @@ def _then_neither_failed(world: World) -> None:
     assert world.exit_codes == [0, 0]
 
 
-@then(parsers.re(r"storage contains either the complete new task or no new task$"))
+@then(parsers.re(r"the task database contains either the complete new task or no new task$"))
 def _then_complete_or_nothing(world: World) -> None:
     if world.db_path.exists():
         connection = sqlite3.connect(world.db_path)

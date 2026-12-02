@@ -81,6 +81,14 @@ Feature: Task list
     When the user runs `tq list`
     Then the due column of the task reads `Fri 5 Mar 2027 14:00`
 
+  Scenario: Due time keeps its meaning when the time zone changes
+    Given the local date is Tuesday 24 November 2026
+    And the local time zone is UTC+03:00
+    And the user has added `tq add review --due "2026-11-25 09:00"`
+    When the local time zone changes to UTC+01:00
+    And the user runs `tq list`
+    Then the due column of the task reads `Wed 25 Nov 07:00`
+
   # Requirement: Mark overdue tasks
 
   Scenario: Past due time marked overdue

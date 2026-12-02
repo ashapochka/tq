@@ -114,7 +114,7 @@ Feature: Failure reporting
   Scenario: Bad due value reported although the database is unusable
     Given the task database file holds text that is not a database
     When the user runs `tq add call --due blah`
-    Then the command prints an error listing the accepted due formats and exits with status 1
+    Then the command prints an error listing the accepted forms and exits with status 1
     And the file's content is unchanged
 
   Scenario: Bad priority reported although the database is unusable

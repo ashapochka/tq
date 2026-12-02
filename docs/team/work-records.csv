@@ -407,6 +407,7 @@ afd7bf62883b74703,2026-12-01,reschedule-and-duplicate,test-engineer,B-95,2.2,,te
 afe806c1d85b2db49,2026-12-01,polish-cli-wording,test-engineer,B-86 B-61 B-99,2.1,,tests/features/due_preview.feature tests/features/program_help.feature tests/support/steps_command_line.py tests/support/steps_due.py tests/unit/test_render_messages.py,yes
 afee2ce71e1898441,2026-12-01,reschedule-and-duplicate,software-engineer,B-95,1.3,F-01:major,src/tq/service/state_changes.py src/tq/service/tasks.py src/tq/storage/reminders.py src/tq/storage/rescheduling.py,yes
 afffb602a1dd11be0,2026-12-01,polish-cli-wording,test-engineer,B-61 B-63,5.1,,tests/e2e/test_failures_e2e.py tests/features/failure_reporting.feature tests/features/task_capture.feature tests/support/steps_due.py tests/support/steps_failures.py tests/unit/domain/due/test_parse_due.py tests/unit/domain/due/test_resolve.py tests/unit/storage/test_failures.py tests/unit/storage/test_paths.py,yes
+a05c30b1b5263788c,2026-12-02,split-due-expressions,test-engineer,B-01,,,tests/features/due_expressions.feature tests/features/task_capture.feature tests/features/task_storage.feature tests/support/steps_capture.py tests/support/steps_due.py,yes
 a0c9c964bdbd00971,2026-12-02,close-spec-gaps,ux-reviewer,B-69 B-102,,F-01:major,,yes
 a0ced55519695b81d,2026-12-02,polish-task-id-form,test-engineer,B-108 B-105,1.2 2.2,,tests/features/program_help.feature tests/features/task_show.feature tests/support/steps_by_id.py tests/support/steps_command_line.py tests/unit/cli/test_command_parser.py tests/unit/domain/test_quoting.py tests/unit/test_architecture_rules.py tests/unit/test_render_messages.py,yes
 a1296755cfca2bcc1,2026-12-02,close-spec-gaps,software-engineer,B-69 B-102,1.5,,src/tq/cli/prompts.py src/tq/domain/due/__init__.py src/tq/domain/due/dates.py src/tq/domain/priority.py src/tq/domain/quoting.py src/tq/domain/task_ids.py src/tq/service/due_text.py,yes
@@ -415,12 +416,14 @@ a162076a5a1fd1beb,2026-12-02,close-spec-gaps,spec-reviewer,B-69 B-102,,F-01:majo
 a1bd64cd7417e05c8,2026-12-02,polish-task-id-form,software-engineer,B-105 B-104,,,src/tq/cli/schedule.py src/tq/storage/connection.py src/tq/storage/task_store.py,yes
 a1db90612971e35cc,2026-12-02,polish-task-id-form,code-reviewer,B-105 B-104 B-108,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
 a1fde5f5272db4c62,2026-12-02,close-spec-gaps,prompt-auditor,,,F-01:minor F-02:minor,,yes
+a23e94a9f500071ca,2026-12-02,split-due-expressions,spec-reviewer,B-01,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
 a24d0bfd38fa7c24b,2026-12-02,close-spec-gaps,test-engineer,B-69,2.1,,tests/features/task_completion.feature tests/features/task_list.feature tests/features/task_purge.feature tests/features/task_reminders.feature tests/features/task_removal.feature tests/support/steps_reminders.py,yes
 a27533aab0f4cabf9,2026-12-02,adhoc,general-purpose,,,,,missing
 a2f41a4dc3e071c98,2026-12-02,polish-task-id-form,test-engineer,B-105 B-104 B-108,,,tests/support/steps_list.py tests/support/steps_purge.py tests/unit/cli/test_command_first_hint.py tests/unit/test_architecture_rules.py,yes
 a302342981e79a0a5,2026-12-02,close-spec-gaps,test-engineer,B-69 B-102,1.2,,tests/e2e/test_command_line_e2e.py tests/features/program_help.feature tests/features/task_capture.feature tests/features/task_priority.feature tests/support/steps_command_line.py tests/unit/cli/test_prompts.py tests/unit/domain/test_priority.py,yes
 a39f532dea7967d4b,2026-12-02,close-spec-gaps,prompt-auditor,,,F-01:major F-02:major F-03:minor,,yes
 a52c76777c362338a,2026-12-02,close-spec-gaps,solution-architect,B-69 B-102,,F-01:minor,,yes
+a55ef57b0ee6a220b,2026-12-02,split-due-expressions,test-engineer,B-01,,,tests/support/steps_common.py,yes
 a5b9eeaaff00d89c5,2026-12-02,close-spec-gaps,test-engineer,B-102,1.4,F-01:minor,tests/features/program_help.feature tests/support/steps_command_line.py tests/unit/domain/due/test_parse_due.py tests/unit/domain/test_quoting.py tests/unit/domain/test_task_ids.py tests/unit/test_service.py,yes
 a5e3e3a84399686a6,2026-12-02,check-hook-startup,code-reviewer,B-103,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 a63f17d8a73b31d59,2026-12-02,polish-task-id-form,software-engineer,B-105 B-104 B-108,4.1,F-01:major F-02:major F-03:minor F-04:minor,src/tq/cli/capture_parsers.py src/tq/cli/command_parser.py src/tq/cli/parsers.py src/tq/cli/purge.py src/tq/cli/schedule.py src/tq/cli/watch.py src/tq/domain/quoting.py src/tq/render/hints.py src/tq/storage/connection.py src/tq/storage/erasure.py src/tq/storage/task_store.py,yes
@@ -434,13 +437,17 @@ a9e36dfbb4fbc248b,2026-12-02,close-spec-gaps,test-engineer,B-102,,,tests/unit/te
 a9f8412b3fa471a79,2026-12-02,polish-task-id-form,solution-architect,B-105 B-104 B-108,,F-01:minor F-02:minor F-03:minor,,yes
 aa2680bf14bec7db5,2026-12-02,polish-task-id-form,prompt-auditor,,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
 aa7621e9c446bd366,2026-12-02,close-spec-gaps,qa-engineer,B-69 B-102,,,qa/LOG.md qa/areas.json qa/scenarios/20-errors.md qa/scenarios/50-runner.md qa/scenarios/60-handlers.md qa/scenarios/65-wording.md qa/scratch/close-spec-gaps.md,yes
+aab7a7f2676b69f96,2026-12-02,split-due-expressions,test-engineer,B-01,1.1,,tests/features/due_expressions.feature tests/features/due_preview.feature tests/features/failure_reporting.feature tests/features/task_capture.feature tests/features/task_duplication.feature tests/features/task_list.feature tests/features/task_rescheduling.feature tests/features/task_storage.feature tests/features/test_due_expressions.py tests/features/test_task_storage.py tests/support/steps_common.py tests/support/steps_due.py tests/support/steps_failures.py,yes
 aab963ef1e7634175,2026-12-02,polish-task-id-form,spec-reviewer,B-105 B-104 B-108,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor,,yes
 ab0913532a6f65a21,2026-12-02,polish-task-id-form,code-reviewer,B-105 B-104 B-108,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 ab8658148022799e6,2026-12-02,polish-task-id-form,test-engineer,B-108,1,,tests/unit/cli/test_command_parser.py tests/unit/test_architecture_rules.py,yes
 abcd05c1ea5ea7c47,2026-12-02,close-spec-gaps,test-engineer,B-102,4.2,,tests/features/program_help.feature tests/support/steps_command_line.py tests/support/steps_reminders.py tests/support/world.py tests/unit/cli/test_prompts.py tests/unit/domain/due/test_dates.py tests/unit/domain/due/test_parse_due.py tests/unit/domain/test_task_ids.py tests/unit/test_architecture_rules.py tests/unit/test_render_messages.py,yes
+abcf49676a283bac6,2026-12-02,split-due-expressions,qa-engineer,B-01,,,qa/LOG.md qa/scenarios/68-daylight.md qa/scratch/r35-dst-2099.md qa/scratch/r35-dst-overlap.md,yes
 ac3e9b98101115a11,2026-12-02,close-spec-gaps,ux-reviewer,B-69 B-102,,,,yes
 ae09dafd023d37f24,2026-12-02,polish-task-id-form,solution-architect,B-105 B-104 B-108,,F-01:minor F-02:minor F-03:minor,,yes
 ae1cc5bf600f927a9,2026-12-02,close-spec-gaps,code-reviewer,B-69 B-102,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
 aeb5d919a148d701d,2026-12-02,polish-task-id-form,ux-reviewer,B-105 B-104 B-108,,F-01:minor F-02:minor,,yes
+af15d7fc4da733361,2026-12-02,split-due-expressions,prompt-auditor,,,F-01:major F-02:major F-03:major,,yes
 af2e50a2b2faacecf,2026-12-02,close-spec-gaps,code-reviewer,B-69 B-102,,F-01:major F-02:minor F-03:minor,,yes
 af58f183864d81d86,2026-12-02,polish-task-id-form,test-engineer,B-105 B-104 B-108,,,tests/unit/test_architecture_rules.py,yes
+af9daad068d1ddc38,2026-12-02,split-due-expressions,code-reviewer,B-01,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes

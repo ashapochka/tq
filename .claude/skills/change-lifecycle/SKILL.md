@@ -54,8 +54,9 @@ review's findings (the user's choice, 2026-11-29, L-46).
 - Edit files with the file tools, not shell heredocs: a guard may ask the user about a
   command it cannot read, and every question makes the team wait (L-20).
 - When the user corrects how the team works, at a gate or anywhere, record it in the
-  lessons record (`docs/team/lessons.md`) in the same turn, or, while a maker run is open,
-  right after its fingerprint check (an edit outside its lane would void it); CLOSE catches
+  lessons record (`docs/team/lessons.md`) in the same turn, or, while a run guards the
+  file (a maker run; a QA pass between `qa-start` and `qa-end`), right after that run's
+  check (its fingerprint check, or `qa-end`), since an edit would void it; CLOSE catches
   any left (ADR-20).
 
 ## Starting agents
@@ -82,13 +83,18 @@ review's findings (the user's choice, 2026-11-29, L-46).
   session. A new one that cannot be started yet: when the change needs its run, stop at
   that phase and tell the user that the change resumes in a new session.
 - Work in parallel with the agents and never idle while they or a long run (a gate, a QA
-  pass) work (L-54): start independent runs together, and in a wait do what needs no
-  file the running work guards (scratchpad drafts are always free): prepare the next
-  step's briefs and records, explore the next planned change (its specs, code and
-  probes on a throwaway data directory) and sketch its plan and decisions, and research
-  backlog items for the next grooming (scope, estimate, dependencies between items and
-  where each change's boundary lies). Write what you find to the scratchpad and use it
-  when that step comes.
+  pass) work (L-54): start independent runs together, and in a wait, read freely but change
+  no file the running work guards: during a maker run, any file outside its lane (BUILD
+  step 1, from its save to its check); during a QA pass, any file outside `qa/`, untracked
+  ones included (`/qa`, from `qa-start` to `qa-end`; a cost report's harvest writes the
+  ledger, so it waits too); during a gate run, any project file (the gates read them).
+  Scratchpad drafts are always free: prepare the next step's briefs and records, explore
+  the next planned change (its specs, code and probes on a throwaway data directory) and
+  sketch its plan and decisions, and research backlog items for the next grooming (scope,
+  estimate, dependencies between items and where each change's boundary lies). Use a
+  draft when that step comes. A draft for a step in a later session (the next change starts
+  in a fresh one) does not survive in the session scratchpad: carry its scope, estimate
+  and dependencies into the work plan's row for that change or item at CLOSE step 5.
 - Time-box every run (L-40). Start each agent in the background (the Agent tool's
   background option) and, in the same message, a timer: a background shell command
   `sleep <seconds>`, whose end wakes you while the agent still runs. The time box is
@@ -399,7 +405,8 @@ a further request:
 5. Update the work plan (profile: Paths; L-32): mark this change done with its commit,
    mark the following one `next`, and place every backlog item the change added in the
    row it belongs to, or under "Not yet placed"; a row that gains an item gets its
-   estimate revised (L-39).
+   estimate revised (L-39); carry in what this session's waits found about later rows
+   (Starting agents, L-54).
 6. Commit the archive, the ledger, the work records, the estimates record, the lessons
    record, the work plan and the `commits` lines of step 2 (backlog, defect log, risk
    register) together.

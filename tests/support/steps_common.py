@@ -60,6 +60,11 @@ def _when_time_zone_changes(world: World, monkeypatch: pytest.MonkeyPatch) -> No
     set_time_zone(monkeypatch, "Etc/GMT-1")  # POSIX sign inversion: Etc/GMT-1 is UTC+01:00
 
 
+@when(parsers.re(r"the local time zone changes to UTC\+00:00$"))
+def _when_time_zone_changes_to_utc(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    set_time_zone(monkeypatch, "UTC")
+
+
 @when(parsers.re(r"the user runs `(?P<command>[^`]+)`$"))
 def _when_user_runs(world: World, command: str) -> None:
     world.run_command_line(command)
@@ -103,17 +108,7 @@ def _then_title_required(world: World) -> None:
     assert re.search(r"title.*required|required.*title", world.stderr, re.IGNORECASE)
 
 
-@then(parsers.re(r"the command prints an error saying the due time must be in the future$"))
-def _then_must_be_future(world: World) -> None:
-    assert "future" in world.stderr.lower()
-
-
-@then(parsers.re(r"the command prints an error saying the due time is in the past$"))
-def _then_in_past(world: World) -> None:
-    assert "past" in world.stderr.lower()
-
-
-@then(parsers.re(r"the command prints an error listing the accepted due formats$"))
+@then(parsers.re(r"the command prints an error listing the accepted forms$"))
 def _then_lists_formats(world: World) -> None:
     for form in ("YYYY-MM-DD HH:MM", "+30m", "HH:MM"):
         assert form in world.stderr, f"{form!r} missing from: {world.stderr!r}"

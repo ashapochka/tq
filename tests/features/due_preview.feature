@@ -25,7 +25,7 @@ Feature: Due preview
 
   Scenario: Preview of a due time followed by other words
     When the user runs `tq when tomorrow 9am call`
-    Then the command prints an error listing the accepted due formats that ends with `Only 'tomorrow 9am' reads as a due time.`
+    Then the command prints an error listing the accepted forms that ends with `Only 'tomorrow 9am' reads as a due time.`
     And the command exits with status 1
 
   Scenario: Preview of today after the default time
@@ -36,7 +36,7 @@ Feature: Due preview
 
   Scenario: Preview of a due value starting with a dash
     When the user runs `tq when -1h`
-    Then the command prints an error listing the accepted due formats
+    Then the command prints an error listing the accepted forms
     And the command exits with status 1
 
   # Requirement: Preview takes only the words of a due time

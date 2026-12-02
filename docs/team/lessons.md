@@ -17,8 +17,8 @@ Format, checked by `tests/unit/test_team_docs.py`:
   - `applied in`: one sub-item per place, `core: <path> (<part>)` or
     `adapter: <path> (<part>); on a new project: <how to reproduce it, and measure it>`.
 - An entry is added when the Lead acts on a retro observation, when the user corrects or
-  sets the workflow (in the same turn, or right after an open maker run's fingerprint check,
-  and by that change's CLOSE at the latest), and for every practice
+  sets the workflow (in the same turn, or right after the check of an open run that guards
+  the file: a maker's fingerprint check or `qa-end`; and by that change's CLOSE at the latest), and for every practice
   a change introduces (as a trial). Tier moves, architecture decisions and product behavior
   are not entries. The retro reviews every trial that is due (`change-lifecycle`, LEARN).
 

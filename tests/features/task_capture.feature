@@ -1,6 +1,6 @@
 Feature: Task capture
   A user captures tasks from the command line, optionally scheduled for a due
-  time, with minimal typing and with stored data that survives crashes.
+  time, with minimal typing.
 
   Unless a scenario says otherwise, the local time is 08:00 on Tuesday
   2026-11-24 and the local time zone is UTC.
@@ -47,7 +47,7 @@ Feature: Task capture
 
   Scenario: Bad due value reported before the title prompt
     When the user runs `tq add --due blah` with no title words
-    Then the command prints an error listing the accepted due formats and exits with status 1
+    Then the command prints an error listing the accepted forms and exits with status 1
     And the command does not print the `Title:` prompt
 
   Scenario: Bad priority reported before the title prompt
@@ -81,53 +81,6 @@ Feature: Task capture
     And the command prints an error saying a title is required and exits with a non-zero status
     And the command does not print the `Title:` prompt
 
-  # Requirement: Schedule a task with an absolute date and time
-
-  Scenario: Future absolute due time
-    When the user runs `tq add write report --due "2026-11-25 09:00"`
-    Then the task is created with a due time of 2026-11-25 09:00 local time
-    And the confirmation shows that due time in local time
-
-  # Requirement: Schedule a task with a relative offset
-
-  Scenario: Offset in hours
-    When the user runs `tq add call dentist --due +2h`
-    Then the task is created with a due time two hours after the current time
-
-  Scenario: Zero offset
-    When the user runs `tq add call dentist --due +0m`
-    Then no task is created
-    And the command prints an error saying the due time must be in the future
-    And the command exits with a non-zero status
-
-  # Requirement: Schedule a task with a time of day
-
-  Scenario: Time of day later today
-    Given the local time is 08:00
-    When the user runs `tq add stand-up --due 09:00`
-    Then the task is created with a due time of today at 09:00
-
-  Scenario: Time of day already passed today
-    Given the local time is 10:00
-    When the user runs `tq add stand-up --due 09:00`
-    Then the task is created with a due time of tomorrow at 09:00
-    And the command does not report an error
-
-  # Requirement: Reject a due time in the past
-
-  Scenario: Explicit past date
-    When the user runs `tq add write report --due "2020-01-01 09:00"`
-    Then no task is created
-    And the command prints an error saying the due time is in the past
-    And the command exits with a non-zero status
-
-  Scenario: Today with a time already passed
-    Given the local time is 10:00
-    When the user runs `tq add review --due today 8am`
-    Then no task is created
-    And the command prints an error saying the due time is in the past
-    And the command exits with a non-zero status
-
   # Requirement: A repeated due option keeps the last value
 
   Scenario: Second due option wins
@@ -143,40 +96,7 @@ Feature: Task capture
   Scenario: Due value starting with a dash
     When the user runs `tq add call --due -1h`
     Then no task is created
-    And the command prints an error listing the accepted due formats
-    And the command exits with status 1
-
-  # Requirement: A time skipped by a daylight-saving change moves forward
-
-  Scenario: Due time in the daylight-saving gap
-    Given the local time zone is Europe/Berlin
-    And the local date is Tuesday 24 November 2026
-    And no task has been added yet
-    When the user runs `tq add call --due 2027-03-28 02:30`
-    Then the task is created with a due time of 28 March 2027 at 03:30 local time
-    And the command prints the line `added #1  call  (due Sun 28 Mar 2027 03:30)`
-
-  # Requirement: Due times end before 31 December 9999
-
-  Scenario: Last day of year 9999 refused
-    When the user runs `tq add far --due 9999-12-31 23:59`
-    Then no task is created
-    And the command prints `tq: '9999-12-31 23:59' is too far in the future; tq accepts due times before 31 Dec 9999.` and exits with status 1
-
-  Scenario: First minute of 31 December 9999 refused
-    When the user runs `tq add far --due 9999-12-31 00:00`
-    Then no task is created
-    And the command prints `tq: '9999-12-31 00:00' is too far in the future; tq accepts due times before 31 Dec 9999.` and exits with status 1
-
-  Scenario: Huge offset refused
-    When the user runs `tq add far --due +99999999d`
-    Then no task is created
-    And the command prints `tq: '+99999999d' is too far in the future; tq accepts due times before 31 Dec 9999.` and exits with status 1
-
-  Scenario: Day before the limit accepted
-    Given no task has been added yet
-    When the user runs `tq add far --due 9999-12-30 23:59`
-    Then the command prints the line `added #1  far  (due Thu 30 Dec 9999 23:59)`
+    And the command prints an error listing the accepted forms and exits with status 1
 
   # Requirement: Titles that start with a dash
 
@@ -214,6 +134,35 @@ Feature: Task capture
     When the user runs `tq add` with no title words and enters `x`, the control character Ctrl-A, `y` at the "Title:" prompt
     Then a task titled "x y" is created
 
+  # Requirement: Due value spanning several words
+
+  Scenario: Due words after the title
+    Given the local time is 08:00 on a Tuesday
+    When the user runs `tq add call dentist --due tomorrow 9am`
+    Then a task titled "call dentist" is created with a due time of Wednesday at 09:00
+
+  Scenario: Due words before the title with a separator
+    Given the local time is 08:00 on a Tuesday
+    When the user runs `tq add --due tomorrow 9am -- call dentist`
+    Then a task titled "call dentist" is created with a due time of Wednesday at 09:00
+
+  Scenario: Due words before the title without a separator
+    When the user runs `tq add --due tomorrow 9am call dentist`
+    Then no task is created
+    And the command prints an error mentioning the `--` separator and exits with a non-zero status
+
+  # Requirement: Confirmation names the interpreted due time
+
+  Scenario: Weekday and date shown
+    Given the local date is Tuesday 24 November 2026
+    When the user runs `tq add review --due fri 5pm`
+    Then the confirmation line shows the due time as `Fri 27 Nov 17:00`
+
+  Scenario: Confirmation shows the year when it is not the current year
+    Given the local date is Tuesday 24 November 2026
+    When the user runs `tq add visa --due "2027-03-05 14:00"`
+    Then the confirmation line shows the due time as `Fri 5 Mar 2027 14:00`
+
   # Requirement: Options of add are written in full
 
   Scenario: Abbreviated option refused by add
@@ -226,105 +175,29 @@ Feature: Task capture
     Then no task is created
     And the command prints a usage error naming `--urgent` and exits with status 2
 
-  # Requirement: Reject unrecognized due formats
+  # Requirement: The example of a time is a whole add command
 
-  Scenario: Free-text due time
-    When the user runs `tq add write report --due blah blah`
-    Then no task is created
-    And the command prints an error listing the accepted due formats
-    And the command exits with a non-zero status
-
-  Scenario: Impossible calendar value
-    When the user runs `tq add write report --due "2026-13-45 25:99"`
-    Then no task is created
-    And the command prints an error listing the accepted due formats and exits with status 1
-
-  # Requirement: A date or time outside the calendar or the clock lists the accepted forms
-
-  Scenario: Hour outside the clock refused with the accepted forms
-    When the user runs each of `tq add call --due 13 pm` and `tq add call --due 0 am`
-    Then each prints an error that starts `tq: '<value>' is not a real date and time.`, with `<value>` being `13 pm` and `0 am` respectively, and lists the accepted due formats
-    And each exits with status 1
-    And `tq list` prints `No tasks.`
-
-  Scenario: Day outside the calendar refused with the accepted forms
-    When the user runs `tq add call --due 2026-02-30 10:00`
-    Then the command prints an error that starts `tq: '2026-02-30 10:00' is not a real date and time.` and lists the accepted due formats
+  Scenario: Example of a time without title words
+    Given the local time is 10:00
+    When the user runs `tq add --due today`
+    Then the command prints `tq: Today at 09:00 has already passed. Give a time, for example: tq add --due today 17:00.`
+    And the command does not print the `Title:` prompt
     And exits with status 1
-    And `tq list` prints `No tasks.`
+
+  Scenario: Example of a time quotes a title word
+    Given the local time is 10:00
+    When the user runs `tq add "call mom & dad" --due today`
+    Then the command prints `tq: Today at 09:00 has already passed. Give a time, for example: tq add 'call mom & dad' --due today 17:00.`
+    And exits with status 1
+
+  Scenario: Example of a time puts a dash title word after the separator
+    Given the local time is 10:00
+    When the user runs `tq add --due today -- -x go`
+    Then the command prints `tq: Today at 09:00 has already passed. Give a time, for example: tq add --due today 17:00 -- -x go.`
+    And exits with status 1
 
   # Requirement: Task identifiers are never reused
 
   Scenario: Sequential IDs
     When the user adds two tasks one after the other
     Then the first is assigned an ID and the second is assigned a strictly larger ID
-
-  # Requirement: Display times in local time
-
-  Scenario: Confirmation uses local time
-    Given the local date is Tuesday 24 November 2026
-    And the local time zone is UTC+03:00
-    And no task has been added yet
-    When the user runs `tq add review --due "2026-11-25 09:00"`
-    Then the command prints the line `added #1  review  (due Wed 25 Nov 09:00)`
-
-  Scenario: Due time keeps its meaning when the time zone changes
-    Given the local date is Tuesday 24 November 2026
-    And the local time zone is UTC+03:00
-    And the user has added `tq add review --due "2026-11-25 09:00"`
-    When the local time zone changes to UTC+01:00
-    And the user runs `tq list`
-    Then the due column of the task reads `Wed 25 Nov 07:00`
-
-  # Requirement: Stored tasks survive interrupts and crashes
-
-  Scenario: Command interrupted during add
-    When `tq add` is interrupted before it prints its confirmation
-    Then storage contains either the complete new task or no new task
-    And later `tq add` commands still work
-
-  Scenario: Two terminals add at the same time
-    When two `tq add` commands run at the same moment
-    Then both tasks are stored with different IDs
-    And neither command fails because of the other
-
-  Scenario: First run
-    Given the data location does not exist yet
-    When the user runs `tq add first task`
-    Then the data location is created and the task is stored
-
-  # Requirement: Tasks are kept in the data location
-
-  Scenario: Tasks kept in the folder XDG_DATA_HOME names
-    Given `XDG_DATA_HOME` is set to an absolute path of an empty folder
-    When the user runs `tq add first task`
-    Then the file `tq/tq.db` exists in that folder
-    And `tq list` prints the line `#1  -  -  first task`
-
-  Scenario: Unset XDG_DATA_HOME uses the home folder
-    Given `XDG_DATA_HOME` is not set
-    And the home folder holds no `.local` folder
-    When the user runs `tq add first task`
-    Then the file `.local/share/tq/tq.db` exists in the home folder
-    And `tq list` prints the line `#1  -  -  first task`
-
-  Scenario: Empty XDG_DATA_HOME ignored
-    Given `XDG_DATA_HOME` is set to the empty value
-    And the home folder holds no `.local` folder
-    When the user runs `tq add first task`
-    Then the file `.local/share/tq/tq.db` exists in the home folder
-    And `tq list` prints the line `#1  -  -  first task`
-
-  Scenario: Relative XDG_DATA_HOME ignored
-    Given `XDG_DATA_HOME` is set to the relative path `data`
-    And the home folder holds no `.local` folder
-    When the user runs `tq add first task`
-    Then the file `.local/share/tq/tq.db` exists in the home folder
-    And no folder `data` is created in the current folder
-    And `tq list` prints the line `#1  -  -  first task`
-
-  Scenario: Empty database file used as a new database
-    Given the task database file exists and is empty
-    When the user runs `tq add first task`
-    Then the command prints `added #1  first task` and exits with status 0
-    And `tq list` prints the line `#1  -  -  first task`

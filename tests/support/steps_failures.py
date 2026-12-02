@@ -637,9 +637,7 @@ def _then_title_required_status_1(world: World) -> None:
 
 
 @then(
-    parsers.re(
-        r"the command prints an error listing the accepted due formats and exits with status 1$"
-    )
+    parsers.re(r"the command prints an error listing the accepted forms and exits with status 1$")
 )
 def _then_due_formats_status_1(world: World) -> None:
     assert world.exit_code == 1, world.stderr

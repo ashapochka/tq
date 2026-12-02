@@ -1,9 +1,68 @@
-Feature: Flexible due input
+Feature: Due expressions
   A user writes a due time the way they would say it: day words, month names,
-  12-hour times, spelled-out offsets, in any letter case, without quotes.
+  12-hour times, spelled-out offsets, in any letter case, without quotes. Every
+  command that reads a due expression reads it the same way.
 
   Unless a scenario says otherwise, the local time is 08:00 on Tuesday
   2026-11-24 and the local time zone is UTC.
+
+  # Requirement: An absolute date and time
+
+  Scenario: Future absolute due time
+    Given the local date is Tuesday 24 November 2026
+    And no task has been added yet
+    When the user runs `tq add write report --due "2026-11-25 09:00"`
+    Then the task is created with a due time of 2026-11-25 09:00 local time
+    And the command prints the line `added #1  write report  (due Wed 25 Nov 09:00)`
+
+  # Requirement: A relative offset
+
+  Scenario: Offset in hours
+    When the user runs `tq add call dentist --due +2h`
+    Then the task is created with a due time two hours after the current time
+
+  Scenario: Zero offset
+    When the user runs `tq add call dentist --due +0m`
+    Then no task is created
+    And the command prints an error that ends with `is in the past or now. It must be in the future.` and exits with status 1
+
+  # Requirement: A time of day alone
+
+  Scenario: Time of day later today
+    Given the local time is 08:00
+    When the user runs `tq add stand-up --due 09:00`
+    Then the task is created with a due time of today at 09:00
+
+  Scenario: Time of day already passed today
+    Given the local time is 10:00
+    When the user runs `tq add stand-up --due 09:00`
+    Then the task is created with a due time of tomorrow at 09:00
+    And the command does not report an error
+
+  # Requirement: A due time must be in the future
+
+  Scenario: Explicit past date
+    When the user runs `tq add write report --due "2020-01-01 09:00"`
+    Then no task is created
+    And the command prints the error `tq: The due time 2020-01-01 09:00 is in the past or now. It must be in the future.` and exits with status 1
+
+  Scenario: Today with a time already passed
+    Given the local time is 10:00
+    When the user runs `tq add review --due today 8am`
+    Then no task is created
+    And the command prints an error that ends with `is in the past or now. It must be in the future.` and exits with status 1
+
+  # Requirement: An unrecognized due expression is refused
+
+  Scenario: Free-text due time
+    When the user runs `tq add write report --due blah blah`
+    Then no task is created
+    And the command prints an error listing the accepted forms and exits with a non-zero status
+
+  Scenario: Impossible calendar value
+    When the user runs `tq add write report --due "2026-13-45 25:99"`
+    Then no task is created
+    And the command prints an error listing the accepted forms and exits with status 1
 
   # Requirement: Named days as dates
 
@@ -47,25 +106,6 @@ Feature: Flexible due input
     When the user runs `tq add review --due today`
     Then no task is created
     And the command prints `tq: Today at 09:00 has already passed. Give a time, for example: tq add review --due today 17:00.`
-    And exits with status 1
-
-  Scenario: Example of a time without title words
-    Given the local time is 10:00
-    When the user runs `tq add --due today`
-    Then the command prints `tq: Today at 09:00 has already passed. Give a time, for example: tq add --due today 17:00.`
-    And the command does not print the `Title:` prompt
-    And exits with status 1
-
-  Scenario: Example of a time quotes a title word
-    Given the local time is 10:00
-    When the user runs `tq add "call mom & dad" --due today`
-    Then the command prints `tq: Today at 09:00 has already passed. Give a time, for example: tq add 'call mom & dad' --due today 17:00.`
-    And exits with status 1
-
-  Scenario: Example of a time puts a dash title word after the separator
-    Given the local time is 10:00
-    When the user runs `tq add --due today -- -x go`
-    Then the command prints `tq: Today at 09:00 has already passed. Give a time, for example: tq add --due today 17:00 -- -x go.`
     And exits with status 1
 
   Scenario: Today's weekday without a time after the default time
@@ -113,14 +153,17 @@ Feature: Flexible due input
   # Requirement: Additional numeric date and separator forms
 
   Scenario: Slash separated year-first date
+    Given the local date is Tuesday 24 November 2026
     When the user runs `tq add visa --due "2027/03/05 14:00"`
     Then the task is created with a due time of 5 March 2027 at 14:00
 
   Scenario: T separator between date and time
+    Given the local date is Tuesday 24 November 2026
     When the user runs `tq add visa --due 2027-03-05T14:00`
     Then the task is created with a due time of 5 March 2027 at 14:00
 
   Scenario: One-digit hour
+    Given the local date is Tuesday 24 November 2026
     When the user runs `tq add visa --due "2027-03-05 9:30"`
     Then the task is created with a due time of 5 March 2027 at 09:30
 
@@ -149,8 +192,7 @@ Feature: Flexible due input
   Scenario: Bare hour rejected
     When the user runs `tq add call --due 9`
     Then no task is created
-    And the command prints an error listing the accepted due formats
-    And the command exits with a non-zero status
+    And the command prints an error listing the accepted forms and exits with a non-zero status
 
   Scenario: Hour and pm as separate words
     Given the local time is 08:00
@@ -198,47 +240,79 @@ Feature: Flexible due input
   Scenario: Slash date with unknown order
     When the user runs `tq add review --due 3/4 10:00`
     Then no task is created
-    And the command prints an error suggesting YYYY-MM-DD or a month name
-    And the command exits with a non-zero status
+    And the command prints an error suggesting `YYYY-MM-DD` or a month name and exits with a non-zero status
 
   Scenario: Dotted date with unknown order
     When the user runs `tq add review --due 03.04.2026`
     Then no task is created
-    And the command prints an error suggesting YYYY-MM-DD or a month name
-    And the command exits with a non-zero status
+    And the command prints an error suggesting `YYYY-MM-DD` or a month name and exits with a non-zero status
 
   Scenario: Month-first dashed date
     When the user runs `tq add review --due 11-25`
     Then no task is created
-    And the command prints an error suggesting YYYY-MM-DD or a month name
-    And the command exits with a non-zero status
+    And the command prints an error suggesting `YYYY-MM-DD` or a month name and exits with a non-zero status
 
-  # Requirement: Due value spanning several words
+  # Requirement: A time skipped by a daylight-saving change moves forward
 
-  Scenario: Due words after the title
-    Given the local time is 08:00 on a Tuesday
-    When the user runs `tq add call dentist --due tomorrow 9am`
-    Then a task titled "call dentist" is created with a due time of Wednesday at 09:00
+  Scenario: Due time in the daylight-saving gap
+    Given the local time zone is Europe/Berlin
+    And the local date is Tuesday 24 November 2026
+    And no task has been added yet
+    When the user runs `tq add call --due 2027-03-28 02:30`
+    Then the task is created with a due time of 28 March 2027 at 03:30 local time
+    And the command prints the line `added #1  call  (due Sun 28 Mar 2027 03:30)`
 
-  Scenario: Due words before the title with a separator
-    Given the local time is 08:00 on a Tuesday
-    When the user runs `tq add --due tomorrow 9am -- call dentist`
-    Then a task titled "call dentist" is created with a due time of Wednesday at 09:00
+  # Requirement: Due times end before 31 December 9999
 
-  Scenario: Due words before the title without a separator
-    When the user runs `tq add --due tomorrow 9am call dentist`
+  Scenario: Last day of year 9999 refused
+    When the user runs `tq add far --due 9999-12-31 23:59`
     Then no task is created
-    And the command prints an error mentioning the -- separator
-    And the command exits with a non-zero status
+    And the command prints `tq: '9999-12-31 23:59' is too far in the future; tq accepts due times before 31 Dec 9999.` and exits with status 1
 
-  # Requirement: Confirmation names the interpreted due time
+  Scenario: First minute of 31 December 9999 refused
+    When the user runs `tq add far --due 9999-12-31 00:00`
+    Then no task is created
+    And the command prints `tq: '9999-12-31 00:00' is too far in the future; tq accepts due times before 31 Dec 9999.` and exits with status 1
 
-  Scenario: Weekday and date shown
+  Scenario: Huge offset refused
+    When the user runs `tq add far --due +99999999d`
+    Then no task is created
+    And the command prints `tq: '+99999999d' is too far in the future; tq accepts due times before 31 Dec 9999.` and exits with status 1
+
+  Scenario: Day before the limit accepted
+    Given no task has been added yet
+    When the user runs `tq add far --due 9999-12-30 23:59`
+    Then the command prints the line `added #1  far  (due Thu 30 Dec 9999 23:59)`
+
+  # Requirement: A date or time outside the calendar or the clock lists the accepted forms
+
+  Scenario: Hour outside the clock refused with the accepted forms
+    When the user runs each of `tq add call --due 13 pm` and `tq add call --due 0 am`
+    Then each prints an error that starts `tq: '<value>' is not a real date and time.`, with `<value>` being `13 pm` and `0 am` respectively, and lists the accepted forms
+    And each exits with status 1
+    And `tq list` prints `No tasks.`
+
+  Scenario: Day outside the calendar refused with the accepted forms
+    When the user runs `tq add call --due 2026-02-30 10:00`
+    Then the command prints an error that starts `tq: '2026-02-30 10:00' is not a real date and time.` and lists the accepted forms
+    And exits with status 1
+    And `tq list` prints `No tasks.`
+
+  # Requirement: How a due time is written
+
+  Scenario: Confirmation uses local time
     Given the local date is Tuesday 24 November 2026
-    When the user runs `tq add review --due fri 5pm`
-    Then the confirmation line shows the due time as `Fri 27 Nov 17:00`
+    And the local time zone is UTC+03:00
+    And no task has been added yet
+    When the user runs `tq add review --due "2026-11-25 09:00"`
+    Then the command prints the line `added #1  review  (due Wed 25 Nov 09:00)`
 
-  Scenario: Confirmation shows the year when it is not the current year
-    Given the local date is Tuesday 24 November 2026
-    When the user runs `tq add visa --due "2027-03-05 14:00"`
-    Then the confirmation line shows the due time as `Fri 5 Mar 2027 14:00`
+  # Requirement: A time repeated by a daylight-saving change means its first instant
+
+  Scenario: Due time in the daylight-saving overlap
+    Given the local time zone is Europe/Berlin
+    And the local date is Tuesday 24 November 2026
+    And the user has added `tq add call --due 2027-10-31 02:30`
+    When the local time zone changes to UTC+00:00
+    And the user runs `tq list`
+    Then the due column of the task reads `Sun 31 Oct 2027 00:30`
