@@ -18,7 +18,7 @@ from support.team_files import AGENTS, ROOT
 HEADING = "## Commands the hook denies"
 HEADER = "| Denied | Use instead |"
 SEPARATOR = "|---|---|"
-MAKER_FORMS = ("git ls-files", "--collect-only", "sed -n", '"', "|", "2>&1", "cd ")
+MAKER_FORMS = ("sed -n", '"', "|", "2>&1", "cd ")
 REQUIRED_FORMS: dict[str, tuple[str, ...]] = {
     "test-bash": MAKER_FORMS,
     "code-bash": MAKER_FORMS,
@@ -136,9 +136,8 @@ def guard_problems(denied: list[str], replacements: list[str], mode: str) -> lis
 
 
 GOOD_ROWS = [
-    "| `git ls-files tests` | `find tests -name 'test_*.py'` |",
-    "| `uv run pytest --collect-only -q tests/unit/test_example.py` |"
-    " `grep -n 'def test_' tests/unit/test_example.py` |",
+    "| `git status > out.txt` | `git status` |",
+    "| `cat tests/unit/test_example.py \\| head` | `head tests/unit/test_example.py` |",
     "| `sed -n 10,40p tests/unit/test_example.py` | the Read tool, with `offset` and `limit` |",
     "| `grep -rn \"def test_\" tests` | `grep -rn 'def test_' tests` |",
     "| `uv run pytest tests/unit/test_example.py 2>&1 \\| tail -5` |"
@@ -191,7 +190,7 @@ def test_a_good_table_has_no_problems() -> None:
             id="denied cell not a command",
         ),
         pytest.param(
-            sample([*GOOD_ROWS, "| `git ls-files tests` | two `ls tests` spans |"]),
+            sample([*GOOD_ROWS, "| `git status > out.txt` | two `ls tests` spans |"]),
             ["row 7: not one backticked command: two `ls tests` spans"],
             id="replacement cell not a command",
         ),
@@ -201,8 +200,8 @@ def test_a_good_table_has_no_problems() -> None:
             id="guard allows a denied command",
         ),
         pytest.param(
-            sample([*GOOD_ROWS, "| `git ls-files tests` | `git ls-files src` |"]),
-            ["listed as a replacement, but the guard denies it: git ls-files src"],
+            sample([*GOOD_ROWS, "| `git status > out.txt` | `git status > src.txt` |"]),
+            ["listed as a replacement, but the guard denies it: git status > src.txt"],
             id="guard denies a replacement",
         ),
         pytest.param(
@@ -220,12 +219,12 @@ def test_problems_come_in_order_row_then_guard_then_forms() -> None:
     rows = [
         *GOOD_ROWS[:CD_ROW],
         "| not backticked | `ls tests` |",
-        "| `ls tests` | `git ls-files src` |",
+        "| `ls tests` | `git status > src.txt` |",
     ]
     assert command_table_problems(sample(rows), "test-bash") == [
         "row 6: not one backticked command: not backticked",
         "listed as denied, but the guard allows it: ls tests",
-        "listed as a replacement, but the guard denies it: git ls-files src",
+        "listed as a replacement, but the guard denies it: git status > src.txt",
         "no denied example of: cd ",
     ]
 

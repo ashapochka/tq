@@ -731,3 +731,52 @@ def test_main_report_without_a_session_transcript_is_a_usage_error(
 @pytest.mark.parametrize("argv", [["bogus"], ["red", "only-one"], ["green"], []])
 def test_main_exits_two_on_a_usage_error(argv: list[str]) -> None:
     assert status_of(argv, FakeRunner()) == 2
+
+
+def test_red_reads_its_ids_and_passing_ids_from_an_at_file(tmp_path: Path) -> None:
+    listing = tmp_path / "ids.txt"
+    listing.write_text("tests/a.py::t[= -1-w]\n--passing=tests/b.py::u[a b]\n", encoding="utf-8")
+    args = flow._parser().parse_args(["red", "tfp", "mfp", f"@{listing}"])
+    assert args.ids == ["tests/a.py::t[= -1-w]"]
+    assert args.passing == ["tests/b.py::u[a b]"]
+
+
+@pytest.mark.parametrize(
+    "tail",
+    [["a::t", "--passing", "p::t "], ["a::t ", "--passing", "p::t"], ["a::t", "--passing= p"]],
+)
+def test_main_refuses_an_id_with_spaces_at_its_ends(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], tail: list[str]
+) -> None:
+    runner = FakeRunner()
+    assert main(["--logs", str(tmp_path), "red", "tests", "src", *tail], runner) == 2
+    err = capsys.readouterr().err
+    assert "flow: an empty id, or one with spaces at its ends: '" in err
+    assert runner.calls == []
+
+
+def test_main_refuses_a_blank_line_of_an_at_file(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    listing = tmp_path / "ids.txt"
+    listing.write_text("a::t\n\n", encoding="utf-8")
+    runner = FakeRunner()
+    assert main(["--logs", str(tmp_path), "red", "tests", "src", f"@{listing}"], runner) == 2
+    assert "flow: an empty id, or one with spaces at its ends: ''" in capsys.readouterr().err
+    assert runner.calls == []
+
+
+def test_main_accepts_an_id_with_spaces_inside(tmp_path: Path) -> None:
+    def reply(argv: tuple[str, ...]) -> Reply:
+        if argv[: len(RED_ARGV)] == RED_ARGV:
+            return 1, "FAILED tests/a.py::t[a b] - x\n"
+        return 0, ""
+
+    runner = FakeRunner(reply)
+    args = ["--logs", str(tmp_path), "red", "tests", "src", "tests/a.py::t[a b]"]
+    assert main(args, runner) == 0
+
+
+def test_another_task_keeps_an_at_sign_as_a_plain_argument() -> None:
+    args = flow._parser().parse_args(["verify", "@", "out"])
+    assert args.base == "@"

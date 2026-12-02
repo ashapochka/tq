@@ -33,7 +33,7 @@ UNKNOWN_MODE_REASON = (
 )
 QA_BASH_REASON = (
     "The QA engineer may only run 'uv run python scripts/qa_run.py ...' and read-only "
-    "git commands (diff, log, show, status), without shell operators; "
+    "git commands (diff, log, ls-files, show, status), without shell operators; "
     f"or {SEARCH_REASON}."
 )
 QA_WRITE_REASON = "The QA engineer may only write files under qa/ in the project."

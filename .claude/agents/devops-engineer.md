@@ -127,12 +127,10 @@ Each command on the left is denied; the one on the right does the same and is al
 | Denied | Use instead |
 |---|---|
 | `uv add pytest-timeout` | `uv add --dev pytest-timeout` |
-| `uv run pytest --collect-only -q tests/unit/test_example.py` | `grep -n 'def test_' tests/unit/test_example.py` |
 | `grep -rn "def " scripts` | `grep -rn 'def ' scripts` |
 | `cd scripts && ls` | `ls scripts` |
 | `uv pip install pytest-timeout` | `uv add --dev pytest-timeout` |
 | `ps -ef \| grep pytest` | `ps -eo pid,ppid,etime,cmd` |
-| `git ls-files scripts` | `find scripts -name '*.py'` |
 | `sed -n 10,40p scripts/example.py` | the Read tool, with `offset` and `limit` |
 | `uv run pytest tests/unit/test_example.py 2>&1 \| tail -5` | `uv run pytest tests/unit/test_example.py -q --tb=line -rf` |
 | `uv run ruff format --no-cache tests/unit/test_example.py` | `uv run ruff format --no-cache scripts/example.py` |

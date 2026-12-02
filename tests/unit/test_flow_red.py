@@ -21,7 +21,7 @@ def norm(lines: tuple[str, ...]) -> list[str]:
 
 
 def test_the_red_command_and_environment() -> None:
-    assert RED_ARGV == ("uv", "run", "pytest", "-q", "-rA")
+    assert RED_ARGV == ("uv", "run", "pytest", "-q", "-rA", "--continue-on-collection-errors")
     assert RED_ENV == (("COLUMNS", "250"),)
 
 
@@ -178,3 +178,121 @@ def test_the_real_pytest_summary_reads_as_expected(tmp_path: Path) -> None:
     assert len(details) == 2
     assert any(line.startswith(f"FAILED  {failing}  ") and "assert" in line for line in details)
     assert any(line.startswith(f"PASSED  {passing}") for line in details)
+
+
+MODULE = "tests/a.py"
+IMPORT_ERROR = "ModuleNotFoundError: No module named 'x'"
+COLLECTION_ERROR = f"ERROR {MODULE} - {IMPORT_ERROR}\n"
+
+
+def test_a_collection_error_of_the_module_holding_a_given_id_is_red_and_not_missing() -> None:
+    verdict = red_judge([X], [])(2, f"{SUMMARY}{COLLECTION_ERROR}")
+    assert verdict.ok
+    assert verdict.summary == "1 of 1 tests as expected"
+    assert norm(verdict.details) == [f"ERROR {MODULE} {IMPORT_ERROR}"]
+    assert verdict.details[0] == f"ERROR   {MODULE}  {IMPORT_ERROR}"
+
+
+def test_a_passing_id_inside_a_module_with_a_collection_error_is_not_missing() -> None:
+    other = "tests/b.py::test_q"
+    verdict = red_judge([other], [X])(2, f"{SUMMARY}{COLLECTION_ERROR}FAILED {other} - a\n")
+    assert "MISSING" not in " ".join(verdict.details)
+
+
+def test_a_collection_error_beside_a_failing_test_of_another_module_counts_as_one() -> None:
+    other = "tests/b.py::test_q"
+    verdict = red_judge([X, other], [])(2, f"{SUMMARY}{COLLECTION_ERROR}FAILED {other} - a\n")
+    assert verdict.ok
+    assert verdict.summary == "2 of 2 tests as expected"
+
+
+def test_a_given_id_that_is_the_module_path_matches_its_collection_error() -> None:
+    verdict = red_judge([MODULE], [])(2, f"{SUMMARY}{COLLECTION_ERROR}")
+    assert verdict.ok
+    assert verdict.summary == "1 of 1 tests as expected"
+
+
+def test_a_collection_error_of_a_module_a_passing_id_covers_is_unexpected() -> None:
+    verdict = red_judge([], [MODULE])(2, f"{SUMMARY}{COLLECTION_ERROR}")
+    assert not verdict.ok
+    assert verdict.summary == "0 of 1 tests as expected"
+    assert norm(verdict.details) == [
+        f"ERROR {MODULE} {IMPORT_ERROR} (unexpected: expected to pass)"
+    ]
+
+
+def test_a_collection_error_of_a_folder_a_passing_id_covers_is_unexpected() -> None:
+    verdict = red_judge([], ["tests"])(2, f"{SUMMARY}{COLLECTION_ERROR}")
+    assert not verdict.ok
+    assert verdict.summary == "0 of 1 tests as expected"
+
+
+def test_a_collection_error_of_a_module_holding_a_passing_id_is_unexpected() -> None:
+    verdict = red_judge([], [X])(2, f"{SUMMARY}{COLLECTION_ERROR}")
+    assert not verdict.ok
+    assert norm(verdict.details) == [
+        f"ERROR {MODULE} {IMPORT_ERROR} (unexpected: expected to pass)"
+    ]
+
+
+def test_the_real_run_goes_on_after_a_module_that_fails_at_import(tmp_path: Path) -> None:
+    broken = tmp_path / "test_broken_import_sample.py"
+    broken.write_text("import no_such_module_xyz\n\n\ndef test_never():\n    pass\n", "utf-8")
+    failing = tmp_path / "test_failing_sample.py"
+    failing.write_text("def test_fails():\n    assert 1 == 2\n", encoding="utf-8")
+    logs = tmp_path / "logs"
+    logs.mkdir()
+    ids = [str(broken), f"{failing}::test_fails"]
+    (result,) = run_steps([red_step(ids, [])], ROOT, logs)
+    assert result.status == "ok", result.verdict
+    assert result.verdict.summary == "2 of 2 tests as expected"
+
+
+def test_a_hint_follows_the_missing_line_for_a_node_id_inside_a_module_that_fails_at_import() -> (
+    None
+):
+    other = "tests/b.py::test_q"
+    verdict = red_judge([X, other], [])(4, f"{SUMMARY}{COLLECTION_ERROR}")
+    assert not verdict.ok
+    assert verdict.details[-2].startswith(f"MISSING {other}")
+    assert verdict.details[-1] == (
+        f"HINT    {MODULE} fails at import: give it by its path, not its node ids,"
+        " so the other ids run"
+    )
+
+
+def test_a_passing_node_id_inside_a_module_that_fails_at_import_also_gets_the_hint() -> None:
+    other = "tests/b.py::test_q"
+    verdict = red_judge([other], [X])(4, f"{SUMMARY}{COLLECTION_ERROR}")
+    assert not verdict.ok
+    assert verdict.details[-1].startswith(f"HINT    {MODULE} fails at import")
+
+
+def test_no_hint_appears_for_a_module_given_by_its_path_even_when_another_id_is_missing() -> None:
+    other = "tests/b.py::test_q"
+    verdict = red_judge([MODULE, other], [])(4, f"{SUMMARY}{COLLECTION_ERROR}")
+    assert not verdict.ok
+    assert f"MISSING {other}" in [" ".join(line.split()[:2]) for line in verdict.details]
+    assert not any(line.startswith("HINT") for line in verdict.details)
+
+
+def test_no_hint_appears_when_nothing_is_missing() -> None:
+    verdict = red_judge([X], [])(2, f"{SUMMARY}{COLLECTION_ERROR}")
+    assert not any(line.startswith("HINT") for line in verdict.details)
+
+
+def test_the_real_run_hints_at_a_node_id_inside_a_module_that_fails_at_import(
+    tmp_path: Path,
+) -> None:
+    broken = tmp_path / "test_broken_hint_sample.py"
+    broken.write_text("import no_such_module_xyz\n\n\ndef test_never():\n    pass\n", "utf-8")
+    failing = tmp_path / "test_failing_hint_sample.py"
+    failing.write_text("def test_fails():\n    assert 1 == 2\n", encoding="utf-8")
+    logs = tmp_path / "logs"
+    logs.mkdir()
+    ids = [f"{broken}::test_never", f"{failing}::test_fails"]
+    (result,) = run_steps([red_step(ids, [])], ROOT, logs)
+    assert result.status != "ok"
+    hints = [line for line in result.verdict.details if line.startswith("HINT    ")]
+    assert len(hints) == 1
+    assert str(broken) in hints[0]

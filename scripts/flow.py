@@ -2,7 +2,7 @@
 
 Usage: ``uv run python scripts/flow.py [--logs DIR] <task> ...``
 
-    red <test-fp-dir> <maker-fp-dir> [--lane code|ops] [--passing ID]... ID...
+    red <test-fp-dir> <maker-fp-dir> [--lane code|ops] [--passing ID]... ID...  (or @FILE)
     green <maker-fp-dir> [--lane code|ops] [--save-test TEST-FP-DIR]
     verify <base> <out-dir>
     fixes <snapshot> <out> [--since REV]
@@ -108,6 +108,8 @@ def _parser() -> argparse.ArgumentParser:
         "report": ("change", "base"),
     }
     sub = {name: tasks.add_parser(name) for name in positionals}
+    # Only red reads arguments from a file (``@FILE``, one argument a line): its id list is long.
+    sub["red"].fromfile_prefix_chars = "@"
     for name, arguments in positionals.items():
         for argument in arguments:
             sub[name].add_argument(argument)
@@ -162,6 +164,13 @@ def _steps(args: argparse.Namespace, runner: Runner) -> tuple[Step, ...] | None:
 def main(argv: Sequence[str] | None = None, runner: Runner = subprocess.run) -> int:
     """Run the task, print the report, and return the exit status."""
     args = _parser().parse_args(argv)
+    if args.task == "red":
+        for value in (*args.ids, *args.passing):
+            if value != value.strip() or not value:
+                print(
+                    f"flow: an empty id, or one with spaces at its ends: '{value}'", file=sys.stderr
+                )
+                return 2
     steps = _steps(args, runner)
     if steps is None:
         return 2

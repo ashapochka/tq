@@ -203,6 +203,28 @@ def test_a_maker_is_denied_every_other_command(mode: str, command: str) -> None:
     assert "gates" in decision.reason
 
 
+@pytest.mark.parametrize(
+    "command",
+    [
+        "git ls-files tests",
+        "git ls-files -z --others --exclude-standard",
+        "uv run pytest --collect-only -q tests/unit/test_flow.py",
+        "uv run pytest --co -q",
+    ],
+)
+@pytest.mark.parametrize("mode", ["test-bash", "code-bash", "ops-bash"])
+def test_every_maker_may_list_files_and_collect_tests(mode: str, command: str) -> None:
+    assert kind(mode, bash(command)) == "allow", command
+
+
+def test_a_file_listing_with_a_shell_operator_stays_denied() -> None:
+    assert kind("test-bash", bash("git ls-files tests > x")) == "deny"
+
+
+def test_the_deny_reason_names_the_collection_options() -> None:
+    assert "--no-cov, --co, --collect-only, --lf," in _BASH
+
+
 # --- the gate command, moving and deleting (B-43) -------------------------------------
 
 

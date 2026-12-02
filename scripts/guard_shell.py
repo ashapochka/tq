@@ -4,7 +4,7 @@ from __future__ import annotations
 
 # Characters that would make a command more than one plain program call.
 SHELL_OPERATORS = set(";&|<>`$\n\r(){}")
-_GIT_READ_ONLY = {"diff", "log", "show", "status"}
+_GIT_READ_ONLY = {"diff", "log", "ls-files", "show", "status"}
 
 
 def is_read_only_git(words: list[str]) -> bool:

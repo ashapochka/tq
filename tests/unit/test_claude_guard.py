@@ -78,6 +78,21 @@ def test_the_qa_agent_is_denied_everything_else(command: str) -> None:
     assert "qa_run.py" in decision.reason
 
 
+@pytest.mark.parametrize(
+    "command", ["git ls-files qa", "git ls-files -z --others --exclude-standard"]
+)
+def test_the_qa_agent_may_list_files_with_git(command: str) -> None:
+    assert decide("qa-bash", bash(command), PROJECT).kind == "allow", command
+
+
+def test_the_qa_agent_may_not_redirect_a_file_listing() -> None:
+    assert decide("qa-bash", bash("git ls-files qa > x"), PROJECT).kind == "deny"
+
+
+def test_the_qa_deny_reason_lists_ls_files_among_the_git_commands() -> None:
+    assert "(diff, log, ls-files, show, status)" in claude_guard.QA_BASH_REASON
+
+
 def test_the_qa_agent_may_run_one_read_only_search() -> None:
     assert decide("qa-bash", bash("grep -rn 'x|y' qa"), PROJECT).kind == "allow"
 

@@ -11,7 +11,7 @@ from pathlib import Path
 
 from flow_steps import TAIL, Judge, Step, Verdict
 
-RED_ARGV = ("uv", "run", "pytest", "-q", "-rA")
+RED_ARGV = ("uv", "run", "pytest", "-q", "-rA", "--continue-on-collection-errors")
 RED_ENV = (("COLUMNS", "250"),)  # pytest cuts summary lines to the terminal width
 # An id is a run of non-space characters, or one whose bracketed parameter part may hold
 # spaces: up to the first "]" that ends the line or comes before " - " and the message.
@@ -51,9 +51,19 @@ def red_judge(ids: Sequence[str], passing: Sequence[str]) -> Judge:
             return Verdict(False, f"no test ran (pytest exit {code})", tail)
         details: list[str] = []
         as_expected = 0
+        # A collection error names a module (no "::"): the tests inside it never ran.
+        modules = [
+            test_id for outcome, test_id, _ in ran if outcome == "ERROR" and "::" not in test_id
+        ]
         for outcome, test_id, message in ran:
-            should_pass = any(covers(given, test_id) for given in passing)
-            expected = outcome == ("PASSED" if should_pass else "FAILED")
+            if test_id in modules:
+                should_pass = any(
+                    covers(given, test_id) or covers(test_id, given) for given in passing
+                )
+                expected = not should_pass
+            else:
+                should_pass = any(covers(given, test_id) for given in passing)
+                expected = outcome == ("PASSED" if should_pass else "FAILED")
             as_expected += expected
             line = f"{outcome:<7} {test_id}  {message or ''}"
             if not expected:
@@ -63,8 +73,17 @@ def red_judge(ids: Sequence[str], passing: Sequence[str]) -> Judge:
             given
             for given in (*ids, *passing)
             if not any(covers(given, test_id) for _, test_id, _ in ran)
+            and not any(covers(module, given) for module in modules)
         ]
         details.extend(f"MISSING {given}  (no test ran)" for given in missing)
+        if missing:
+            # Pytest cannot run a node id inside a module that fails at import.
+            details.extend(
+                f"HINT    {module} fails at import: give it by its path, "
+                "not its node ids, so the other ids run"
+                for module in modules
+                if any(covers(module, given) and given != module for given in (*ids, *passing))
+            )
         ok = as_expected == len(ran) and not missing
         return Verdict(ok, f"{as_expected} of {len(ran)} tests as expected", tuple(details))
 
