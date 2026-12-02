@@ -2,17 +2,18 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-02,
-at the CLOSE of split-due-expressions.
+at the grooming after R-07.
 
 ## At a glance
 
-- **Next:** retro R-07 and the grooming; choose-notification-channel (B-109) is next provisionally.
-- **To do:** 1 provisional change, $6-12 and 20-40 minutes from G1 to G2, PROPOSE not included.
+- **Next:** choose-notification-channel (B-109), then speed-up-qa, build-notifier,
+  lessons-into-skills and add-devops-engineer; fix-red-collection-errors in the light lane.
+- **To do:** 6 changes, $75-156 and 230-490 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 8 items, each with when it comes back.
-- **Watch:** the gate's `pytest --cov` run is about 14-26 s on parallel workers (ADR-26);
-  B-98 comes back if it passes 30 s. The QA scripted pass is about 9 minutes; B-101 comes
-  back if it passes 12.
+- **Parked:** 6 items; the next grooming places each in the plan (the user, 2026-12-02).
+- **Watch:** the gate's `pytest --cov` run is about 16-30 s on parallel workers (ADR-26);
+  B-98 comes back if it passes 30 s. A full QA pass is about 12.5 minutes; speed-up-qa
+  targets about 2.5.
 
 ## How the plan is kept
 
@@ -31,57 +32,53 @@ at the CLOSE of split-due-expressions.
 - The plan stays readable at a glance (L-48): the summary above, and only the latest
   changes to the plan below.
 
-## Wave 3: wording, the reschedule feature, spec gaps, the task-ID form
+## Wave 5: the user's notices, QA's wall time, the team's skills and roles
 
-Product work. The feature came right after the wording change, whose split of
-`cli/parsers.py` (B-93) it needed. The long-outstanding spec gaps come next (the user's
-order at the grooming of 2026-12-01), then the hook's start-up and the task-ID form.
-
-| # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
-|---|---|---|---|---|---|---|---|
-| 5 | polish-cli-wording | B-93, B-61, B-63, B-86, B-99 | done (2026-12-01, dd2d857) | large | 30-52 | 60-120 | `render.py` and `cli/parsers.py` split by job first (RK-12); then the wording polish, the prompts on standard error and their Ctrl-D and Ctrl-C, five small code points, and `tq --help`, `--help` on every command, an unknown command and a bare `tq when` specified |
-| 12 | reschedule-and-duplicate | B-95 | done (2026-12-01, f5a7eb3) | large | 25-45 | 60-110 | `tq <id>` shows tasks, `tq <id>... --due <value>` changes their due time (or removes it with `none`), and `tq dup <id> [--due <value>]` adds a copy |
-| 6 | close-spec-gaps | B-69, B-102 | done (2026-12-02, 3415732) | medium | 12-24 | 25-55 | The views' tie order, rules stated twice, error-message checks, and the gaps of the whole-spec review of 2026-11-30 (purge's Purpose, abbreviated options, `done`'s usage errors, the version file); the piped empty title answer and the priority refusal's quotes |
-| 13 | check-hook-startup | B-103 | done (2026-12-02, 4221ef1) | small | 3-8 | 10-25 | The installed `tq watch --once` measured as ADR-14's spike did; above 45 ms median, `cli.capture` imported only when needed, otherwise RK-01's trigger settled |
-| 14 | polish-task-id-form | B-105, B-104, B-108 | done (2026-12-02, f93b586) | medium | 11-24 | 35-75 | `tq 3 done` hints `tq done 3`; `tq 3` and purge's listing read without the write lock, as `tq list` does; the parser's own error lines escape control characters and quote like `tq`'s messages |
-| 7 | split-due-expressions | B-01 | done (2026-12-02, 5be8f01) | large | 28-50 | 30-80 | The due-expression grammar and the data location each become their own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
-
-## Wave 5: provisional, until the grooming after R-07
-
-Set at the CLOSE of split-due-expressions so that the plan keeps a next change while the
-grooming brief waits for the user: B-109 is the item the user rated important, and the
-backlog research of 2026-12-02 suggests deciding its channel first. The grooming confirms
-or reorders it.
+Team tooling the user asked for (B-109, B-107, B-106) and the retro's QA findings (B-110,
+B-111). The notification decision comes first because the user rated it important; the QA
+speed-up comes before the notifier build because it saves about 25 minutes on every later
+change (R-07's time analysis). The product backlog is empty after wave 3; the user adds
+product items when they come.
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 15 | choose-notification-channel | B-109 | next | medium | 6-12 | 20-40 | A `/stack` comparison of channels (ntfy, a Telegram bot, Pushover, email) for phone and desktop notices, an ADR, and the secret's home; the build follows as its own change |
+| 15 | choose-notification-channel | B-109 | next | medium | 6-12 | 20-40 | A `/stack` comparison of channels (ntfy, a Telegram bot, Pushover, email) for phone and desktop notices, an ADR, and the secret's home |
+| 16 | speed-up-qa | B-110, B-111 | planned | medium | 14-29 | 45-90 | The QA engineer runs no full pack of its own; the real-time scenarios on a fake clock or in a slow set; the scripted pass selects by the delta's capabilities |
+| 17 | build-notifier | B-112 | planned | large | 16-30 | 50-110 | Notices on the phone and the desktop at every point the team waits for the user, with a short brief, and a watchdog for failures outside the session |
+| 18 | lessons-into-skills | B-107 | planned | large | 26-47 | 75-130 | The 22 lessons that live only outside skills move into skills; ADR-20's record keeps the evidence |
+| 19 | add-devops-engineer | B-106 | planned | medium | 10-32 | 30-100 | A devops engineer's agent and skill; an advisory role or its own write lane, settled at PROPOSE |
+
+## Wave 6: light lane
+
+| # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|
+| 20 | fix-red-collection-errors | B-94 | planned | small | 3-6 | 10-20 | The `red` task reports a module that fails at import as red, and takes parametrized ids |
 
 ## Parked
 
 | Item | What it is | Comes back when |
 |---|---|---|
-| B-40 | One description of the repository's structure (the profile's paths and `STRUCTURE.md`) | a change has to edit both for the same path |
-| B-45 | The team core's tools and formats kept apart from this project's records | the team core is first copied to another project, or packaged as a plugin |
-| B-73 | ADR-23's level 2: an engine that also starts the agents | retro R-07, if the Lead's share of the cost is still above 65% |
-| B-84 | The maker guard allows `git ls-files` and `pytest --collect-only` | a change's test-engineer runs average more than two denied calls each |
-| B-90 | The code reviewer reads far more than its diff | a change's code reviews average above $1.20 a run |
-| B-94 | The workflow `red` task takes parametrized test ids and reports a collection error as red | a red run needs a parametrized id with spaces, or meets a module that fails at import |
-| B-98 | Area test sets in the `green` task, with a full gate at VERIFY (ADR-26 step 2) | the gate's pytest line is above 30 s as the median of 3 runs, or a time box overruns on the gate |
-| B-101 | QA moves the installed `tq`'s clock; `XDG_DATA_HOME` values | the QA scripted pass takes more than 12 minutes, or a QA run reports the data-home cases uncovered again |
+| B-40 | One description of the repository's structure (the profile's paths and `STRUCTURE.md`) | the next grooming places it (the user, 2026-12-02) |
+| B-45 | The team core's tools and formats kept apart from this project's records | the next grooming places it (the user, 2026-12-02) |
+| B-73 | ADR-23's level 2: an engine that also starts the agents | the next grooming places it (the user, 2026-12-02) |
+| B-84 | The maker guard allows `git ls-files` and `pytest --collect-only` | the next grooming places it (the user, 2026-12-02) |
+| B-90 | The code reviewer reads far more than its diff | the next grooming places it (the user, 2026-12-02) |
+| B-98 | Area test sets in the `green` task, with a full gate at VERIFY (ADR-26 step 2) | the next grooming places it (the user, 2026-12-02) |
 
 ## Not yet placed
 
-- B-106: a devops engineer on the team, its agent definition and skill (the user, 2026-12-01)
-- B-107: turn the lessons record into skills (the user, 2026-12-01)
-- B-110: cut QA's wall time (retro R-07)
-- B-111: the scripted QA pass selects too much (retro R-07)
+None.
 
 ## Changes to this plan
 
 The latest first. Earlier entries, from 2026-11-27 on, are in the versions of this file at
 commits d68597a and 76bd701 (`git show 76bd701:PLAN.md`).
 
+- 2026-12-02, grooming after R-07, approved by the user: B-101 merged into B-110; B-109
+  split into a decision (choose-notification-channel) and a build (B-112, build-notifier);
+  wave 5 in the brief's order; B-94 to the light lane; B-73 re-parked (L-54 targets the
+  Lead's waits first); the user asked that the next grooming place every parked item in the
+  plan; done wave 3's rows are in Done below.
 - 2026-12-02, CLOSE of split-due-expressions: done with 5be8f01; the plan has no planned
   change left, so retro R-07 and the grooming come next (roster, L-53).
 - 2026-12-02, CLOSE of polish-task-id-form: done with f93b586; split-due-expressions

@@ -26,7 +26,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-40 One place to describe the repository's structure: merge the profile's paths with `STRUCTURE.md`
 - kind: decision
-- trigger: parked at the grooming of 2026-11-29 (L-49); comes back when a change has to edit both `docs/team/profile.md`'s Paths and `STRUCTURE.md` for the same path
+- trigger: the next grooming, which places it in the plan (the user, at the grooming of 2026-12-02), or parked at the grooming of 2026-11-29 (L-49); comes back when a change has to edit both `docs/team/profile.md`'s Paths and `STRUCTURE.md` for the same path, whichever comes first
 - estimate: medium, $12-22, 25-50 min
 - origin: user request during add-work-records, 2026-11-27
 - why: `docs/team/profile.md` (Paths, Scripts) and `STRUCTURE.md` both describe where things live, so every new file is described twice and they can drift (add-work-records had to add the work records and the cost script to both); the user likes the `STRUCTURE.md` format and wants one source; keep ADR-17's split: the reusable team core names no project facts and reads them through the profile, so the merged source must still give the agents named keys (source, tests, specs, user-visible text, guard and gate scripts, scripts by role) that `tests/unit/test_team_profile.py` and the maker guard can check; options include the profile pointing into `STRUCTURE.md` by named anchors, `STRUCTURE.md` carrying the named keys itself and the profile keeping only product, gates and safety, or one generated from the other; decide with `/architect decide` (it changes ADR-17's adapter), then fold the test of each into one
@@ -34,7 +34,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-45 Separate the team core's tools and formats from this project's team records
 - kind: decision
-- trigger: parked: the first copy of the team core to another project, or packaging it as a plugin, whichever comes first
+- trigger: the next grooming, which places it in the plan (the user, at the grooming of 2026-12-02), or parked: the first copy of the team core to another project, or packaging it as a plugin, whichever comes first, whichever comes first
 - estimate: medium, $10-18, 20-45 min
 - origin: `/architect decide` for speed-up-change-turnaround (F-02), 2026-11-27
 - why: ADR-17 puts per-project records in the core (the cost ledger, the work records, `.retro`, the retro log) and says the core is copied unchanged, so a copy would bring this project's runs and retros along; the retro log already names the product, and the project-term check covers only agents, skills and (from ADR-20) the lessons record; decide which `docs/team` files are copied and which start empty, in a record that names the ADR-17 sentence it changes
@@ -42,7 +42,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-73 Decide level 2 of ADR-23: an engine that also starts agents headlessly
 - kind: decision
-- trigger: parked at the grooming after R-06 (L-49; its R-06 condition fired: 7.7 to 21 scripted Lead calls per task group, VERIFY included); comes back at retro R-07 if the Lead's share of the cost is still above 65%
+- trigger: the next grooming, which places it in the plan (the user, at the grooming of 2026-12-02), or parked at the grooming after R-06 (L-49; its R-06 condition fired: 7.7 to 21 scripted Lead calls per task group, VERIFY included); comes back at retro R-07 if the Lead's share of the cost is still above 65%, whichever comes first
 - estimate: medium, $8-16, 20-45 min; a spike and a decision, like choose-workflow-engine
 - origin: choose-workflow-engine (ADR-23, deferred), 2026-11-28
 - why: starting makers with `claude -p --agent <maker> --output-format json` and chaining a phase would save about 4 to 6 more Lead calls per change (the stack evaluator's estimate, about $0.25 to $0.6), but harvest counts a headless session as a Lead session (`scripts/team_lib/transcripts.py`), permission prompts become denials, and that frontmatter hooks fire under `--agent` rests on one source; spike first on a throwaway branch and data directory (`--max-budget-usd 1`, a trivial task that also tries one write outside its lane): does the hook deny it, do `effort` and `skills` apply, is `total_cost_usd` present, where does the transcript land; then record how the Lead's red confirmation (ADR-19), the time boxes (L-40) and the risk of a maker running outside the Lead's view carry over
@@ -50,7 +50,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-84 Allow `git ls-files` and `pytest --collect-only` in the maker guard
 - kind: tooling
-- trigger: parked at the grooming after R-06 (L-49; its trigger fired at about one denied call per test-engineer run, but the denied forms were chained reads, heredoc appends and `ruff` without the in-lane options, not this item's two commands); comes back when a change's test-engineer runs average more than two denied calls each
+- trigger: the next grooming, which places it in the plan (the user, at the grooming of 2026-12-02), or parked at the grooming after R-06 (L-49; its trigger fired at about one denied call per test-engineer run, but the denied forms were chained reads, heredoc appends and `ruff` without the in-lane options, not this item's two commands); comes back when a change's test-engineer runs average more than two denied calls each, whichever comes first
 - estimate: small, $2-5, 10-20 min; a guard script change (Lead lane) and its tests
 - origin: review-test-suite (TE-F04, question Q2; the user: not now), 2026-11-28
 - why: the hook denied 26 Bash calls in six test-engineer runs; B-74 first gives the agent working replacements, and widening a security guard is worth it only if denials stay
@@ -58,7 +58,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-90 The code reviewer reads far more than the diff it reviews
 - kind: tooling
-- trigger: parked at the grooming after R-06 (L-49; R-06 measured $0.79 to $1.02 per code-review run, $0.86 on average, under the $1.02 that raised it); comes back when a change's code reviews average above $1.20 a run
+- trigger: the next grooming, which places it in the plan (the user, at the grooming of 2026-12-02), or parked at the grooming after R-06 (L-49; R-06 measured $0.79 to $1.02 per code-review run, $0.86 on average, under the $1.02 that raised it); comes back when a change's code reviews average above $1.20 a run, whichever comes first
 - estimate: small, $3-6, 15-30 min; the reviewer's brief and agent file (what to read, when to widen), measured against its runs
 - origin: fix-red-ids-and-qa-commands, G2 (the user), 2026-11-29
 - why: the user: "it looks like code reviewer still reaches for far more content that it actually needs to review (still inefficient localization instructions or diffs?)"; in this change its two runs used 1,167,721 tokens ($2.05, $1.02 per run), against 441,679 for the prompt auditor's two runs, and each listed several widenings (whole files, other tests) beyond the diff; find whether the brief, the diff (full files instead of hunks) or the agent file's reading rules cause it
@@ -66,7 +66,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-94 The workflow `red` task takes parametrized test ids and reports a collection error as red
 - kind: tooling
-- trigger: parked at the grooming after R-06 (L-49); comes back with the next change whose red run needs a parametrized test id with spaces or meets a module that fails at import
+- trigger: the change fix-red-collection-errors (light lane, wave 6 of the grooming plan of 2026-12-02); its R-06 condition fired at close-spec-gaps (a red run met a module that failed at import)
 - estimate: small, $4-8, 10-25 min; `scripts/flow_red.py` and its tests (a guard and gate script: the Lead's lane)
 - origin: add-task-notifications, BUILD, 2026-11-29 (a process finding at G2)
 - why: in add-task-notifications the Lead checked failures by hand four times: a node id such as `test_x[= -1-watch_interval_seconds]` is split by the shell into several arguments, and a test module that fails at collection (a new module not written yet, the usual red for a new module) aborts the whole red run, so every other id reads "no test ran"; read the ids from a file or quote them, and count a collection error with the expected import failure as red for each id of that module
@@ -74,11 +74,61 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-98 Area test sets in the `green` task, with a full gate at VERIFY (ADR-26 step 2)
 - kind: tooling
-- trigger: parked at speed-up-test-suite (L-49); comes back when the gate's pytest line is above 30 s as the median of 3 runs, or a time box overruns on the gate (ADR-26, decision 3)
+- trigger: the next grooming, which places it in the plan (the user, at the grooming of 2026-12-02), or parked at speed-up-test-suite (L-49); comes back when the gate's pytest line is above 30 s as the median of 3 runs, or a time box overruns on the gate (ADR-26, decision 3), whichever comes first
 - estimate: large, $18-32, 40-80 min; about 40 test files moved into `tests/product`, `tests/tooling`, `tests/records` and `tests/shared`, a set selector beside `scripts/flow_steps.py`, a full gate step in `verify`, the profile's watched paths
 - origin: speed-up-test-suite, architect decide (B-78, F-02), 2026-11-30
 - why: the user asked for test sets that run only when their own area changes (B-78, 2026-11-29); ADR-26 adopted parallel workers first (66.7 s to about 15 s) and set this step's trigger; merged from architect F-02 (product tests import `qa_lib.old_database`): put `test_old_database.py` in the shared set and map `scripts/qa_lib/old_database.py` to the product set too
 - added: 2026-11-30
+
+### B-109 Notify the user, on the phone and the desktop, when the team needs them
+- kind: tooling
+- trigger: the change choose-notification-channel (wave 5 of the grooming plan of 2026-12-02); the user rates it important
+- estimate: large, $20-40, 60-150 min; a `/stack` comparison of channels (a messenger bot such as Telegram, a push service such as ntfy or Pushover, email) against reliability, phone and desktop reach and setup cost, then an ADR, the notifier script with its secret kept out of the repository, the hooks or lifecycle steps that call it, and tests with a fake channel; may split into a decision change and a build change at the grooming
+- origin: the user, 2026-12-02, during polish-task-id-form
+- why: the user said: "explore, select and implement the notification tool, which the AI would use to notify me that my involvement is needed such as: answer interview, clear the session, start next change, approve/apply/accept, look at the found issue or a malfunction (e.g. claude API is unreacheable, connection broken, a dangerous activity is identified etc.); notification should come to my phone and also draw my attention on the desktop, it should contain enough information to brief me on the subject before I come to the AI terminal; the notification channel must b reliable, and ideally use a messenger, maybe email... this item is important since currently I often miss the time I am needed by AI and time is wasted"; so a notification carries a short brief (what is asked, which change and phase, the options and the Lead's recommendation), reaches the phone and the desktop, and is sent at every point where the team waits for the user: the PROPOSE interview, G1, G2, a grooming's plan brief, an escalation, a request to clear the session or start the next change, and a failure the team cannot fix itself (the API unreachable, a broken connection, a dangerous action stopped by a guard); the sending must not need the Claude session to be alive for the failure cases
+- added: 2026-12-02
+
+### B-110 Cut QA's wall time: no full pack of the QA engineer's own, and the real-time scenarios off the default pass
+- kind: tooling
+- trigger: the change speed-up-qa (wave 5 of the grooming plan of 2026-12-02)
+- estimate: medium, $14-29, 45-90 min; with B-101 and B-111, a decision first on the clock (a test-only clock hook in the product, or a clock-faking tool), then the qa-engineer agent file and the `/qa` command (the QA engineer runs the gaps' scenarios by ID; `qa-end` runs the pack), and in the QA runner a slow set or a fake clock for the scenarios that wait on real time, with its tests
+- origin: retro R-07, 2026-12-02 (the time analysis)
+- why: in the six changes of R-07 the QA engineer's runs took 135 of 403 G1-to-G2 minutes and the scripted passes 113 (17 passes, median 9 min); the QA engineer ran the whole pack itself, which `qa-end` runs again (split-due-expressions: two full passes and a 64-minute run against a 20-minute box); seven scenarios that wait on real time (QA-191, QA-127, QA-128, QA-153, QA-174, QA-129, QA-175: the watch loop, overdue marking, lock waits) take 610 of a full pass's 747 seconds, the median scenario 0.2 s; running them only when the watch, due or storage area changes, or on a fake clock, would take a pass from about 12.5 to about 2.5 minutes; merged from B-101 (Let QA move the clock for the installed `tq`, and set `XDG_DATA_HOME` values): B-92's 60-second cap on one command makes the watch-loop scenarios (QA-127 to QA-129, about 3.5 minutes of the pack) and QA-153 (65 s) wait on real due times; the installed `tq` reads the real clock, so a runner directive cannot move it without a product hook or a tool that fakes time for a process; `@env XDG_DATA_HOME` values (empty, relative) stay refused because they touch the data-home safety rule (L-47), although the runner's `HOME` is a sandbox; added at improve-qa-runner (QA run R-30): the toast's title and text are not visible to a scenario (the fake `powershell.exe` could echo its input where the runner can read it), expected output cannot name a run of n digits (QA-171 to QA-173 check `#<ANY>`), and QA-174 and QA-175 wait 62 s each on the real clock
+- added: 2026-12-02
+
+### B-111 The scripted QA pass selects too much for test-only and spec-only changes
+- kind: tooling
+- trigger: the change speed-up-qa (wave 5 of the grooming plan of 2026-12-02)
+- estimate: small, $4-9, 15-30 min; `qa/areas.json`'s rules for specs and new modules, the selection in `scripts/qa_lib`, and their tests
+- origin: retro R-07, 2026-12-02 (the time analysis)
+- why: a new source module not yet in `qa/areas.json` (close-spec-gaps' `quoting.py`) and any spec change make the pass run every scenario, so split-due-expressions, which changed no product code, ran all 200 scenarios three times; a delta's capabilities could select their areas through `capabilities`, and a new module could be refused at the gate until it is mapped
+- added: 2026-12-02
+
+### B-112 Build the notifier the user chose: phone and desktop notices at every point the team waits
+- kind: tooling
+- trigger: the change build-notifier (wave 5 of the grooming plan of 2026-12-02), after choose-notification-channel's ADR
+- estimate: large, $16-30, 50-110 min; the notifier script (standard library, the secret outside the repository), the lifecycle's call sites (interview, G1, G2, grooming brief, escalations, a request to clear the session or start the next change) and a watchdog for failures outside the session, with tests on a fake channel
+- origin: split from B-109 at the grooming of 2026-12-02 (the backlog research: a decision change, then a build change)
+- why: B-109's build half: the user often misses the moment the team needs them, and time is wasted; the channel and the secret's home come from choose-notification-channel's ADR
+- added: 2026-12-02
+
+### B-106 A devops engineer on the team: its agent definition and skill
+- kind: tooling
+- trigger: the change add-devops-engineer (wave 5 of the grooming plan of 2026-12-02); its PROPOSE interview settles an advisory role or its own write lane
+- estimate: medium, $10-20, 30-60 min; one agent file, one skill, the roster row and tier, the lane and its guard if it writes, and the team-docs test; comparable to tune-test-engineer-briefs ($8.46) and improve-review-tooling ($15.32)
+- origin: the user, 2026-12-01, during the INTAKE of close-spec-gaps
+- why: the user asked to "work on the skill and agent definition of a devops engineer"; the team has no role for the build, packaging, install and environment work (uv, the installed `tq`, WSL, the gate and workflow scripts), which the Lead does today; settle at PROPOSE what the role owns, its write lane, its tier and which phase starts it
+- added: 2026-12-01
+
+### B-107 Turn the lessons record into skills, the natural way for the team to learn
+- kind: tooling
+- trigger: the change lessons-into-skills (wave 5 of the grooming plan of 2026-12-02); it may split into a decision change and a build change at its PROPOSE
+- estimate: large, $20-40, 60-120 min; 53 lessons to sort into existing skills, new skills or records only, the `applied in` lines and ADR-20's format updated, and `tests/unit/test_team_docs.py`; comparable to fix-lead-commands ($17.85) and improve-qa-runner ($23.08); may be split into two changes at the grooming
+- origin: the user, 2026-12-01, during the INTAKE of close-spec-gaps
+- why: the user asked to "convert lessons to skills (which is a natural way to learn)"; today a lesson lives in `docs/team/lessons.md` with its evidence and is applied in agent, skill and command files (ADR-20), so an agent learns it only where it was copied; a lesson written as, or into, a skill loads when the work it is about starts; settle at PROPOSE which lessons become skills, what stays as evidence, and whether ADR-20 changes (an ADR)
+- added: 2026-12-01
+
+## Done
 
 ### B-101 Let QA move the clock for the installed `tq`, and set `XDG_DATA_HOME` values
 - kind: tooling
@@ -87,48 +137,8 @@ items: which change each one goes to, in what order, and which are parked.
 - origin: improve-qa-runner, 2026-11-30 (split from B-92)
 - why: B-92's 60-second cap on one command makes the watch-loop scenarios (QA-127 to QA-129, about 3.5 minutes of the pack) and QA-153 (65 s) wait on real due times; the installed `tq` reads the real clock, so a runner directive cannot move it without a product hook or a tool that fakes time for a process; `@env XDG_DATA_HOME` values (empty, relative) stay refused because they touch the data-home safety rule (L-47), although the runner's `HOME` is a sandbox; added at improve-qa-runner (QA run R-30): the toast's title and text are not visible to a scenario (the fake `powershell.exe` could echo its input where the runner can read it), expected output cannot name a run of n digits (QA-171 to QA-173 check `#<ANY>`), and QA-174 and QA-175 wait 62 s each on the real clock
 - added: 2026-11-30
-
-### B-109 Notify the user, on the phone and the desktop, when the team needs them
-- kind: tooling
-- trigger: the change choose-notification-channel (wave 5 of the plan, provisional, set at the CLOSE of split-due-expressions until the grooming after R-07 confirms it), or the grooming after retro R-07, whichever comes first; the user rates it important
-- estimate: large, $20-40, 60-150 min; a `/stack` comparison of channels (a messenger bot such as Telegram, a push service such as ntfy or Pushover, email) against reliability, phone and desktop reach and setup cost, then an ADR, the notifier script with its secret kept out of the repository, the hooks or lifecycle steps that call it, and tests with a fake channel; may split into a decision change and a build change at the grooming
-- origin: the user, 2026-12-02, during polish-task-id-form
-- why: the user said: "explore, select and implement the notification tool, which the AI would use to notify me that my involvement is needed such as: answer interview, clear the session, start next change, approve/apply/accept, look at the found issue or a malfunction (e.g. claude API is unreacheable, connection broken, a dangerous activity is identified etc.); notification should come to my phone and also draw my attention on the desktop, it should contain enough information to brief me on the subject before I come to the AI terminal; the notification channel must b reliable, and ideally use a messenger, maybe email... this item is important since currently I often miss the time I am needed by AI and time is wasted"; so a notification carries a short brief (what is asked, which change and phase, the options and the Lead's recommendation), reaches the phone and the desktop, and is sent at every point where the team waits for the user: the PROPOSE interview, G1, G2, a grooming's plan brief, an escalation, a request to clear the session or start the next change, and a failure the team cannot fix itself (the API unreachable, a broken connection, a dangerous action stopped by a guard); the sending must not need the Claude session to be alive for the failure cases
-- added: 2026-12-02
-
-### B-110 Cut QA's wall time: no full pack of the QA engineer's own, and the real-time scenarios off the default pass
-- kind: tooling
-- trigger: the grooming after retro R-07, where the user places it
-- estimate: medium, $10-20, 30-60 min; the qa-engineer agent file and the `/qa` command (the QA engineer runs the gaps' scenarios by ID; `qa-end` runs the pack), and in the QA runner a slow set or a fake clock for the scenarios that wait on real time, with its tests
-- origin: retro R-07, 2026-12-02 (the time analysis)
-- why: in the six changes of R-07 the QA engineer's runs took 135 of 403 G1-to-G2 minutes and the scripted passes 113 (17 passes, median 9 min); the QA engineer ran the whole pack itself, which `qa-end` runs again (split-due-expressions: two full passes and a 64-minute run against a 20-minute box); seven scenarios that wait on real time (QA-191, QA-127, QA-128, QA-153, QA-174, QA-129, QA-175: the watch loop, overdue marking, lock waits) take 610 of a full pass's 747 seconds, the median scenario 0.2 s; running them only when the watch, due or storage area changes, or on a fake clock, would take a pass from about 12.5 to about 2.5 minutes
-- added: 2026-12-02
-
-### B-111 The scripted QA pass selects too much for test-only and spec-only changes
-- kind: tooling
-- trigger: the grooming after retro R-07, where the user places it
-- estimate: small, $4-9, 15-30 min; `qa/areas.json`'s rules for specs and new modules, the selection in `scripts/qa_lib`, and their tests
-- origin: retro R-07, 2026-12-02 (the time analysis)
-- why: a new source module not yet in `qa/areas.json` (close-spec-gaps' `quoting.py`) and any spec change make the pass run every scenario, so split-due-expressions, which changed no product code, ran all 200 scenarios three times; a delta's capabilities could select their areas through `capabilities`, and a new module could be refused at the gate until it is mapped
-- added: 2026-12-02
-
-### B-106 A devops engineer on the team: its agent definition and skill
-- kind: tooling
-- trigger: the grooming after retro R-07 (the end of the unattended run of 2026-12-01, L-53), where the user places it
-- estimate: medium, $10-20, 30-60 min; one agent file, one skill, the roster row and tier, the lane and its guard if it writes, and the team-docs test; comparable to tune-test-engineer-briefs ($8.46) and improve-review-tooling ($15.32)
-- origin: the user, 2026-12-01, during the INTAKE of close-spec-gaps
-- why: the user asked to "work on the skill and agent definition of a devops engineer"; the team has no role for the build, packaging, install and environment work (uv, the installed `tq`, WSL, the gate and workflow scripts), which the Lead does today; settle at PROPOSE what the role owns, its write lane, its tier and which phase starts it
-- added: 2026-12-01
-
-### B-107 Turn the lessons record into skills, the natural way for the team to learn
-- kind: tooling
-- trigger: the grooming after retro R-07 (the end of the unattended run of 2026-12-01, L-53), where the user places it
-- estimate: large, $20-40, 60-120 min; 53 lessons to sort into existing skills, new skills or records only, the `applied in` lines and ADR-20's format updated, and `tests/unit/test_team_docs.py`; comparable to fix-lead-commands ($17.85) and improve-qa-runner ($23.08); may be split into two changes at the grooming
-- origin: the user, 2026-12-01, during the INTAKE of close-spec-gaps
-- why: the user asked to "convert lessons to skills (which is a natural way to learn)"; today a lesson lives in `docs/team/lessons.md` with its evidence and is applied in agent, skill and command files (ADR-20), so an agent learns it only where it was copied; a lesson written as, or into, a skill loads when the work it is about starts; settle at PROPOSE which lessons become skills, what stays as evidence, and whether ADR-20 changes (an ADR)
-- added: 2026-12-01
-
-## Done
+- closed: dropped: merged into B-110 at grooming; no work in this repository
+- date: 2026-12-02
 
 ### B-01 The due-expression capability: split task-capture, settle the wording, move the time-zone scenario, decide the autumn overlap
 - kind: spec
