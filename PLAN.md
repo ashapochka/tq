@@ -2,20 +2,21 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-02,
-at the CLOSE of choose-notification-channel.
+at the grooming after choose-notification-channel.
 
 ## At a glance
 
 - **Next:** speed-up-qa (B-110, B-111), then build-notifier, lessons-into-skills and
-  add-devops-engineer; fix-red-collection-errors in the light lane. A grooming is due
-  first: 4 items wait under "Not yet placed".
-- **To do:** 5 changes, $71-148 and 220-465 minutes from G1 to G2, PROPOSE not included.
+  add-devops-engineer; fix-red-and-guard-commands in the light lane; then the team's
+  records and reach (wave 7) and the Lead's and the gate's speed (wave 8).
+- **To do:** 10 changes, $154-306 and 435-905 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 6 items; the next grooming places each in the plan (the user, 2026-12-02).
+- **Parked:** 2 items (B-115, B-116), both until build-notifier's notices have been used.
 - **Watch:** the gate's `pytest --cov` run is about 16-30 s on parallel workers (ADR-26);
-  B-98 comes back if it passes 30 s; at choose-notification-channel four runs took 36.0,
-  28.9, 28.2 and 31.7 s (median 30.3 s). A full QA pass is about 12.5 minutes; speed-up-qa
-  targets about 2.5.
+  at choose-notification-channel four runs took 36.0, 28.9, 28.2 and 31.7 s (median
+  30.3 s); split-test-sets (B-98, wave 8) answers it. A full QA pass is about 12.5
+  minutes; speed-up-qa targets about 2.5. notebook-analytics (B-114) comes before retro
+  R-08.
 
 ## How the plan is kept
 
@@ -37,48 +38,70 @@ at the CLOSE of choose-notification-channel.
 ## Wave 5: the user's notices, QA's wall time, the team's skills and roles
 
 Team tooling the user asked for (B-109, B-107, B-106) and the retro's QA findings (B-110,
-B-111). The notification decision comes first because the user rated it important; the QA
-speed-up comes before the notifier build because it saves about 25 minutes on every later
-change (R-07's time analysis). The product backlog is empty after wave 3; the user adds
-product items when they come.
+B-111). The QA speed-up comes before the notifier build because it saves about 25 minutes
+on every later change (R-07's time analysis). B-90 joins add-devops-engineer: both edit
+agent files under one prompt audit. The product backlog is empty after wave 3; the user
+adds product items when they come.
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 15 | choose-notification-channel | B-109 | done (2026-12-02, 64e0619) | medium | 7-14 | 20-45 | A `/stack` comparison of channels (ntfy, a Telegram bot, Pushover, email) for phone and desktop notices, an ADR, and the secret's home |
+| 15 | choose-notification-channel | B-109 | done (2026-12-02, 64e0619) | medium | 7-14 | 20-45 | A `/stack` comparison of channels for phone and desktop notices, ADR-27 (a Telegram bot, healthchecks.io, an owner-only secret file) |
 | 16 | speed-up-qa | B-110, B-111 | next | medium | 14-29 | 45-90 | The QA engineer runs no full pack of its own; the real-time scenarios on a fake clock or in a slow set; the scripted pass selects by the delta's capabilities |
-| 17 | build-notifier | B-112 | planned | large | 18-34 | 60-125 | Notices on the phone and the desktop at every point the team waits for the user, with a short brief, and a watchdog for failures outside the session |
+| 17 | build-notifier | B-112 | planned | large | 18-34 | 60-125 | Notices on the phone (Telegram) and the desktop at every point the team waits for the user, with a short brief, and a healthchecks.io watchdog for failures outside the session (ADR-27) |
 | 18 | lessons-into-skills | B-107 | planned | large | 26-47 | 75-130 | The 22 lessons that live only outside skills move into skills; ADR-20's record keeps the evidence |
-| 19 | add-devops-engineer | B-106 | planned | medium | 10-32 | 30-100 | A devops engineer's agent and skill; an advisory role or its own write lane, settled at PROPOSE |
+| 19 | add-devops-engineer | B-106, B-90 | planned | medium | 13-38 | 45-130 | A devops engineer's agent and skill (an advisory role or its own write lane, settled at PROPOSE), and a code reviewer that reads its diff first and little else |
 
 ## Wave 6: light lane
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 20 | fix-red-collection-errors | B-94 | planned | small | 3-6 | 10-20 | The `red` task reports a module that fails at import as red, and takes parametrized ids |
+| 20 | fix-red-and-guard-commands | B-94, B-84 | planned | small | 6-13 | 20-45 | The `red` task reports a module that fails at import as red and takes parametrized ids; the maker guard allows `git ls-files` and `pytest --collect-only` |
+
+## Wave 7: the team's records and reach
+
+The user's two requests of 2026-12-02 (B-114, B-113) and the core's separation they bear
+on. The notebooks come first because B-114 must land before retro R-08; the repository is
+published after the team core is separated from this project's records, so the published
+tree shows the split (the user approved the order at this grooming).
+
+| # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|
+| 21 | notebook-analytics | B-114 | planned | large | 25-45 | 60-120 | The team's cost, work, estimate and time reports as executable Jupyter notebooks, the R-07 time analysis rebuilt as one; a decision first on dependencies and the gates |
+| 22 | separate-team-core | B-45 | planned | medium | 18-34 | 40-80 | The team core's tools and formats apart from this project's records, and one description of the repository's structure (B-40 merged in) |
+| 23 | publish-on-github | B-113 | planned | medium | 8-18 | 30-60 | A pre-publication check, the repository on GitHub (each outward step on the user's go-ahead), and the folder renamed to `tq` with the session folder moved |
+
+## Wave 8: the Lead's and the gate's speed
+
+The previously parked items the user asked to place (B-73, B-98): the Lead's share stayed
+about 67% at R-07, and the gate's pytest run reached a 30.3 s median.
+
+| # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|
+| 24 | decide-engine-level-2 | B-73 | planned | medium | 8-16 | 20-45 | A spike and a decision on ADR-23's level 2: an engine that also starts the agents |
+| 25 | split-test-sets | B-98 | planned | large | 18-32 | 40-80 | Area test sets in the `green` task with a full gate at VERIFY (ADR-26 step 2) |
 
 ## Parked
 
 | Item | What it is | Comes back when |
 |---|---|---|
-| B-40 | One description of the repository's structure (the profile's paths and `STRUCTURE.md`) | the next grooming places it (the user, 2026-12-02) |
-| B-45 | The team core's tools and formats kept apart from this project's records | the next grooming places it (the user, 2026-12-02) |
-| B-73 | ADR-23's level 2: an engine that also starts the agents | the next grooming places it (the user, 2026-12-02) |
-| B-84 | The maker guard allows `git ls-files` and `pytest --collect-only` | the next grooming places it (the user, 2026-12-02) |
-| B-90 | The code reviewer reads far more than its diff | the next grooming places it (the user, 2026-12-02) |
-| B-98 | Area test sets in the `green` task, with a full gate at VERIFY (ADR-26 step 2) | the next grooming places it (the user, 2026-12-02) |
+| B-115 | Answer the team from the phone: replies to a notice reach the Lead | the first retro after build-notifier is archived, or the user's request |
+| B-116 | Switch the phone notices to Pushover if Telegram proves unreliable | build-notifier's spike or a week of use shows late, silent or held-back Telegram notices, or the first retro after build-notifier |
 
 ## Not yet placed
 
-- B-113: rename the project folder to `tq` and publish it on GitHub (the user, 2026-12-02)
-- B-114: the team's stats and analytics as executable Jupyter notebooks (the user, 2026-12-02)
-- B-115: answer the team from the phone, replies to a notice reach the Lead (the user, 2026-12-02, at choose-notification-channel's interview)
-- B-116: switch the phone notices to Pushover if Telegram proves unreliable (the user, 2026-12-02, at choose-notification-channel's G2)
+None.
 
 ## Changes to this plan
 
 The latest first. Earlier entries, from 2026-11-27 on, are in the versions of this file at
 commits d68597a and 76bd701 (`git show 76bd701:PLAN.md`).
 
+- 2026-12-02, grooming after choose-notification-channel, approved by the user: nothing
+  dropped; B-40 merged into B-45 (separate-team-core); every item parked at the grooming
+  after R-07 placed, as the user asked then: B-90 into add-devops-engineer, B-84 with B-94
+  in the light lane (fix-red-and-guard-commands, renamed from fix-red-collection-errors),
+  B-45 and B-113 in wave 7 after B-114's notebooks, B-73 and B-98 in wave 8; B-115 and
+  B-116 parked until build-notifier's notices have been used (the user's G2 note).
 - 2026-12-02, CLOSE of choose-notification-channel: done with 64e0619 (ADR-27: a
   Telegram bot, healthchecks.io, an owner-only secret file); speed-up-qa next; B-112's
   estimate raised from $16-30, 50-110 min to $18-34, 60-125 min for ADR-27's added work;
