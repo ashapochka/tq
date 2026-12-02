@@ -128,14 +128,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the user asked to "work on the skill and agent definition of a devops engineer"; the team has no role for the build, packaging, install and environment work (uv, the installed `tq`, WSL, the gate and workflow scripts), which the Lead does today; settle at PROPOSE what the role owns, its write lane, its tier and which phase starts it
 - added: 2026-12-01
 
-### B-107 Turn the lessons record into skills, the natural way for the team to learn
-- kind: tooling
-- trigger: the change lessons-into-skills (wave 5 of the grooming plan of 2026-12-02); it may split into a decision change and a build change at its PROPOSE
-- estimate: large, $20-40, 60-120 min; 53 lessons to sort into existing skills, new skills or records only, the `applied in` lines and ADR-20's format updated, and `tests/unit/test_team_docs.py`; comparable to fix-lead-commands ($17.85) and improve-qa-runner ($23.08); may be split into two changes at the grooming
-- origin: the user, 2026-12-01, during the INTAKE of close-spec-gaps
-- why: the user asked to "convert lessons to skills (which is a natural way to learn)"; today a lesson lives in `docs/team/lessons.md` with its evidence and is applied in agent, skill and command files (ADR-20), so an agent learns it only where it was copied; a lesson written as, or into, a skill loads when the work it is about starts; settle at PROPOSE which lessons become skills, what stays as evidence, and whether ADR-20 changes (an ADR)
-- added: 2026-12-01
-
 ### B-120 One watchdog per session: the notifier acts only on its own session's watchdog
 - kind: tooling
 - trigger: before the user runs two team sessions at once, or the first retro after build-notifier (B-112) is archived, whichever comes first
@@ -146,13 +138,24 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-121 Make the reusable team a quality driver, with a scenario and a measure, before the core is separated
 - kind: decision
-- trigger: the change separate-team-core (wave 7), as its first step or a change placed just before it, whichever the next grooming chooses; or the first copy of the team core to another project, whichever comes first
+- trigger: the change separate-team-core (wave 7 of the grooming plan of 2026-12-02), as its first step (placed at the CLOSE of lessons-into-skills), or the first copy of the team core to another project, whichever comes first
 - estimate: small, $4-9, 15-30 min; one quality attribute in `docs/architecture/drivers.md` with one quality attribute scenario (source, stimulus, artifact, environment, response, measure, rating), such as "every applied lesson names a core skill or one of ADR-30's reasons, and a copied core's first retro confirms or retires every entry"; ADR-17, ADR-20 and ADR-30 cite it; comparable to choose-notification-channel ($4.68)
 - origin: lessons-into-skills, G1 (the architect's F-04 of the ADR-30 draft), the user's decision, 2026-12-02
 - why: the user's answer at G1: "reusable team must be a quality driver to prepare for its separation and reuse within proper backlog item"; today no driver or scenario states the reuse intent, so ADR-17, ADR-20 and ADR-30 can be judged only against team turnaround (QS-09, QS-10), and an audit cannot measure whether reuse holds
 - added: 2026-12-02
 
 ## Done
+
+### B-107 Turn the lessons record into skills, the natural way for the team to learn
+- kind: tooling
+- trigger: the change lessons-into-skills (wave 5 of the grooming plan of 2026-12-02); it may split into a decision change and a build change at its PROPOSE
+- estimate: large, $20-40, 60-120 min; 53 lessons to sort into existing skills, new skills or records only, the `applied in` lines and ADR-20's format updated, and `tests/unit/test_team_docs.py`; comparable to fix-lead-commands ($17.85) and improve-qa-runner ($23.08); may be split into two changes at the grooming
+- origin: the user, 2026-12-01, during the INTAKE of close-spec-gaps
+- why: the user asked to "convert lessons to skills (which is a natural way to learn)"; today a lesson lives in `docs/team/lessons.md` with its evidence and is applied in agent, skill and command files (ADR-20), so an agent learns it only where it was copied; a lesson written as, or into, a skill loads when the work it is about starts; settle at PROPOSE which lessons become skills, what stays as evidence, and whether ADR-20 changes (an ADR)
+- added: 2026-12-01
+- closed: change 2026-12-02-lessons-into-skills
+- commits: bbd6615cdc29d708fa0a28da7f8c5cb9df2a54e6
+- date: 2026-12-02
 
 ### B-112 Build the notifier the user chose: phone and desktop notices at every point the team waits
 - kind: tooling

@@ -2,14 +2,14 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-02,
-at the CLOSE of build-notifier.
+at the CLOSE of lessons-into-skills.
 
 ## At a glance
 
-- **Next:** lessons-into-skills (B-107), then add-devops-engineer;
-  fix-red-and-guard-commands and shorten-lock-waits in the light lane; then the team's
-  records and reach (wave 7) and the Lead's and the gate's speed (wave 8).
-- **To do:** 10 changes, $129-264 and 360-770 minutes from G1 to G2, PROPOSE not included.
+- **Next:** add-devops-engineer (B-106, B-90); then fix-red-and-guard-commands and
+  shorten-lock-waits in the light lane; then the team's records and reach (wave 7) and
+  the Lead's and the gate's speed (wave 8).
+- **To do:** 9 changes, $111-231 and 315-680 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 2 items (B-115, B-116), both until build-notifier's notices have been used.
 - **Watch:** the gate's `pytest --cov` run is about 16-30 s on parallel workers (ADR-26);
@@ -51,8 +51,8 @@ adds product items when they come.
 | 16 | speed-up-qa | B-110, B-111 | done (2026-12-02, d36eb07) | large | 20-38 | 70-140 | The QA engineer runs no full pack of its own; five real-time scenarios on a fake clock in the runner, QA-127 and QA-153 in a slow set on the real clock (ADR-28); every new file and capability mapped; toast lines and digits in expected output (B-101's extras, the user at PROPOSE) |
 | 17 | close-spec-review-findings | B-119 | done (2026-12-02, bca907c) | medium | 14-28 | 45-90 | The 8 findings of the whole-spec review of 2026-12-02: a past date without a time of day specified, several unknown IDs and their order of refusals, exact exit statuses, rules moved to the one spec that owns them, and task-show's Purpose; spec text, scenarios and tests (the code already behaves so) |
 | 18 | build-notifier | B-112 | done (2026-12-02, 1d1c5b5) | large | 22-40 | 70-140 | Notices on the phone (Telegram) and the desktop at every point the team waits for the user, with a short brief, a `Notification` hook for permission and idle waits, and a healthchecks.io watchdog that pings only while the team works (ADR-27, ADR-29) |
-| 19 | lessons-into-skills | B-107 | in progress (2026-12-02) | large | 22-42 | 60-120 | 14 of the 23 lessons that live outside skills move into core skills (a new `team-retro` skill among them); the other 9 state why they stay (the user's authority, enforced, always on); ADR-30 amends ADR-20; the record keeps the evidence |
-| 20 | add-devops-engineer | B-106, B-90 | planned | medium | 13-38 | 45-130 | A devops engineer's agent and skill (an advisory role or its own write lane, settled at PROPOSE), and a code reviewer that reads its diff first and little else |
+| 19 | lessons-into-skills | B-107 | done (2026-12-02, bbd6615) | large | 22-42 | 60-120 | 14 of the 23 lessons that live outside skills move into core skills (a new `team-retro` skill among them); the other 9 state why they stay (the user's authority, enforced, always on); ADR-30 amends ADR-20; the record keeps the evidence |
+| 20 | add-devops-engineer | B-106, B-90 | next | medium | 13-38 | 45-130 | A devops engineer's agent and skill (an advisory role or its own write lane, settled at PROPOSE), and a code reviewer that reads its diff first and little else |
 
 ## Wave 6: light lane
 
@@ -74,7 +74,7 @@ whole-spec review).
 |---|---|---|---|---|---|---|---|
 | 23 | notebook-analytics | B-114 | planned | large | 25-45 | 60-120 | The team's cost, work, estimate and time reports as executable Jupyter notebooks, the R-07 time analysis rebuilt as one; a decision first on dependencies and the gates |
 | 24 | add-team-kpis | B-117 | planned | medium | 8-18 | 30-60 | A short set of KPIs for the team's work (turnaround, cost per change, escaped defects, QA pass time), grounded on the quality attribute scenarios and reported at R-08, in the notebooks |
-| 25 | separate-team-core | B-45 | planned | medium | 18-34 | 40-80 | The team core's tools and formats apart from this project's records, and one description of the repository's structure (B-40 merged in) |
+| 25 | separate-team-core | B-45, B-121 | planned | medium | 22-43 | 55-110 | The reusable team as a quality driver with a scenario and a measure first (B-121, the user at lessons-into-skills' G1), then the team core's tools and formats apart from this project's records, and one description of the repository's structure (B-40 merged in) |
 | 26 | publish-on-github | B-113 | planned | medium | 8-18 | 30-60 | A pre-publication check, the repository on GitHub (each outward step on the user's go-ahead), and the folder renamed to `tq` with the session folder moved |
 
 ## Wave 8: the Lead's and the gate's speed
@@ -99,13 +99,17 @@ about 67% at R-07, and the gate's pytest run reached a 30.3 s median.
 - B-120 One watchdog per session (build-notifier's VERIFY, the code reviewer's round 2
   F-02, a stated limit accepted at its G2; medium, $8-15, 30-60 min; before the user runs
   two team sessions at once, or the first retro after build-notifier).
-- B-121 The reusable team as a quality driver (lessons-into-skills' G1, the user's
-  decision; small, $4-9, 15-30 min; with or just before separate-team-core).
 
 ## Changes to this plan
 
 The latest first. Earlier entries, from 2026-11-27 on, are in the versions of this file at
 commits d68597a and 76bd701 (`git show 76bd701:PLAN.md`).
+
+- 2026-12-02, CLOSE of lessons-into-skills: done (bbd6615; $13.87 against $22-42, 20 min
+  against 60-120; ADR-30 accepted, RK-25 in the register); add-devops-engineer next;
+  B-121 (the reusable team as a quality driver, the user's G1 answer) placed in
+  separate-team-core as its first step, whose estimate rises from $18-34, 40-80 min to
+  $22-43, 55-110 min; "Not yet placed" holds B-120 only, so no grooming is due.
 
 - 2026-12-02, CLOSE of build-notifier: done (1d1c5b5; $23.56 against $22-40, 62 min
   against 70-140; ADR-29 accepted); lessons-into-skills next; B-120 (one watchdog per
