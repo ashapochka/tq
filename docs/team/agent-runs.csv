@@ -462,7 +462,7 @@ a39f532dea7967d4b,2026-12-02,close-spec-gaps,prompt-auditor,claude-opus-5-5,high
 a3b28272161843305,2026-12-02,speed-up-qa,prompt-auditor,claude-opus-5-5,high,7,16,36166,0,156980,3871,0,0.289710
 a3f8e11363e2e1327,2026-12-02,speed-up-qa,software-engineer,claude-sonnet-5-5,medium,10,20,27021,0,221945,6763,0,0.157417
 a45020a2b9d170ddf,2026-12-02,speed-up-qa,prompt-auditor,claude-opus-5-5,high,7,14,26244,0,120749,4155,0,0.238526
-a4907221-c4fa-48a7-8a32-a0f562273386,2026-12-02,session,lead,claude-opus-5-5,high,209,476,0,490297,43203199,184152,0,16.247960
+a4907221-c4fa-48a7-8a32-a0f562273386,2026-12-02,session,lead,claude-opus-5-5,high,232,526,0,514046,47857372,198003,0,17.646006
 a50fe9b8bd88eada8,2026-12-02,speed-up-qa,code-reviewer,claude-opus-5-5,high,17,38,61175,0,812505,11704,0,0.702608
 a52c76777c362338a,2026-12-02,close-spec-gaps,solution-architect,claude-opus-5-5,medium,9,26,48899,0,294038,7993,0,0.463267
 a55ef57b0ee6a220b,2026-12-02,split-due-expressions,test-engineer,claude-sonnet-5-5,low,6,12,11153,0,82582,1573,0,0.051895

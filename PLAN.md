@@ -2,21 +2,22 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-02,
-at the grooming after choose-notification-channel.
+at the CLOSE of speed-up-qa.
 
 ## At a glance
 
-- **Next:** speed-up-qa (B-110, B-111), then build-notifier, lessons-into-skills and
-  add-devops-engineer; fix-red-and-guard-commands in the light lane; then the team's
-  records and reach (wave 7) and the Lead's and the gate's speed (wave 8).
-- **To do:** 10 changes, $160-315 and 460-955 minutes from G1 to G2, PROPOSE not included.
+- **Next:** build-notifier (B-112), then lessons-into-skills and add-devops-engineer;
+  fix-red-and-guard-commands in the light lane; then the team's records and reach (wave 7)
+  and the Lead's and the gate's speed (wave 8).
+- **To do:** 9 changes, $140-277 and 390-815 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 2 items (B-115, B-116), both until build-notifier's notices have been used.
 - **Watch:** the gate's `pytest --cov` run is about 16-30 s on parallel workers (ADR-26);
   at choose-notification-channel four runs took 36.0, 28.9, 28.2 and 31.7 s (median
-  30.3 s); split-test-sets (B-98, wave 8) answers it. A full QA pass is about 12.5
-  minutes; speed-up-qa targets about 2.5. notebook-analytics (B-114) comes before retro
-  R-08.
+  30.3 s); split-test-sets (B-98, wave 8) answers it. Since speed-up-qa the QA pack
+  (`qa-end`, `fixes`) takes 178-189 s against 12.5 minutes for a full pass before; QS-11
+  aims at 150 s, and B-118 (the storage scenarios' real 6-second lock waits) is the item
+  that would close the gap. notebook-analytics (B-114) comes before retro R-08.
 
 ## How the plan is kept
 
@@ -46,8 +47,8 @@ adds product items when they come.
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
 | 15 | choose-notification-channel | B-109 | done (2026-12-02, 64e0619) | medium | 7-14 | 20-45 | A `/stack` comparison of channels for phone and desktop notices, ADR-27 (a Telegram bot, healthchecks.io, an owner-only secret file) |
-| 16 | speed-up-qa | B-110, B-111 | in progress (2026-12-02) | large | 20-38 | 70-140 | The QA engineer runs no full pack of its own; five real-time scenarios on a fake clock in the runner, QA-127 and QA-153 in a slow set on the real clock (ADR-28); every new file and capability mapped; toast lines and digits in expected output (B-101's extras, the user at PROPOSE) |
-| 17 | build-notifier | B-112 | planned | large | 18-34 | 60-125 | Notices on the phone (Telegram) and the desktop at every point the team waits for the user, with a short brief, and a healthchecks.io watchdog for failures outside the session (ADR-27) |
+| 16 | speed-up-qa | B-110, B-111 | done (2026-12-02, d36eb07) | large | 20-38 | 70-140 | The QA engineer runs no full pack of its own; five real-time scenarios on a fake clock in the runner, QA-127 and QA-153 in a slow set on the real clock (ADR-28); every new file and capability mapped; toast lines and digits in expected output (B-101's extras, the user at PROPOSE) |
+| 17 | build-notifier | B-112 | next | large | 18-34 | 60-125 | Notices on the phone (Telegram) and the desktop at every point the team waits for the user, with a short brief, and a healthchecks.io watchdog for failures outside the session (ADR-27) |
 | 18 | lessons-into-skills | B-107 | planned | large | 26-47 | 75-130 | The 22 lessons that live only outside skills move into skills; ADR-20's record keeps the evidence |
 | 19 | add-devops-engineer | B-106, B-90 | planned | medium | 13-38 | 45-130 | A devops engineer's agent and skill (an advisory role or its own write lane, settled at PROPOSE), and a code reviewer that reads its diff first and little else |
 
@@ -98,6 +99,10 @@ about 67% at R-07, and the gate's pytest run reached a 30.3 s median.
 
 The latest first. Earlier entries, from 2026-11-27 on, are in the versions of this file at
 commits d68597a and 76bd701 (`git show 76bd701:PLAN.md`).
+
+- 2026-12-02, CLOSE of speed-up-qa: done (d36eb07; $26.80 against $20-38, 63 min against
+  70-140); build-notifier next; B-117 (the user's G1 answer) and B-118 (the Lead's VERIFY
+  measurement) wait under "Not yet placed", 2 items, so no grooming is due.
 
 - 2026-12-02, grooming after choose-notification-channel, approved by the user: nothing
   dropped; B-40 merged into B-45 (separate-team-core); every item parked at the grooming

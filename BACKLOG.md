@@ -72,22 +72,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the user asked for test sets that run only when their own area changes (B-78, 2026-11-29); ADR-26 adopted parallel workers first (66.7 s to about 15 s) and set this step's trigger; merged from architect F-02 (product tests import `qa_lib.old_database`): put `test_old_database.py` in the shared set and map `scripts/qa_lib/old_database.py` to the product set too
 - added: 2026-11-30
 
-### B-110 Cut QA's wall time: no full pack of the QA engineer's own, and the real-time scenarios off the default pass
-- kind: tooling
-- trigger: the change speed-up-qa (wave 5 of the grooming plan of 2026-12-02)
-- estimate: large, $20-38, 70-140 min; with B-111, at PROPOSE of speed-up-qa (the fake clock and slow set combined, and B-101's two runner extras kept in, the user); before: medium, $14-29, 45-90 min; with B-101 and B-111, a decision first on the clock (a test-only clock hook in the product, or a clock-faking tool), then the qa-engineer agent file and the `/qa` command (the QA engineer runs the gaps' scenarios by ID; `qa-end` runs the pack), and in the QA runner a slow set or a fake clock for the scenarios that wait on real time, with its tests
-- origin: retro R-07, 2026-12-02 (the time analysis)
-- why: in the six changes of R-07 the QA engineer's runs took 135 of 403 G1-to-G2 minutes and the scripted passes 113 (17 passes, median 9 min); the QA engineer ran the whole pack itself, which `qa-end` runs again (split-due-expressions: two full passes and a 64-minute run against a 20-minute box); seven scenarios that wait on real time (QA-191, QA-127, QA-128, QA-153, QA-174, QA-129, QA-175: the watch loop, overdue marking, lock waits) take 610 of a full pass's 747 seconds, the median scenario 0.2 s; running them only when the watch, due or storage area changes, or on a fake clock, would take a pass from about 12.5 to about 2.5 minutes; merged from B-101 (Let QA move the clock for the installed `tq`, and set `XDG_DATA_HOME` values): B-92's 60-second cap on one command makes the watch-loop scenarios (QA-127 to QA-129, about 3.5 minutes of the pack) and QA-153 (65 s) wait on real due times; the installed `tq` reads the real clock, so a runner directive cannot move it without a product hook or a tool that fakes time for a process; `@env XDG_DATA_HOME` values (empty, relative) stay refused because they touch the data-home safety rule (L-47), although the runner's `HOME` is a sandbox; added at improve-qa-runner (QA run R-30): the toast's title and text are not visible to a scenario (the fake `powershell.exe` could echo its input where the runner can read it), expected output cannot name a run of n digits (QA-171 to QA-173 check `#<ANY>`), and QA-174 and QA-175 wait 62 s each on the real clock
-- added: 2026-12-02
-
-### B-111 The scripted QA pass selects too much for test-only and spec-only changes
-- kind: tooling
-- trigger: the change speed-up-qa (wave 5 of the grooming plan of 2026-12-02)
-- estimate: small, $4-9, 15-30 min; `qa/areas.json`'s rules for specs and new modules, the selection in `scripts/qa_lib`, and their tests
-- origin: retro R-07, 2026-12-02 (the time analysis)
-- why: a new source module not yet in `qa/areas.json` (close-spec-gaps' `quoting.py`) and any spec change make the pass run every scenario, so split-due-expressions, which changed no product code, ran all 200 scenarios three times; a delta's capabilities could select their areas through `capabilities`, and a new module could be refused at the gate until it is mapped
-- added: 2026-12-02
-
 ### B-112 Build the notifier the user chose: phone and desktop notices at every point the team waits
 - kind: tooling
 - trigger: the change build-notifier (wave 5 of the grooming plan of 2026-12-02), after choose-notification-channel's ADR
@@ -181,6 +165,28 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-02
 - closed: change 2026-12-02-choose-notification-channel
 - commits: 64e061955dc82c895e2eaa74eefbf97b71d1f687
+- date: 2026-12-02
+
+### B-110 Cut QA's wall time: no full pack of the QA engineer's own, and the real-time scenarios off the default pass
+- kind: tooling
+- trigger: the change speed-up-qa (wave 5 of the grooming plan of 2026-12-02)
+- estimate: large, $20-38, 70-140 min; with B-111, at PROPOSE of speed-up-qa (the fake clock and slow set combined, and B-101's two runner extras kept in, the user); before: medium, $14-29, 45-90 min; with B-101 and B-111, a decision first on the clock (a test-only clock hook in the product, or a clock-faking tool), then the qa-engineer agent file and the `/qa` command (the QA engineer runs the gaps' scenarios by ID; `qa-end` runs the pack), and in the QA runner a slow set or a fake clock for the scenarios that wait on real time, with its tests
+- origin: retro R-07, 2026-12-02 (the time analysis)
+- why: in the six changes of R-07 the QA engineer's runs took 135 of 403 G1-to-G2 minutes and the scripted passes 113 (17 passes, median 9 min); the QA engineer ran the whole pack itself, which `qa-end` runs again (split-due-expressions: two full passes and a 64-minute run against a 20-minute box); seven scenarios that wait on real time (QA-191, QA-127, QA-128, QA-153, QA-174, QA-129, QA-175: the watch loop, overdue marking, lock waits) take 610 of a full pass's 747 seconds, the median scenario 0.2 s; running them only when the watch, due or storage area changes, or on a fake clock, would take a pass from about 12.5 to about 2.5 minutes; merged from B-101 (Let QA move the clock for the installed `tq`, and set `XDG_DATA_HOME` values): B-92's 60-second cap on one command makes the watch-loop scenarios (QA-127 to QA-129, about 3.5 minutes of the pack) and QA-153 (65 s) wait on real due times; the installed `tq` reads the real clock, so a runner directive cannot move it without a product hook or a tool that fakes time for a process; `@env XDG_DATA_HOME` values (empty, relative) stay refused because they touch the data-home safety rule (L-47), although the runner's `HOME` is a sandbox; added at improve-qa-runner (QA run R-30): the toast's title and text are not visible to a scenario (the fake `powershell.exe` could echo its input where the runner can read it), expected output cannot name a run of n digits (QA-171 to QA-173 check `#<ANY>`), and QA-174 and QA-175 wait 62 s each on the real clock
+- added: 2026-12-02
+- closed: change 2026-12-02-speed-up-qa
+- commits: d36eb0711937b18713054a9729202021d70f3bc7
+- date: 2026-12-02
+
+### B-111 The scripted QA pass selects too much for test-only and spec-only changes
+- kind: tooling
+- trigger: the change speed-up-qa (wave 5 of the grooming plan of 2026-12-02)
+- estimate: small, $4-9, 15-30 min; `qa/areas.json`'s rules for specs and new modules, the selection in `scripts/qa_lib`, and their tests
+- origin: retro R-07, 2026-12-02 (the time analysis)
+- why: a new source module not yet in `qa/areas.json` (close-spec-gaps' `quoting.py`) and any spec change make the pass run every scenario, so split-due-expressions, which changed no product code, ran all 200 scenarios three times; a delta's capabilities could select their areas through `capabilities`, and a new module could be refused at the gate until it is mapped
+- added: 2026-12-02
+- closed: change 2026-12-02-speed-up-qa
+- commits: d36eb0711937b18713054a9729202021d70f3bc7
 - date: 2026-12-02
 
 ### B-101 Let QA move the clock for the installed `tq`, and set `XDG_DATA_HOME` values

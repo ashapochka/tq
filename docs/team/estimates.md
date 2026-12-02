@@ -49,3 +49,4 @@ estimate either.
 | 2026-12-02-polish-task-id-form | 2026-12-02 | medium | 4 | 34 | 11-24 | 20.61 | 35-75 | 60 |
 | 2026-12-02-split-due-expressions | 2026-12-02 | large | 2 | 24 | 28-50 | 14.71 | 30-80 | 72 |
 | 2026-12-02-choose-notification-channel | 2026-12-02 | medium | 1 | 6 | 7-14 | 4.68 | 20-45 | 22 |
+| 2026-12-02-speed-up-qa | 2026-12-02 | large | 5 | 55 | 20-38 | 26.80 | 70-140 | 63 |
