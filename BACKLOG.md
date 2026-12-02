@@ -40,22 +40,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: starting makers with `claude -p --agent <maker> --output-format json` and chaining a phase would save about 4 to 6 more Lead calls per change (the stack evaluator's estimate, about $0.25 to $0.6), but harvest counts a headless session as a Lead session (`scripts/team_lib/transcripts.py`), permission prompts become denials, and that frontmatter hooks fire under `--agent` rests on one source; spike first on a throwaway branch and data directory (`--max-budget-usd 1`, a trivial task that also tries one write outside its lane): does the hook deny it, do `effort` and `skills` apply, is `total_cost_usd` present, where does the transcript land; then record how the Lead's red confirmation (ADR-19), the time boxes (L-40) and the risk of a maker running outside the Lead's view carry over
 - added: 2026-11-28
 
-### B-84 Allow `git ls-files` and `pytest --collect-only` in the maker guard
-- kind: tooling
-- trigger: the change fix-red-and-guard-commands (light lane, wave 6 of the grooming plan of 2026-12-02), or parked at the grooming after R-06 (L-49; its trigger fired at about one denied call per test-engineer run, but the denied forms were chained reads, heredoc appends and `ruff` without the in-lane options, not this item's two commands); comes back when a change's test-engineer runs average more than two denied calls each, whichever comes first
-- estimate: small, $2-5, 10-20 min; a guard script change (Lead lane) and its tests
-- origin: review-test-suite (TE-F04, question Q2; the user: not now), 2026-11-28
-- why: the hook denied 26 Bash calls in six test-engineer runs; B-74 first gives the agent working replacements, and widening a security guard is worth it only if denials stay
-- added: 2026-11-28
-
-### B-94 The workflow `red` task takes parametrized test ids and reports a collection error as red
-- kind: tooling
-- trigger: the change fix-red-and-guard-commands (light lane, wave 6 of the grooming plan of 2026-12-02); its R-06 condition fired at close-spec-gaps (a red run met a module that failed at import)
-- estimate: small, $4-8, 10-25 min; `scripts/flow_red.py` and its tests (a guard and gate script: the Lead's lane)
-- origin: add-task-notifications, BUILD, 2026-11-29 (a process finding at G2)
-- why: in add-task-notifications the Lead checked failures by hand four times: a node id such as `test_x[= -1-watch_interval_seconds]` is split by the shell into several arguments, and a test module that fails at collection (a new module not written yet, the usual red for a new module) aborts the whole red run, so every other id reads "no test ran"; read the ids from a file or quote them, and count a collection error with the expected import failure as red for each id of that module
-- added: 2026-11-29
-
 ### B-98 Area test sets in the `green` task, with a full gate at VERIFY (ADR-26 step 2)
 - kind: tooling
 - trigger: the change split-test-sets (wave 8 of the grooming plan of 2026-12-02), or parked at speed-up-test-suite (L-49); comes back when the gate's pytest line is above 30 s as the median of 3 runs, or a time box overruns on the gate (ADR-26, decision 3), whichever comes first
@@ -129,6 +113,28 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-02
 
 ## Done
+
+### B-94 The workflow `red` task takes parametrized test ids and reports a collection error as red
+- kind: tooling
+- trigger: the change fix-red-and-guard-commands (light lane, wave 6 of the grooming plan of 2026-12-02); its R-06 condition fired at close-spec-gaps (a red run met a module that failed at import)
+- estimate: small, $4-8, 10-25 min; `scripts/flow_red.py` and its tests (a guard and gate script: the Lead's lane)
+- origin: add-task-notifications, BUILD, 2026-11-29 (a process finding at G2)
+- why: in add-task-notifications the Lead checked failures by hand four times: a node id such as `test_x[= -1-watch_interval_seconds]` is split by the shell into several arguments, and a test module that fails at collection (a new module not written yet, the usual red for a new module) aborts the whole red run, so every other id reads "no test ran"; read the ids from a file or quote them, and count a collection error with the expected import failure as red for each id of that module
+- added: 2026-11-29
+- closed: dropped: done in the light lane as fix-red-and-guard-commands, not through an OpenSpec change; its fix is the commit below (ids from `@FILE`; a module that fails at import is red and is given by its path, since pytest cannot run a node id inside it)
+- commits: 25a544e2a0d7b0d2cfbdbca643e6236da8cb1b8c
+- date: 2026-12-02
+
+### B-84 Allow `git ls-files` and `pytest --collect-only` in the maker guard
+- kind: tooling
+- trigger: the change fix-red-and-guard-commands (light lane, wave 6 of the grooming plan of 2026-12-02), or parked at the grooming after R-06 (L-49; its trigger fired at about one denied call per test-engineer run, but the denied forms were chained reads, heredoc appends and `ruff` without the in-lane options, not this item's two commands); comes back when a change's test-engineer runs average more than two denied calls each, whichever comes first
+- estimate: small, $2-5, 10-20 min; a guard script change (Lead lane) and its tests
+- origin: review-test-suite (TE-F04, question Q2; the user: not now), 2026-11-28
+- why: the hook denied 26 Bash calls in six test-engineer runs; B-74 first gives the agent working replacements, and widening a security guard is worth it only if denials stay
+- added: 2026-11-28
+- closed: dropped: done in the light lane as fix-red-and-guard-commands, not through an OpenSpec change; its fix is the commit below
+- commits: 25a544e2a0d7b0d2cfbdbca643e6236da8cb1b8c
+- date: 2026-12-02
 
 ### B-106 A devops engineer on the team: its agent definition and skill
 - kind: tooling

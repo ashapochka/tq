@@ -2,13 +2,13 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-02,
-at the CLOSE of add-devops-engineer.
+at the light-lane commit of fix-red-and-guard-commands.
 
 ## At a glance
 
-- **Next:** fix-red-and-guard-commands, then shorten-lock-waits, in the light lane; then the team's records and reach (wave 7) and
+- **Next:** shorten-lock-waits, in the light lane; then the team's records and reach (wave 7) and
   the Lead's and the gate's speed (wave 8).
-- **To do:** 8 changes, $83-183 and 235-530 minutes from G1 to G2, PROPOSE not included.
+- **To do:** 7 changes, $77-170 and 215-485 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 2 items (B-115, B-116), both until build-notifier's notices have been used.
 - **Watch:** the gate's `pytest --cov` run is about 16-30 s on parallel workers (ADR-26);
@@ -57,8 +57,8 @@ adds product items when they come.
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 21 | fix-red-and-guard-commands | B-94, B-84 | next | small | 6-13 | 20-45 | The `red` task reports a module that fails at import as red and takes parametrized ids; the maker guard allows `git ls-files` and `pytest --collect-only`. Lanes since ADR-31: the `red` task (`flow_red.py`, a check script) is the devops engineer's, its first ops run; the guard is the Lead's |
-| 22 | shorten-lock-waits | B-118 | planned | small | 3-8 | 15-30 | The storage and task-ID scenarios' real 6-second lock waits shortened or merged, so the QA pack nears QS-11's 150 s |
+| 21 | fix-red-and-guard-commands | B-94, B-84 | done (2026-12-02, 25a544e) | small | 6-13 | 20-45 | The `red` task reports a module that fails at import as red and takes parametrized ids; the maker guard allows `git ls-files` and `pytest --collect-only`. Lanes since ADR-31: the `red` task (`flow_red.py`, a check script) is the devops engineer's, its first ops run; the guard is the Lead's |
+| 22 | shorten-lock-waits | B-118 | next | small | 3-8 | 15-30 | The storage and task-ID scenarios' real 6-second lock waits shortened or merged, so the QA pack nears QS-11's 150 s |
 
 ## Wave 7: the team's records and reach
 
@@ -103,6 +103,12 @@ about 67% at R-07, and the gate's pytest run reached a 30.3 s median.
 
 The latest first. Earlier entries, from 2026-11-27 on, are in the versions of this file at
 commits d68597a and 76bd701 (`git show 76bd701:PLAN.md`).
+
+- 2026-12-02, fix-red-and-guard-commands done in the light lane (25a544e; the devops
+  engineer's first ops runs, two code reviews, 5 findings fixed); B-94 narrowed by the
+  review's F-01: pytest cannot run a node id inside a module that fails at import, so such
+  a module is given by its path and the `red` task says so; shorten-lock-waits next; no
+  backlog item added.
 
 - 2026-12-02, CLOSE of add-devops-engineer: done (5914d7e; $26.06 against $28-48, 34 min
   against 80-150; ADR-31 accepted, RK-26 to RK-28 in the register; the spec reviewer
