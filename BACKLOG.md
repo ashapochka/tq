@@ -96,14 +96,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: B-92's 60-second cap on one command makes the watch-loop scenarios (QA-127 to QA-129, about 3.5 minutes of the pack) and QA-153 (65 s) wait on real due times; the installed `tq` reads the real clock, so a runner directive cannot move it without a product hook or a tool that fakes time for a process; `@env XDG_DATA_HOME` values (empty, relative) stay refused because they touch the data-home safety rule (L-47), although the runner's `HOME` is a sandbox; added at improve-qa-runner (QA run R-30): the toast's title and text are not visible to a scenario (the fake `powershell.exe` could echo its input where the runner can read it), expected output cannot name a run of n digits (QA-171 to QA-173 check `#<ANY>`), and QA-174 and QA-175 wait 62 s each on the real clock
 - added: 2026-11-30
 
-### B-103 Start-up of `tq watch --once` is above RK-01's 45 ms trigger: re-measure the installed command and decide
-- kind: decision
-- trigger: the change check-hook-startup (wave 3 of the grooming plan of 2026-12-01)
-- estimate: small, $3-8, 10-25 min; ADR-14's spike method (installed command, 50 runs, median and p95), then RK-01's planned answer (lazy-import `cli.capture`) or a new threshold
-- origin: G2 of polish-cli-wording, 2026-12-01 (RK-01)
-- why: the Lead's check during polish-cli-wording measured `tq watch --once` at a median of 62 ms in the working tree and 71 ms at HEAD, by a quicker method than ADR-14's spike (which measured 37.8 ms at add-task-notifications); both are above RK-01's 45 ms trigger and near QS-06's 50 ms for the prompt hook (B-07), so either the method differs or start-up grew in the changes since; measure the installed command as the spike did, and lazy-import `cli.capture` if the median is above 45 ms
-- added: 2026-12-01
-
 ### B-104 Reads that take the write lock: `tq 3` and purge's listing wait for a busy database where `tq list` does not
 - kind: code
 - trigger: the change polish-task-id-form (wave 3 of the grooming plan of 2026-12-01), or the next change that touches `storage/connection.py` or `TaskStore.find`, or a defect of `tq <ID>` failing as busy, whichever comes first
@@ -145,6 +137,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-01
 
 ## Done
+
+### B-103 Start-up of `tq watch --once` is above RK-01's 45 ms trigger: re-measure the installed command and decide
+- kind: decision
+- trigger: the change check-hook-startup (wave 3 of the grooming plan of 2026-12-01)
+- estimate: small, $3-8, 10-25 min; ADR-14's spike method (installed command, 50 runs, median and p95), then RK-01's planned answer (lazy-import `cli.capture`) or a new threshold
+- origin: G2 of polish-cli-wording, 2026-12-01 (RK-01)
+- why: the Lead's check during polish-cli-wording measured `tq watch --once` at a median of 62 ms in the working tree and 71 ms at HEAD, by a quicker method than ADR-14's spike (which measured 37.8 ms at add-task-notifications); both are above RK-01's 45 ms trigger and near QS-06's 50 ms for the prompt hook (B-07), so either the method differs or start-up grew in the changes since; measure the installed command as the spike did, and lazy-import `cli.capture` if the median is above 45 ms
+- added: 2026-12-01
+- closed: change 2026-12-02-check-hook-startup
+- commits: 4221ef1b1dd32e81ed448f3c39f4becbeeb7cedd
+- date: 2026-12-02
 
 ### B-102 Two small wording leftovers of polish-cli-wording: the piped empty title answer and the priority refusal's quotes
 - kind: spec
