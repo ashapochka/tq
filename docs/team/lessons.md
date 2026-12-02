@@ -507,3 +507,19 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - evidence: the user asked "what are you doing while waiting on the other agents or test runs", and the Lead answered that it had mostly been waiting for notifications, since the QA guard forbids changes outside `qa/` while QA runs; the user then said: "in general try to parallelize work yours and agents, when idle do exploration for next changes and other research on the backlog to better estimate the scopes, sketch the plans and decisions, identify the interdependencies and boundaries"; in close-spec-gaps and polish-task-id-form each full QA pass took about 12 minutes and each review round about 4, during which the Lead mostly waited; to reproduce on a new project: while agents or long runs work, the Lead drafts in a scratch area what the running work does not guard; measure at R-08: the Lead's idle waits per change (from the transcripts' timestamps) and how often a draft made in a wait was used
 - applied in:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting agents: never idle while agents or long runs work)
+
+## L-55 Stop each time box when its run reports
+- kind: user-correction
+- status: trial until R-08
+- since: 2026-12-02, the VERIFY of speed-up-qa
+- evidence: the Lead started a `sleep 600` timer with every agent run (L-40) but never stopped one when its run reported, so each one ran on and later woke the Lead with a "time box ended" notice for a run long finished, and the Lead answered each; the user said: "you seem to run time boxes without control that the agent you time boxed already finished and you are waiting on an empty time box for no reason"; to reproduce on a new project: when an agent run reports, stop its timer in the same turn (the harness's stop-task tool on the timer's shell ID); measure at R-08: stale time-box notices per change (from the transcripts)
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting agents, the time-box rule: stop the timer when its run reports)
+
+## L-56 Report a long run's status about every 3 minutes
+- kind: user-correction
+- status: trial until R-08
+- since: 2026-12-02, the VERIFY of speed-up-qa
+- evidence: during the review reruns of speed-up-qa the Lead went quiet for minutes at a time while agents, gate runs and QA packs worked, and the user saw nothing until a run reported; the user said: "also when you run long-running tasks make sure to regularly reports their statuses"; to reproduce on a new project: keep one short status timer (`sleep 180` in the background) for all the work in flight, and when it ends post one line (what runs, for how long, what comes next) and start the next, stopping it when the last run ends; measure at R-08: the longest silent stretch per change while a run works (from the transcripts)
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting agents, the time-box rule: a status line about every 3 minutes)

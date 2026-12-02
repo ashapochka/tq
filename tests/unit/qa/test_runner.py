@@ -286,11 +286,19 @@ def results(*statuses: str) -> list[Result]:
 
 
 def test_the_summary_counts_each_status_and_lists_the_problems() -> None:
-    text, code = summarize(results("PASS", "PASS", "KNOWN", "FAIL"))
+    text, code = summarize(results("PASS", "PASS", "KNOWN", "FAIL"), 3.0)
     assert "2 passed" in text
     assert "1 known" in text
     assert "1 failed" in text
     assert code == 1
+
+
+@pytest.mark.parametrize(("seconds", "shown"), [(142.0, "142"), (141.6, "142"), (0.2, "0")])
+def test_the_summary_line_ends_with_the_time_in_whole_seconds(seconds: float, shown: str) -> None:
+    text, _ = summarize(results("PASS", "KNOWN"), seconds)
+    assert (
+        text.splitlines()[-1] == f"2 scenarios: 1 passed, 1 known, 0 failed, 0 fixed? in {shown} s"
+    )
 
 
 @pytest.mark.parametrize(
@@ -305,7 +313,7 @@ def test_the_summary_counts_each_status_and_lists_the_problems() -> None:
 def test_only_failures_and_unexpected_fixes_make_the_run_fail(
     statuses: tuple[str, ...], code: int
 ) -> None:
-    assert summarize(results(*statuses))[1] == code
+    assert summarize(results(*statuses), 1.0)[1] == code
 
 
 def test_a_parallel_group_that_times_out_fails_the_scenario(tq: Path, tmp_path: Path) -> None:

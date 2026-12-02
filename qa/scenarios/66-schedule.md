@@ -107,20 +107,16 @@ $ tq list
 No tasks.
 
 ## QA-191 A task reminded before a reschedule is reminded again at its new due time, and not before [watch, due]
-- origin: R-32, reschedule-and-duplicate (task-reminders, "A rescheduled task is reminded at its new due time", "A rescheduled task is not reminded before its new due time" and "Each task is reminded once" (modified)). Waits about three minutes: 62 seconds for the first reminder; then the reschedule to two minutes ahead, checked at once (the task is not due yet: its due time is more than a minute away); then a 124-second wait. The reschedule is two minutes ahead, not one, so the check straight after it cannot fall on the due minute
+- origin: R-32, reschedule-and-duplicate (task-reminders, "A rescheduled task is reminded at its new due time", "A rescheduled task is not reminded before its new due time" and "Each task is reminded once" (modified)). Moves the clock (`@advance`): 62 seconds for the first reminder; then the reschedule to two minutes ahead of the moved clock, checked at once (the task is not due yet: its due time is more than a minute away); then 124 seconds more. The reschedule is two minutes ahead, not one, so the check straight after it cannot fall on the due minute
 $ tq add call mom --due +1m
 added #1  call mom  (due <TIME>)
-@lock 62
-$ tq when 2099-01-01 09:00
-Thu 1 Jan 2099 09:00
+@advance 62
 $ tq watch --once
 due #1  call mom  (<TIME>)
 $ tq 1 --due +2m
 rescheduled #1  call mom  (due <TIME>)
 $ tq watch --once
-@lock 124
-$ tq when 2099-01-01 09:00
-Thu 1 Jan 2099 09:00
+@advance 124
 $ tq watch --once
 due #1  call mom  (<TIME>)
 $ tq watch --once

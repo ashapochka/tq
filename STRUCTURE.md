@@ -99,7 +99,9 @@ roles are agents listed in `docs/team/roster.md`.
 - `scripts/`: project tools, held to the same gates as the product.
 - `scripts/qa_run.py`: the QA runner; every scenario gets a throwaway data directory.
 - `scripts/qa_lib/`: the QA runner's library, with the builders of old database versions
-  (`scripts/qa_lib/old_database.py`) that the upgrade tests use too.
+  (`scripts/qa_lib/old_database.py`) that the upgrade tests use too, and the fake clock
+  (`scripts/qa_lib/clock_shim.py`) that the runner copies into its own install of `tq`
+  (ADR-28).
 - `scripts/review_diff.py`: writes a change's diff for the reviewers, and later only the diff since that review.
 - `scripts/agent_costs.py`: harvests agent runs into the cost ledger and the work records, and reports costs and work per backlog item.
 - `scripts/team_lib/`: the cost tool's library (transcripts, prices, ledger, work records with their grammar and report cells, the shared CSV file helper).
@@ -123,4 +125,5 @@ roles are agents listed in `docs/team/roster.md`.
 - `.gitignore`: what git ignores.
 
 Not tracked and not described: .venv (the uv environment), the caches (.mypy_cache, .pytest_cache,
-.ruff_cache, `__pycache__`), .coverage, and .git.
+.ruff_cache, `__pycache__`), .coverage, .codegraph (a local code-index tool's folder, ignored
+in `.gitignore`), and .git.

@@ -56,9 +56,14 @@ def _input_directive(
 
 
 def _run_directive(name: str, value: str, pending: Pending) -> bool:
-    """Apply ``@lock``, ``@keep-wal`` or ``@signal`` to what is pending; False if it is none."""
+    """Apply ``@lock``, ``@advance``, ``@keep-wal``, ``@tty`` or ``@signal`` to what is pending.
+
+    Returns False if the line is none of them or its value is bad.
+    """
     if name == "lock" and NUMBER.fullmatch(value) and float(value) > 0:
         pending.lock_seconds = float(value)
+    elif name == "advance" and value.isascii() and value.isdigit() and int(value) > 0:
+        pending.clock_offset += int(value)
     elif name == "keep-wal" and not value:
         pending.keep_wal = True
     elif name == "tty" and not value:

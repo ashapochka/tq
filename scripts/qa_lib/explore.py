@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from qa_lib.fake_powershell import take_toasts
 from qa_lib.locations import SandboxError
 from qa_lib.model import Command, Scenario
 from qa_lib.process import run_command
@@ -49,10 +50,11 @@ def explore(scenario: Scenario, tq: Path, workdir: Path, timeout: float) -> list
 def _show(command: Command, tq: Path, root: Path, data: Path, timeout: float) -> list[str]:
     """Run one command and describe what came of it."""
     try:
-        env = build_env(root, data, command.env)
+        env = build_env(root, data, command.env, command.clock_offset)
         code, out, err = run_command(command, tq, env, root, data, timeout)
     except subprocess.TimeoutExpired:
         return [f"[timed out after {timeout:g}s]"]
     except SandboxError as error:
         return [f"[{error}]"]
-    return [*out, *(f"! {line}" for line in err), f"[exit {code}]"]
+    toast = (f"~ {line}" for line in take_toasts(root / "bin"))
+    return [*out, *(f"! {line}" for line in err), *toast, f"[exit {code}]"]

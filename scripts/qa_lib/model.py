@@ -27,6 +27,8 @@ class Command:
     signal: str | None = None  # @signal NAME N: one of the names in directives.SIGNALS
     signal_after: float = 0.0  # ... and N
     tty: bool = False  # @tty: standard input is a terminal
+    clock_offset: int = 0  # seconds of @advance in force: the fake clock runs this far ahead
+    expected_toast: list[str] = field(default_factory=list)  # ~ lines
 
 
 @dataclass
@@ -63,4 +65,5 @@ class Pending:
     signal: str | None = None
     signal_after: float = 0.0
     tty: bool = False
+    clock_offset: int = 0  # the sum of @advance so far; it lasts until the next heading
     env: dict[str, str] = field(default_factory=dict)  # lasts until the next heading

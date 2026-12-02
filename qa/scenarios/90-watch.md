@@ -1,14 +1,15 @@
 # Watch: reminders, the quick check and the command line
 
 Scenarios for `tq watch` (the loop), `tq watch --once` (one check for a shell prompt) and the
-command's options. The reminder scenarios use due times a minute ahead (`--due +1m`) and wait
-for them with a `@lock` on `tq when` (the next command starts only once the lock is released,
-so the due times have passed by then; the runner caps a single command at 60 seconds, so the
-wait is the only long step). The timing is set so that every due task is reminded by a check
-that runs before the run ends: a due time is at most 60 seconds after the last add, and the
-checks come every 30 seconds. The Windows notification (`--toast`) is not in the pack: it
-would show a real notification each run, and `@env PATH` cannot hide the real
-`powershell.exe`.
+command's options. The reminder scenarios use due times a minute ahead (`--due +1m`) and move
+the clock past them with `@advance` (ADR-28), so they take about a second each. QA-127 alone
+waits on the real clock: its point is the loop's 30-second rhythm with real sleeps, so it is in
+the slow set (tag `real-clock`). It waits with a `@lock` on `tq when` (the next command starts
+only once the lock is released; the runner caps a single command at 60 seconds), timed so that
+every due task is reminded by a check before the run ends: a due time is at most 60 seconds
+after the last add, and the checks come every 30 seconds. The Windows notification (`--toast`)
+is checked only through `@fake-powershell`, whose `~` lines show its title and text; the real
+`powershell.exe` would show a real notification each run.
 
 ## QA-118 Watch help names its options [watch, args]
 - origin: R-24, specs task-reminders (`tq watch --help` lists `--once` and `--toast`), program-help
@@ -80,7 +81,7 @@ $ tq watch
 ! <BLANK>
 [exit 0]
 
-## QA-127 The watch loop reminds each due task once, in due order [watch, due]
+## QA-127 The watch loop reminds each due task once, in due order [watch, due, real-clock]
 - origin: R-24, specs task-reminders (checks at start and every 30 seconds; a reminder line per task that has come due; `[high]` and `[low]` after the title; done, removed and undated tasks are not reminded; each task once, earliest due first, lowest ID first for equal times). Waits 30 seconds with a `@lock` on `tq when`, so the start check finds the first tasks due and the check 30 seconds later the rest; then runs 45 seconds
 $ tq add call mom --due +1m
 added #1  call mom  (due <TIME>)
@@ -114,7 +115,7 @@ $ tq list --done
 #4  -  <TIME>  tidy desk
 
 ## QA-128 A quick check waits out a busy database, then reminds each task once [watch, due, storage]
-- origin: R-24, specs task-reminders (a quick check on a busy database prints nothing, exits 0 within a second; the task is reminded by a later check; a reminded task is not reminded again after done, undo, rm or restore; a restored task that came due in the bin is reminded). Waits 62 seconds
+- origin: R-24, specs task-reminders (a quick check on a busy database prints nothing, exits 0 within a second; the task is reminded by a later check; a reminded task is not reminded again after done, undo, rm or restore; a restored task that came due in the bin is reminded). Moves the clock 62 seconds ahead (`@advance`); the busy database is a real 4-second lock
 $ tq add call mom --due +1m
 added #1  call mom  (due <TIME>)
 $ tq add pay rent -p high --due +1m
@@ -125,9 +126,7 @@ $ tq add shred --due +1m
 added #4  shred  (due <TIME>)
 $ tq rm 4
 removed #4  shred  (restore with: tq restore 4)
-@lock 62
-$ tq when 2099-01-01 09:00
-Thu 1 Jan 2099 09:00
+@advance 62
 @lock 4
 @signal INT 1
 $ tq watch --once
@@ -152,14 +151,12 @@ $ tq watch --once
 due #4  shred  (<TIME>)
 
 ## QA-129 A quick check whose output is closed stops quietly, and its reminders count as given [watch, errors]
-- origin: R-24, specs failure-reporting (a watch cut off by a closed pipe exits 141 with nothing on standard error and counts its reminders as given; a second check prints nothing). Waits 62 seconds
+- origin: R-24, specs failure-reporting (a watch cut off by a closed pipe exits 141 with nothing on standard error and counts its reminders as given; a second check prints nothing). Moves the clock 62 seconds ahead (`@advance`)
 $ tq add call mom --due +1m
 added #1  call mom  (due <TIME>)
 $ tq add pay rent --due +1m
 added #2  pay rent  (due <TIME>)
-@lock 62
-$ tq when 2099-01-01 09:00
-Thu 1 Jan 2099 09:00
+@advance 62
 @stdout-closed
 $ tq watch --once
 [exit 141]
@@ -198,32 +195,33 @@ $ tq watch
 [exit 1]
 
 ## QA-174 A quick check with --toast prints the due tasks, and its notification succeeds [watch, due]
-- origin: R-30, specs task-reminders (watch can show a Windows notification for a check that reminds a task; the due lines are still printed; exit 0). `@fake-powershell` puts a fake `powershell.exe` that succeeds first on PATH, so the scenario sees the notification attempt only as "no failure line": the title and text are not visible black-box. Waits 62 seconds on `tq when`, so both tasks are due at the check
+- origin: R-30, specs task-reminders (watch can show a Windows notification for a check that reminds a task; the due lines are still printed; exit 0). `@fake-powershell` puts a fake `powershell.exe` that succeeds first on PATH; its `~` lines pin the notification's title (`tq: 2 tasks due`) and one text line per task in the order of the due lines, as the spec words them. Moves the clock 62 seconds ahead (`@advance`), so both tasks are due at the check; the second check reminds nothing, so no notification
 @db new
 @fake-powershell
 $ tq add call mom --due +1m
 added #1  call mom  (due <TIME>)
 $ tq add pay rent --due +1m
 added #2  pay rent  (due <TIME>)
-@lock 62
-$ tq when 2099-01-01 09:00
-Thu 1 Jan 2099 09:00
+@advance 62
 $ tq watch --once --toast
 due #1  call mom  (<TIME>)
 due #2  pay rent  (<TIME>)
+~ tq: 2 tasks due
+~ #1  call mom
+~ #2  pay rent
 $ tq watch --once --toast
 $ tq watch --once
 
 ## QA-175 A quick check with --toast whose notification fails prints one line and still prints the reminder [watch, errors]
-- origin: R-30, specs task-reminders ("A quick check says when PowerShell fails": the exact line, exit 0, the due line still printed); `@fake-powershell fail` makes the fake exit 1. The second check has nothing new to remind, so it prints nothing and no second failure line. Waits 62 seconds on `tq when`
+- origin: R-30, specs task-reminders ("A quick check says when PowerShell fails": the exact line, exit 0, the due line still printed); `@fake-powershell fail` makes the fake exit 1. The second check has nothing new to remind, so it prints nothing and no second failure line. The fake records what it was asked to show before it fails, so the `~` lines show the attempt. Moves the clock 62 seconds ahead (`@advance`)
 @db new
 @fake-powershell fail
 $ tq add call mom --due +1m
 added #1  call mom  (due <TIME>)
-@lock 62
-$ tq when 2099-01-01 09:00
-Thu 1 Jan 2099 09:00
+@advance 62
 $ tq watch --once --toast
 due #1  call mom  (<TIME>)
+~ tq: 1 task due
+~ #1  call mom
 ! tq watch: could not show a Windows notification (powershell.exe ended with status 1); reminders still print here.
 $ tq watch --once --toast

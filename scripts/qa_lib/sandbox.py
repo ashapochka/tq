@@ -17,7 +17,7 @@ from qa_lib.old_database import build_version_1_database, build_version_2_databa
 from qa_lib.seeding import damage, make_tasks
 
 FORBIDDEN_ENV = {"PATH", "HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME"}
-FORBIDDEN_PREFIXES = ("UV_", "PYTHON")
+FORBIDDEN_PREFIXES = ("UV_", "PYTHON", "QA_")  # QA_: only @advance sets the clock
 NEWER_SCHEMA_VERSION = 1000
 """The user_version of the @db newer database: far above any version tq has made."""
 
@@ -56,11 +56,14 @@ def mnt_location(root: Path) -> Path:
     return Path("/mnt") / f"tq-qa-{root.name}"
 
 
-def build_env(root: Path, data: Path, settings: dict[str, str]) -> dict[str, str]:
-    """The environment for one command: private paths, UTC, then ``settings``.
+def build_env(
+    root: Path, data: Path, settings: dict[str, str], clock_offset: int = 0
+) -> dict[str, str]:
+    """The environment for one command: private paths, UTC, the fake clock, then ``settings``.
 
     The fake-powershell folder ``root / "bin"`` must exist before this runs (call
-    ``add_fake_powershell`` first), or the fake is not put on ``PATH``.
+    ``add_fake_powershell`` first), or the fake is not put on ``PATH``. Above 0,
+    ``clock_offset`` is how many seconds ahead the fake clock runs.
 
     Raises:
         SandboxError: If ``settings`` sets a variable that isolates the sandbox.
@@ -77,6 +80,8 @@ def build_env(root: Path, data: Path, settings: dict[str, str]) -> dict[str, str
     }
     if (root / "bin").is_dir():  # the fake powershell.exe of @fake-powershell
         env["PATH"] = f"{root / 'bin'}:{env['PATH']}"
+    if clock_offset > 0:
+        env["QA_CLOCK_OFFSET_SECONDS"] = str(clock_offset)
     env.update(settings)
     return env
 

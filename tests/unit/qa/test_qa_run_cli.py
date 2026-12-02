@@ -1,9 +1,11 @@
 """Tests of the QA runner's command line, against a fake tq and a temporary qa/ folder."""
 
 import json
+import re
 import stat
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -80,6 +82,93 @@ def test_all_runs_every_scenario_and_known_failures_do_not_fail_the_run(qa, fake
     result = run(qa, fake_tq, "--all")
     assert result.returncode == 0, result.stdout + result.stderr
     assert "3 scenarios: 2 passed, 1 known, 0 failed" in result.stdout
+
+
+def test_the_summary_line_of_a_run_ends_with_its_time_in_seconds(qa, fake_tq) -> None:
+    result = run(qa, fake_tq, "--all")
+    last = result.stdout.strip().splitlines()[-1]
+    assert re.fullmatch(r"3 scenarios: 2 passed, 1 known, 0 failed, 0 fixed\? in \d+ s", last), last
+
+
+def test_the_time_of_a_run_is_the_seconds_the_scenarios_took(
+    qa, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    slow = tmp_path / "slow-tq"
+    slow.write_text(f"#!{sys.executable}\nimport time\ntime.sleep(1.2)\n")
+    slow.chmod(slow.stat().st_mode | stat.S_IEXEC)
+    qa_run.main(["--qa-dir", str(qa), "--tq", str(slow), "--ids", "QA-002"])
+    last = capsys.readouterr().out.strip().splitlines()[-1]
+    assert re.search(r" in [12] s$", last), last
+
+
+def test_the_time_of_a_run_does_not_count_the_install(
+    qa, fake_tq, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def slow_install(repo: Path, root: Path) -> Path:
+        time.sleep(2.0)
+        return fake_tq
+
+    monkeypatch.setattr(qa_run, "install_tq", slow_install)
+    qa_run.main(["--qa-dir", str(qa), "--repo", str(tmp_path), "--ids", "QA-002"])
+    last = capsys.readouterr().out.strip().splitlines()[-1]
+    assert re.search(r" in [01] s$", last), last
+
+
+def test_a_slow_section_that_is_not_a_list_exits_2_without_a_traceback(
+    qa, fake_tq, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (qa / "areas.json").write_text(json.dumps({**AREAS, "slow": "x"}))
+    status = qa_run.main(["--qa-dir", str(qa), "--tq", str(fake_tq), "--all"])
+    assert status == 2
+    assert capsys.readouterr().err == f"qa_run: {qa / 'areas.json'}: 'slow' must be a list\n"
+
+
+def test_an_areas_file_that_is_not_json_exits_2_without_a_traceback(
+    qa, fake_tq, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (qa / "areas.json").write_text('{"paths": {},}')
+    status = qa_run.main(["--qa-dir", str(qa), "--tq", str(fake_tq), "--all"])
+    assert status == 2
+    assert capsys.readouterr().err.startswith(f"qa_run: {qa / 'areas.json'}: not valid JSON: ")
+
+
+@pytest.mark.parametrize("mode", ["--since", "--pack"])
+def test_an_unknown_revision_exits_2_before_installing(
+    qa, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys, mode: str
+) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "a.txt").write_text("1")
+    git(repo, "init", "-q")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-qm", "first")
+
+    def fail_install(repo: Path, root: Path) -> Path:
+        pytest.fail("install_tq was called")
+
+    monkeypatch.setattr(qa_run, "install_tq", fail_install)
+    status = qa_run.main(["--qa-dir", str(qa), "--repo", str(repo), mode, "no-such-revision"])
+    assert status == 2
+    assert capsys.readouterr().err.startswith("qa_run: git diff --name-only no-such-revision --: ")
+
+
+def test_a_revision_that_names_a_file_exits_2_before_installing(
+    qa, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys
+) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "a.txt").write_text("1")
+    git(repo, "init", "-q")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-qm", "first")
+
+    def fail_install(repo: Path, root: Path) -> Path:
+        pytest.fail("install_tq was called")
+
+    monkeypatch.setattr(qa_run, "install_tq", fail_install)
+    status = qa_run.main(["--qa-dir", str(qa), "--repo", str(repo), "--since", "a.txt"])
+    assert status == 2
+    assert capsys.readouterr().err.startswith("qa_run: git diff --name-only a.txt --: ")
 
 
 def test_ids_runs_only_the_named_scenarios(qa, fake_tq) -> None:
@@ -182,6 +271,179 @@ def test_the_help_describes_the_list_mode(qa, fake_tq) -> None:
 
 def test_the_usage_in_the_module_docstring_lists_the_list_mode() -> None:
     assert "--list" in (qa_run.__doc__ or "")
+
+
+# --- the slow set and the pack ----------------------------------------------------------------
+
+SLOW_AREAS = {
+    **AREAS,
+    "paths": {**AREAS["paths"], "src/tq/clock/**": ["real-clock"]},
+    "slow": ["real-clock"],
+}
+SLOW_SCENARIO = "## QA-004 Waits [real-clock]\n$ tq echo slow\necho slow\n"
+PROBLEM_PREFIX = "qa_run: "
+
+
+@pytest.fixture
+def slow_qa(qa: Path) -> Path:
+    """The ``qa`` folder with a slow scenario (QA-004) and ``real-clock`` as the slow area."""
+    (qa / "scenarios" / "b.md").write_text(SLOW_SCENARIO)
+    (qa / "areas.json").write_text(json.dumps(SLOW_AREAS))
+    return qa
+
+
+def changed_repo(tmp_path: Path, changed: str) -> Path:
+    """A git repository with one commit, then ``changed`` edited."""
+    repo = tmp_path / "repo"
+    (repo / Path(changed).parent).mkdir(parents=True)
+    (repo / changed).write_text("one")
+    git(repo, "init", "-q")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-qm", "first")
+    (repo / changed).write_text("two")
+    return repo
+
+
+def test_pack_runs_every_scenario_outside_the_slow_set(slow_qa, fake_tq, tmp_path: Path) -> None:
+    repo = changed_repo(tmp_path, "docs/x.md")
+    result = run(slow_qa, fake_tq, "--pack", "HEAD", "--repo", str(repo))
+    assert result.returncode == 0, result.stdout + result.stderr
+    lines = result.stdout.splitlines()
+    assert lines[0] == "selected 3 of 4 scenarios for the pack since HEAD:"
+    assert lines[1:3] == [
+        "  every scenario outside the slow set",
+        "  slow set left out: QA-004 (no change selects real-clock)",
+    ]
+    assert "3 scenarios: 2 passed, 1 known" in result.stdout
+
+
+def test_pack_runs_the_slow_set_when_a_changed_file_selects_it(slow_qa, fake_tq, tmp_path) -> None:
+    repo = changed_repo(tmp_path, "src/tq/clock/x.py")
+    result = run(slow_qa, fake_tq, "--pack", "HEAD", "--repo", str(repo))
+    assert result.returncode == 0, result.stdout + result.stderr
+    lines = result.stdout.splitlines()
+    assert lines[0] == "selected 4 of 4 scenarios for the pack since HEAD:"
+    assert lines[1:3] == [
+        "  every scenario outside the slow set",
+        "  slow set run: QA-004 (a change selects real-clock)",
+    ]
+    assert "4 scenarios: 3 passed, 1 known" in result.stdout
+
+
+def test_pack_without_a_revision_means_head(slow_qa, fake_tq, tmp_path: Path) -> None:
+    repo = changed_repo(tmp_path, "docs/x.md")
+    result = run(slow_qa, fake_tq, "--pack", "--repo", str(repo))
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "selected 3 of 4 scenarios for the pack since HEAD:" in result.stdout
+
+
+def test_pack_uses_the_revision_it_is_given(slow_qa, fake_tq, tmp_path: Path) -> None:
+    repo = changed_repo(tmp_path, "docs/x.md")
+    git(repo, "tag", "base")
+    (repo / "src" / "tq" / "clock").mkdir(parents=True)
+    (repo / "src" / "tq" / "clock" / "x.py").write_text("x")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-qm", "second")
+    result = run(slow_qa, fake_tq, "--pack", "base", "--repo", str(repo))
+    assert "selected 4 of 4 scenarios for the pack since base:" in result.stdout
+    head = run(slow_qa, fake_tq, "--pack", "HEAD", "--repo", str(repo))
+    assert "selected 3 of 4 scenarios for the pack since HEAD:" in head.stdout
+
+
+def test_slow_runs_only_the_slow_set(slow_qa, fake_tq) -> None:
+    result = run(slow_qa, fake_tq, "--slow")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert result.stdout.splitlines()[0] == "selected 1 of 4 scenarios: the slow set (real-clock)"
+    assert "1 scenarios: 1 passed" in result.stdout
+
+
+def test_since_names_the_slow_scenarios_it_leaves_out(slow_qa, fake_tq, tmp_path: Path) -> None:
+    repo = changed_repo(tmp_path, "docs/x.md")
+    result = run(slow_qa, fake_tq, "--since", "HEAD", "--repo", str(repo))
+    assert "selected 1 of 4 scenarios since HEAD:" in result.stdout
+    assert "  slow set left out: QA-004 (no change selects real-clock)" in result.stdout
+
+
+def test_all_and_ids_run_a_slow_scenario_like_any_other(slow_qa, fake_tq) -> None:
+    assert "4 scenarios: 3 passed, 1 known" in run(slow_qa, fake_tq, "--all").stdout
+    assert "1 scenarios: 1 passed" in run(slow_qa, fake_tq, "--ids", "QA-004").stdout
+
+
+@pytest.mark.parametrize("other", ["--all", "--slow", "--list"])
+def test_pack_cannot_be_combined_with_another_mode(qa, fake_tq, other: str) -> None:
+    result = run(qa, fake_tq, "--pack", other)
+    assert result.returncode == 2
+    assert "not allowed with argument" in result.stderr
+
+
+def test_the_help_describes_the_pack_and_slow_modes(qa, fake_tq) -> None:
+    text = " ".join(run(qa, fake_tq, "--help").stdout.split())
+    assert (
+        "run every scenario but the slow set, and the slow set if the files changed since "
+        "REV select it"
+    ) in text
+    assert "run only the slow set: the scenarios that wait on the real clock" in text
+
+
+def test_the_usage_in_the_module_docstring_lists_the_pack_and_slow_modes() -> None:
+    doc = qa_run.__doc__ or ""
+    assert "--pack" in doc
+    assert "--slow" in doc
+
+
+PROBLEM_SCENARIOS = (
+    "## QA-010 Slow with a jump [real-clock]\n$ tq echo a\necho a\n"
+    "@advance 62\n$ tq echo b\necho b\n"
+    "## QA-011 Fast with a long lock [list]\n@lock 62\n$ tq echo c\necho c\n"
+)
+PROBLEMS = [
+    "qa_run: QA-010: @advance in a slow scenario (line 5); the slow set runs on the real clock",
+    "qa_run: QA-011: @lock 62 outside the slow set (line 9); use @advance, or a lock of 10 seconds "
+    "or less",
+]
+
+
+def refusal(slow_qa: Path, tmp_path: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    """Run qa_run with no ``--tq`` and a repository that cannot be installed.
+
+    Installing would fail, so a clean exit status of 2 shows the refusal came first.
+    """
+    (slow_qa / "scenarios" / "c.md").write_text(PROBLEM_SCENARIOS)
+    nowhere = tmp_path / "nowhere"
+    nowhere.mkdir()
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), "--qa-dir", str(slow_qa), "--repo", str(nowhere), *args],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+@pytest.mark.parametrize(
+    "mode", [["--all"], ["--pack"], ["--slow"], ["--since", "HEAD"], ["--ids", "QA-001"]]
+)
+def test_every_run_mode_refuses_the_problems_of_the_slow_set_before_installing(
+    slow_qa, tmp_path: Path, mode: list[str]
+) -> None:
+    done = refusal(slow_qa, tmp_path, *mode)
+    assert done.returncode == 2, done.stdout + done.stderr
+    assert done.stderr.splitlines() == PROBLEMS
+    assert done.stdout == ""
+
+
+@pytest.mark.parametrize("mode", [["--list"], ["--check-defects"]])
+def test_list_and_check_defects_do_not_refuse_the_problems(
+    slow_qa, tmp_path: Path, mode: list[str]
+) -> None:
+    done = refusal(slow_qa, tmp_path, *mode)
+    assert done.returncode != 2, done.stdout + done.stderr
+    assert "outside the slow set" not in done.stderr
+    assert "in a slow scenario" not in done.stderr
+
+
+def test_a_run_without_problems_prints_none(slow_qa, fake_tq) -> None:
+    result = run(slow_qa, fake_tq, "--all")
+    assert PROBLEM_PREFIX + "QA-" not in result.stderr
 
 
 def test_explore_on_a_file_without_a_scenario_installs_nothing(qa, tmp_path: Path) -> None:

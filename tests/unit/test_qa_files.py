@@ -19,6 +19,7 @@ from qa_lib.defects import Defect, blocking, parse_defects
 from qa_lib.files import install_tq, load_scenarios
 from qa_lib.model import Scenario, ScenarioError
 from qa_lib.selection import Areas, select
+from qa_lib.slow_set import slow_set_problems
 from support.commit_hashes import CommitExists, commits_problem, git_commit_exists
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -522,6 +523,11 @@ def test_the_real_scenarios_and_areas_are_consistent() -> None:
     assert check_scenarios(scenarios, Areas.load(QA / "areas.json")) == []
 
 
+def test_the_real_slow_set_has_no_problems() -> None:
+    """Boundary guard: passes today."""
+    assert slow_set_problems(load_scenarios(QA), Areas.load(QA / "areas.json")) == []
+
+
 def test_the_real_defect_log_is_consistent() -> None:
     defects = parse_defects((QA / "DEFECTS.md").read_text(encoding="utf-8"))
     problems = check_defects(
@@ -535,9 +541,25 @@ def test_the_real_defect_log_is_consistent() -> None:
 
 
 def tracked_files() -> list[str]:
-    """Every file git tracks, as paths from the repository root."""
-    done = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True)
+    """Every file git tracks or would track (untracked and not ignored), from the repo root."""
+    done = subprocess.run(
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
     return done.stdout.splitlines()
+
+
+def spec_capabilities() -> list[str]:
+    """The capability folders of the specs and of every change in progress (not ``archive``)."""
+    folders = [ROOT / "openspec" / "specs"]
+    changes = ROOT / "openspec" / "changes"
+    folders += [p / "specs" for p in changes.iterdir() if p.is_dir() and p.name != "archive"]
+    return sorted(
+        {p.name for folder in folders if folder.is_dir() for p in folder.iterdir() if p.is_dir()}
+    )
 
 
 def test_every_tracked_file_is_covered_by_areas_json() -> None:
@@ -552,7 +574,7 @@ def test_every_tracked_file_is_covered_by_areas_json() -> None:
 
 def test_every_spec_capability_has_an_entry_in_areas_json() -> None:
     areas = Areas.load(QA / "areas.json")
-    capabilities = sorted(p.name for p in (ROOT / "openspec" / "specs").iterdir() if p.is_dir())
+    capabilities = spec_capabilities()
     assert capabilities, "openspec/specs has no capability"
     assert [name for name in capabilities if name not in areas.capabilities] == []
 
@@ -602,10 +624,14 @@ def test_install_tq_runs_uv_tool_install_in_the_repo_with_private_tool_folders(
     fake.write_text(
         f"#!{sys.executable}\n"
         "import json, os, sys\n"
+        "from pathlib import Path\n"
         f"json.dump({{'args': sys.argv[1:], 'cwd': os.getcwd(),\n"
         "  'tool_dir': os.environ.get('UV_TOOL_DIR'),\n"
         "  'bin_dir': os.environ.get('UV_TOOL_BIN_DIR')},\n"
-        f"  open({str(record)!r}, 'w'))\n",
+        f"  open({str(record)!r}, 'w'))\n"
+        # The installed tool has its one site-packages folder, where the clock shim goes.
+        "tools = Path(os.environ['UV_TOOL_DIR'])\n"
+        "(tools / 'tq' / 'lib' / 'python3.12' / 'site-packages').mkdir(parents=True)\n",
         encoding="utf-8",
     )
     fake.chmod(fake.stat().st_mode | stat.S_IEXEC)

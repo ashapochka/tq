@@ -359,7 +359,7 @@ def test_fixes_steps_run_the_gates_the_qa_pass_and_the_diff_since() -> None:
     steps = fixes_steps("snap", "out.diff")
     assert shape(steps) == [
         ("gates", (*PY, "scripts/run_gates.py")),
-        ("qa scripted pass", (*PY, "scripts/qa_run.py", "--all")),
+        ("qa scripted pass", (*PY, "scripts/qa_run.py", "--pack", "HEAD")),
         ("qa defect check", (*PY, "scripts/qa_run.py", "--check-defects")),
         ("review diff since", (*PY, "scripts/review_diff.py", "since", "snap", "out.diff")),
     ]
@@ -383,7 +383,7 @@ def test_qa_end_steps_compare_with_the_baseline_then_check_the_qa(tmp_path: Path
     steps = qa_end_steps(str(tmp_path))
     assert shape(steps) == [
         ("qa baseline check", ("git", "status", "--short", "--", ".", ":!qa")),
-        ("qa scripted pass", (*PY, "scripts/qa_run.py", "--all")),
+        ("qa scripted pass", (*PY, "scripts/qa_run.py", "--pack", "HEAD")),
         ("qa defect check", (*PY, "scripts/qa_run.py", "--check-defects")),
     ]
     assert steps[1].judge is exit_zero
@@ -393,6 +393,35 @@ def test_qa_end_steps_compare_with_the_baseline_then_check_the_qa(tmp_path: Path
     (tmp_path / "qa-baseline.txt").write_text(" M a.py\n", encoding="utf-8")
     assert steps[0].judge(0, " M a.py\n").summary == "unchanged since the baseline"
     assert steps[0].judge(0, " M b.py\n").summary == "changed since the baseline"
+
+
+def test_qa_end_and_fixes_steps_give_the_base_to_the_pack() -> None:
+    assert (*PY, "scripts/qa_run.py", "--pack", "v1") in [
+        each.argv for each in qa_end_steps("folder", "v1")
+    ]
+    assert (*PY, "scripts/qa_run.py", "--pack", "v1") in [
+        each.argv for each in fixes_steps("snap", "out", "v1")
+    ]
+
+
+def test_main_qa_end_and_fixes_run_the_pack_since_the_given_revision(tmp_path: Path) -> None:
+    (tmp_path / "qa-baseline.txt").write_text("", encoding="utf-8")
+    runner = FakeRunner()
+    end = ["--logs", str(tmp_path / "a"), "qa-end", str(tmp_path), "--since", "base1"]
+    assert main(end, runner) == 0
+    fixes = ["--logs", str(tmp_path / "b"), "fixes", "snap", "out", "--since", "base2"]
+    assert main(fixes, runner) == 0
+    assert (*PY, "scripts/qa_run.py", "--pack", "base1") in runner.argvs
+    assert (*PY, "scripts/qa_run.py", "--pack", "base2") in runner.argvs
+    assert (*PY, "scripts/qa_run.py", "--all") not in runner.argvs
+
+
+def test_main_qa_end_and_fixes_default_the_pack_to_head(tmp_path: Path) -> None:
+    (tmp_path / "qa-baseline.txt").write_text("", encoding="utf-8")
+    runner = FakeRunner()
+    assert main(["--logs", str(tmp_path / "a"), "qa-end", str(tmp_path)], runner) == 0
+    assert main(["--logs", str(tmp_path / "b"), "fixes", "snap", "out"], runner) == 0
+    assert runner.argvs.count((*PY, "scripts/qa_run.py", "--pack", "HEAD")) == 2
 
 
 def test_report_steps_harvest_then_show_the_costs_and_the_watched_paths() -> None:

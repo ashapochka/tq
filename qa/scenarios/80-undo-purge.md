@@ -659,12 +659,12 @@ $ tq list
 #1000  -  -  task 1000
 
 ## QA-171 Undo with a 4400-digit ID gives the unknown-ID error and changes nothing [undo, errors, args]
-- origin: R-30, task-completion ("An ID of thousands of digits is an unknown ID for undo", D-10's case for undo); the digits are made by `<DIGITS:4400>` (a 1 and 4399 zeros). The expected line cannot name the digits (no token for them in expected output), so it checks the start and the end and that exit status is 1
+- origin: R-30, task-completion ("An ID of thousands of digits is an unknown ID for undo", D-10's case for undo); the digits are made by `<DIGITS:4400>` (a 1 and 4399 zeros). The expected line names the same digits with `<DIGITS:4400>`, and exit status is 1
 @db tasks 3
 $ tq done 1
 done #1  task 1
 $ tq undo <DIGITS:4400>
-! tq: There is no task #<ANY>.
+! tq: There is no task #<DIGITS:4400>.
 [exit 1]
 $ tq list --done
 #1  -  <TIME>  task 1
@@ -675,7 +675,7 @@ $ tq list --done
 $ tq rm 1
 removed #1  task 1  (restore with: tq restore 1)
 $ tq purge --yes 1 <DIGITS:4400>
-! tq: There is no task #<ANY>.
+! tq: There is no task #<DIGITS:4400>.
 [exit 1]
 $ tq list --bin
 #1  -  <TIME>  task 1
@@ -688,7 +688,7 @@ removed #1  task 1  (restore with: tq restore 1)
 @tty
 @stdin y
 $ tq purge <DIGITS:4400>
-! tq: There is no task #<ANY>.
+! tq: There is no task #<DIGITS:4400>.
 [exit 1]
 $ tq list --bin
 #1  -  <TIME>  task 1

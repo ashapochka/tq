@@ -5,9 +5,9 @@ Usage: ``uv run python scripts/flow.py [--logs DIR] <task> ...``
     red <test-fp-dir> <code-fp-dir> [--passing ID]... ID...
     green <code-fp-dir> [--save-test TEST-FP-DIR]
     verify <base> <out-dir>
-    fixes <snapshot> <out>
+    fixes <snapshot> <out> [--since REV]
     qa-start <dir> [--all | --since REV | --change NAME]
-    qa-end <dir>
+    qa-end <dir> [--since REV]
     report <change> <base> [--session ID]
 
 Exit 0 when every step is ok, 1 when a step is not, 2 on a usage error.
@@ -43,9 +43,14 @@ FINGERPRINT = (*PY, "scripts/lane_fingerprint.py")
 GATES = (*PY, "scripts/run_gates.py")
 QA_RUN = (*PY, "scripts/qa_run.py")
 COSTS = (*PY, "scripts/agent_costs.py")
+REVIEW_DIFF = (*PY, "scripts/review_diff.py")
 GIT_STATE = ("git", "status", "--short", "--", ".", ":!qa")
+UNTRACKED = ("git", "ls-files", "--others", "--exclude-standard")
 DEFECT_CHECK = Step("qa defect check", (*QA_RUN, "--check-defects"), show_all)
-QA_ALL = Step("qa scripted pass", (*QA_RUN, "--all"), exit_zero, stop=False)  # report, go on
+
+
+def _qa_pack(since: str) -> Step:  # the QA pack (ADR-28): a failure is reported, the task goes on
+    return Step("qa scripted pass", (*QA_RUN, "--pack", since), exit_zero, stop=False)
 
 
 def _fingerprint(action: str, lane: str, folder: str) -> Step:
@@ -71,39 +76,36 @@ def green_steps(code_fp: str, save_test: str | None) -> tuple[Step, ...]:
 
 def verify_steps(base: str, out_dir: str) -> tuple[Step, ...]:
     """Write the review diff and list the architecture candidates."""
-    diff = (*PY, "scripts/review_diff.py", "full", base, f"{out_dir}/review.diff")
+    diff = (*REVIEW_DIFF, "full", base, f"{out_dir}/review.diff")
     return (
         Step("review diff", (*diff, f"{out_dir}/review.snap"), exit_zero),
         Step("architecture candidates", (*PY, "scripts/architecture_candidates.py"), triggers),
     )
 
 
-def fixes_steps(snapshot: str, out: str) -> tuple[Step, ...]:
-    """After fixes: the gates, the QA pass, the defect check and the diff since the snapshot."""
+def fixes_steps(snapshot: str, out: str, since: str = "HEAD") -> tuple[Step, ...]:
+    """After fixes: the gates, the QA pack, the defect check and the diff since the snapshot."""
     return (
         Step("gates", GATES, exit_zero),
-        QA_ALL,
+        _qa_pack(since),
         DEFECT_CHECK,
-        Step(
-            "review diff since", (*PY, "scripts/review_diff.py", "since", snapshot, out), exit_zero
-        ),
+        Step("review diff since", (*REVIEW_DIFF, "since", snapshot, out), exit_zero),
     )
 
 
 def qa_start_steps(folder: str, scope: tuple[str, ...]) -> tuple[Step, ...]:
     """Save the baseline of the working tree, then run the QA pass over ``scope``."""
-    baseline = save_to(Path(folder) / "qa-baseline.txt")
     return (
-        Step("qa baseline", GIT_STATE, baseline),
+        Step("qa baseline", GIT_STATE, save_to(Path(folder) / "qa-baseline.txt")),
         Step("qa scripted pass", (*QA_RUN, *scope), show_all),
     )
 
 
-def qa_end_steps(folder: str) -> tuple[Step, ...]:
-    """Compare the working tree with the baseline, then run the full QA pass and defect check."""
+def qa_end_steps(folder: str, since: str = "HEAD") -> tuple[Step, ...]:
+    """Compare the working tree with the baseline, then run the QA pack and defect check."""
     return (
         Step("qa baseline check", GIT_STATE, same_as(Path(folder) / "qa-baseline.txt")),
-        QA_ALL,
+        _qa_pack(since),
         DEFECT_CHECK,
     )
 
@@ -116,11 +118,7 @@ def report_steps(change: str, base: str, session: str, watched: Sequence[str]) -
         Step("Lead session cost", (*COSTS, "report", "--run", session), show_all),
         Step("work records", (*COSTS, "work", "--change", change), show_all),
         Step("watched paths changed", ("git", "diff", "--stat", base, "--", *watched), show_all),
-        Step(
-            "watched paths new",
-            ("git", "ls-files", "--others", "--exclude-standard", "--", *watched),
-            show_all,
-        ),
+        Step("watched paths new", (*UNTRACKED, "--", *watched), show_all),
     )
 
 
@@ -148,6 +146,8 @@ def _parser() -> argparse.ArgumentParser:
     scope.add_argument("--all", action="store_true")
     scope.add_argument("--since")
     scope.add_argument("--change")
+    sub["qa-end"].add_argument("--since", default="HEAD")
+    sub["fixes"].add_argument("--since", default="HEAD")
     sub["report"].add_argument("--session")
     return parser
 
@@ -168,11 +168,11 @@ def _steps(args: argparse.Namespace, runner: Runner) -> tuple[Step, ...] | None:
         Path(args.out_dir).mkdir(parents=True, exist_ok=True)
         return verify_steps(args.base, args.out_dir)
     if args.task == "fixes":
-        return fixes_steps(args.snapshot, args.out)
+        return fixes_steps(args.snapshot, args.out, args.since)
     if args.task == "qa-start":
         return qa_start_steps(args.dir, _scope(args, runner))
     if args.task == "qa-end":
-        return qa_end_steps(args.dir)
+        return qa_end_steps(args.dir, args.since)
     folder = project_dir(Path.cwd(), Path.home())
     session = args.session or newest_session(folder)
     if session is None:

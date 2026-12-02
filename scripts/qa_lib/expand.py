@@ -26,11 +26,11 @@ def expand_ranges(text: str) -> str:
     return RANGE.sub(numbers, text)
 
 
-def expand_command(text: str) -> str:
-    """Expand ``<RANGE:a-b>`` and ``<DIGITS:n>`` (a 1 followed by n - 1 zeros) in ``text``.
+def expand_digits(text: str) -> str:
+    """Replace each ``<DIGITS:n>`` with a 1 followed by n - 1 zeros.
 
     Raises:
-        ScenarioError: If a range runs backwards or a digit run is empty.
+        ScenarioError: If a digit run is empty.
     """
 
     def digits(match: re.Match[str]) -> str:
@@ -39,4 +39,13 @@ def expand_command(text: str) -> str:
             raise ScenarioError(f"digits {match.group(0)} needs at least one digit")
         return "1" + "0" * (count - 1)
 
-    return DIGITS.sub(digits, expand_ranges(text))
+    return DIGITS.sub(digits, text)
+
+
+def expand_command(text: str) -> str:
+    """Expand ``<RANGE:a-b>`` and ``<DIGITS:n>`` in ``text``.
+
+    Raises:
+        ScenarioError: If a range runs backwards or a digit run is empty.
+    """
+    return expand_digits(expand_ranges(text))

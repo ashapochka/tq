@@ -5,7 +5,9 @@ sandbox, from outside. The QA engineer (`.claude/agents/qa-engineer.md`, run wit
 `/qa`) keeps this folder up to date; you can also run the scenarios yourself.
 
 ```
-uv run python scripts/qa_run.py --all                 # every scenario
+uv run python scripts/qa_run.py --all                 # every scenario, the slow set included
+uv run python scripts/qa_run.py --pack                # every scenario but the slow set, which runs if the changes since HEAD select it
+uv run python scripts/qa_run.py --slow                # only the slow set: the scenarios that wait on the real clock
 uv run python scripts/qa_run.py --since HEAD~1        # what covers files changed since a commit
 uv run python scripts/qa_run.py --ids QA-001,QA-007   # chosen scenarios
 uv run python scripts/qa_run.py --explore qa/scratch/try.md   # try commands, no checks
@@ -22,7 +24,7 @@ your real tasks are never touched.
 |---|---|
 | `scenarios/*.md` | executable transcripts (format below) |
 | `charters.md` | exploration missions and the corner-case classes to sweep |
-| `areas.json` | which source paths and spec capabilities belong to which areas (scenario tags) |
+| `areas.json` | which source paths and spec capabilities belong to which areas (scenario tags), and which areas form the slow set |
 | `DEFECTS.md` | every defect, from discovery to verified fix |
 | `LOG.md` | one entry per run |
 | `scratch/` | throwaway trials (not committed) |
@@ -47,9 +49,11 @@ your real tasks are never touched.
 @keep-wal                      leave the next command's writes in the write-ahead log, as a crash would
 @signal INT 0.5                send the next command INT (or TERM, HUP, KILL) 0.5 seconds after it starts
 @tty                           the next command's standard input is a terminal; @stdin text is typed into it
+@advance 62                    move the clock 62 seconds ahead for every later command (whole seconds)
 $ tq add buy milk              a command: it must be tq, and it runs without a shell
 added #1  buy milk             expected standard output, one line each
 ! tq: some error               expected standard error ("!" and a space)
+~ tq: 1 task due               expected notification line the fake powershell.exe received (needs @fake-powershell)
 [exit 1]                       expected exit status (default 0; `[exit any]` accepts any status)
 ```
 
@@ -68,8 +72,24 @@ What the directives mean in detail:
 - `@noenter`: the data folder exists (with any `@db`) and has mode `0o600`, so it cannot be
   entered; the runner restores it before cleaning up.
 - `@fake-powershell`: the commands find a fake `powershell.exe` first on `PATH`. It reads
-  its input and exits 0; with `fail` it prints `fake powershell failed` and exits 1. The
-  real one is never reached.
+  its input, records the notification it was asked to show, and exits 0; with `fail` it
+  records it too, then prints `fake powershell failed` and exits 1. The real one is never
+  reached.
+- `~` lines (only with `@fake-powershell`): after a command, the notifications the fake was
+  asked to show while it ran: the title, then each text line; a lone `~` is an empty line. A
+  command with no `~` line expects no notification. A `~` line cannot follow a command run
+  with `@parallel`: a group's notifications are dropped, not checked.
+- `@advance N` (whole seconds, above 0): the runner's own install of `tq` reads a clock that
+  many seconds ahead from the next command on; several add up, and the clock never goes
+  back. `@db` setup runs on the real time. Only the wall clock moves: `@lock`, `@signal` and
+  `tq`'s busy timeout still take real seconds (ADR-28). With `--tq` no clock is installed.
+- The slow set: a scenario tagged with an area listed under `slow` in `areas.json` (today
+  `real-clock`) waits on the real clock, because its point is the real clock (QA-127, the
+  watch loop; QA-153, overdue marking). It runs with `--all`, `--slow`, by ID, or when a
+  changed source file selects its area (never a spec alone); `--since` and `--pack` say when
+  they leave it out. A slow scenario may not use `@advance`, and a scenario outside it may not
+  hold `@lock` above 10 seconds: use `@advance` to let time pass. The runner refuses both
+  before it runs anything.
 - `@env`: a line before the first command applies to every command (and to the `@db` kinds
   that run `tq`: `new`, `tasks N` and `damaged`). A line after a command applies from the
   next command on, and a later line for the same name replaces the earlier one from there.
@@ -90,7 +110,8 @@ What the directives mean in detail:
   has exit status 128 plus the signal's number, as in a shell (INT 130, TERM 143, KILL
   137). Timing depends on the machine, so expect `[exit any]` and check the result with a
   later command.
-- `@lock`, `@keep-wal` and `@signal` cannot apply to a command run with `@parallel`.
+- `@lock`, `@keep-wal` and `@signal` cannot apply to a command run with `@parallel`, and a
+  `~` line cannot follow one.
 - `@tty`: the next command's standard input is a terminal (standard output and error are
   still captured), so `tq` asks its questions; `@stdin` text (with its final new line) is
   typed into it. The input does not end on its own: Ctrl-D, written `\x04`, ends it only at
@@ -101,7 +122,7 @@ What the directives mean in detail:
   trailing space, which editors tend to remove).
 
 In a command, `<RANGE:1-5>` stands for `1 2 3 4 5` and `<DIGITS:4>` for `1000` (a 1 and
-then zeros, n digits in all). An empty output line is written `<BLANK>` (blank lines in the file are ignored). In expected
+then zeros, n digits in all); in expected text, `<DIGITS:4>` matches those same digits. An empty output line is written `<BLANK>` (blank lines in the file are ignored). In expected
 text, `<TIME>` matches a displayed date and time such as `Wed 25 Nov 09:00`,
 `<ANY>` matches any text, `<version>` is the version that `src/tq/config.toml` names, and a
 line `...` matches any number of lines. Nothing printed
@@ -109,14 +130,18 @@ means nothing expected: an unlisted line on standard output or error is a failur
 
 Results: PASS, FAIL, KNOWN (fails, as its `@known` defect says it should) and FIXED?
 (a known scenario passes: remove `@known` and mark the defect fixed). Exit status 1 for FAIL
-or FIXED?.
+or FIXED?. The last line ends with the pass's wall time, the install left out, as `in 189 s`.
 
 ## Run log
 
 `LOG.md` has one entry per QA run, newest last, headed
 `## R-nn YYYY-MM-DD | trigger: <what changed> | commit: <short sha or working-tree>`,
-then what ran, the results and what was added. `tests/unit/test_qa_files.py` checks the
-heading.
+then what ran, the results and what was added. A scripted pass's line copies the runner's
+last line with its time (`in 189 s`), which the team-turnaround measure QS-11 reads.
+The QA engineer runs no whole pass of its own: its entry gives the scripted pass it was given
+(that line with its time) and its by-ID runs (the IDs and the runner's last line). The
+`final --all` and whole-pack lines of entries before R-37 are not a template.
+`tests/unit/test_qa_files.py` checks the heading.
 
 ## Defects
 

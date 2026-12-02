@@ -86,7 +86,9 @@ Each command on the left is denied; the one on the right does the same and is al
    fix is claimed, re-run its scenario: if it passes, remove the known tag and record
    the verification as the QA format describes.
 6. Append one entry to the QA run log in its format.
-7. Finish by running the whole pack to confirm it is green except known scenarios.
+7. Run every scenario you added or changed by ID (the runner's ID option), once more after
+   your last edit. Use no other scenario option of the runner (profile: Scripts, QA runner):
+   the Lead's `qa-end` runs the pack after you.
 
 ## Rules for good QA
 
@@ -94,8 +96,10 @@ Each command on the left is denied; the one on the right does the same and is al
 - A scenario asserts what is right according to the docs. Never write an expectation
   that bakes in a bug; that is what the known tag is for.
 - No flaky scenarios: parallel scenarios check outcomes (every command succeeds, the
-  final state), never an interleaving. Use relative or far-future times, since the
-  clock cannot be controlled.
+  final state), never an interleaving. Use relative or far-future times. To let time
+  pass, use the QA format's clock directive, not a wait; wait on the real clock only in a
+  slow-set scenario, and only when the scenario's point is the real clock (QA format: the
+  slow set).
 - You may suspect a cause, but label it a hypothesis; you cannot confirm it without the
   code.
 - If you find nothing, say so plainly. A padded report is worse than a short one.

@@ -29,6 +29,9 @@ coverage.xml
 .DS_Store
 Thumbs.db
 
+# Local code-index tool's folder (per machine)
+.codegraph/
+
 # Claude Code local settings (personal, not for the repo)
 .claude/settings.local.json
 

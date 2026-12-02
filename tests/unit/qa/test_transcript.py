@@ -429,6 +429,50 @@ def test_a_standard_error_line_with_text_keeps_the_text() -> None:
     assert command.expected_err == ["<ANY> text"]
 
 
+# --- toast lines (design D5) --------------------------------------------------------------------
+
+
+def test_tilde_lines_are_the_expected_toast_of_the_command() -> None:
+    (command,) = parse_one("@fake-powershell\n$ tq list\nout\n~ Title\n~ a line\n~\n").commands
+    assert command.expected_toast == ["Title", "a line", ""]
+    assert command.expected_out == ["out"]
+
+
+def test_a_command_without_tilde_lines_expects_no_toast() -> None:
+    (command,) = parse_one("$ tq list\n").commands
+    assert command.expected_toast == []
+
+
+def test_a_tilde_line_without_fake_powershell_is_refused_with_its_line() -> None:
+    text = "## QA-001 T [x]\n$ tq list\nout\n~ Title\n~ more\n"
+    with pytest.raises(ScenarioError, match=r"t\.md:4: a '~' line needs @fake-powershell"):
+        parse_scenarios(text, "t.md")
+
+
+@pytest.mark.parametrize(
+    "line", ["#<DIGITS:0>", "! <DIGITS:0>", "~ <DIGITS:0>"], ids=["stdout", "stderr", "toast"]
+)
+def test_a_digits_token_of_zero_is_refused_when_the_file_is_read(line: str) -> None:
+    text = f"## QA-001 T [x]\n@fake-powershell\n$ tq list\n{line}\n"
+    with pytest.raises(ScenarioError) as raised:
+        parse_scenarios(text, "t.md")
+    assert str(raised.value) == "t.md:4: digits <DIGITS:0> needs at least one digit"
+
+
+def test_a_bad_digits_token_after_a_valid_one_names_its_line() -> None:
+    text = "## QA-001 T [x]\n$ tq list\n#<DIGITS:4> and #<DIGITS:0>\n"
+    with pytest.raises(ScenarioError) as raised:
+        parse_scenarios(text, "t.md")
+    assert str(raised.value) == "t.md:3: digits <DIGITS:0> needs at least one digit"
+
+
+def test_a_tilde_line_after_a_parallel_command_is_refused() -> None:
+    text = "## QA-001 T [x]\n@fake-powershell\n@parallel 2\n$ tq a\n$ tq b\n~ Title\n"
+    with pytest.raises(ScenarioError) as raised:
+        parse_scenarios(text, "t.md")
+    assert str(raised.value) == "t.md:6: a '~' line cannot follow a command run with @parallel"
+
+
 def test_the_module_docstring_lists_every_directive() -> None:
     for word in (
         "@db",

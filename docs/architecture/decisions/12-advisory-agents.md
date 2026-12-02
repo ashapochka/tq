@@ -49,3 +49,7 @@ it. The guard now asks for any mode it does not know.
 - 2026-11-28 (add-workflow-script, the user's request, L-41): the QA agent's Bash also allows
   one read-only search command (`scripts/guard_search.py`), the same as the makers'. The
   black-box rule stays an instruction: QA never searches or reads the source or the tests.
+- 2026-12-02 (speed-up-qa, ADR-28): the runner now shifts the clock of its own install of
+  `tq` (a start-up shim, never the user's install), so scenarios let time pass with
+  `@advance`; the consequence "QA uses relative times" holds for every scenario outside the
+  small real-clock slow set. QA still runs the installed command as a user would.

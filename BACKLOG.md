@@ -75,7 +75,7 @@ items: which change each one goes to, in what order, and which are parked.
 ### B-110 Cut QA's wall time: no full pack of the QA engineer's own, and the real-time scenarios off the default pass
 - kind: tooling
 - trigger: the change speed-up-qa (wave 5 of the grooming plan of 2026-12-02)
-- estimate: medium, $14-29, 45-90 min; with B-101 and B-111, a decision first on the clock (a test-only clock hook in the product, or a clock-faking tool), then the qa-engineer agent file and the `/qa` command (the QA engineer runs the gaps' scenarios by ID; `qa-end` runs the pack), and in the QA runner a slow set or a fake clock for the scenarios that wait on real time, with its tests
+- estimate: large, $20-38, 70-140 min; with B-111, at PROPOSE of speed-up-qa (the fake clock and slow set combined, and B-101's two runner extras kept in, the user); before: medium, $14-29, 45-90 min; with B-101 and B-111, a decision first on the clock (a test-only clock hook in the product, or a clock-faking tool), then the qa-engineer agent file and the `/qa` command (the QA engineer runs the gaps' scenarios by ID; `qa-end` runs the pack), and in the QA runner a slow set or a fake clock for the scenarios that wait on real time, with its tests
 - origin: retro R-07, 2026-12-02 (the time analysis)
 - why: in the six changes of R-07 the QA engineer's runs took 135 of 403 G1-to-G2 minutes and the scripted passes 113 (17 passes, median 9 min); the QA engineer ran the whole pack itself, which `qa-end` runs again (split-due-expressions: two full passes and a 64-minute run against a 20-minute box); seven scenarios that wait on real time (QA-191, QA-127, QA-128, QA-153, QA-174, QA-129, QA-175: the watch loop, overdue marking, lock waits) take 610 of a full pass's 747 seconds, the median scenario 0.2 s; running them only when the watch, due or storage area changes, or on a fake clock, would take a pass from about 12.5 to about 2.5 minutes; merged from B-101 (Let QA move the clock for the installed `tq`, and set `XDG_DATA_HOME` values): B-92's 60-second cap on one command makes the watch-loop scenarios (QA-127 to QA-129, about 3.5 minutes of the pack) and QA-153 (65 s) wait on real due times; the installed `tq` reads the real clock, so a runner directive cannot move it without a product hook or a tool that fakes time for a process; `@env XDG_DATA_HOME` values (empty, relative) stay refused because they touch the data-home safety rule (L-47), although the runner's `HOME` is a sandbox; added at improve-qa-runner (QA run R-30): the toast's title and text are not visible to a scenario (the fake `powershell.exe` could echo its input where the runner can read it), expected output cannot name a run of n digits (QA-171 to QA-173 check `#<ANY>`), and QA-174 and QA-175 wait 62 s each on the real clock
 - added: 2026-12-02
@@ -126,6 +126,22 @@ items: which change each one goes to, in what order, and which are parked.
 - estimate: medium, $8-16, 25-50 min; a new ADR that supersedes ADR-27's Part A, the sender switched to Pushover's message API (`urllib`, priority 1 so it always sounds), the user key and app token in ADR-27's secret file, healthchecks.io's alerts moved to Pushover or kept on email, and the fake-channel tests carried over
 - origin: the user, 2026-12-02, at choose-notification-channel's G2
 - why: the user accepted ADR-27 "with a note: let the pushover fallback sit in the backlog, let's have the telegram part and healthchecks.io implemented first and see how well they work"; Pushover scored second (118 of 140 against Telegram's 129), strongest on attention (priority 1 always sounds, priority 2 repeats until acknowledged) but a new install at $4.99 for Android, and the user prefers apps already in use
+- added: 2026-12-02
+
+### B-118 Shorten the busy-database scenarios' real lock waits
+- kind: tooling
+- trigger: QS-11's pack target (150 s without the slow set) is judged at the next retro and missed, or the next change that edits `qa/scenarios/30-storage.md` or `67-task-id-form.md`, whichever comes first
+- estimate: small, $3-8, 15-30 min; measure each scenario's time (the runner could print the slowest few), then shorten or merge the `@lock 6` steps where a lock just past `tq`'s busy timeout still shows the refusal, without weakening what each checks
+- origin: speed-up-qa, VERIFY (the Lead's measurement), 2026-12-02
+- why: after ADR-28 the pack without the slow set took 189 s and 181 s against the assumed 150 s of QS-11; about 24 `@lock 6` steps in the storage and task-ID scenarios (real seconds, which the fake clock cannot move: they wait out or exceed `tq`'s busy timeout) account for most of the rest; the median scenario takes 0.2 s
+- added: 2026-12-02
+
+### B-117 Introduce KPIs for the project's development, grounded on quality attribute scenarios
+- kind: tooling
+- trigger: the user asks for the KPIs, or the first retro after speed-up-qa's team-turnaround quality attribute scenarios are accepted in `docs/architecture/drivers.md`, whichever comes first
+- estimate: medium, $8-18, 30-60 min; a short set of KPIs (turnaround, cost per change, escaped defects, QA pass time) with their source in the cost ledger, the estimates record and the QA run log, each grounded where it can be on a quality attribute scenario, and a report of them at retros, likely with B-114's notebooks
+- origin: the user, 2026-12-02, at speed-up-qa's G1
+- why: the user, answering the architect's finding that no driver measures the team's turnaround: "let the architect propose a QA scenario (s) on team turn around measures. Later on we will introduce KPI for the project development and some of them should be grounded on QAS"; folded in from the architect's F-02 at speed-up-qa: the cost ledger (`docs/team/agent-runs.csv`) has no run duration, so a QA-engineer-minutes KPI and the time-box overruns (L-40) can be read only from acceptance reports' free text; `agent_costs.py harvest` could add a `minutes` column from each run transcript's first and last message time, and until then each acceptance report states `QA engineer: N min`
 - added: 2026-12-02
 
 ### B-106 A devops engineer on the team: its agent definition and skill

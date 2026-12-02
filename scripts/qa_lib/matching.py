@@ -1,6 +1,6 @@
 """Compare expected output lines with actual ones.
 
-Expected lines may hold ``<TIME>``, ``<ANY>``, ``<version>`` and ``...``.
+Expected lines may hold ``<TIME>``, ``<ANY>``, ``<version>``, ``<DIGITS:n>`` and ``...``.
 """
 
 from __future__ import annotations
@@ -9,6 +9,8 @@ import re
 import tomllib
 from functools import cache
 from pathlib import Path
+
+from qa_lib.expand import expand_digits
 
 CONFIGURATION = Path(__file__).resolve().parents[2] / "src" / "tq" / "config.toml"
 TIME_PATTERN = r"[A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2}(?: \d{4})? \d{2}:\d{2}"
@@ -49,7 +51,8 @@ def _line_regex(expected: str) -> re.Pattern[str]:
     ``<version>`` becomes the configured version and is matched literally, like any other
     text; ``<TIME>`` and ``<ANY>`` become patterns.
     """
-    parts = re.split(r"(<TIME>|<ANY>)", expected.replace("<version>", _configured_version()))
+    text = expand_digits(expected).replace("<version>", _configured_version())
+    parts = re.split(r"(<TIME>|<ANY>)", text)
     pattern = "".join(
         TIME_PATTERN if part == "<TIME>" else ".*" if part == "<ANY>" else re.escape(part)
         for part in parts

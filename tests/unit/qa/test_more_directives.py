@@ -12,8 +12,9 @@ from pathlib import Path
 
 import pytest
 
-from qa_lib.expand import expand_command
+from qa_lib.expand import expand_command, expand_digits
 from qa_lib.locations import database_path
+from qa_lib.matching import match_lines
 from qa_lib.model import ScenarioError
 from qa_lib.sandbox import build_env, created_under_mnt, data_home, destroy, prepare
 from qa_lib.transcript import parse_scenarios
@@ -390,3 +391,31 @@ def test_a_failing_fake_powershell_exits_one_and_says_so(tq: Path, tmp_path: Pat
     )
     result = run_one(text, tq, tmp_path)
     assert result.status == "PASS", result.message
+
+
+# --- <DIGITS:n> in expected lines and expand_digits (design D6) -------------------------------
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [("<DIGITS:1>", "1"), ("#<DIGITS:4>", "#1000"), ("<DIGITS:2> and <DIGITS:3>", "10 and 100")],
+)
+def test_expand_digits_gives_one_and_zeros(text: str, expected: str) -> None:
+    assert expand_digits(text) == expected
+
+
+def test_expand_digits_refuses_zero_digits() -> None:
+    with pytest.raises(
+        ScenarioError, match=re.escape("digits <DIGITS:0> needs at least one digit")
+    ):
+        expand_digits("<DIGITS:0>")
+
+
+def test_an_expected_line_matches_the_digits_literally() -> None:
+    assert match_lines(["#<DIGITS:4>"], ["#1000"]) is None
+    assert match_lines(["#<DIGITS:4>"], ["#1001"]) is not None
+    assert match_lines(["added #<DIGITS:2>  x"], ["added #10  x"]) is None
+
+
+def test_the_digits_in_an_expected_line_combine_with_the_other_placeholders() -> None:
+    assert match_lines(["<DIGITS:3> <ANY>"], ["100 whatever"]) is None

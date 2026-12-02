@@ -1,14 +1,17 @@
 """Run the QA scenarios against the installed ``tq``, each in its own sandbox.
 
 Usage:
-    uv run python scripts/qa_run.py [--all | --since REV | --ids QA-001,QA-002]
+    uv run python scripts/qa_run.py [--all | --since REV | --pack [REV] | --slow | --ids QA-001]
     uv run python scripts/qa_run.py --explore qa/scratch/try.md
     uv run python scripts/qa_run.py --list
     uv run python scripts/qa_run.py --check-defects
 
 ``--since REV`` (the default, with ``HEAD``) runs the scenarios that cover the files
-changed since REV, plus the smoke set; it prints what it chose and why. The exit
-status is 1 if a scenario fails or a known defect turns out to be fixed.
+changed since REV, plus the smoke set; it prints what it chose and why. ``--pack [REV]``
+runs every scenario outside the slow set (the ones that wait on the real clock), and the
+slow set if the files changed since REV select it; ``--slow`` runs only the slow set. The
+exit status is 1 if a scenario fails or a known defect turns out to be fixed, and 2 for a
+usage error or a scenario the slow set's rules refuse.
 """
 
 from __future__ import annotations
@@ -16,6 +19,7 @@ from __future__ import annotations
 import argparse
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 from qa_lib.defects import blocking, parse_defects
@@ -24,7 +28,14 @@ from qa_lib.files import install_tq, load_scenarios
 from qa_lib.locations import SandboxError
 from qa_lib.model import Scenario, ScenarioError
 from qa_lib.runner import run_scenarios, summarize
-from qa_lib.selection import Areas, git_changed_paths, select
+from qa_lib.selection import (
+    Areas,
+    SelectionError,
+    git_changed_paths,
+    select,
+    select_pack,
+)
+from qa_lib.slow_set import slow_set, slow_set_problems
 from qa_lib.transcript import parse_scenarios
 
 REPO = Path(__file__).resolve().parents[1]
@@ -40,6 +51,19 @@ def main(argv: list[str]) -> int:
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--all", action="store_true", help="run every scenario")
     modes.add_argument("--since", default=None, help="run what covers files changed since REV")
+    modes.add_argument(
+        "--pack",
+        nargs="?",
+        const="HEAD",
+        metavar="REV",
+        help="run every scenario but the slow set, "
+        "and the slow set if the files changed since REV select it",
+    )
+    modes.add_argument(
+        "--slow",
+        action="store_true",
+        help="run only the slow set: the scenarios that wait on the real clock",
+    )
     modes.add_argument("--ids", help="comma-separated scenario IDs")
     modes.add_argument("--explore", type=Path, help="run a scratch scenario and show the results")
     modes.add_argument("--check-defects", action="store_true", help="fail on open crash defects")
@@ -51,7 +75,7 @@ def main(argv: list[str]) -> int:
         if args.list:
             return _list(args.qa_dir)
         return _run(args)
-    except (ScenarioError, SandboxError) as error:
+    except (ScenarioError, SandboxError, SelectionError) as error:
         print(f"qa_run: {error}", file=sys.stderr)
         return 2
 
@@ -102,22 +126,38 @@ def _run(args: argparse.Namespace) -> int:
     if args.explore:
         return _explore(args)
     scenarios = load_scenarios(args.qa_dir)
+    areas = Areas.load(args.qa_dir / "areas.json")
+    problems = slow_set_problems(scenarios, areas)
+    if problems:
+        print("\n".join(f"qa_run: {problem}" for problem in problems), file=sys.stderr)
+        return 2
+    chosen = _choose(args, scenarios, areas)  # before the install: a bad revision fails fast
+    if chosen is None:
+        return 2
     with tempfile.TemporaryDirectory(prefix="qa-run-") as temp:
         work = Path(temp)
         tq = args.tq or install_tq(args.repo, work / "install")
-        chosen = _choose(args, scenarios)
-        if chosen is None:
-            return 2
+        started = time.monotonic()
         results = run_scenarios(chosen, tq, work / "sandboxes", TIMEOUT)
-    text, code = summarize(results)
+        seconds = time.monotonic() - started
+    text, code = summarize(results, seconds)
     print(text)
     return code
 
 
-def _choose(args: argparse.Namespace, scenarios: list[Scenario]) -> list[Scenario] | None:
+def _choose(
+    args: argparse.Namespace, scenarios: list[Scenario], areas: Areas
+) -> list[Scenario] | None:
     """The scenarios to run for the chosen mode, or ``None`` after a usage error."""
     if args.all:
         return scenarios
+    if args.slow:
+        ids = slow_set(scenarios, areas)
+        print(
+            f"selected {len(ids)} of {len(scenarios)} scenarios: "
+            f"the slow set ({', '.join(areas.slow)})"
+        )
+        return [s for s in scenarios if s.id in ids]
     if args.ids:
         wanted = [name.strip() for name in args.ids.split(",") if name.strip()]
         known = {s.id for s in scenarios}
@@ -126,10 +166,12 @@ def _choose(args: argparse.Namespace, scenarios: list[Scenario]) -> list[Scenari
             print(f"qa_run: unknown scenario ID(s): {', '.join(missing)}", file=sys.stderr)
             return None
         return [s for s in scenarios if s.id in wanted]
-    since = args.since or "HEAD"
-    paths = git_changed_paths(args.repo, since)
-    selection = select(paths, scenarios, Areas.load(args.qa_dir / "areas.json"))
-    print(f"selected {len(selection.ids)} of {len(scenarios)} scenarios since {since}:")
+    if args.pack is not None:
+        since, mode, choose = args.pack, "for the pack ", select_pack
+    else:
+        since, mode, choose = args.since or "HEAD", "", select
+    selection = choose(git_changed_paths(args.repo, since), scenarios, areas)
+    print(f"selected {len(selection.ids)} of {len(scenarios)} scenarios {mode}since {since}:")
     print("\n".join(f"  {reason}" for reason in selection.reasons))
     return [s for s in scenarios if s.id in selection.ids]
 

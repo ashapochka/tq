@@ -16,10 +16,11 @@ from pathlib import Path
 
 import pytest
 
+from support.clock_reads import clock_reads
+
 SRC = Path(__file__).resolve().parents[2] / "src" / "tq"
 BACKEND_ERROR = re.compile(r"\bsqlite3\.|\bOSError\b|\bPermissionError\b")
 SECTION = re.compile(r"^\s*(Args|Returns|Raises|Yields|Attributes|Examples?|Note):\s*$")
-CLOCK_CALLS = {"now", "utcnow", "today"}
 
 
 def modules(*parts: str) -> list[Path]:
@@ -71,19 +72,6 @@ def terminal_use(source: str) -> list[str]:
         is_sys = isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name)
         if is_sys and node.value.id == "sys" and node.attr in ("exit", "stdin", "stdout", "stderr"):
             found.append(f"sys.{node.attr}")
-    return found
-
-
-def clock_reads(source: str) -> list[str]:
-    """Calls that read the wall clock: ``.now()``, ``.utcnow()``, ``.today()``, ``time.time()``."""
-    found = []
-    for node in ast.walk(tree(source)):
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
-            attr, owner = node.func.attr, node.func.value
-            if attr in CLOCK_CALLS or (
-                attr == "time" and isinstance(owner, ast.Name) and owner.id == "time"
-            ):
-                found.append(attr)
     return found
 
 
@@ -155,6 +143,43 @@ def test_each_checker_finds_its_rule_broken(
     checker: Callable[[str], list[str]], source: str, expected: int
 ) -> None:
     assert len(checker(source)) == expected
+
+
+def test_a_python_clock_read_an_object_clock_read_and_an_sql_clock_read_are_each_found() -> None:
+    sample = "time.time()\ndate.today()\ndb.execute(\"SELECT datetime('now')\")\n"
+    assert len(clock_reads(sample)) == 3
+
+
+@pytest.mark.parametrize("name", ["now", "utcnow", "today"])
+def test_a_clock_method_on_any_object_is_found_by_its_name(name: str) -> None:
+    assert clock_reads(f"x = moment.{name}()") == [name]
+
+
+@pytest.mark.parametrize("name", ["time", "time_ns", "localtime", "gmtime", "ctime", "strftime"])
+def test_a_clock_function_of_the_time_module_is_found_by_its_name(name: str) -> None:
+    assert clock_reads(f"x = time.{name}()") == [name]
+
+
+@pytest.mark.parametrize(
+    "sql",
+    ["SELECT 'now'", "SELECT CURRENT_TIMESTAMP", "SELECT CURRENT_DATE", "SELECT CURRENT_TIME"],
+)
+def test_an_sql_string_that_reads_the_clock_is_found(sql: str) -> None:
+    assert len(clock_reads(f'c.execute("{sql}")')) == 1
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "x = moment.strftime('%H:%M')",
+        "time.sleep(1)",
+        "time.monotonic()",
+        "c.execute('SELECT 1')",
+        "x = 'it is now'",
+    ],
+)
+def test_code_that_does_not_read_the_wall_clock_is_not_found(source: str) -> None:
+    assert clock_reads(source) == []
 
 
 # --- the layers below the command line name no command and no option (ADR-16) ----

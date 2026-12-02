@@ -32,6 +32,11 @@ In rough order of weight:
 - **Reaches the user on time.** A task that comes due is reminded once for each due time it is given, while the user
   works in a terminal: by `tq watch` in a pane, by the prompt hook, or by a Windows
   notification (add-task-notifications, ADR-14).
+- **Team turnaround.** The agent team takes a change from G1 to G2 within the minutes
+  and cost estimated at its PROPOSE, and its QA passes stay short, so the user's waits
+  and costs stay predictable. It weighs less than every product attribute above (L-46)
+  (the user at speed-up-qa's G1, answering the architect's F-01; B-117; accepted at
+  speed-up-qa's G2, 2026-12-02).
 
 ## Quality scenarios
 
@@ -128,6 +133,39 @@ has not been confirmed says "assumed".
 - measure: within one watch interval (30 s) of the due time, plus about 0.45 s with `--toast` (assumed target; ADR-14)
 - rating: H/M
 - origin: add-task-notifications
+
+### QS-09 A change reaches G2 within its estimated minutes
+- attribute: team turnaround
+- source: the user, approving a proposal at G1
+- stimulus: a planned change with a PROPOSE estimate is approved at G1
+- artifact: the change lifecycle: the Lead, its agents, the gates and the QA passes
+- environment: normal lifecycle operation, the user answering at G1 and G2 only; a fast-lane fix (no G1, no estimate) is not counted
+- response: the acceptance report is written, and the change's actual minutes from G1 to that report go into `docs/team/estimates.md`
+- measure: actual minutes at or under the upper bound of the estimate for at least 80% of the changes in a retro window (assumed target); measured over the 26 rows of `docs/team/estimates.md` that have an estimate (add-architecture-method-skills to choose-notification-channel): 20 of 26 at or under (77%), the 6 over are close-qa-runner-gaps 239 (30-75), add-workflow-script 68 (20-50), settle-database-failures 115 (40-80), slim-test-layers 62 (25-60), improve-qa-runner 195 (45-90) and close-spec-gaps 75 (25-55); the last 7 rows: 6 of 7; median actual 58.5 min (by size: small 12, medium 35, large 67.5); source: `docs/team/estimates.md`, columns Estimate min and Actual min
+- rating: M/M
+- origin: speed-up-qa (the user's answer to the architect's F-01, B-117; accepted at its G2, 2026-12-02)
+
+### QS-10 A change costs no more than its estimate
+- attribute: team turnaround
+- source: the user, approving a proposal at G1
+- stimulus: a planned change with a PROPOSE estimate is approved at G1
+- artifact: the change lifecycle: the Lead's session and every agent run charged to the change
+- environment: normal lifecycle operation; costs at list-price equivalents; a fast-lane fix is not counted
+- response: the change's cost is harvested into `docs/team/agent-runs.csv` and its total goes into `docs/team/estimates.md`
+- measure: actual USD at or under the upper bound of the estimate for at least 90% of the changes in a retro window (assumed target); measured over the same 26 rows: 24 of 26 at or under (92%), the 2 over are settle-add-and-due-behavior 33.92 (16-27) and add-workflow-script 30.30 (15-25); the last 7 rows: 7 of 7; source: `docs/team/estimates.md`, columns Estimate USD and Actual USD, the agents' part from `uv run python scripts/agent_costs.py report --change NAME`, the Lead's part as its acceptance report apportions it
+- rating: M/L
+- origin: speed-up-qa (the user's answer to the architect's F-01, B-117; accepted at its G2, 2026-12-02)
+
+### QS-11 A change's QA passes stay short
+- attribute: team turnaround
+- source: the Lead, through the workflow script's `qa-start` and `qa-end` or a fixes pass
+- stimulus: a change's scripted QA pass runs the pack the change selects, and the QA engineer covers the brief's gaps
+- artifact: the QA runner, the scenario pack and its areas (`qa/scenarios/`, `qa/areas.json`), and the QA engineer's run
+- environment: WSL; a change that does not select the slow set, or one that does (ADR-28, rule 6)
+- response: every selected scenario reports its result, and no scenario outside the slow set waits on the real clock
+- measure: a pack without the slow set in 150 s or less, with it in 290 s or less (assumed targets, ADR-28's desk arithmetic), and the QA engineer's run within its 20-minute time box (L-40); measured before speed-up-qa (R-07, `docs/team/retro/R-07/`, from session transcripts): a full pass 747 s, of which 610 s in seven real-clock scenarios, median scenario 0.2 s; 17 scripted passes, median 9 min; 5 QA engineer runs, median 16.3 min, 3 of 5 within the box (overruns 24.3 and 64 min); measured at speed-up-qa: the pack without the slow set, 199 scenarios in 189 s; source: the runner's last line (`in <s> s`), copied into `qa/LOG.md`'s scripted-pass line for `qa-start`'s pass and into the acceptance report's QA line for the packs of `qa-end` and `fixes` (the Lead's runs, which the run log does not hold), and the acceptance report's QA line for the QA engineer's minutes
+- rating: M/M
+- origin: speed-up-qa (the user's answer to the architect's F-01, B-117; accepted at its G2, 2026-12-02)
 
 ## Constraints
 

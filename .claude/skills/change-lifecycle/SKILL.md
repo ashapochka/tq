@@ -97,7 +97,12 @@ review's findings (the user's choice, 2026-11-29, L-46).
   and dependencies into the work plan's row for that change or item at CLOSE step 5.
 - Time-box every run (L-40). Start each agent in the background (the Agent tool's
   background option) and, in the same message, a timer: a background shell command
-  `sleep <seconds>`, whose end wakes you while the agent still runs. The time box is
+  `sleep <seconds>`, whose end wakes you while the agent still runs; stop the timer as soon
+  as its run reports (L-55). While agents, a gate run or a QA pass work, tell the user
+  their status about every 3 minutes (what runs, for how long, what comes next): beside the
+  time boxes keep one status timer (`sleep 180` in the background) for all the work in
+  flight, start the next one after each status line, and stop it when the last run ends
+  (L-56). The time box is
   about twice the role's usual run: 10 minutes for a maker or a checker reviewing a
   change's diff (roster: Tiers, kind), 20 for the QA engineer, a checker reviewing a whole
   area or auditing, and any other run (set at retros R-04 to R-06; a later retro may set
@@ -295,8 +300,9 @@ a new backlog item that mentions the defect's ID. A dismissed defect becomes `wo
 a `reason`. The defect log's check refuses an open defect with neither field, and an open
 crash defect with only `fixing` still blocks archive. The code reviewer's
 rerun is told again whether an architecture review runs. When a fix changed code, run the `fixes`
-task with the code review's snapshot: in one call it runs the gates, the QA runner's scripted
-pass over every scenario and its defect check, and writes the diff since that snapshot for the
+task with the code review's snapshot and `--since <base>`: in one call it runs the gates, the
+QA runner's pack (every scenario outside the slow set, and the slow set when the change selects
+it; ADR-28) and its defect check, and writes the diff since that snapshot for the
 code reviewer's rerun (the prompt audit's rerun still gets the review-diff command's `since` with
 its own snapshot and paths). A failing QA pass shows `FAIL` but does not stop the task, so the
 defect check and the diff still come. Report the QA results in G2: QA's run came before

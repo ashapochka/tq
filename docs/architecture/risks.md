@@ -102,7 +102,7 @@ says `without a commit` in its mitigation and needs no commits line.
 - mitigation: reduce: parallel workers in the gate command (ADR-26 step 1, done in speed-up-test-suite: 66.7 s to about 15 s); area sets in green on ADR-26's trigger (step 2, B-98); lowest-layer assignment (B-75)
 - owner: solution architect
 - review: when the gate's pytest line exceeds 60 s, or a maker run overruns on the gate
-- links: ADR-18, B-67
+- links: ADR-18, B-67, QS-09
 
 ## RK-09 The real-data guard relies on Claude Code applying a hook's rewritten command
 - status: closed
@@ -202,7 +202,7 @@ says `without a commit` in its mitigation and needs no commits line.
 - mitigation: reduce: speed-up-test-suite ran the gate three times under workers and fixed the one flaky test it found (a pipe race); the shortened waits bound by a handshake where the test allows it; every data home is in its own tmp_path; a flaky test is fixed, never retried (`.claude/rules/testing.md`); its first event (B-100, tidy-test-support) was a test that inherited an ignored SIGINT from its runner, now started with the default disposition
 - owner: solution architect
 - review: when a gate run fails and passes on rerun with no change, or when pytest-xdist, pytest-cov or coverage is upgraded in `uv.lock`
-- links: QS-05, ADR-18, ADR-26, B-78, B-79
+- links: QS-05, QS-09, ADR-18, ADR-26, B-78, B-79
 
 ## RK-18 The storage failure messages have no room left
 - status: open
@@ -247,3 +247,14 @@ says `without a commit` in its mitigation and needs no commits line.
 - owner: Lead
 - review: at build-notifier's PROPOSE, and when the secret's home changes
 - links: ADR-27, B-109, B-112
+
+## RK-22 The QA fake clock falls out of step with how tq reads the time
+- status: open
+- likelihood: low
+- impact: medium
+- since: 2026-12-02, speed-up-qa
+- statement: If `tq` gains a clock read the shim does not shift (a new call besides `datetime.now`), then the scenarios that use `@advance` pass while proving nothing about the time they claim to move, and a time defect reaches the user unseen by QA.
+- mitigation: reduce: ADR-28's fitness tests: every clock read in `src/tq` goes through the calls the shim replaces (`tests/support/clock_reads.py`), and a real install of `tq` under the shim sees a due time pass; the slow set (QA-127, QA-153) still runs on the real clock when the files that read it change
+- owner: Lead
+- review: when a change adds a clock read to `src/tq` or edits `scripts/qa_lib/clock_shim.py`
+- links: ADR-28, QS-11, B-110
