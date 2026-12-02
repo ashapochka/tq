@@ -523,3 +523,11 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - evidence: during the review reruns of speed-up-qa the Lead went quiet for minutes at a time while agents, gate runs and QA packs worked, and the user saw nothing until a run reported; the user said: "also when you run long-running tasks make sure to regularly reports their statuses"; to reproduce on a new project: keep one short status timer (`sleep 180` in the background) for all the work in flight, and when it ends post one line (what runs, for how long, what comes next) and start the next, stopping it when the last run ends; measure at R-08: the longest silent stretch per change while a run works (from the transcripts)
 - applied in:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting agents, the time-box rule: a status line about every 3 minutes)
+
+## L-57 The user's acceptance is the request to commit
+- kind: user-correction
+- status: applied
+- since: 2026-12-02, the whole-spec review after speed-up-qa
+- evidence: the user accepted the review's 8 findings as proposed, and the Lead recorded the decisions and B-119 but left them uncommitted and asked whether to commit, since the project instructions say to commit only on request outside the lifecycle's "accept"; the user said: "commit then groom (for the future, typically, my acceptance means also you should commit)"; to reproduce on a new project: when the user accepts a result the Lead asked them to decide (review decisions, a grooming's plan, a record), commit what that acceptance settles in the same turn; pushing still waits for the user; measure at R-08: questions of the form "should I commit?" after an acceptance (from the transcripts)
+- applied in:
+  - core: `.claude/commands/spec-review.md` (step 5: commit when the user accepts the decisions)

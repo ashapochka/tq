@@ -53,6 +53,9 @@ word is the name of an in-progress change).
 5. For a full review only, mention the "archives since the last review" line from step 2.
    After the user accepts the review as done, `uv run python scripts/spec_review_candidates.py --mark`
    records the current archives as reviewed.
+   When the user accepts the decisions (a review of either scope), commit the report, its
+   decisions and the entries they made, without asking again: the user's acceptance is
+   the request to commit (L-57).
 6. **Calibrate** (scope `calibrate`): check the agent against the planted defects of the
    calibration key, `docs/reviews/spec-review/calibration-key.md`, which states the bar.
    Never give the key to the agent. Start the `spec-reviewer` twice, as in step 3, once

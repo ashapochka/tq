@@ -94,6 +94,8 @@ about 67% at R-07, and the gate's pytest run reached a 30.3 s median.
   user at speed-up-qa's G1; medium, $8-18, 30-60 min; likely with notebook-analytics, B-114).
 - B-118 Shorten the busy-database scenarios' real lock waits (speed-up-qa's VERIFY; small,
   $3-8, 15-30 min; the light lane or with B-117's measures).
+- B-119 Fix the findings of the whole-spec review of 2026-12-02 (1 major, 7 minor; medium,
+  $14-28, 45-90 min; a change of its own, product contract work).
 
 ## Changes to this plan
 
