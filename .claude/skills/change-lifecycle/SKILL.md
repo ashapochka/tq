@@ -32,17 +32,20 @@ are due and run them before the next INTAKE, in this table's order.
 
 **Fast lane:** a defect fix under an existing spec (no scenario changes) skips PROPOSE
 and G1: the
-test engineer writes a test that reproduces the defect, the software engineer fixes it
-(the BUILD loop below), then VERIFY and G2.
+test engineer writes a test that reproduces the defect, the maker of the fix's lane fixes
+it (the BUILD loop below), then VERIFY and G2.
 
 **Light lane:** a small tooling fix (scripts, hooks, the team's tools; no product behavior and
 no spec) placed in the plan's light-lane wave skips PROPOSE, G1, QA and the cost harvest:
-the test engineer writes the failing test, the fix is made in its lane (the software
-engineer, or the Lead for the guard and gate scripts), the gate command passes, one
+the test engineer writes the failing test, the fix is made in its lane (the devops
+engineer for scripts and build files, the software engineer for the source, or the Lead
+for the guard scripts) with BUILD steps 1, 3 and 4 for a maker's run (for the devops
+engineer, `--lane ops` and the `checks.sums` check of step 3), the gate command passes, one
 `code-reviewer` run reviews the diff, its findings are fixed by the findings policy, and the
 Lead commits it, moves its backlog item to Done with the commit and marks the plan row
-done. It needs no acceptance report; the commit message lists the fix, the gates and the
-review's findings (the user's choice, 2026-11-29, L-46).
+done. It needs no acceptance report; the commit message lists the fix, the gates, the
+review's findings and each reinstall of the product command with its reason (ADR-31
+rule 7), or "Reinstalls: none" (the user's choice, 2026-11-29, L-46).
 
 ## Starting a change
 
@@ -141,8 +144,19 @@ review's findings (the user's choice, 2026-11-29, L-46).
   what you can: stop the hung process, tell the user about a waiting question, or stop the
   run (TaskStop) and start it again with a brief that avoids the cause (for a maker: check
   the stopped run's fingerprint first, restore if it changed (BUILD step 4), and save a new
-  one before the rerun). Then start a new timer. Do not read the run's transcript file to
-  find out. List every overrun with its cause in G2 under Findings, as a minor process
+  one before the rerun). When the cause of an overrun or of a gate that fails for no code
+  reason is not plain after this look, call the `devops-engineer` in with the mode `on
+  call`, the change name (or `adhoc`), the symptom, what runs and since when, and what you
+  found; say whether it may run a sync (and so the gate command, which starts with one),
+  and whether it may reinstall the product command: allow that only on a tree that passed
+  the gates, or for an install diagnosis (ADR-31 rule 7). Save the ops lane's fingerprint
+  in a new scratchpad folder before the run, once no other maker run is in flight (stop
+  it first, check its fingerprint and restore if it changed, BUILD step 4). After it, run
+  `sha256sum -c --strict --quiet <folder>/checks.sums`, read `git diff -- <file>` for each
+  file it lists, then run the fingerprint command's `check ops <folder>` (not `green`: the
+  gates may be what hung): match each changed start-up file with a sync the run reported
+  (ADR-31 rule 6); a changed fingerprint voids the run (BUILD step 4). Then start a new timer. Do not read the
+  run's transcript file to find out. List every overrun with its cause in G2 under Findings, as a minor process
   finding.
 - Tell every agent which backlog items its run serves (`Backlog items this run serves: B-nn`,
   IDs only, separated by commas, with no trailing full stop).
@@ -175,14 +189,15 @@ review's findings (the user's choice, 2026-11-29, L-46).
 3. Write the proposal, delta specs, design and tasks (the `openspec-propose` workflow),
    writing scenarios as `spec-writing` describes. The design gives every new public
    function its signature and every new output, error and help text its exact wording,
-   labels and order (L-16). Group tasks by who makes them green (software engineer or
-   Lead); merge small groups with the same implementer whose tests need none of each
+   labels and order (L-16). Group tasks by who makes them green (software engineer,
+   devops engineer or Lead; a group's `Code:` lies in one maker's lane: split a group that
+   needs two); merge small groups with the same implementer whose tests need none of each
    other's code. Number the groups 1, 2, 3 and the tasks 1.1, 1.2: plain numbers joined
    by dots, which the work records read (L-25). Each task group lists, as lines the BUILD briefs copy: `Tests:` its test
    files; `Reuse:` the helper and step modules and fixtures its tests reuse; `Design:` its
    design sections; `Signatures:` each public name its tests call, with its signature;
-   `Run:` the test command for those files, with `-q --tb=line -rf`; and, for the software engineer, `Code:` the
-   source and script files it changes. A test-engineer run holds about 8 test
+   `Run:` the test command for those files, with `-q --tb=line -rf`; and, for the software engineer or the devops
+   engineer, `Code:` the files it changes. A test-engineer run holds about 8 test
    files at most, whether one group or merged ones: split a larger group, and split a
    mechanical migration (the same edit across many files) into one run per test layer
    (L-44). One test-engineer run may serve several groups.
@@ -208,12 +223,13 @@ Reply "apply" to approve, or say what to change.
 
 ## 2. BUILD (`/deliver <change-name>` or "apply")
 
-Two maker agents build, each in its own write lane, enforced by hooks: the
-`test-engineer` writes only tests, the `software-engineer` only source and scripts. You
-write neither lane; a mutation you apply and restore (`mutation-spot-check`) is a check,
-not a write. You keep what neither may write (docs, configuration, agent and skill
-files, the guard and gate scripts) and build those yourself with `tdd-red-green`; the
-test engineer still writes their tests. Do not stop to ask; stop only for an escalation.
+Three maker agents build, each in its own write lane, enforced by hooks (ADR-19,
+ADR-31): the `test-engineer` writes only tests, the `software-engineer` only the source,
+the `devops-engineer` only the scripts except the guard scripts and the build files
+(profile: Paths). You write no maker's lane; a mutation you apply and restore
+(`mutation-spot-check`) is a check, not a write. You keep what no maker may write (docs,
+configuration and settings, agent and skill files, the guard scripts) and build those
+yourself with `tdd-red-green`; the test engineer still writes their tests. Do not stop to ask; stop only for an escalation.
 Do not narrow, drop or defer specified behavior to make a task fit; raise it (L-12).
 
 **Before the first group, check that the design is ready** (L-16): for every task and
@@ -224,9 +240,10 @@ first; it is your lane.
 Per task group, in order:
 
 1. **Guard everything the next maker must not touch**: every file outside its own lane,
-   including configuration, docs, the guard and gate scripts (profile: Paths) and the
-   environment's start-up files. Use the lane fingerprint command (profile: Scripts) to
-   save everything outside the maker's lane (it takes the lane's name), with a new
+   including configuration, docs, the guard scripts (profile: Paths) and, for the test
+   and code lanes, the environment's start-up files. Use the lane fingerprint command
+   (profile: Scripts) to save everything outside the maker's lane (it takes the lane's
+   name: `test`, `code` or `ops`), with a new
    scratchpad folder for each maker run. After the run,
    its check lists the files the run changed, added or removed outside its lane. A maker may move and delete files in its own lane; its own lane is not guarded.
 2. **Red.** Start the `test-engineer` with the change name, the task group (or the merged
@@ -236,7 +253,8 @@ Per task group, in order:
    It returns test ids with the failure
    each expects. Then run the workflow tasks' `red` task (profile: Scripts; L-42): in one
    call it checks the run's fingerprint, runs those ids expecting each to fail, and saves
-   the other lane for the next maker (step 1). Compare each failure line it prints with
+   the next maker's lane (step 1; `--lane ops` when the devops engineer makes the group
+   green). Compare each failure line it prints with
    the stated reason: a test that passes, or fails for another reason, goes back with the
    output. Two kinds pass on the current code by design, named with `--passing`: a
    boundary guard, and a test that closes a coverage gap or fixes a weak test. For the
@@ -245,11 +263,19 @@ Per task group, in order:
    accepted as one of these. When the red run stops the task before its save (its
    fingerprint check passed), save with the fingerprint command once the tests are settled;
    a failed fingerprint check is step 4.
-3. **Green.** With the other lane guarded (step 1), start the `software-engineer` with the change
-   name, the task group, the red test ids with their failures, the paths of the
-   proposal, delta specs, design and tasks, and the task group's `Code:`, `Design:` and
-   `Signatures:` lines. When it returns, run the `green` task: it checks
-   the fingerprint, then runs the gate command (profile: Scripts), which runs every gate
+3. **Green.** With the other lanes guarded (step 1), start the group's maker (the
+   `software-engineer` for the source, the `devops-engineer` for scripts and build files)
+   with the change name, the task group, the red test ids with their failures, the paths
+   of the proposal, delta specs, design and tasks, and the task group's `Code:`, `Design:`
+   and `Signatures:` lines; for the devops engineer, also the mode `build` and whether it
+   may reinstall the product command: allow it only on a tree that passed the gates, or
+   for an install diagnosis (ADR-31 rule 7). When it returns, for the ops lane
+   first run `sha256sum -c --strict --quiet <fingerprint folder>/checks.sums` yourself and read
+   `git diff -- <file>` for every file it lists before you trust what follows (ADR-31 rule
+   5). Then run the `green` task (`--lane ops` for the devops engineer): it checks
+   the fingerprint (for the ops lane it also lists changed environment start-up files: match
+   each with a sync or dependency change the run reported, and restore or escalate the
+   rest, ADR-31 rule 6), then runs the gate command (profile: Scripts), which runs every gate
    (profile: Gates) and prints one line each with exact counts (L-17); with `--save-test`
    it also saves the test lane for the next group's test engineer. With merged groups, a green run passes
    when its group's red tests pass and every gate passes except the other merged groups'
@@ -260,14 +286,15 @@ Per task group, in order:
    `git checkout` or `git clean`: earlier task groups' work is uncommitted until CLOSE
    and would be lost.
 5. **What a maker reports back.** You edit neither the test nor the code.
-   - A `test-dispute`, or a red test the software engineer found not failing as stated,
+   - A `test-dispute`, or a red test the group's maker found not failing as stated,
      goes back to the test engineer when the test departs from its scenario (then step 2
-     again), to the user when the scenario itself looks wrong, and back to the software
-     engineer with your reason when the test matches its scenario.
+     again), to the user when the scenario itself looks wrong, and back to the group's
+     maker with your reason when the test matches its scenario.
    - A `spec-doubt` is triaged by the findings policy. While it is escalated, that
      scenario has no test and its task stays unticked.
-   - Lines the software engineer reports as needing a test go to the test engineer (step
-     2), then back to the software engineer.
+   - Lines the group's maker reports as needing a test go to the test engineer (step
+     2), then back to that maker. An edit it proposes outside its lane (a guard,
+     settings or docs) is yours to make or to triage.
    - A rerun or follow-up goes to a fresh maker run with the brief and what went wrong.
      Resume a finished run only when it took fewer than about 20 tool calls: a resumed
      run re-reads its whole context on every call (L-44).
@@ -290,8 +317,9 @@ Run these, in parallel where they do not depend on each other:
   snapshot there with the review-diff command and runs the architecture candidates script.
   `<base>` is the commit before the change's first commit, or `HEAD` if it has none. Start
   the `code-reviewer` agent with the change name, base, diff path, the paths of the change's
-  proposal, delta specs and tasks, and whether an architecture review runs (the `verify`
-  task listed a `TRIGGER` or not). Every reviewer reads diff-first (`diff-first-reading`,
+  proposal, delta specs and tasks, the design's path marked "sections by citation only",
+  and whether an architecture review runs (the `verify` task listed a `TRIGGER` or not)
+  (B-90). Every reviewer reads diff-first (`diff-first-reading`,
   L-14).
 - **Architecture.** If the `verify` task listed a TRIGGER, run `/architect review
   <change-name>`.
@@ -321,7 +349,8 @@ Then triage every finding from every agent by the **findings policy**, fix the a
 ones, rerun the gates (the `fixes` task below does, when a fix changed code), and rerun only the reviewer whose finding changed code, once. Every
 rerun reviewer, the prompt audit included, gets the review-diff command's diff since the
 snapshot (the prompt audit: `since` that snapshot, with the same paths) and the list of
-findings fixed, not the whole diff again (L-15). As you triage QA's report, give each new
+findings fixed, not the whole diff again (L-15), and is told to read no other diff file
+(B-90). As you triage QA's report, give each new
 open defect one field: `fixing: <change-name>` when this change fixes it, or while it waits
 for the user under "Decisions for you"; `deferred: B-nn` when it is classed backlog, naming
 a new backlog item that mentions the defect's ID. A dismissed defect becomes `wontfix` with
@@ -349,7 +378,7 @@ Every reviewer reports in `findings-format`. The Lead records each finding in
 
 | Class | When | Action |
 |---|---|---|
-| auto-fix | Mechanical, reversible, inside the change's scope: a weak test, an unhandled error the spec already covers, a rule violation, readability | Fix it by lane: a test or behavior fix goes to the test engineer, then the software engineer; a pure code fix to the software engineer; docs and configuration you fix yourself. Rerun the gates, list it in G2 |
+| auto-fix | Mechanical, reversible, inside the change's scope: a weak test, an unhandled error the spec already covers, a rule violation, readability | Fix it by lane: a test or behavior fix goes to the test engineer, then the maker of the code's lane; a pure code fix to the maker of its lane (the software engineer for the source, the devops engineer for scripts and build files); docs, configuration other than the build files, and the guard scripts you fix yourself. Rerun the gates, list it in G2 |
 | backlog | Real but outside the scope: another module or a later stage (a minor nice-to-have is fixed: see below) | Add a backlog item with a trigger and an estimate (`effort-estimation`), list its ID in G2 |
 | escalate | Needs a scenario or spec changed, contradicts an ADR or the user's stated intent, is irreversible or outward-facing, or the agents disagree on something that matters. Always: deferring a crash defect, and dismissing a finding rated blocker or major | Do not act; put it under "Decisions for you" with a recommendation |
 
@@ -386,7 +415,8 @@ feeds the retro), show it, and stop:
 
 ## Findings
 <the findings format, one line each; dismissed ones with a reason; then one line on the
-watchdog and the failed notices (Starting a change, Notices)>
+watchdog and the failed notices (Starting a change, Notices); then each reinstall of the
+product command a devops run made, with its reason (ADR-31 rule 7), or "Reinstalls: none">
 
 ## Maker edits to watched paths
 <the `report` task's two watched-paths steps (the profile's watched paths): changed files

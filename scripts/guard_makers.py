@@ -1,21 +1,22 @@
-"""The maker agents' lanes (ADR-19): where each may write and which commands it may run.
+"""The maker agents' lanes (ADR-19, ADR-31): where each may write and which commands it may run.
 
-Four modes, routed here by ``claude_guard.decide``:
+Six modes, routed here by ``claude_guard.decide``, two for each maker:
 
-* ``test-write``: the test engineer's Write and Edit. Only files under ``tests/``.
-* ``code-write``: the software engineer's Write and Edit. Only files under ``src/tq/``
-  and ``scripts/``, except the guard and gate scripts.
-* ``test-bash`` and ``code-bash``: each maker's Bash. Only the gates, each with an
-  allow-list of reading options (selection, verbosity, reporting to the terminal), the gate
-  command with no options, read-only ``git``, and moves, deletes and ruff's fixes and
+* ``test-write``, ``code-write``, ``ops-write``: the Write and Edit of the test engineer
+  (under ``tests/``), the software engineer (under ``src/tq/``) and the devops engineer
+  (under ``scripts/`` except the guard scripts, plus ``pyproject.toml`` and ``uv.lock``).
+* ``test-bash``, ``code-bash``, ``ops-bash``: each maker's Bash. Only the gates, each with
+  an allow-list of reading options (selection, verbosity, reporting to the terminal), the
+  gate command with no options, read-only ``git``, and moves, deletes and ruff's fixes and
   formatting on paths inside the maker's own lane (``guard_moves.path_in_lane``), without
-  shell operators; or one read-only search (``guard_search``, L-41). Any other option is
-  denied, whatever its spelling.
+  shell operators; or one read-only search (``guard_search``, L-41). The devops engineer
+  also has its own commands (``guard_ops``). Any other option is denied, whatever its
+  spelling.
 
 The roots are written here, not read from the project profile: the profile grants no
-write path (ADR-17). A unit test checks that they equal the profile's source and test
-paths. These hooks catch accidents; pytest runs the makers' code, so the Lead's
-fingerprint of the other lane is the real check.
+write path (ADR-17). A unit test checks that they equal the profile's paths. These hooks
+catch accidents; pytest runs the makers' code, so the Lead's fingerprint of the other
+lanes is the real check.
 """
 
 from __future__ import annotations
@@ -23,26 +24,30 @@ from __future__ import annotations
 import shlex
 from pathlib import Path
 
-from guard_moves import move_allowed, path_in_lane, shadows_standard_library
+from guard_moves import move_allowed, path_in_lane, shadows_a_module
+from guard_ops import OPS_COMMANDS, ops_command_allowed
 from guard_search import SEARCH_REASON, is_read_only_search
 from guard_shell import SHELL_OPERATORS, is_read_only_git
 
-MAKER_MODES = ("test-write", "code-write", "test-bash", "code-bash")
+MAKER_MODES = ("test-write", "code-write", "ops-write", "test-bash", "code-bash", "ops-bash")
 TEST_ROOTS = ("tests",)
-CODE_ROOTS = ("src/tq", "scripts")
+CODE_ROOTS = ("src/tq",)
+OPS_ROOTS = ("scripts",)
+OPS_FILES = ("pyproject.toml", "uv.lock")
 PROTECTED_SCRIPTS = (
     "scripts/claude_guard.py",
     "scripts/guard_makers.py",
-    "scripts/guard_shell.py",
-    "scripts/check_traceability.py",
-    "scripts/run_gates.py",
-    "scripts/lane_fingerprint.py",
     "scripts/guard_moves.py",
-    "scripts/flow.py",
-    "scripts/flow_steps.py",
-    "scripts/flow_red.py",
     "scripts/guard_search.py",
+    "scripts/guard_shell.py",
+    "scripts/guard_ops.py",
 )
+# Each lane: its roots, the protected scripts inside them, and the single files it may write.
+LANES: dict[str, tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]] = {
+    "test": (TEST_ROOTS, (), ()),
+    "code": (CODE_ROOTS, (), ()),
+    "ops": (OPS_ROOTS, PROTECTED_SCRIPTS, OPS_FILES),
+}
 GATE_COMMAND = ("uv", "run", "python", "scripts/run_gates.py")
 _BASH = (
     "may only run the gates with their reading options (uv run pytest with "
@@ -58,13 +63,17 @@ _PLAIN = f", as one plain command without shell operators; or {SEARCH_REASON}."
 REASONS = {
     "test-write": "The test engineer may only write files under tests/ in the project.",
     "code-write": (
-        "The software engineer may only write files under src/tq/ and scripts/, never tests, "
-        "specs, configuration, or the guard and gate scripts."
+        "The software engineer may only write files under src/tq/, never tests, scripts, "
+        "specs, configuration or build files."
+    ),
+    "ops-write": (
+        "The devops engineer may only write files under scripts/, pyproject.toml and uv.lock, "
+        "never the guard scripts, tests, source, specs or other configuration."
     ),
     "test-bash": f"The test engineer {_BASH}tests/{_PLAIN}",
-    "code-bash": (
-        f"The software engineer {_BASH}src/tq/ and scripts/ (never the guard and gate scripts)"
-        f"{_PLAIN}"
+    "code-bash": f"The software engineer {_BASH}src/tq/{_PLAIN}",
+    "ops-bash": (
+        f"The devops engineer {_BASH}scripts/ (never the guard scripts); {OPS_COMMANDS}{_PLAIN}"
     ),
 }
 
@@ -79,26 +88,11 @@ _RUFF_WRITES: dict[tuple[str, ...], tuple[frozenset[str], tuple[str, ...]]] = {
     _CHECK: (frozenset({"--fix", "--no-cache", "--show-fixes", "--statistics"}), ("--select=",)),
     _FORMAT: (frozenset({"--no-cache"}), ()),
 }
+_PYTEST_FLAGS = {"-q", "-qq", "-v", "-vv", "-x", "-s", "-l", "-k", "-m", "--cov", "--no-cov"}
 _GATES: dict[tuple[str, ...], tuple[frozenset[str], tuple[str, ...]]] = {
     ("uv", "run", "pytest"): (
-        frozenset(
-            {
-                "-q",
-                "-qq",
-                "-v",
-                "-vv",
-                "-x",
-                "-s",
-                "-l",
-                "-k",
-                "-m",
-                "--cov",
-                "--no-cov",
-                "--lf",
-                "--ff",
-                "--dist=loadfile",  # the gate's own distribution, word for word (ADR-26)
-            }
-        ),
+        # "--dist=loadfile" is the gate's own distribution, word for word (ADR-26)
+        frozenset(_PYTEST_FLAGS | {"--lf", "--ff", "--dist=loadfile"}),
         ("-r", "--tb=", "--maxfail=", "--durations=", "--numprocesses="),
     ),
     _CHECK: (
@@ -122,47 +116,52 @@ def maker_allows(mode: str, tool_input: dict[str, object], project: Path) -> boo
         tool_input: The hook input's ``tool_input``.
         project: The project directory.
     """
-    if mode.endswith("-bash") and is_read_only_search(tool_input.get("command")):
+    lane, kind = mode.split("-", 1)
+    roots, protected, files = LANES[lane]
+    if kind == "write":
+        return _inside(tool_input.get("file_path"), project, roots, protected, files)
+    command = tool_input.get("command")
+    if is_read_only_search(command):
         return True  # reading crosses no lane (L-41)
-    if mode == "test-bash":
-        return _command_allowed(tool_input.get("command"), project, TEST_ROOTS, ())
-    if mode == "code-bash":
-        return _command_allowed(tool_input.get("command"), project, CODE_ROOTS, PROTECTED_SCRIPTS)
-    if mode == "test-write":
-        return _inside(tool_input.get("file_path"), project, TEST_ROOTS, ())
-    return _inside(tool_input.get("file_path"), project, CODE_ROOTS, PROTECTED_SCRIPTS)
+    return _command_allowed(command, project, roots, protected, lane == "ops")
 
 
 def _inside(
-    file_path: object, project: Path, roots: tuple[str, ...], protected: tuple[str, ...]
+    file_path: object,
+    project: Path,
+    roots: tuple[str, ...],
+    protected: tuple[str, ...],
+    files: tuple[str, ...],
 ) -> bool:
-    """True if the real path is a file inside one of ``roots`` and is not ``protected``."""
+    """True if the real path is one of ``files``, or a file inside one of ``roots`` that is
+    not ``protected``."""
     if not isinstance(file_path, str) or not Path(file_path).is_absolute():
         return False
     target = Path(file_path).resolve()
+    if any(target == (project / name).resolve() for name in files):
+        return True
     if any(target == (project / name).resolve() for name in protected):
         return False
-    if shadows_standard_library(target, project):
+    if shadows_a_module(target, project):
         return False
-    for root in roots:
-        allowed = (project / root).resolve()
-        if target.is_relative_to(allowed) and target != allowed:
-            return True
-    return False
+    return any(
+        target.is_relative_to(allowed) and target != allowed
+        for allowed in ((project / root).resolve() for root in roots)
+    )
 
 
 def _command_allowed(
-    command: object, project: Path, roots: tuple[str, ...], protected: tuple[str, ...]
+    command: object, project: Path, roots: tuple[str, ...], protected: tuple[str, ...], ops: bool
 ) -> bool:
-    """True for a gate with only its allowed options, the gate command, read-only git, or a
-    move or delete inside the lane given by ``roots`` and ``protected``."""
+    """True for a gate with only its allowed options, the gate command, read-only git, a
+    move or delete inside the lane, or (``ops``) one of the devops engineer's commands."""
     if not isinstance(command, str) or SHELL_OPERATORS & set(command):
         return False
     try:
         words = shlex.split(command)
     except ValueError:
         return False
-    if tuple(words) == GATE_COMMAND:
+    if tuple(words) == GATE_COMMAND or (ops and ops_command_allowed(words)):
         return True
     lane = (project, roots, protected)
     if move_allowed(words, *lane) or _ruff_writes_in_lane(words, *lane):

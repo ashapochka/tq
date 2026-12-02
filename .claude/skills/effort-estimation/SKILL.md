@@ -15,7 +15,7 @@ From the tasks and the design, counting task groups and files as the estimates r
 introduction defines them:
 
 - task groups, and maker runs (one per test-engineer run, one per software-engineer
-  group);
+  or devops-engineer group; a group that spans the source and the scripts is two);
 - files to change or add;
 - scenarios added or changed;
 - new public functions;

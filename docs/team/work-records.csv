@@ -408,6 +408,9 @@ afe806c1d85b2db49,2026-12-01,polish-cli-wording,test-engineer,B-86 B-61 B-99,2.1
 afee2ce71e1898441,2026-12-01,reschedule-and-duplicate,software-engineer,B-95,1.3,F-01:major,src/tq/service/state_changes.py src/tq/service/tasks.py src/tq/storage/reminders.py src/tq/storage/rescheduling.py,yes
 afffb602a1dd11be0,2026-12-01,polish-cli-wording,test-engineer,B-61 B-63,5.1,,tests/e2e/test_failures_e2e.py tests/features/failure_reporting.feature tests/features/task_capture.feature tests/support/steps_due.py tests/support/steps_failures.py tests/unit/domain/due/test_parse_due.py tests/unit/domain/due/test_resolve.py tests/unit/storage/test_failures.py tests/unit/storage/test_paths.py,yes
 a05c30b1b5263788c,2026-12-02,split-due-expressions,test-engineer,B-01,,,tests/features/due_expressions.feature tests/features/task_capture.feature tests/features/task_storage.feature tests/support/steps_capture.py tests/support/steps_due.py,yes
+a066f7a8cd93d8963,2026-12-02,add-devops-engineer,prompt-auditor,B-106 B-90,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
+a099ad42edf8d8bb4,2026-12-02,add-devops-engineer,test-engineer,B-106,2.1 3.1,,tests/unit/test_flow.py tests/unit/test_lane_fingerprint.py tests/unit/test_lane_ops.py tests/unit/test_team_docs.py,yes
+a0a1b0304afe028c7,2026-12-02,add-devops-engineer,solution-architect,B-106,,F-01:major F-02:major F-03:major F-04:major F-05:minor F-06:minor F-07:minor,,yes
 a0b83b1ab4d41da78,2026-12-02,adhoc,spec-reviewer,,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
 a0c9c964bdbd00971,2026-12-02,close-spec-gaps,ux-reviewer,B-69 B-102,,F-01:major,,yes
 a0ced55519695b81d,2026-12-02,polish-task-id-form,test-engineer,B-108 B-105,1.2 2.2,,tests/features/program_help.feature tests/features/task_show.feature tests/support/steps_by_id.py tests/support/steps_command_line.py tests/unit/cli/test_command_parser.py tests/unit/domain/test_quoting.py tests/unit/test_architecture_rules.py tests/unit/test_render_messages.py,yes
@@ -434,6 +437,7 @@ a2e34863abc89f4fa,2026-12-02,build-notifier,test-engineer,B-112,1.1 3.1,F-01:min
 a2f41a4dc3e071c98,2026-12-02,polish-task-id-form,test-engineer,B-105 B-104 B-108,,,tests/support/steps_list.py tests/support/steps_purge.py tests/unit/cli/test_command_first_hint.py tests/unit/test_architecture_rules.py,yes
 a302342981e79a0a5,2026-12-02,close-spec-gaps,test-engineer,B-69 B-102,1.2,,tests/e2e/test_command_line_e2e.py tests/features/program_help.feature tests/features/task_capture.feature tests/features/task_priority.feature tests/support/steps_command_line.py tests/unit/cli/test_prompts.py tests/unit/domain/test_priority.py,yes
 a3219ab72662d7813,2026-12-02,build-notifier,prompt-auditor,B-112,,F-01:minor F-02:minor,,yes
+a321fae5b1ff739fb,2026-12-02,add-devops-engineer,qa-engineer,B-106,,,qa/LOG.md,yes
 a3250b64f54573da5,2026-12-02,build-notifier,software-engineer,B-112,1.2,,scripts/notify_lib/__init__.py scripts/notify_lib/heartbeat.py scripts/notify_lib/settings.py scripts/notify_lib/telegram.py scripts/notify_lib/toast.py scripts/notify_lib/web.py,yes
 a34c5af51f9c1411b,2026-12-02,speed-up-qa,code-reviewer,,,,,missing
 a375afa7f649fdcfb,2026-12-02,build-notifier,code-reviewer,B-112,,F-01:major F-02:major F-03:minor F-04:minor,,yes
@@ -442,10 +446,14 @@ a39f532dea7967d4b,2026-12-02,close-spec-gaps,prompt-auditor,,,F-01:major F-02:ma
 a3b28272161843305,2026-12-02,speed-up-qa,prompt-auditor,B-110,,,,yes
 a3c821867a8d259af,2026-12-02,build-notifier,test-engineer,B-112,2.1 1.1,F-01:minor F-02:minor F-03:minor,tests/support/notify_env.py tests/unit/notify/test_notify_cli.py tests/unit/notify/test_notify_hook.py tests/unit/notify/test_notify_settings.py tests/unit/notify/test_notify_watch.py tests/unit/notify/test_notify_watchdog.py,yes
 a3f8e11363e2e1327,2026-12-02,speed-up-qa,software-engineer,B-110 B-111,,,scripts/qa_lib/selection.py scripts/qa_lib/slow_set.py scripts/qa_lib/transcript.py scripts/qa_run.py,yes
+a422a5538e2013de1,2026-12-02,add-devops-engineer,Explore,B-90,,,,yes
 a4442663de975b542,2026-12-02,build-notifier,software-engineer,B-112,2.2,F-01:major,scripts/notify.py scripts/notify_lib/commands.py scripts/notify_lib/notice.py scripts/notify_lib/settings.py scripts/notify_lib/telegram.py scripts/notify_lib/watchdog.py,yes
+a4472457debf83080,2026-12-02,add-devops-engineer,test-engineer,B-106,1.1 2.1,,tests/unit/test_guard_ops.py tests/unit/test_lane_fingerprint.py tests/unit/test_maker_commands.py tests/unit/test_maker_lanes.py,yes
 a45020a2b9d170ddf,2026-12-02,speed-up-qa,prompt-auditor,B-110,,,,yes
 a454b8eb07c3c7ccf,2026-12-02,build-notifier,prompt-auditor,B-112,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
+a4ff90b293aa81838,2026-12-02,add-devops-engineer,test-engineer,B-106,1.1,,tests/unit/test_guard_makers.py,yes
 a50fe9b8bd88eada8,2026-12-02,speed-up-qa,code-reviewer,B-110 B-111,,F-01:minor F-02:minor F-03:minor,,yes
+a524779e6a4d01d0c,2026-12-02,add-devops-engineer,general-purpose,B-106 B-90,,F-01:major F-02:major F-03:major F-04:major F-05:major F-06:major F-07:major F-08:minor F-09:minor F-10:minor,,yes
 a52c76777c362338a,2026-12-02,close-spec-gaps,solution-architect,B-69 B-102,,F-01:minor,,yes
 a546ba14829ea9bb5,2026-12-02,build-notifier,test-engineer,B-112,2.1,,tests/support/fake_http.py tests/support/notify_env.py tests/unit/notify/test_notify_cli.py tests/unit/notify/test_notify_hook.py,yes
 a55ef57b0ee6a220b,2026-12-02,split-due-expressions,test-engineer,B-01,,,tests/support/steps_common.py,yes
@@ -456,6 +464,7 @@ a61f4f5d98ed38110,2026-12-02,speed-up-qa,solution-architect,B-110,,F-01:major F-
 a63f17d8a73b31d59,2026-12-02,polish-task-id-form,software-engineer,B-105 B-104 B-108,4.1,F-01:major F-02:major F-03:minor F-04:minor,src/tq/cli/capture_parsers.py src/tq/cli/command_parser.py src/tq/cli/parsers.py src/tq/cli/purge.py src/tq/cli/schedule.py src/tq/cli/watch.py src/tq/domain/quoting.py src/tq/render/hints.py src/tq/storage/connection.py src/tq/storage/erasure.py src/tq/storage/task_store.py,yes
 a65a84cf665ddf5b9,2026-12-02,polish-task-id-form,qa-engineer,B-105 B-104 B-108,,,qa/LOG.md qa/scenarios/30-storage.md qa/scenarios/67-task-id-form.md qa/scratch/r33-a-hint.md qa/scratch/r33-b-lock.md,yes
 a6c2a06901dc2b33a,2026-12-02,close-spec-gaps,software-engineer,B-102,4.3,,src/tq/render/hints.py,yes
+a6c96147ed5db8b72,2026-12-02,add-devops-engineer,general-purpose,B-106 B-90,,F-01:major F-02:major F-03:major F-04:major F-05:major F-06:major F-07:major F-08:major F-09:major F-10:major F-11:minor F-12:minor,,yes
 a6d0a6323c91817ef,2026-12-02,polish-task-id-form,test-engineer,B-104,3.1,,tests/features/task_purge.feature tests/features/task_show.feature tests/support/steps_by_id.py tests/support/steps_purge.py tests/unit/storage/test_read_transaction.py,yes
 a6dbd75fc76cf2db2,2026-12-02,lessons-into-skills,prompt-auditor,B-107,,F-01:minor F-02:minor,,yes
 a72b01e97f908ba7e,2026-12-02,speed-up-qa,test-engineer,B-110 B-111,1 2,,tests/unit/qa/test_qa_run_cli.py tests/unit/qa/test_selection.py tests/unit/test_qa_files.py,yes
@@ -466,6 +475,7 @@ a7b570f3cefc04a12,2026-12-02,build-notifier,test-engineer,B-112,1.1 2.1 3.1,,tes
 a7ffa2a800e72845b,2026-12-02,speed-up-qa,software-engineer,B-110 B-111,,,scripts/qa_lib/selection.py scripts/qa_lib/slow_set.py scripts/qa_lib/transcript.py scripts/qa_run.py,yes
 a83ae501eb44b56f6,2026-12-02,lessons-into-skills,code-reviewer,B-107,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 a868883306e322a37,2026-12-02,close-spec-gaps,test-engineer,B-102,1,F-01:major,tests/support/steps_common.py tests/support/steps_priority.py tests/unit/cli/test_prompts.py tests/unit/test_cli.py tests/unit/test_cli_failures.py,yes
+a8d56d037a006f439,2026-12-02,add-devops-engineer,test-engineer,B-106,1.1 2.1,,,yes
 a8dc34336e4d6bab7,2026-12-02,speed-up-qa,test-engineer,B-110 B-111,1.1,,,yes
 a94ab34e52b70117f,2026-12-02,build-notifier,software-engineer,B-112,1.2 2.2,,scripts/notify_lib/__init__.py scripts/notify_lib/commands.py scripts/notify_lib/notice.py scripts/notify_lib/settings.py scripts/notify_lib/telegram.py scripts/notify_lib/watchdog.py scripts/notify_lib/web.py,yes
 a9506935da300b0a2,2026-12-02,speed-up-qa,software-engineer,B-110 B-111,1.2 2.1,F-01:minor F-02:minor F-03:minor,scripts/qa_lib/clock_shim.py scripts/qa_lib/command_run.py scripts/qa_lib/directives.py scripts/qa_lib/expand.py scripts/qa_lib/explore.py scripts/qa_lib/fake_powershell.py scripts/qa_lib/files.py scripts/qa_lib/matching.py scripts/qa_lib/model.py scripts/qa_lib/runner.py scripts/qa_lib/sandbox.py scripts/qa_lib/selection.py scripts/qa_lib/transcript.py scripts/qa_run.py,yes
@@ -476,11 +486,14 @@ a9d4335bbc26a8c13,2026-12-02,speed-up-qa,test-engineer,B-110 B-111,,,tests/unit/
 a9e36dfbb4fbc248b,2026-12-02,close-spec-gaps,test-engineer,B-102,,,tests/unit/test_architecture_rules.py,yes
 a9f8412b3fa471a79,2026-12-02,polish-task-id-form,solution-architect,B-105 B-104 B-108,,F-01:minor F-02:minor F-03:minor,,yes
 aa2680bf14bec7db5,2026-12-02,polish-task-id-form,prompt-auditor,,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
+aa2b74470dc042099,2026-12-02,add-devops-engineer,general-purpose,B-106 B-90,,,,yes
 aa5d9fa0882b9cbfa,2026-12-02,close-spec-review-findings,qa-engineer,B-119,,,qa/LOG.md qa/scenarios/69-spec-review-gaps.md qa/scratch/r38-probe-bin-unknown.md qa/scratch/r38-probe-due-ids.md qa/scratch/r38-probe-first-run.md,yes
 aa7621e9c446bd366,2026-12-02,close-spec-gaps,qa-engineer,B-69 B-102,,,qa/LOG.md qa/areas.json qa/scenarios/20-errors.md qa/scenarios/50-runner.md qa/scenarios/60-handlers.md qa/scenarios/65-wording.md qa/scratch/close-spec-gaps.md,yes
 aab7a7f2676b69f96,2026-12-02,split-due-expressions,test-engineer,B-01,1.1,,tests/features/due_expressions.feature tests/features/due_preview.feature tests/features/failure_reporting.feature tests/features/task_capture.feature tests/features/task_duplication.feature tests/features/task_list.feature tests/features/task_rescheduling.feature tests/features/task_storage.feature tests/features/test_due_expressions.py tests/features/test_task_storage.py tests/support/steps_common.py tests/support/steps_due.py tests/support/steps_failures.py,yes
 aab963ef1e7634175,2026-12-02,polish-task-id-form,spec-reviewer,B-105 B-104 B-108,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor,,yes
+aac2c86540b7950b7,2026-12-02,add-devops-engineer,prompt-auditor,B-106 B-90,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor,,yes
 aad69e480e2e50aee,2026-12-02,lessons-into-skills,test-engineer,B-107,1,,tests/unit/test_team_docs.py,yes
+aadd766ec3360cf58,2026-12-02,add-devops-engineer,test-engineer,B-106,1.1,,tests/unit/test_architecture_rules.py tests/unit/test_claude_guard.py tests/unit/test_guard_makers.py tests/unit/test_guard_ops.py tests/unit/test_maker_lanes.py,yes
 ab0913532a6f65a21,2026-12-02,polish-task-id-form,code-reviewer,B-105 B-104 B-108,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 ab27163e203653b35,2026-12-02,speed-up-qa,test-engineer,B-110 B-111,1.1,F-01:minor F-02:minor,tests/support/clock_reads.py tests/unit/qa/test_fake_clock.py tests/unit/qa/test_qa_run_cli.py tests/unit/qa/test_selection.py tests/unit/test_architecture_rules.py tests/unit/test_qa_files.py,yes
 ab84abec605e3a031,2026-12-02,speed-up-qa,code-reviewer,B-110 B-111,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor,,yes
@@ -489,15 +502,19 @@ abcd05c1ea5ea7c47,2026-12-02,close-spec-gaps,test-engineer,B-102,4.2,,tests/feat
 abcd0b1cb8396f11b,2026-12-02,close-spec-review-findings,test-engineer,B-119,3.1,,tests/support/steps_failures.py,yes
 abcf49676a283bac6,2026-12-02,split-due-expressions,qa-engineer,B-01,,,qa/LOG.md qa/scenarios/68-daylight.md qa/scratch/r35-dst-2099.md qa/scratch/r35-dst-overlap.md,yes
 abf191e06e82b2df5,2026-12-02,speed-up-qa,test-engineer,B-110 B-111,,,tests/unit/qa/test_fake_clock.py tests/unit/qa/test_qa_run_cli.py tests/unit/qa/test_selection.py tests/unit/qa/test_toast_lines.py tests/unit/qa/test_transcript.py tests/unit/test_qa_files.py,yes
+ac008aae0bc006858,2026-12-02,add-devops-engineer,test-engineer,B-106,1.1,,tests/unit/test_guard_makers.py,yes
 ac10152ce0fe17903,2026-12-02,choose-notification-channel,qa-engineer,B-109,,,qa/LOG.md,yes
 ac1878d3fe43dfc6d,2026-12-02,close-spec-review-findings,test-engineer,B-119,5.2,,tests/features/due_expressions.feature tests/features/task_completion.feature tests/support/steps_command_line.py tests/support/steps_lifecycle.py,yes
 ac3e9b98101115a11,2026-12-02,close-spec-gaps,ux-reviewer,B-69 B-102,,,,yes
 ac527087ef40506a3,2026-12-02,speed-up-qa,prompt-auditor,B-110,,F-01:minor F-02:minor,,yes
 ac557bb57581e3bd9,2026-12-02,build-notifier,software-engineer,B-112,1.2,,scripts/notify_lib/web.py,yes
 ac8949e4aaf384d98,2026-12-02,close-spec-review-findings,test-engineer,B-119,,,tests/support/steps_by_id.py,yes
+acd515d39ceede348,2026-12-02,add-devops-engineer,code-reviewer,B-106 B-90,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,,yes
 ad0f869bb807120d1,2026-12-02,build-notifier,qa-engineer,B-112,,,qa/LOG.md,yes
 ad4c3f8bd26d8fb98,2026-12-02,choose-notification-channel,code-reviewer,B-109,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor,,yes
+ad9335e0837613c75,2026-12-02,add-devops-engineer,general-purpose,B-106 B-90,,F-01:minor,,yes
 ad953313019e5b748,2026-12-02,lessons-into-skills,code-reviewer,B-107,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
+ad9ba90225ab6ef14,2026-12-02,add-devops-engineer,code-reviewer,B-106 B-90,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
 addbfaf5110e63b34,2026-12-02,lessons-into-skills,qa-engineer,B-107,,,qa/LOG.md,yes
 adf2395bb4d641059,2026-12-02,build-notifier,test-engineer,B-112,1.1,,tests/unit/notify/test_notify_telegram.py tests/unit/notify/test_notify_web.py,yes
 ae09dafd023d37f24,2026-12-02,polish-task-id-form,solution-architect,B-105 B-104 B-108,,F-01:minor F-02:minor F-03:minor,,yes
@@ -505,6 +522,7 @@ ae0d7049d6b399e83,2026-12-02,close-spec-review-findings,test-engineer,B-119,2.1,
 ae0e33e98a678201b,2026-12-02,close-spec-review-findings,spec-reviewer,B-119,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
 ae1cc5bf600f927a9,2026-12-02,close-spec-gaps,code-reviewer,B-69 B-102,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
 ae59eef9e059c5aad,2026-12-02,close-spec-review-findings,test-engineer,B-119,3.1,,tests/features/failure_reporting.feature tests/features/task_reminders.feature tests/features/task_storage.feature tests/support/steps_common.py,yes
+ae7180fb6d4421d7f,2026-12-02,add-devops-engineer,test-engineer,B-106,1.1 2.1,,tests/fixtures/spec_review/clean/openspec/specs/tidy/spec.md tests/unit/test_guard_ops.py tests/unit/test_lane_fingerprint.py tests/unit/test_maker_lanes.py,yes
 ae8fd877f79467bb4,2026-12-02,speed-up-qa,prompt-auditor,B-110,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 aeb5d919a148d701d,2026-12-02,polish-task-id-form,ux-reviewer,B-105 B-104 B-108,,F-01:minor F-02:minor,,yes
 af15d7fc4da733361,2026-12-02,split-due-expressions,prompt-auditor,,,F-01:major F-02:major F-03:major,,yes
@@ -513,6 +531,7 @@ af2e50a2b2faacecf,2026-12-02,close-spec-gaps,code-reviewer,B-69 B-102,,F-01:majo
 af4fd2b9271206bb5,2026-12-02,split-due-expressions,test-engineer,B-01,,,tests/unit/test_configuration_copies.py,yes
 af58f183864d81d86,2026-12-02,polish-task-id-form,test-engineer,B-105 B-104 B-108,,,tests/unit/test_architecture_rules.py,yes
 af8af0466682cc7b9,2026-12-02,speed-up-qa,solution-architect,B-110,,F-01:minor F-02:minor F-03:major,,yes
+af919385a6f4d5baa,2026-12-02,add-devops-engineer,test-engineer,B-106,2.1,,tests/unit/test_lane_fingerprint.py,yes
 af9daad068d1ddc38,2026-12-02,split-due-expressions,code-reviewer,B-01,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 afd8342febb91b79d,2026-12-02,close-spec-review-findings,test-engineer,B-119,1.1,,tests/features/due_expressions.feature tests/features/due_preview.feature tests/features/task_capture.feature tests/features/task_list.feature tests/support/steps_command_line.py tests/support/steps_due.py tests/support/steps_list.py,yes
 afe04e7fa5166173c,2026-12-02,lessons-into-skills,test-engineer,B-107,1.1,,tests/unit/test_team_docs.py,yes

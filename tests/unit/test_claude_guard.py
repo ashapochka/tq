@@ -212,7 +212,7 @@ def test_the_real_database_mode_is_an_unknown_mode() -> None:
 @pytest.mark.parametrize(
     "payload",
     [
-        write(str(PROJECT / "scripts" / "new.py")),  # code-write allows it
+        write(str(PROJECT / "src" / "tq" / "new.py")),  # code-write allows it (D1)
         write(str(PROJECT / "tests" / "unit" / "new.py")),  # test-write allows it
         bash("grep -n def scripts/flow.py"),  # any *-bash maker mode allows a read-only search
     ],
@@ -245,3 +245,31 @@ def test_a_payload_of_the_wrong_shape_to_an_unknown_mode_asks(mode: str, payload
     assert decide(mode, payload, PROJECT) == claude_guard.Decision(
         "ask", claude_guard.UNKNOWN_MODE_REASON
     )
+
+
+# --- D2: the devops engineer's modes through the hook's JSON ---------------------------------
+
+
+def test_the_script_answers_allow_and_deny_for_ops_write() -> None:
+    target = str(PROJECT / "scripts" / "new_tool.py")
+    guard = str(PROJECT / "scripts" / "guard_makers.py")
+    allowed = output_of(run_script("ops-write", json.dumps(write(target))))
+    denied = output_of(run_script("ops-write", json.dumps(write(guard))))
+    assert allowed["permissionDecision"] == "allow"
+    assert denied["permissionDecision"] == "deny"
+    assert denied["permissionDecisionReason"].startswith("The devops engineer may only write")
+
+
+def test_the_script_answers_allow_and_deny_for_ops_bash() -> None:
+    allowed = output_of(run_script("ops-bash", json.dumps(bash("uv sync --frozen"))))
+    denied = output_of(run_script("ops-bash", json.dumps(bash("uv add requests"))))
+    assert allowed["permissionDecision"] == "allow"
+    assert denied["permissionDecision"] == "deny"
+    assert denied["permissionDecisionReason"].startswith("The devops engineer may only run")
+
+
+def test_decide_routes_the_ops_modes() -> None:
+    assert decide("ops-bash", bash("ps aux"), PROJECT).kind == "allow"
+    assert decide("ops-bash", bash("tq list"), PROJECT).kind == "deny"
+    assert decide("ops-write", write(str(PROJECT / "pyproject.toml")), PROJECT).kind == "allow"
+    assert decide("ops-write", write(str(PROJECT / "README.md")), PROJECT).kind == "deny"

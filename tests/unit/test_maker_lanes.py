@@ -7,9 +7,14 @@ guard and gate scripts must stay outside the software engineer's lane. Like the 
 doc tests, each checker is tested first on a sample that breaks it.
 """
 
+import ast
 import re
+import sys
+from collections.abc import Iterable
+from pathlib import Path
 
-from guard_makers import CODE_ROOTS, PROTECTED_SCRIPTS, TEST_ROOTS
+from guard_makers import CODE_ROOTS, OPS_FILES, OPS_ROOTS, PROTECTED_SCRIPTS, TEST_ROOTS
+from lane_ops import CHECK_INPUTS
 from support.team_files import AGENTS, ROOT, frontmatter, frontmatter_block
 
 PROFILE = ROOT / "docs" / "team" / "profile.md"
@@ -18,7 +23,19 @@ MAKER_TOOLS = {"Read", "Grep", "Glob", "Bash", "Write", "Edit"}
 LANES = {
     "test-engineer": ("test-write", "test-bash"),
     "software-engineer": ("code-write", "code-bash"),
+    "devops-engineer": ("ops-write", "ops-bash"),
 }
+GUARD_PREFIX = '"python3 \\"${CLAUDE_PROJECT_DIR}/scripts/claude_guard.py\\" '
+CHECK_SCRIPTS = [  # design D1, in order
+    "scripts/check_traceability.py",
+    "scripts/run_gates.py",
+    "scripts/lane_fingerprint.py",
+    "scripts/flow.py",
+    "scripts/flow_steps.py",
+    "scripts/flow_red.py",
+    "scripts/flow_qa.py",
+    "scripts/lane_ops.py",
+]
 ROSTER_KIND = re.compile(r"^\| `(?P<agent>[a-z-]+)` \| (?P<kind>\w+) \|")
 PATH_ENTRY = re.compile(r"^- (?P<role>[^:]+): `(?P<path>[^`]+)`")
 
@@ -158,27 +175,113 @@ def test_each_maker_hook_names_its_own_bash_mode_and_not_the_old_one() -> None:
         assert "maker-bash" not in text, name
 
 
-def test_the_new_guard_and_gate_scripts_are_protected() -> None:
-    assert {
-        "scripts/run_gates.py",
-        "scripts/lane_fingerprint.py",
-        "scripts/guard_moves.py",
-    } <= set(PROTECTED_SCRIPTS)
+def profile_line(label: str) -> list[str]:
+    """The backticked words of the profile's Paths entry that starts with ``- label``."""
+    text = PROFILE.read_text(encoding="utf-8").split("## Paths", 1)[1].split("\n## ", 1)[0]
+    lines = [line for line in text.splitlines() if line.startswith(f"- {label}")]
+    return re.findall(r"`([^`]+)`", lines[0]) if lines else []
 
 
 def test_the_lanes_equal_the_profile_paths() -> None:
+    # D1, D7 (Profile): tests; source; scripts and the build files line.
     paths = profile_paths(PROFILE.read_text(encoding="utf-8"))
     assert (paths["tests"],) == TEST_ROOTS
-    assert (paths["source"], paths["scripts"]) == CODE_ROOTS
+    assert (paths["source"],) == CODE_ROOTS
+    assert (paths["scripts"],) == OPS_ROOTS
+    assert tuple(profile_line("build files")) == OPS_FILES
 
 
-def test_the_guard_and_gate_scripts_are_outside_the_code_lane() -> None:
+def test_the_guard_scripts_line_equals_the_protected_scripts_in_order() -> None:
     guard = (ROOT / "scripts" / "claude_guard.py").read_text(encoding="utf-8")
     imported = {
         f"scripts/{name}.py" for name in re.findall(r"^from (guard_\w+) import", guard, re.M)
     }
-    required = {"scripts/claude_guard.py", "scripts/check_traceability.py", *imported}
-    assert required <= set(PROTECTED_SCRIPTS)
-    listed = PROFILE.read_text(encoding="utf-8").split("- guard and gate scripts", 1)[1]
-    assert re.findall(r"`([^`]+)`", listed.splitlines()[0]) == list(PROTECTED_SCRIPTS)
+    assert {"scripts/claude_guard.py", *imported} <= set(PROTECTED_SCRIPTS)
+    assert profile_line("guard scripts (outside every maker's lane)") == list(PROTECTED_SCRIPTS)
     assert all((ROOT / path).is_file() for path in PROTECTED_SCRIPTS)
+
+
+def test_the_check_scripts_are_in_the_ops_lane_and_watched() -> None:
+    checks = profile_line("check scripts (in the devops engineer's lane, watched at G2)")
+    assert checks == CHECK_SCRIPTS
+    assert not set(checks) & set(PROTECTED_SCRIPTS)
+    watched = profile_line("watched at G2")
+    assert set(checks) | {"pyproject.toml"} <= set(watched)
+
+
+# --- D9: the guards stay out of reach (ADR-31 rules 3 and 4) ------------------------------
+
+
+def imported_names(nodes: Iterable[ast.AST]) -> list[str]:
+    """Top-level names of the modules the given import nodes load (absolute imports only)."""
+    names: list[str] = []
+    for node in nodes:
+        if isinstance(node, ast.Import):
+            names += [alias.name.split(".")[0] for alias in node.names]
+        elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+            names.append(node.module.split(".")[0])
+    return names
+
+
+def foreign_imports(source: str, protected_stems: set[str]) -> list[str]:
+    """Imported modules anywhere in the source (nested imports too), not stdlib or a guard."""
+    names = imported_names(ast.walk(ast.parse(source)))
+    return [n for n in names if n not in sys.stdlib_module_names and n not in protected_stems]
+
+
+def test_an_import_nested_in_a_function_is_found() -> None:
+    assert foreign_imports("def f():\n    import team_lib\n", set()) == ["team_lib"]
+
+
+def check_task_problems(source: str, check_stems: set[str]) -> list[str]:
+    """Modules imported at module level that are neither standard library nor check inputs."""
+    names = imported_names(ast.parse(source).body)
+    return [n for n in names if n not in sys.stdlib_module_names and n not in check_stems]
+
+
+def test_a_module_level_import_outside_the_check_inputs_is_found() -> None:
+    assert check_task_problems("import os\nimport team_lib\n", {"flow_qa"}) == ["team_lib"]
+    assert check_task_problems("from flow_qa import x\n", {"flow_qa"}) == []
+    assert check_task_problems("def f():\n    import team_lib\n", set()) == []
+
+
+def test_flow_loads_only_standard_library_modules_and_check_inputs_at_module_level() -> None:
+    stems = {Path(path).stem for path in CHECK_INPUTS}
+    source = (ROOT / "scripts" / "flow.py").read_text(encoding="utf-8")
+    assert check_task_problems(source, stems) == []
+
+
+def test_a_guard_that_imports_outside_the_standard_library_is_found() -> None:
+    assert foreign_imports("import team_lib\nimport os\n", {"guard_shell"}) == ["team_lib"]
+    assert foreign_imports("from team_lib.x import y\n", set()) == ["team_lib"]
+    assert foreign_imports("import os\nfrom guard_shell import X\n", {"guard_shell"}) == []
+
+
+def test_the_guard_scripts_import_only_the_standard_library_and_each_other() -> None:
+    stems = {Path(path).stem for path in PROTECTED_SCRIPTS}
+    for path in PROTECTED_SCRIPTS:
+        source = (ROOT / path).read_text(encoding="utf-8")
+        assert foreign_imports(source, stems) == [], path
+
+
+def command_prefix_problems(name: str, text: str) -> list[str]:
+    """The hook commands of an agent that do not start with the project guard."""
+    return [
+        f"{name}: {command}"
+        for _, command in hooks_of(text)
+        if not command.startswith(GUARD_PREFIX)
+    ]
+
+
+def test_a_hook_command_off_the_guard_is_found() -> None:
+    assert command_prefix_problems("m", FENCED) == []
+    off = FENCED.replace('python3 \\"${CLAUDE_PROJECT_DIR}', 'python3 \\"/tmp')
+    assert len(command_prefix_problems("m", off)) == 2
+    assert len(command_prefix_problems("m", FENCED.replace("python3", "python"))) == 2
+
+
+def test_every_maker_hook_command_starts_with_the_project_guard() -> None:
+    for name in LANES:
+        text = (AGENTS / f"{name}.md").read_text(encoding="utf-8")
+        assert hooks_of(text), name
+        assert command_prefix_problems(name, text) == [], name

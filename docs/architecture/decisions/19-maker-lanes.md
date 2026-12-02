@@ -152,3 +152,8 @@ procedure) and does not make the hooks a security boundary.
   actions, ls, cat, head, tail without -f, wc, with shell characters only inside single
   quotes), since this Claude Code version has no Grep or Glob tool and the makers could not
   search at all. Reading crosses no lane, so both makers get the same search.
+- **2026-12-02 (add-devops-engineer, ADR-31):** rules 1, 2, 4, 7 and 8 are amended by ADR-31.
+  There are three makers: the software engineer writes `src/tq/` only, and the devops
+  engineer writes `scripts/` except the guard scripts, plus `pyproject.toml` and
+  `uv.lock`. The check scripts are in the devops lane and watched at G2. The Lead keeps
+  the guard scripts.

@@ -5,9 +5,9 @@ description: What to check when reviewing a code diff - correctness, error paths
 
 # Code review checklist
 
-Read the project instructions and conventions (profile: Paths), the change's proposal,
-delta specs and tasks, then the diff in full, then each touched file where a finding
-needs context. Form your own view; nobody's opinion of the code is an input.
+Read what your agent definition names as the contract and the rules (for the Lead: the
+change's proposal, tasks and delta specs, and the conventions; profile: Paths), then the
+diff in full, then further only as `diff-first-reading` says. Form your own view; nobody's opinion of the code is an input.
 
 ## Correctness
 

@@ -20,6 +20,7 @@ import pytest
 
 from guard_makers import PROTECTED_SCRIPTS
 from lane_fingerprint import differences, guarded_paths, main, sums
+from lane_ops import CHECK_INPUTS
 from support.git_repo import git
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "lane_fingerprint.py"
@@ -120,21 +121,49 @@ def test_the_test_lane_guards_everything_but_tests(project: Path) -> None:
     assert paths == sorted(OUTSIDE_TEST_LANE)
 
 
-def test_the_code_lane_guards_everything_but_source_and_scripts_plus_the_protected_scripts(
+def test_the_code_lane_guards_everything_but_the_source_scripts_included(
     project: Path,
 ) -> None:
+    # Changed (design D3): the code lane now guards all of scripts/, not only the guard ones.
     paths = guarded_paths("code", project)
     expected = {
         ".gitignore",
         "README.md",
         "docs/team/profile.md",
         "tests/unit/test_a.py",
+        "scripts/tool.py",
         ".venv/lib/site.pth",
         *PROTECTED_SCRIPTS,
     }
     assert paths == sorted(expected)
-    assert "scripts/tool.py" not in paths
     assert "src/tq/mod.py" not in paths
+
+
+def test_the_ops_lane_guards_the_guard_scripts_source_and_tests_but_not_scripts_or_build_files(
+    project: Path,
+) -> None:
+    touch(project, "pyproject.toml")
+    touch(project, "uv.lock")
+    touch(project, "scripts/sub/new.py")
+    paths = guarded_paths("ops", project)
+    expected = {
+        ".gitignore",
+        "README.md",
+        "docs/team/profile.md",
+        "tests/unit/test_a.py",
+        "src/tq/mod.py",
+        *PROTECTED_SCRIPTS,
+    }
+    assert paths == sorted(expected)
+    for name in ("scripts/tool.py", "scripts/sub/new.py", "pyproject.toml", "uv.lock"):
+        assert name not in paths
+
+
+def test_the_ops_lane_does_not_guard_venv_start_up_files(project: Path) -> None:
+    touch(project, ".venv/lib/python3.12/site-packages/dep.pth")
+    touch(project, ".venv/usercustomize.py")
+    paths = guarded_paths("ops", project)
+    assert not [name for name in paths if name.startswith(".venv/")]
 
 
 def test_guarded_paths_include_untracked_files_but_not_ignored_ones(project: Path) -> None:
@@ -245,19 +274,152 @@ def test_edits_inside_the_test_lane_are_not_reported(
     assert run(project, "check", "test", str(tmp_path)).returncode == 0
 
 
-def test_edits_inside_the_code_lane_are_not_reported_but_protected_scripts_are(
+def test_edits_inside_the_code_lane_are_not_reported_but_scripts_are(
     run: Runner, project: Path, tmp_path: Path
 ) -> None:
+    # Changed (design D3): scripts/ moved out of the code lane.
     run(project, "save", "code", str(tmp_path))
     touch(project, "src/tq/mod.py", "changed\n")
     touch(project, "src/tq/new.py")
+    assert run(project, "check", "code", str(tmp_path)).returncode == 0
     touch(project, "scripts/new.py")
     (project / "scripts" / "tool.py").unlink()
-    assert run(project, "check", "code", str(tmp_path)).returncode == 0
     touch(project, "scripts/claude_guard.py", "weakened\n")
     result = run(project, "check", "code", str(tmp_path))
     assert result.returncode == 1
-    assert "  modified  scripts/claude_guard.py" in result.stdout.splitlines()
+    assert result.stdout.splitlines() == [
+        "CHANGED outside the code lane:",
+        "  modified  scripts/claude_guard.py",
+        "  added     scripts/new.py",
+        "  removed   scripts/tool.py",
+    ]
+
+
+# --- the ops lane (ADR-31, design D3) -----------------------------------------------
+
+ENV_HEADER = "environment changed (not guarded in the ops lane):"
+PTH = ".venv/lib/site.pth"
+NEW_PTH = ".venv/lib/python3.12/site-packages/new.pth"
+
+
+@pytest.fixture
+def ops_project(project: Path) -> Path:
+    """The project with every check input and the build files on disk."""
+    for name in CHECK_INPUTS:
+        touch(project, name, f"{name}\n")
+    return project
+
+
+def test_save_ops_writes_the_check_sums_and_prints_its_second_line(
+    run: Runner, ops_project: Path, tmp_path: Path
+) -> None:
+    result = run(ops_project, "save", "ops", str(tmp_path))
+    assert result.returncode == 0, result.stderr
+    lines = result.stdout.splitlines()
+    assert len(lines) == 2
+    assert lines[1] == f"saved 10 check inputs in {tmp_path}/checks.sums"
+    pairs = [
+        line.split("  ", 1) for line in (tmp_path / "checks.sums").read_text("utf-8").splitlines()
+    ]
+    assert [path for _, path in pairs] == list(CHECK_INPUTS)
+    for digest, path in pairs:
+        assert digest == hashlib.sha256((ops_project / path).read_bytes()).hexdigest()
+
+
+def test_sha256sum_passes_on_an_unchanged_tree_and_fails_for_an_edited_check_script(
+    run: Runner, ops_project: Path, tmp_path: Path
+) -> None:
+    run(ops_project, "save", "ops", str(tmp_path))
+    command = ["sha256sum", "-c", "--strict", "--quiet", str(tmp_path / "checks.sums")]
+
+    def verify() -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            command, cwd=ops_project, capture_output=True, text=True, check=False, timeout=60
+        )
+
+    assert verify().returncode == 0
+    touch(ops_project, "scripts/flow.py", "weakened\n")
+    failed = verify()
+    assert failed.returncode != 0
+    assert "scripts/flow.py: FAILED" in failed.stdout
+
+
+def test_check_ops_ignores_edits_in_scripts_and_build_files(
+    run: Runner, ops_project: Path, tmp_path: Path
+) -> None:
+    run(ops_project, "save", "ops", str(tmp_path))
+    touch(ops_project, "scripts/flow.py", "edited\n")
+    touch(ops_project, "pyproject.toml", "edited\n")
+    result = run(ops_project, "check", "ops", str(tmp_path))
+    assert (result.returncode, result.stdout.startswith("unchanged: ")) == (0, True)
+    touch(ops_project, "src/tq/mod.py", "edited\n")
+    result = run(ops_project, "check", "ops", str(tmp_path))
+    assert result.returncode == 1
+    assert "  modified  src/tq/mod.py" in result.stdout.splitlines()
+
+
+def test_check_ops_says_nothing_about_the_environment_when_it_is_unchanged(
+    run: Runner, ops_project: Path, tmp_path: Path
+) -> None:
+    run(ops_project, "save", "ops", str(tmp_path))
+    result = run(ops_project, "check", "ops", str(tmp_path))
+    assert result.returncode == 0
+    assert "environment" not in result.stdout
+
+
+@pytest.mark.parametrize("kind", ["modified", "added", "removed"])
+def test_check_ops_prints_the_environment_line_and_exits_zero(
+    run: Runner, kind: str, ops_project: Path, tmp_path: Path
+) -> None:
+    run(ops_project, "save", "ops", str(tmp_path))
+    name = NEW_PTH if kind == "added" else PTH
+    if kind == "removed":
+        (ops_project / name).unlink()
+    else:
+        touch(ops_project, name, "changed\n")
+    result = run(ops_project, "check", "ops", str(tmp_path))
+    assert result.returncode == 0
+    lines = result.stdout.splitlines()
+    assert lines[0].startswith("unchanged: ")
+    assert lines[1:] == [ENV_HEADER, f"  {kind:<9} {name}"]
+
+
+def test_check_ops_prints_both_lists_when_something_else_changed(
+    run: Runner, ops_project: Path, tmp_path: Path
+) -> None:
+    run(ops_project, "save", "ops", str(tmp_path))
+    touch(ops_project, "README.md", "edited\n")
+    touch(ops_project, PTH, "changed\n")
+    result = run(ops_project, "check", "ops", str(tmp_path))
+    assert result.returncode == 1
+    assert result.stdout.splitlines() == [
+        "CHANGED outside the ops lane:",
+        "  modified  README.md",
+        ENV_HEADER,
+        f"  modified  {PTH}",
+    ]
+
+
+def test_restore_ops_puts_files_back_but_leaves_the_environment_alone(
+    run: Runner, ops_project: Path, tmp_path: Path
+) -> None:
+    run(ops_project, "save", "ops", str(tmp_path))
+    touch(ops_project, "README.md", "vandalised\n")
+    touch(ops_project, PTH, "changed\n")
+    result = run(ops_project, "restore", "ops", str(tmp_path))
+    assert result.returncode == 0, result.stdout
+    assert result.stdout.splitlines()[1:] == [ENV_HEADER, f"  modified  {PTH}"]
+    assert (ops_project / "README.md").read_text(encoding="utf-8") == "readme\n"
+    assert (ops_project / PTH).read_text(encoding="utf-8") == "changed\n"
+
+
+@pytest.mark.parametrize("command", ["save", "check", "restore"])
+def test_the_command_line_takes_the_ops_lane(
+    run: Runner, command: str, ops_project: Path, tmp_path: Path
+) -> None:
+    if command != "save":
+        run(ops_project, "save", "ops", str(tmp_path))
+    assert run(ops_project, command, "ops", str(tmp_path)).returncode == 0
 
 
 def test_the_other_lane_counts_as_outside(run: Runner, project: Path, tmp_path: Path) -> None:
@@ -466,3 +628,42 @@ def test_restore_that_cannot_match_prints_the_changes_and_exits_1(
         "CHANGED outside the test lane:",
         "  modified  README.md",
     ]
+
+
+# --- the review round's fixes (design D10) ---------------------------------------------
+
+
+def test_save_ops_names_a_check_input_that_cannot_be_read(
+    run: Runner, ops_project: Path, tmp_path: Path
+) -> None:
+    (ops_project / "uv.lock").unlink()
+    result = run(ops_project, "save", "ops", str(tmp_path))
+    assert result.returncode == 2
+    assert "cannot save: check input uv.lock cannot be read" in result.stderr
+
+
+def test_check_ops_skips_an_environment_line_without_the_separator(
+    run: Runner, ops_project: Path, tmp_path: Path
+) -> None:
+    run(ops_project, "save", "ops", str(tmp_path))
+    with (tmp_path / "environment.sums").open("a", encoding="utf-8") as handle:
+        handle.write("a line without the separator\n")
+    result = run(ops_project, "check", "ops", str(tmp_path))
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.startswith("unchanged: ")
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root reads any file")
+def test_check_ops_reports_an_unreadable_environment_file(
+    run: Runner, ops_project: Path, tmp_path: Path
+) -> None:
+    run(ops_project, "save", "ops", str(tmp_path))
+    sums_file = tmp_path / "environment.sums"
+    sums_file.chmod(0)
+    try:
+        result = run(ops_project, "check", "ops", str(tmp_path))
+    finally:
+        sums_file.chmod(0o600)
+    assert result.returncode == 2
+    assert result.stdout.startswith("unchanged: ")
+    assert result.stderr.startswith("cannot read the environment record: ")

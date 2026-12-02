@@ -2,7 +2,7 @@
 
 ## Purpose
 
-A clean companion spec with no planted defects, used to check the reviewer invents none.
+Renaming a note by its ID, and refusing an unknown ID or a blank name.
 
 ## Requirements
 

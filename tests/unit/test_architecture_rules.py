@@ -11,6 +11,7 @@ import os
 import re
 import subprocess
 import sys
+import tomllib
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
@@ -1660,3 +1661,32 @@ def test_no_class_of_tq_inherits_for_code_reuse() -> None:
     one pair ``CommandParser(argparse.ArgumentParser)``."""
     assert modules()  # the walk checks something
     assert disallowed_bases(p.read_text() for p in modules()) == []
+
+
+# --- D9: no runtime or optional dependency (ADR-01, ADR-31 rule 3) -------------------------
+
+
+def dependency_problems(text: str) -> list[str]:
+    """What in a pyproject.toml text gives the product a runtime or optional dependency."""
+    project = tomllib.loads(text).get("project", {})
+    problems = []
+    if project.get("dependencies"):
+        problems.append("[project].dependencies is not empty")
+    for group, names in project.get("optional-dependencies", {}).items():
+        if names:
+            problems.append(f"[project].optional-dependencies.{group} is not empty")
+    return problems
+
+
+def test_a_runtime_or_optional_dependency_is_found() -> None:
+    assert dependency_problems('[project]\nname = "x"\ndependencies = ["rich"]\n') == [
+        "[project].dependencies is not empty"
+    ]
+    extra = '[project]\ndependencies = []\n[project.optional-dependencies]\nx = ["rich"]\ny = []\n'
+    assert dependency_problems(extra) == ["[project].optional-dependencies.x is not empty"]
+    assert dependency_problems('[project]\nname = "x"\ndependencies = []\n') == []
+
+
+def test_the_product_has_no_runtime_or_optional_dependency() -> None:
+    text = (SRC.parents[1] / "pyproject.toml").read_text(encoding="utf-8")
+    assert dependency_problems(text) == []

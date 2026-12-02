@@ -19,10 +19,15 @@ costs several times more and finds no more.
 3. **Read the smallest part that answers it**: a function, a section, a table. Read a whole
    file only when the question is about the file itself: its size, cohesion or imports.
 4. **Do not read a file the diff neither touches nor cites** just for background.
-5. **A fixes pass** is given the fix diff and the findings it fixes. Check that each fix
+5. **Search narrowly.** A search names a folder or file and a narrow pattern. When you do
+   not know how many hits it has, list the files first (`-l`, or a count) and then read
+   only the hits you need. Make the reads and searches you already know you need in one
+   turn, not one per turn: every turn re-reads everything before it.
+6. **A fixes pass** is given the fix diff and the findings it fixes. Check that each fix
    resolves its finding and adds no new problem. Widen by the same rule.
-6. **Say where you widened.** After your findings, add `Widened to:` and one line per file
-   or section you read beyond the diff, with its reason, or `Widened to: nothing`. The retro
+7. **Say where you widened.** After your findings, add `Widened to:` and one line per file
+   or section you read beyond the diff and your inputs, with its reason (a design
+   section, an earlier diff and a search count too), or `Widened to: nothing`. The retro
    uses these lines to see whether widening found anything.
 
 The files your agent definition or your prompt names as what you judge against (the

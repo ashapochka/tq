@@ -35,8 +35,10 @@ script in Scripts exists. Detailed conventions stay in `CLAUDE.md` and
 
 - source: `src/tq/`
 - scripts: `scripts/`
-- guard and gate scripts (outside the software engineer's lane): `scripts/claude_guard.py`, `scripts/guard_makers.py`, `scripts/guard_shell.py`, `scripts/check_traceability.py`, `scripts/run_gates.py`, `scripts/lane_fingerprint.py`, `scripts/guard_moves.py`, `scripts/flow.py`, `scripts/flow_steps.py`, `scripts/flow_red.py`, `scripts/guard_search.py`
-- guard roles: the maker guard is `scripts/guard_makers.py` with `scripts/guard_moves.py` and `scripts/guard_search.py`; the QA guard's qa-bash mode also uses `scripts/guard_search.py`; both use the shell rules in `scripts/guard_shell.py`
+- build files (the devops engineer's lane besides the scripts): `pyproject.toml`, `uv.lock`
+- guard scripts (outside every maker's lane): `scripts/claude_guard.py`, `scripts/guard_makers.py`, `scripts/guard_moves.py`, `scripts/guard_search.py`, `scripts/guard_shell.py`, `scripts/guard_ops.py`
+- check scripts (in the devops engineer's lane, watched at G2): `scripts/check_traceability.py`, `scripts/run_gates.py`, `scripts/lane_fingerprint.py`, `scripts/flow.py`, `scripts/flow_steps.py`, `scripts/flow_red.py`, `scripts/flow_qa.py`, `scripts/lane_ops.py`
+- guard roles: the maker guard is `scripts/guard_makers.py` with `scripts/guard_moves.py`, `scripts/guard_search.py` and, for the ops-bash mode, `scripts/guard_ops.py`; the QA guard's qa-bash mode also uses `scripts/guard_search.py`; both use the shell rules in `scripts/guard_shell.py`
 - user-visible text (what the UX reviewer checks): `src/tq/cli/`, `src/tq/render/`, `src/tq/domain/errors.py`, `src/tq/domain/due/`, `src/tq/storage/failures.py`, `README.md`
 - tests: `tests/`
 - architecture tests: `tests/unit/test_architecture.py`
@@ -68,11 +70,12 @@ script in Scripts exists. Detailed conventions stay in `CLAUDE.md` and
 - QA scratch space: `qa/scratch/`
 - team folder: `docs/team/`
 - estimates record: `docs/team/estimates.md`
-- watched at G2 (maker edits listed, B-37): `tests/unit/test_architecture.py`, `tests/unit/test_architecture_rules.py`, `tests/unit/test_coverage_gate.py`, `tests/unit/test_maker_lanes.py`, `tests/unit/test_guard_makers.py`, `tests/unit/test_claude_guard.py`, `tests/unit/test_team_docs.py`, `tests/unit/test_team_profile.py`, `tests/unit/test_traceability.py`, `tests/unit/test_arch_docs.py`, `tests/unit/test_backlog.py`, `tests/unit/test_plan.py`, `tests/unit/test_spec_review_records.py`, `tests/unit/test_qa_files.py`, `tests/unit/test_run_gates.py`, `tests/unit/test_lane_fingerprint.py`, `tests/unit/test_review_diff.py`, `tests/unit/test_flow.py`, `tests/unit/test_flow_red.py`, `tests/unit/test_guard_search.py`, `tests/unit/test_maker_commands.py`, `tests/unit/qa/test_fake_clock.py`, `tests/support/clock_reads.py`, `scripts/architecture_candidates.py`, `scripts/arch_lib/`, `scripts/spec_review_candidates.py`, `scripts/qa_run.py`, `scripts/qa_lib/`, `scripts/agent_costs.py`, `scripts/team_lib/`, `scripts/review_diff.py`
+- watched at G2 (maker edits listed, B-37): `tests/unit/test_architecture.py`, `tests/unit/test_architecture_rules.py`, `tests/unit/test_coverage_gate.py`, `tests/unit/test_maker_lanes.py`, `tests/unit/test_guard_makers.py`, `tests/unit/test_claude_guard.py`, `tests/unit/test_team_docs.py`, `tests/unit/test_team_profile.py`, `tests/unit/test_traceability.py`, `tests/unit/test_arch_docs.py`, `tests/unit/test_backlog.py`, `tests/unit/test_plan.py`, `tests/unit/test_spec_review_records.py`, `tests/unit/test_qa_files.py`, `tests/unit/test_run_gates.py`, `tests/unit/test_lane_fingerprint.py`, `tests/unit/test_review_diff.py`, `tests/unit/test_flow.py`, `tests/unit/test_flow_red.py`, `tests/unit/test_guard_search.py`, `tests/unit/test_maker_commands.py`, `tests/unit/qa/test_fake_clock.py`, `tests/support/clock_reads.py`, `scripts/architecture_candidates.py`, `scripts/arch_lib/`, `scripts/spec_review_candidates.py`, `scripts/qa_run.py`, `scripts/qa_lib/`, `scripts/agent_costs.py`, `scripts/team_lib/`, `scripts/review_diff.py`, `scripts/check_traceability.py`, `scripts/run_gates.py`, `scripts/lane_fingerprint.py`, `scripts/flow.py`, `scripts/flow_steps.py`, `scripts/flow_red.py`, `scripts/flow_qa.py`, `scripts/lane_ops.py`, `pyproject.toml`
 
 The QA engineer is black-box: it must not read the source or the tests above (ADR-12).
-The maker agents' write lanes (tests for the test engineer; source and scripts for the
-software engineer) are set by the guard script, not by this file (ADR-19).
+The maker agents' write lanes (tests for the test engineer; the source for the software
+engineer; the scripts except the guard scripts, and the build files, for the devops
+engineer) are set by the guard script, not by this file (ADR-19, ADR-31).
 
 ## Scripts
 
@@ -82,11 +85,21 @@ software engineer) are set by the guard script, not by this file (ADR-19).
 - traceability check: `uv run python scripts/check_traceability.py`
 - agent costs and work: `uv run python scripts/agent_costs.py` (`harvest`; `report` and `work` with `--change NAME`, `--since YYYY-MM-DD`; `report --run ID`; `work --item B-nn`)
 - gate command: `uv run python scripts/run_gates.py` (`--logs DIR`; makers run it with no options)
-- lane fingerprint: `uv run python scripts/lane_fingerprint.py` (`save`, `check` or `restore`, then `test` or `code`, then a folder)
+- lane fingerprint: `uv run python scripts/lane_fingerprint.py` (`save`, `check` or `restore`, then `test`, `code` or `ops`, then a folder; `save ops` also writes `checks.sums` and `environment.sums`, and `check ops` and `restore ops` list changed `.venv` start-up files on lines of their own; ADR-31)
 - review diff: `uv run python scripts/review_diff.py` (`full BASE OUT SNAPSHOT`; `since SNAPSHOT OUT`; either with `-- PATH...` to limit it)
-- workflow tasks: `uv run python scripts/flow.py` (`red TEST-FP-DIR CODE-FP-DIR [--passing ID]... ID...`, the fingerprint folders of the run just checked and of the next maker's run, the ids as folder, file or node ids relative to the project; `green CODE-FP-DIR [--save-test TEST-FP-DIR]`; `verify BASE OUT-DIR`, which writes `OUT-DIR/review.diff` and its snapshot `OUT-DIR/review.snap`; `fixes SNAPSHOT OUT [--since REV]`; `qa-start DIR [--all | --since REV | --change NAME]`; `qa-end DIR [--since REV]` (`fixes` and `qa-end` run the QA pack since REV, default `HEAD`); `report CHANGE BASE [--session ID]`; each with `--logs DIR` before the task; ADR-23)
+- workflow tasks: `uv run python scripts/flow.py` (`red TEST-FP-DIR MAKER-FP-DIR [--lane code|ops] [--passing ID]... ID...`, the fingerprint folders of the run just checked and of the next maker's run, the ids as folder, file or node ids relative to the project; `green MAKER-FP-DIR [--lane code|ops] [--save-test TEST-FP-DIR]`; `verify BASE OUT-DIR`, which writes `OUT-DIR/review.diff` and its snapshot `OUT-DIR/review.snap`; `fixes SNAPSHOT OUT [--since REV]`; `qa-start DIR [--all | --since REV | --change NAME]`; `qa-end DIR [--since REV]` (`fixes` and `qa-end` run the QA pack since REV, default `HEAD`); `report CHANGE BASE [--session ID]`; each with `--logs DIR` before the task; ADR-23)
 - notifier: `uv run python scripts/notify.py` (`send --title TITLE (--text TEXT | --file PATH)`, a notice to the phone and the desktop that also stops the watchdog and pauses the check; `watch`, the watchdog, run as a background command; `stop`; `hook`, run by the `Notification` hook; `init`, the empty secret file; ADR-27, ADR-29)
 - QA guard (a hook, not run by hand): `scripts/claude_guard.py` (its qa-bash mode allows the QA runner, read-only git and one read-only search)
+
+## Build and environment
+
+- package manager: `uv`; dependencies are declared in `pyproject.toml` and locked in `uv.lock`
+- runtime dependencies: none, the standard library only (ADR-01; a fitness test in `tests/unit/test_architecture_rules.py`)
+- dev dependencies: the `dev` group, changed with `uv add --dev NAME` and `uv remove --dev NAME`
+- sync: `uv sync`, the first gate
+- install the product command from a checkout: `uv tool install --reinstall .` (it replaces the user's own `tq`; only on the brief's allowance, ADR-31)
+- platform: WSL (Linux under Windows)
+- processes to look for when a run hangs: `tq`, `pytest`, `ruff`, `mypy`, `openspec`, `sleep`
 
 ## Notices
 

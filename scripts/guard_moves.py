@@ -42,6 +42,28 @@ def shadows_standard_library(target: Path, project: Path) -> bool:
     return first.split(".", 1)[0] in sys.stdlib_module_names
 
 
+def shadows_a_script(target: Path, project: Path) -> bool:
+    """True if ``target`` would replace one of the scripts for the others (ADR-31).
+
+    Python prefers a package folder, or an extension module, over a module of the same
+    name, so ``scripts/guard_makers/__init__.py`` or ``scripts/lane_ops.cpython-*.so``
+    would be imported instead of ``scripts/guard_makers.py`` or ``scripts/lane_ops.py``.
+    A target whose first part under ``scripts/``, cut at its first dot, is the stem of an
+    existing ``scripts/<stem>.py`` is refused, unless it is that file itself.
+    """
+    scripts = (project / SCRIPTS_ROOT).resolve()
+    if not target.is_relative_to(scripts) or target == scripts:
+        return False
+    stem = target.relative_to(scripts).parts[0].split(".", 1)[0]
+    script = scripts / f"{stem}.py"
+    return script.is_file() and target != script
+
+
+def shadows_a_module(target: Path, project: Path) -> bool:
+    """True if ``target`` shadows a standard-library module or one of the scripts."""
+    return shadows_standard_library(target, project) or shadows_a_script(target, project)
+
+
 def move_allowed(
     words: list[str], project: Path, roots: tuple[str, ...], protected: tuple[str, ...]
 ) -> bool:
@@ -91,14 +113,14 @@ def path_in_lane(
 
     ``path`` is relative to ``project`` (or absolute). It must have no glob character, be
     strictly inside one of ``roots``, hold no ``protected`` script and not shadow a
-    standard-library module.
+    standard-library module or one of the scripts.
     """
     if GLOB_CHARACTERS & set(path):
         return False
     target = (project / path).resolve()
     if any((project / name).resolve().is_relative_to(target) for name in protected):
         return False
-    if shadows_standard_library(target, project):
+    if shadows_a_module(target, project):
         return False
     for root in roots:
         allowed = (project / root).resolve()

@@ -1105,3 +1105,48 @@ def test_the_lessons_record_is_valid_and_has_its_seed_entries() -> None:
     titles = [m[2] for line in text.splitlines() if (m := LESSON_HEADING.match(line))]
     assert "Start each change in a fresh Lead session" in titles
     assert len(titles) >= 19
+
+
+# --- the devops engineer (add-devops-engineer, D5 and D7) ---------------------------
+
+
+def roster_section(name: str) -> list[str]:
+    """The lines of one ``##`` section of the roster."""
+    text = (TEAM / "roster.md").read_text(encoding="utf-8")
+    return text.split(f"## {name}", 1)[1].split("\n## ", 1)[0].splitlines()
+
+
+def table_cells(line: str) -> list[str]:
+    return [cell.strip() for cell in line.strip().strip("|").split("|")]
+
+
+def test_the_roster_roles_table_has_the_devops_engineer() -> None:
+    rows = [table_cells(line) for line in roster_section("Roles") if line.startswith("|")]
+    found = [row for row in rows if row[0] == "Devops engineer"]
+    assert len(found) == 1, "the Roles table needs one `Devops engineer` row"
+    assert "`devops-engineer`" in found[0][2]
+    assert "maker" in found[0][2]
+
+
+def test_the_roster_skills_row_of_the_devops_engineer_equals_the_agent_file() -> None:
+    rows = roster_skill_rows((TEAM / "roster.md").read_text(encoding="utf-8"))
+    assert "devops-engineer" in rows, "the Skills table needs a `devops-engineer` row"
+    assert rows["devops-engineer"] == listed_skills(agent_files()["devops-engineer"])
+    assert rows["devops-engineer"] == [
+        "tdd-red-green",
+        "review-checklist",
+        "findings-format",
+        "build-and-environment",
+        "work-record",
+    ]
+
+
+def test_the_rasi_table_has_a_devops_column_and_the_scripts_row() -> None:
+    lines = [line for line in roster_section("RASI") if line.startswith("|")]
+    header = table_cells(lines[0])
+    assert "DevOps" in header, "the RASI table needs a `DevOps` column"
+    column = header.index("DevOps")
+    rows = {table_cells(line)[0]: table_cells(line) for line in lines[2:]}
+    assert rows["Scripts, build and environment to green"][column] == "R"
+    assert rows["Code to green"][column] == "\N{EN DASH}"
+    assert {len(row) for row in rows.values()} == {len(header)}

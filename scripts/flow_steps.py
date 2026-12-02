@@ -3,7 +3,7 @@
 A task is a list of ``Step`` values. ``run_steps`` runs them in order and stops at the first
 that is not ok, unless that step has ``stop=False``; each step's output is judged by a
 function, and ``report`` prints one line per step, in the format of ``run_gates.py``.
-A guard script: only the Lead edits it.
+A check script: in the devops engineer's lane, watched at G2.
 """
 
 import os

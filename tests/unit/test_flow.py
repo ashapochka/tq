@@ -28,6 +28,7 @@ from flow import (
     verify_steps,
     watched_paths,
 )
+from flow_qa import qa_pack
 from flow_red import RED_ARGV, RED_ENV
 from flow_steps import (
     Result,
@@ -496,9 +497,74 @@ def test_newest_session_is_none_for_a_folder_with_no_transcript(tmp_path: Path) 
 # --- main ---------------------------------------------------------------------------------
 
 
-def test_the_docstring_says_only_the_lead_edits_the_script() -> None:
+def test_the_docstring_says_the_script_is_a_check_script_of_the_devops_lane() -> None:
+    # Changed (design D4): "A guard script: only the Lead edits it." is gone.
     assert flow.__doc__ is not None
-    assert "A guard script: only the Lead edits it." in flow.__doc__
+    assert "A check script: in the devops engineer's lane, watched at G2." in flow.__doc__
+    assert "only the Lead edits it" not in flow.__doc__
+
+
+def test_red_steps_with_the_ops_lane_save_the_ops_lane() -> None:
+    steps = red_steps("fp/test", "fp/ops", ("a::t",), (), "ops")
+    assert shape(steps)[2] == (
+        "fingerprint save ops",
+        (*PY, "scripts/lane_fingerprint.py", "save", "ops", "fp/ops"),
+    )
+    assert shape(steps)[0][0] == "fingerprint check test"
+
+
+def test_green_steps_with_the_ops_lane_check_the_ops_lane() -> None:
+    steps = green_steps("fp/ops", "fp/test", "ops")
+    assert shape(steps) == [
+        (
+            "fingerprint check ops",
+            (*PY, "scripts/lane_fingerprint.py", "check", "ops", "fp/ops"),
+        ),
+        ("gates", (*PY, "scripts/run_gates.py")),
+        ("fingerprint save test", (*PY, "scripts/lane_fingerprint.py", "save", "test", "fp/test")),
+    ]
+
+
+def test_main_red_and_green_take_the_lane_and_default_to_code(tmp_path: Path) -> None:
+    def reply(argv: tuple[str, ...]) -> Reply:
+        if argv[: len(RED_ARGV)] == RED_ARGV:
+            return 1, "FAILED a::t - boom\n"
+        return 0, ""
+
+    runner = FakeRunner(reply)
+    red = ["--logs", str(tmp_path / "r"), "red", "tests", "fp", "--lane", "ops", "a::t"]
+    assert main(red, runner) == 0
+    assert (*PY, "scripts/lane_fingerprint.py", "save", "ops", "fp") in runner.argvs
+    assert main(["--logs", str(tmp_path / "g"), "green", "fp", "--lane", "ops"], runner) == 0
+    assert (*PY, "scripts/lane_fingerprint.py", "check", "ops", "fp") in runner.argvs
+    plain = FakeRunner()
+    assert main(["--logs", str(tmp_path / "d"), "green", "fp"], plain) == 0
+    assert plain.argvs[0] == (*PY, "scripts/lane_fingerprint.py", "check", "code", "fp")
+
+
+@pytest.mark.parametrize("task", [["green", "fp"], ["red", "tests", "fp", "a::t"]])
+def test_main_exits_two_on_an_unknown_lane(task: list[str]) -> None:
+    runner = FakeRunner()
+    assert status_of([*task, "--lane", "other"], runner) == 2
+    assert runner.calls == []
+
+
+def test_the_moved_names_stay_importable_from_flow() -> None:
+    # Boundary guard: passes on today's code; the names move to flow_qa (design D4).
+    assert flow.fixes_steps is fixes_steps
+    assert flow.qa_start_steps is qa_start_steps
+    assert flow.qa_end_steps is qa_end_steps
+    assert flow.DEFECT_CHECK.argv == (*PY, "scripts/qa_run.py", "--check-defects")
+
+
+def test_flow_qa_holds_the_qa_pack_step() -> None:
+    pack = qa_pack("v1")
+    assert (pack.name, pack.argv) == (
+        "qa scripted pass",
+        (*PY, "scripts/qa_run.py", "--pack", "v1"),
+    )
+    assert pack.judge is exit_zero
+    assert pack.stop is False
 
 
 def test_main_runs_the_green_task_and_exits_zero(

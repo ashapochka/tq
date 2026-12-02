@@ -66,3 +66,4 @@ rewritten.
 | [ADR-28](decisions/28-qa-fake-clock.md) | The QA runner shifts its own install's wall clock with a standard-library shim; only scenarios about the real clock wait on it | accepted | 2026-12-02 |
 | [ADR-29](decisions/29-notices-and-watchdog.md) | Notices come from the Lead at each wait point and from a Claude Code hook; the watchdog lives and dies with the session and pings only while the team works unattended | accepted | 2026-12-02 |
 | [ADR-30](decisions/30-lessons-in-skills.md) | An applied lesson's rule lives in a core skill, unless the user's authority, a check or an always-on safety rule holds it | accepted | 2026-12-02 |
+| [ADR-31](decisions/31-devops-lane.md) | A third maker, the devops engineer, writes the tooling lane; the Lead keeps the guard scripts | accepted | 2026-12-02 |

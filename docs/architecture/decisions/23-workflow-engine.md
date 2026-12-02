@@ -136,3 +136,6 @@ Level 2 (also starting agents), with the guarantees driver added.
   spike: `claude -p --agent test-engineer --output-format json --max-budget-usd 1` on a
   throwaway branch and data directory, on a trivial task that also tries one write outside
   its lane.
+- **Rule 3 amended by ADR-31 (add-devops-engineer, 2026-12-02):** the workflow scripts are
+  check scripts in the devops engineer's lane, watched at G2; the software engineer still
+  cannot edit them, since the code lane's fingerprint covers all of `scripts/`.

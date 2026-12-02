@@ -11,7 +11,9 @@ escalation as the skill defines it.
 
 1. Run `openspec instructions apply --change "$ARGUMENTS" --json` and build the tasks by
    the skill's BUILD loop: the `test-engineer` agent writes the red tests, you confirm
-   them, the `software-engineer` agent turns them green, and you check the other lane with
+   them, the group's maker (the `software-engineer` agent for the source, the
+   `devops-engineer` agent for scripts and build files) turns them green, and you check
+   the other lanes with
    `uv run python scripts/lane_fingerprint.py` and run every gate with
    `uv run python scripts/run_gates.py`. Tick each task when its group passes.
 2. VERIFY as the skill says: the `code-reviewer` agent on the diff, the `ux-reviewer` agent

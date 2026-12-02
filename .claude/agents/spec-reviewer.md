@@ -42,7 +42,9 @@ against those rules and `spec-writing`; do not restate them.
   Report it only where a reasonable user could hit that case. No script lists these:
   for each requirement, ask what a user can get wrong (an ID that does not exist, an
   empty or out-of-range value, the same command twice) and whether a scenario says what
-  happens.
+  happens. Ask it of every requirement, also one whose scenarios have other defects you
+  report: a vacuous scenario does not cover a missing failure case. A SHALL clause with
+  no scenario is a `coverage-gap`, even when its wording is also ambiguous: report both.
 - `ambiguous-wording`: terms a test cannot decide ("quickly", "appropriate", "as
   expected"), or a SHALL that does not say what is observed.
 - `terminology-drift`: the same concept under different names, or one name for two

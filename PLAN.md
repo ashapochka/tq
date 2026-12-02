@@ -52,7 +52,7 @@ adds product items when they come.
 | 17 | close-spec-review-findings | B-119 | done (2026-12-02, bca907c) | medium | 14-28 | 45-90 | The 8 findings of the whole-spec review of 2026-12-02: a past date without a time of day specified, several unknown IDs and their order of refusals, exact exit statuses, rules moved to the one spec that owns them, and task-show's Purpose; spec text, scenarios and tests (the code already behaves so) |
 | 18 | build-notifier | B-112 | done (2026-12-02, 1d1c5b5) | large | 22-40 | 70-140 | Notices on the phone (Telegram) and the desktop at every point the team waits for the user, with a short brief, a `Notification` hook for permission and idle waits, and a healthchecks.io watchdog that pings only while the team works (ADR-27, ADR-29) |
 | 19 | lessons-into-skills | B-107 | done (2026-12-02, bbd6615) | large | 22-42 | 60-120 | 14 of the 23 lessons that live outside skills move into core skills (a new `team-retro` skill among them); the other 9 state why they stay (the user's authority, enforced, always on); ADR-30 amends ADR-20; the record keeps the evidence |
-| 20 | add-devops-engineer | B-106, B-90 | next | medium | 13-38 | 45-130 | A devops engineer's agent and skill (an advisory role or its own write lane, settled at PROPOSE), and a code reviewer that reads its diff first and little else |
+| 20 | add-devops-engineer | B-106, B-90 | in progress (2026-12-02) | large | 28-48 | 80-150 | A devops engineer: a third maker on sonnet / medium in its own lane (`scripts/` except the guards, `pyproject.toml`, `uv.lock`; the user at PROPOSE), its skill, on call for environment trouble; and a code reviewer that reads its diff first and little else |
 
 ## Wave 6: light lane
 

@@ -87,7 +87,7 @@ roles are agents listed in `docs/team/roster.md`.
 ## Team (agents and process)
 
 - `.claude/`: the Claude Code project setup.
-- `.claude/agents/`: the agent definitions: code reviewer, spec reviewer, solution architect, stack evaluator, QA engineer, test engineer, software engineer, UX reviewer, prompt auditor (the reusable core, ADR-17).
+- `.claude/agents/`: the agent definitions: code reviewer, spec reviewer, solution architect, stack evaluator, QA engineer, test engineer, software engineer, devops engineer, UX reviewer, prompt auditor (the reusable core, ADR-17). The three makers write in their own lanes: the test engineer `tests/`, the software engineer `src/tq/`, the devops engineer `scripts/` except the guard scripts plus `pyproject.toml` and `uv.lock` (ADR-19, ADR-31).
 - `.claude/skills/`: shared procedures, one folder with a SKILL.md file each; `.claude/skills/change-lifecycle/` is the team's process (ADR-15, ADR-19).
 - `.claude/commands/`: slash commands that start agents: /architect, /deliver, /qa, /spec-review and /stack.
 - `.claude/rules/`: conventions that load when matching files are touched.
@@ -97,7 +97,7 @@ roles are agents listed in `docs/team/roster.md`.
 
 ## Tooling
 
-- `scripts/`: project tools, held to the same gates as the product.
+- `scripts/`: project tools, held to the same gates as the product. The guard scripts are the Lead's; the rest, the check scripts among them, are the devops engineer's lane (ADR-31).
 - `scripts/qa_run.py`: the QA runner; every scenario gets a throwaway data directory.
 - `scripts/qa_lib/`: the QA runner's library, with the builders of old database versions
   (`scripts/qa_lib/old_database.py`) that the upgrade tests use too, and the fake clock
@@ -111,15 +111,18 @@ roles are agents listed in `docs/team/roster.md`.
 - `scripts/spec_review_candidates.py`: what the spec reviewer should look at.
 - `scripts/check_traceability.py`: the gate that every spec scenario has a Gherkin scenario.
 - `scripts/claude_guard.py`: the agents' hook guard: the QA lanes, and the entry for the maker lanes.
-- `scripts/guard_makers.py`: the hook guard's maker lanes: writes, gates and Bash per lane (ADR-19).
+- `scripts/guard_makers.py`: the hook guard's maker lanes: writes, gates and Bash per lane (ADR-19, ADR-31).
+- `scripts/guard_ops.py`: the devops engineer's own commands: sync, lock, dev dependencies, the reinstall and `ps` (ADR-31).
 - `scripts/guard_shell.py`: the shell rules the guards share (shell operators, read-only git).
 - `scripts/guard_moves.py`: which moves and deletes a maker may run in its own lane (ADR-19).
 - `scripts/run_gates.py`: the gate command: every gate in one run, one summary line each (ADR-19).
 - `scripts/lane_fingerprint.py`: saves, checks and restores everything outside a maker's lane (ADR-19).
+- `scripts/lane_ops.py`: the ops lane's extras: the check-inputs sums the Lead verifies with `sha256sum -c`, and the environment line (ADR-31).
 - `scripts/guard_search.py`: the one read-only search command a maker or the QA agent may run (ADR-19, L-41).
 - `scripts/flow.py`: the workflow tasks: the lifecycle's scripted steps as named sequences, one call each (ADR-23).
 - `scripts/flow_steps.py`: running a task's steps in order, judging each result, and the one-line-per-step report.
 - `scripts/flow_red.py`: the red step: reads pytest's summary and expects each red test to fail (ADR-19).
+- `scripts/flow_qa.py`: the workflow tasks that run the QA pack: `fixes`, `qa-start` and `qa-end` (ADR-23, ADR-28).
 - `scripts/notify.py`: the team's notifier: a notice to the phone (Telegram) and the desktop (a toast) when the team waits for the user, the hook's notices, and the healthchecks.io watchdog that pings while the team works (ADR-27, ADR-29). Its secrets live outside the repository, in `~/.config/agent-team/notifier.toml`.
 - `scripts/notify_lib/`: its library (settings and the secret file's checks, web requests, Telegram, the toast, the heartbeat, the watchdog).
 

@@ -1,7 +1,7 @@
 """The red-run judge of the workflow script (ADR-23, RK-07).
 
 It reads the short summary that ``pytest -rA`` prints: one ``OUTCOME test-id - message`` line
-per test. A guard script: only the Lead edits it.
+per test. A check script: in the devops engineer's lane, watched at G2.
 """
 
 import os

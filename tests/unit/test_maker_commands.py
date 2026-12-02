@@ -22,6 +22,7 @@ MAKER_FORMS = ("git ls-files", "--collect-only", "sed -n", '"', "|", "2>&1", "cd
 REQUIRED_FORMS: dict[str, tuple[str, ...]] = {
     "test-bash": MAKER_FORMS,
     "code-bash": MAKER_FORMS,
+    "ops-bash": MAKER_FORMS,
     "qa-bash": ("git -C", "cd ", '"', "|", "2>&1", "sed -n"),
 }
 SPAN = re.compile(r"`([^`]+)`")
@@ -267,7 +268,9 @@ def test_a_qa_table_row_the_guard_allows_is_reported() -> None:
     ]
 
 
-@pytest.mark.parametrize("agent", ["test-engineer", "software-engineer", "qa-engineer"])
+@pytest.mark.parametrize(
+    "agent", ["test-engineer", "software-engineer", "devops-engineer", "qa-engineer"]
+)
 def test_the_agent_file_table_matches_the_guard(agent: str) -> None:
     text = (AGENTS / f"{agent}.md").read_text(encoding="utf-8")
     # The hook command is a YAML double-quoted string, so its inner quotes appear as \" in

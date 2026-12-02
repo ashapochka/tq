@@ -36,8 +36,9 @@ description: The test-first loop - write the test, see it fail for the right rea
 ## Who does which step
 
 With maker agents, the steps are split by lane: the test engineer does steps 1 to 3 and
-reports each test with its expected failure; the Lead confirms red; the software
-engineer does steps 4 to 6. After each maker run the Lead checks that the other lane is
-untouched, and after the software engineer it reruns the gates. For code in neither
+reports each test with its expected failure; the Lead confirms red; the maker of the
+code's lane (the software engineer for the source, the devops engineer for scripts and
+build files) does steps 4 to 6. After each maker run the Lead checks that the other lanes
+are untouched, and after the code's maker it reruns the gates. For code in neither
 maker's lane, the test engineer still does steps 1 to 3 and the Lead does 4 to 6.
 Without maker agents, one agent does all six.

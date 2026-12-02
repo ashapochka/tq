@@ -1,4 +1,4 @@
-"""Save, check and restore everything a maker must not touch (ADR-19, B-38, B-39).
+"""Save, check and restore everything a maker must not touch (ADR-19, ADR-31, B-38, B-39).
 
 Before a maker runs, ``save`` records every file outside its lane: one sha256 per file in
 ``<dir>/<lane>.sums`` (the ``sha256sum`` format) and a snapshot in ``<dir>/<lane>.tar``.
@@ -7,13 +7,15 @@ reports what changed. ``restore`` deletes what was added, brings the snapshot ba
 checks again. The project is the current directory.
 
 The guarded set is the git listing (tracked and untracked, not ignored) outside the lane's
-roots, the protected scripts for the code lane, and Python's start-up files under
-``.venv/`` (``*.pth``, ``sitecustomize.py``, ``usercustomize.py``): git ignores them, yet
-code run by the tests could plant one that changes later gate runs.
+roots, the protected scripts for the ops lane, and, for the test and code lanes, Python's
+start-up files under ``.venv/`` (``*.pth``, ``sitecustomize.py``, ``usercustomize.py``):
+git ignores them, yet code run by the tests could plant one that changes later gate runs.
+The ops lane may change them by a sync; it records the check inputs and the start-up
+files instead and reports their changes (``lane_ops``).
 
-Usage: ``uv run python scripts/lane_fingerprint.py save|check|restore test|code <dir>``.
-Exit 0 when unchanged or restored, 1 when changed, 2 on a usage error. A guard script:
-only the Lead edits it.
+Usage: ``uv run python scripts/lane_fingerprint.py save|check|restore test|code|ops <dir>``.
+Exit 0 when unchanged or restored, 1 when changed, 2 on a usage error. A check script: in
+the devops engineer's lane, watched at G2.
 """
 
 from __future__ import annotations
@@ -26,16 +28,30 @@ import tarfile
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
-from guard_makers import CODE_ROOTS, PROTECTED_SCRIPTS, TEST_ROOTS
+from guard_makers import CODE_ROOTS, OPS_FILES, OPS_ROOTS, PROTECTED_SCRIPTS, TEST_ROOTS
+from lane_ops import (
+    START_UP,
+    UNREADABLE,
+    differences,
+    environment_lines,
+    save_extras,
+    start_up_paths,
+    sums,
+)
 
-LANES = {"test": (TEST_ROOTS, ()), "code": (CODE_ROOTS, PROTECTED_SCRIPTS)}
-START_UP = ("*.pth", "sitecustomize.py", "usercustomize.py")
-UNREADABLE = "unreadable"
+__all__ = ["LANES", "START_UP", "UNREADABLE", "differences", "guarded_paths", "main", "sums"]
+
+# Each lane: its roots, the protected scripts inside them, and whether start-up files are guarded.
+LANES: dict[str, tuple[tuple[str, ...], tuple[str, ...], bool]] = {
+    "test": (TEST_ROOTS, (), True),
+    "code": (CODE_ROOTS, (), True),
+    "ops": (OPS_ROOTS + OPS_FILES, PROTECTED_SCRIPTS, False),
+}
 
 
 def guarded_paths(lane: str, project: Path) -> list[str]:
     """Every file the maker of ``lane`` must not touch, relative to ``project``, sorted."""
-    roots, protected = LANES[lane]
+    roots, protected, start_up = LANES[lane]
     listing = subprocess.run(
         ["git", "ls-files", "-co", "--exclude-standard", "-z", "--", "."]
         + [f":!{root}" for root in roots],
@@ -46,34 +62,9 @@ def guarded_paths(lane: str, project: Path) -> list[str]:
     # git still lists a tracked file that was deleted; only files on disk are guarded
     paths = {name for name in listing.split("\0") if name and (project / name).is_file()}
     paths.update(name for name in protected if (project / name).is_file())
-    venv = project / ".venv"
-    for pattern in START_UP:
-        paths.update(path.relative_to(project).as_posix() for path in venv.rglob(pattern))
+    if start_up:
+        paths.update(start_up_paths(project))
     return sorted(paths)
-
-
-def sums(paths: Sequence[str], project: Path) -> dict[str, str]:
-    """The sha256 of each file; a file that cannot be read gets ``unreadable``."""
-    found = {}
-    for path in paths:
-        try:
-            found[path] = hashlib.sha256((project / path).read_bytes()).hexdigest()
-        except OSError:
-            found[path] = UNREADABLE
-    return found
-
-
-def differences(saved: Mapping[str, str], now: Mapping[str, str]) -> list[tuple[str, str]]:
-    """(kind, path) pairs sorted by path; kind is modified, added or removed."""
-    found = []
-    for path in sorted(saved.keys() | now.keys()):
-        if path not in now:
-            found.append(("removed", path))
-        elif path not in saved:
-            found.append(("added", path))
-        elif saved[path] != now[path]:
-            found.append(("modified", path))
-    return found
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -98,7 +89,22 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 def _run(command: str, lane: str, folder: Path, project: Path) -> int:
-    """Run one command; errors reading files or git reach ``main``."""
+    """Run one command, then, for ``check`` and ``restore`` of the ops lane, print the
+    environment lines; errors reading files or git reach ``main``."""
+    status = _command(command, lane, folder, project)
+    if lane == "ops" and command != "save" and status != 2:
+        try:
+            lines = environment_lines(project, folder)
+        except OSError as error:  # the result line above stands; only the record failed
+            print(f"cannot read the environment record: {error}", file=sys.stderr)
+            return 2
+        for line in lines:
+            print(line)
+    return status
+
+
+def _command(command: str, lane: str, folder: Path, project: Path) -> int:
+    """Run ``save``, ``check`` or ``restore`` and return its exit status."""
     sums_file = folder / f"{lane}.sums"
     if command == "save":
         if sums_file.exists():
@@ -132,9 +138,12 @@ def _save(lane: str, project: Path, folder: Path, sums_file: Path) -> int:
     with tarfile.open(folder / f"{lane}.tar", "w") as tar:
         for path in paths:
             tar.add(project / path, arcname=path, recursive=False)
+    extras = save_extras(project, folder) if lane == "ops" else []
     sums_file.write_text("".join(f"{found[p]}  {p}\n" for p in paths), encoding="utf-8")
     fingerprint = hashlib.sha256(sums_file.read_bytes()).hexdigest()[:12]
     print(f"saved {len(paths)} files outside the {lane} lane: {fingerprint}")
+    for line in extras:
+        print(line)
     return 0
 
 

@@ -10,12 +10,23 @@ from pathlib import Path
 import pytest
 
 from claude_guard import decide
-from guard_makers import CODE_ROOTS, MAKER_MODES, PROTECTED_SCRIPTS, REASONS
+from guard_makers import (
+    _BASH,
+    _PLAIN,
+    CODE_ROOTS,
+    MAKER_MODES,
+    OPS_FILES,
+    OPS_ROOTS,
+    PROTECTED_SCRIPTS,
+    REASONS,
+    TEST_ROOTS,
+)
 from guard_moves import move_allowed, shadows_standard_library
+from guard_ops import OPS_COMMANDS
 from guard_search import SEARCH_REASON
 from support.hook_payloads import PROJECT, bash, write
 
-BASH_MODES = ["test-bash", "code-bash"]
+BASH_MODES = ["test-bash", "code-bash", "ops-bash"]
 
 
 def kind(mode: str, payload: object, project: Path = PROJECT) -> str:
@@ -47,8 +58,9 @@ def test_the_test_engineer_may_not_write_elsewhere(path: str) -> None:
     assert "test engineer" in decision.reason
 
 
-@pytest.mark.parametrize("path", ["src/tq/service.py", "src/tq/new.py", "scripts/qa_lib/files.py"])
-def test_the_software_engineer_may_write_source_and_scripts(path: str) -> None:
+@pytest.mark.parametrize("path", ["src/tq/service.py", "src/tq/new.py", "src/tq/cli/x.py"])
+def test_the_software_engineer_may_write_source_only(path: str) -> None:
+    # D1: scripts/ moved to the devops engineer's lane.
     for tool in ("Write", "Edit"):
         assert kind("code-write", write(str(PROJECT / path), tool)) == "allow", path
 
@@ -69,6 +81,9 @@ def test_the_software_engineer_may_write_source_and_scripts(path: str) -> None:
         "scripts/run_gates.py",
         "scripts/lane_fingerprint.py",
         "scripts/guard_moves.py",
+        "scripts/qa_run.py",
+        "scripts/qa_lib/files.py",
+        "uv.lock",
         "src",
         "src/other.py",
     ],
@@ -90,7 +105,7 @@ def test_a_symlink_out_of_a_lane_is_denied(tmp_path: Path) -> None:
     assert kind("code-write", write(str(project / "src" / "tq" / "ok.py")), project) == "allow"
 
 
-@pytest.mark.parametrize("mode", ["test-write", "code-write"])
+@pytest.mark.parametrize("mode", ["test-write", "code-write", "ops-write"])
 def test_a_relative_or_missing_path_is_denied(mode: str) -> None:
     assert kind(mode, write("tests/unit/x.py")) == "deny"
     assert kind(mode, {"tool_name": "Write", "tool_input": {}}) == "deny"
@@ -191,8 +206,38 @@ def test_a_maker_is_denied_every_other_command(mode: str, command: str) -> None:
 # --- the gate command, moving and deleting (B-43) -------------------------------------
 
 
-def test_the_maker_modes_are_the_four_lane_modes() -> None:
-    assert MAKER_MODES == ("test-write", "code-write", "test-bash", "code-bash")
+def test_the_maker_modes_are_the_six_lane_modes() -> None:
+    # D1: the devops engineer adds ops-write and ops-bash.
+    assert MAKER_MODES == (
+        "test-write",
+        "code-write",
+        "ops-write",
+        "test-bash",
+        "code-bash",
+        "ops-bash",
+    )
+
+
+def test_the_lane_constants() -> None:
+    assert TEST_ROOTS == ("tests",)
+    assert CODE_ROOTS == ("src/tq",)
+    assert OPS_ROOTS == ("scripts",)
+    assert OPS_FILES == ("pyproject.toml", "uv.lock")
+
+
+def test_the_reasons_of_the_three_lanes_word_for_word() -> None:
+    assert REASONS["code-write"] == (
+        "The software engineer may only write files under src/tq/, never tests, scripts, "
+        "specs, configuration or build files."
+    )
+    assert REASONS["ops-write"] == (
+        "The devops engineer may only write files under scripts/, pyproject.toml and uv.lock, "
+        "never the guard scripts, tests, source, specs or other configuration."
+    )
+    assert REASONS["code-bash"] == f"The software engineer {_BASH}src/tq/{_PLAIN}"
+    assert REASONS["ops-bash"] == (
+        f"The devops engineer {_BASH}scripts/ (never the guard scripts); {OPS_COMMANDS}{_PLAIN}"
+    )
 
 
 def test_the_old_shared_bash_mode_no_longer_exists() -> None:
@@ -211,23 +256,18 @@ def test_the_new_guard_scripts_are_protected() -> None:
         "scripts/flow_red.py",
         "scripts/guard_search.py",
     ):
-        assert script in PROTECTED_SCRIPTS, script
         assert kind("code-write", write(str(PROJECT / script))) == "deny", script
 
 
 def test_the_protected_scripts_are_exactly_these() -> None:
+    # D1: only the guard scripts are protected; the check scripts moved into the ops lane.
     assert PROTECTED_SCRIPTS == (
         "scripts/claude_guard.py",
         "scripts/guard_makers.py",
-        "scripts/guard_shell.py",
-        "scripts/check_traceability.py",
-        "scripts/run_gates.py",
-        "scripts/lane_fingerprint.py",
         "scripts/guard_moves.py",
-        "scripts/flow.py",
-        "scripts/flow_steps.py",
-        "scripts/flow_red.py",
         "scripts/guard_search.py",
+        "scripts/guard_shell.py",
+        "scripts/guard_ops.py",
     )
 
 
@@ -269,17 +309,24 @@ TEST_LANE_MOVES = [
 ]
 CODE_LANE_MOVES = [
     "git mv src/tq/a.py src/tq/b.py",
-    "git mv scripts/a.py src/tq/a.py",
     "git rm src/tq/a.py",
-    "git rm -q scripts/a.py",
-    "git rm -f scripts/a.py src/tq/b.py",
-    "git rm -r scripts/qa_lib",
+    "git rm -f src/tq/a.py src/tq/b.py",
     "git rm -r src/tq/cli",
-    "git rm -q -r -f -- src/tq/cli scripts/qa_lib",
+    "git rm -q -r -f -- src/tq/cli src/tq/a.py",
+    "rm src/tq/a.py",
+    f"git rm {PROJECT}/src/tq/a.py",
+]
+OPS_LANE_MOVES = [
+    "git mv scripts/a.py scripts/b.py",
+    "git mv scripts/a.py scripts/qa_lib/a.py",
+    "git rm -q scripts/a.py",
+    "git rm -f scripts/a.py scripts/b.py",
+    "git rm -r scripts/qa_lib",
+    "git rm -q -r -f -- scripts/qa_lib scripts/a.py",
     "git rm -- scripts/a.py",
     "rm scripts/a.py",
-    "rm src/tq/a.py scripts/b.py",
-    f"git rm {PROJECT}/src/tq/a.py",
+    "rm scripts/a.py scripts/b.py",
+    f"git rm {PROJECT}/scripts/a.py",
 ]
 
 
@@ -315,9 +362,15 @@ def test_the_test_engineer_may_not_move_or_delete_in_the_code_lane(command: str)
         "git rm -q -r -f -- tests/unit/old tests/unit/a.py",
         "rm tests/unit/a.py",
         f"git rm {PROJECT}/tests/unit/a.py",
+        "git rm -q scripts/a.py",
+        "rm scripts/a.py",
+        "git mv scripts/a.py scripts/b.py",
+        "git rm -r scripts/qa_lib",
     ],
 )
-def test_the_software_engineer_may_not_move_or_delete_in_the_test_lane(command: str) -> None:
+def test_the_software_engineer_may_not_move_or_delete_in_the_test_or_ops_lane(
+    command: str,
+) -> None:
     decision = decide("code-bash", bash(command), PROJECT)
     assert decision.kind == "deny", command
     assert "gates" in decision.reason
@@ -399,6 +452,45 @@ def test_a_symlink_out_of_the_lane_cannot_carry_a_delete(tmp_path: Path) -> None
     assert kind("code-bash", bash(f"git rm {project}/src/tq/ok.py"), project) == "allow"
 
 
+@pytest.mark.parametrize("command", OPS_LANE_MOVES)
+def test_the_devops_engineer_may_move_and_delete_in_scripts(command: str) -> None:
+    assert kind("ops-bash", bash(command)) == "allow", command
+
+
+@pytest.mark.parametrize("script", PROTECTED_SCRIPTS)
+def test_the_devops_engineer_may_not_move_or_delete_a_guard_script(script: str) -> None:
+    for command in (
+        f"rm {script}",
+        f"git rm -f {script}",
+        f"git mv {script} scripts/other.py",
+        f"git mv scripts/other.py {script}",
+    ):
+        assert kind("ops-bash", bash(command)) == "deny", command
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "git rm -r scripts",
+        "git rm scripts",
+        "rm scripts",
+        "git rm src/tq/a.py",
+        "git rm tests/unit/a.py",
+        "git mv scripts/a.py src/tq/a.py",
+        "git rm pyproject.toml",
+        "rm uv.lock",
+        "git rm scripts/*.py",
+        "rm -rf scripts/qa_lib",
+        "rm scripts/hashlib.py",
+        "git mv scripts/a.py scripts/json/a.py",
+    ],
+)
+def test_the_devops_engineer_is_denied_moves_outside_scripts(command: str) -> None:
+    decision = decide("ops-bash", bash(command), PROJECT)
+    assert decision.kind == "deny", command
+    assert "devops engineer" in decision.reason
+
+
 @pytest.mark.parametrize(
     ("mode", "command"),
     [
@@ -421,16 +513,18 @@ def test_a_glob_path_is_denied_in_its_own_lane(mode: str, command: str) -> None:
 
 
 @pytest.mark.parametrize("path", ["scripts/hashlib.py", "scripts/json/x.py"])
-def test_the_software_engineer_may_not_write_a_stdlib_name_in_scripts(path: str) -> None:
+def test_the_devops_engineer_may_not_write_a_stdlib_name_in_scripts(path: str) -> None:
     # F-03: scripts/ is first on sys.path in the Lead's runs, so such a file would shadow.
-    assert kind("code-write", write(str(PROJECT / path))) == "deny", path
+    assert kind("ops-write", write(str(PROJECT / path))) == "deny", path
 
 
-@pytest.mark.parametrize(
-    "path", ["scripts/qa_lib/hashlib.py", "src/tq/json.py", "scripts/hashlibx.py"]
-)
+@pytest.mark.parametrize("path", ["scripts/qa_lib/hashlib.py", "scripts/hashlibx.py"])
 def test_a_stdlib_name_outside_the_top_of_scripts_is_still_writable(path: str) -> None:
-    assert kind("code-write", write(str(PROJECT / path))) == "allow", path
+    assert kind("ops-write", write(str(PROJECT / path))) == "allow", path
+
+
+def test_a_stdlib_name_under_source_is_still_writable() -> None:
+    assert kind("code-write", write(str(PROJECT / "src/tq/json.py"))) == "allow"
 
 
 @pytest.mark.parametrize(
@@ -444,15 +538,15 @@ def test_a_stdlib_name_outside_the_top_of_scripts_is_still_writable(path: str) -
         "git mv src/tq/a.py scripts/json/a.py",
     ],
 )
-def test_the_software_engineer_may_not_move_or_delete_a_stdlib_name_in_scripts(
+def test_the_devops_engineer_may_not_move_or_delete_a_stdlib_name_in_scripts(
     command: str,
 ) -> None:
-    assert kind("code-bash", bash(command)) == "deny", command
+    assert kind("ops-bash", bash(command)) == "deny", command
 
 
 def test_a_stdlib_name_elsewhere_may_still_be_moved_and_deleted() -> None:
     assert kind("code-bash", bash("git rm src/tq/json.py")) == "allow"
-    assert kind("code-bash", bash("rm scripts/qa_lib/hashlib.py")) == "allow"
+    assert kind("ops-bash", bash("rm scripts/qa_lib/hashlib.py")) == "allow"
     assert kind("test-bash", bash("git rm tests/unit/json.py")) == "allow"
     assert kind("test-bash", bash("git mv tests/unit/json.py tests/hashlib/a.py")) == "allow"
 
@@ -461,10 +555,10 @@ def test_a_folder_that_holds_a_protected_script_is_not_deletable_directly() -> N
     # F-07: the direct case; the mutation is_relative_to(target) -> == target.
     words = ["git", "rm", "-r", "scripts/lib"]
     assert not move_allowed(words, PROJECT, CODE_ROOTS, ("scripts/lib/guard.py",))
-    assert move_allowed(words, PROJECT, CODE_ROOTS, ("scripts/other/guard.py",))
+    assert move_allowed(words, PROJECT, OPS_ROOTS, ("scripts/other/guard.py",))
 
 
-@pytest.mark.parametrize("mode", ["test-write", "code-write", *BASH_MODES])
+@pytest.mark.parametrize("mode", ["test-write", "code-write", "ops-write", *BASH_MODES])
 @pytest.mark.parametrize("payload", [[1, 2], {"tool_input": 5}])
 def test_malformed_input_is_denied(mode: str, payload: object) -> None:
     assert kind(mode, payload) == "deny"
@@ -486,11 +580,47 @@ TEST_RUFF_WRITES = [
 ]
 CODE_RUFF_WRITES = [
     "uv run ruff check --fix src/tq/service.py",
-    "uv run ruff check --fix --no-cache --show-fixes --statistics src/tq/cli scripts/qa_run.py",
-    "uv run ruff check --fix --select=I scripts/qa_lib",
+    "uv run ruff check --fix --no-cache --show-fixes --statistics src/tq/cli src/tq/a.py",
+    "uv run ruff check --fix --select=I src/tq/cli",
     "uv run ruff format src/tq/service.py",
-    "uv run ruff format --no-cache scripts/qa_run.py src/tq/cli",
+    "uv run ruff format --no-cache src/tq/a.py src/tq/cli",
 ]
+OPS_RUFF_WRITES = [
+    "uv run ruff check --fix scripts/qa_run.py",
+    "uv run ruff check --fix --no-cache --show-fixes --statistics scripts/qa_lib scripts/a.py",
+    "uv run ruff check --fix --select=I scripts/qa_lib",
+    "uv run ruff format scripts/qa_run.py",
+    "uv run ruff format --no-cache scripts/qa_run.py scripts/qa_lib",
+]
+
+
+@pytest.mark.parametrize("command", OPS_RUFF_WRITES)
+def test_the_devops_engineer_may_run_ruffs_writing_forms_on_scripts(command: str) -> None:
+    assert kind("ops-bash", bash(command)) == "allow", command
+
+
+@pytest.mark.parametrize("command", OPS_RUFF_WRITES)
+def test_the_software_engineer_may_not_run_ruffs_writing_forms_on_scripts(command: str) -> None:
+    assert kind("code-bash", bash(command)) == "deny", command
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "uv run ruff check --fix src/tq/a.py",
+        "uv run ruff format src/tq/a.py",
+        "uv run ruff format tests/unit/a.py",
+        "uv run ruff format scripts",
+        "uv run ruff format scripts/claude_guard.py",
+        "uv run ruff check --fix scripts/guard_ops.py",
+        "uv run ruff format scripts/qa_run.py scripts/guard_shell.py",
+        "uv run ruff format --no-cache",
+    ],
+)
+def test_the_devops_engineer_is_denied_ruff_writes_outside_scripts_or_on_guards(
+    command: str,
+) -> None:
+    assert kind("ops-bash", bash(command)) == "deny", command
 
 
 @pytest.mark.parametrize("command", TEST_RUFF_WRITES)
@@ -609,12 +739,12 @@ def test_a_stdlib_name_with_any_extension_in_scripts_is_refused(name: str) -> No
     # Boundary guard; the mutation first.split(".", 1)[0] -> first.removesuffix(".py") fails it.
     target = PROJECT / "scripts" / name
     assert shadows_standard_library(target, PROJECT)
-    assert kind("code-write", write(str(target))) == "deny", name
-    assert kind("code-bash", bash(f"rm scripts/{name}")) == "deny", name
-    assert kind("code-bash", bash(f"git mv src/tq/a.py scripts/{name}")) == "deny", name
+    assert kind("ops-write", write(str(target))) == "deny", name
+    assert kind("ops-bash", bash(f"rm scripts/{name}")) == "deny", name
+    assert kind("ops-bash", bash(f"git mv scripts/a.py scripts/{name}")) == "deny", name
 
 
-@pytest.mark.parametrize("name", ["jsonx.pyc", "qa_run.cpython-311-x86_64-linux-gnu.so"])
+@pytest.mark.parametrize("name", ["jsonx.pyc", "toolx.cpython-311-x86_64-linux-gnu.so"])
 def test_a_name_that_is_not_a_stdlib_stem_is_not_a_shadow(name: str) -> None:
     assert not shadows_standard_library(PROJECT / "scripts" / name, PROJECT)
-    assert kind("code-write", write(str(PROJECT / "scripts" / name))) == "allow", name
+    assert kind("ops-write", write(str(PROJECT / "scripts" / name))) == "allow", name

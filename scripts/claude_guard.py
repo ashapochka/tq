@@ -7,8 +7,8 @@ and the answer is JSON on standard output:
 * ``qa-bash``: for the QA agent's Bash tool. Only the QA runner and read-only
   ``git`` commands are allowed; everything else is denied.
 * ``qa-write``: for the QA agent's Write and Edit tools. Only files under ``qa/``.
-* ``test-write``, ``code-write``, ``test-bash`` and ``code-bash``: the maker agents' lanes, decided
-  in ``guard_makers`` (ADR-19).
+* ``test-write``, ``code-write``, ``ops-write``, ``test-bash``, ``code-bash`` and ``ops-bash``:
+  the maker agents' lanes, decided in ``guard_makers`` (ADR-19, ADR-31).
 
 Any failure inside the guard fails safe: ``deny`` for a known mode, ``ask`` for a mode the
 guard does not know (such as the ``real-database`` mode it no longer has, L-47). Standard

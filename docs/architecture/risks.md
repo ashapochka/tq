@@ -291,3 +291,36 @@ says `without a commit` in its mitigation and needs no commits line.
 - owner: Lead
 - review: at every retro
 - links: QS-10, ADR-30, ADR-17, ADR-20, B-107
+
+## RK-26 A devops run edits the scripts that check it
+- status: mitigating
+- likelihood: low
+- impact: medium
+- since: 2026-12-02, add-devops-engineer
+- statement: If a devops run changes a check script or the gate settings in `pyproject.toml`, then the Lead's `green --lane ops` check of that run is made by the changed code, and a weakened check passes unseen, against the specs-first constraint and QS-09 for the user who accepts the change.
+- mitigation: reduce: the check-inputs sums checked with `sha256sum -c --strict` before the green report is trusted (ADR-31 rule 5); the check scripts' tests in the test lane at full branch coverage; the check scripts watched at G2 and read by the code review
+- owner: Lead
+- review: at the first ops run whose sums fail for a file its group did not name, and at every retro until three changes have used the devops engineer
+- links: QS-09, ADR-31, ADR-19, ADR-23, B-106
+
+## RK-27 An environment start-up file changes unseen in a devops run
+- status: mitigating
+- likelihood: low
+- impact: medium
+- since: 2026-12-02, add-devops-engineer
+- statement: If a devops run's sync or dependency change writes or plants a `.venv` start-up file that the ops lane does not guard, then it becomes the baseline of every later fingerprint save, for every lane, against QS-05 for the user who runs the gates.
+- mitigation: reduce: `check ops` prints the start-up changes on a line of their own, the Lead matches each with a sync the run reported and restores or escalates the rest (ADR-31 rule 6); the other two lanes still guard these files
+- owner: Lead
+- review: at the first environment line the Lead cannot explain, or a uv upgrade that changes how it writes start-up files
+- links: QS-05, ADR-31, ADR-19, B-38, B-106
+
+## RK-28 A reinstall puts an unaccepted build in the user's hands
+- status: mitigating
+- likelihood: low
+- impact: high
+- since: 2026-12-02, add-devops-engineer
+- statement: If a devops run reinstalls the product command from a tree the user has not accepted, then the user's next `tq` may upgrade the real database's schema to one the accepted `tq` refuses, since migrations only add (ADR-06), for the user's real tasks.
+- mitigation: reduce: the reinstall runs only on the brief's allowance, which the Lead gives only on a tree that passed the gates or for an install diagnosis, and every reinstall is named in the acceptance report or the light lane's commit message (ADR-31 rule 7)
+- owner: Lead
+- review: at the first reinstall a brief allows before G2, or a change that raises the schema version
+- links: ADR-31, ADR-06, B-106
