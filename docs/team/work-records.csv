@@ -415,11 +415,13 @@ a1037b4c70d63285e,2026-12-02,speed-up-qa,test-engineer,B-110 B-111,,,tests/unit/
 a1296755cfca2bcc1,2026-12-02,close-spec-gaps,software-engineer,B-69 B-102,1.5,,src/tq/cli/prompts.py src/tq/domain/due/__init__.py src/tq/domain/due/dates.py src/tq/domain/priority.py src/tq/domain/quoting.py src/tq/domain/task_ids.py src/tq/service/due_text.py,yes
 a1518cec2476d9aeb,2026-12-02,close-spec-gaps,solution-architect,B-69 B-102,,F-01:major F-02:minor,,yes
 a162076a5a1fd1beb,2026-12-02,close-spec-gaps,spec-reviewer,B-69 B-102,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
+a19d541a668a2845b,2026-12-02,build-notifier,software-engineer,B-112,2.2,F-01:minor,scripts/notify_lib/commands.py,yes
 a1bd64cd7417e05c8,2026-12-02,polish-task-id-form,software-engineer,B-105 B-104,,,src/tq/cli/schedule.py src/tq/storage/connection.py src/tq/storage/task_store.py,yes
 a1db90612971e35cc,2026-12-02,polish-task-id-form,code-reviewer,B-105 B-104 B-108,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
 a1fde5f5272db4c62,2026-12-02,close-spec-gaps,prompt-auditor,,,F-01:minor F-02:minor,,yes
 a203ad32bd31b6019,2026-12-02,speed-up-qa,test-engineer,B-110,2.1 3.1,,tests/unit/qa/test_more_directives.py tests/unit/qa/test_qa_run_cli.py tests/unit/qa/test_runner.py tests/unit/qa/test_toast_lines.py tests/unit/qa/test_transcript.py tests/unit/test_flow.py,yes
 a206902a8c5e4dbff,2026-12-02,close-spec-review-findings,code-reviewer,B-119,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
+a2107f4d392dc99d8,2026-12-02,build-notifier,test-engineer,B-112,2.1,,tests/unit/notify/test_notify_hook.py tests/unit/notify/test_notify_watchdog.py,yes
 a23e94a9f500071ca,2026-12-02,split-due-expressions,spec-reviewer,B-01,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
 a24d0bfd38fa7c24b,2026-12-02,close-spec-gaps,test-engineer,B-69,2.1,,tests/features/task_completion.feature tests/features/task_list.feature tests/features/task_purge.feature tests/features/task_reminders.feature tests/features/task_removal.feature tests/support/steps_reminders.py,yes
 a256a4095352a20eb,2026-12-02,speed-up-qa,software-engineer,B-110 B-111,,F-01:major,scripts/qa_lib/command_run.py scripts/qa_lib/selection.py scripts/qa_lib/transcript.py scripts/qa_run.py,yes
@@ -427,18 +429,27 @@ a25e097a7e32f0568,2026-12-02,close-spec-review-findings,code-reviewer,B-119,,F-0
 a27533aab0f4cabf9,2026-12-02,adhoc,general-purpose,,,,,missing
 a2a1cb1d54dc6e081,2026-12-02,choose-notification-channel,stack-evaluator,B-109,,,,yes
 a2d57040edb199d68,2026-12-02,speed-up-qa,qa-engineer,B-110 B-111,,,qa/LOG.md,yes
+a2e34863abc89f4fa,2026-12-02,build-notifier,test-engineer,B-112,1.1 3.1,F-01:minor F-02:minor,tests/support/fake_http.py tests/support/notifier_files.py tests/support/repo_files.py tests/unit/notify/test_notify_heartbeat.py tests/unit/notify/test_notify_settings.py tests/unit/notify/test_notify_telegram.py tests/unit/notify/test_notify_toast.py tests/unit/test_claude_settings.py tests/unit/test_no_secrets.py tests/unit/test_qa_files.py,yes
 a2f41a4dc3e071c98,2026-12-02,polish-task-id-form,test-engineer,B-105 B-104 B-108,,,tests/support/steps_list.py tests/support/steps_purge.py tests/unit/cli/test_command_first_hint.py tests/unit/test_architecture_rules.py,yes
 a302342981e79a0a5,2026-12-02,close-spec-gaps,test-engineer,B-69 B-102,1.2,,tests/e2e/test_command_line_e2e.py tests/features/program_help.feature tests/features/task_capture.feature tests/features/task_priority.feature tests/support/steps_command_line.py tests/unit/cli/test_prompts.py tests/unit/domain/test_priority.py,yes
+a3219ab72662d7813,2026-12-02,build-notifier,prompt-auditor,B-112,,F-01:minor F-02:minor,,yes
+a3250b64f54573da5,2026-12-02,build-notifier,software-engineer,B-112,1.2,,scripts/notify_lib/__init__.py scripts/notify_lib/heartbeat.py scripts/notify_lib/settings.py scripts/notify_lib/telegram.py scripts/notify_lib/toast.py scripts/notify_lib/web.py,yes
 a34c5af51f9c1411b,2026-12-02,speed-up-qa,code-reviewer,,,,,missing
+a375afa7f649fdcfb,2026-12-02,build-notifier,code-reviewer,B-112,,F-01:major F-02:major F-03:minor F-04:minor,,yes
 a39f532dea7967d4b,2026-12-02,close-spec-gaps,prompt-auditor,,,F-01:major F-02:major F-03:minor,,yes
 a3b28272161843305,2026-12-02,speed-up-qa,prompt-auditor,B-110,,,,yes
+a3c821867a8d259af,2026-12-02,build-notifier,test-engineer,B-112,2.1 1.1,F-01:minor F-02:minor F-03:minor,tests/support/notify_env.py tests/unit/notify/test_notify_cli.py tests/unit/notify/test_notify_hook.py tests/unit/notify/test_notify_settings.py tests/unit/notify/test_notify_watch.py tests/unit/notify/test_notify_watchdog.py,yes
 a3f8e11363e2e1327,2026-12-02,speed-up-qa,software-engineer,B-110 B-111,,,scripts/qa_lib/selection.py scripts/qa_lib/slow_set.py scripts/qa_lib/transcript.py scripts/qa_run.py,yes
+a4442663de975b542,2026-12-02,build-notifier,software-engineer,B-112,2.2,F-01:major,scripts/notify.py scripts/notify_lib/commands.py scripts/notify_lib/notice.py scripts/notify_lib/settings.py scripts/notify_lib/telegram.py scripts/notify_lib/watchdog.py,yes
 a45020a2b9d170ddf,2026-12-02,speed-up-qa,prompt-auditor,B-110,,,,yes
+a454b8eb07c3c7ccf,2026-12-02,build-notifier,prompt-auditor,B-112,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
 a50fe9b8bd88eada8,2026-12-02,speed-up-qa,code-reviewer,B-110 B-111,,F-01:minor F-02:minor F-03:minor,,yes
 a52c76777c362338a,2026-12-02,close-spec-gaps,solution-architect,B-69 B-102,,F-01:minor,,yes
+a546ba14829ea9bb5,2026-12-02,build-notifier,test-engineer,B-112,2.1,,tests/support/fake_http.py tests/support/notify_env.py tests/unit/notify/test_notify_cli.py tests/unit/notify/test_notify_hook.py,yes
 a55ef57b0ee6a220b,2026-12-02,split-due-expressions,test-engineer,B-01,,,tests/support/steps_common.py,yes
 a5b9eeaaff00d89c5,2026-12-02,close-spec-gaps,test-engineer,B-102,1.4,F-01:minor,tests/features/program_help.feature tests/support/steps_command_line.py tests/unit/domain/due/test_parse_due.py tests/unit/domain/test_quoting.py tests/unit/domain/test_task_ids.py tests/unit/test_service.py,yes
 a5e3e3a84399686a6,2026-12-02,check-hook-startup,code-reviewer,B-103,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
+a5f36d5ae79b676b9,2026-12-02,build-notifier,code-reviewer,B-112,,F-01:major F-02:major F-03:major F-04:major F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor F-13:minor F-14:minor F-15:minor F-16:minor F-17:minor,,yes
 a61f4f5d98ed38110,2026-12-02,speed-up-qa,solution-architect,B-110,,F-01:major F-02:minor F-03:minor,,yes
 a63f17d8a73b31d59,2026-12-02,polish-task-id-form,software-engineer,B-105 B-104 B-108,4.1,F-01:major F-02:major F-03:minor F-04:minor,src/tq/cli/capture_parsers.py src/tq/cli/command_parser.py src/tq/cli/parsers.py src/tq/cli/purge.py src/tq/cli/schedule.py src/tq/cli/watch.py src/tq/domain/quoting.py src/tq/render/hints.py src/tq/storage/connection.py src/tq/storage/erasure.py src/tq/storage/task_store.py,yes
 a65a84cf665ddf5b9,2026-12-02,polish-task-id-form,qa-engineer,B-105 B-104 B-108,,,qa/LOG.md qa/scenarios/30-storage.md qa/scenarios/67-task-id-form.md qa/scratch/r33-a-hint.md qa/scratch/r33-b-lock.md,yes
@@ -446,12 +457,16 @@ a6c2a06901dc2b33a,2026-12-02,close-spec-gaps,software-engineer,B-102,4.3,,src/tq
 a6d0a6323c91817ef,2026-12-02,polish-task-id-form,test-engineer,B-104,3.1,,tests/features/task_purge.feature tests/features/task_show.feature tests/support/steps_by_id.py tests/support/steps_purge.py tests/unit/storage/test_read_transaction.py,yes
 a72b01e97f908ba7e,2026-12-02,speed-up-qa,test-engineer,B-110 B-111,1 2,,tests/unit/qa/test_qa_run_cli.py tests/unit/qa/test_selection.py tests/unit/test_qa_files.py,yes
 a749f7ed663f0c245,2026-12-02,polish-task-id-form,prompt-auditor,,,F-01:minor F-02:minor F-03:minor,,yes
+a78e52d14f6dd95ef,2026-12-02,build-notifier,test-engineer,B-112,2.1,,tests/unit/notify/test_notify_hook.py,yes
 a7aa2c3a8fd556d15,2026-12-02,close-spec-gaps,test-engineer,B-102,1,,tests/features/failure_reporting.feature,yes
+a7b570f3cefc04a12,2026-12-02,build-notifier,test-engineer,B-112,1.1 2.1 3.1,,tests/support/fake_http.py tests/support/notify_env.py tests/unit/notify/test_notify_cli.py tests/unit/notify/test_notify_hook.py tests/unit/notify/test_notify_settings.py tests/unit/notify/test_notify_telegram.py tests/unit/notify/test_notify_watch.py tests/unit/notify/test_notify_watchdog.py tests/unit/notify/test_notify_web.py tests/unit/test_claude_settings.py,yes
 a7ffa2a800e72845b,2026-12-02,speed-up-qa,software-engineer,B-110 B-111,,,scripts/qa_lib/selection.py scripts/qa_lib/slow_set.py scripts/qa_lib/transcript.py scripts/qa_run.py,yes
 a868883306e322a37,2026-12-02,close-spec-gaps,test-engineer,B-102,1,F-01:major,tests/support/steps_common.py tests/support/steps_priority.py tests/unit/cli/test_prompts.py tests/unit/test_cli.py tests/unit/test_cli_failures.py,yes
 a8dc34336e4d6bab7,2026-12-02,speed-up-qa,test-engineer,B-110 B-111,1.1,,,yes
+a94ab34e52b70117f,2026-12-02,build-notifier,software-engineer,B-112,1.2 2.2,,scripts/notify_lib/__init__.py scripts/notify_lib/commands.py scripts/notify_lib/notice.py scripts/notify_lib/settings.py scripts/notify_lib/telegram.py scripts/notify_lib/watchdog.py scripts/notify_lib/web.py,yes
 a9506935da300b0a2,2026-12-02,speed-up-qa,software-engineer,B-110 B-111,1.2 2.1,F-01:minor F-02:minor F-03:minor,scripts/qa_lib/clock_shim.py scripts/qa_lib/command_run.py scripts/qa_lib/directives.py scripts/qa_lib/expand.py scripts/qa_lib/explore.py scripts/qa_lib/fake_powershell.py scripts/qa_lib/files.py scripts/qa_lib/matching.py scripts/qa_lib/model.py scripts/qa_lib/runner.py scripts/qa_lib/sandbox.py scripts/qa_lib/selection.py scripts/qa_lib/transcript.py scripts/qa_run.py,yes
 a9873169a15cee80c,2026-12-02,speed-up-qa,code-reviewer,B-110 B-111,,,,yes
+a9b3b8edd797bd381,2026-12-02,build-notifier,solution-architect,B-112,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 a9c94b0886ad73183,2026-12-02,speed-up-qa,code-reviewer,B-110 B-111,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
 a9d4335bbc26a8c13,2026-12-02,speed-up-qa,test-engineer,B-110 B-111,,,tests/unit/qa/test_transcript.py,yes
 a9e36dfbb4fbc248b,2026-12-02,close-spec-gaps,test-engineer,B-102,,,tests/unit/test_architecture_rules.py,yes
@@ -473,8 +488,11 @@ ac10152ce0fe17903,2026-12-02,choose-notification-channel,qa-engineer,B-109,,,qa/
 ac1878d3fe43dfc6d,2026-12-02,close-spec-review-findings,test-engineer,B-119,5.2,,tests/features/due_expressions.feature tests/features/task_completion.feature tests/support/steps_command_line.py tests/support/steps_lifecycle.py,yes
 ac3e9b98101115a11,2026-12-02,close-spec-gaps,ux-reviewer,B-69 B-102,,,,yes
 ac527087ef40506a3,2026-12-02,speed-up-qa,prompt-auditor,B-110,,F-01:minor F-02:minor,,yes
+ac557bb57581e3bd9,2026-12-02,build-notifier,software-engineer,B-112,1.2,,scripts/notify_lib/web.py,yes
 ac8949e4aaf384d98,2026-12-02,close-spec-review-findings,test-engineer,B-119,,,tests/support/steps_by_id.py,yes
+ad0f869bb807120d1,2026-12-02,build-notifier,qa-engineer,B-112,,,qa/LOG.md,yes
 ad4c3f8bd26d8fb98,2026-12-02,choose-notification-channel,code-reviewer,B-109,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor,,yes
+adf2395bb4d641059,2026-12-02,build-notifier,test-engineer,B-112,1.1,,tests/unit/notify/test_notify_telegram.py tests/unit/notify/test_notify_web.py,yes
 ae09dafd023d37f24,2026-12-02,polish-task-id-form,solution-architect,B-105 B-104 B-108,,F-01:minor F-02:minor F-03:minor,,yes
 ae0d7049d6b399e83,2026-12-02,close-spec-review-findings,test-engineer,B-119,2.1,,tests/features/task_completion.feature tests/features/task_purge.feature tests/features/task_removal.feature tests/support/steps_lifecycle.py tests/support/steps_purge.py,yes
 ae0e33e98a678201b,2026-12-02,close-spec-review-findings,spec-reviewer,B-119,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes

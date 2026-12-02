@@ -72,14 +72,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the user asked for test sets that run only when their own area changes (B-78, 2026-11-29); ADR-26 adopted parallel workers first (66.7 s to about 15 s) and set this step's trigger; merged from architect F-02 (product tests import `qa_lib.old_database`): put `test_old_database.py` in the shared set and map `scripts/qa_lib/old_database.py` to the product set too
 - added: 2026-11-30
 
-### B-112 Build the notifier the user chose: phone and desktop notices at every point the team waits
-- kind: tooling
-- trigger: the change build-notifier (wave 5 of the grooming plan of 2026-12-02), after choose-notification-channel's ADR
-- estimate: large, $18-34, 60-125 min; revised at choose-notification-channel from $16-30, 50-110 min for ADR-27's added work (escaping and length, timeouts, the file check, the watchdog's host outliving the terminal); ADR-27's choices: a Telegram bot through `urllib` (the Pushover fallback is B-116, not part of this build), a healthchecks.io check pinged by the watchdog, the token, chat ID and ping URL in an owner-only TOML file under `$XDG_CONFIG_HOME` (default `~/.config`); first the user's 30-minute spike (ADR-27, Consequences; the user's time, not in the range), then the notifier script (standard library, every text escaped and cut to 4096 characters, every request with a timeout, the token never printed, a file with any group or others bit or another owner refused, `XDG_CONFIG_HOME` pinned in the tests), the lifecycle's call sites (interview, G1, G2, grooming brief, escalations, a request to clear the session or start the next change), the watchdog with its false-alarm rule (ping only while a session runs, or quiet hours) started from a host that outlives the terminal, the two adapter settings, and tests on a fake channel; the user decides there whether a permission rule denies the agents reading the secret file
-- origin: split from B-109 at the grooming of 2026-12-02 (the backlog research: a decision change, then a build change)
-- why: B-109's build half: the user often misses the moment the team needs them, and time is wasted; the channel and the secret's home come from choose-notification-channel's ADR
-- added: 2026-12-02
-
 ### B-113 Rename the project folder to `tq` and publish the repository on GitHub
 - kind: tooling
 - trigger: the change publish-on-github (wave 7 of the grooming plan of 2026-12-02), or the user's request to publish, whichever comes first
@@ -153,6 +145,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-02
 
 ## Done
+
+### B-112 Build the notifier the user chose: phone and desktop notices at every point the team waits
+- kind: tooling
+- trigger: the change build-notifier (wave 5 of the grooming plan of 2026-12-02), after choose-notification-channel's ADR
+- estimate: large, $18-34, 60-125 min; revised at choose-notification-channel from $16-30, 50-110 min for ADR-27's added work (escaping and length, timeouts, the file check, the watchdog's host outliving the terminal); ADR-27's choices: a Telegram bot through `urllib` (the Pushover fallback is B-116, not part of this build), a healthchecks.io check pinged by the watchdog, the token, chat ID and ping URL in an owner-only TOML file under `$XDG_CONFIG_HOME` (default `~/.config`); first the user's 30-minute spike (ADR-27, Consequences; the user's time, not in the range), then the notifier script (standard library, every text escaped and cut to 4096 characters, every request with a timeout, the token never printed, a file with any group or others bit or another owner refused, `XDG_CONFIG_HOME` pinned in the tests), the lifecycle's call sites (interview, G1, G2, grooming brief, escalations, a request to clear the session or start the next change), the watchdog with its false-alarm rule (ping only while a session runs, or quiet hours) started from a host that outlives the terminal, the two adapter settings, and tests on a fake channel; the user decides there whether a permission rule denies the agents reading the secret file
+- origin: split from B-109 at the grooming of 2026-12-02 (the backlog research: a decision change, then a build change)
+- why: B-109's build half: the user often misses the moment the team needs them, and time is wasted; the channel and the secret's home come from choose-notification-channel's ADR
+- added: 2026-12-02
+- closed: change 2026-12-02-build-notifier
+- commits: 1d1c5b504fafd840f373603a30a9a910c7dc89f8
+- date: 2026-12-02
 
 ### B-119 Fix the findings of the whole-spec review of 2026-12-02
 - kind: spec

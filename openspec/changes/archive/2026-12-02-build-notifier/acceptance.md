@@ -128,7 +128,7 @@ Agent work, change build-notifier
 | B-112 | test-engineer | 6 | 2.09 | 1.1, 2.1, 3.1 | 5 (5 minor) | 34 |
 
 Estimate against actuals: size large (as estimated). Cost $23.56 (agents $8.20 + Lead $15.36)
-against $22-40: inside. Time from G1 (18:28) to this report (about 19:35): about 67 minutes
+against $22-40: inside. Time from G1 (18:28) to this report (19:30): 62 minutes
 against 70-140: just under the range.
 
 ## Tier changes
