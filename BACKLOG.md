@@ -48,14 +48,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: ADR-17 puts per-project records in the core (the cost ledger, the work records, `.retro`, the retro log) and says the core is copied unchanged, so a copy would bring this project's runs and retros along; the retro log already names the product, and the project-term check covers only agents, skills and (from ADR-20) the lessons record; decide which `docs/team` files are copied and which start empty, in a record that names the ADR-17 sentence it changes
 - added: 2026-11-27
 
-### B-69 Spec gaps from the whole-spec review of 2026-11-28: view tie order, duplicated rules, error messages
-- kind: spec
-- trigger: the change close-spec-gaps (wave 3 of the grooming plan of 2026-11-30), or the next change that edits the task-list, task-capture or task-priority spec, whichever comes first (it fired at reopen-and-purge, which edited task-capture; the grooming of 2026-11-29 kept it in close-spec-gaps by the user's wave order)
-- estimate: medium, $10-20, 20-45 min; raised at the grooming after R-06 (F-05, F-08, F-12, F-13 of 2026-11-30)
-- origin: spec-review 2026-11-28 (`docs/reviews/spec-review/2026-11-28-all.md`), accepted by the user and deferred
-- why: F-02 (major, coverage gap): task-list's done and bin views order "most recently completed first and then highest ID first" (and the same for removal), but the tie-break is never exercised, though every `tq done 1 2` or `tq rm 1 2` hits it; add one scenario per view; F-08: when the priority shows in the confirmation is defined in both task-capture ("followed by `  [<priority>]` when the priority is not medium") and task-priority; keep it in task-priority; F-10: the empty prompt answer is defined under both "Prompt for a missing title" and "Reject an empty title"; keep it under the second; F-11: "Impossible calendar value", "Priority number out of range" and "Priority option without a value" check only the exit status, though their requirements say the error lists the accepted forms or values; add the message to each, and say which error `-p` without a value gives; added at the grooming after R-06 from the whole-spec review of 2026-11-30 (`docs/reviews/spec-review/2026-11-30-all.md`; its F-03 and F-07 repeat F-11 and F-02 above): F-05, task-removal's Purpose says purge erases only after a confirmation, but `--yes` erases without one; F-08, purge says nothing about abbreviated options and watch has no scenario for one (both are refused today: `tq purge --ye 1` and `tq watch --onc` exit 2), so add scenarios such as `tq purge --ye 1` refused with the bin unchanged; F-12, `done`'s requirement lacks "Text that is not a task ID, and no ID at all, are usage errors", and its scenarios and rm's and restore's "No ID given" allow any non-zero status where undo and rm pin 2; F-13, failure-reporting names the key `project.version` and an undefined "configuration file of the installed `tq`": name the observable and define the file once in user terms; and F-02's task-list scenario "Titles line up" adds a 2027 due time with no local date set
-- added: 2026-11-28
-
 ### B-73 Decide level 2 of ADR-23: an engine that also starts agents headlessly
 - kind: decision
 - trigger: parked at the grooming after R-06 (L-49; its R-06 condition fired: 7.7 to 21 scripted Lead calls per task group, VERIFY included); comes back at retro R-07 if the Lead's share of the cost is still above 65%
@@ -104,14 +96,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: B-92's 60-second cap on one command makes the watch-loop scenarios (QA-127 to QA-129, about 3.5 minutes of the pack) and QA-153 (65 s) wait on real due times; the installed `tq` reads the real clock, so a runner directive cannot move it without a product hook or a tool that fakes time for a process; `@env XDG_DATA_HOME` values (empty, relative) stay refused because they touch the data-home safety rule (L-47), although the runner's `HOME` is a sandbox; added at improve-qa-runner (QA run R-30): the toast's title and text are not visible to a scenario (the fake `powershell.exe` could echo its input where the runner can read it), expected output cannot name a run of n digits (QA-171 to QA-173 check `#<ANY>`), and QA-174 and QA-175 wait 62 s each on the real clock
 - added: 2026-11-30
 
-### B-102 Two small wording leftovers of polish-cli-wording: the piped empty title answer and the priority refusal's quotes
-- kind: spec
-- trigger: the change close-spec-gaps (wave 3 of the grooming plan of 2026-11-30), placed at the CLOSE of polish-cli-wording
-- estimate: small, $2-5, 5-15 min; one requirement sentence and a scenario each, or a decision to keep
-- origin: QA run R-31 (observation 1) and the G2 of polish-cli-wording, 2026-12-01
-- why: (1) `printf '\n' | tq add` writes `Title: tq: A title is required.` on one line of standard error: the spec ends the prompt's line only when the input has no line end, and a terminal's echo hides it, but a piped answer leaves the error on the prompt's line; decide whether the prompt's line is always ended; (2) the priority refusal quotes the word with Python's repr (`Unknown priority "don't"`, `'urgent'` otherwise), unlike the other messages' single quotes
-- added: 2026-12-01
-
 ### B-103 Start-up of `tq watch --once` is above RK-01's 45 ms trigger: re-measure the installed command and decide
 - kind: decision
 - trigger: the change check-hook-startup (wave 3 of the grooming plan of 2026-12-01)
@@ -138,10 +122,10 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-108 The parser's own lines: `unrecognized arguments:` prints control characters raw, `ignored explicit argument` quotes with `repr`
 - kind: code
-- trigger: the change polish-task-id-form (it touches the command line's usage errors), or the first report of a garbled terminal after a mistyped option, whichever comes first
+- trigger: the change polish-task-id-form (wave 3 of the grooming plan of 2026-12-01, placed at the CLOSE of close-spec-gaps: it touches the command line's usage errors), or the first report of a garbled terminal after a mistyped option, whichever comes first
 - estimate: small, $3-8, 10-25 min; one requirement sentence and a scenario in program-help, the parsers' `error` calls in `cli/` escaping each listed word with `quoted`'s rule but no quotes
 - origin: code and UX reviews of close-spec-gaps, 2026-12-02 (seen in passing, and F-01's last bullet)
-- why: close-spec-gaps made every message of `tq` that names a typed value escape its control characters (`quoted`), but the command-line parser's own `unrecognized arguments: <words>` line (`tq purge --ye 1`, `tq add`'s `unrecognized arguments:` at `cli/capture_parsers.py:141`) lists the words as given, so `tq list $'\x1b[2J'` still sends an escape sequence to the terminal; the spec now says the line lists words without quotes, so escaping them needs a spec sentence and a scenario; and argparse's `argument --done: ignored explicit argument "don't"` (`tq list --done="don't"`, any store-true option given a value) quotes with `%r`, double quotes for an apostrophe (code review rerun of close-spec-gaps, F-01); a `cli/` override of the parser's `error` could route both through `quoted`
+- why: close-spec-gaps made every message of `tq` that names a typed value escape its control characters (`quoted`), but the command-line parser's own `unrecognized arguments: <words>` line (`tq purge --ye 1`, `tq add`'s `unrecognized arguments:` at `cli/capture_parsers.py:141`) lists the words as given, so `tq list $'\x1b[2J'` still sends an escape sequence to the terminal; the spec now says the parser's own wording keeps its form, so escaping them needs a spec sentence and a scenario; and argparse's `argument --done: ignored explicit argument "don't"` (`tq list --done="don't"`, any store-true option given a value) quotes with `%r`, double quotes for an apostrophe (code review rerun of close-spec-gaps, F-01); a `cli/` override of the parser's `error` could route both through `quoted`
 - added: 2026-12-02
 
 ### B-106 A devops engineer on the team: its agent definition and skill
@@ -161,6 +145,28 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-01
 
 ## Done
+
+### B-102 Two small wording leftovers of polish-cli-wording: the piped empty title answer and the priority refusal's quotes
+- kind: spec
+- trigger: the change close-spec-gaps (wave 3 of the grooming plan of 2026-11-30), placed at the CLOSE of polish-cli-wording
+- estimate: small, $2-5, 5-15 min; one requirement sentence and a scenario each, or a decision to keep
+- origin: QA run R-31 (observation 1) and the G2 of polish-cli-wording, 2026-12-01
+- why: (1) `printf '\n' | tq add` writes `Title: tq: A title is required.` on one line of standard error: the spec ends the prompt's line only when the input has no line end, and a terminal's echo hides it, but a piped answer leaves the error on the prompt's line; decide whether the prompt's line is always ended; (2) the priority refusal quotes the word with Python's repr (`Unknown priority "don't"`, `'urgent'` otherwise), unlike the other messages' single quotes
+- added: 2026-12-01
+- closed: change 2026-12-02-close-spec-gaps
+- commits: 3415732e50bac9e236387ff8ab83e9348bfa417b
+- date: 2026-12-02
+
+### B-69 Spec gaps from the whole-spec review of 2026-11-28: view tie order, duplicated rules, error messages
+- kind: spec
+- trigger: the change close-spec-gaps (wave 3 of the grooming plan of 2026-11-30), or the next change that edits the task-list, task-capture or task-priority spec, whichever comes first (it fired at reopen-and-purge, which edited task-capture; the grooming of 2026-11-29 kept it in close-spec-gaps by the user's wave order)
+- estimate: medium, $10-20, 20-45 min; raised at the grooming after R-06 (F-05, F-08, F-12, F-13 of 2026-11-30)
+- origin: spec-review 2026-11-28 (`docs/reviews/spec-review/2026-11-28-all.md`), accepted by the user and deferred
+- why: F-02 (major, coverage gap): task-list's done and bin views order "most recently completed first and then highest ID first" (and the same for removal), but the tie-break is never exercised, though every `tq done 1 2` or `tq rm 1 2` hits it; add one scenario per view; F-08: when the priority shows in the confirmation is defined in both task-capture ("followed by `  [<priority>]` when the priority is not medium") and task-priority; keep it in task-priority; F-10: the empty prompt answer is defined under both "Prompt for a missing title" and "Reject an empty title"; keep it under the second; F-11: "Impossible calendar value", "Priority number out of range" and "Priority option without a value" check only the exit status, though their requirements say the error lists the accepted forms or values; add the message to each, and say which error `-p` without a value gives; added at the grooming after R-06 from the whole-spec review of 2026-11-30 (`docs/reviews/spec-review/2026-11-30-all.md`; its F-03 and F-07 repeat F-11 and F-02 above): F-05, task-removal's Purpose says purge erases only after a confirmation, but `--yes` erases without one; F-08, purge says nothing about abbreviated options and watch has no scenario for one (both are refused today: `tq purge --ye 1` and `tq watch --onc` exit 2), so add scenarios such as `tq purge --ye 1` refused with the bin unchanged; F-12, `done`'s requirement lacks "Text that is not a task ID, and no ID at all, are usage errors", and its scenarios and rm's and restore's "No ID given" allow any non-zero status where undo and rm pin 2; F-13, failure-reporting names the key `project.version` and an undefined "configuration file of the installed `tq`": name the observable and define the file once in user terms; and F-02's task-list scenario "Titles line up" adds a 2027 due time with no local date set
+- added: 2026-11-28
+- closed: change 2026-12-02-close-spec-gaps
+- commits: 3415732e50bac9e236387ff8ab83e9348bfa417b
+- date: 2026-12-02
 
 ### B-95 Reschedule a task with `tq <id> --due <value>`, and duplicate one with `tq dup <id> --due <value>`
 - kind: feature

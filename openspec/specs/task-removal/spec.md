@@ -2,12 +2,12 @@
 
 ## Purpose
 
-Lets a user take tasks off the active list without losing them: a removed task goes to a bin where it can be reviewed or restored, so removing needs no confirmation and the active list stays uncluttered. Only `purge` erases, from the bin and after a confirmation.
+Lets a user take tasks off the active list without losing them: a removed task goes to a bin where it can be reviewed or restored, so removing needs no confirmation and the active list stays uncluttered. Only `purge` erases, from the bin, after a confirmation unless `--yes` is given.
 
 ## Requirements
 
 ### Requirement: Remove tasks to the bin
-The system SHALL provide an `rm` command that takes one or more task IDs, written `3` or `#3`, moves each of those tasks to the bin without asking for confirmation, prints one line `removed #<id>  <title>  (restore with: tq restore <id>)` per task, and exits with status 0. A repeated ID counts once.
+The system SHALL provide an `rm` command that takes one or more task IDs, written `3` or `#3`, moves each of those tasks to the bin without asking for confirmation, with the current time as the removal time of every task of one command, prints one line `removed #<id>  <title>  (restore with: tq restore <id>)` per task, and exits with status 0. A repeated ID counts once.
 
 #### Scenario: Remove by ID
 - **GIVEN** the user has added `tq add call dentist`
@@ -127,7 +127,7 @@ The system SHALL treat `rm` for a task already in the bin, and `restore` for a t
 - **AND** `tq list` prints the lines `#1  -  -  first` and `#2  -  -  second`
 
 ### Requirement: Refuse unknown task IDs for rm and restore
-The system SHALL refuse an `rm` or `restore` command that names a task that does not exist, with an error naming the missing ID and a non-zero exit status, and SHALL NOT change any task when any named task is missing. An ID of any length that names no task is refused this way, and the error names it as a number without leading zeros. Text that is not a task ID, and no ID at all, are usage errors.
+The system SHALL refuse an `rm` or `restore` command that names a task that does not exist, with an error naming the missing ID and a non-zero exit status, and SHALL NOT change any task when any named task is missing. An ID of any length that names no task is refused this way, and the error names it as a number without leading zeros. Text that is not a task ID, and no ID at all, are usage errors, with exit status 2.
 
 #### Scenario: Unknown ID refused by rm
 - **WHEN** the user runs `tq rm 7`
@@ -145,7 +145,7 @@ The system SHALL refuse an `rm` or `restore` command that names a task that does
 
 #### Scenario: No ID given to rm
 - **WHEN** the user runs `tq rm`
-- **THEN** the command prints a usage error and exits with a non-zero status
+- **THEN** the command prints the usage error `tq rm: error: the following arguments are required: ID` and exits with status 2
 
 #### Scenario: One unknown ID changes nothing for restore
 - **GIVEN** the local date is Tuesday 24 November 2026
@@ -158,7 +158,7 @@ The system SHALL refuse an `rm` or `restore` command that names a task that does
 
 #### Scenario: No ID given to restore
 - **WHEN** the user runs `tq restore`
-- **THEN** the command prints a usage error and exits with a non-zero status
+- **THEN** the command prints the usage error `tq restore: error: the following arguments are required: ID` and exits with status 2
 
 #### Scenario: A very long ID is an unknown ID for rm
 - **GIVEN** the user has added `tq add first`

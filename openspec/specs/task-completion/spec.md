@@ -7,7 +7,7 @@ Lets a user mark tasks finished so they stop cluttering the list, while keeping 
 ## Requirements
 
 ### Requirement: Mark tasks done
-The system SHALL provide a `done` command that takes one or more task IDs, written `3` or `#3`, marks each of those tasks as done at the current time, prints one line `done #<id>  <title>` per task, and exits with status 0. A repeated ID counts once.
+The system SHALL provide a `done` command that takes one or more task IDs, written `3` or `#3`, marks each of those tasks as done at the current time, the same time for every task of one command, prints one line `done #<id>  <title>` per task, and exits with status 0. A repeated ID counts once.
 
 #### Scenario: Done by ID
 - **GIVEN** the user has added `tq add buy milk`
@@ -34,7 +34,7 @@ The system SHALL provide a `done` command that takes one or more task IDs, writt
 - **AND** the command exits with status 0
 
 ### Requirement: Refuse unknown task IDs and change nothing
-The system SHALL refuse a `done` command that names a task that does not exist, with an error naming the missing ID and a non-zero exit status, and SHALL NOT mark any task when any named task is missing. An ID of any length that names no task is refused this way, and the error names it as a number without leading zeros.
+The system SHALL refuse a `done` command that names a task that does not exist, with an error naming the missing ID and a non-zero exit status, and SHALL NOT mark any task when any named task is missing. An ID of any length that names no task is refused this way, and the error names it as a number without leading zeros. Text that is not a task ID, and no ID at all, are usage errors, with exit status 2.
 
 #### Scenario: Unknown ID refused
 - **WHEN** the user runs `tq done 7`
@@ -49,12 +49,12 @@ The system SHALL refuse a `done` command that names a task that does not exist, 
 #### Scenario: Text that is not an ID refused
 - **GIVEN** the user has added `tq add buy milk`
 - **WHEN** the user runs `tq done milk`
-- **THEN** the command prints a usage error and exits with a non-zero status
+- **THEN** the command prints the usage error `tq done: error: argument ID: 'milk' is not a task ID. Write the number, like 3 or #3.` and exits with status 2
 - **AND** `tq list` prints the line `#1  -  -  buy milk`
 
 #### Scenario: No ID given
 - **WHEN** the user runs `tq done`
-- **THEN** the command prints a usage error and exits with a non-zero status
+- **THEN** the command prints the usage error `tq done: error: the following arguments are required: ID` and exits with status 2
 
 #### Scenario: A very long ID is an unknown ID for done
 - **GIVEN** the user has added `tq add first`
@@ -240,7 +240,7 @@ The system SHALL refuse an `undo` command for a task that is in the bin, with an
 - **AND** `tq list --done` prints the line `#1  -  Tue 24 Nov 08:00  first`
 
 ### Requirement: Refuse unknown task IDs for undo and change nothing
-The system SHALL refuse an `undo` command that names a task that does not exist, with an error naming the missing ID and a non-zero exit status, and SHALL NOT change any task when any named task is missing. An ID of any length that names no task is refused this way, and the error names it as a number without leading zeros. Text that is not a task ID, and no ID at all, are usage errors.
+The system SHALL refuse an `undo` command that names a task that does not exist, with an error naming the missing ID and a non-zero exit status, and SHALL NOT change any task when any named task is missing. An ID of any length that names no task is refused this way, and the error names it as a number without leading zeros. Text that is not a task ID, and no ID at all, are usage errors, with exit status 2.
 
 #### Scenario: Unknown ID refused by undo
 - **WHEN** the user runs `tq undo 7`

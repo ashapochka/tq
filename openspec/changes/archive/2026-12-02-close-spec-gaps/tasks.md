@@ -103,7 +103,7 @@ the docs and records. Every `Run:` line uses `-q --tb=line -rf`.
 
 ## 3. Integration (Lead)
 
-- [ ] 3.1 At archive: task-removal's Purpose ends "Only `purge` erases, from the bin, after
+- [x] 3.1 At archive: task-removal's Purpose ends "Only `purge` erases, from the bin, after
   a confirmation unless `--yes` is given." (F-05 of 2026-11-30).
 - [x] 3.2 Code review: the `code-reviewer` on the change's diff, and its triaged findings.
 - [x] 3.3 `/architect review close-spec-gaps` (it stops by itself when nothing structural

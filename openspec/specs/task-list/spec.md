@@ -114,7 +114,8 @@ The system SHALL follow the due time of a task with ` (overdue)` when that time 
 The system SHALL pad the ID, priority and due columns to the width of their widest entry so that every title starts in the same place, without adding spaces after the title.
 
 #### Scenario: Titles line up
-- **GIVEN** the user has added `tq add a -p high --due fri 5pm`, then `tq add b`, then `tq add c -p low --due "2027-03-05 14:00"`
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the user has added `tq add a -p high --due fri 5pm`, then `tq add b`, then `tq add c -p low --due "2027-03-05 14:00"`
 - **WHEN** the user runs `tq list`
 - **THEN** every title starts in the same column
 - **AND** no line ends with a space
@@ -194,6 +195,12 @@ The system SHALL print, for `list --done`, one line per done task that is not in
 - **WHEN** the user runs `tq list --done`
 - **THEN** the tasks are listed in the order "second", "first"
 
+#### Scenario: Done view lists the highest ID first among tasks done at once
+- **GIVEN** the user has added `tq add first`, then `tq add second`, then `tq add third`
+- **AND** the user has run `tq done 1 3 2`
+- **WHEN** the user runs `tq list --done`
+- **THEN** the tasks are listed in the order "third", "second", "first"
+
 #### Scenario: Done view titles line up
 - **GIVEN** the user has added `tq add a -p high`, then `tq add b`, then `tq add c -p low`
 - **AND** the user has run `tq done 1 2 3`
@@ -252,6 +259,12 @@ The system SHALL print, for `list --bin`, one line per removed task, in the same
 - **AND** the user has run `tq rm 2`
 - **WHEN** the user runs `tq list --bin`
 - **THEN** the tasks are listed in the order "second", "first"
+
+#### Scenario: Bin view lists the highest ID first among tasks removed at once
+- **GIVEN** the user has added `tq add first`, then `tq add second`, then `tq add third`
+- **AND** the user has run `tq rm 1 3 2`
+- **WHEN** the user runs `tq list --bin`
+- **THEN** the tasks are listed in the order "third", "second", "first"
 
 #### Scenario: Empty bin
 - **GIVEN** the user has added `tq add buy milk`

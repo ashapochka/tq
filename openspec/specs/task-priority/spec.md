@@ -33,17 +33,22 @@ The system SHALL give a task medium priority when no priority option is provided
 - **THEN** the task is created with medium priority
 
 ### Requirement: Reject an invalid priority
-The system SHALL reject a priority value that is not one of the accepted names, aliases or numbers, with an error that lists the accepted values, and SHALL NOT write anything to storage. `-p` or `--priority` given without a value SHALL be a usage error, with exit status 2, whose last line is `tq add: for a priority, write -p high (with a space).` A word right after `-p` or `--priority` that starts with a dash, other than a dash and a digit, is not taken as its value.
+The system SHALL reject a priority value that is not one of the accepted names, aliases or numbers with an error naming the value in single quotes and listing the accepted values, exit status 1, and SHALL NOT write anything to storage. `-p` or `--priority` without a value SHALL be a usage error, exit status 2, whose last line is `tq add: for a priority, write -p high (with a space).` A word right after `-p` or `--priority` starting with a dash, but not a dash and a digit, is not its value.
 
 #### Scenario: Unknown priority name
 - **WHEN** the user runs `tq add call dentist -p urgent`
 - **THEN** no task is created
-- **AND** the command prints an error listing the accepted priority values and exits with a non-zero status
+- **AND** the command prints the error `tq: Unknown priority 'urgent'. Use high, medium or low (or h, m, l, or 1, 2, 3).` and exits with status 1
 
 #### Scenario: Priority number out of range
 - **WHEN** the user runs `tq add call dentist -p 4`
 - **THEN** no task is created
-- **AND** the command exits with a non-zero status
+- **AND** the command prints the error `tq: Unknown priority '4'. Use high, medium or low (or h, m, l, or 1, 2, 3).` and exits with status 1
+
+#### Scenario: Unknown priority with an apostrophe quoted like any other
+- **WHEN** the user runs `tq add call dentist -p "don't"`
+- **THEN** no task is created
+- **AND** the command prints the error `tq: Unknown priority 'don't'. Use high, medium or low (or h, m, l, or 1, 2, 3).` and exits with status 1
 
 #### Scenario: Priority option without a value
 - **WHEN** the user runs `tq add call dentist -p`
@@ -69,7 +74,7 @@ The system SHALL accept the priority option before or after the title words and 
 - **THEN** the task is created with high priority and a due time two hours from now
 
 ### Requirement: Confirmation shows a non-default priority
-The system SHALL include the priority name in square brackets, such as `[high]`, in the confirmation line when it is not medium, and SHALL leave it out when it is medium.
+The system SHALL write, in `add`'s confirmation line, right after the title, two spaces and the priority name in square brackets, such as `  [high]`, when the priority is not medium, and SHALL leave it out when it is medium. This is the one place that says how the confirmation shows the priority.
 
 #### Scenario: High priority shown
 - **WHEN** the user runs `tq add call dentist -p high`

@@ -44,3 +44,4 @@ estimate either.
 | 2026-11-30-improve-qa-runner | 2026-11-30 | large | 3 | 27 | 18-32 | 23.08 | 45-90 | 195 |
 | 2026-12-01-polish-cli-wording | 2026-12-01 | large | 7 | 82 | 30-52 | 28.23 | 60-120 | 96 |
 | 2026-12-01-reschedule-and-duplicate | 2026-12-01 | large | 3 | 56 | 25-45 | 24.45 | 60-110 | 90 |
+| 2026-12-02-close-spec-gaps | 2026-12-02 | medium | 4 | 50 | 12-24 | 18.80 | 25-55 | 75 |

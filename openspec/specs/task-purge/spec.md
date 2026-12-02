@@ -234,7 +234,7 @@ The system SHALL erase, for `purge --all`, only the tasks it listed: nothing whe
 - **THEN** the command prints `Nothing in the bin.` and exits with status 0
 
 ### Requirement: Refuse unknown task IDs and bad command lines for purge
-The system SHALL refuse a `purge` command that names a task that does not exist, with an error naming the missing ID and a non-zero exit status, and SHALL NOT erase any task when any named task is missing. An ID of any length that names no task is refused this way, and the error names it as a number without leading zeros. Text that is not a task ID, no ID and no `--all`, and IDs together with `--all` are usage errors.
+The system SHALL refuse a `purge` command that names a task that does not exist, with an error naming the missing ID and a non-zero exit status, and SHALL NOT erase any task when any named task is missing. An ID of any length that names no task is refused this way, and the error names it as a number without leading zeros. Text that is not a task ID, no ID and no `--all`, IDs with `--all`, and an option not written in full are usage errors (status 2).
 
 #### Scenario: Unknown ID refused by purge
 - **GIVEN** the local date is Tuesday 24 November 2026
@@ -278,6 +278,15 @@ The system SHALL refuse a `purge` command that names a task that does not exist,
 #### Scenario: No ID given to purge
 - **WHEN** the user runs `tq purge --yes`
 - **THEN** the command prints the usage error `give task IDs, or --all for every task in the bin` and exits with status 2
+
+#### Scenario: Abbreviated option refused by purge
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 08:00
+- **AND** the user has added `tq add buy milk`
+- **AND** the user has run `tq rm 1`
+- **WHEN** the user runs `tq purge --ye 1`
+- **THEN** the command prints the usage error `tq purge: error: unrecognized arguments: --ye` and exits with status 2
+- **AND** `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  buy milk`
 
 #### Scenario: IDs and all together refused by purge
 - **GIVEN** the local date is Tuesday 24 November 2026

@@ -420,7 +420,7 @@ a5b9eeaaff00d89c5,2026-12-02,close-spec-gaps,test-engineer,B-102,1.4,F-01:minor,
 a6c2a06901dc2b33a,2026-12-02,close-spec-gaps,software-engineer,B-102,4.3,,src/tq/render/hints.py,yes
 a7aa2c3a8fd556d15,2026-12-02,close-spec-gaps,test-engineer,B-102,1,,tests/features/failure_reporting.feature,yes
 a868883306e322a37,2026-12-02,close-spec-gaps,test-engineer,B-102,1,F-01:major,tests/support/steps_common.py tests/support/steps_priority.py tests/unit/cli/test_prompts.py tests/unit/test_cli.py tests/unit/test_cli_failures.py,yes
-a9e36dfbb4fbc248b,2026-12-02,close-spec-gaps,test-engineer,,,,,missing
+a9e36dfbb4fbc248b,2026-12-02,close-spec-gaps,test-engineer,B-102,,,tests/unit/test_architecture_rules.py,yes
 aa7621e9c446bd366,2026-12-02,close-spec-gaps,qa-engineer,B-69 B-102,,,qa/LOG.md qa/areas.json qa/scenarios/20-errors.md qa/scenarios/50-runner.md qa/scenarios/60-handlers.md qa/scenarios/65-wording.md qa/scratch/close-spec-gaps.md,yes
 abcd05c1ea5ea7c47,2026-12-02,close-spec-gaps,test-engineer,B-102,4.2,,tests/features/program_help.feature tests/support/steps_command_line.py tests/support/steps_reminders.py tests/support/world.py tests/unit/cli/test_prompts.py tests/unit/domain/due/test_dates.py tests/unit/domain/due/test_parse_due.py tests/unit/domain/test_task_ids.py tests/unit/test_architecture_rules.py tests/unit/test_render_messages.py,yes
 ac3e9b98101115a11,2026-12-02,close-spec-gaps,ux-reviewer,B-69 B-102,,,,yes

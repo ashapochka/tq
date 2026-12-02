@@ -231,12 +231,18 @@ The system SHALL, when a notification cannot be shown, print `tq watch: could no
 - **AND** the command exits with status 0
 
 ### Requirement: Watch's command line
-The system SHALL accept only the options `--once` and `--toast` after `watch`, in any order, besides `--help` as program-help says; any other word SHALL be a usage error with exit status 2. `tq watch --help` SHALL list both options. A task database that `watch` cannot use, other than a busy one, SHALL be reported as every command reports it, with exit status 1, and before `watch` prints its start line.
+The system SHALL accept only the options `--once` and `--toast` after `watch`, in any order and written in full, besides `--help` as program-help says; any other word, an abbreviation of an option included, SHALL be a usage error with exit status 2. `tq watch --help` SHALL list both options. A task database that `watch` cannot use, other than a busy one, SHALL be reported as every command reports it, with exit status 1, and before `watch` prints its start line.
 
 #### Scenario: Watch takes no other words
 - **WHEN** the user runs `tq watch 3`
 - **THEN** standard error starts with `usage: tq watch`
 - **AND** the command exits with status 2
+
+#### Scenario: Watch refuses an abbreviated option
+- **WHEN** the user runs `tq watch --onc`
+- **THEN** standard error ends with the line `tq watch: error: unrecognized arguments: --onc`
+- **AND** the command exits with status 2
+- **AND** standard output is empty
 
 #### Scenario: Watch help names its options
 - **WHEN** the user runs `tq watch --help`

@@ -61,7 +61,7 @@ The system SHALL stop with exit status 141, writing nothing on standard error bu
 #### Scenario: Reader goes away before the title is asked for
 - **GIVEN** the line `call mom` is waiting on standard input
 - **WHEN** the user runs `tq add` with no title words and the program reading its output has already closed the pipe
-- **THEN** standard error is `Title: ` with no line end
+- **THEN** standard error is `Title: ` followed by one line end
 - **AND** the command exits with status 141
 - **AND** `tq list` prints the line `#1  -  -  call mom`
 
@@ -145,7 +145,7 @@ When the `TZ` environment variable names neither a time zone the system knows no
 - **AND** nothing is written to standard error
 
 ### Requirement: A damaged configuration file is reported in one line
-When the configuration file of the installed `tq` is missing, cannot be read, cannot be parsed, or lacks a value or holds a value of the wrong kind, the system SHALL print one line on standard error that starts with the name the program was run as followed by `: `, names the file, says what is wrong with it and asks the user to reinstall `tq`, SHALL exit with status 1, SHALL print no program traceback, and SHALL create nothing at the data location.
+When the configuration file of the installed `tq` (`config.toml`, which holds its version as `project.version`) is missing, unreadable or unparsable, or lacks a value or holds one of the wrong kind, the system SHALL print one line on standard error that starts with the name the program was run as and `: `, names the file, says what is wrong with it and asks the user to reinstall `tq`, SHALL exit with status 1, SHALL print no program traceback, and SHALL create nothing at the data location.
 
 #### Scenario: Missing configuration file reported
 - **GIVEN** the configuration file of the installed `tq` is missing
