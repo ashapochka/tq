@@ -477,6 +477,7 @@ a83ae501eb44b56f6,2026-12-02,lessons-into-skills,code-reviewer,B-107,,F-01:minor
 a868883306e322a37,2026-12-02,close-spec-gaps,test-engineer,B-102,1,F-01:major,tests/support/steps_common.py tests/support/steps_priority.py tests/unit/cli/test_prompts.py tests/unit/test_cli.py tests/unit/test_cli_failures.py,yes
 a8d56d037a006f439,2026-12-02,add-devops-engineer,test-engineer,B-106,1.1 2.1,,,yes
 a8dc34336e4d6bab7,2026-12-02,speed-up-qa,test-engineer,B-110 B-111,1.1,,,yes
+a941c20d96b898c20,2026-12-02,add-devops-engineer,general-purpose,B-106 B-90,,F-01:major F-02:major F-03:major F-04:major F-05:major F-06:major F-07:major F-08:major F-09:major F-10:minor F-11:minor F-12:minor,,yes
 a94ab34e52b70117f,2026-12-02,build-notifier,software-engineer,B-112,1.2 2.2,,scripts/notify_lib/__init__.py scripts/notify_lib/commands.py scripts/notify_lib/notice.py scripts/notify_lib/settings.py scripts/notify_lib/telegram.py scripts/notify_lib/watchdog.py scripts/notify_lib/web.py,yes
 a9506935da300b0a2,2026-12-02,speed-up-qa,software-engineer,B-110 B-111,1.2 2.1,F-01:minor F-02:minor F-03:minor,scripts/qa_lib/clock_shim.py scripts/qa_lib/command_run.py scripts/qa_lib/directives.py scripts/qa_lib/expand.py scripts/qa_lib/explore.py scripts/qa_lib/fake_powershell.py scripts/qa_lib/files.py scripts/qa_lib/matching.py scripts/qa_lib/model.py scripts/qa_lib/runner.py scripts/qa_lib/sandbox.py scripts/qa_lib/selection.py scripts/qa_lib/transcript.py scripts/qa_run.py,yes
 a9873169a15cee80c,2026-12-02,speed-up-qa,code-reviewer,B-110 B-111,,,,yes

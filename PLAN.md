@@ -2,14 +2,13 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-02,
-at the CLOSE of lessons-into-skills.
+at the CLOSE of add-devops-engineer.
 
 ## At a glance
 
-- **Next:** add-devops-engineer (B-106, B-90); then fix-red-and-guard-commands and
-  shorten-lock-waits in the light lane; then the team's records and reach (wave 7) and
+- **Next:** fix-red-and-guard-commands, then shorten-lock-waits, in the light lane; then the team's records and reach (wave 7) and
   the Lead's and the gate's speed (wave 8).
-- **To do:** 9 changes, $111-231 and 315-680 minutes from G1 to G2, PROPOSE not included.
+- **To do:** 8 changes, $83-183 and 235-530 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 2 items (B-115, B-116), both until build-notifier's notices have been used.
 - **Watch:** the gate's `pytest --cov` run is about 16-30 s on parallel workers (ADR-26);
@@ -52,13 +51,13 @@ adds product items when they come.
 | 17 | close-spec-review-findings | B-119 | done (2026-12-02, bca907c) | medium | 14-28 | 45-90 | The 8 findings of the whole-spec review of 2026-12-02: a past date without a time of day specified, several unknown IDs and their order of refusals, exact exit statuses, rules moved to the one spec that owns them, and task-show's Purpose; spec text, scenarios and tests (the code already behaves so) |
 | 18 | build-notifier | B-112 | done (2026-12-02, 1d1c5b5) | large | 22-40 | 70-140 | Notices on the phone (Telegram) and the desktop at every point the team waits for the user, with a short brief, a `Notification` hook for permission and idle waits, and a healthchecks.io watchdog that pings only while the team works (ADR-27, ADR-29) |
 | 19 | lessons-into-skills | B-107 | done (2026-12-02, bbd6615) | large | 22-42 | 60-120 | 14 of the 23 lessons that live outside skills move into core skills (a new `team-retro` skill among them); the other 9 state why they stay (the user's authority, enforced, always on); ADR-30 amends ADR-20; the record keeps the evidence |
-| 20 | add-devops-engineer | B-106, B-90 | in progress (2026-12-02) | large | 28-48 | 80-150 | A devops engineer: a third maker on sonnet / medium in its own lane (`scripts/` except the guards, `pyproject.toml`, `uv.lock`; the user at PROPOSE), its skill, on call for environment trouble; and a code reviewer that reads its diff first and little else |
+| 20 | add-devops-engineer | B-106, B-90 | done (2026-12-02, 5914d7e) | large | 28-48 | 80-150 | A devops engineer: a third maker on sonnet / medium in its own lane (`scripts/` except the guards, `pyproject.toml`, `uv.lock`; the user at PROPOSE), its skill, on call for environment trouble; and a code reviewer that reads its diff first and little else |
 
 ## Wave 6: light lane
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 21 | fix-red-and-guard-commands | B-94, B-84 | planned | small | 6-13 | 20-45 | The `red` task reports a module that fails at import as red and takes parametrized ids; the maker guard allows `git ls-files` and `pytest --collect-only` |
+| 21 | fix-red-and-guard-commands | B-94, B-84 | next | small | 6-13 | 20-45 | The `red` task reports a module that fails at import as red and takes parametrized ids; the maker guard allows `git ls-files` and `pytest --collect-only`. Lanes since ADR-31: the `red` task (`flow_red.py`, a check script) is the devops engineer's, its first ops run; the guard is the Lead's |
 | 22 | shorten-lock-waits | B-118 | planned | small | 3-8 | 15-30 | The storage and task-ID scenarios' real 6-second lock waits shortened or merged, so the QA pack nears QS-11's 150 s |
 
 ## Wave 7: the team's records and reach
@@ -104,6 +103,13 @@ about 67% at R-07, and the gate's pytest run reached a 30.3 s median.
 
 The latest first. Earlier entries, from 2026-11-27 on, are in the versions of this file at
 commits d68597a and 76bd701 (`git show 76bd701:PLAN.md`).
+
+- 2026-12-02, CLOSE of add-devops-engineer: done (5914d7e; $26.06 against $28-48, 34 min
+  against 80-150; ADR-31 accepted, RK-26 to RK-28 in the register; the spec reviewer
+  calibrated after a third seeded run); fix-red-and-guard-commands next, its `red` task
+  fix the devops engineer's first ops run and its guard fix the Lead's; B-90's target of
+  $0.80 or less a code-review run is measured at the next change and at retro R-08; no
+  backlog item added, so no grooming is due.
 
 - 2026-12-02, CLOSE of lessons-into-skills: done (bbd6615; $13.87 against $22-42, 20 min
   against 60-120; ADR-30 accepted, RK-25 in the register); add-devops-engineer next;

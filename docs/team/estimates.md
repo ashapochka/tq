@@ -53,3 +53,4 @@ estimate either.
 | 2026-12-02-close-spec-review-findings | 2026-12-02 | medium | 4 | 34 | 14-28 | 13.62 | 45-90 | 27 |
 | 2026-12-02-build-notifier | 2026-12-02 | large | 3 | 40 | 22-40 | 23.56 | 70-140 | 62 |
 | 2026-12-02-lessons-into-skills | 2026-12-02 | large | 2 | 30 | 22-42 | 13.87 | 60-120 | 20 |
+| 2026-12-02-add-devops-engineer | 2026-12-02 | large | 3 | 47 | 28-48 | 26.06 | 80-150 | 34 |

@@ -48,14 +48,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the hook denied 26 Bash calls in six test-engineer runs; B-74 first gives the agent working replacements, and widening a security guard is worth it only if denials stay
 - added: 2026-11-28
 
-### B-90 The code reviewer reads far more than the diff it reviews
-- kind: tooling
-- trigger: the change add-devops-engineer (wave 5 of the grooming plan of 2026-12-02), or parked at the grooming after R-06 (L-49; R-06 measured $0.79 to $1.02 per code-review run, $0.86 on average, under the $1.02 that raised it); comes back when a change's code reviews average above $1.20 a run, whichever comes first
-- estimate: small, $3-6, 15-30 min; the reviewer's brief and agent file (what to read, when to widen), measured against its runs
-- origin: fix-red-ids-and-qa-commands, G2 (the user), 2026-11-29
-- why: the user: "it looks like code reviewer still reaches for far more content that it actually needs to review (still inefficient localization instructions or diffs?)"; in this change its two runs used 1,167,721 tokens ($2.05, $1.02 per run), against 441,679 for the prompt auditor's two runs, and each listed several widenings (whole files, other tests) beyond the diff; find whether the brief, the diff (full files instead of hunks) or the agent file's reading rules cause it
-- added: 2026-11-29
-
 ### B-94 The workflow `red` task takes parametrized test ids and reports a collection error as red
 - kind: tooling
 - trigger: the change fix-red-and-guard-commands (light lane, wave 6 of the grooming plan of 2026-12-02); its R-06 condition fired at close-spec-gaps (a red run met a module that failed at import)
@@ -120,14 +112,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the user, answering the architect's finding that no driver measures the team's turnaround: "let the architect propose a QA scenario (s) on team turn around measures. Later on we will introduce KPI for the project development and some of them should be grounded on QAS"; folded in from the architect's F-02 at speed-up-qa: the cost ledger (`docs/team/agent-runs.csv`) has no run duration, so a QA-engineer-minutes KPI and the time-box overruns (L-40) can be read only from acceptance reports' free text; `agent_costs.py harvest` could add a `minutes` column from each run transcript's first and last message time, and until then each acceptance report states `QA engineer: N min`
 - added: 2026-12-02
 
-### B-106 A devops engineer on the team: its agent definition and skill
-- kind: tooling
-- trigger: the change add-devops-engineer (wave 5 of the grooming plan of 2026-12-02); its PROPOSE interview settles an advisory role or its own write lane
-- estimate: medium, $10-20, 30-60 min; one agent file, one skill, the roster row and tier, the lane and its guard if it writes, and the team-docs test; comparable to tune-test-engineer-briefs ($8.46) and improve-review-tooling ($15.32)
-- origin: the user, 2026-12-01, during the INTAKE of close-spec-gaps
-- why: the user asked to "work on the skill and agent definition of a devops engineer"; the team has no role for the build, packaging, install and environment work (uv, the installed `tq`, WSL, the gate and workflow scripts), which the Lead does today; settle at PROPOSE what the role owns, its write lane, its tier and which phase starts it
-- added: 2026-12-01
-
 ### B-120 One watchdog per session: the notifier acts only on its own session's watchdog
 - kind: tooling
 - trigger: before the user runs two team sessions at once, or the first retro after build-notifier (B-112) is archived, whichever comes first
@@ -145,6 +129,28 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-02
 
 ## Done
+
+### B-106 A devops engineer on the team: its agent definition and skill
+- kind: tooling
+- trigger: the change add-devops-engineer (wave 5 of the grooming plan of 2026-12-02); its PROPOSE interview settles an advisory role or its own write lane
+- estimate: medium, $10-20, 30-60 min; one agent file, one skill, the roster row and tier, the lane and its guard if it writes, and the team-docs test; comparable to tune-test-engineer-briefs ($8.46) and improve-review-tooling ($15.32)
+- origin: the user, 2026-12-01, during the INTAKE of close-spec-gaps
+- why: the user asked to "work on the skill and agent definition of a devops engineer"; the team has no role for the build, packaging, install and environment work (uv, the installed `tq`, WSL, the gate and workflow scripts), which the Lead does today; settle at PROPOSE what the role owns, its write lane, its tier and which phase starts it
+- added: 2026-12-01
+- closed: change 2026-12-02-add-devops-engineer
+- commits: 5914d7e175b4c1520f3ede9aa7d20bfef9812333
+- date: 2026-12-02
+
+### B-90 The code reviewer reads far more than the diff it reviews
+- kind: tooling
+- trigger: the change add-devops-engineer (wave 5 of the grooming plan of 2026-12-02), or parked at the grooming after R-06 (L-49; R-06 measured $0.79 to $1.02 per code-review run, $0.86 on average, under the $1.02 that raised it); comes back when a change's code reviews average above $1.20 a run, whichever comes first
+- estimate: small, $3-6, 15-30 min; the reviewer's brief and agent file (what to read, when to widen), measured against its runs
+- origin: fix-red-ids-and-qa-commands, G2 (the user), 2026-11-29
+- why: the user: "it looks like code reviewer still reaches for far more content that it actually needs to review (still inefficient localization instructions or diffs?)"; in this change its two runs used 1,167,721 tokens ($2.05, $1.02 per run), against 441,679 for the prompt auditor's two runs, and each listed several widenings (whole files, other tests) beyond the diff; find whether the brief, the diff (full files instead of hunks) or the agent file's reading rules cause it
+- added: 2026-11-29
+- closed: change 2026-12-02-add-devops-engineer
+- commits: 5914d7e175b4c1520f3ede9aa7d20bfef9812333
+- date: 2026-12-02
 
 ### B-107 Turn the lessons record into skills, the natural way for the team to learn
 - kind: tooling
