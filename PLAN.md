@@ -2,22 +2,23 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-02,
-at the CLOSE of speed-up-qa.
+at the grooming after the whole-spec review.
 
 ## At a glance
 
-- **Next:** build-notifier (B-112), then lessons-into-skills and add-devops-engineer;
-  fix-red-and-guard-commands in the light lane; then the team's records and reach (wave 7)
-  and the Lead's and the gate's speed (wave 8).
-- **To do:** 9 changes, $140-277 and 390-815 minutes from G1 to G2, PROPOSE not included.
+- **Next:** close-spec-review-findings (B-119), then build-notifier, lessons-into-skills
+  and add-devops-engineer; fix-red-and-guard-commands and shorten-lock-waits in the light
+  lane; then the team's records and reach (wave 7) and the Lead's and the gate's speed
+  (wave 8).
+- **To do:** 12 changes, $165-331 and 480-995 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 2 items (B-115, B-116), both until build-notifier's notices have been used.
 - **Watch:** the gate's `pytest --cov` run is about 16-30 s on parallel workers (ADR-26);
   at choose-notification-channel four runs took 36.0, 28.9, 28.2 and 31.7 s (median
   30.3 s); split-test-sets (B-98, wave 8) answers it. Since speed-up-qa the QA pack
   (`qa-end`, `fixes`) takes 178-189 s against 12.5 minutes for a full pass before; QS-11
-  aims at 150 s, and B-118 (the storage scenarios' real 6-second lock waits) is the item
-  that would close the gap. notebook-analytics (B-114) comes before retro R-08.
+  aims at 150 s, and shorten-lock-waits (B-118, wave 6) is the change that would close
+  the gap. notebook-analytics (B-114) and add-team-kpis (B-117) come before retro R-08.
 
 ## How the plan is kept
 
@@ -39,7 +40,8 @@ at the CLOSE of speed-up-qa.
 ## Wave 5: the user's notices, QA's wall time, the team's skills and roles
 
 Team tooling the user asked for (B-109, B-107, B-106) and the retro's QA findings (B-110,
-B-111). The QA speed-up comes before the notifier build because it saves about 25 minutes
+B-111). The whole-spec review of 2026-12-02 (B-119) goes first among the open rows: the
+product comes first (L-46), and its F-01 is a major gap in the contract. The QA speed-up comes before the notifier build because it saves about 25 minutes
 on every later change (R-07's time analysis). B-90 joins add-devops-engineer: both edit
 agent files under one prompt audit. The product backlog is empty after wave 3; the user
 adds product items when they come.
@@ -48,15 +50,17 @@ adds product items when they come.
 |---|---|---|---|---|---|---|---|
 | 15 | choose-notification-channel | B-109 | done (2026-12-02, 64e0619) | medium | 7-14 | 20-45 | A `/stack` comparison of channels for phone and desktop notices, ADR-27 (a Telegram bot, healthchecks.io, an owner-only secret file) |
 | 16 | speed-up-qa | B-110, B-111 | done (2026-12-02, d36eb07) | large | 20-38 | 70-140 | The QA engineer runs no full pack of its own; five real-time scenarios on a fake clock in the runner, QA-127 and QA-153 in a slow set on the real clock (ADR-28); every new file and capability mapped; toast lines and digits in expected output (B-101's extras, the user at PROPOSE) |
-| 17 | build-notifier | B-112 | next | large | 18-34 | 60-125 | Notices on the phone (Telegram) and the desktop at every point the team waits for the user, with a short brief, and a healthchecks.io watchdog for failures outside the session (ADR-27) |
-| 18 | lessons-into-skills | B-107 | planned | large | 26-47 | 75-130 | The 22 lessons that live only outside skills move into skills; ADR-20's record keeps the evidence |
-| 19 | add-devops-engineer | B-106, B-90 | planned | medium | 13-38 | 45-130 | A devops engineer's agent and skill (an advisory role or its own write lane, settled at PROPOSE), and a code reviewer that reads its diff first and little else |
+| 17 | close-spec-review-findings | B-119 | next | medium | 14-28 | 45-90 | The 8 findings of the whole-spec review of 2026-12-02: a past date without a time of day specified, several unknown IDs and their order of refusals, exact exit statuses, rules moved to the one spec that owns them, and task-show's Purpose; spec text, scenarios and tests (the code already behaves so) |
+| 18 | build-notifier | B-112 | planned | large | 18-34 | 60-125 | Notices on the phone (Telegram) and the desktop at every point the team waits for the user, with a short brief, and a healthchecks.io watchdog for failures outside the session (ADR-27) |
+| 19 | lessons-into-skills | B-107 | planned | large | 26-47 | 75-130 | The 22 lessons that live only outside skills move into skills; ADR-20's record keeps the evidence |
+| 20 | add-devops-engineer | B-106, B-90 | planned | medium | 13-38 | 45-130 | A devops engineer's agent and skill (an advisory role or its own write lane, settled at PROPOSE), and a code reviewer that reads its diff first and little else |
 
 ## Wave 6: light lane
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 20 | fix-red-and-guard-commands | B-94, B-84 | planned | small | 6-13 | 20-45 | The `red` task reports a module that fails at import as red and takes parametrized ids; the maker guard allows `git ls-files` and `pytest --collect-only` |
+| 21 | fix-red-and-guard-commands | B-94, B-84 | planned | small | 6-13 | 20-45 | The `red` task reports a module that fails at import as red and takes parametrized ids; the maker guard allows `git ls-files` and `pytest --collect-only` |
+| 22 | shorten-lock-waits | B-118 | planned | small | 3-8 | 15-30 | The storage and task-ID scenarios' real 6-second lock waits shortened or merged, so the QA pack nears QS-11's 150 s |
 
 ## Wave 7: the team's records and reach
 
@@ -64,12 +68,15 @@ The user's two requests of 2026-12-02 (B-114, B-113) and the core's separation t
 on. The notebooks come first because B-114 must land before retro R-08; the repository is
 published after the team core is separated from this project's records, so the published
 tree shows the split (the user approved the order at this grooming).
+The KPIs (B-117) follow the notebooks, which report them at R-08 (the grooming after the
+whole-spec review).
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 21 | notebook-analytics | B-114 | planned | large | 25-45 | 60-120 | The team's cost, work, estimate and time reports as executable Jupyter notebooks, the R-07 time analysis rebuilt as one; a decision first on dependencies and the gates |
-| 22 | separate-team-core | B-45 | planned | medium | 18-34 | 40-80 | The team core's tools and formats apart from this project's records, and one description of the repository's structure (B-40 merged in) |
-| 23 | publish-on-github | B-113 | planned | medium | 8-18 | 30-60 | A pre-publication check, the repository on GitHub (each outward step on the user's go-ahead), and the folder renamed to `tq` with the session folder moved |
+| 23 | notebook-analytics | B-114 | planned | large | 25-45 | 60-120 | The team's cost, work, estimate and time reports as executable Jupyter notebooks, the R-07 time analysis rebuilt as one; a decision first on dependencies and the gates |
+| 24 | add-team-kpis | B-117 | planned | medium | 8-18 | 30-60 | A short set of KPIs for the team's work (turnaround, cost per change, escaped defects, QA pass time), grounded on the quality attribute scenarios and reported at R-08, in the notebooks |
+| 25 | separate-team-core | B-45 | planned | medium | 18-34 | 40-80 | The team core's tools and formats apart from this project's records, and one description of the repository's structure (B-40 merged in) |
+| 26 | publish-on-github | B-113 | planned | medium | 8-18 | 30-60 | A pre-publication check, the repository on GitHub (each outward step on the user's go-ahead), and the folder renamed to `tq` with the session folder moved |
 
 ## Wave 8: the Lead's and the gate's speed
 
@@ -78,8 +85,8 @@ about 67% at R-07, and the gate's pytest run reached a 30.3 s median.
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 24 | decide-engine-level-2 | B-73 | planned | medium | 8-16 | 20-45 | A spike and a decision on ADR-23's level 2: an engine that also starts the agents |
-| 25 | split-test-sets | B-98 | planned | large | 18-32 | 40-80 | Area test sets in the `green` task with a full gate at VERIFY (ADR-26 step 2) |
+| 27 | decide-engine-level-2 | B-73 | planned | medium | 8-16 | 20-45 | A spike and a decision on ADR-23's level 2: an engine that also starts the agents |
+| 28 | split-test-sets | B-98 | planned | large | 18-32 | 40-80 | Area test sets in the `green` task with a full gate at VERIFY (ADR-26 step 2) |
 
 ## Parked
 
@@ -90,17 +97,19 @@ about 67% at R-07, and the gate's pytest run reached a 30.3 s median.
 
 ## Not yet placed
 
-- B-117 KPIs for the project's development, grounded on quality attribute scenarios (the
-  user at speed-up-qa's G1; medium, $8-18, 30-60 min; likely with notebook-analytics, B-114).
-- B-118 Shorten the busy-database scenarios' real lock waits (speed-up-qa's VERIFY; small,
-  $3-8, 15-30 min; the light lane or with B-117's measures).
-- B-119 Fix the findings of the whole-spec review of 2026-12-02 (1 major, 7 minor; medium,
-  $14-28, 45-90 min; a change of its own, product contract work).
+None.
 
 ## Changes to this plan
 
 The latest first. Earlier entries, from 2026-11-27 on, are in the versions of this file at
 commits d68597a and 76bd701 (`git show 76bd701:PLAN.md`).
+
+- 2026-12-02, grooming after the whole-spec review, approved by the user: nothing dropped
+  or merged (B-117 kept apart from B-114, since together they would be the largest change
+  yet); B-119 placed as close-spec-review-findings, next, ahead of build-notifier (product
+  first, L-46; F-01 is a major contract gap); B-118 placed in the light lane as
+  shorten-lock-waits rather than parked until R-08; B-117 placed as add-team-kpis after
+  notebook-analytics, so its KPIs are reported at R-08.
 
 - 2026-12-02, CLOSE of speed-up-qa: done (d36eb07; $26.80 against $20-38, 63 min against
   70-140); build-notifier next; B-117 (the user's G1 answer) and B-118 (the Lead's VERIFY
