@@ -8,7 +8,7 @@ at the grooming after R-07.
 
 - **Next:** choose-notification-channel (B-109), then speed-up-qa, build-notifier,
   lessons-into-skills and add-devops-engineer; fix-red-collection-errors in the light lane.
-- **To do:** 6 changes, $75-156 and 230-490 minutes from G1 to G2, PROPOSE not included.
+- **To do:** 6 changes, $78-162 and 240-510 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 6 items; the next grooming places each in the plan (the user, 2026-12-02).
 - **Watch:** the gate's `pytest --cov` run is about 16-30 s on parallel workers (ADR-26);
@@ -42,9 +42,9 @@ product items when they come.
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 15 | choose-notification-channel | B-109 | next | medium | 6-12 | 20-40 | A `/stack` comparison of channels (ntfy, a Telegram bot, Pushover, email) for phone and desktop notices, an ADR, and the secret's home |
+| 15 | choose-notification-channel | B-109 | in progress (2026-12-02) | medium | 7-14 | 20-45 | A `/stack` comparison of channels (ntfy, a Telegram bot, Pushover, email) for phone and desktop notices, an ADR, and the secret's home |
 | 16 | speed-up-qa | B-110, B-111 | planned | medium | 14-29 | 45-90 | The QA engineer runs no full pack of its own; the real-time scenarios on a fake clock or in a slow set; the scripted pass selects by the delta's capabilities |
-| 17 | build-notifier | B-112 | planned | large | 16-30 | 50-110 | Notices on the phone and the desktop at every point the team waits for the user, with a short brief, and a watchdog for failures outside the session |
+| 17 | build-notifier | B-112 | planned | large | 18-34 | 60-125 | Notices on the phone and the desktop at every point the team waits for the user, with a short brief, and a watchdog for failures outside the session |
 | 18 | lessons-into-skills | B-107 | planned | large | 26-47 | 75-130 | The 22 lessons that live only outside skills move into skills; ADR-20's record keeps the evidence |
 | 19 | add-devops-engineer | B-106 | planned | medium | 10-32 | 30-100 | A devops engineer's agent and skill; an advisory role or its own write lane, settled at PROPOSE |
 
@@ -69,6 +69,8 @@ product items when they come.
 
 - B-113: rename the project folder to `tq` and publish it on GitHub (the user, 2026-12-02)
 - B-114: the team's stats and analytics as executable Jupyter notebooks (the user, 2026-12-02)
+- B-115: answer the team from the phone, replies to a notice reach the Lead (the user, 2026-12-02, at choose-notification-channel's interview)
+- B-116: switch the phone notices to Pushover if Telegram proves unreliable (the user, 2026-12-02, at choose-notification-channel's G2)
 
 ## Changes to this plan
 

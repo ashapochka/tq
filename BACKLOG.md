@@ -107,7 +107,7 @@ items: which change each one goes to, in what order, and which are parked.
 ### B-112 Build the notifier the user chose: phone and desktop notices at every point the team waits
 - kind: tooling
 - trigger: the change build-notifier (wave 5 of the grooming plan of 2026-12-02), after choose-notification-channel's ADR
-- estimate: large, $16-30, 50-110 min; the notifier script (standard library, the secret outside the repository), the lifecycle's call sites (interview, G1, G2, grooming brief, escalations, a request to clear the session or start the next change) and a watchdog for failures outside the session, with tests on a fake channel
+- estimate: large, $18-34, 60-125 min; revised at choose-notification-channel from $16-30, 50-110 min for ADR-27's added work (escaping and length, timeouts, the file check, the watchdog's host outliving the terminal); ADR-27's choices: a Telegram bot through `urllib` (the Pushover fallback is B-116, not part of this build), a healthchecks.io check pinged by the watchdog, the token, chat ID and ping URL in an owner-only TOML file under `$XDG_CONFIG_HOME` (default `~/.config`); first the user's 30-minute spike (ADR-27, Consequences; the user's time, not in the range), then the notifier script (standard library, every text escaped and cut to 4096 characters, every request with a timeout, the token never printed, a file with any group or others bit or another owner refused, `XDG_CONFIG_HOME` pinned in the tests), the lifecycle's call sites (interview, G1, G2, grooming brief, escalations, a request to clear the session or start the next change), the watchdog with its false-alarm rule (ping only while a session runs, or quiet hours) started from a host that outlives the terminal, the two adapter settings, and tests on a fake channel; the user decides there whether a permission rule denies the agents reading the secret file
 - origin: split from B-109 at the grooming of 2026-12-02 (the backlog research: a decision change, then a build change)
 - why: B-109's build half: the user often misses the moment the team needs them, and time is wasted; the channel and the secret's home come from choose-notification-channel's ADR
 - added: 2026-12-02
@@ -126,6 +126,22 @@ items: which change each one goes to, in what order, and which are parked.
 - estimate: large, $25-45, 60-120 min; a decision first (`/stack` and an ADR: Jupyter and a plotting library as dev dependencies only, the product staying standard-library at run time; outputs stripped before commit or kept; how a gate executes the notebooks), then notebooks that read the committed records (`docs/team/agent-runs.csv`, `work-records.csv`, `estimates.md`, the transcripts) through `scripts/team_lib`, and the R-07 time analysis rebuilt as one; may split into a decision change and a build change
 - origin: the user, 2026-12-02, after the grooming after R-07
 - why: the user asked to "make all project stats and analytics reports and charts into executable jupyter notebooks to improve both visualization and reproducability"; today the cost and work reports are text tables from `scripts/agent_costs.py`, the estimates are a hand-kept table, and R-07's charts were drawn by one-off scripts, now kept in `docs/team/retro/R-07/scripts/` with a README (their data files stayed in that session's scratchpad); notebooks put the data, the code and the charts in one place anyone can execute again; open points: where notebooks live (a `notebooks/` folder outside the coverage gate, or under `docs/team/`), whether they join the gates (executed with a fixed data snapshot) or stay a retro tool, and which existing text reports they replace
+- added: 2026-12-02
+
+### B-115 Answer the team from the phone: replies to a notice reach the Lead
+- kind: tooling
+- trigger: the first retro after build-notifier (B-112) is archived, or the user's request, whichever comes first
+- estimate: large, $18-35, 60-120 min; a decision on which replies are safe to take remotely (an interview answer, "apply", "accept") and how a reply is authenticated and reaches a waiting or new session, then the receiver on the chosen channel (choose-notification-channel's ADR), with tests on a fake channel
+- origin: the user, 2026-12-02, at the PROPOSE interview of choose-notification-channel
+- why: the user chose "notify only now; replies as a backlog item": the notices stay one-way in choose-notification-channel and build-notifier, while the channel's ability to carry replies is weighed as a plus; replies touch the user gates (G1, G2), so they need their own safety design: only the user may answer, a reply must name the gate it answers, and an outward-facing step still waits for the user at the terminal
+- added: 2026-12-02
+
+### B-116 Switch the phone notices to Pushover if Telegram proves unreliable
+- kind: tooling
+- trigger: build-notifier's spike or a week of use shows Telegram notices arriving later than about a minute, or silently, after the Unrestricted battery setting, or held back on the phone while Telegram Desktop is active (ADR-27, Decision, item 4); else the first retro after build-notifier is archived, which judges how well the notices worked, whichever comes first
+- estimate: medium, $8-16, 25-50 min; a new ADR that supersedes ADR-27's Part A, the sender switched to Pushover's message API (`urllib`, priority 1 so it always sounds), the user key and app token in ADR-27's secret file, healthchecks.io's alerts moved to Pushover or kept on email, and the fake-channel tests carried over
+- origin: the user, 2026-12-02, at choose-notification-channel's G2
+- why: the user accepted ADR-27 "with a note: let the pushover fallback sit in the backlog, let's have the telegram part and healthchecks.io implemented first and see how well they work"; Pushover scored second (118 of 140 against Telegram's 129), strongest on attention (priority 1 always sounds, priority 2 repeats until acknowledged) but a new install at $4.99 for Android, and the user prefers apps already in use
 - added: 2026-12-02
 
 ### B-106 A devops engineer on the team: its agent definition and skill

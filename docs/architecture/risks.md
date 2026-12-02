@@ -236,3 +236,14 @@ says `without a commit` in its mitigation and needs no commits line.
 - owner: solution architect
 - review: the first report of a lost due time, or the next change to how `--due` is read
 - links: QS-07, ADR-14
+
+## RK-21 The notice channel's secret leaks
+- status: open
+- likelihood: low
+- impact: medium
+- since: 2026-12-02, choose-notification-channel
+- statement: If the bot token, the chat ID, the ping URL or a healthchecks.io API key reaches the repository, a transcript or a log, then whoever holds it can send the user messages in the team's name, read the briefs, or hide an outage from the user.
+- mitigation: reduce: ADR-27 keeps the token, chat ID, ping URL and any API key in one TOML file under `$XDG_CONFIG_HOME` (default `~/.config`), mode `0600`, which the notifier refuses when any group or others bit is set or another user owns it, never on a command line, in an environment variable or in a log; the token sits in Telegram's request URL, so no error or traceback may print the URL; build-notifier tests that the notifier never echoes the token and that the repository holds no token-shaped string, with `XDG_CONFIG_HOME` pinned in its fixtures
+- owner: Lead
+- review: at build-notifier's PROPOSE, and when the secret's home changes
+- links: ADR-27, B-109, B-112
