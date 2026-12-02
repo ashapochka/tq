@@ -436,7 +436,7 @@ afe806c1d85b2db49,2026-12-01,polish-cli-wording,test-engineer,claude-sonnet-5-5,
 afee2ce71e1898441,2026-12-01,reschedule-and-duplicate,software-engineer,claude-sonnet-5-5,medium,10,22,28696,0,254363,8065,0,0.177870
 afffb602a1dd11be0,2026-12-01,polish-cli-wording,test-engineer,claude-sonnet-5-5,low,24,56,72657,0,1169576,13036,0,0.429072
 fcac42b9-f89f-4d55-beb0-c2127fffd51e,2026-12-01,session,lead,claude-opus-5-5,high,250,568,0,602057,45332061,222844,0,18.342020
-92c4cae1-ddac-4b39-9c8a-84d89b2cd5b7,2026-12-02,session,lead,claude-opus-5-5,high,402,970,0,728717,147324132,276319,0,40.824822
+92c4cae1-ddac-4b39-9c8a-84d89b2cd5b7,2026-12-02,session,lead,claude-opus-5-5,high,405,978,0,731698,149301287,278540,0,41.288553
 a05c30b1b5263788c,2026-12-02,split-due-expressions,test-engineer,claude-sonnet-5-5,low,11,22,51014,0,392326,7127,0,0.238082
 a0c9c964bdbd00971,2026-12-02,close-spec-gaps,ux-reviewer,claude-opus-5-5,medium,8,20,53772,0,296733,4748,0,0.423247
 a0ced55519695b81d,2026-12-02,polish-task-id-form,test-engineer,claude-sonnet-5-5,low,19,42,64491,0,833429,15616,0,0.400814

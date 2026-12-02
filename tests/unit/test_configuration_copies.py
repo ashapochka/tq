@@ -314,8 +314,8 @@ def copy_of(text: str, pattern: str) -> str | None:
 
 COPIES: list[tuple[str, str, str]] = [
     (
-        "openspec/specs/task-capture/spec.md",
-        r"SHALL use (\d\d:\d\d) local time when a due value gives a date but no time",
+        "openspec/specs/due-expressions/spec.md",
+        r"SHALL use (\d\d:\d\d) local time when a due expression gives a date but no time",
         "default_due_time",
     ),
     ("README.md", r"A date with \*\*no time\*\* gets \*\*(\d\d:\d\d)\*\*", "default_due_time"),

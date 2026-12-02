@@ -33,7 +33,7 @@ The system SHALL give a task medium priority when no priority option is provided
 - **THEN** the task is created with medium priority
 
 ### Requirement: Reject an invalid priority
-The system SHALL reject a priority value that is not one of the accepted names, aliases or numbers with an error naming the value in single quotes and listing the accepted values, exit status 1, and SHALL NOT write anything to storage. `-p` or `--priority` without a value SHALL be a usage error, exit status 2, whose last line is `tq add: for a priority, write -p high (with a space).` A word right after `-p` or `--priority` starting with a dash, but not a dash and a digit, is not its value.
+The system SHALL reject a priority value that is not one of the accepted names, aliases or numbers with an error naming the value in single quotes and listing the accepted values, exit status 1, and SHALL NOT change the task database. `-p` or `--priority` without a value SHALL be a usage error, exit status 2, whose last line is `tq add: for a priority, write -p high (with a space).` A word right after `-p` or `--priority` starting with a dash, but not a dash and a digit, is not its value.
 
 #### Scenario: Unknown priority name
 - **WHEN** the user runs `tq add call dentist -p urgent`

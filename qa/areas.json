@@ -42,7 +42,9 @@
     "openspec/changes/**": []
   },
   "capabilities": {
-    "task-capture": ["add", "due", "errors", "priority"],
+    "task-capture": ["add", "errors", "priority"],
+    "due-expressions": ["due", "add", "when", "errors"],
+    "task-storage": ["storage", "concurrency", "add", "errors"],
     "task-priority": ["priority", "add", "upgrade"],
     "task-list": ["list"],
     "due-preview": ["when", "due"],

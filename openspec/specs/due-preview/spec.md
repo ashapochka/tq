@@ -7,7 +7,7 @@ Lets a user check how a due-time expression will be read before using it, so tha
 ## Requirements
 
 ### Requirement: Preview a due expression
-The system SHALL provide a `when` command that takes the same words as the `--due` value, prints the weekday, date and time they resolve to in local time, adding the year only when it is not the current year, and SHALL NOT create or change any task.
+The system SHALL provide a `when` command that takes a due expression (due-expressions), prints the time it resolves to as due-expressions writes a due time, and SHALL NOT create or change any task.
 
 #### Scenario: Preview of a valid expression
 - **GIVEN** the local date is Tuesday 24 November 2026 and the time is 08:00
@@ -31,7 +31,7 @@ The system SHALL reject an expression in `when` for exactly the same reasons as 
 
 #### Scenario: Preview of a due time followed by other words
 - **WHEN** the user runs `tq when tomorrow 9am call`
-- **THEN** the command prints an error listing the accepted due formats that ends with `Only 'tomorrow 9am' reads as a due time.`
+- **THEN** the command prints an error listing the accepted forms that ends with `Only 'tomorrow 9am' reads as a due time.`
 - **AND** exits with status 1
 
 #### Scenario: Preview of today after the default time
@@ -42,7 +42,7 @@ The system SHALL reject an expression in `when` for exactly the same reasons as 
 
 #### Scenario: Preview of a due value starting with a dash
 - **WHEN** the user runs `tq when -1h`
-- **THEN** the command prints an error listing the accepted due formats
+- **THEN** the command prints an error listing the accepted forms
 - **AND** exits with status 1
 
 ### Requirement: Preview takes only the words of a due time

@@ -118,7 +118,7 @@ The system SHALL check the title, priority and due value given to `add` before i
 #### Scenario: Bad due value reported although the database is unusable
 - **GIVEN** the task database file holds text that is not a database
 - **WHEN** the user runs `tq add call --due blah`
-- **THEN** the command prints an error listing the accepted due formats and exits with status 1
+- **THEN** the command prints an error listing the accepted forms and exits with status 1
 - **AND** the file's content is unchanged
 
 #### Scenario: Bad priority reported although the database is unusable

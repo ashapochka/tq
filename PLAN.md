@@ -2,12 +2,12 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-02,
-at the CLOSE of polish-task-id-form.
+at the CLOSE of split-due-expressions.
 
 ## At a glance
 
-- **Next:** split-due-expressions (B-01), then retro R-07 and the grooming.
-- **To do:** 1 change, $28-50 and 30-80 minutes from G1 to G2, PROPOSE not included.
+- **Next:** retro R-07 and the grooming; choose-notification-channel (B-109) is next provisionally.
+- **To do:** 1 provisional change, $6-12 and 20-40 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 8 items, each with when it comes back.
 - **Watch:** the gate's `pytest --cov` run is about 14-26 s on parallel workers (ADR-26);
@@ -44,7 +44,18 @@ order at the grooming of 2026-12-01), then the hook's start-up and the task-ID f
 | 6 | close-spec-gaps | B-69, B-102 | done (2026-12-02, 3415732) | medium | 12-24 | 25-55 | The views' tie order, rules stated twice, error-message checks, and the gaps of the whole-spec review of 2026-11-30 (purge's Purpose, abbreviated options, `done`'s usage errors, the version file); the piped empty title answer and the priority refusal's quotes |
 | 13 | check-hook-startup | B-103 | done (2026-12-02, 4221ef1) | small | 3-8 | 10-25 | The installed `tq watch --once` measured as ADR-14's spike did; above 45 ms median, `cli.capture` imported only when needed, otherwise RK-01's trigger settled |
 | 14 | polish-task-id-form | B-105, B-104, B-108 | done (2026-12-02, f93b586) | medium | 11-24 | 35-75 | `tq 3 done` hints `tq done 3`; `tq 3` and purge's listing read without the write lock, as `tq list` does; the parser's own error lines escape control characters and quote like `tq`'s messages |
-| 7 | split-due-expressions | B-01 | in progress (2026-12-02) | large | 28-50 | 30-80 | The due-expression grammar and the data location each become their own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
+| 7 | split-due-expressions | B-01 | done (2026-12-02, 5be8f01) | large | 28-50 | 30-80 | The due-expression grammar and the data location each become their own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
+
+## Wave 5: provisional, until the grooming after R-07
+
+Set at the CLOSE of split-due-expressions so that the plan keeps a next change while the
+grooming brief waits for the user: B-109 is the item the user rated important, and the
+backlog research of 2026-12-02 suggests deciding its channel first. The grooming confirms
+or reorders it.
+
+| # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|
+| 15 | choose-notification-channel | B-109 | next | medium | 6-12 | 20-40 | A `/stack` comparison of channels (ntfy, a Telegram bot, Pushover, email) for phone and desktop notices, an ADR, and the secret's home; the build follows as its own change |
 
 ## Parked
 
@@ -63,13 +74,14 @@ order at the grooming of 2026-12-01), then the hook's start-up and the task-ID f
 
 - B-106: a devops engineer on the team, its agent definition and skill (the user, 2026-12-01)
 - B-107: turn the lessons record into skills (the user, 2026-12-01)
-- B-109: notify the user on the phone and the desktop when the team needs them (the user, 2026-12-02; important)
 
 ## Changes to this plan
 
 The latest first. Earlier entries, from 2026-11-27 on, are in the versions of this file at
 commits d68597a and 76bd701 (`git show 76bd701:PLAN.md`).
 
+- 2026-12-02, CLOSE of split-due-expressions: done with 5be8f01; the plan has no planned
+  change left, so retro R-07 and the grooming come next (roster, L-53).
 - 2026-12-02, CLOSE of polish-task-id-form: done with f93b586; split-due-expressions
   next; B-109 (the user's: notifications, important) waits under "Not yet placed" with
   B-106 and B-107; the grooming they make due is held until after R-07 (roster, L-53).
@@ -129,3 +141,4 @@ commits d68597a and 76bd701 (`git show 76bd701:PLAN.md`).
 | close-spec-gaps | 2026-12-02 | 3415732 | B-69, B-102 |
 | check-hook-startup | 2026-12-02 | 4221ef1 | B-103 |
 | polish-task-id-form | 2026-12-02 | f93b586 | B-105, B-104, B-108 |
+| split-due-expressions | 2026-12-02 | 5be8f01 | B-01 |

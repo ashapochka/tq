@@ -78,7 +78,7 @@ The system SHALL give the copy the due time that follows the last `--due`, read 
 #### Scenario: Dup to an unrecognized time refused
 - **GIVEN** the user has added `tq add buy milk`
 - **WHEN** the user runs `tq dup 1 --due blah`
-- **THEN** the command prints an error listing the accepted due formats and exits with status 1
+- **THEN** the command prints an error listing the accepted forms and exits with status 1
 - **AND** `tq list` prints exactly the line `#1  -  -  buy milk`
 
 #### Scenario: Dup to a day whose default time has passed

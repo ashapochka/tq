@@ -62,7 +62,7 @@ The system SHALL read the words after the last `--due` as `add` reads its `--due
 - **AND** the local time is now 08:00
 - **AND** the user has added `tq add call --due today 09:00`
 - **WHEN** the user runs `tq 1 --due blah`
-- **THEN** the command prints an error listing the accepted due formats and exits with status 1
+- **THEN** the command prints an error listing the accepted forms and exits with status 1
 - **AND** `tq list` prints the line `#1  -  Tue 24 Nov 09:00  call`
 
 #### Scenario: Reschedule to a day whose default time has passed

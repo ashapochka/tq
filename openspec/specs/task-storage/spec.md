@@ -1,0 +1,62 @@
+# task-storage Specification
+
+## Purpose
+
+Says where `tq` keeps the tasks and that a stored task survives an interrupt or a crash.
+
+## Requirements
+
+### Requirement: Tasks are kept in the data location
+The data location SHALL be the folder `tq` in the folder that `XDG_DATA_HOME` names, when that variable holds an absolute path, and otherwise the folder `.local/share/tq` in the user's home folder (when `XDG_DATA_HOME` is not set, empty or a relative path). The system SHALL keep the tasks in the task database, the file `tq.db` in the data location. A task database file that exists but is empty SHALL be used as a new task database.
+
+#### Scenario: Tasks kept in the folder XDG_DATA_HOME names
+- **GIVEN** `XDG_DATA_HOME` is set to an absolute path of an empty folder
+- **WHEN** the user runs `tq add first task`
+- **THEN** the file `tq/tq.db` exists in that folder
+- **AND** `tq list` prints the line `#1  -  -  first task`
+
+#### Scenario: Unset XDG_DATA_HOME uses the home folder
+- **GIVEN** `XDG_DATA_HOME` is not set
+- **AND** the home folder holds no `.local` folder
+- **WHEN** the user runs `tq add first task`
+- **THEN** the file `.local/share/tq/tq.db` exists in the home folder
+- **AND** `tq list` prints the line `#1  -  -  first task`
+
+#### Scenario: Empty XDG_DATA_HOME ignored
+- **GIVEN** `XDG_DATA_HOME` is set to the empty value
+- **AND** the home folder holds no `.local` folder
+- **WHEN** the user runs `tq add first task`
+- **THEN** the file `.local/share/tq/tq.db` exists in the home folder
+- **AND** `tq list` prints the line `#1  -  -  first task`
+
+#### Scenario: Relative XDG_DATA_HOME ignored
+- **GIVEN** `XDG_DATA_HOME` is set to the relative path `data`
+- **AND** the home folder holds no `.local` folder
+- **WHEN** the user runs `tq add first task`
+- **THEN** the file `.local/share/tq/tq.db` exists in the home folder
+- **AND** no folder `data` is created in the current folder
+- **AND** `tq list` prints the line `#1  -  -  first task`
+
+#### Scenario: Empty database file used as a new database
+- **GIVEN** the task database file exists and is empty
+- **WHEN** the user runs `tq add first task`
+- **THEN** the command prints `added #1  first task` and exits with status 0
+- **AND** `tq list` prints the line `#1  -  -  first task`
+
+### Requirement: Stored tasks survive interrupts and crashes
+The system SHALL persist each task so that an interrupted or crashing command leaves either the complete task or no trace of it, never a partial record. Two `add` commands run at the same time SHALL both store their task, each with its own ID, and on the first run the system SHALL create the data location.
+
+#### Scenario: Command interrupted during add
+- **WHEN** `tq add` is interrupted at any point before it prints its confirmation
+- **THEN** the task database contains either the complete new task or no new task
+- **AND** later `tq add` commands still work
+
+#### Scenario: Two terminals add at the same time
+- **WHEN** two `tq add` commands run at the same moment in different terminals
+- **THEN** both tasks are stored with different IDs
+- **AND** neither command fails because of the other
+
+#### Scenario: First run
+- **GIVEN** the data location does not exist yet
+- **WHEN** the user runs `tq add first task`
+- **THEN** the data location is created and the task is stored

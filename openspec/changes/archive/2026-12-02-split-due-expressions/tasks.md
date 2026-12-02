@@ -25,7 +25,7 @@ Backlog items: every group serves B-01.
 
 ## 2. Integration (Lead)
 
-- [ ] 2.1 At archive: the Purposes. due-expressions: "Says how `tq` reads a due
+- [x] 2.1 At archive: the Purposes. due-expressions: "Says how `tq` reads a due
   expression, the words after `--due` and after `tq when`: its forms, its refusals, the
   daylight-saving changes, and how a due time is written." task-storage: "Says where `tq`
   keeps the tasks and that a stored task survives an interrupt or a crash." task-capture:
