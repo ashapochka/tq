@@ -9,7 +9,13 @@ paths:
   (`tuning.busy_timeout_seconds` in `src/tq/config.toml`, ADR-22); the reminder claim is the one
   exception, below. Every change is one
   explicit `BEGIN IMMEDIATE` transaction through `connection.transaction`; a crash
-  leaves all of it or none of it.
+  leaves all of it or none of it. A read that must see one state across several
+  statements, and changes nothing, uses `connection.read_transaction` (a deferred `BEGIN`:
+  it does not wait for a writer in WAL mode); a change that follows such a read checks
+  again inside its own `transaction` (polish-task-id-form, ADR-02;
+  `test_no_write_sql_inside_a_read_transaction_of_storage` in
+  `tests/unit/test_architecture_rules.py` finds write SQL written inside the block; SQL in
+  a function the block calls is left to review).
 - Switching to WAL can be refused at once as locked (`failures.is_locked`; SQLite says
   "database is locked") without waiting for the busy timeout;
   `connection.enable_write_ahead_log` retries; `TaskStore.__init__` calls it after

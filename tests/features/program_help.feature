@@ -118,6 +118,16 @@ Feature: Program help
     Then standard error is the line `tq: unknown command 'ls\x1b[2J'. Try 'tq --help'.`
     And the command exits with status 2
 
+  Scenario: Control character in an unrecognized argument written as an escape
+    When the user runs `tq list` with one more word made of `x`, the escape character and `[2J`
+    Then the last line of standard error is `tq list: error: unrecognized arguments: x\x1b[2J`
+    And the command exits with status 2
+
+  Scenario: Value given to a flag quoted in single quotes
+    When the user runs `tq list --done="don't"`
+    Then the last line of standard error is `tq list: error: argument --done: ignored explicit argument 'don't'`
+    And the command exits with status 2
+
   # Requirement: An unknown command or option is refused
 
   Scenario: Mistyped command refused

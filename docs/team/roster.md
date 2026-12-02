@@ -156,6 +156,20 @@ check-hook-startup, polish-task-id-form and split-due-expressions:
   L-53.` as the last line of `acceptance.md`. No spending cap.
 - After the fourth CLOSE the Lead runs retro R-07 and the grooming up to its plan brief,
   then stops: the plan brief is the user's.
+- R-07 also analyzes where the time goes, as charts (L-53's evidence has the user's words
+  and the output the user chose). Time per agent role and per lifecycle activity of each
+  change comes from the run transcripts' timestamps; test times from one timed suite run
+  (`pytest --durations=0`, grouped by test layer and by area: the folder or capability a
+  test file belongs to). The QA runner records no time per scenario and is not changed for
+  the retro: a timing script in the scratchpad drives `scripts/qa_lib` and times each
+  scenario, grouped by `qa/areas.json` area; if that is not workable, one runner run per
+  area minus the time of a one-scenario run (the install). The slowest items of each group
+  are named as outliers; the granularity is the Lead's choice, whatever shows where the
+  large blocks of time go. The charts are SVG files drawn with plain Python (no new
+  dependency) under `docs/team/retro/R-07/`, linked from the R-07 entry of
+  `docs/team/retro-log.md`, and the same charts on one private page made with the Artifact
+  tool, whose link is in the Lead's final message of the run; if that tool is not
+  available in the session, the message says so and links the SVG files.
 - A grooming that falls due before the fourth CLOSE (any Rituals trigger: 3 or more items
   under "Not yet placed", or no `planned` change left once split-due-expressions is
   `next`) waits until then; the new items stay under "Not yet placed". R-07 runs after the

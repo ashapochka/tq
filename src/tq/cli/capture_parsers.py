@@ -5,6 +5,7 @@ Part of the presentation layer (see ``tq.cli``).
 
 import argparse
 
+from tq.cli.command_parser import CommandParser
 from tq.cli.parsers import dash_digit_words_are_values
 from tq.domain.due import ACCEPTED_FORMS_HELP
 from tq.render.hints import format_dash_title_hint, format_priority_hint, format_when_hint
@@ -23,11 +24,9 @@ def split_at_double_dash(argv: list[str]) -> tuple[list[str], list[str]]:
     return argv[:index], argv[index + 1 :]
 
 
-def add_parser(program: str) -> argparse.ArgumentParser:
+def add_parser(program: str) -> CommandParser:
     """Build the parser for the options of ``add``."""
-    parser = argparse.ArgumentParser(
-        prog=f"{program} add", description="Add a task.", allow_abbrev=False
-    )
+    parser = CommandParser(prog=f"{program} add", description="Add a task.", allow_abbrev=False)
     dash_digit_words_are_values(parser)
     parser.add_argument(
         "title",
@@ -65,20 +64,18 @@ def read_add_arguments(argv: list[str], program: str) -> argparse.Namespace:
     lookalike = _short_option_lookalike(argv)
     if lookalike is not None:
         hint = format_dash_title_hint(program, lookalike)
-        message = f"unrecognized arguments: {lookalike}\n{hint}"
         if lookalike.startswith("-p"):
-            message += f"\n{format_priority_hint(program)}"
-        parser.error(message)
+            hint += f"\n{format_priority_hint(program)}"
+        parser.error_hint = hint
+        parser.error(f"unrecognized arguments: {lookalike}")
     if _priority_value_missing(argv):
-        parser.error(
-            "argument -p/--priority: expected one argument\n" + format_priority_hint(program)
-        )
+        parser.error_hint = format_priority_hint(program)
+        parser.error("argument -p/--priority: expected one argument")
     args, extras = parser.parse_known_intermixed_args(argv)
     if extras:
-        message = f"unrecognized arguments: {' '.join(extras)}"
         if extras[0].startswith("-") and not extras[0].startswith("--"):
-            message += f"\n{format_dash_title_hint(program, extras[0])}"
-        parser.error(message)
+            parser.error_hint = format_dash_title_hint(program, extras[0])
+        parser.error(f"unrecognized arguments: {' '.join(extras)}")
     return args
 
 
@@ -116,9 +113,9 @@ def _priority_value_missing(argv: list[str]) -> bool:
     return False
 
 
-def when_parser(program: str) -> argparse.ArgumentParser:
+def when_parser(program: str) -> CommandParser:
     """Build the parser for ``when``."""
-    parser = argparse.ArgumentParser(
+    parser = CommandParser(
         prog=f"{program} when",
         usage=f"{program} when [-h] words [words ...]",
         description="Show how a due time would be read, without adding a task.",
@@ -138,7 +135,8 @@ def read_when_words(argv: list[str], program: str) -> list[str]:
     parser = when_parser(program)
     args, extras = parser.parse_known_args(argv)
     if extras:
-        parser.error(f"unrecognized arguments: {' '.join(extras)}\n{format_when_hint(program)}")
+        parser.error_hint = format_when_hint(program)
+        parser.error(f"unrecognized arguments: {' '.join(extras)}")
     if not args.words:
         parser.error("the following arguments are required: words")
     words: list[str] = args.words

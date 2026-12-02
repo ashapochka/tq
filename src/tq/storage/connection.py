@@ -117,7 +117,29 @@ def transaction(connection: sqlite3.Connection) -> Iterator[None]:
     Args:
         connection: A connection from ``open_connection``.
     """
-    connection.execute("BEGIN IMMEDIATE")
+    with _transaction(connection, "BEGIN IMMEDIATE"):
+        yield
+
+
+@contextmanager
+def read_transaction(connection: sqlite3.Connection) -> Iterator[None]:
+    """Run the body as one read: a single snapshot, without taking the write lock.
+
+    ``BEGIN`` (deferred) starts a read transaction; in write-ahead-log mode it does not
+    wait for another program's write lock and sees the data as it was before that
+    program's unfinished change. Ends with ``COMMIT``, or ``ROLLBACK`` on any exception.
+
+    Args:
+        connection: A connection from ``open_connection``.
+    """
+    with _transaction(connection, "BEGIN"):
+        yield
+
+
+@contextmanager
+def _transaction(connection: sqlite3.Connection, begin: str) -> Iterator[None]:
+    """Begin with the ``begin`` statement, commit after the body, roll back on any exception."""
+    connection.execute(begin)
     try:
         yield
         connection.execute("COMMIT")

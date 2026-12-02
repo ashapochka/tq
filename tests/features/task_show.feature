@@ -64,6 +64,37 @@ Feature: Show tasks by ID
     When the user runs `tq 1`
     Then the command prints the line `#1  -  Tue 24 Nov 09:00 (done)  stand-up`
 
+  # Requirement: A command name after the IDs gets a hint
+
+  Scenario: Command name after the IDs hinted
+    Given the user has added `tq add first`
+    When the user runs `tq 1 done`
+    Then standard error ends with the line `tq: error: argument ID: 'done' is not a task ID. Write the number, like 3 or #3.` followed by the line `tq: to run done on these tasks, write: tq done 1`
+    And the command exits with status 2
+    And `tq list` prints the line `#1  -  -  first`
+
+  Scenario: Hint keeps the other words in their order
+    When the user runs `tq 1 "#2" rm 3`
+    Then the last line of standard error is `tq: to run rm on these tasks, write: tq rm 1 '#2' 3`
+    And the command exits with status 2
+
+  Scenario: Duplicate after one ID hinted
+    When the user runs `tq 4 dup --due fri`
+    Then the last line of standard error is `tq: to run dup on these tasks, write: tq dup 4 --due fri`
+    And the command exits with status 2
+
+  Scenario: Word that takes no task IDs gets no hint
+    When the user runs each of `tq 1 list` and `tq 1 2 dup`
+    Then the last line of standard error of each is the usage error naming the word, `tq: error: argument ID: 'list' is not a task ID. Write the number, like 3 or #3.` and `tq: error: argument ID: 'dup' is not a task ID. Write the number, like 3 or #3.`
+    And each exits with status 2
+
+  # Requirement: A hint's words are written for the shell
+
+  Scenario: Hint quotes a word with an apostrophe for the shell
+    When the user runs `tq 1 rm "don't"`
+    Then the last line of standard error is `tq: to run rm on these tasks, write: tq rm 1 'don'"'"'t'`
+    And the command exits with status 2
+
   # Requirement: At most 1000 task IDs per task ID form
 
   Scenario: More than 1000 IDs refused by the ID form
@@ -77,3 +108,12 @@ Feature: Show tasks by ID
     When the user runs `tq` with the 1000 IDs 1 to 1000
     Then the command prints 1000 lines
     And the command exits with status 0
+
+  # Requirement: Showing tasks does not wait for a writer
+
+  Scenario: Showing a task while another program writes
+    Given the user has added `tq add first`
+    And another program holds a write lock on the task database, has marked task 1 done but not yet saved it, and keeps the lock for longer than five seconds
+    When the user runs `tq 1` while the lock is still held
+    Then the command prints the line `#1  -  -  first`
+    And exits with status 0 before the lock is released

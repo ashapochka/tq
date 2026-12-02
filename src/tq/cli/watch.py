@@ -21,13 +21,13 @@ Raises:
     SystemExit: From argparse, on --help or a usage error.
 """
 
-import argparse
 import sys
 import time
 from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import TextIO
 
+from tq.cli.command_parser import CommandParser
 from tq.cli.exits import EXIT_OK
 from tq.domain.errors import TqError
 from tq.domain.priority import DEFAULT_PRIORITY
@@ -38,9 +38,9 @@ from tq.service.opening import open_task_service
 from tq.service.reminders import claim_reminders, show_desktop_notification
 
 
-def watch_parser(program: str) -> argparse.ArgumentParser:
+def watch_parser(program: str) -> CommandParser:
     """Build the parser for ``watch``: two options and no words."""
-    parser = argparse.ArgumentParser(
+    parser = CommandParser(
         prog=f"{program} watch",
         description=(
             "Remind you of each task once, when its due time comes: "

@@ -326,3 +326,24 @@ Feature: Task purge
     When the user runs `tq purge --yes` with the ID 1 given 1001 times
     Then the command prints an error saying at most 1000 task IDs can be given at once and exits with a non-zero status
     And `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  first`
+
+  # Requirement: Purge lists its tasks without waiting for a writer
+
+  Scenario: Purge asks while another program writes
+    Given the local date is Tuesday 24 November 2026
+    And the local time is now 08:00
+    And the user has added `tq add buy milk`
+    And the user has run `tq rm 1`
+    And another program holds a write lock on the task database and keeps it for longer than five seconds
+    When the user runs `tq purge 1` at a terminal while the lock is still held, and answers `n`
+    Then standard error starts with the line `#1  -  Tue 24 Nov 08:00  buy milk` and ends with the line `tq: Nothing erased.`
+    And the command exits with status 1 before the lock is released
+
+  Scenario: Purge agreed while another program writes waits for the lock
+    Given the user has added `tq add buy milk`
+    And the user has run `tq rm 1`
+    And another program holds a write lock on the task database and keeps it for longer than five seconds
+    When the user runs `tq purge 1` at a terminal while the lock is still held, and answers `y`
+    Then standard error ends with one line starting `tq: ` that names the file, says the task database is busy, and asks the user to try again
+    And the command exits with status 1
+    And after the lock is released, `tq list --bin` still shows task 1 "buy milk"

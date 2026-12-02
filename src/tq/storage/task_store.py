@@ -14,7 +14,12 @@ from pathlib import Path
 from tq.domain.priority import DEFAULT_PRIORITY, Priority
 from tq.domain.settings import Settings
 from tq.domain.task import Task
-from tq.storage.connection import enable_write_ahead_log, open_connection, transaction
+from tq.storage.connection import (
+    enable_write_ahead_log,
+    open_connection,
+    read_transaction,
+    transaction,
+)
 from tq.storage.epoch import from_epoch, to_epoch
 from tq.storage.failures import reported_as_tq_errors
 from tq.storage.rows import COLUMNS, load_tasks, task_from_row
@@ -130,7 +135,9 @@ class TaskStore:
             return [task_from_row(row) for row in rows]
 
     def find(self, ids: Sequence[int]) -> list[Task]:
-        """Read the named tasks, in any state, in one transaction. Nothing is changed.
+        """Read the named tasks, in any state, from one snapshot. Nothing is changed.
+
+        The read does not take the write lock, so another program's write does not hold it up.
 
         Args:
             ids: The IDs wanted. An ID given twice counts once.
@@ -142,10 +149,14 @@ class TaskStore:
             UnknownTaskError: If any ID has no task.
             DataNotWritableError: If this user may not write the data.
             NotADatabaseError: If the file is not a tq database.
-            DatabaseBusyError: If another program keeps it locked.
-            DatabaseFailedError: If the file cannot be read or written.
+            DatabaseBusyError: If the database stays locked past the busy timeout, which a
+                read in write-ahead-log mode meets only in rare cases such as a recovery.
+            DatabaseFailedError: If the file cannot be read.
         """
-        with reported_as_tq_errors(self._db_path, self._settings), transaction(self._connection):
+        with (
+            reported_as_tq_errors(self._db_path, self._settings),
+            read_transaction(self._connection),
+        ):
             return load_tasks(self._connection, ids)
 
     def close(self) -> None:

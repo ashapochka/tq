@@ -156,3 +156,53 @@ def test_the_due_example_quotes_a_word_the_shell_would_read_as_a_comment() -> No
     from tq.render.hints import format_due_example
 
     assert format_due_example("tq", ["#1"], ["today"]) == "tq '#1' --due today 17:00"
+
+
+def test_the_command_first_hint_writes_the_command_before_one_id() -> None:
+    from tq.render.hints import format_command_first_hint
+
+    assert (
+        format_command_first_hint("tq", "done", ["3"])
+        == "tq: to run done on these tasks, write: tq done 3"
+    )
+
+
+def test_the_command_first_hint_quotes_a_word_for_the_shell_and_keeps_the_order() -> None:
+    from tq.render.hints import format_command_first_hint
+
+    assert (
+        format_command_first_hint("tq", "rm", ["1", "#2", "3"])
+        == "tq: to run rm on these tasks, write: tq rm 1 '#2' 3"
+    )
+
+
+def test_the_command_first_hint_keeps_words_after_the_command() -> None:
+    from tq.render.hints import format_command_first_hint
+
+    assert (
+        format_command_first_hint("tq", "dup", ["4", "--due", "fri"])
+        == "tq: to run dup on these tasks, write: tq dup 4 --due fri"
+    )
+
+
+def test_the_command_first_hint_quotes_an_apostrophe_the_posix_way() -> None:
+    from tq.render.hints import format_command_first_hint
+
+    assert (
+        format_command_first_hint("tq", "rm", ["1", "don't"])
+        == "tq: to run rm on these tasks, write: tq rm 1 'don'\"'\"'t'"
+    )
+
+
+def test_the_command_first_hint_writes_a_control_character_as_an_escape() -> None:
+    from tq.render.hints import format_command_first_hint
+
+    text = format_command_first_hint("tq", "rm", ["1", "a\x1b[2J"])
+    assert text.isprintable()
+    assert text.endswith("\\x1b[2J'")
+
+
+def test_the_command_first_hint_uses_the_program_it_is_given() -> None:
+    from tq.render.hints import format_command_first_hint
+
+    assert format_command_first_hint("x", "undo", ["2"]).endswith("write: x undo 2")

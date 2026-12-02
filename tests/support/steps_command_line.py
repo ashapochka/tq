@@ -57,6 +57,16 @@ def _when_word_with_escape_character(world: World, first: str, second: str) -> N
     world.run([first + "\x1b" + second])
 
 
+@when(
+    parsers.re(
+        r"the user runs `tq list` with one more word made of `(?P<first>[^`]+)`, the escape "
+        r"character and `(?P<second>[^`]+)`$"
+    )
+)
+def _when_list_with_escape_word(world: World, first: str, second: str) -> None:
+    world.run(["list", first + "\x1b" + second])
+
+
 @then(
     parsers.re(
         r"(?:the last line of standard error is|standard error ends with the line) "

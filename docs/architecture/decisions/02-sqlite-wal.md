@@ -23,6 +23,9 @@ No alternatives were recorded.
 
 ## Consequences
 
+- 2026-12-02, polish-task-id-form: reads that need one snapshot use `read_transaction`
+  (deferred `BEGIN`); they never write, and the change that follows checks again under
+  `BEGIN IMMEDIATE`.
 - A crash leaves all of a change or none of it, covered by a kill-mid-write test
   and multi-process tests.
 - The first-run race was found by an end-to-end test (20 failures in 240 concurrent

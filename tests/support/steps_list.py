@@ -49,10 +49,12 @@ def _then_one_task_line(world: World, number: str, title: str) -> None:
     assert line.endswith(f"  {title}")
 
 
-@then(parsers.re(r"exits with status 0 before the lock is released$"))
-def _then_exit_zero_while_locked(world: World, surroundings: Surroundings) -> None:
+@then(
+    parsers.re(r"(?:the command )?exits with status (?P<status>\d+) before the lock is released$")
+)
+def _then_exit_while_locked(world: World, surroundings: Surroundings, status: str) -> None:
     assert surroundings.lock is not None, "the lock was released before the command ended"
-    assert world.exit_code == 0, world.stderr
+    assert world.exit_code == int(status), world.stderr
 
 
 def _lines(world: World) -> list[str]:

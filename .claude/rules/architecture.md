@@ -44,7 +44,16 @@ checks the files match).
   command example and a fixed name, may stand between literal quotes (program-help;
   `test_messages_quote_values_only_through_quoted` in
   `tests/unit/test_architecture_rules.py` checks it; string concatenation, `%` and
-  `.format`, and quotes not next to a single value are left to review).
+  `.format`, and quotes not next to a single value are left to review). Words a message
+  lists without quotes (argparse's `unrecognized arguments:`) or writes for the shell (the
+  hint after a command name that follows task IDs) go through `escaped()` instead
+  (program-help); any other message uses `quoted()`.
+- Every command-line parser is a `CommandParser` (`cli/command_parser.py`), so its usage
+  errors quote an `ignored explicit argument` value with `quoted()` and escape every
+  control character of typed words (program-help; `test_every_parser_is_a_command_parser`
+  finds `ArgumentParser` imported from `argparse`, or called by its bare name or as an
+  attribute of any module, outside that module; a parser class reached through an
+  assignment is left to review).
 - The reasons behind these rules are the accepted decisions in
   `docs/architecture/decisions/`. A change that contradicts one stops and raises
   it: a decision is superseded by a new record, never edited into its opposite.
@@ -58,7 +67,8 @@ Review judges these; the bullets that name a test are also checked at the gates.
   objects are frozen.
 - SOLID in a small way: one reason to change per module, dependencies passed
   in through constructors, no inheritance for code reuse: a class's base is only
-  `Exception`, the `TqError` family, `Enum` or `IntEnum` (checked by
+  `Exception`, the `TqError` family, `Enum` or `IntEnum`, or `argparse.ArgumentParser` for
+  `CommandParser`, which overrides `error` as argparse documents (checked by
   `test_no_class_of_tq_inherits_for_code_reuse` in `tests/unit/test_architecture_rules.py`).
 - Do not over-abstract: no factory, registry or plugin mechanism until two concrete
   uses exist; no single-method stateless classes. An ABC or `Protocol` base is a

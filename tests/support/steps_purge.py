@@ -1,10 +1,17 @@
 """Gherkin steps for ``purge``: a terminal that answers, and what the command asks."""
 
+from __future__ import annotations
+
+import re
 import shlex
+from typing import TYPE_CHECKING
 
 from pytest_bdd import parsers, then, when
 
 from support.world import TerminalInput, World
+
+if TYPE_CHECKING:  # steps_failures loads after this module, so it is not imported at run time
+    from support.steps_failures import Surroundings
 
 _PURGE = r"the user runs `(?P<command>tq purge[^`]*)`"
 
@@ -46,6 +53,15 @@ def _when_ends_input(world: World, command: str) -> None:
 @when(parsers.re(_PURGE + r" at a terminal and presses Ctrl-C at the question$"))
 def _when_ctrl_c(world: World, command: str) -> None:
     world.run(_purge_argv(command), stdin=TerminalInput(interrupt=True))
+
+
+@when(
+    parsers.re(
+        _PURGE + r" at a terminal while the lock is still held, and answers `(?P<answer>[^`]*)`$"
+    )
+)
+def _when_answers_while_locked(world: World, command: str, answer: str) -> None:
+    world.run(_purge_argv(command), stdin=TerminalInput(answer))
 
 
 @when(parsers.re(_PURGE + r" at a terminal$"))
@@ -114,6 +130,51 @@ def _then_stderr_list_and_question(world: World, line: str, question: str) -> No
 )
 def _then_stderr_question_line_end_line(world: World, question: str, line: str) -> None:
     assert world.stderr.endswith(question + "\n" + line + "\n"), world.stderr
+
+
+@then(
+    parsers.re(
+        r"standard error starts with the line `(?P<first>[^`]+)` and ends with the line "
+        r"`(?P<last>[^`]+)`$"
+    )
+)
+def _then_stderr_starts_and_ends_with_line(world: World, first: str, last: str) -> None:
+    lines = world.stderr.splitlines()
+    assert lines[:1] == [first], world.stderr
+    assert lines[-1:] == [last], world.stderr
+
+
+@then(
+    parsers.re(
+        r"standard error ends with one line starting `tq: ` that names the file, says the "
+        r"task database is busy, and asks the user to try again$"
+    )
+)
+def _then_stderr_ends_with_busy_line(world: World) -> None:
+    last = world.stderr.splitlines()[-1]
+    assert last.startswith("tq: "), world.stderr
+    assert str(world.db_path) in last, last
+    for phrase in (r"\bbusy\b", r"try again"):
+        assert re.search(phrase, last, re.IGNORECASE), f"{phrase!r} not in {last!r}"
+
+
+@then(
+    parsers.re(
+        r"after the lock is released, `tq list --bin` still shows task (?P<number>\d+) "
+        r'"(?P<title>[^"]+)"$'
+    )
+)
+def _then_bin_still_shows(
+    world: World, surroundings: Surroundings, number: str, title: str
+) -> None:
+    lock = surroundings.lock
+    assert lock is not None
+    lock.execute("ROLLBACK")
+    lock.close()
+    surroundings.lock = None
+    assert world.run(["list", "--bin"]) == 0, world.stderr
+    assert f"#{number}  " in world.stdout, world.stdout
+    assert title in world.stdout, world.stdout
 
 
 @then(parsers.re(r"the command prints nothing on standard output$"))

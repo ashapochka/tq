@@ -81,6 +81,14 @@ review's findings (the user's choice, 2026-11-29, L-46).
   one runs by its name as loaded, and G2 says that its edit takes effect from the next
   session. A new one that cannot be started yet: when the change needs its run, stop at
   that phase and tell the user that the change resumes in a new session.
+- Work in parallel with the agents and never idle while they or a long run (a gate, a QA
+  pass) work (L-54): start independent runs together, and in a wait do what needs no
+  file the running work guards (scratchpad drafts are always free): prepare the next
+  step's briefs and records, explore the next planned change (its specs, code and
+  probes on a throwaway data directory) and sketch its plan and decisions, and research
+  backlog items for the next grooming (scope, estimate, dependencies between items and
+  where each change's boundary lies). Write what you find to the scratchpad and use it
+  when that step comes.
 - Time-box every run (L-40). Start each agent in the background (the Agent tool's
   background option) and, in the same message, a timer: a background shell command
   `sleep <seconds>`, whose end wakes you while the agent still runs. The time box is

@@ -3,12 +3,12 @@
 ``purge_command`` has the contract of the handlers in ``tq.cli.changes``.
 """
 
-import argparse
 import sys
 from collections.abc import Sequence
 from datetime import datetime
 from typing import TextIO
 
+from tq.cli.command_parser import CommandParser
 from tq.cli.exits import EXIT_OK
 from tq.cli.parsers import task_id_argument
 from tq.cli.prompts import ask
@@ -30,7 +30,7 @@ NO_TERMINAL = (
 """The error for a purge without --yes whose standard input is not a terminal."""
 
 
-def purge_parser(program: str) -> argparse.ArgumentParser:
+def purge_parser(program: str) -> CommandParser:
     """Build the parser for ``purge``: task IDs or --all, and --yes.
 
     Args:
@@ -39,7 +39,7 @@ def purge_parser(program: str) -> argparse.ArgumentParser:
     Returns:
         The parser.
     """
-    parser = argparse.ArgumentParser(
+    parser = CommandParser(
         prog=f"{program} purge",
         allow_abbrev=False,
         description=(

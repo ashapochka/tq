@@ -5,7 +5,7 @@ from collections.abc import Sequence
 
 from tq.domain.state_rules import check_all_in_bin
 from tq.domain.task import Task
-from tq.storage.connection import transaction
+from tq.storage.connection import read_transaction, transaction
 from tq.storage.rows import load_tasks
 
 
@@ -23,7 +23,7 @@ def bin_tasks(connection: sqlite3.Connection, ids: Sequence[int]) -> list[Task]:
         UnknownTaskError: If any ID has no task.
         TaskNotInBinError: If any task is not in the bin.
     """
-    with transaction(connection):
+    with read_transaction(connection):
         tasks = load_tasks(connection, ids)
         check_all_in_bin(tasks)
         return tasks

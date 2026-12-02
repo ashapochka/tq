@@ -43,7 +43,7 @@ order at the grooming of 2026-12-01), then the hook's start-up and the task-ID f
 | 12 | reschedule-and-duplicate | B-95 | done (2026-12-01, f5a7eb3) | large | 25-45 | 60-110 | `tq <id>` shows tasks, `tq <id>... --due <value>` changes their due time (or removes it with `none`), and `tq dup <id> [--due <value>]` adds a copy |
 | 6 | close-spec-gaps | B-69, B-102 | done (2026-12-02, 3415732) | medium | 12-24 | 25-55 | The views' tie order, rules stated twice, error-message checks, and the gaps of the whole-spec review of 2026-11-30 (purge's Purpose, abbreviated options, `done`'s usage errors, the version file); the piped empty title answer and the priority refusal's quotes |
 | 13 | check-hook-startup | B-103 | done (2026-12-02, 4221ef1) | small | 3-8 | 10-25 | The installed `tq watch --once` measured as ADR-14's spike did; above 45 ms median, `cli.capture` imported only when needed, otherwise RK-01's trigger settled |
-| 14 | polish-task-id-form | B-105, B-104, B-108 | next | medium | 11-24 | 35-75 | `tq 3 done` hints `tq done 3`; `tq 3` and purge's listing read without the write lock, as `tq list` does; the parser's own error lines escape control characters and quote like `tq`'s messages |
+| 14 | polish-task-id-form | B-105, B-104, B-108 | in progress (2026-12-02) | medium | 11-24 | 35-75 | `tq 3 done` hints `tq done 3`; `tq 3` and purge's listing read without the write lock, as `tq list` does; the parser's own error lines escape control characters and quote like `tq`'s messages |
 | 7 | split-due-expressions | B-01 | planned | large | 28-50 | 30-80 | The due-expression grammar and the data location each become their own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
 
 ## Parked
@@ -63,6 +63,7 @@ order at the grooming of 2026-12-01), then the hook's start-up and the task-ID f
 
 - B-106: a devops engineer on the team, its agent definition and skill (the user, 2026-12-01)
 - B-107: turn the lessons record into skills (the user, 2026-12-01)
+- B-109: notify the user on the phone and the desktop when the team needs them (the user, 2026-12-02; important)
 
 ## Changes to this plan
 

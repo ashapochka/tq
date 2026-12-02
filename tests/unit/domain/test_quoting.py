@@ -2,7 +2,7 @@
 
 import pytest
 
-from tq.domain.quoting import quoted
+from tq.domain.quoting import escaped, quoted
 
 
 @pytest.mark.parametrize(
@@ -34,3 +34,22 @@ def test_each_control_character_is_written_as_an_escape(text: str, expected: str
     result = quoted(text)
     assert result == expected
     assert result.isprintable()
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("don't", "don't"),
+        ("", ""),
+        ("é", "é"),
+        ("a\tb", "a\\tb"),
+        ("a\nb", "a\\nb"),
+        ("x\x1b[2J", "x\\x1b[2J"),
+        ("\x7f", "\\x7f"),
+        ("\x9b", "\\x9b"),
+    ],
+)
+def test_escaped_writes_control_characters_as_escapes_and_adds_no_quotes(
+    text: str, expected: str
+) -> None:
+    assert escaped(text) == expected

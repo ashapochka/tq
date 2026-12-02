@@ -1,16 +1,36 @@
 """Steps for the task ID form (task-show, task-rescheduling) that no other module has."""
 
+from __future__ import annotations
+
 import re
+from typing import TYPE_CHECKING
 
 from pytest_bdd import given, parsers, then, when
 
 from support.command_run import CommandRun
 from support.world import World
+from support.write_lock import take_write_lock
+
+if TYPE_CHECKING:  # steps_failures loads after this module, so it is not imported at run time
+    from support.steps_failures import Surroundings
 
 TASK_ID_LIMIT = 1000
 
 
 # --- Given -------------------------------------------------------------------
+
+
+@given(
+    parsers.re(
+        r"another program holds a write lock on the task database, has marked task "
+        r"(?P<number>\d+) done but not yet saved it, and keeps the lock for longer than "
+        r"five seconds$"
+    )
+)
+def _given_lock_with_unsaved_done(world: World, surroundings: Surroundings, number: str) -> None:
+    lock = take_write_lock(world)
+    surroundings.lock = lock
+    lock.execute("UPDATE tasks SET completed_utc = 1 WHERE id = ?", (int(number),))
 
 
 @given(parsers.re(r"the user has run (?P<commands>`[^`]+`(?:, then `[^`]+`)+)$"))
@@ -49,6 +69,28 @@ def _when_run_with_many_ids(world: World, count: str, again: str | None) -> list
 )
 def _then_stdout_is_two_lines(world: World, first: str, second: str) -> None:
     assert world.stdout == f"{first}\n{second}\n", world.stdout
+
+
+@then(
+    parsers.re(
+        r"standard error ends with the line `(?P<first>[^`]+)` followed by the line "
+        r"`(?P<second>[^`]+)`$"
+    )
+)
+def _then_stderr_ends_with_two_lines(world: World, first: str, second: str) -> None:
+    assert world.stderr.splitlines()[-2:] == [first, second], world.stderr
+
+
+@then(
+    parsers.re(
+        r"the last line of standard error of each is the usage error naming the word, "
+        r"`(?P<first>[^`]+)` and `(?P<second>[^`]+)`$"
+    )
+)
+def _then_each_last_line_is_usage_error(
+    each_command: list[CommandRun], first: str, second: str
+) -> None:
+    assert [run.stderr.splitlines()[-1] for run in each_command] == [first, second], each_command
 
 
 @then(parsers.re(r"standard output holds no line with `(?P<text>[^`]+)`$"))

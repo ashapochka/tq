@@ -6,7 +6,7 @@ Pure functions that return strings. Part of the presentation layer (see ``tq.ren
 import shlex
 from collections.abc import Sequence
 
-from tq.domain.quoting import quoted
+from tq.domain.quoting import escaped, quoted
 
 TITLE_FIRST_HINT = "If the rest is your title, put the title first, or write -- after the due time."
 """The advice ``add`` gives when ``--due`` swallowed title words."""
@@ -114,6 +114,21 @@ def format_add_example(program: str, title_words: Sequence[str], due_words: Sequ
     if any(word.startswith("-") for word in title_words):
         return shlex.join([program, "add", *due, "--", *title_words])
     return shlex.join([program, "add", *title_words, *due])
+
+
+def format_command_first_hint(program: str, command: str, words: Sequence[str]) -> str:
+    """The line after the usage error of ``tq 3 done``: the command written the right way.
+
+    Args:
+        program: The command name, as the user typed it.
+        command: The command word that came after the task IDs.
+        words: The other words, in order; each is quoted for the shell (``shlex.join``).
+
+    Returns:
+        The hint, with control characters written as escapes.
+    """
+    written = escaped(shlex.join([program, command, *words]))
+    return f"{program}: to run {command} on these tasks, write: {written}"
 
 
 def format_priority_hint(program: str) -> str:

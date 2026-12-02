@@ -18,13 +18,16 @@ Raises:
 """
 
 from datetime import datetime
+from itertools import takewhile
 from typing import TextIO
 
 from tq.cli.exits import EXIT_OK
 from tq.cli.parsers import dup_parser, id_parser
 from tq.domain.errors import DefaultTimePassedError, TaskDoneError, TaskInBinError, TqError
 from tq.domain.settings import Settings
+from tq.domain.task_ids import looks_like_task_id
 from tq.render.hints import (
+    format_command_first_hint,
     format_due_example,
     format_give_a_time,
     format_task_done,
@@ -35,13 +38,18 @@ from tq.render.table import format_task_lines
 from tq.service.due_text import check_due_or_none
 from tq.service.opening import open_task_service
 
+_ID_COMMANDS = ("done", "undo", "rm", "restore", "purge")
+"""The commands that take task IDs, which a user may write after the IDs by mistake."""
+
 
 def id_command(argv: list[str], stdin: TextIO, now: datetime, settings: Settings) -> int:
     """Run the task ID form: show the named tasks, or give them a new due time (--due).
 
     See the module docstring for the Args, Returns and Raises of a handler.
     """
-    args = id_parser(settings.command).parse_args(argv)
+    parser = id_parser(settings.command)
+    parser.error_hint = _command_first_hint(argv, settings.command)
+    args = parser.parse_args(argv)
     if args.due:
         return _reschedule(args.ids, args.due, now, settings)
     return _show(args.ids, now, settings)
@@ -65,6 +73,28 @@ def dup_command(argv: list[str], stdin: TextIO, now: datetime, settings: Setting
         raise _give_a_time(error, settings, ["dup", str(args.id)], args.due) from error
     print(format_confirmation(task, now))
     return EXIT_OK
+
+
+def _command_first_hint(argv: list[str], program: str) -> str | None:
+    """The hint for a command name right after the leading task IDs, or None.
+
+    The first word that is not a task ID is the candidate. It gets a hint when it is a
+    command that takes task IDs, or ``dup`` when the leading IDs plus the IDs right after
+    ``dup``, up to the first word that is not one, count exactly one.
+    """
+    leading = list(takewhile(looks_like_task_id, argv))
+    index = len(leading)
+    if index == len(argv):
+        return None
+    word = argv[index]
+    others = [*argv[:index], *argv[index + 1 :]]
+    if word in _ID_COMMANDS:
+        return format_command_first_hint(program, word, others)
+    if word == "dup":
+        after = list(takewhile(looks_like_task_id, argv[index + 1 :]))
+        if len(leading) + len(after) == 1:
+            return format_command_first_hint(program, word, others)
+    return None
 
 
 def _show(ids: list[int], now: datetime, settings: Settings) -> int:

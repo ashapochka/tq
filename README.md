@@ -182,6 +182,12 @@ task IDs, written as for `done`, works on those tasks, at most 1000 at once.
   with a new ID, and confirms as `add` does (`added #7  water plants`). It copies a task
   in any state; the copy has the due time `--due` gives (`tq dup 3 --due sat 10am`), or
   none.
+- A command name after the IDs is refused with a hint: `tq 3 done` ends with `tq: to run
+  done on these tasks, write: tq done 3` (also for `undo`, `rm`, `restore`, `purge`, and
+  `dup` after one ID).
+- Showing tasks, and purge's list and question, do not wait while another program is
+  writing, just as `tq list` does not; erasing after a `y` still waits, as every change
+  does, and says the database is busy if the other program keeps it.
 
 **Erasing for good (`purge`).** `tq purge 4 5` erases tasks that are in the bin;
 `tq purge --all` empties the whole bin. It first lists the tasks in the line format of
@@ -319,6 +325,7 @@ src/tq/
   config.toml          the version, the names and the tuning values, read at every start
   cli/                 PRESENTATION: arguments, the "Title:" prompt, printing, exit codes
     __init__.py          run(), main(), the table of commands and dispatch to their handlers
+    command_parser.py    CommandParser: the parser every command is built with; its usage errors escape typed words and add a hint line
     parsers.py           the top-level parser and those of list, done, undo, rm, restore, dup and the task ID form; the rule that reads -1h as a value
     capture_parsers.py   the parsers of add and when: the words of a title and of a due time, split at "--"
     prompts.py           ask(): a question on standard error and one line of the answer
@@ -351,7 +358,7 @@ src/tq/
                          Outcome, and validate_title()
     task_ids.py          parse_task_id(), looks_like_task_id(): "3" or "#3" to a number
     digits.py            int_from_digits(), digits_of(): numbers of any length to and from digits
-    quoting.py           quoted(): a typed value in single quotes for a message, control characters escaped
+    quoting.py           quoted(), escaped(): a typed value for a message, control characters escaped, in single quotes or without
     views.py             View (active, done, bin) and select(): which tasks a view shows
     state_rules.py       check_none_in_bin(), check_all_in_bin(), check_none_done(): which state changes the tasks allow (B-49)
     priority.py          Priority (high=1, medium=2, low=3) and parse_priority()
@@ -371,7 +378,7 @@ src/tq/
     zone_database.py     ZoneDatabase: whether the system has time zones and knows a name
     configuration.py     ConfigurationFile: reads and checks config.toml into Settings
     failures.py          storage failures as TqError: not writable, not creatable, not opened, a folder, not a database, damaged, busy
-    connection.py        open_connection(), open_existing_connection(): full synchronization; enable_write_ahead_log(): the switch, retried while locked; transaction(): all or nothing
+    connection.py        open_connection(), open_existing_connection(): full synchronization; enable_write_ahead_log(): the switch, retried while locked; transaction(): all or nothing; read_transaction(): one snapshot without the write lock
     schema.py            schema version (read without a lock), table creation, migrations, refusing a newer database
     epoch.py             to_epoch(), from_epoch(): moments to and from the stored whole seconds
     rows.py              task_from_row(), load_tasks(): reading tasks, refusing unknown IDs (in chunks)

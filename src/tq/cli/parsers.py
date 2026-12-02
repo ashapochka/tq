@@ -12,6 +12,7 @@ and read arguments; running a command is done in ``tq.cli``.
 import argparse
 import re
 
+from tq.cli.command_parser import CommandParser
 from tq.domain.due import ACCEPTED_FORMS_HELP
 from tq.domain.errors import InvalidTaskIdError
 from tq.domain.task_ids import parse_task_id
@@ -32,9 +33,9 @@ def dash_digit_words_are_values(parser: argparse.ArgumentParser) -> None:
     parser._negative_number_matcher = re.compile(r"^-\d")
 
 
-def top_parser(program: str) -> argparse.ArgumentParser:
+def top_parser(program: str) -> CommandParser:
     """Build the parser that only describes the available commands (for help text)."""
-    parser = argparse.ArgumentParser(
+    parser = CommandParser(
         prog=program,
         allow_abbrev=False,
         usage=f"{program} <command> [options]",
@@ -64,9 +65,9 @@ def top_parser(program: str) -> argparse.ArgumentParser:
     return parser
 
 
-def id_parser(program: str) -> argparse.ArgumentParser:
+def id_parser(program: str) -> CommandParser:
     """Build the parser for the task ID form: task IDs, then an optional --due."""
-    parser = argparse.ArgumentParser(
+    parser = CommandParser(
         prog=program,
         usage=f"{program} ID [ID ...] [--due WORD [WORD ...]]",
         description="Show tasks by ID, or give them a new due time with --due.",
@@ -93,9 +94,9 @@ def id_parser(program: str) -> argparse.ArgumentParser:
     return parser
 
 
-def dup_parser(program: str) -> argparse.ArgumentParser:
+def dup_parser(program: str) -> CommandParser:
     """Build the parser for ``dup``: one task ID, then an optional --due."""
-    parser = argparse.ArgumentParser(
+    parser = CommandParser(
         prog=f"{program} dup",
         description=(
             "Add a copy of a task as a new active task, with the same title and priority. "
@@ -123,9 +124,9 @@ def dup_parser(program: str) -> argparse.ArgumentParser:
     return parser
 
 
-def list_parser(program: str) -> argparse.ArgumentParser:
+def list_parser(program: str) -> CommandParser:
     """Build the parser for ``list``: the active tasks, or one other view."""
-    parser = argparse.ArgumentParser(
+    parser = CommandParser(
         prog=f"{program} list",
         description="Show the active tasks, most urgent first: priority, then soonest due time.",
         allow_abbrev=False,
@@ -140,21 +141,21 @@ def list_parser(program: str) -> argparse.ArgumentParser:
     return parser
 
 
-def done_parser(program: str) -> argparse.ArgumentParser:
+def done_parser(program: str) -> CommandParser:
     """Build the parser for ``done``, named after the configured ``program``."""
     return _ids_parser(
         program, "done", "Mark tasks done. They leave the list and are kept: see 'list --done'."
     )
 
 
-def undo_parser(program: str) -> argparse.ArgumentParser:
+def undo_parser(program: str) -> CommandParser:
     """Build the parser for ``undo``, named after the configured ``program``."""
     return _ids_parser(
         program, "undo", "Put done tasks back on the list, as they were before 'done'."
     )
 
 
-def rm_parser(program: str) -> argparse.ArgumentParser:
+def rm_parser(program: str) -> CommandParser:
     """Build the parser for ``rm``, named after the configured ``program``."""
     return _ids_parser(
         program,
@@ -163,18 +164,16 @@ def rm_parser(program: str) -> argparse.ArgumentParser:
     )
 
 
-def restore_parser(program: str) -> argparse.ArgumentParser:
+def restore_parser(program: str) -> CommandParser:
     """Build the parser for ``restore``, named after the configured ``program``."""
     return _ids_parser(
         program, "restore", "Take tasks out of the bin. A task that was done stays done."
     )
 
 
-def _ids_parser(program: str, command: str, description: str) -> argparse.ArgumentParser:
+def _ids_parser(program: str, command: str, description: str) -> CommandParser:
     """Build a parser for the subcommand ``command`` that takes one or more task IDs."""
-    parser = argparse.ArgumentParser(
-        prog=f"{program} {command}", description=description, allow_abbrev=False
-    )
+    parser = CommandParser(prog=f"{program} {command}", description=description, allow_abbrev=False)
     parser.add_argument(
         "ids",
         nargs="+",

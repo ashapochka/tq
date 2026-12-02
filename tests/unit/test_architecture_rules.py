@@ -523,7 +523,7 @@ def test_only_the_notification_module_imports_subprocess() -> None:
     assert {name: imports for name, imports in found.items() if imports} == {}
 
 
-SHARED_CLI_MODULES = {"exits", "parsers", "capture_parsers", "prompts"}
+SHARED_CLI_MODULES = {"exits", "parsers", "capture_parsers", "prompts", "command_parser"}
 
 
 def cli_imports(source: str) -> set[str]:
@@ -649,6 +649,193 @@ def test_messages_quote_values_only_through_quoted() -> None:
     assert checked  # the walk checks something
     found = {p.relative_to(SRC).as_posix(): hand_made_quotes(p.read_text()) for p in checked}
     assert {name: places for name, places in found.items() if places} == {}
+
+
+# --- every parser is a CommandParser (program-help) ----------------------------
+
+
+def plain_parser_calls(source: str) -> list[str]:
+    """Uses of ``ArgumentParser`` that make a plain parser: a call through the module name
+    (``argparse.ArgumentParser(``), a call of the bare name, and an import of the name from
+    ``argparse``."""
+    found = []
+    for node in ast.walk(tree(source)):
+        if isinstance(node, ast.Call):
+            func = node.func
+            through_module = isinstance(func, ast.Attribute) and func.attr == "ArgumentParser"
+            bare = isinstance(func, ast.Name) and func.id == "ArgumentParser"
+            if through_module or bare:
+                found.append(f"ArgumentParser:{node.lineno}")
+        elif isinstance(node, ast.ImportFrom) and node.module == "argparse" and node.level == 0:
+            found += [f"import:{node.lineno}" for a in node.names if a.name == "ArgumentParser"]
+    return found
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "import argparse\np = argparse.ArgumentParser(prog='x')",
+        "import argparse\ndef f():\n    return argparse.ArgumentParser()",
+        "import argparse as ap\np = ap.ArgumentParser()",
+        "from argparse import ArgumentParser",
+        "from argparse import Namespace, ArgumentParser",
+        "p = ArgumentParser(prog='x')",
+    ],
+)
+def test_a_plain_argument_parser_is_found(source: str) -> None:
+    assert len(plain_parser_calls(source)) == 1
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "p = CommandParser(prog='x')",
+        "import argparse\nclass P(argparse.ArgumentParser):\n    pass",
+        "import argparse\nx = argparse.Namespace()",
+        "from argparse import Namespace",
+    ],
+)
+def test_a_command_parser_is_not_a_plain_argument_parser(source: str) -> None:
+    assert plain_parser_calls(source) == []
+
+
+def test_every_parser_is_a_command_parser() -> None:
+    """program-help: only ``cli/command_parser.py`` makes an ``argparse.ArgumentParser``,
+    imports its name from ``argparse`` or calls it by the bare name."""
+    checked = [p for p in modules() if p.relative_to(SRC).as_posix() != "cli/command_parser.py"]
+    assert checked
+    found = {p.relative_to(SRC).as_posix(): plain_parser_calls(p.read_text()) for p in checked}
+    assert {name: places for name, places in found.items() if places} == {}
+
+
+# --- a read transaction writes nothing (.claude/rules/storage.md) ----------------
+
+WRITING_SQL = re.compile(r"^\s*(INSERT|UPDATE|DELETE|REPLACE|CREATE)\b", re.IGNORECASE)
+
+
+def read_transaction_blocks(source: str) -> list[ast.With]:
+    """The ``with`` statements whose items call ``read_transaction``."""
+    return [
+        node
+        for node in ast.walk(tree(source))
+        if isinstance(node, ast.With)
+        and any(
+            isinstance(call, ast.Call)
+            and (
+                (isinstance(call.func, ast.Name) and call.func.id == "read_transaction")
+                or (isinstance(call.func, ast.Attribute) and call.func.attr == "read_transaction")
+            )
+            for item in node.items
+            for call in ast.walk(item.context_expr)
+        )
+    ]
+
+
+def writes_in_read_transactions(source: str) -> list[str]:
+    """String constants that start a write statement inside a ``with`` whose items call
+    ``read_transaction`` (``.claude/rules/storage.md``), as ``"<line>"``. SQL built outside
+    the block is left to review."""
+    found = []
+    for node in read_transaction_blocks(source):
+        for statement in node.body:
+            found += [
+                str(part.lineno)
+                for part in ast.walk(statement)
+                if isinstance(part, ast.Constant)
+                and isinstance(part.value, str)
+                and WRITING_SQL.match(part.value)
+            ]
+    return found
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "INSERT INTO t VALUES (1)",
+        "  update t SET a = 1",
+        "Delete FROM t",
+        "REPLACE INTO t",
+        "\ncreate TABLE t (a)",
+    ],
+)
+def test_a_write_inside_a_read_transaction_is_found(sql: str) -> None:
+    source = f"def f(c):\n    with read_transaction(c):\n        c.execute({sql!r})\n"
+    assert writes_in_read_transactions(source) == ["3"]
+    attribute = source.replace("read_transaction(c)", "connection.read_transaction(c)")
+    assert writes_in_read_transactions(attribute) == ["3"]
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "def f(c):\n    with read_transaction(c):\n        c.execute('SELECT * FROM tasks')\n",
+        "def f(c):\n    with transaction(c):\n        c.execute('DELETE FROM tasks')\n",
+        "def f(c):\n    c.execute('DELETE FROM t')\n    with read_transaction(c):\n        pass\n",
+    ],
+)
+def test_a_read_or_a_write_outside_a_read_transaction_is_not_found(source: str) -> None:
+    assert writes_in_read_transactions(source) == []
+
+
+def test_no_write_sql_inside_a_read_transaction_of_storage() -> None:
+    """storage.md: a ``with read_transaction`` block of ``src/tq/storage`` holds no write SQL."""
+    paths = modules("storage")
+    # the rule checks something: erasure.bin_tasks and TaskStore.find today
+    assert sum(len(read_transaction_blocks(p.read_text())) for p in paths) >= 2
+    found = {
+        p.relative_to(SRC).as_posix(): writes_in_read_transactions(p.read_text()) for p in paths
+    }
+    assert {name: lines for name, lines in found.items() if lines} == {}
+
+
+# --- the ID commands of the command-first hint match the parsers ------------------
+
+
+def positional_id_commands() -> set[str]:
+    """The commands whose parser has a positional ``ids`` argument with ``nargs`` ``"+"``
+    or ``"*"`` (purge takes ``"*"``).
+
+    Each parser is found by name: ``<command>_parser`` in the modules of ``tq.cli``, built
+    for the program ``tq``; its ``_actions`` are read.
+    """
+    import importlib
+
+    from tq import cli
+
+    found: set[str] = set()
+    for command in cli._COMMANDS:
+        builders = [
+            getattr(module, f"{command}_parser")
+            for module in (
+                importlib.import_module(f"tq.cli.{path.stem}")
+                for path in (SRC / "cli").glob("*.py")
+                if path.stem != "__init__"
+            )
+            if hasattr(module, f"{command}_parser")
+        ]
+        assert builders, f"no {command}_parser in tq.cli"
+        parser = builders[0]("tq")
+        if any(
+            a.dest == "ids" and not a.option_strings and a.nargs in ("+", "*")
+            for a in parser._actions
+        ):
+            found.add(command)
+    return found
+
+
+def test_the_id_commands_are_commands_of_the_dispatch_table() -> None:
+    from tq import cli
+    from tq.cli import schedule
+
+    assert set(schedule._ID_COMMANDS) | {"dup"} <= set(cli._COMMANDS)
+
+
+def test_every_command_with_positional_ids_is_an_id_command_of_the_hint() -> None:
+    from tq.cli import schedule
+
+    ids_commands = positional_id_commands()
+    assert ids_commands  # the walk checks something
+    assert ids_commands == set(schedule._ID_COMMANDS)
 
 
 # --- the package keeps the rules ---------------------------------------------
@@ -1392,14 +1579,18 @@ def test_announced_utc_is_cleared_in_clear_reminded_and_set_in_claim_only() -> N
 # --- no inheritance for code reuse (architecture.md, Design judgment) ---------------
 
 ALLOWED_BASES = {"Exception", "TqError", "Enum", "IntEnum"}
+# CommandParser overrides error, as argparse documents
+ALLOWED_PAIRS = {("CommandParser", "argparse.ArgumentParser")}
 
 
 def disallowed_bases(sources: Iterable[str]) -> list[str]:
-    """``Class(Base)`` pairs whose base is not the error family, ``Enum`` or ``IntEnum``.
+    """``Class(Base)`` pairs whose base is not the error family, ``Enum`` or ``IntEnum``,
+    or the pair ``CommandParser(argparse.ArgumentParser)``.
 
     Rule "no inheritance for code reuse" (``.claude/rules/architecture.md``, Design
     judgment): a base may be ``Exception``, ``TqError`` or a subclass of it defined in the
-    same sources, ``Enum`` or ``IntEnum``.
+    same sources, ``Enum`` or ``IntEnum``; the one pair
+    ``CommandParser(argparse.ArgumentParser)`` is also allowed.
     """
     trees = [tree(source) for source in sources]
     classes = [n for t in trees for n in ast.walk(t) if isinstance(n, ast.ClassDef)]
@@ -1413,6 +1604,8 @@ def disallowed_bases(sources: Iterable[str]) -> list[str]:
     found = []
     for node in classes:
         for base in node.bases:
+            if (node.name, ast.unparse(base)) in ALLOWED_PAIRS:
+                continue
             if ast.unparse(base).split(".")[-1] not in family:
                 found.append(f"{node.name}({ast.unparse(base)})")
     return found
@@ -1428,7 +1621,17 @@ def test_a_class_deriving_from_a_non_error_class_of_the_sources_is_found() -> No
     assert disallowed_bases([sample]) == ["A(B)"]
 
 
+def test_only_command_parser_may_derive_from_argument_parser() -> None:
+    allowed = "class CommandParser(argparse.ArgumentParser): ...\n"
+    other_class = "class Other(argparse.ArgumentParser): ...\n"
+    other_base = "class CommandParser(argparse.Namespace): ...\n"
+    assert disallowed_bases([allowed]) == []
+    assert disallowed_bases([other_class]) == ["Other(argparse.ArgumentParser)"]
+    assert disallowed_bases([other_base]) == ["CommandParser(argparse.Namespace)"]
+
+
 def test_no_class_of_tq_inherits_for_code_reuse() -> None:
-    """The rule "no inheritance for code reuse": only errors and enums have a base."""
+    """The rule "no inheritance for code reuse": only errors and enums have a base, and the
+    one pair ``CommandParser(argparse.ArgumentParser)``."""
     assert modules()  # the walk checks something
     assert disallowed_bases(p.read_text() for p in modules()) == []

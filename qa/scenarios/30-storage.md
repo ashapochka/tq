@@ -469,7 +469,7 @@ Nothing in the bin.
 $ tq watch --once
 
 ## QA-135 Every changing command waits for the write lock and then reports the busy database [storage, errors, concurrency, done, rm, restore, undo, purge]
-- origin: R-25, specs failure-reporting (requirement "Database busy for too long"), task-list (a command that changes tasks still waits for the lock); D-09 (QA-083 covers `add`)
+- origin: R-25, specs failure-reporting (requirement "Database busy for too long"), task-list (a command that changes tasks still waits for the lock); D-09 (QA-083 covers `add`). R-33, polish-task-id-form (task-purge: purge refuses a task not in the bin without waiting, so task 1 is put in the bin before the locked purge and the erase is what waits)
 @db new
 $ tq add first
 added #1  first
@@ -489,12 +489,16 @@ $ tq restore 1
 $ tq undo 1
 ! tq: <ANY>tq.db is busy<ANY>Try again.
 [exit 1]
+$ tq rm 1
+removed #1  first  (restore with: tq restore 1)
 @lock 6
 $ tq purge --yes 1
 ! tq: <ANY>tq.db is busy<ANY>Try again.
 [exit 1]
 $ tq list
-#1  -  -  first
+No tasks.
+$ tq list --bin
+#1  -  <TIME>  first
 
 ## QA-136 The first use of an old database waits for the write lock, then upgrades it [storage, upgrade, concurrency, list]
 - origin: R-25, specs task-list (requirement "Reading the tasks does not wait for a writer": a first use that must upgrade the database still waits); failure-reporting (database busy for too long)
