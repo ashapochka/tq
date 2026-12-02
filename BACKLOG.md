@@ -112,14 +112,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the user accepted ADR-27 "with a note: let the pushover fallback sit in the backlog, let's have the telegram part and healthchecks.io implemented first and see how well they work"; Pushover scored second (118 of 140 against Telegram's 129), strongest on attention (priority 1 always sounds, priority 2 repeats until acknowledged) but a new install at $4.99 for Android, and the user prefers apps already in use
 - added: 2026-12-02
 
-### B-119 Fix the findings of the whole-spec review of 2026-12-02
-- kind: spec
-- trigger: the change close-spec-review-findings (wave 5 of the grooming plan of 2026-12-02, after the whole-spec review), or the next change that edits the due-expressions, task-storage, task-completion, task-removal, task-purge, failure-reporting, task-capture or task-show spec, whichever comes first
-- estimate: medium, $14-28, 45-90 min; like close-spec-gaps ($18.80, 75 min): spec text and scenarios across about ten specs with their Gherkin and tests, no product code expected (the Lead's probes of 2026-12-02 found the code already behaves as each proposal says)
-- origin: spec-review 2026-12-02 (`docs/reviews/spec-review/2026-12-02-all.md`), accepted by the user as proposed
-- why: F-01 (major): a full date in the past without a time of day (`--due 2020-01-01`) falls under no requirement, because "A due time must be in the future" excludes every date-only input and "Default time for date-only input" covers only today; narrow the exclusion and add a scenario (today `tq: The due time 2020-01-01 09:00 is in the past or now. It must be in the future.`, status 1); F-02: task-storage's "on the first run the system SHALL create the data location" sits in the crash requirement and contradicts `watch --once` and the configuration-file failure creating nothing; move it to "Tasks are kept in the data location" and say which commands create it (`list`, `when` and `--help` do today); F-03: due-expressions' "Impossible calendar value" belongs under "A date or time outside the calendar or the clock lists the accepted forms" and should check the `is not a real date and time.` line; F-04: for `done`, `undo`, `rm`, `restore` and `purge`, specify several unknown IDs (today one line, `tq: There is no task #7. There is no task #8.`) and that unknown IDs are refused before tasks in the bin or not in it (today `tq done 2 7` with #2 in the bin names only #7); F-05: write the exit status (1 or 2) where it is known instead of "non-zero", at least where the requirement's own scenarios pin it; F-06: move the reminder counting of a watch cut off by a closed pipe from failure-reporting into task-reminders; F-07: task-capture defines the due time in the confirmation twice (line 10 and "Confirmation names the interpreted due time"), keep the second; F-08: task-show's Purpose names only showing tasks, not the task ID form, its ID limit and the command-name hint
-- added: 2026-12-02
-
 ### B-118 Shorten the busy-database scenarios' real lock waits
 - kind: tooling
 - trigger: the change shorten-lock-waits (light lane, wave 6 of the grooming plan of 2026-12-02, after the whole-spec review), or QS-11's pack target (150 s without the slow set) is judged at the next retro and missed, or the next change that edits `qa/scenarios/30-storage.md` or `67-task-id-form.md`, whichever comes first
@@ -153,6 +145,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-01
 
 ## Done
+
+### B-119 Fix the findings of the whole-spec review of 2026-12-02
+- kind: spec
+- trigger: the change close-spec-review-findings (wave 5 of the grooming plan of 2026-12-02, after the whole-spec review), or the next change that edits the due-expressions, task-storage, task-completion, task-removal, task-purge, failure-reporting, task-capture or task-show spec, whichever comes first
+- estimate: medium, $14-28, 45-90 min; like close-spec-gaps ($18.80, 75 min): spec text and scenarios across about ten specs with their Gherkin and tests, no product code expected (the Lead's probes of 2026-12-02 found the code already behaves as each proposal says)
+- origin: spec-review 2026-12-02 (`docs/reviews/spec-review/2026-12-02-all.md`), accepted by the user as proposed
+- why: F-01 (major): a full date in the past without a time of day (`--due 2020-01-01`) falls under no requirement, because "A due time must be in the future" excludes every date-only input and "Default time for date-only input" covers only today; narrow the exclusion and add a scenario (today `tq: The due time 2020-01-01 09:00 is in the past or now. It must be in the future.`, status 1); F-02: task-storage's "on the first run the system SHALL create the data location" sits in the crash requirement and contradicts `watch --once` and the configuration-file failure creating nothing; move it to "Tasks are kept in the data location" and say which commands create it (`list`, `when` and `--help` do today); F-03: due-expressions' "Impossible calendar value" belongs under "A date or time outside the calendar or the clock lists the accepted forms" and should check the `is not a real date and time.` line; F-04: for `done`, `undo`, `rm`, `restore` and `purge`, specify several unknown IDs (today one line, `tq: There is no task #7. There is no task #8.`) and that unknown IDs are refused before tasks in the bin or not in it (today `tq done 2 7` with #2 in the bin names only #7); F-05: write the exit status (1 or 2) where it is known instead of "non-zero", at least where the requirement's own scenarios pin it; F-06: move the reminder counting of a watch cut off by a closed pipe from failure-reporting into task-reminders; F-07: task-capture defines the due time in the confirmation twice (line 10 and "Confirmation names the interpreted due time"), keep the second; F-08: task-show's Purpose names only showing tasks, not the task ID form, its ID limit and the command-name hint
+- added: 2026-12-02
+- closed: change 2026-12-02-close-spec-review-findings
+- commits: bca907c7007e38c96132ad7fffbdae182dac4abb
+- date: 2026-12-02
 
 ### B-40 One place to describe the repository's structure: merge the profile's paths with `STRUCTURE.md`
 - kind: decision

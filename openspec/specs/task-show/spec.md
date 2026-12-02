@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Lets a user look at tasks by their IDs with `tq <ID>...`, whatever their state.
+Defines the task ID form `tq <ID>...`: showing tasks by ID whatever their state, its limit of 1000 IDs with or without `--due` (rescheduling is task-rescheduling), and the hint when a command name follows the IDs.
 
 ## Requirements
 

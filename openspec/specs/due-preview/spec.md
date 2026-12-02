@@ -21,12 +21,12 @@ The system SHALL provide a `when` command that takes a due expression (due-expre
 - **THEN** the command prints `Fri 5 Mar 2027 14:00` and exits with status 0
 
 ### Requirement: Preview reports the same errors as add
-The system SHALL reject an expression in `when` for exactly the same reasons as `add --due` does, with a non-zero exit status and the same message, except for the hints about the command line: `when` SHALL NOT advise about a title, and its example of a time SHALL be written as a `when` command.
+The system SHALL reject an expression in `when` for exactly the same reasons as `add --due` does, with the same message and the same exit status, 1, except for the hints about the command line: `when` SHALL NOT advise about a title, and its example of a time SHALL be written as a `when` command.
 
 #### Scenario: Preview of an invalid expression
 - **WHEN** the user runs `tq when 3/4 10:00`
 - **THEN** the command prints the same ambiguity error that `tq add review --due 3/4 10:00` prints
-- **AND** exits with a non-zero status
+- **AND** exits with status 1
 - **AND** no task is created
 
 #### Scenario: Preview of a due time followed by other words

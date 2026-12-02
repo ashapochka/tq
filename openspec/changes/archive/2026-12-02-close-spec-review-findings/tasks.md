@@ -87,13 +87,13 @@ groups 1 and 2 add a missing step to their own step module. Every `Run:` line us
 ## 4. Green and integration (Lead)
 
 - [x] 4.1 Green: no code; the D3 mutations, each restored; the gate command passes.
-- [ ] 4.2 At archive: the Purposes of task-show (F-08) and task-storage (spec review F-05),
+- [x] 4.2 At archive: the Purposes of task-show (F-08) and task-storage (spec review F-05),
   as D2 says.
 - [x] 4.3 Code review: the `code-reviewer` on the change's diff, and its triaged findings.
 - [x] 4.4 `/architect review close-spec-review-findings` only if the `verify` task prints
   a TRIGGER.
 - [x] 4.5 `/qa close-spec-review-findings`, with an exact report of its results.
-- [ ] 4.6 Gate: `uv run python scripts/run_gates.py` and `openspec validate --all --strict`.
+- [x] 4.6 Gate: `uv run python scripts/run_gates.py` and `openspec validate --all --strict`.
 
 ## 5. Review fixes (VERIFY, first round)
 

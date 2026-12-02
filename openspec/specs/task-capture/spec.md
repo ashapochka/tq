@@ -7,7 +7,7 @@ Lets a user add a task from the command line with `tq add`: its title, a due exp
 ## Requirements
 
 ### Requirement: Add a task from the command line
-The system SHALL provide an `add` command that creates a task whose title is the words given after the command, joined by single spaces, without requiring the title to be quoted. It SHALL confirm the new task with one line: `added #<id>  <title>`, followed by the priority as task-priority says, followed by `  (due <due time>)` when the task has a due time. The value of `--due` is a due expression (due-expressions), written in the confirmation as due-expressions says.
+The system SHALL provide an `add` command that creates a task whose title is the words given after the command, joined by single spaces, without requiring the title to be quoted. It SHALL confirm the new task with one line: `added #<id>  <title>`, followed by the priority as task-priority says, followed by `  (due <due time>)` when the task has a due time, as "Confirmation names the interpreted due time" says. The value of `--due` is a due expression (due-expressions).
 
 #### Scenario: Title given as separate words
 - **GIVEN** no task has been added yet
@@ -39,22 +39,22 @@ The system SHALL prompt for the title when `add` is run with no title words, and
 - **THEN** a task titled "call mom & dad" is created
 
 ### Requirement: Reject an empty title
-The system SHALL reject a task whose title is empty after trimming whitespace, whether the title comes from the command line or from the prompt, with an error saying a title is required and a non-zero exit status, and SHALL NOT change the task database in that case. Title words that hold only whitespace are refused at once, without asking for a title.
+The system SHALL reject a task whose title is empty after trimming whitespace, whether the title comes from the command line or from the prompt, with an error saying a title is required and exit status 1, and SHALL NOT change the task database in that case. Title words that hold only whitespace are refused at once, without asking for a title.
 
 #### Scenario: Prompt answered with an empty line
 - **WHEN** the user runs `tq add` and submits an empty or whitespace-only line at the prompt
 - **THEN** no task is created
-- **AND** the command prints an error saying a title is required and exits with a non-zero status
+- **AND** the command prints an error saying a title is required and exits with status 1
 
 #### Scenario: Only options given
 - **WHEN** the user runs `tq add --due +1h` with no title words and enters an empty line at the prompt
 - **THEN** no task is created
-- **AND** the command prints an error saying a title is required and exits with a non-zero status
+- **AND** the command prints an error saying a title is required and exits with status 1
 
 #### Scenario: Whitespace-only title argument
 - **WHEN** the user runs `tq add "   "`
 - **THEN** no task is created
-- **AND** the command prints an error saying a title is required and exits with a non-zero status
+- **AND** the command prints an error saying a title is required and exits with status 1
 - **AND** the command does not print the `Title:` prompt
 
 ### Requirement: Task identifiers are never reused
@@ -80,7 +80,7 @@ The system SHALL read all words after `--due`, up to the next option or a `--` s
 #### Scenario: Due words before the title without a separator
 - **WHEN** the user runs `tq add --due tomorrow 9am call dentist`
 - **THEN** no task is created
-- **AND** the command prints an error mentioning the `--` separator and exits with a non-zero status
+- **AND** the command prints an error mentioning the `--` separator and exits with status 1
 
 ### Requirement: Confirmation names the interpreted due time
 The system SHALL name the interpreted due time in the confirmation line, written as due-expressions writes a due time ("How a due time is written").
@@ -146,7 +146,7 @@ The system SHALL replace each control character in a title (the characters U+000
 - **THEN** a task titled "x y" is created
 
 ### Requirement: Options of add are written in full
-The system SHALL accept the options of `add` only as written in full (`--due`, `--priority`, `-p`), besides `--help` as program-help says, and SHALL refuse any other word starting with `--` before the `--` separator, an abbreviation of an option included, with a usage error naming that word and a non-zero exit status, without changing the task database.
+The system SHALL accept the options of `add` only as written in full (`--due`, `--priority`, `-p`), besides `--help` as program-help says, and SHALL refuse any other word starting with `--` before the `--` separator, an abbreviation of an option included, with a usage error naming that word and exit status 2, without changing the task database.
 
 #### Scenario: Abbreviated option refused by add
 - **WHEN** the user runs `tq add report --pri high`

@@ -214,19 +214,6 @@ For every command that reads or changes the tasks, `watch` included, the system 
 - **AND** exits with a non-zero status
 - **AND** nothing is created at that location
 
-### Requirement: A watch cut off by a closed pipe has counted its reminders
-The system SHALL stop a `watch` whose output reader goes away as every command stops then, without writing anything to standard error and with exit status 141, and SHALL count every task of the check it was printing as reminded.
-
-#### Scenario: Reader of watch output goes away
-- **GIVEN** the local date is Tuesday 24 November 2026
-- **AND** the local time is now 08:00
-- **AND** the user has added `tq add call mom --due today 09:00`
-- **AND** the local time is now 10:00
-- **WHEN** the user runs `tq watch --once` and the program reading its output has already closed the pipe
-- **THEN** nothing is written to standard error
-- **AND** the command exits with status 141
-- **AND** a second `tq watch --once` exits with status 0 and prints nothing
-
 ### Requirement: A damaged task database is reported with the ways to save it
 When the task database file begins as a database but content a command must read is damaged, the system SHALL print one `tq: ` line on standard error that names the file, says it is damaged and unchanged, and names SQLite's `.recover` command, a backup and moving it aside; SHALL exit with status 1; and SHALL leave the file as it was. A file that does not begin as a database is the scenario "File is not a task database".
 
