@@ -10,8 +10,9 @@ from typing import TextIO
 def ask(question: str, stdin: TextIO) -> str:
     """Write ``question`` on standard error and read one line of the answer.
 
-    When the input ends without a line end (Ctrl-D, or end of input after typing), the
-    prompt's line is ended on standard error, so that what follows starts on its own line.
+    The prompt's line is ended on standard error after the answer is read, unless the
+    answer was typed at a terminal with a line end, which the terminal's echo already
+    ends: so what follows always starts on its own line.
 
     Args:
         question: The prompt, written as is (no line end is added).
@@ -22,6 +23,6 @@ def ask(question: str, stdin: TextIO) -> str:
     """
     print(question, end="", file=sys.stderr, flush=True)
     answer = stdin.readline()
-    if not answer.endswith("\n"):
+    if not (stdin.isatty() and answer.endswith("\n")):
         print(file=sys.stderr)
     return answer

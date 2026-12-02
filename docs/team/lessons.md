@@ -490,3 +490,12 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - applied in:
   - core: `.claude/agents/qa-engineer.md` (What you do on each run, step 2: cover the gaps the brief names; explore only when the brief asks)
   - adapter: `.claude/commands/qa.md` (step 2: the Lead names the gaps to cover; no open exploration on haiku); on a new project: the QA command's brief names the gaps for a QA agent on the cheapest tier and asks for exploration only on a tier the roster raises it to; measure: the QA run's minutes and tool calls against its time box
+
+## L-53 Run the rest of a wave unattended, with every PROPOSE question asked up front
+- kind: user-correction
+- status: trial until R-07
+- since: 2026-12-01, the INTAKE of close-spec-gaps
+- evidence: the user: "work on items 1 to 4 in order we agreed, autonomously, as I am going to sleep. Ask me any questions right away on all these items"; in one interview before the first change the user chose: the Lead passes G1 and G2 of close-spec-gaps, check-hook-startup, polish-task-id-form and split-due-expressions and closes each, as under L-51; after the fourth, retro R-07 and the grooming up to its plan brief, then stop; no spending cap; no push; and the product questions of all four changes (the prompt's line always ended before an error, a hint, with exit status 2, when a task ID comes before a command name, the first instant of an autumn overlap, and more lazy imports before recording a new RK-01 figure); the four changes are estimated at $51-98 and 90-210 min; to reproduce on a new project: when the user leaves several changes to an unattended run, ask every change's PROPOSE questions in the first interview, since no later answer will come; measure at R-07: cost and time against the estimates, questions that arose later and were decided by the Lead, and decisions the user reverses
+- applied in:
+  - core: `docs/team/roster.md` (Standing authorizations, the entry for the rest of wave 3)
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (PROPOSE step 2: every question of an unattended run asked in the first interview)

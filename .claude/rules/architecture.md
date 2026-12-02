@@ -38,6 +38,13 @@ checks the files match).
   It never imports `sqlite3` or `tq.storage`.
 - If a change needs a forbidden import, stop and raise it. Do not add it.
   `tests/unit/test_architecture.py` enforces these rules.
+- A message that repeats a value (one the user typed, or the `TZ` value) quotes it with
+  `quoted()` from `domain/quoting.py`. Outside that module no code uses `!r`, `repr(` or a
+  value between hand-typed single quotes in an f-string; only `program` and `_APP_ID`, a
+  command example and a fixed name, may stand between literal quotes (program-help;
+  `test_messages_quote_values_only_through_quoted` in
+  `tests/unit/test_architecture_rules.py` checks it; string concatenation, `%` and
+  `.format`, and quotes not next to a single value are left to review).
 - The reasons behind these rules are the accepted decisions in
   `docs/architecture/decisions/`. A change that contradicts one stops and raises
   it: a decision is superseded by a new record, never edited into its opposite.

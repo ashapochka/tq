@@ -243,6 +243,17 @@ def test_a_due_text_that_swallowed_the_title_words_names_the_part_that_was_under
     assert stored_titles(db_path) == []
 
 
+def test_a_swallowed_due_text_with_an_apostrophe_is_quoted_in_single_quotes(
+    service: TaskService,
+) -> None:
+    with pytest.raises(PartlyRecognizedDueError) as caught:
+        add(service, "x", "tomorrow 9am don't", NOW)
+    assert str(caught.value) == (
+        f"Unrecognized due time 'tomorrow 9am don't'. Use {ACCEPTED_FORMS_HELP}. "
+        "Only 'tomorrow 9am' reads as a due time."
+    )
+
+
 def test_the_service_gives_no_advice_about_the_title(service: TaskService) -> None:
     # ADR-16 rule 2: the advice about `--` is worded by the command line layer.
     with pytest.raises(PartlyRecognizedDueError) as caught:

@@ -407,3 +407,22 @@ afd7bf62883b74703,2026-12-01,reschedule-and-duplicate,test-engineer,B-95,2.2,,te
 afe806c1d85b2db49,2026-12-01,polish-cli-wording,test-engineer,B-86 B-61 B-99,2.1,,tests/features/due_preview.feature tests/features/program_help.feature tests/support/steps_command_line.py tests/support/steps_due.py tests/unit/test_render_messages.py,yes
 afee2ce71e1898441,2026-12-01,reschedule-and-duplicate,software-engineer,B-95,1.3,F-01:major,src/tq/service/state_changes.py src/tq/service/tasks.py src/tq/storage/reminders.py src/tq/storage/rescheduling.py,yes
 afffb602a1dd11be0,2026-12-01,polish-cli-wording,test-engineer,B-61 B-63,5.1,,tests/e2e/test_failures_e2e.py tests/features/failure_reporting.feature tests/features/task_capture.feature tests/support/steps_due.py tests/support/steps_failures.py tests/unit/domain/due/test_parse_due.py tests/unit/domain/due/test_resolve.py tests/unit/storage/test_failures.py tests/unit/storage/test_paths.py,yes
+a0c9c964bdbd00971,2026-12-02,close-spec-gaps,ux-reviewer,B-69 B-102,,F-01:major,,yes
+a1296755cfca2bcc1,2026-12-02,close-spec-gaps,software-engineer,B-69 B-102,1.5,,src/tq/cli/prompts.py src/tq/domain/due/__init__.py src/tq/domain/due/dates.py src/tq/domain/priority.py src/tq/domain/quoting.py src/tq/domain/task_ids.py src/tq/service/due_text.py,yes
+a1518cec2476d9aeb,2026-12-02,close-spec-gaps,solution-architect,B-69 B-102,,F-01:major F-02:minor,,yes
+a162076a5a1fd1beb,2026-12-02,close-spec-gaps,spec-reviewer,B-69 B-102,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
+a1fde5f5272db4c62,2026-12-02,close-spec-gaps,prompt-auditor,,,F-01:minor F-02:minor,,yes
+a24d0bfd38fa7c24b,2026-12-02,close-spec-gaps,test-engineer,B-69,2.1,,tests/features/task_completion.feature tests/features/task_list.feature tests/features/task_purge.feature tests/features/task_reminders.feature tests/features/task_removal.feature tests/support/steps_reminders.py,yes
+a302342981e79a0a5,2026-12-02,close-spec-gaps,test-engineer,B-69 B-102,1.2,,tests/e2e/test_command_line_e2e.py tests/features/program_help.feature tests/features/task_capture.feature tests/features/task_priority.feature tests/support/steps_command_line.py tests/unit/cli/test_prompts.py tests/unit/domain/test_priority.py,yes
+a39f532dea7967d4b,2026-12-02,close-spec-gaps,prompt-auditor,,,F-01:major F-02:major F-03:minor,,yes
+a52c76777c362338a,2026-12-02,close-spec-gaps,solution-architect,B-69 B-102,,F-01:minor,,yes
+a5b9eeaaff00d89c5,2026-12-02,close-spec-gaps,test-engineer,B-102,1.4,F-01:minor,tests/features/program_help.feature tests/support/steps_command_line.py tests/unit/domain/due/test_parse_due.py tests/unit/domain/test_quoting.py tests/unit/domain/test_task_ids.py tests/unit/test_service.py,yes
+a6c2a06901dc2b33a,2026-12-02,close-spec-gaps,software-engineer,B-102,4.3,,src/tq/render/hints.py,yes
+a7aa2c3a8fd556d15,2026-12-02,close-spec-gaps,test-engineer,B-102,1,,tests/features/failure_reporting.feature,yes
+a868883306e322a37,2026-12-02,close-spec-gaps,test-engineer,B-102,1,F-01:major,tests/support/steps_common.py tests/support/steps_priority.py tests/unit/cli/test_prompts.py tests/unit/test_cli.py tests/unit/test_cli_failures.py,yes
+a9e36dfbb4fbc248b,2026-12-02,close-spec-gaps,test-engineer,,,,,missing
+aa7621e9c446bd366,2026-12-02,close-spec-gaps,qa-engineer,B-69 B-102,,,qa/LOG.md qa/areas.json qa/scenarios/20-errors.md qa/scenarios/50-runner.md qa/scenarios/60-handlers.md qa/scenarios/65-wording.md qa/scratch/close-spec-gaps.md,yes
+abcd05c1ea5ea7c47,2026-12-02,close-spec-gaps,test-engineer,B-102,4.2,,tests/features/program_help.feature tests/support/steps_command_line.py tests/support/steps_reminders.py tests/support/world.py tests/unit/cli/test_prompts.py tests/unit/domain/due/test_dates.py tests/unit/domain/due/test_parse_due.py tests/unit/domain/test_task_ids.py tests/unit/test_architecture_rules.py tests/unit/test_render_messages.py,yes
+ac3e9b98101115a11,2026-12-02,close-spec-gaps,ux-reviewer,B-69 B-102,,,,yes
+ae1cc5bf600f927a9,2026-12-02,close-spec-gaps,code-reviewer,B-69 B-102,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
+af2e50a2b2faacecf,2026-12-02,close-spec-gaps,code-reviewer,B-69 B-102,,F-01:major F-02:minor F-03:minor,,yes

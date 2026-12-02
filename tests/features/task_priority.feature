@@ -34,14 +34,17 @@ Feature: Task priority
   Scenario: Unknown priority name
     When the user runs `tq add call dentist -p urgent`
     Then no task is created
-    And the command prints an error listing the accepted priority values
-    And the command exits with a non-zero status
+    And the command prints the error `tq: Unknown priority 'urgent'. Use high, medium or low (or h, m, l, or 1, 2, 3).` and exits with status 1
 
   Scenario: Priority number out of range
     When the user runs `tq add call dentist -p 4`
     Then no task is created
-    And the command prints an error listing the accepted priority values
-    And the command exits with a non-zero status
+    And the command prints the error `tq: Unknown priority '4'. Use high, medium or low (or h, m, l, or 1, 2, 3).` and exits with status 1
+
+  Scenario: Unknown priority with an apostrophe quoted like any other
+    When the user runs `tq add call dentist -p "don't"`
+    Then no task is created
+    And the command prints the error `tq: Unknown priority 'don't'. Use high, medium or low (or h, m, l, or 1, 2, 3).` and exits with status 1
 
   Scenario: Priority option without a value
     When the user runs `tq add call dentist -p`

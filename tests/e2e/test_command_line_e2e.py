@@ -98,5 +98,5 @@ def test_add_whose_reader_has_gone_away_before_the_title_is_asked_for_stores_the
 ) -> None:
     result = _run_into_a_closed_pipe(tq_executable, tq_env, "add", stdin="call mom\n")
     assert result.returncode == 141
-    assert result.stderr == "Title: "
+    assert result.stderr == "Title: \n"
     assert tq("list").stdout == "#1  -  -  call mom\n"

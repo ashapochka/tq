@@ -104,7 +104,7 @@ def test_numeric_dates_with_unknown_order_are_refused(word: str) -> None:
     with pytest.raises(AmbiguousDueError) as caught:
         parse_date_part([word], TODAY)
     message = str(caught.value)
-    assert word in message
+    assert message.startswith(f"'{word}' could be day-month or month-day.")
     assert "YYYY-MM-DD" in message
     assert "month name" in message
 

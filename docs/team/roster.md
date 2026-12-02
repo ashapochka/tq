@@ -149,4 +149,22 @@ Approved by the user on 2026-11-30, for wave 4 only (L-51):
   `## Decisions for you` in that change's acceptance report once one is written; otherwise
   in a short message naming the change and its phase) and waits for the user.
 
+Approved by the user on 2026-12-01, for the rest of wave 3 only (L-53): close-spec-gaps,
+check-hook-startup, polish-task-id-form and split-due-expressions:
+
+- The two wave-4 rules above apply to these four changes, with `Accepted by the Lead under
+  L-53.` as the last line of `acceptance.md`. No spending cap.
+- After the fourth CLOSE the Lead runs retro R-07 and the grooming up to its plan brief,
+  then stops: the plan brief is the user's.
+- A grooming that falls due before the fourth CLOSE (any Rituals trigger: 3 or more items
+  under "Not yet placed", or no `planned` change left once split-due-expressions is
+  `next`) waits until then; the new items stay under "Not yet placed". R-07 runs after the
+  fourth CLOSE although fewer than 8 archives wait for it.
+- At PROPOSE the Lead does not interview: it copies the answers of the interview of
+  2026-12-01 (L-53's evidence; close-spec-gaps' design, "Interview") into the change's
+  design under "Interview". A question that arises later takes the Lead's recommendation
+  when it is reversible and inside these four changes, and is listed under `## Decisions
+  made for you` with the recommendation taken and why; any other question stops the run as
+  an escalation does.
+
 Push stays on request only.

@@ -29,17 +29,11 @@ Feature: Task capture
     When the user runs `tq add call -p high --due "2026-11-25 09:00"`
     Then the command prints the line `added #1  call  [high]  (due Wed 25 Nov 09:00)`
 
-  # Requirement: Prompt for a missing title
+  # Requirement: Ask for a missing title
 
   Scenario: Title entered at the prompt
     When the user runs `tq add` and enters `call mom & dad` at the Title prompt
     Then a task titled "call mom & dad" is created
-
-  Scenario: Prompt answered with an empty line
-    When the user runs `tq add` and submits an empty line at the Title prompt
-    Then no task is created
-    And the command prints an error saying a title is required
-    And the command exits with a non-zero status
 
   # Requirement: An ended or interrupted title prompt stores nothing
 
@@ -71,17 +65,20 @@ Feature: Task capture
 
   # Requirement: Reject an empty title
 
-  Scenario: Only options given
-    When the user runs `tq add --due +1h` and submits an empty line at the Title prompt
+  Scenario: Prompt answered with an empty line
+    When the user runs `tq add` and submits an empty or whitespace-only line at the prompt
     Then no task is created
-    And the command prints an error saying a title is required
-    And the command exits with a non-zero status
+    And the command prints an error saying a title is required and exits with a non-zero status
+
+  Scenario: Only options given
+    When the user runs `tq add --due +1h` with no title words and enters an empty line at the prompt
+    Then no task is created
+    And the command prints an error saying a title is required and exits with a non-zero status
 
   Scenario: Whitespace-only title argument
     When the user runs `tq add "   "`
     Then no task is created
-    And the command prints an error saying a title is required
-    And the command exits with a non-zero status
+    And the command prints an error saying a title is required and exits with a non-zero status
     And the command does not print the `Title:` prompt
 
   # Requirement: Schedule a task with an absolute date and time
@@ -240,7 +237,7 @@ Feature: Task capture
   Scenario: Impossible calendar value
     When the user runs `tq add write report --due "2026-13-45 25:99"`
     Then no task is created
-    And the command exits with a non-zero status
+    And the command prints an error listing the accepted due formats and exits with status 1
 
   # Requirement: A date or time outside the calendar or the clock lists the accepted forms
 

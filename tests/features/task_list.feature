@@ -113,7 +113,8 @@ Feature: Task list
   # Requirement: Align the columns
 
   Scenario: Titles line up
-    Given the user has added `tq add a -p high --due fri 5pm`
+    Given the local date is Tuesday 24 November 2026
+    And the user has added `tq add a -p high --due fri 5pm`
     And the user has added `tq add b`
     And the user has added `tq add c -p low --due "2027-03-05 14:00"`
     When the user runs `tq list`
@@ -195,6 +196,14 @@ Feature: Task list
     When the user runs `tq list --done`
     Then the tasks are listed in the order "second", "first"
 
+  Scenario: Done view lists the highest ID first among tasks done at once
+    Given the user has added `tq add first`
+    And the user has added `tq add second`
+    And the user has added `tq add third`
+    And the user has run `tq done 1 3 2`
+    When the user runs `tq list --done`
+    Then the tasks are listed in the order "third", "second", "first"
+
   Scenario: Done view titles line up
     Given the user has added `tq add a -p high`
     And the user has added `tq add b`
@@ -255,6 +264,14 @@ Feature: Task list
     And the user has run `tq rm 2`
     When the user runs `tq list --bin`
     Then the tasks are listed in the order "second", "first"
+
+  Scenario: Bin view lists the highest ID first among tasks removed at once
+    Given the user has added `tq add first`
+    And the user has added `tq add second`
+    And the user has added `tq add third`
+    And the user has run `tq rm 1 3 2`
+    When the user runs `tq list --bin`
+    Then the tasks are listed in the order "third", "second", "first"
 
   Scenario: Empty bin
     Given the user has added `tq add buy milk`

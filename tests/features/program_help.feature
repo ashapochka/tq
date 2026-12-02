@@ -50,7 +50,7 @@ Feature: Program help
   # Requirement: Prompts are written on standard error
 
   Scenario: Title prompt on standard error
-    When the user runs `tq add` with no title words and enters `call mom` at the "Title:" prompt
+    When the user runs `tq add` with no title words at a terminal and enters `call mom` at the "Title:" prompt
     Then standard output is the line `added #1  call mom`
     And standard error is `Title: ` with no line end
 
@@ -69,6 +69,18 @@ Feature: Program help
     And standard output is the line `added #1  call`
     And the command exits with status 0
 
+  Scenario: Piped title answer ends the prompt's line
+    When the user runs `tq add` with no title words and the line `call mom` piped into it
+    Then standard error is `Title: ` followed by one line end
+    And standard output is the line `added #1  call mom`
+    And the command exits with status 0
+
+  Scenario: Piped empty title answer puts the error on its own line
+    When the user runs `tq add` with no title words and an empty line piped into it
+    Then standard error is `Title: `, a line end, and the line `tq: A title is required.`
+    And no task is created
+    And the command exits with status 1
+
   Scenario: Answer ended without a line end
     Given the user has added `tq add buy milk`
     And the user has run `tq rm 1`
@@ -83,6 +95,28 @@ Feature: Program help
     Then standard error is `Title: ` followed by one line end
     And the command exits with status 130
     And `tq list` prints `No tasks.`
+
+  # Requirement: A typed value in a message is quoted in single quotes
+
+  Scenario: Task ID with an apostrophe quoted in single quotes
+    When the user runs `tq done "don't"`
+    Then the last line of standard error is `tq done: error: argument ID: 'don't' is not a task ID. Write the number, like 3 or #3.`
+    And the command exits with status 2
+
+  Scenario: Due value with an apostrophe quoted in single quotes
+    When the user runs `tq add call --due "don't"`
+    Then no task is created
+    And the command prints an error that starts with `tq: Unrecognized due time 'don't'.` and exits with status 1
+
+  Scenario: Control character in a quoted value written as an escape
+    When the user runs `tq done` with one ID made of `1`, the escape character and `[31m`
+    Then the last line of standard error is `tq done: error: argument ID: '1\x1b[31m' is not a task ID. Write the number, like 3 or #3.`
+    And the command exits with status 2
+
+  Scenario: Control character in an unknown command written as an escape
+    When the user runs `tq` with one word made of `ls`, the escape character and `[2J`
+    Then standard error is the line `tq: unknown command 'ls\x1b[2J'. Try 'tq --help'.`
+    And the command exits with status 2
 
   # Requirement: An unknown command or option is refused
 

@@ -42,7 +42,7 @@ order at the grooming of 2026-12-01), then the hook's start-up and the task-ID f
 |---|---|---|---|---|---|---|---|
 | 5 | polish-cli-wording | B-93, B-61, B-63, B-86, B-99 | done (2026-12-01, dd2d857) | large | 30-52 | 60-120 | `render.py` and `cli/parsers.py` split by job first (RK-12); then the wording polish, the prompts on standard error and their Ctrl-D and Ctrl-C, five small code points, and `tq --help`, `--help` on every command, an unknown command and a bare `tq when` specified |
 | 12 | reschedule-and-duplicate | B-95 | done (2026-12-01, f5a7eb3) | large | 25-45 | 60-110 | `tq <id>` shows tasks, `tq <id>... --due <value>` changes their due time (or removes it with `none`), and `tq dup <id> [--due <value>]` adds a copy |
-| 6 | close-spec-gaps | B-69, B-102 | next | medium | 12-24 | 25-55 | The views' tie order, rules stated twice, error-message checks, and the gaps of the whole-spec review of 2026-11-30 (purge's Purpose, abbreviated options, `done`'s usage errors, the version file); the piped empty title answer and the priority refusal's quotes |
+| 6 | close-spec-gaps | B-69, B-102 | in progress (2026-12-01) | medium | 12-24 | 25-55 | The views' tie order, rules stated twice, error-message checks, and the gaps of the whole-spec review of 2026-11-30 (purge's Purpose, abbreviated options, `done`'s usage errors, the version file); the piped empty title answer and the priority refusal's quotes |
 | 13 | check-hook-startup | B-103 | planned | small | 3-8 | 10-25 | The installed `tq watch --once` measured as ADR-14's spike did; above 45 ms median, `cli.capture` imported only when needed, otherwise RK-01's trigger settled |
 | 14 | polish-task-id-form | B-105, B-104 | planned | medium | 8-16 | 25-50 | `tq 3 done` hints `tq done 3`; `tq 3` and purge's listing read without the write lock, as `tq list` does |
 | 7 | split-due-expressions | B-01 | planned | large | 28-50 | 30-80 | The due-expression grammar and the data location each become their own capability; the wording settled; the time-zone scenario moved; the autumn daylight-saving overlap decided |
@@ -62,7 +62,9 @@ order at the grooming of 2026-12-01), then the hook's start-up and the task-ID f
 
 ## Not yet placed
 
-None.
+- B-106: a devops engineer on the team, its agent definition and skill (the user, 2026-12-01)
+- B-107: turn the lessons record into skills (the user, 2026-12-01)
+- B-108: the parser's own lines print control characters raw or quote with repr (reviews of close-spec-gaps, 2026-12-02)
 
 ## Changes to this plan
 

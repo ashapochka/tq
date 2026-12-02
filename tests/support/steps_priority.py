@@ -74,12 +74,6 @@ def _then_high_priority_and_due(world: World) -> None:
 # --- Then: messages --------------------------------------------------------
 
 
-@then(parsers.re(r"the command prints an error listing the accepted priority values$"))
-def _then_lists_priorities(world: World) -> None:
-    for value in ("high", "medium", "low"):
-        assert value in world.stderr, f"{value!r} missing from: {world.stderr!r}"
-
-
 @then(parsers.re(r"the command prints a usage error whose last line is `(?P<line>[^`]+)`$"))
 def _then_usage_error_last_line(world: World, line: str) -> None:
     assert "usage" in world.stderr.lower(), world.stderr

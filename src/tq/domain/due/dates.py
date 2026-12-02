@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 
 from tq.domain.errors import AmbiguousDueError
+from tq.domain.quoting import quoted
 
 _MONTH_NAMES = [
     "january",
@@ -109,7 +110,7 @@ def parse_date_part(words: list[str], today: date) -> tuple[DateSpec | None, lis
         return parsed, words[1:]
     if _AMBIGUOUS.fullmatch(first):
         raise AmbiguousDueError(
-            f"{first!r} could be day-month or month-day. Write the date as YYYY-MM-DD, "
+            f"{quoted(first)} could be day-month or month-day. Write the date as YYYY-MM-DD, "
             "or use a month name, for example 2026-04-03 or apr 3."
         )
     return _month_name_date(words)

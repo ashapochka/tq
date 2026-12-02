@@ -13,6 +13,7 @@
     "src/tq/domain/views.py": ["list", "done", "rm", "restore"],
     "src/tq/domain/digits.py": ["args", "done", "rm", "restore"],
     "src/tq/domain/task_ids.py": ["args", "done", "rm", "restore"],
+    "src/tq/domain/quoting.py": ["args", "done", "rm", "restore", "undo", "purge", "due", "add", "when", "priority"],
     "src/tq/domain/errors.py": ["errors", "undo", "purge"],
     "src/tq/domain/settings.py": ["args", "errors", "storage"],
     "src/tq/config.toml": ["args", "errors", "storage", "watch"],

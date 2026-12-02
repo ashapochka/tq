@@ -56,8 +56,10 @@ after `--version`.
 **Output and prompts.** Results go to standard output; errors, warnings and the
 questions `tq` asks (the `Title:` prompt, and purge's list and question) go to standard
 error, so `tq add > out.txt` still shows the prompt and `out.txt` holds only the
-`added` line. Ctrl-C stops any command (but `watch`, see below) with status 130,
-printing only a line end; at the `Title:` prompt nothing is stored.
+`added` line. When the title is piped in (`echo call mom | tq add`), the `Title:` line is
+ended after the answer is read, so a message that follows starts on its own line.
+Ctrl-C stops any command (but `watch`, see below) with status 130, printing only a line
+end; at the `Title:` prompt nothing is stored.
 
 **Title.** All words that are not options are joined with single spaces. The
 shell still interprets some characters before `tq` sees them (`' " ; & | ( ) * ? < > $ #`
@@ -349,6 +351,7 @@ src/tq/
                          Outcome, and validate_title()
     task_ids.py          parse_task_id(), looks_like_task_id(): "3" or "#3" to a number
     digits.py            int_from_digits(), digits_of(): numbers of any length to and from digits
+    quoting.py           quoted(): a typed value in single quotes for a message, control characters escaped
     views.py             View (active, done, bin) and select(): which tasks a view shows
     state_rules.py       check_none_in_bin(), check_all_in_bin(), check_none_done(): which state changes the tasks allow (B-49)
     priority.py          Priority (high=1, medium=2, low=3) and parse_priority()

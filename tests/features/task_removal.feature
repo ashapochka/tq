@@ -144,7 +144,7 @@ Feature: Task removal
 
   Scenario: No ID given to rm
     When the user runs `tq rm`
-    Then the command prints a usage error and exits with a non-zero status
+    Then the command prints the usage error `tq rm: error: the following arguments are required: ID` and exits with status 2
 
   Scenario: One unknown ID changes nothing for restore
     Given the local date is Tuesday 24 November 2026
@@ -157,7 +157,7 @@ Feature: Task removal
 
   Scenario: No ID given to restore
     When the user runs `tq restore`
-    Then the command prints a usage error and exits with a non-zero status
+    Then the command prints the usage error `tq restore: error: the following arguments are required: ID` and exits with status 2
 
   Scenario: A very long ID is an unknown ID for rm
     Given the user has added `tq add first`

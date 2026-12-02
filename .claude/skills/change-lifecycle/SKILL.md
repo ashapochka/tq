@@ -125,6 +125,8 @@ review's findings (the user's choice, 2026-11-29, L-46).
    not ask what the repository, an accepted decision or a sensible default already
    answers. Record the answers in the design ("Interview"); everything else is an
    assumption recorded in the proposal.
+   When the user leaves several changes to an unattended run, ask every one of those
+   changes' questions in this first interview, since no later answer will come (L-53).
 3. Write the proposal, delta specs, design and tasks (the `openspec-propose` workflow),
    writing scenarios as `spec-writing` describes. The design gives every new public
    function its signature and every new output, error and help text its exact wording,

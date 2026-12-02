@@ -81,6 +81,35 @@ def test_the_unknown_command_message_uses_the_program_it_is_given() -> None:
     assert format_unknown_command("tqx", "-V") == "tqx: unknown option '-V'. Try 'tqx --help'."
 
 
+ESCAPE_WORD = "a\x1b[2Jb"
+ESCAPE_SHOWN = "'a\\x1b[2Jb'"
+
+
+def test_the_dash_title_hint_writes_a_control_character_as_an_escape() -> None:
+    assert format_dash_title_hint("tq", ESCAPE_WORD) == (
+        f"tq add: if {ESCAPE_SHOWN} is part of the title, write -- before the title words."
+    )
+
+
+def test_the_time_zone_warning_writes_a_control_character_as_an_escape() -> None:
+    assert format_unknown_time_zone("tq", ESCAPE_WORD) == (
+        f"tq: warning: TZ is {ESCAPE_SHOWN}, which is not a known time zone; "
+        "times are read and shown in UTC."
+    )
+
+
+def test_the_after_version_message_writes_a_control_character_as_an_escape() -> None:
+    assert format_after_version("tq", ESCAPE_WORD) == (
+        f"tq: unexpected {ESCAPE_SHOWN} after --version. Try 'tq --version'."
+    )
+
+
+def test_the_unknown_command_message_writes_a_control_character_as_an_escape() -> None:
+    assert format_unknown_command("tq", ESCAPE_WORD) == (
+        f"tq: unknown command {ESCAPE_SHOWN}. Try 'tq --help'."
+    )
+
+
 def test_the_when_hint_gives_an_example_command() -> None:
     assert format_when_hint("tq") == (
         "tq when: give only the words of a due time, for example: tq when tomorrow 9am."

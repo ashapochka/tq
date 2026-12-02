@@ -16,7 +16,13 @@ def test_plain_and_hash_forms_are_read(text: str, expected: int) -> None:
 def test_anything_else_is_refused_naming_the_text(text: str) -> None:
     with pytest.raises(InvalidTaskIdError) as caught:
         parse_task_id(text)
-    assert repr(text) in str(caught.value) or text in str(caught.value)
+    assert f"'{text}'" in str(caught.value)
+
+
+def test_the_refusal_quotes_a_text_with_an_apostrophe_in_single_quotes() -> None:
+    with pytest.raises(InvalidTaskIdError) as caught:
+        parse_task_id("don't")
+    assert str(caught.value) == "'don't' is not a task ID. Write the number, like 3 or #3."
 
 
 def test_the_refusal_is_a_user_facing_error() -> None:

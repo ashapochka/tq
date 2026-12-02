@@ -136,6 +136,30 @@ items: which change each one goes to, in what order, and which are parked.
 - why: now that a command can start with task IDs, `tq 3 done` gives `argument ID: 'done' is not a task ID. Write the number, like 3 or #3.`, which tells the user to write a number they wrote and does not point to the command they meant; when a word after the IDs is a command name, a last line such as `tq: to run done on these tasks, write: tq done 3` would; it is new user-visible text no scenario states, so it needs a spec change
 - added: 2026-12-01
 
+### B-108 The parser's own lines: `unrecognized arguments:` prints control characters raw, `ignored explicit argument` quotes with `repr`
+- kind: code
+- trigger: the change polish-task-id-form (it touches the command line's usage errors), or the first report of a garbled terminal after a mistyped option, whichever comes first
+- estimate: small, $3-8, 10-25 min; one requirement sentence and a scenario in program-help, the parsers' `error` calls in `cli/` escaping each listed word with `quoted`'s rule but no quotes
+- origin: code and UX reviews of close-spec-gaps, 2026-12-02 (seen in passing, and F-01's last bullet)
+- why: close-spec-gaps made every message of `tq` that names a typed value escape its control characters (`quoted`), but the command-line parser's own `unrecognized arguments: <words>` line (`tq purge --ye 1`, `tq add`'s `unrecognized arguments:` at `cli/capture_parsers.py:141`) lists the words as given, so `tq list $'\x1b[2J'` still sends an escape sequence to the terminal; the spec now says the line lists words without quotes, so escaping them needs a spec sentence and a scenario; and argparse's `argument --done: ignored explicit argument "don't"` (`tq list --done="don't"`, any store-true option given a value) quotes with `%r`, double quotes for an apostrophe (code review rerun of close-spec-gaps, F-01); a `cli/` override of the parser's `error` could route both through `quoted`
+- added: 2026-12-02
+
+### B-106 A devops engineer on the team: its agent definition and skill
+- kind: tooling
+- trigger: the grooming after retro R-07 (the end of the unattended run of 2026-12-01, L-53), where the user places it
+- estimate: medium, $10-20, 30-60 min; one agent file, one skill, the roster row and tier, the lane and its guard if it writes, and the team-docs test; comparable to tune-test-engineer-briefs ($8.46) and improve-review-tooling ($15.32)
+- origin: the user, 2026-12-01, during the INTAKE of close-spec-gaps
+- why: the user asked to "work on the skill and agent definition of a devops engineer"; the team has no role for the build, packaging, install and environment work (uv, the installed `tq`, WSL, the gate and workflow scripts), which the Lead does today; settle at PROPOSE what the role owns, its write lane, its tier and which phase starts it
+- added: 2026-12-01
+
+### B-107 Turn the lessons record into skills, the natural way for the team to learn
+- kind: tooling
+- trigger: the grooming after retro R-07 (the end of the unattended run of 2026-12-01, L-53), where the user places it
+- estimate: large, $20-40, 60-120 min; 53 lessons to sort into existing skills, new skills or records only, the `applied in` lines and ADR-20's format updated, and `tests/unit/test_team_docs.py`; comparable to fix-lead-commands ($17.85) and improve-qa-runner ($23.08); may be split into two changes at the grooming
+- origin: the user, 2026-12-01, during the INTAKE of close-spec-gaps
+- why: the user asked to "convert lessons to skills (which is a natural way to learn)"; today a lesson lives in `docs/team/lessons.md` with its evidence and is applied in agent, skill and command files (ADR-20), so an agent learns it only where it was copied; a lesson written as, or into, a skill loads when the work it is about starts; settle at PROPOSE which lessons become skills, what stays as evidence, and whether ADR-20 changes (an ADR)
+- added: 2026-12-01
+
 ## Done
 
 ### B-95 Reschedule a task with `tq <id> --due <value>`, and duplicate one with `tq dup <id> --due <value>`

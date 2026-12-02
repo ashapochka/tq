@@ -37,6 +37,47 @@ def _when_control_character_at_prompt(world: World, first: str, second: str) -> 
     world.run(["add"], stdin_text=f"{first}\x01{second}\n")
 
 
+@when(
+    parsers.re(
+        r"the user runs `tq done` with one ID made of `(?P<first>[^`]+)`, the escape character "
+        r"and `(?P<second>[^`]+)`$"
+    )
+)
+def _when_id_with_escape_character(world: World, first: str, second: str) -> None:
+    world.run(["done", first + "\x1b" + second])
+
+
+@when(
+    parsers.re(
+        r"the user runs `tq` with one word made of `(?P<first>[^`]+)`, the escape character "
+        r"and `(?P<second>[^`]+)`$"
+    )
+)
+def _when_word_with_escape_character(world: World, first: str, second: str) -> None:
+    world.run([first + "\x1b" + second])
+
+
+@then(
+    parsers.re(
+        r"(?:the last line of standard error is|standard error ends with the line) "
+        r"`(?P<line>[^`]+)`$"
+    )
+)
+def _then_last_stderr_line(world: World, line: str) -> None:
+    assert world.stderr.splitlines()[-1] == line, world.stderr
+
+
+@then(
+    parsers.re(
+        r"the command prints an error that starts with `(?P<start>[^`]+)` and exits with "
+        r"status 1$"
+    )
+)
+def _then_error_starts_with(world: World, start: str) -> None:
+    assert world.stderr.startswith(start), world.stderr
+    assert world.exit_code == 1
+
+
 @when(parsers.re(r"the user runs `(?P<command>tq add [^`]+)` with no `--due` option$"))
 def _when_run_without_due_option(world: World, command: str) -> None:
     assert "--due" not in command
@@ -51,6 +92,51 @@ def _when_run_without_due_option(world: World, command: str) -> None:
 )
 def _when_title_entered(world: World, line: str) -> None:
     world.run(["add"], stdin_text=line + "\n")
+
+
+@when(
+    parsers.re(
+        r"the user runs `tq add` with no title words at a terminal and enters `(?P<line>[^`]+)` "
+        r'at the "Title:" prompt$'
+    )
+)
+def _when_title_entered_at_terminal(world: World, line: str) -> None:
+    # The terminal's echo of the Enter key is the terminal's, not the program's standard error:
+    # so this input is a terminal that answers a line without printing anything itself.
+    world.run(["add"], stdin=TerminalInput(line, echo=False))
+
+
+@when(
+    parsers.re(
+        r"the user runs `tq add` with no title words and the line `(?P<line>[^`]+)` piped into it$"
+    )
+)
+def _when_title_piped(world: World, line: str) -> None:
+    world.run(["add"], stdin_text=line + "\n")
+
+
+@when(parsers.re(r"the user runs `tq add` with no title words and an empty line piped into it$"))
+def _when_empty_line_piped(world: World) -> None:
+    world.run(["add"], stdin_text="\n")
+
+
+@when(
+    parsers.re(
+        r"the user runs `tq add` and submits an empty or whitespace-only line at the prompt$"
+    )
+)
+def _when_empty_or_blank_line_submitted(world: World) -> None:
+    world.run(["add"], stdin_text="   \n")
+
+
+@when(
+    parsers.re(
+        r"the user runs `(?P<command>tq add[^`]*)` with no title words and enters an empty line "
+        r"at the prompt$"
+    )
+)
+def _when_empty_line_entered(world: World, command: str) -> None:
+    world.run(shlex.split(command)[1:], stdin_text="\n")
 
 
 @when(
@@ -162,6 +248,22 @@ def _then_stderr_is_text_and_line_end(world: World, text: str) -> None:
 )
 def _then_stderr_text_line_end_line(world: World, text: str, line: str) -> None:
     assert world.stderr == text + "\n" + line + "\n", world.stderr
+
+
+@then(
+    parsers.re(
+        r"the command prints an error saying a title is required and exits with a non-zero status$"
+    )
+)
+def _then_title_required_nonzero(world: World) -> None:
+    assert world.stderr.endswith("tq: A title is required.\n"), world.stderr
+    assert world.exit_code not in (None, 0)
+
+
+@then(parsers.re(r"the command prints the error `(?P<line>[^`]+)` and exits with status 1$"))
+def _then_prints_the_error(world: World, line: str) -> None:
+    assert world.stderr == line + "\n", world.stderr
+    assert world.exit_code == 1
 
 
 @then(parsers.re(r"the command does not print the `Title:` prompt$"))

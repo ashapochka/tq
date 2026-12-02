@@ -4,6 +4,7 @@ from datetime import datetime
 
 from tq.domain.due import longest_valid_prefix, parse_due
 from tq.domain.errors import PartlyRecognizedDueError, UnrecognizedDueError
+from tq.domain.quoting import quoted
 from tq.domain.settings import Settings
 
 
@@ -41,7 +42,7 @@ def check_due_text(due_text: str, now: datetime, settings: Settings) -> datetime
             raise
         prefix = " ".join(words[:understood])
         raise PartlyRecognizedDueError(
-            f"{error} Only {prefix!r} reads as a due time.", prefix
+            f"{error} Only {quoted(prefix)} reads as a due time.", prefix
         ) from error
 
 

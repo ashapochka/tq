@@ -49,12 +49,12 @@ Feature: Task completion
   Scenario: Text that is not an ID refused
     Given the user has added `tq add buy milk`
     When the user runs `tq done milk`
-    Then the command prints a usage error and exits with a non-zero status
+    Then the command prints the usage error `tq done: error: argument ID: 'milk' is not a task ID. Write the number, like 3 or #3.` and exits with status 2
     And `tq list` prints the line `#1  -  -  buy milk`
 
   Scenario: No ID given
     When the user runs `tq done`
-    Then the command prints a usage error and exits with a non-zero status
+    Then the command prints the usage error `tq done: error: the following arguments are required: ID` and exits with status 2
 
   # Requirement: Marking done twice is harmless
 

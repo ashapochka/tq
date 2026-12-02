@@ -47,7 +47,8 @@ $ tq list
 - origin: R-17, qa/README.md (`@stdin` escape `\x20` writes a whitespace-only line); specs task-capture (prompt answered with an empty line; reject an empty title)
 @stdin \x20\x20
 $ tq add
-! Title: <ANY>tq: A title is required.
+! Title: <ANY>
+! tq: A title is required.
 [exit 1]
 $ tq list
 No tasks.

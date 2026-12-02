@@ -8,6 +8,7 @@ keeps; the names are only for typing and display.
 from enum import IntEnum
 
 from tq.domain.errors import InvalidPriorityError
+from tq.domain.quoting import quoted
 
 
 class Priority(IntEnum):
@@ -59,5 +60,5 @@ def parse_priority(text: str) -> Priority:
         return _SPELLINGS[key]
     except KeyError:
         raise InvalidPriorityError(
-            f"Unknown priority {text!r}. Use high, medium or low (or h, m, l, or 1, 2, 3)."
+            f"Unknown priority {quoted(text)}. Use high, medium or low (or h, m, l, or 1, 2, 3)."
         ) from None

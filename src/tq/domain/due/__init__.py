@@ -21,6 +21,7 @@ from tq.domain.due.offsets import parse_offset
 from tq.domain.due.resolve import require_future, resolve
 from tq.domain.due.times import parse_time_part
 from tq.domain.errors import DueTimeError, DueTooFarError, UnrecognizedDueError
+from tq.domain.quoting import quoted
 from tq.domain.settings import Settings
 
 _LIMIT = date(9999, 12, 31)
@@ -68,7 +69,7 @@ def parse_due(text: str, now: datetime, settings: Settings) -> datetime:
         raise _too_far(shown, settings.command) from error
     except ValueError as error:
         raise DueTimeError(
-            f"{shown!r} is not a real date and time. Use {ACCEPTED_FORMS_HELP}."
+            f"{quoted(shown)} is not a real date and time. Use {ACCEPTED_FORMS_HELP}."
         ) from error
     if due.date() >= _LIMIT:
         raise _too_far(shown, settings.command)
@@ -104,7 +105,7 @@ def longest_valid_prefix(words: list[str], now: datetime, settings: Settings) ->
 def _too_far(shown: str, program: str) -> DueTooFarError:
     """The error for a due text at or past the limit, built only when it is raised."""
     return DueTooFarError(
-        f"{shown!r} is too far in the future; {program} accepts due times before 31 Dec 9999."
+        f"{quoted(shown)} is too far in the future; {program} accepts due times before 31 Dec 9999."
     )
 
 
@@ -115,5 +116,7 @@ def _read(shown: str, text: str, local_now: datetime, default_time: time) -> dat
     date_part, words = parse_date_part(text.split(), local_now.date())
     time_part, words = parse_time_part(words)
     if words or (date_part is None and time_part is None):
-        raise UnrecognizedDueError(f"Unrecognized due time {shown!r}. Use {ACCEPTED_FORMS_HELP}.")
+        raise UnrecognizedDueError(
+            f"Unrecognized due time {quoted(shown)}. Use {ACCEPTED_FORMS_HELP}."
+        )
     return resolve(date_part, time_part, local_now, default_time)

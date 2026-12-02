@@ -252,6 +252,12 @@ Feature: Task reminders
     Then standard error starts with `usage: tq watch`
     And the command exits with status 2
 
+  Scenario: Watch refuses an abbreviated option
+    When the user runs `tq watch --onc`
+    Then standard error ends with the line `tq watch: error: unrecognized arguments: --onc`
+    And the command exits with status 2
+    And standard output is empty
+
   Scenario: Watch help names its options
     When the user runs `tq watch --help`
     Then the options it lists include `--once` and `--toast`

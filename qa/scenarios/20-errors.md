@@ -104,11 +104,13 @@ $ tq add ""
 [exit 1]
 @stdin
 $ tq add
-! Title: <ANY>tq: A title is required.
+! Title: <ANY>
+! tq: A title is required.
 [exit 1]
 @stdin \nsecond line is not read
 $ tq add --due 2099-01-02 09:00
-! Title: <ANY>tq: A title is required.
+! Title: <ANY>
+! tq: A title is required.
 [exit 1]
 $ tq add --
 ! Title: <ANY>

@@ -283,6 +283,15 @@ Feature: Task purge
     When the user runs `tq purge --yes`
     Then the command prints the usage error `give task IDs, or --all for every task in the bin` and exits with status 2
 
+  Scenario: Abbreviated option refused by purge
+    Given the local date is Tuesday 24 November 2026
+    And the local time is now 08:00
+    And the user has added `tq add buy milk`
+    And the user has run `tq rm 1`
+    When the user runs `tq purge --ye 1`
+    Then the command prints the usage error `tq purge: error: unrecognized arguments: --ye` and exits with status 2
+    And `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  buy milk`
+
   Scenario: IDs and all together refused by purge
     Given the local date is Tuesday 24 November 2026
     And the local time is now 08:00

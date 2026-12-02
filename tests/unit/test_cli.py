@@ -65,9 +65,8 @@ def test_an_empty_answer_at_the_prompt_is_an_error_naming_the_missing_title(
 ) -> None:
     result = run("add", stdin=typed)
     assert result.code == 1
-    # The prompt is on standard error; its line ends when the input did not end one.
-    prompt = "Title: " if typed.endswith("\n") else "Title: \n"
-    assert result.err == prompt + "tq: A title is required.\n"
+    # The prompt is on standard error; a piped answer ends its line (design D1).
+    assert result.err == "Title: \ntq: A title is required.\n"
     assert stored() == []
 
 
@@ -106,8 +105,8 @@ def test_user_errors_print_one_line_exit_one_and_write_nothing(
     result = run(*argv, stdin=stdin)
     assert result.code == 1
     assert result.out == ""
-    # Only the Title prompt (standard error, no line end of its own) may come first.
-    err = result.err.removeprefix("Title: ") if argv == ["add", "--due", "+1h"] else result.err
+    # Only the Title prompt, with its line ended by the piped answer, may come first.
+    err = result.err.removeprefix("Title: \n") if argv == ["add", "--due", "+1h"] else result.err
     assert len(err.splitlines()) == 1
     assert err.startswith("tq: ")
     assert fragment in err

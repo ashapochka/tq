@@ -41,9 +41,11 @@ class TerminalInput(io.StringIO):
         interrupt: bool = False,
         before_answer: Callable[[], None] | None = None,
         no_line_end: bool = False,
+        echo: bool = True,
     ) -> None:
         super().__init__("")
         self._answer, self._at_end, self._interrupt = answer, at_end, interrupt
+        self._echo = echo  # false: a terminal whose echo is not the program's standard error
         self._no_line_end = no_line_end  # the answer is typed, then the input ends (Ctrl-D)
         self._before_answer = before_answer
 
@@ -59,7 +61,8 @@ class TerminalInput(io.StringIO):
             return ""
         if self._no_line_end:
             return self._answer  # no Enter key, so no echo
-        print(file=sys.stderr)  # the terminal echoes the Enter key, next to the prompt
+        if self._echo:
+            print(file=sys.stderr)  # the terminal echoes the Enter key, next to the prompt
         return self._answer + "\n"
 
 

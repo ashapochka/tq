@@ -54,7 +54,7 @@ Feature: Failure reporting
   Scenario: Reader goes away before the title is asked for
     Given the line `call mom` is waiting on standard input
     When the user runs `tq add` with no title words and the program reading its output has already closed the pipe
-    Then standard error is `Title: ` with no line end
+    Then standard error is `Title: ` followed by one line end
     And the command exits with status 141
     And `tq list` prints the line `#1  -  -  call mom`
 

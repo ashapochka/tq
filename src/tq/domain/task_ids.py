@@ -5,6 +5,7 @@ from collections.abc import Sequence
 
 from tq.domain.digits import int_from_digits
 from tq.domain.errors import InvalidTaskIdError, TooManyTaskIdsError
+from tq.domain.quoting import quoted
 
 _TASK_ID = re.compile(r"#?([0-9]+)")
 
@@ -37,7 +38,9 @@ def parse_task_id(text: str) -> int:
     """
     match = _TASK_ID.fullmatch(text)
     if match is None:
-        raise InvalidTaskIdError(f"{text!r} is not a task ID. Write the number, like 3 or #3.")
+        raise InvalidTaskIdError(
+            f"{quoted(text)} is not a task ID. Write the number, like 3 or #3."
+        )
     return int_from_digits(match.group(1))
 
 

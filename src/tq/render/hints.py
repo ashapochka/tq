@@ -6,6 +6,8 @@ Pure functions that return strings. Part of the presentation layer (see ``tq.ren
 import shlex
 from collections.abc import Sequence
 
+from tq.domain.quoting import quoted
+
 TITLE_FIRST_HINT = "If the rest is your title, put the title first, or write -- after the due time."
 """The advice ``add`` gives when ``--due`` swallowed title words."""
 
@@ -17,13 +19,15 @@ def format_give_a_time(example: str) -> str:
 
 def format_dash_title_hint(program: str, word: str) -> str:
     """The line after a usage error for ``add``, for a title word that looks like an option."""
-    return f"{program} add: if '{word}' is part of the title, write -- before the title words."
+    return (
+        f"{program} add: if {quoted(word)} is part of the title, write -- before the title words."
+    )
 
 
 def format_unknown_time_zone(program: str, value: str) -> str:
     """The warning that ``TZ`` names no known time zone, so times are read and shown in UTC."""
     return (
-        f"{program}: warning: TZ is '{value}', which is not a known time zone; "
+        f"{program}: warning: TZ is {quoted(value)}, which is not a known time zone; "
         "times are read and shown in UTC."
     )
 
@@ -35,13 +39,13 @@ def format_version(program: str, version: str) -> str:
 
 def format_after_version(program: str, word: str) -> str:
     """The refusal of a word typed after ``--version``."""
-    return f"{program}: unexpected '{word}' after --version. Try '{program} --version'."
+    return f"{program}: unexpected {quoted(word)} after --version. Try '{program} --version'."
 
 
 def format_unknown_command(program: str, word: str) -> str:
     """The refusal of a first word that is no command: an unknown option if it starts with ``-``."""
     kind = "option" if word.startswith("-") else "command"
-    return f"{program}: unknown {kind} '{word}'. Try '{program} --help'."
+    return f"{program}: unknown {kind} {quoted(word)}. Try '{program} --help'."
 
 
 def format_when_hint(program: str) -> str:

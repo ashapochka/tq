@@ -74,13 +74,6 @@ def _when_user_enters_title(world: World, command: str, line: str) -> None:
     world.run_command_line(command, stdin_text=line + "\n")
 
 
-@when(
-    parsers.re(r"the user runs `(?P<command>[^`]+)` and submits an empty line at the Title prompt$")
-)
-def _when_user_submits_empty_title(world: World, command: str) -> None:
-    world.run_command_line(command, stdin_text="\n")
-
-
 # --- Then: exit status and messages ----------------------------------------
 
 

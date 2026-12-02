@@ -67,7 +67,7 @@ def test_a_mistake_in_add_is_reported_although_the_database_is_unusable(
     result = run(*argv, stdin=stdin)
     assert result.code == 1
     # With no title words, the Title prompt comes first on standard error.
-    err = result.err.removeprefix("Title: ") if argv == ["add"] else result.err
+    err = result.err.removeprefix("Title: \n") if argv == ["add"] else result.err
     assert len(err.splitlines()) == 1
     assert err.startswith("tq: ")
     assert "not a tq task database" not in err

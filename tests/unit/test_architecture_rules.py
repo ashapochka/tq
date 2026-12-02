@@ -572,6 +572,85 @@ def test_a_command_module_imports_only_the_shared_cli_modules() -> None:
     assert {name: bad for name, bad in found.items() if bad} == {}
 
 
+# --- a typed value is quoted only through quoted() (program-help) -------------------
+
+QUOTE_FREE_NAMES = {"program", "_APP_ID"}
+
+
+def hand_made_quotes(source: str) -> list[str]:
+    """Places that quote a value without ``quoted()``: an ``!r`` conversion, a ``repr(`` call,
+    or an interpolation between two single quotes of an f-string (``program`` and ``_APP_ID``
+    excepted, see ``QUOTE_FREE_NAMES``)."""
+    found = []
+    for node in ast.walk(tree(source)):
+        if isinstance(node, ast.FormattedValue) and node.conversion == ord("r"):
+            found.append(f"!r:{node.lineno}")
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+            if node.func.id == "repr":
+                found.append(f"repr:{node.lineno}")
+        elif isinstance(node, ast.JoinedStr):
+            found += between_single_quotes(node)
+    return found
+
+
+def between_single_quotes(node: ast.JoinedStr) -> list[str]:
+    """The interpolations of an f-string that stand directly between ``'`` and ``'``."""
+    found = []
+    parts = node.values
+    for before, part, after in zip(parts, parts[1:], parts[2:], strict=False):
+        if not (
+            isinstance(part, ast.FormattedValue)
+            and isinstance(before, ast.Constant)
+            and isinstance(after, ast.Constant)
+        ):
+            continue
+        if not (str(before.value).endswith("'") and str(after.value).startswith("'")):
+            continue
+        if isinstance(part.value, ast.Name) and part.value.id in QUOTE_FREE_NAMES:
+            continue
+        found.append(f"'{{}}':{part.lineno}")
+    return found
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "x = f'{word!r} is bad'",
+        "x = repr(word)",
+        "x = f\"unknown '{word}' here\"",
+        "x = f\"unknown '{word.strip()}' here\"",
+    ],
+)
+def test_a_hand_made_quote_is_found(source: str) -> None:
+    assert len(hand_made_quotes(source)) == 1
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "x = f'{quoted(word)} is bad'",
+        "x = f\"Try '{program} --help'\"",
+        "x = f\"in '{_APP_ID}' here\"",
+        'x = f"\'{word}"',
+        'x = f"{word}\'"',
+        'x = f"{word!s}"',
+    ],
+)
+def test_a_quote_made_through_quoted_or_the_program_name_is_not_found(source: str) -> None:
+    assert hand_made_quotes(source) == []
+
+
+def test_messages_quote_values_only_through_quoted() -> None:
+    """program-help, "A typed value in a message is quoted in single quotes": no module but
+    ``domain/quoting.py`` quotes a value with ``!r``, ``repr(`` or hand-typed quotes
+    (``program`` and ``_APP_ID`` excepted, see ``QUOTE_FREE_NAMES``). String concatenation,
+    ``%`` and ``.format``, and quotes not next to a single value are left to review."""
+    checked = [p for p in modules() if p.relative_to(SRC).as_posix() != "domain/quoting.py"]
+    assert checked  # the walk checks something
+    found = {p.relative_to(SRC).as_posix(): hand_made_quotes(p.read_text()) for p in checked}
+    assert {name: places for name, places in found.items() if places} == {}
+
+
 # --- the package keeps the rules ---------------------------------------------
 
 

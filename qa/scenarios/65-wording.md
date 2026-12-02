@@ -148,3 +148,66 @@ $ tq purge 1
 erased #1  buy milk
 $ tq list --bin
 Nothing in the bin.
+
+## QA-193 A piped title is added, and the prompt's line is ended on standard error [add, list]
+- origin: B-102, close-spec-gaps (program-help "Piped title answer ends the prompt's line"; task-capture "Ask for a missing title"): `printf 'call mom\n' | tq add`. The line end itself is checked by QA-194, which prints a line after the prompt; this scenario checks the stored task and the confirmation.
+@stdin call mom
+$ tq add
+! Title: <ANY>
+added #1  call mom
+$ tq list
+#1  -  -  call mom
+
+## QA-194 An empty piped title: the error starts on its own line, and nothing is added [add, errors, list]
+- origin: B-102, close-spec-gaps (program-help "Piped empty title answer puts the error on its own line"; task-capture "Prompt answered with an empty line"): `printf '\n' | tq add`
+@stdin
+$ tq add
+! Title: <ANY>
+! tq: A title is required.
+[exit 1]
+$ tq list
+No tasks.
+
+## QA-195 An apostrophe in an unknown priority is quoted in single quotes [priority, add, errors]
+- origin: B-102, close-spec-gaps (task-priority "Unknown priority with an apostrophe quoted like any other"; program-help "A typed value in a message is quoted in single quotes")
+$ tq add call dentist -p "don't"
+! tq: Unknown priority 'don't'. Use high, medium or low (or h, m, l, or 1, 2, 3).
+[exit 1]
+$ tq list
+No tasks.
+
+## QA-196 An apostrophe in a task ID is quoted in single quotes for done [done, errors, list]
+- origin: B-102, close-spec-gaps (task-completion "Text that is not an ID refused", now quoted in single quotes; program-help "A typed value in a message is quoted in single quotes")
+$ tq add buy milk
+added #1  buy milk
+$ tq done "don't"
+! usage: <ANY>
+! tq done: error: argument ID: 'don't' is not a task ID. Write the number, like 3 or #3.
+[exit 2]
+$ tq list
+#1  -  -  buy milk
+
+## QA-197 An apostrophe in a due time is quoted in single quotes [due, add, errors]
+- origin: B-102, close-spec-gaps (program-help "A typed value in a message is quoted in single quotes"; task-capture "Reject unrecognized due formats")
+$ tq add call --due "don't"
+! tq: Unrecognized due time 'don't'. <ANY>
+[exit 1]
+$ tq list
+No tasks.
+
+## QA-198 An abbreviated option is refused with status 2 for purge and watch [purge, watch, args, errors]
+- origin: close-spec-gaps (task-purge "Abbreviated option refused by purge"; task-reminders "Watch refuses an abbreviated option"); the same watch refusal is also checked by QA-119
+$ tq add buy milk
+added #1  buy milk
+$ tq rm 1
+removed #1  buy milk  (restore with: tq restore 1)
+$ tq purge --ye 1
+! usage: <ANY>
+! tq purge: error: unrecognized arguments: --ye
+[exit 2]
+$ tq list --bin
+#1  -  <TIME>  buy milk
+$ tq watch --onc
+! usage: <ANY>
+! tq watch: error: unrecognized arguments: --onc
+[exit 2]
