@@ -68,17 +68,17 @@ Feature: Task capture
   Scenario: Prompt answered with an empty line
     When the user runs `tq add` and submits an empty or whitespace-only line at the prompt
     Then no task is created
-    And the command prints an error saying a title is required and exits with a non-zero status
+    And the command prints the prompt, then an error saying a title is required and exits with status 1
 
   Scenario: Only options given
     When the user runs `tq add --due +1h` with no title words and enters an empty line at the prompt
     Then no task is created
-    And the command prints an error saying a title is required and exits with a non-zero status
+    And the command prints the prompt, then an error saying a title is required and exits with status 1
 
   Scenario: Whitespace-only title argument
     When the user runs `tq add "   "`
     Then no task is created
-    And the command prints an error saying a title is required and exits with a non-zero status
+    And the command prints an error saying a title is required and exits with status 1
     And the command does not print the `Title:` prompt
 
   # Requirement: A repeated due option keeps the last value
@@ -149,7 +149,7 @@ Feature: Task capture
   Scenario: Due words before the title without a separator
     When the user runs `tq add --due tomorrow 9am call dentist`
     Then no task is created
-    And the command prints an error mentioning the `--` separator and exits with a non-zero status
+    And the command prints an error mentioning the `--` separator and exits with status 1
 
   # Requirement: Confirmation names the interpreted due time
 

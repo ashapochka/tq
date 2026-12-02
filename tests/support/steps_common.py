@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 from pytest_bdd import given, parsers, then, when
 
+from support.command_run import CommandRun
 from support.world import World, set_time_zone
 
 # A throwaway name under /mnt. /mnt belongs to root, so no test can create this path, and a
@@ -90,6 +91,40 @@ def _then_exit_zero(world: World) -> None:
 @then(parsers.re(r"nothing is created at that location$"))
 def _then_nothing_created_at_location(world: World) -> None:
     assert not Path(WINDOWS_MOUNT_LOCATION).exists()
+
+
+@then(parsers.re(r"the task database exists in the data location$"))
+def _then_database_exists(world: World) -> None:
+    assert world.db_path.is_file(), list(world.data_home.rglob("*"))
+
+
+@then(
+    parsers.re(
+        r"`tq when tomorrow 9am` prints a due time and `tq --help` prints the usage, "
+        r"and each exits with status 0$"
+    )
+)
+def _then_preview_and_help(each_command: list[CommandRun]) -> None:
+    preview, usage = each_command
+    assert preview.code == 0, preview
+    assert usage.code == 0, usage
+    assert re.fullmatch(r"\w{3} \d{1,2} \w{3} \d{2}:\d{2}\n", preview.stdout), preview.stdout
+    assert "usage: tq" in usage.stdout, usage.stdout
+
+
+@then(
+    parsers.re(
+        r"the first prints `(?P<line>[^`]+)` and exits with status 1, and the second prints "
+        r"a usage error naming `(?P<word>[^`]+)` and exits with status 2$"
+    )
+)
+def _then_two_mistakes(each_command: list[CommandRun], line: str, word: str) -> None:
+    first, second = each_command
+    assert first.code == 1, first
+    assert first.stderr == line + "\n", first
+    assert second.code == 2, second
+    assert second.stderr.startswith("usage: tq"), second.stderr
+    assert word in second.stderr, second.stderr
 
 
 @then(parsers.re(r"the command exits with a non-zero status$"))

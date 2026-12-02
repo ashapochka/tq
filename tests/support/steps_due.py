@@ -218,37 +218,24 @@ def _then_and_exits_with_status(world: World, code: str) -> None:
 
 @then(
     parsers.re(
-        r"the command prints an error suggesting `YYYY-MM-DD` or a month name and exits with a "
-        r"non-zero status$"
+        r"the command prints an error suggesting `YYYY-MM-DD` or a month name and exits with "
+        r"status 1$"
     )
 )
 def _then_suggests_unambiguous_forms(world: World) -> None:
     assert "YYYY-MM-DD" in world.stderr
     assert "month name" in world.stderr
-    assert world.exit_code not in (None, 0)
+    assert world.exit_code == 1, world.stderr
 
 
 @then(
     parsers.re(
-        r"the command prints an error mentioning the `--` separator and exits with a non-zero "
-        r"status$"
+        r"the command prints an error mentioning the `--` separator and exits with status 1$"
     )
 )
 def _then_mentions_separator(world: World) -> None:
     assert re.search(r"(?<![\w-])--(?![\w-])", world.stderr), world.stderr
-    assert world.exit_code not in (None, 0)
-
-
-@then(
-    parsers.re(
-        r"the command prints an error listing the accepted forms and exits with a non-zero "
-        r"status$"
-    )
-)
-def _then_lists_forms_nonzero(world: World) -> None:
-    for form in ("YYYY-MM-DD HH:MM", "+30m", "HH:MM"):
-        assert form in world.stderr, f"{form!r} missing from: {world.stderr!r}"
-    assert world.exit_code not in (None, 0)
+    assert world.exit_code == 1, world.stderr
 
 
 @then(parsers.re(r"the confirmation line shows the due time as `(?P<shown>[^`]+)`$"))

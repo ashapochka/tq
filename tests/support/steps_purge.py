@@ -91,11 +91,11 @@ def _when_other_command_before_answer(world: World, command: str, other: str, an
 @then(
     parsers.re(
         r"the command prints an error saying task #(?P<number>\d+) is not in the bin and to "
-        r"remove it first, and exits with a non-zero status$"
+        r"remove it first, and exits with status 1$"
     )
 )
 def _then_not_in_bin(world: World, number: str) -> None:
-    assert world.exit_code not in (None, 0)
+    assert world.exit_code == 1, world.stderr
     assert f"Task #{number} is not in the bin" in world.stderr, world.stderr
     assert "remove it first" in world.stderr, world.stderr
 

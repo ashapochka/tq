@@ -37,13 +37,13 @@ Feature: Task completion
 
   Scenario: Unknown ID refused
     When the user runs `tq done 7`
-    Then the command prints an error saying there is no task #7 and exits with a non-zero status
+    Then the command prints an error saying there is no task #7 and exits with status 1
 
   Scenario: One unknown ID changes nothing
     Given the user has added `tq add first`
     And the user has added `tq add second`
     When the user runs `tq done 1 7`
-    Then the command prints an error saying there is no task #7 and exits with a non-zero status
+    Then the command prints an error saying there is no task #7 and exits with status 1
     And `tq list` prints the lines `#1  -  -  first` and `#2  -  -  second`
 
   Scenario: Text that is not an ID refused
@@ -86,7 +86,7 @@ Feature: Task completion
     Given the user has added `tq add buy milk`
     And the user has run `tq rm 1`
     When the user runs `tq done 1`
-    Then the command prints an error saying task #1 is in the bin and to restore it first, and exits with a non-zero status
+    Then the command prints an error saying task #1 is in the bin and to restore it first, and exits with status 1
     And `tq list --done` prints `No done tasks.`
 
   Scenario: Several tasks in the bin refused by done
@@ -100,7 +100,7 @@ Feature: Task completion
     And the user has added `tq add second`
     And the user has run `tq rm 2`
     When the user runs `tq done 1 2`
-    Then the command prints an error saying task #2 is in the bin and to restore it first, and exits with a non-zero status
+    Then the command prints an error saying task #2 is in the bin and to restore it first, and exits with status 1
     And `tq list` prints the line `#1  -  -  first`
 
   # Requirement: Tasks from before completion and removal existed stay active
@@ -120,7 +120,7 @@ Feature: Task completion
   Scenario: A very long ID is an unknown ID for done
     Given the user has added `tq add first`
     When the user runs `tq done 1 99999999999999999999`
-    Then the command prints an error saying there is no task #99999999999999999999 and exits with a non-zero status
+    Then the command prints an error saying there is no task #99999999999999999999 and exits with status 1
     And `tq list` prints the line `#1  -  -  first`
 
   Scenario: An ID of thousands of digits is an unknown ID for done
@@ -140,13 +140,13 @@ Feature: Task completion
   Scenario: Repeated IDs count towards the limit for done
     Given the user has added `tq add first`
     When the user runs `tq done` with the ID 1 given 1001 times
-    Then the command prints an error saying at most 1000 task IDs can be given at once and exits with a non-zero status
+    Then the command prints an error saying at most 1000 task IDs can be given at once and exits with status 1
     And `tq list` prints the line `#1  -  -  first`
 
   Scenario: More than 1000 IDs refused by done
     Given the user has added `tq add first`
     When the user runs `tq done` with the 1001 IDs 1 to 1001
-    Then the command prints an error saying at most 1000 task IDs can be given at once and exits with a non-zero status
+    Then the command prints an error saying at most 1000 task IDs can be given at once and exits with status 1
     And `tq list` prints the line `#1  -  -  first`
 
   Scenario: Exactly 1000 IDs accepted by done
@@ -246,14 +246,14 @@ Feature: Task completion
     And the user has run `tq done 1 2`
     And the user has run `tq rm 2`
     When the user runs `tq undo 1 2`
-    Then the command prints an error saying task #2 is in the bin and to restore it first, and exits with a non-zero status
+    Then the command prints an error saying task #2 is in the bin and to restore it first, and exits with status 1
     And `tq list --done` prints the line `#1  -  Tue 24 Nov 08:00  first`
 
   # Requirement: Refuse unknown task IDs for undo and change nothing
 
   Scenario: Unknown ID refused by undo
     When the user runs `tq undo 7`
-    Then the command prints an error saying there is no task #7 and exits with a non-zero status
+    Then the command prints an error saying there is no task #7 and exits with status 1
 
   Scenario: One unknown ID changes nothing for undo
     Given the local date is Tuesday 24 November 2026
@@ -261,7 +261,7 @@ Feature: Task completion
     And the user has added `tq add first`
     And the user has run `tq done 1`
     When the user runs `tq undo 1 7`
-    Then the command prints an error saying there is no task #7 and exits with a non-zero status
+    Then the command prints an error saying there is no task #7 and exits with status 1
     And `tq list --done` prints the line `#1  -  Tue 24 Nov 08:00  first`
 
   Scenario: A very long ID is an unknown ID for undo
@@ -270,7 +270,7 @@ Feature: Task completion
     And the user has added `tq add first`
     And the user has run `tq done 1`
     When the user runs `tq undo 1 99999999999999999999`
-    Then the command prints an error saying there is no task #99999999999999999999 and exits with a non-zero status
+    Then the command prints an error saying there is no task #99999999999999999999 and exits with status 1
     And `tq list --done` prints the line `#1  -  Tue 24 Nov 08:00  first`
 
   Scenario: An ID with leading zeros is named without them by undo
@@ -307,7 +307,7 @@ Feature: Task completion
     Given the user has added `tq add first`
     And the user has run `tq done 1`
     When the user runs `tq undo` with the 1001 IDs 1 to 1001
-    Then the command prints an error saying at most 1000 task IDs can be given at once and exits with a non-zero status
+    Then the command prints an error saying at most 1000 task IDs can be given at once and exits with status 1
     And `tq list` prints `No tasks.`
 
   Scenario: Exactly 1000 IDs accepted by undo
@@ -320,5 +320,44 @@ Feature: Task completion
     Given the user has added `tq add first`
     And the user has run `tq done 1`
     When the user runs `tq undo` with the ID 1 given 1001 times
-    Then the command prints an error saying at most 1000 task IDs can be given at once and exits with a non-zero status
+    Then the command prints an error saying at most 1000 task IDs can be given at once and exits with status 1
     And `tq list` prints `No tasks.`
+
+  # Requirement: One error names every unknown ID, before tasks in the bin
+
+  Scenario: Several unknown IDs refused by done
+    Given the user has added `tq add first`
+    When the user runs `tq done 8 7 8`
+    Then standard error is the line `tq: There is no task #8. There is no task #7.`
+    And the command exits with status 1
+    And `tq list` prints the line `#1  -  -  first`
+
+  Scenario: Unknown ID refused by done before a task in the bin
+    Given the user has added `tq add first`, then `tq add second`
+    And the user has run `tq rm 2`
+    When the user runs `tq done 2 7`
+    Then standard error is the line `tq: There is no task #7.`
+    And the command exits with status 1
+
+  Scenario: Unknown ID refused by done beside a task already done
+    Given the user has added `tq add first`
+    And the user has run `tq done 1`
+    When the user runs `tq done 1 7`
+    Then standard error is the line `tq: There is no task #7.`
+    And standard output is empty
+    And the command exits with status 1
+
+  Scenario: Several unknown IDs refused by undo
+    Given the user has added `tq add first`
+    And the user has run `tq done 1`
+    When the user runs `tq undo 8 7 8`
+    Then standard error is the line `tq: There is no task #8. There is no task #7.`
+    And the command exits with status 1
+    And `tq list` prints `No tasks.`
+
+  Scenario: Unknown ID refused by undo before a task in the bin
+    Given the user has added `tq add first`, then `tq add second`
+    And the user has run `tq rm 2`
+    When the user runs `tq undo 2 7`
+    Then standard error is the line `tq: There is no task #7.`
+    And the command exits with status 1

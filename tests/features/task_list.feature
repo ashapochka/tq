@@ -143,13 +143,13 @@ Feature: Task list
   Scenario: Extra argument rejected
     Given the user has added `tq add buy milk`
     When the user runs `tq list soon`
-    Then the command prints a usage error and exits with a non-zero status
+    Then the command prints a usage error and exits with status 2
     And the command does not print the task list
 
   Scenario: Both views at once rejected
     Given the user has added `tq add buy milk`
     When the user runs `tq list --done --bin`
-    Then the command prints a usage error and exits with a non-zero status
+    Then the command prints a usage error and exits with status 2
     And the command does not print the task list
 
   Scenario: Abbreviated view option rejected

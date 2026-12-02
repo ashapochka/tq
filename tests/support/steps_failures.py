@@ -618,17 +618,6 @@ def _then_after_release(world: World, surroundings: Surroundings, title: str) ->
 
 
 @then(
-    parsers.re(
-        r"the command prints an error saying at most 1000 task IDs can be given at once and "
-        r"exits with a non-zero status$"
-    )
-)
-def _then_too_many_ids(world: World) -> None:
-    assert world.exit_code not in (None, 0)
-    _says(_one_tq_line(world), r"at most 1000 task IDs")
-
-
-@then(
     parsers.re(r"the command prints an error saying a title is required and exits with status 1$")
 )
 def _then_title_required_status_1(world: World) -> None:

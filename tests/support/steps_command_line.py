@@ -262,12 +262,13 @@ def _then_stderr_text_line_end_line(world: World, text: str, line: str) -> None:
 
 @then(
     parsers.re(
-        r"the command prints an error saying a title is required and exits with a non-zero status$"
+        r"the command prints the prompt, then an error saying a title is required and exits "
+        r"with status 1$"
     )
 )
-def _then_title_required_nonzero(world: World) -> None:
-    assert world.stderr.endswith("tq: A title is required.\n"), world.stderr
-    assert world.exit_code not in (None, 0)
+def _then_prompt_then_title_required(world: World) -> None:
+    assert world.stderr == "Title: \ntq: A title is required.\n", world.stderr
+    assert world.exit_code == 1, world.stderr
 
 
 @then(parsers.re(r"the command prints the error `(?P<line>[^`]+)` and exits with status 1$"))

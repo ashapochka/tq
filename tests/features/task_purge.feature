@@ -195,7 +195,7 @@ Feature: Task purge
     And the user has added `tq add second`
     And the user has run `tq rm 1`
     When the user runs `tq purge --yes 1 2`
-    Then the command prints an error saying task #2 is not in the bin and to remove it first, and exits with a non-zero status
+    Then the command prints an error saying task #2 is not in the bin and to remove it first, and exits with status 1
     And `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  first`
 
   Scenario: A task restored while purge asks is not erased
@@ -246,7 +246,7 @@ Feature: Task purge
     And the user has added `tq add first`
     And the user has run `tq rm 1`
     When the user runs `tq purge --yes 1 7`
-    Then the command prints an error saying there is no task #7 and exits with a non-zero status
+    Then the command prints an error saying there is no task #7 and exits with status 1
     And `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  first`
 
   Scenario: A very long ID is an unknown ID for purge
@@ -255,7 +255,7 @@ Feature: Task purge
     And the user has added `tq add first`
     And the user has run `tq rm 1`
     When the user runs `tq purge --yes 1 99999999999999999999`
-    Then the command prints an error saying there is no task #99999999999999999999 and exits with a non-zero status
+    Then the command prints an error saying there is no task #99999999999999999999 and exits with status 1
     And `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  first`
 
   Scenario: An ID with leading zeros is named without them by purge
@@ -309,7 +309,7 @@ Feature: Task purge
     And the user has added `tq add first`
     And the user has run `tq rm 1`
     When the user runs `tq purge --yes` with the 1001 IDs 1 to 1001
-    Then the command prints an error saying at most 1000 task IDs can be given at once and exits with a non-zero status
+    Then the command prints an error saying at most 1000 task IDs can be given at once and exits with status 1
     And `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  first`
 
   Scenario: Exactly 1000 IDs accepted by purge
@@ -324,8 +324,26 @@ Feature: Task purge
     And the user has added `tq add first`
     And the user has run `tq rm 1`
     When the user runs `tq purge --yes` with the ID 1 given 1001 times
-    Then the command prints an error saying at most 1000 task IDs can be given at once and exits with a non-zero status
+    Then the command prints an error saying at most 1000 task IDs can be given at once and exits with status 1
     And `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  first`
+
+  # Requirement: One error names every unknown ID, before tasks not in the bin
+
+  Scenario: Several unknown IDs refused by purge
+    Given the local date is Tuesday 24 November 2026
+    And the local time is now 08:00
+    And the user has added `tq add first`
+    And the user has run `tq rm 1`
+    When the user runs `tq purge --yes 8 7 8`
+    Then standard error is the line `tq: There is no task #8. There is no task #7.`
+    And the command exits with status 1
+    And `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  first`
+
+  Scenario: Unknown ID refused by purge before a task not in the bin
+    Given the user has added `tq add first`
+    When the user runs `tq purge --yes 1 7`
+    Then standard error is the line `tq: There is no task #7.`
+    And the command exits with status 1
 
   # Requirement: Purge lists its tasks without waiting for a writer
 

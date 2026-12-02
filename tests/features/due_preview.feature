@@ -20,7 +20,7 @@ Feature: Due preview
   Scenario: Preview of an invalid expression
     When the user runs `tq when 3/4 10:00`
     Then the command prints the same ambiguity error that `tq add review --due 3/4 10:00` prints
-    And the command exits with a non-zero status
+    And the command exits with status 1
     And no task is created
 
   Scenario: Preview of a due time followed by other words

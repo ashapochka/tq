@@ -172,12 +172,6 @@ def _then_unchanged(world: World) -> None:
     assert world.tasks() == world.tasks_before
 
 
-@then(parsers.re(r"the command prints a usage error and exits with a non-zero status$"))
-def _then_usage_error(world: World) -> None:
-    assert world.exit_code not in (None, 0)
-    assert "usage" in world.stderr.lower()
-
-
 @then(parsers.re(r"the command does not print the task list$"))
 def _then_no_list(world: World) -> None:
     assert world.stdout == ""

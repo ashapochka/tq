@@ -52,15 +52,15 @@ Feature: Due expressions
     Then no task is created
     And the command prints an error that ends with `is in the past or now. It must be in the future.` and exits with status 1
 
-  # Requirement: An unrecognized due expression is refused
+  Scenario: Past date without a time of day
+    When the user runs `tq add write report --due 2020-01-01`
+    Then no task is created
+    And the command prints the error `tq: The due time 2020-01-01 09:00 is in the past or now. It must be in the future.` and exits with status 1
+
+  # Requirement: A due expression in no accepted form is refused
 
   Scenario: Free-text due time
     When the user runs `tq add write report --due blah blah`
-    Then no task is created
-    And the command prints an error listing the accepted forms and exits with a non-zero status
-
-  Scenario: Impossible calendar value
-    When the user runs `tq add write report --due "2026-13-45 25:99"`
     Then no task is created
     And the command prints an error listing the accepted forms and exits with status 1
 
@@ -192,7 +192,7 @@ Feature: Due expressions
   Scenario: Bare hour rejected
     When the user runs `tq add call --due 9`
     Then no task is created
-    And the command prints an error listing the accepted forms and exits with a non-zero status
+    And the command prints an error listing the accepted forms and exits with status 1
 
   Scenario: Hour and pm as separate words
     Given the local time is 08:00
@@ -240,17 +240,17 @@ Feature: Due expressions
   Scenario: Slash date with unknown order
     When the user runs `tq add review --due 3/4 10:00`
     Then no task is created
-    And the command prints an error suggesting `YYYY-MM-DD` or a month name and exits with a non-zero status
+    And the command prints an error suggesting `YYYY-MM-DD` or a month name and exits with status 1
 
   Scenario: Dotted date with unknown order
     When the user runs `tq add review --due 03.04.2026`
     Then no task is created
-    And the command prints an error suggesting `YYYY-MM-DD` or a month name and exits with a non-zero status
+    And the command prints an error suggesting `YYYY-MM-DD` or a month name and exits with status 1
 
   Scenario: Month-first dashed date
     When the user runs `tq add review --due 11-25`
     Then no task is created
-    And the command prints an error suggesting `YYYY-MM-DD` or a month name and exits with a non-zero status
+    And the command prints an error suggesting `YYYY-MM-DD` or a month name and exits with status 1
 
   # Requirement: A time skipped by a daylight-saving change moves forward
 
@@ -297,6 +297,12 @@ Feature: Due expressions
     Then the command prints an error that starts `tq: '2026-02-30 10:00' is not a real date and time.` and lists the accepted forms
     And exits with status 1
     And `tq list` prints `No tasks.`
+
+  Scenario: Impossible calendar value
+    When the user runs `tq add write report --due "2026-13-45 25:99"`
+    Then no task is created
+    And the command prints an error that starts `tq: '2026-13-45 25:99' is not a real date and time.` and lists the accepted forms
+    And exits with status 1
 
   # Requirement: How a due time is written
 

@@ -14,8 +14,6 @@ from support.write_lock import take_write_lock
 if TYPE_CHECKING:  # steps_failures loads after this module, so it is not imported at run time
     from support.steps_failures import Surroundings
 
-TASK_ID_LIMIT = 1000
-
 
 # --- Given -------------------------------------------------------------------
 
@@ -146,7 +144,10 @@ def _then_each_usage_error(each_command: list[CommandRun]) -> None:
 def _then_each_too_many_ids(each_command: list[CommandRun]) -> None:
     for run in each_command:
         assert run.code == 1, run
-        assert f"at most {TASK_ID_LIMIT} task ids" in run.stderr.lower(), run
+        lines = run.stderr.splitlines()
+        assert len(lines) == 1, run
+        assert lines[0].startswith("tq: "), run
+        assert "at most 1000 task ids" in run.stderr.lower(), run
 
 
 @then(parsers.re(r"the command prints (?P<count>\d+) lines$"))

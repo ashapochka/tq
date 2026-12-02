@@ -129,21 +129,36 @@ def _then_prints_earlier_tasks(world: World) -> None:
 @then(
     parsers.re(
         r"the command prints an error saying there is no task #(?P<number>\d+) "
-        r"and exits with a non-zero status$"
+        r"and exits with status 1$"
     )
 )
 def _then_no_such_task(world: World, number: str) -> None:
-    assert world.exit_code not in (None, 0)
+    assert world.exit_code == 1, world.stderr
     assert re.search(rf"no task #{number}\b", world.stderr, re.IGNORECASE), world.stderr
 
 
 @then(
     parsers.re(
         r"the command prints an error saying task #(?P<number>\d+) is in the bin and to "
-        r"restore it first, and exits with a non-zero status$"
+        r"restore it first, and exits with status 1$"
     )
 )
 def _then_task_in_bin(world: World, number: str) -> None:
-    assert world.exit_code not in (None, 0)
+    assert world.exit_code == 1, world.stderr
     assert re.search(rf"task #{number} is in the bin", world.stderr, re.IGNORECASE), world.stderr
     assert "restore" in world.stderr, world.stderr
+
+
+@then(
+    parsers.re(
+        r"the command prints an error saying at most 1000 task IDs can be given at once "
+        r"and exits with status 1$"
+    )
+)
+def _then_too_many_ids_status_1(world: World) -> None:
+    assert world.exit_code == 1, world.stderr
+    lines = world.stderr.splitlines()
+    assert len(lines) == 1, world.stderr
+    assert lines[0].startswith("tq: "), world.stderr
+    assert "Traceback" not in world.stderr, world.stderr
+    assert re.search(r"at most 1000 task IDs", world.stderr, re.IGNORECASE), world.stderr

@@ -245,6 +245,18 @@ Feature: Task reminders
     And standard error holds exactly the line `tq watch: could not show a Windows notification (powershell.exe ended with status 1); reminders still print here.`
     And the command exits with status 0
 
+  # Requirement: A watch cut off by a closed pipe has counted its reminders
+
+  Scenario: Reader of watch output goes away
+    Given the local date is Tuesday 24 November 2026
+    And the local time is now 08:00
+    And the user has added `tq add call mom --due today 09:00`
+    And the local time is now 10:00
+    When the user runs `tq watch --once` and the program reading its output has already closed the pipe
+    Then nothing is written to standard error
+    And the command exits with status 141
+    And a second `tq watch --once` exits with status 0 and prints nothing
+
   # Requirement: Watch's command line
 
   Scenario: Watch takes no other words

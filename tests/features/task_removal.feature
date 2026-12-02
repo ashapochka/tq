@@ -129,18 +129,18 @@ Feature: Task removal
 
   Scenario: Unknown ID refused by rm
     When the user runs `tq rm 7`
-    Then the command prints an error saying there is no task #7 and exits with a non-zero status
+    Then the command prints an error saying there is no task #7 and exits with status 1
 
   Scenario: One unknown ID changes nothing for rm
     Given the user has added `tq add first`
     And the user has added `tq add second`
     When the user runs `tq rm 1 7`
-    Then the command prints an error saying there is no task #7 and exits with a non-zero status
+    Then the command prints an error saying there is no task #7 and exits with status 1
     And `tq list` prints the lines `#1  -  -  first` and `#2  -  -  second`
 
   Scenario: Unknown ID refused by restore
     When the user runs `tq restore 7`
-    Then the command prints an error saying there is no task #7 and exits with a non-zero status
+    Then the command prints an error saying there is no task #7 and exits with status 1
 
   Scenario: No ID given to rm
     When the user runs `tq rm`
@@ -152,7 +152,7 @@ Feature: Task removal
     And the user has added `tq add first`
     And the user has run `tq rm 1`
     When the user runs `tq restore 1 7`
-    Then the command prints an error saying there is no task #7 and exits with a non-zero status
+    Then the command prints an error saying there is no task #7 and exits with status 1
     And `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  first`
 
   Scenario: No ID given to restore
@@ -162,7 +162,7 @@ Feature: Task removal
   Scenario: A very long ID is an unknown ID for rm
     Given the user has added `tq add first`
     When the user runs `tq rm 1 99999999999999999999`
-    Then the command prints an error saying there is no task #99999999999999999999 and exits with a non-zero status
+    Then the command prints an error saying there is no task #99999999999999999999 and exits with status 1
     And `tq list` prints the line `#1  -  -  first`
 
   Scenario: A very long ID is an unknown ID for restore
@@ -171,7 +171,7 @@ Feature: Task removal
     And the user has added `tq add first`
     And the user has run `tq rm 1`
     When the user runs `tq restore 1 99999999999999999999`
-    Then the command prints an error saying there is no task #99999999999999999999 and exits with a non-zero status
+    Then the command prints an error saying there is no task #99999999999999999999 and exits with status 1
     And `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  first`
 
   Scenario: An ID of thousands of digits is an unknown ID for rm
@@ -235,7 +235,7 @@ Feature: Task removal
   Scenario: Repeated IDs count towards the limit for rm
     Given the user has added `tq add first`
     When the user runs `tq rm` with the ID 1 given 1001 times
-    Then the command prints an error saying at most 1000 task IDs can be given at once and exits with a non-zero status
+    Then the command prints an error saying at most 1000 task IDs can be given at once and exits with status 1
     And `tq list` prints the line `#1  -  -  first`
 
   Scenario: Repeated IDs count towards the limit for restore
@@ -244,13 +244,13 @@ Feature: Task removal
     And the user has added `tq add first`
     And the user has run `tq rm 1`
     When the user runs `tq restore` with the ID 1 given 1001 times
-    Then the command prints an error saying at most 1000 task IDs can be given at once and exits with a non-zero status
+    Then the command prints an error saying at most 1000 task IDs can be given at once and exits with status 1
     And `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  first`
 
   Scenario: More than 1000 IDs refused by rm
     Given the user has added `tq add first`
     When the user runs `tq rm` with the 1001 IDs 1 to 1001
-    Then the command prints an error saying at most 1000 task IDs can be given at once and exits with a non-zero status
+    Then the command prints an error saying at most 1000 task IDs can be given at once and exits with status 1
     And `tq list` prints the line `#1  -  -  first`
 
   Scenario: More than 1000 IDs refused by restore
@@ -259,5 +259,32 @@ Feature: Task removal
     And the user has added `tq add first`
     And the user has run `tq rm 1`
     When the user runs `tq restore` with the 1001 IDs 1 to 1001
-    Then the command prints an error saying at most 1000 task IDs can be given at once and exits with a non-zero status
+    Then the command prints an error saying at most 1000 task IDs can be given at once and exits with status 1
     And `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  first`
+
+  # Requirement: One error names every unknown ID for rm and restore
+
+  Scenario: Several unknown IDs refused by rm
+    Given the user has added `tq add first`
+    When the user runs `tq rm 8 7 8`
+    Then standard error is the line `tq: There is no task #8. There is no task #7.`
+    And the command exits with status 1
+    And `tq list` prints the line `#1  -  -  first`
+
+  Scenario: Several unknown IDs refused by restore
+    Given the local date is Tuesday 24 November 2026
+    And the local time is now 08:00
+    And the user has added `tq add first`
+    And the user has run `tq rm 1`
+    When the user runs `tq restore 8 7 8`
+    Then standard error is the line `tq: There is no task #8. There is no task #7.`
+    And the command exits with status 1
+    And `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  first`
+
+  Scenario: Unknown ID refused by rm beside a task already in the bin
+    Given the user has added `tq add first`
+    And the user has run `tq rm 1`
+    When the user runs `tq rm 1 7`
+    Then standard error is the line `tq: There is no task #7.`
+    And standard output is empty
+    And the command exits with status 1

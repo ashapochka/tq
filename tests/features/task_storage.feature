@@ -41,7 +41,7 @@ Feature: Task storage
     Then the command prints `added #1  first task` and exits with status 0
     And `tq list` prints the line `#1  -  -  first task`
 
-  # Requirement: Stored tasks survive interrupts and crashes
+  # Requirement: A stored task survives interrupts and crashes
 
   Scenario: Command interrupted during add
     When `tq add` is interrupted at any point before it prints its confirmation
@@ -53,7 +53,27 @@ Feature: Task storage
     Then both tasks are stored with different IDs
     And neither command fails because of the other
 
+  # Requirement: Which commands create the data location
+
   Scenario: First run
     Given the data location does not exist yet
     When the user runs `tq add first task`
     Then the data location is created and the task is stored
+
+  Scenario: Listing on the first run creates the data location
+    Given the data location does not exist yet
+    When the user runs `tq list`
+    Then the command prints `No tasks.` and exits with status 0
+    And the task database exists in the data location
+
+  Scenario: Due preview and help create no data location
+    Given the data location does not exist yet
+    When the user runs each of `tq when tomorrow 9am` and `tq --help`
+    Then `tq when tomorrow 9am` prints a due time and `tq --help` prints the usage, and each exits with status 0
+    And the data location still does not exist
+
+  Scenario: A mistake typed to add on the first run creates no data location
+    Given the data location does not exist yet
+    When the user runs each of `tq add "   "` and `tq add report --pri high`
+    Then the first prints `tq: A title is required.` and exits with status 1, and the second prints a usage error naming `--pri` and exits with status 2
+    And the data location still does not exist
