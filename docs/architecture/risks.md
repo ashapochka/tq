@@ -243,10 +243,10 @@ says `without a commit` in its mitigation and needs no commits line.
 - impact: medium
 - since: 2026-12-02, choose-notification-channel
 - statement: If the bot token, the chat ID, the ping URL or a healthchecks.io API key reaches the repository, a transcript or a log, then whoever holds it can send the user messages in the team's name, read the briefs, or hide an outage from the user.
-- mitigation: reduce: ADR-27 keeps the token, chat ID, ping URL and any API key in one TOML file under `$XDG_CONFIG_HOME` (default `~/.config`), mode `0600`, which the notifier refuses when any group or others bit is set or another user owns it, never on a command line, in an environment variable or in a log; the token sits in Telegram's request URL, so no error or traceback may print the URL; build-notifier tests that the notifier never echoes the token and that the repository holds no token-shaped string, with `XDG_CONFIG_HOME` pinned in its fixtures
+- mitigation: reduce: ADR-27 keeps the token, chat ID, ping URL and healthchecks.io's full-access API key (it can change or delete the account's checks; ADR-29) in one TOML file, `$XDG_CONFIG_HOME/agent-team/notifier.toml` (default `~/.config`), mode `0600`, which the notifier refuses when any group or others bit is set or another user owns it, never on a command line, in an environment variable or in a log; the token sits in Telegram's request URL, so no error carries the URL and none chains to an exception that does; the `Notification` hook never forwards its message text, which can quote a command; the project settings deny the Read and Edit tools on the file's default path, which reduces accidental reads only, since a shell command is not covered; build-notifier tests that the notifier never echoes the token and that the repository holds no token-shaped string (`tests/unit/test_no_secrets.py`), with `XDG_CONFIG_HOME` pinned in its fixtures
 - owner: Lead
 - review: at build-notifier's PROPOSE, and when the secret's home changes
-- links: ADR-27, B-109, B-112
+- links: ADR-27, ADR-29, B-109, B-112
 
 ## RK-22 The QA fake clock falls out of step with how tq reads the time
 - status: open
@@ -258,3 +258,25 @@ says `without a commit` in its mitigation and needs no commits line.
 - owner: Lead
 - review: when a change adds a clock read to `src/tq` or edits `scripts/qa_lib/clock_shim.py`
 - links: ADR-28, QS-11, B-110
+
+## RK-23 The watchdog cannot find or follow the session's process
+- status: open
+- likelihood: medium
+- impact: medium
+- since: 2026-12-02, build-notifier
+- statement: If a Claude Code update renames its process or changes how the Bash tool starts background commands, then the watchdog follows the wrong process or dies with the Bash call, and the user gets false alarms or unattended work goes unwatched.
+- mitigation: reduce: the G2 demo checks the lookup and that a background watchdog outlives its Bash call; the lookup is one function tested on a fake `/proc`; `watch` refuses to start, and says so, when no session process is found
+- owner: Lead
+- review: after a Claude Code update, or at the first false alarm or missed alert
+- links: ADR-29, ADR-27, B-112
+
+## RK-24 Unattended work goes unwatched when the watchdog is not started
+- status: open
+- likelihood: medium
+- impact: low
+- since: 2026-12-02, build-notifier
+- statement: If the Lead does not start the watchdog when a request starts unattended work, or the user answers a permission prompt and walks away before a watchdog runs, then a session that dies or hangs is never alerted, and the user's wait grows unseen.
+- mitigation: reduce: the lifecycle skill and the project instructions name the start (L-58); G2 says whether a watchdog ran; with no watchdog running, the idle hook's notice still reaches the user when the session stops; a started watchdog's hang rule catches an unanswered prompt
+- owner: Lead
+- review: the first retro after build-notifier
+- links: ADR-29, QS-09, B-112

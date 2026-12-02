@@ -69,6 +69,7 @@ roles are agents listed in `docs/team/roster.md`.
 
 - `tests/`: the automated tests, in three layers (ADR-05, ADR-18).
 - `tests/unit/`: unit tests, plus the doc and fitness tests that keep the team files, the backlog, the gates and this map honest.
+- `tests/unit/notify/`: the team notifier's tests, against a local fake server and a fake PowerShell (ADR-27, ADR-29).
 - `tests/features/`: behavior tests, one Gherkin feature per capability, run in-process through pytest-bdd with an injected clock.
 - `tests/e2e/`: end-to-end tests that run the installed `tq` as a subprocess.
 - `tests/support/`: shared steps, helpers and builders.
@@ -90,7 +91,7 @@ roles are agents listed in `docs/team/roster.md`.
 - `.claude/skills/`: shared procedures, one folder with a SKILL.md file each; `.claude/skills/change-lifecycle/` is the team's process (ADR-15, ADR-19).
 - `.claude/commands/`: slash commands that start agents: /architect, /deliver, /qa, /spec-review and /stack.
 - `.claude/rules/`: conventions that load when matching files are touched.
-- `.claude/settings.json`: project settings; empty since the user turned the real-data hook off (L-47).
+- `.claude/settings.json`: project settings: the notifier's two hooks (`Notification` sends a notice, `PostToolUse` marks activity for the watchdog) and the rule that denies the agents reading or editing the notifier's secret file (ADR-29). The real-data hook is gone (L-47).
 - `docs/team/`: the team's records: `docs/team/profile.md` (project facts), `docs/team/roster.md` (roles, RASI, tiers, guardrails), `docs/team/agent-runs.csv` (the cost ledger), `docs/team/work-records.csv` (the work records), `docs/team/prices.json` (list prices), `docs/team/retro-log.md` and `docs/team/.retro` (retros and the archives they covered), `docs/team/lessons.md` (what the team learned, ADR-20), `docs/team/estimates.md` (estimated and actual size, cost and time per change).
 - `CLAUDE.md`: the project instructions every session reads: gates, workflow, safety, lessons.
 
@@ -119,6 +120,8 @@ roles are agents listed in `docs/team/roster.md`.
 - `scripts/flow.py`: the workflow tasks: the lifecycle's scripted steps as named sequences, one call each (ADR-23).
 - `scripts/flow_steps.py`: running a task's steps in order, judging each result, and the one-line-per-step report.
 - `scripts/flow_red.py`: the red step: reads pytest's summary and expects each red test to fail (ADR-19).
+- `scripts/notify.py`: the team's notifier: a notice to the phone (Telegram) and the desktop (a toast) when the team waits for the user, the hook's notices, and the healthchecks.io watchdog that pings while the team works (ADR-27, ADR-29). Its secrets live outside the repository, in `~/.config/agent-team/notifier.toml`.
+- `scripts/notify_lib/`: its library (settings and the secret file's checks, web requests, Telegram, the toast, the heartbeat, the watchdog).
 
 ## Configuration
 

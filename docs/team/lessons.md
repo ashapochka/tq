@@ -531,3 +531,12 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - evidence: the user accepted the review's 8 findings as proposed, and the Lead recorded the decisions and B-119 but left them uncommitted and asked whether to commit, since the project instructions say to commit only on request outside the lifecycle's "accept"; the user said: "commit then groom (for the future, typically, my acceptance means also you should commit)"; to reproduce on a new project: when the user accepts a result the Lead asked them to decide (review decisions, a grooming's plan, a record), commit what that acceptance settles in the same turn; pushing still waits for the user; measure at R-08: questions of the form "should I commit?" after an acceptance (from the transcripts)
 - applied in:
   - core: `.claude/commands/spec-review.md` (step 5: commit when the user accepts the decisions)
+
+## L-58 Watch every long request, and say when it ends
+- kind: user-correction
+- status: applied
+- since: 2026-12-02, the G1 of build-notifier
+- evidence: the G1 brief of build-notifier proposed starting the watchdog at "apply", "accept", "approve" and a fix to make; the user answered: "apply, but make sure the watchdog is also started on start next and equivalent, Overall, if I asked for a long running task and it finishes or stucks I should be notified"; to reproduce on a new project: when a request of the user's starts work that will run without them (a lifecycle go-ahead, "start next", or any long task), start the watchdog first, and end that work with a notice whether it finished, waits at a gate or is blocked; the idle hook and the watchdog's hang rule catch a notice the Lead forgets; measure at R-08: long requests that ended without a notice, and alerts that came while the team was working (from the transcripts and healthchecks.io's log)
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting a change, Notices)
+  - adapter: `CLAUDE.md` (Workflow, Notices); on a new project: one line in the project instructions so the rule holds outside the lifecycle too

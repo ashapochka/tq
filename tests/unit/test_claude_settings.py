@@ -1,0 +1,67 @@
+"""The project settings name the notifier's hook, activity file and deny rule (D7)."""
+
+import json
+import os
+import subprocess
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from notify_lib.settings import config_path, state_folder
+from support.team_files import ROOT
+
+SETTINGS = ROOT / ".claude" / "settings.json"
+
+
+def settings() -> dict[str, Any]:
+    loaded: dict[str, Any] = json.loads(SETTINGS.read_text(encoding="utf-8"))
+    return loaded
+
+
+def commands(event: str) -> list[str]:
+    groups = settings().get("hooks", {}).get(event, [])
+    return [hook["command"] for group in groups for hook in group["hooks"]]
+
+
+def test_the_notification_hook_runs_the_notifier_hook_command() -> None:
+    (command,) = commands("Notification")
+    assert "scripts/notify.py" in command
+    assert command.endswith(" hook")
+
+
+def test_the_post_tool_use_hook_touches_the_activity_file_in_the_state_folder() -> None:
+    (command,) = commands("PostToolUse")
+    default_state = state_folder({}, Path("$HOME"))
+    assert str(default_state) in command
+    assert "XDG_STATE_HOME" in command
+    assert "touch" in command
+    assert f"{default_state.name}" in command
+    assert "/activity" in command
+
+
+@pytest.mark.parametrize("branch", ["absolute", "unset"])
+def test_the_activity_hook_command_creates_the_activity_file_in_both_branches(
+    tmp_path: Path, branch: str
+) -> None:
+    (command,) = commands("PostToolUse")
+    home = tmp_path / "home"
+    home.mkdir()
+    environ = {"PATH": os.environ["PATH"], "HOME": str(home)}
+    if branch == "absolute":
+        environ["XDG_STATE_HOME"] = str(tmp_path / "state")
+    done = subprocess.run(["sh", "-c", command], env=environ, capture_output=True, text=True)
+    assert (done.returncode, done.stderr) == (0, "")
+    assert (state_folder(environ, home) / "activity").is_file()
+
+
+def test_the_notification_hook_has_a_timeout_of_90_seconds() -> None:
+    groups = settings()["hooks"]["Notification"]
+    assert [hook["timeout"] for group in groups for hook in group["hooks"]] == [90]
+
+
+def test_the_deny_rules_cover_read_and_edit_of_the_secret_file() -> None:
+    secret = config_path({}, Path("~"))
+    deny = settings().get("permissions", {}).get("deny", [])
+    assert f"Read({secret})" in deny
+    assert f"Edit({secret})" in deny

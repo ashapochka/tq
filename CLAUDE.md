@@ -56,6 +56,14 @@ failed on a fresh checkout. Report test results with exact counts.
   crash defects (`qa/DEFECTS.md`) first: failing automated test, then the fix, then QA verifies.
 - Architecture: decisions are ADRs in `docs/architecture/`. Before archive run `/architect review`
   when `scripts/architecture_candidates.py` prints `TRIGGER`; findings are proposals only.
+- Notices (ADR-29, L-58): when a request starts work that runs without the user (a
+  lifecycle go-ahead, "start next", a fix to make, any task that starts an agent, a gate
+  run or a QA pass, or takes more than about 5 minutes; the full list is in
+  `change-lifecycle`, Starting a change), start the watchdog first
+  (`uv run python scripts/notify.py watch` in the background); end that work with
+  `uv run python scripts/notify.py send --title '<what>: <change-name, or adhoc outside a change>' --text '<at most 5 lines:
+  the outcome, or what you need and your recommendation>'` whether it finished, waits at
+  a gate or is blocked.
 - Do not change settings, hooks or permissions unless asked. Temporary files go in the scratchpad.
 
 ## Safety: the real database

@@ -58,6 +58,23 @@ review's findings (the user's choice, 2026-11-29, L-46).
   file (a maker run; a QA pass between `qa-start` and `qa-end`), right after that run's
   check (its fingerprint check, or `qa-end`), since an edit would void it; CLOSE catches
   any left (ADR-20).
+- Notices (ADR-29, L-58): tell the user when the team needs them, and watch the work they
+  leave to it. Before you stop for the user (the PROPOSE interview's first question, the
+  G1 brief, the G2 report, a grooming's plan brief, an escalation, a request to start the
+  next change in a new session), send a notice with the notifier (profile: Scripts): a
+  title `<what>: <change-name>`, such as `G2: <change-name>` (outside a change,
+  `<what>: adhoc`, such as `Grooming: adhoc`), and a brief of at most 5 lines, what you
+  need and your recommendation. Sending also stops the watchdog. When a request of the
+  user's starts work that runs without them (a go-ahead: G1's "apply", G2's "accept", a
+  grooming's "approve", an answer to an escalation; "start next" or its like; a fix to
+  make; any task that starts an agent, a gate run or a QA pass, or that you expect to take
+  more than about 5 minutes), start the watchdog (profile: Scripts) as a background
+  command before the first step, and end that work with a notice whether it finished,
+  waits at a gate or is blocked. A notifier that is not set up, or a notice that fails, is
+  reported in one line and the work goes on; list each failed notice in G2 under Findings
+  as a minor process finding, and add there one line: the watchdog ran for every
+  unattended stretch, or which stretches it missed (each missed one a minor process
+  finding).
 
 ## Starting agents
 
@@ -357,7 +374,8 @@ feeds the retro), show it, and stop:
 `solution-architect review (2 runs)`>
 
 ## Findings
-<the findings format, one line each; dismissed ones with a reason>
+<the findings format, one line each; dismissed ones with a reason; then one line on the
+watchdog and the failed notices (Starting a change, Notices)>
 
 ## Maker edits to watched paths
 <the `report` task's two watched-paths steps (the profile's watched paths): changed files

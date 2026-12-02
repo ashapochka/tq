@@ -144,6 +144,14 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the user asked to "convert lessons to skills (which is a natural way to learn)"; today a lesson lives in `docs/team/lessons.md` with its evidence and is applied in agent, skill and command files (ADR-20), so an agent learns it only where it was copied; a lesson written as, or into, a skill loads when the work it is about starts; settle at PROPOSE which lessons become skills, what stays as evidence, and whether ADR-20 changes (an ADR)
 - added: 2026-12-01
 
+### B-120 One watchdog per session: the notifier acts only on its own session's watchdog
+- kind: tooling
+- trigger: before the user runs two team sessions at once, or the first retro after build-notifier (B-112) is archived, whichever comes first
+- estimate: medium, $8-15, 30-60 min; `watch` records its session in the state folder (the pid file's second field, or one pid file per session), and the idle hook and `send` look up their own session (`find_session`) and skip or stop only that session's watchdog; ADR-29 rule 3 and its stated limit change with it
+- origin: build-notifier, VERIFY (the code reviewer's round 2, F-02, major), accepted by the user at G2 as a stated limit, 2026-12-02
+- why: the state folder `~/.local/state/agent-team/` is shared by every Claude Code session; with two team sessions at once, one session's watchdog keeps the other's idle notice silent, and the other's `send` stops the first one's watchdog and pauses the check, so unattended work goes unwatched
+- added: 2026-12-02
+
 ## Done
 
 ### B-119 Fix the findings of the whole-spec review of 2026-12-02

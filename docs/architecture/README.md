@@ -64,3 +64,4 @@ rewritten.
 | [ADR-26](decisions/26-parallel-full-gate.md) | The gate runs every test on parallel workers; every gate run is a full run, and area test sets never stand in for it | accepted | 2026-11-30 |
 | [ADR-27](decisions/27-notification-channel.md) | Notices to the phone go through a Telegram bot; healthchecks.io watches the machine; the secrets live in an owner-only file outside the repository | accepted | 2026-12-02 |
 | [ADR-28](decisions/28-qa-fake-clock.md) | The QA runner shifts its own install's wall clock with a standard-library shim; only scenarios about the real clock wait on it | accepted | 2026-12-02 |
+| [ADR-29](decisions/29-notices-and-watchdog.md) | Notices come from the Lead at each wait point and from a Claude Code hook; the watchdog lives and dies with the session and pings only while the team works unattended | accepted | 2026-12-02 |

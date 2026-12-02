@@ -227,3 +227,6 @@ exit ×2, setup ×2; the maximum is 60.
   after the last terminal closes; Pushover's reliability (the
   vendor's own claims); whether Gmail notifies for mail to oneself; the free tiers of
   Cronitor, Dead Man's Snitch and Better Stack (third-party sources only) [X1].
+- 2026-12-02, build-notifier: ADR-29 settles the watchdog's host and false-alarm rule: the
+  watchdog lives and dies with the session and pings only while the team works unattended,
+  instead of a host that outlives the terminal; the spike ran as build-notifier's G2 demo.

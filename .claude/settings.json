@@ -1,1 +1,32 @@
-{}
+{
+  "permissions": {
+    "deny": [
+      "Read(~/.config/agent-team/notifier.toml)",
+      "Edit(~/.config/agent-team/notifier.toml)"
+    ]
+  },
+  "hooks": {
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 90,
+            "command": "uv run --no-sync --quiet python \"$CLAUDE_PROJECT_DIR/scripts/notify.py\" hook"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 5,
+            "command": "case \"$XDG_STATE_HOME\" in /*) d=\"$XDG_STATE_HOME/agent-team\" ;; *) d=\"$HOME/.local/state/agent-team\" ;; esac; mkdir -p \"$d\" && touch \"$d/activity\""
+          }
+        ]
+      }
+    ]
+  }
+}

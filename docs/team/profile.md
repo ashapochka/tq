@@ -85,7 +85,16 @@ software engineer) are set by the guard script, not by this file (ADR-19).
 - lane fingerprint: `uv run python scripts/lane_fingerprint.py` (`save`, `check` or `restore`, then `test` or `code`, then a folder)
 - review diff: `uv run python scripts/review_diff.py` (`full BASE OUT SNAPSHOT`; `since SNAPSHOT OUT`; either with `-- PATH...` to limit it)
 - workflow tasks: `uv run python scripts/flow.py` (`red TEST-FP-DIR CODE-FP-DIR [--passing ID]... ID...`, the fingerprint folders of the run just checked and of the next maker's run, the ids as folder, file or node ids relative to the project; `green CODE-FP-DIR [--save-test TEST-FP-DIR]`; `verify BASE OUT-DIR`, which writes `OUT-DIR/review.diff` and its snapshot `OUT-DIR/review.snap`; `fixes SNAPSHOT OUT [--since REV]`; `qa-start DIR [--all | --since REV | --change NAME]`; `qa-end DIR [--since REV]` (`fixes` and `qa-end` run the QA pack since REV, default `HEAD`); `report CHANGE BASE [--session ID]`; each with `--logs DIR` before the task; ADR-23)
+- notifier: `uv run python scripts/notify.py` (`send --title TITLE (--text TEXT | --file PATH)`, a notice to the phone and the desktop that also stops the watchdog and pauses the check; `watch`, the watchdog, run as a background command; `stop`; `hook`, run by the `Notification` hook; `init`, the empty secret file; ADR-27, ADR-29)
 - QA guard (a hook, not run by hand): `scripts/claude_guard.py` (its qa-bash mode allows the QA runner, read-only git and one read-only search)
+
+## Notices
+
+- channel: a Telegram bot (phone and Telegram Desktop) and a Windows toast (ADR-27)
+- heartbeat: a healthchecks.io check, pinged by the watchdog only while the team works unattended (ADR-29)
+- secret file: `$XDG_CONFIG_HOME/agent-team/notifier.toml` (`~/.config/agent-team/notifier.toml` by default), mode 0600, outside the repository; the agents never read or print it; the project settings deny the Read and Edit tools on the default path (a user who sets `XDG_CONFIG_HOME` adds the rule for that path by hand)
+- state folder: `$XDG_STATE_HOME/agent-team/` (`~/.local/state/agent-team/` by default): the watchdog's pid file, the activity marker the `PostToolUse` hook touches, and the time of the last notice
+- hooks: `.claude/settings.json` (`Notification` and `PostToolUse`)
 
 ## Test layers
 

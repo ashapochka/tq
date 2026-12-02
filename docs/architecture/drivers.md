@@ -167,6 +167,28 @@ has not been confirmed says "assumed".
 - rating: M/M
 - origin: speed-up-qa (the user's answer to the architect's F-01, B-117; accepted at its G2, 2026-12-02)
 
+### QS-12 A wait reaches the user's phone
+- attribute: team turnaround
+- source: the Lead, or Claude Code's `Notification` hook
+- stimulus: the team stops for the user at a wait point (an interview, a gate, a grooming's plan brief, an escalation, a permission prompt, an idle session)
+- artifact: the notifier, Telegram's bot channel and the user's phone (ADR-27, ADR-29)
+- environment: WSL with network access; the phone with Telegram's battery setting "Unrestricted"; Telegram Desktop open or closed
+- response: a notice with the wait's kind and, from the Lead, a brief arrives on the phone with sound, and on the desktop as a toast
+- measure: on the phone within about a minute (assumed target, ADR-27 item 4); measured at build-notifier's G2 demo
+- rating: M/M
+- origin: build-notifier (the architect's F-04 at its `/architect decide`; accepted at its G2, 2026-12-02)
+
+### QS-13 Unattended work that dies or hangs is reported
+- attribute: team turnaround
+- source: a dead session, a closed terminal, a stopped WSL, a sleeping machine or a hung run
+- stimulus: the pings stop while the team works unattended
+- artifact: the watchdog, the `PostToolUse` activity marker and the healthchecks.io check (ADR-29)
+- environment: a watchdog started at the user's go-ahead; the check's period 5 minutes and grace 5 to 10
+- response: healthchecks.io alerts the user through Telegram and email; nothing alerts while the team waits for the user
+- measure: a dead session alerted within about 15 minutes of the last ping, a hang within about 50 minutes of the last tool call, no alert while waiting (assumed targets, ADR-29 rule 6); measured at build-notifier's G2 demo
+- rating: M/M
+- origin: build-notifier (the architect's F-04 at its `/architect decide`; accepted at its G2, 2026-12-02)
+
 ## Constraints
 
 - Runtime uses the Python standard library only; development tools are not

@@ -21,6 +21,7 @@ from qa_lib.model import Scenario, ScenarioError
 from qa_lib.selection import Areas, select
 from qa_lib.slow_set import slow_set_problems
 from support.commit_hashes import CommitExists, commits_problem, git_commit_exists
+from support.repo_files import tracked_files
 
 ROOT = Path(__file__).resolve().parents[2]
 QA = ROOT / "qa"
@@ -538,18 +539,6 @@ def test_the_real_defect_log_is_consistent() -> None:
         in_progress=changes_in_progress(),
     )
     assert problems == []
-
-
-def tracked_files() -> list[str]:
-    """Every file git tracks or would track (untracked and not ignored), from the repo root."""
-    done = subprocess.run(
-        ["git", "ls-files", "--cached", "--others", "--exclude-standard"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return done.stdout.splitlines()
 
 
 def spec_capabilities() -> list[str]:

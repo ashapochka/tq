@@ -9,7 +9,7 @@ at the CLOSE of close-spec-review-findings.
 - **Next:** build-notifier (B-112), then lessons-into-skills and add-devops-engineer;
   fix-red-and-guard-commands and shorten-lock-waits in the light lane; then the team's
   records and reach (wave 7) and the Lead's and the gate's speed (wave 8).
-- **To do:** 11 changes, $151-303 and 435-905 minutes from G1 to G2, PROPOSE not included.
+- **To do:** 11 changes, $155-309 and 445-920 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 2 items (B-115, B-116), both until build-notifier's notices have been used.
 - **Watch:** the gate's `pytest --cov` run is about 16-30 s on parallel workers (ADR-26);
@@ -50,7 +50,7 @@ adds product items when they come.
 | 15 | choose-notification-channel | B-109 | done (2026-12-02, 64e0619) | medium | 7-14 | 20-45 | A `/stack` comparison of channels for phone and desktop notices, ADR-27 (a Telegram bot, healthchecks.io, an owner-only secret file) |
 | 16 | speed-up-qa | B-110, B-111 | done (2026-12-02, d36eb07) | large | 20-38 | 70-140 | The QA engineer runs no full pack of its own; five real-time scenarios on a fake clock in the runner, QA-127 and QA-153 in a slow set on the real clock (ADR-28); every new file and capability mapped; toast lines and digits in expected output (B-101's extras, the user at PROPOSE) |
 | 17 | close-spec-review-findings | B-119 | done (2026-12-02, bca907c) | medium | 14-28 | 45-90 | The 8 findings of the whole-spec review of 2026-12-02: a past date without a time of day specified, several unknown IDs and their order of refusals, exact exit statuses, rules moved to the one spec that owns them, and task-show's Purpose; spec text, scenarios and tests (the code already behaves so) |
-| 18 | build-notifier | B-112 | next | large | 18-34 | 60-125 | Notices on the phone (Telegram) and the desktop at every point the team waits for the user, with a short brief, and a healthchecks.io watchdog for failures outside the session (ADR-27) |
+| 18 | build-notifier | B-112 | in progress (2026-12-02) | large | 22-40 | 70-140 | Notices on the phone (Telegram) and the desktop at every point the team waits for the user, with a short brief, a `Notification` hook for permission and idle waits, and a healthchecks.io watchdog that pings only while the team works (ADR-27, ADR-29) |
 | 19 | lessons-into-skills | B-107 | planned | large | 26-47 | 75-130 | The 22 lessons that live only outside skills move into skills; ADR-20's record keeps the evidence |
 | 20 | add-devops-engineer | B-106, B-90 | planned | medium | 13-38 | 45-130 | A devops engineer's agent and skill (an advisory role or its own write lane, settled at PROPOSE), and a code reviewer that reads its diff first and little else |
 
@@ -96,7 +96,9 @@ about 67% at R-07, and the gate's pytest run reached a 30.3 s median.
 
 ## Not yet placed
 
-None.
+- B-120 One watchdog per session (build-notifier's VERIFY, the code reviewer's round 2
+  F-02, a stated limit accepted at its G2; medium, $8-15, 30-60 min; before the user runs
+  two team sessions at once, or the first retro after build-notifier).
 
 ## Changes to this plan
 
