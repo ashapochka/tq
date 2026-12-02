@@ -436,7 +436,7 @@ afe806c1d85b2db49,2026-12-01,polish-cli-wording,test-engineer,claude-sonnet-5-5,
 afee2ce71e1898441,2026-12-01,reschedule-and-duplicate,software-engineer,claude-sonnet-5-5,medium,10,22,28696,0,254363,8065,0,0.177870
 afffb602a1dd11be0,2026-12-01,polish-cli-wording,test-engineer,claude-sonnet-5-5,low,24,56,72657,0,1169576,13036,0,0.429072
 fcac42b9-f89f-4d55-beb0-c2127fffd51e,2026-12-01,session,lead,claude-opus-5-5,high,250,568,0,602057,45332061,222844,0,18.342020
-92c4cae1-ddac-4b39-9c8a-84d89b2cd5b7,2026-12-02,session,lead,claude-opus-5-5,high,321,770,0,620004,98103477,220384,0,28.991487
+92c4cae1-ddac-4b39-9c8a-84d89b2cd5b7,2026-12-02,session,lead,claude-opus-5-5,high,330,794,0,630321,103096280,226943,0,30.203860
 a0c9c964bdbd00971,2026-12-02,close-spec-gaps,ux-reviewer,claude-opus-5-5,medium,8,20,53772,0,296733,4748,0,0.423247
 a0ced55519695b81d,2026-12-02,polish-task-id-form,test-engineer,claude-sonnet-5-5,low,19,42,64491,0,833429,15616,0,0.400814
 a1296755cfca2bcc1,2026-12-02,close-spec-gaps,software-engineer,claude-sonnet-5-5,medium,9,20,30562,0,209000,6226,0,0.159605

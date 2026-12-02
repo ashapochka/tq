@@ -96,30 +96,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: B-92's 60-second cap on one command makes the watch-loop scenarios (QA-127 to QA-129, about 3.5 minutes of the pack) and QA-153 (65 s) wait on real due times; the installed `tq` reads the real clock, so a runner directive cannot move it without a product hook or a tool that fakes time for a process; `@env XDG_DATA_HOME` values (empty, relative) stay refused because they touch the data-home safety rule (L-47), although the runner's `HOME` is a sandbox; added at improve-qa-runner (QA run R-30): the toast's title and text are not visible to a scenario (the fake `powershell.exe` could echo its input where the runner can read it), expected output cannot name a run of n digits (QA-171 to QA-173 check `#<ANY>`), and QA-174 and QA-175 wait 62 s each on the real clock
 - added: 2026-11-30
 
-### B-104 Reads that take the write lock: `tq 3` and purge's listing wait for a busy database where `tq list` does not
-- kind: code
-- trigger: the change polish-task-id-form (wave 3 of the grooming plan of 2026-12-01), or the next change that touches `storage/connection.py` or `TaskStore.find`, or a defect of `tq <ID>` failing as busy, whichever comes first
-- estimate: small, $3-8, 10-25 min; a read-only transaction helper in `connection.py` (deferred `BEGIN`), used by `find` and `erasure.bin_tasks`, with a storage test under another connection's write lock
-- origin: code review of reschedule-and-duplicate, 2026-12-01 (F-05, minor, a hypothesis)
-- why: `TaskStore.find` reads the named tasks inside `transaction()`, which is `BEGIN IMMEDIATE`, so the read-only `tq 3` waits for, and can fail on, another program's write lock, while `tq list` reads without one; `erasure.bin_tasks` (purge's listing) does the same; a deferred read transaction gives `load_tasks`'s chunked reads one snapshot without the lock
-- added: 2026-12-01
-
-### B-105 Hint the command when a task ID comes first: `tq 3 done`
-- kind: feature
-- trigger: the change polish-task-id-form (wave 3 of the grooming plan of 2026-12-01), or the first user report of typing `tq 3 done` (or another command after an ID), or the next change to the task ID form, whichever comes first
-- estimate: small, $4-9, 15-30 min; a task-show scenario and one extra usage line, built as `format_dash_title_hint` builds add's
-- origin: UX review of reschedule-and-duplicate, 2026-12-01 (F-04, minor)
-- why: now that a command can start with task IDs, `tq 3 done` gives `argument ID: 'done' is not a task ID. Write the number, like 3 or #3.`, which tells the user to write a number they wrote and does not point to the command they meant; when a word after the IDs is a command name, a last line such as `tq: to run done on these tasks, write: tq done 3` would; it is new user-visible text no scenario states, so it needs a spec change
-- added: 2026-12-01
-
-### B-108 The parser's own lines: `unrecognized arguments:` prints control characters raw, `ignored explicit argument` quotes with `repr`
-- kind: code
-- trigger: the change polish-task-id-form (wave 3 of the grooming plan of 2026-12-01, placed at the CLOSE of close-spec-gaps: it touches the command line's usage errors), or the first report of a garbled terminal after a mistyped option, whichever comes first
-- estimate: small, $3-8, 10-25 min; one requirement sentence and a scenario in program-help, the parsers' `error` calls in `cli/` escaping each listed word with `quoted`'s rule but no quotes
-- origin: code and UX reviews of close-spec-gaps, 2026-12-02 (seen in passing, and F-01's last bullet)
-- why: close-spec-gaps made every message of `tq` that names a typed value escape its control characters (`quoted`), but the command-line parser's own `unrecognized arguments: <words>` line (`tq purge --ye 1`, `tq add`'s `unrecognized arguments:` at `cli/capture_parsers.py:141`) lists the words as given, so `tq list $'\x1b[2J'` still sends an escape sequence to the terminal; the spec now says the parser's own wording keeps its form, so escaping them needs a spec sentence and a scenario; and argparse's `argument --done: ignored explicit argument "don't"` (`tq list --done="don't"`, any store-true option given a value) quotes with `%r`, double quotes for an apostrophe (code review rerun of close-spec-gaps, F-01); a `cli/` override of the parser's `error` could route both through `quoted`
-- added: 2026-12-02
-
 ### B-109 Notify the user, on the phone and the desktop, when the team needs them
 - kind: tooling
 - trigger: the grooming after retro R-07 (the end of the unattended run of 2026-12-01, L-53), where the user places it; the user rates it important
@@ -145,6 +121,39 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-01
 
 ## Done
+
+### B-105 Hint the command when a task ID comes first: `tq 3 done`
+- kind: feature
+- trigger: the change polish-task-id-form (wave 3 of the grooming plan of 2026-12-01), or the first user report of typing `tq 3 done` (or another command after an ID), or the next change to the task ID form, whichever comes first
+- estimate: small, $4-9, 15-30 min; a task-show scenario and one extra usage line, built as `format_dash_title_hint` builds add's
+- origin: UX review of reschedule-and-duplicate, 2026-12-01 (F-04, minor)
+- why: now that a command can start with task IDs, `tq 3 done` gives `argument ID: 'done' is not a task ID. Write the number, like 3 or #3.`, which tells the user to write a number they wrote and does not point to the command they meant; when a word after the IDs is a command name, a last line such as `tq: to run done on these tasks, write: tq done 3` would; it is new user-visible text no scenario states, so it needs a spec change
+- added: 2026-12-01
+- closed: change 2026-12-02-polish-task-id-form
+- commits: f93b586b9fcd3307ed2f3958976874ad15d15827
+- date: 2026-12-02
+
+### B-104 Reads that take the write lock: `tq 3` and purge's listing wait for a busy database where `tq list` does not
+- kind: code
+- trigger: the change polish-task-id-form (wave 3 of the grooming plan of 2026-12-01), or the next change that touches `storage/connection.py` or `TaskStore.find`, or a defect of `tq <ID>` failing as busy, whichever comes first
+- estimate: small, $3-8, 10-25 min; a read-only transaction helper in `connection.py` (deferred `BEGIN`), used by `find` and `erasure.bin_tasks`, with a storage test under another connection's write lock
+- origin: code review of reschedule-and-duplicate, 2026-12-01 (F-05, minor, a hypothesis)
+- why: `TaskStore.find` reads the named tasks inside `transaction()`, which is `BEGIN IMMEDIATE`, so the read-only `tq 3` waits for, and can fail on, another program's write lock, while `tq list` reads without one; `erasure.bin_tasks` (purge's listing) does the same; a deferred read transaction gives `load_tasks`'s chunked reads one snapshot without the lock
+- added: 2026-12-01
+- closed: change 2026-12-02-polish-task-id-form
+- commits: f93b586b9fcd3307ed2f3958976874ad15d15827
+- date: 2026-12-02
+
+### B-108 The parser's own lines: `unrecognized arguments:` prints control characters raw, `ignored explicit argument` quotes with `repr`
+- kind: code
+- trigger: the change polish-task-id-form (wave 3 of the grooming plan of 2026-12-01, placed at the CLOSE of close-spec-gaps: it touches the command line's usage errors), or the first report of a garbled terminal after a mistyped option, whichever comes first
+- estimate: small, $3-8, 10-25 min; one requirement sentence and a scenario in program-help, the parsers' `error` calls in `cli/` escaping each listed word with `quoted`'s rule but no quotes
+- origin: code and UX reviews of close-spec-gaps, 2026-12-02 (seen in passing, and F-01's last bullet)
+- why: close-spec-gaps made every message of `tq` that names a typed value escape its control characters (`quoted`), but the command-line parser's own `unrecognized arguments: <words>` line (`tq purge --ye 1`, `tq add`'s `unrecognized arguments:` at `cli/capture_parsers.py:141`) lists the words as given, so `tq list $'\x1b[2J'` still sends an escape sequence to the terminal; the spec now says the parser's own wording keeps its form, so escaping them needs a spec sentence and a scenario; and argparse's `argument --done: ignored explicit argument "don't"` (`tq list --done="don't"`, any store-true option given a value) quotes with `%r`, double quotes for an apostrophe (code review rerun of close-spec-gaps, F-01); a `cli/` override of the parser's `error` could route both through `quoted`
+- added: 2026-12-02
+- closed: change 2026-12-02-polish-task-id-form
+- commits: f93b586b9fcd3307ed2f3958976874ad15d15827
+- date: 2026-12-02
 
 ### B-103 Start-up of `tq watch --once` is above RK-01's 45 ms trigger: re-measure the installed command and decide
 - kind: decision
