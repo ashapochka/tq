@@ -417,6 +417,7 @@ a302342981e79a0a5,2026-12-02,close-spec-gaps,test-engineer,B-69 B-102,1.2,,tests
 a39f532dea7967d4b,2026-12-02,close-spec-gaps,prompt-auditor,,,F-01:major F-02:major F-03:minor,,yes
 a52c76777c362338a,2026-12-02,close-spec-gaps,solution-architect,B-69 B-102,,F-01:minor,,yes
 a5b9eeaaff00d89c5,2026-12-02,close-spec-gaps,test-engineer,B-102,1.4,F-01:minor,tests/features/program_help.feature tests/support/steps_command_line.py tests/unit/domain/due/test_parse_due.py tests/unit/domain/test_quoting.py tests/unit/domain/test_task_ids.py tests/unit/test_service.py,yes
+a5e3e3a84399686a6,2026-12-02,check-hook-startup,code-reviewer,B-103,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 a6c2a06901dc2b33a,2026-12-02,close-spec-gaps,software-engineer,B-102,4.3,,src/tq/render/hints.py,yes
 a7aa2c3a8fd556d15,2026-12-02,close-spec-gaps,test-engineer,B-102,1,,tests/features/failure_reporting.feature,yes
 a868883306e322a37,2026-12-02,close-spec-gaps,test-engineer,B-102,1,F-01:major,tests/support/steps_common.py tests/support/steps_priority.py tests/unit/cli/test_prompts.py tests/unit/test_cli.py tests/unit/test_cli_failures.py,yes

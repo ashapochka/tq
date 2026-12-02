@@ -103,7 +103,7 @@ has not been confirmed says "assumed".
 - artifact: the command-line program
 - environment: WSL, warm file cache
 - response: the output appears without a noticeable pause
-- measure: start-up of about 50 ms or less (assumed target; measured 28 to 43 ms, B-07; `tq list` on an empty database, installed command, 50 runs: median 31 ms and p95 33 to 38 ms before route-external-reads-through-storage, median 37 ms and p95 40 to 43 ms after it, the configuration read at every start, ADR-22; ADR-14's spike, 2026-11-29: `tq list` median 37.7 and 38.3 ms, p95 40.3 and 40.4 ms; the prompt hook `tq watch --once` with nothing due, 20 tasks, installed from add-task-notifications: median 37.8 and 37.9 ms, p95 40.5 and 40.7 ms)
+- measure: start-up of about 50 ms or less (assumed target; measured 28 to 43 ms, B-07; `tq list` on an empty database, installed command, 50 runs: median 31 ms and p95 33 to 38 ms before route-external-reads-through-storage, median 37 ms and p95 40 to 43 ms after it, the configuration read at every start, ADR-22; ADR-14's spike, 2026-11-29: `tq list` median 37.7 and 38.3 ms, p95 40.3 and 40.4 ms; the prompt hook `tq watch --once` with nothing due, 20 tasks, installed from add-task-notifications: median 37.8 and 37.9 ms, p95 40.5 and 40.7 ms; check-hook-startup, 2026-12-02, installed from 79bde9f, 20 tasks, 20 warm-up runs: `watch --once` median 42.8 to 44.3 ms over 4 rounds of 50, p95 47.0 to 47.5 ms; `tq list`, 5 tasks: median 39.6 ms, p95 41.0 ms)
 - rating: M/M
 - origin: add-task-command, flexible-due-input
 
