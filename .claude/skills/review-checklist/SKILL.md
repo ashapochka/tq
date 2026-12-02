@@ -43,6 +43,7 @@ names, comments that say what instead of why, and functions doing two jobs.
 ## Rules and security
 
 - Quote any project rule the diff breaks that no test checks.
+- A lint or type-check suppression without a written reason (L-11).
 - Untrusted input reaching paths, shell, SQL or the terminal unchecked.
 
 ## Docs

@@ -57,10 +57,8 @@ Name the ones you read in the report's first line (How to report).
 
 - `decision-violation`: code contradicts an accepted ADR. Quote both.
 - `rule-violation`: code contradicts a convention that no test checks, such as the
-  conventions' design-judgment rules. Quote the rule. Yours are the conventions about
-  structure across modules (layers, module size, where things live, decisions); one about
-  code inside a module (names, comments, tests, error wording) belongs to the code
-  reviewer.
+  conventions' design-judgment rules. Quote the rule. Report the rules that are yours by
+  `findings-format` (Rule findings by scope).
 - `layer-leak`: a concern crosses a boundary in a way the import tests cannot see, such as
   exception types, data shapes or documented contracts of one layer that name another
   layer's internals.
@@ -80,12 +78,8 @@ Name the ones you read in the report's first line (How to report).
 
 - **review**: the scope is a change or a revision range. Review its diff against the ADRs
   and rules, widening only as `diff-first-reading` says. After the first line, say whether
-  the change is consistent with the accepted decisions. Then weigh the change against the quality scenarios its
-  changed files touch, as `architecture-evaluation` says (only those scenarios: a review
-  does not rebuild the utility tree): name each sensitivity or trade-off point the change
-  creates or moves, and give each risk that outlives the change as a proposed register
-  entry (`risk-assessment`), or say there is none. Say whether the change affects a
-  register entry whose status is not closed or realized.
+  the change is consistent with the accepted decisions. Then weigh the change as
+  `architecture-evaluation` says (In a change review).
 - **audit**: the scope is the whole application. Start from the candidates, then read widely.
   Add a health table after the findings: one row per dimension (layering, module and function
   size, abstraction discipline, error and boundary contracts, decision-log currency, rules

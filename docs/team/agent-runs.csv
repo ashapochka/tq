@@ -438,7 +438,8 @@ afffb602a1dd11be0,2026-12-01,polish-cli-wording,test-engineer,claude-sonnet-5-5,
 fcac42b9-f89f-4d55-beb0-c2127fffd51e,2026-12-01,session,lead,claude-opus-5-5,high,250,568,0,602057,45332061,222844,0,18.342020
 2fa8304f-dbc3-41ee-9462-c249764f4ff7,2026-12-02,session,lead,claude-opus-5-5,high,148,330,0,296645,33985111,120032,0,11.572142
 353ca562-859f-47ad-832b-799d9c19dbcd,2026-12-02,session,lead,claude-opus-5-5,high,83,186,0,171555,11135120,70021,0,5.000628
-79bf5d1d-d523-422a-85c4-6bf04667e3e5,2026-12-02,session,lead,claude-opus-5-5,high,212,486,0,631248,47728948,165019,0,17.898098
+5501cce1-0d45-484c-9b4d-791d6a1b553d,2026-12-02,session,lead,claude-opus-5-5,high,121,274,0,267938,24491554,111674,0,9.276391
+79bf5d1d-d523-422a-85c4-6bf04667e3e5,2026-12-02,session,lead,claude-opus-5-5,high,229,522,0,643998,50498719,171356,0,18.680936
 92c4cae1-ddac-4b39-9c8a-84d89b2cd5b7,2026-12-02,session,lead,claude-opus-5-5,high,455,1090,0,802919,184326703,322647,0,49.745993
 a05c30b1b5263788c,2026-12-02,split-due-expressions,test-engineer,claude-sonnet-5-5,low,11,22,51014,0,392326,7127,0,0.238082
 a0b83b1ab4d41da78,2026-12-02,adhoc,spec-reviewer,claude-opus-5-5,medium,7,14,104161,0,284451,17277,0,0.923291
@@ -459,6 +460,7 @@ a23e94a9f500071ca,2026-12-02,split-due-expressions,spec-reviewer,claude-opus-5-5
 a24d0bfd38fa7c24b,2026-12-02,close-spec-gaps,test-engineer,claude-sonnet-5-5,low,13,28,49864,0,454567,7618,0,0.246353
 a256a4095352a20eb,2026-12-02,speed-up-qa,software-engineer,claude-sonnet-5-5,medium,18,38,40954,0,577387,10911,0,0.269310
 a25e097a7e32f0568,2026-12-02,close-spec-review-findings,code-reviewer,claude-opus-5-5,high,16,36,56260,0,603850,8920,0,0.580614
+a265d6d1116387b11,2026-12-02,lessons-into-skills,solution-architect,claude-opus-5-5,medium,14,32,106829,0,1052012,27512,0,1.294915
 a27533aab0f4cabf9,2026-12-02,adhoc,general-purpose,claude-sonnet-5-5,medium,4,8,44766,0,109058,4282,0,0.165657
 a2a1cb1d54dc6e081,2026-12-02,choose-notification-channel,stack-evaluator,claude-opus-5-5,high,14,30,64906,0,565755,24619,0,0.930181
 a2d57040edb199d68,2026-12-02,speed-up-qa,qa-engineer,claude-haiku-5-5,high,10,22,68361,0,392910,16963,0,0.020958
@@ -469,6 +471,7 @@ a3219ab72662d7813,2026-12-02,build-notifier,prompt-auditor,claude-opus-5-5,high,
 a3250b64f54573da5,2026-12-02,build-notifier,software-engineer,claude-sonnet-5-5,medium,16,34,64166,0,841770,17192,0,0.416580
 a34c5af51f9c1411b,2026-12-02,speed-up-qa,code-reviewer,claude-opus-5-5,high,6,14,68270,0,255620,5054,0,0.493610
 a375afa7f649fdcfb,2026-12-02,build-notifier,code-reviewer,claude-opus-5-5,high,12,26,69614,0,637918,16504,0,0.805838
+a37f4980c77d0b941,2026-12-02,lessons-into-skills,test-engineer,claude-sonnet-5-5,low,13,28,35538,0,349099,7158,0,0.195391
 a39f532dea7967d4b,2026-12-02,close-spec-gaps,prompt-auditor,claude-opus-5-5,high,19,42,50234,0,654524,12771,0,0.637663
 a3b28272161843305,2026-12-02,speed-up-qa,prompt-auditor,claude-opus-5-5,high,7,16,36166,0,156980,3871,0,0.289710
 a3c821867a8d259af,2026-12-02,build-notifier,test-engineer,claude-sonnet-5-5,low,14,30,75826,0,786647,35437,0,0.622660
@@ -489,12 +492,14 @@ a63f17d8a73b31d59,2026-12-02,polish-task-id-form,software-engineer,claude-sonnet
 a65a84cf665ddf5b9,2026-12-02,polish-task-id-form,qa-engineer,claude-haiku-5-5,high,35,72,195782,0,2122294,31486,0,0.061446
 a6c2a06901dc2b33a,2026-12-02,close-spec-gaps,software-engineer,claude-sonnet-5-5,medium,5,10,17539,0,76402,1533,0,0.066838
 a6d0a6323c91817ef,2026-12-02,polish-task-id-form,test-engineer,claude-sonnet-5-5,low,24,50,58254,0,1042639,13837,0,0.388369
+a6dbd75fc76cf2db2,2026-12-02,lessons-into-skills,prompt-auditor,claude-opus-5-5,high,7,16,32248,0,161962,5617,0,0.306036
 a72b01e97f908ba7e,2026-12-02,speed-up-qa,test-engineer,claude-sonnet-5-5,low,5,12,22249,0,73570,2361,0,0.086614
 a749f7ed663f0c245,2026-12-02,polish-task-id-form,prompt-auditor,claude-opus-5-5,high,15,34,47545,0,483655,11367,0,0.561932
 a78e52d14f6dd95ef,2026-12-02,build-notifier,test-engineer,claude-sonnet-5-5,low,5,12,22964,0,76674,1863,0,0.083731
 a7aa2c3a8fd556d15,2026-12-02,close-spec-gaps,test-engineer,claude-sonnet-5-5,low,6,14,10703,0,79579,1219,0,0.046933
 a7b570f3cefc04a12,2026-12-02,build-notifier,test-engineer,claude-sonnet-5-5,low,26,54,82365,0,1517820,24551,0,0.603313
 a7ffa2a800e72845b,2026-12-02,speed-up-qa,software-engineer,claude-sonnet-5-5,medium,7,14,19705,0,122364,3466,0,0.096187
+a83ae501eb44b56f6,2026-12-02,lessons-into-skills,code-reviewer,claude-opus-5-5,high,5,12,33932,0,100482,7009,0,0.329984
 a868883306e322a37,2026-12-02,close-spec-gaps,test-engineer,claude-sonnet-5-5,low,8,18,20448,0,158227,4757,0,0.114549
 a8dc34336e4d6bab7,2026-12-02,speed-up-qa,test-engineer,claude-sonnet-5-5,low,3,6,14655,0,27758,613,0,0.045555
 a94ab34e52b70117f,2026-12-02,build-notifier,software-engineer,claude-sonnet-5-5,medium,21,46,60947,0,959418,15318,0,0.401581
@@ -510,6 +515,7 @@ aa5d9fa0882b9cbfa,2026-12-02,close-spec-review-findings,qa-engineer,claude-haiku
 aa7621e9c446bd366,2026-12-02,close-spec-gaps,qa-engineer,claude-haiku-5-5,high,28,58,191161,0,1790190,27291,0,0.055448
 aab7a7f2676b69f96,2026-12-02,split-due-expressions,test-engineer,claude-sonnet-5-5,low,15,32,76587,0,763030,19029,0,0.458124
 aab963ef1e7634175,2026-12-02,polish-task-id-form,spec-reviewer,claude-opus-5-5,medium,4,10,34724,0,62736,8351,0,0.353227
+aad69e480e2e50aee,2026-12-02,lessons-into-skills,test-engineer,claude-sonnet-5-5,low,9,20,24918,0,173659,3250,0,0.112201
 ab0913532a6f65a21,2026-12-02,polish-task-id-form,code-reviewer,claude-opus-5-5,high,11,28,52296,0,375472,13367,0,0.604026
 ab27163e203653b35,2026-12-02,speed-up-qa,test-engineer,claude-sonnet-5-5,low,26,54,128963,0,2235932,47422,0,1.020329
 ab84abec605e3a031,2026-12-02,speed-up-qa,code-reviewer,claude-opus-5-5,high,14,30,131441,0,1219531,22314,0,1.347511
@@ -526,6 +532,8 @@ ac557bb57581e3bd9,2026-12-02,build-notifier,software-engineer,claude-sonnet-5-5,
 ac8949e4aaf384d98,2026-12-02,close-spec-review-findings,test-engineer,claude-sonnet-5-5,low,5,10,19901,0,71674,1578,0,0.072720
 ad0f869bb807120d1,2026-12-02,build-notifier,qa-engineer,claude-haiku-5-5,high,8,16,44266,0,232503,5811,0,0.010765
 ad4c3f8bd26d8fb98,2026-12-02,choose-notification-channel,code-reviewer,claude-opus-5-5,high,12,24,53988,0,486878,19369,0,0.754792
+ad953313019e5b748,2026-12-02,lessons-into-skills,code-reviewer,claude-opus-5-5,high,8,18,84635,0,410496,11337,0,0.732086
+addbfaf5110e63b34,2026-12-02,lessons-into-skills,qa-engineer,claude-haiku-5-5,high,6,12,62271,0,197780,5050,0,0.012288
 adf2395bb4d641059,2026-12-02,build-notifier,test-engineer,claude-sonnet-5-5,low,3,6,23293,0,35899,1361,0,0.075444
 ae09dafd023d37f24,2026-12-02,polish-task-id-form,solution-architect,claude-opus-5-5,medium,8,20,76472,0,404466,12179,0,0.706913
 ae0d7049d6b399e83,2026-12-02,close-spec-review-findings,test-engineer,claude-sonnet-5-5,low,20,42,64986,0,992989,12727,0,0.389118
@@ -535,10 +543,12 @@ ae59eef9e059c5aad,2026-12-02,close-spec-review-findings,test-engineer,claude-son
 ae8fd877f79467bb4,2026-12-02,speed-up-qa,prompt-auditor,claude-opus-5-5,high,19,40,75301,0,902132,16082,0,0.878731
 aeb5d919a148d701d,2026-12-02,polish-task-id-form,ux-reviewer,claude-opus-5-5,medium,4,10,54112,0,103609,5305,0,0.397422
 af15d7fc4da733361,2026-12-02,split-due-expressions,prompt-auditor,claude-opus-5-5,high,9,20,39128,0,233248,10917,0,0.460710
+af184dcaad48d4a6d,2026-12-02,lessons-into-skills,prompt-auditor,claude-opus-5-5,high,17,38,106955,0,1291947,22721,0,1.247736
 af2e50a2b2faacecf,2026-12-02,close-spec-gaps,code-reviewer,claude-opus-5-5,high,16,38,61654,0,720870,12860,0,0.709796
 af4fd2b9271206bb5,2026-12-02,split-due-expressions,test-engineer,claude-sonnet-5-5,low,4,10,15880,0,42225,1138,0,0.055322
 af58f183864d81d86,2026-12-02,polish-task-id-form,test-engineer,claude-sonnet-5-5,low,5,12,23084,0,71322,3403,0,0.098896
 af8af0466682cc7b9,2026-12-02,speed-up-qa,solution-architect,claude-opus-5-5,medium,13,30,79948,0,645784,19569,0,0.920397
 af9daad068d1ddc38,2026-12-02,split-due-expressions,code-reviewer,claude-opus-5-5,high,18,40,85945,0,1184185,15018,0,0.967082
 afd8342febb91b79d,2026-12-02,close-spec-review-findings,test-engineer,claude-sonnet-5-5,low,17,36,53955,0,666251,11601,0,0.317595
+afe04e7fa5166173c,2026-12-02,lessons-into-skills,test-engineer,claude-sonnet-5-5,low,17,36,61660,0,802184,12861,0,0.363050
 fc48749a-198d-465c-822d-f11bb38c6c02,2026-12-02,session,lead,claude-opus-5-5,high,36,76,0,117016,3097159,31634,0,2.188544

@@ -79,9 +79,5 @@ an upgrade changes its schema, even `tq list`.
 
 ## Lessons learned
 
-- Tests must not depend on the machine's time zone or data directory;
-  fixtures pin `TZ` and `XDG_DATA_HOME`.
-- A scenario whose THEN only says something is absent passes before the code
-  exists. Make it red for the right reason by adding a positive expectation.
-- No `# type: ignore` or lint suppression without a written reason.
-- Do not narrow, drop or defer specified behavior to make a task fit; raise it.
+What the team learned lives in the skills that apply it; its evidence is in
+`docs/team/lessons.md` (ADR-20, ADR-30).

@@ -437,3 +437,13 @@ One entry per QA run, oldest first. Heading shape:
 - observations: none in the QA lane. The proposal's first real notice, and its checks of the hook's input and the activity file, are planned for the G2 demo (its Assumptions); they need the user's bot and check, so they are not testable by the QA engineer before then.
 - not tried: the notifier's commands (`send`, `watch`, `stop`, `hook`, `init`), the secret file's checks, the `Notification` hook's input and the watchdog's pings and pause. The runner has no scenario or directive for them, the proposal names the G2 demo for the live checks, and the brief asked for no exploration.
 
+## R-40 2026-12-02 | trigger: lessons-into-skills (procedure lessons moved into core skills, the new team-retro skill, the lessons record's check and ADR-30; team tooling and docs, no product change; not yet committed; backlog item served: B-107) | commit: working-tree
+- scope: confirmation run. `git status --short -- src tests/e2e qa scripts/qa_run.py scripts/qa_lib README.md` prints nothing: no change to the product, its tests, the QA runner, its library or the README. The proposal of `openspec/changes/lessons-into-skills/` (What Changes, Capabilities: none added or modified, Impact, Assumptions) was read; the design and tasks were not, since the brief named no gap in them.
+- scripted pass (qa-start, change lessons-into-skills): 3 scenarios, 3 passed, 0 known, 0 failed, 0 fixed? in 0 s. Selection: smoke only, because every changed path maps to no area in `qa/areas.json` (`.claude/`, `docs/`, `tests/unit/test_team_docs.py`, `BACKLOG.md`, `PLAN.md`, `CLAUDE.md`, `openspec/changes/`). The slow set was left out (QA-153, QA-127): no change selects real-clock, and this change does not touch the runner's clock.
+- gaps covered: none (the brief named none and asked for no open exploration). The proposal says `tq`, its specs and its code do not change, so there is no `tq` behavior for a scenario to pin down.
+- added: none. No scenario fits skill text that changes no `tq` behavior, and the brief asked for none.
+- results: no FAIL or FIXED? to explain. The whole pack was not run in this pass, as the brief asked.
+- defects: none new; no defect changed. `--check-defects`: 0 open, 0 blocking.
+- observations: none in the QA lane.
+- not tried: the moved rules as the agents apply them (agent behavior is not reachable through `tq`); the new `team-retro` skill and the lessons record's check in `tests/unit/test_team_docs.py` (not product areas, and QA may not read or run the tests).
+

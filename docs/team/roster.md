@@ -33,7 +33,7 @@ report with a `work-record`, which the agent costs script's `harvest` collects (
 
 | Role | Skills |
 |---|---|
-| Lead | `change-lifecycle`, `spec-writing`, `tdd-red-green`, `review-checklist`, `mutation-spot-check`, `findings-format`, `docs-sync`, `effort-estimation`, `risk-assessment` |
+| Lead | `change-lifecycle`, `team-retro`, `spec-writing`, `tdd-red-green`, `review-checklist`, `mutation-spot-check`, `findings-format`, `docs-sync`, `effort-estimation`, `risk-assessment` |
 | `test-engineer` | `tdd-red-green`, `findings-format`, `work-record` |
 | `software-engineer` | `tdd-red-green`, `review-checklist`, `findings-format`, `work-record` |
 | `ux-reviewer` | `findings-format`, `cli-ux-heuristics`, `diff-first-reading`, `work-record` |
@@ -90,14 +90,14 @@ produces it. The Lead (main session) is set by the user; today opus / high.
 
 - A checker's default tier is never below a maker's. The makers stay on sonnet (never
   above, by the user's decision of 2026-11-27); a move that puts a checker below a maker
-  is escalated. The `test-engineer` runs on sonnet / low, below the retro rules'
-  medium floor: the user's decision at the grooming after R-04 (2026-11-28), in place of
+  is escalated. The `test-engineer` runs on sonnet / low, below the medium floor
+  of the retro's tier rules (`team-retro`, One step): the user's decision at the grooming after R-04 (2026-11-28), in place of
   a move to haiku, confirmed at R-05. The `qa-engineer` is the one user-approved exception: sonnet at the G1 of
   add-team-lifecycle, confirmed at R-01; haiku from the grooming after R-03 (the user's
   decision of 2026-11-27, an experiment below the makers), confirmed at R-04.
 - Every checker except the `qa-engineer` defaults to opus or above: reviewers stay on the
   stronger models (the user's decision at the G1 of speed-up-change-turnaround,
-  2026-11-27). The QA engineer's sonnet tier is the approved exception above.
+  2026-11-27). The QA engineer's tier is the approved exception above.
 - No agent defaults to fable; fable is a per-spawn raise for the cases above.
 - Raise effort before the model; lower the model only after effort.
 - A maker still red after two gate loops on one task group is rerun one step up (effort,
@@ -107,23 +107,8 @@ produces it. The Lead (main session) is set by the user; today opus / high.
 
 ## Retro rules
 
-When the retro is due (`change-lifecycle`, Rituals: 8 or more archived changes not listed in `.retro`), the Lead runs it (see the skill) over the cost
-ledger `agent-runs.csv` and the changes' `acceptance.md` files:
-
-- **Down one step on trial** for 2 changes when the agent ran in at least 2 changes of
-  the window, had at least 1 accepted finding, every accepted finding was rated minor,
-  and nothing escaped it. A window with no evidence moves nothing.
-- **Up one step** when a blocker or major defect escaped an agent: found later by
-  QA, the user or another reviewer in its lane.
-- **Revert a trial** when an escape is attributed to it during the trial.
-- **An escape for a maker** is a defect in its lane found after G2, by QA or the user. A
-  finding during BUILD or VERIFY is the designed check on a maker, not an escape (the user's
-  decision at retro R-02, 2026-11-27).
-- **One step** is one effort level (low, medium, high, xhigh, max); when effort would go
-  below medium or above xhigh, the model moves one tier instead and effort returns to high.
-- Changes inside the guardrails are made and reported in the next G2; anything
-  outside them is escalated to the user.
-
+The retro (the `team-retro` skill, `.claude/skills/team-retro/SKILL.md`) moves tiers by its
+tier rules, within the guardrails above; anything outside them is escalated to the user.
 Costs are API list-price equivalents from `prices.json`, not a bill.
 
 ## Standing authorizations

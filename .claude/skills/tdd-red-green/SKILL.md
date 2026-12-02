@@ -20,6 +20,11 @@ description: The test-first loop - write the test, see it fail for the right rea
 
 - Never edit a scenario or a feature file to make a test pass. If the contract looks
   wrong, stop and raise it.
+- Do not narrow, drop or defer specified behavior to make a task fit; raise it (L-12).
+- A test is hermetic: it pins every input from its environment that the code reads, such
+  as the time zone, the data and configuration folders and the clock, so it passes on any
+  machine; the project's testing rules name them (L-10).
+- No lint or type-check suppression without a written reason (L-11).
 - An assertion must be able to fail: no `or True`, no expectation computed from the
   constant under test, no patch of a name the code does not look up.
 - A test that passes before the code exists is acceptable only as a boundary guard,

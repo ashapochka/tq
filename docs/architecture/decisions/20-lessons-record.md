@@ -113,6 +113,10 @@ design or an ADR.
 
 ## Consequences
 
+- Point 1 and the fitness test amended by ADR-30 (lessons-into-skills, 2026-12-02): an
+  applied lesson's rule lives in a core skill, unless the user's authority, a check or an
+  always-on safety rule holds it.
+
 **Easier:**
 - A copied core brings its lessons, with the evidence and a list of what the new adapter must
   recreate.

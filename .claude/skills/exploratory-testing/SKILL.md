@@ -17,6 +17,12 @@ has them. Otherwise write one sentence before exploring: "Explore <area> with
 <resources> to discover <risks>." Areas come from what changed; risks from those classes
 and the heuristics below. Keep the charter's scope; note other ideas for later.
 
+## Scope of a run
+
+Cover the gaps your brief names, each with a scenario or a pinned failure. Explore beyond
+them only when the brief asks for exploration: open exploration on the cheapest tier is
+too slow and too loose (L-52).
+
 ## Heuristics for corner cases
 
 - **Boundaries**: zero, one, the limit, the limit plus one, very long, very large.

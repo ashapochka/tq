@@ -1,8 +1,8 @@
 # Team lessons
 
 What the agent team has learned, why, and where each lesson is applied (ADR-20). This file
-holds the reason and the evidence; the rule itself lives where it is applied, and an entry
-points there without copying it. It is part of the team core and travels with it: on a new
+holds the reason and the evidence; the rule itself lives in a core skill, or where the
+`outside skills` field says (ADR-30), and an entry points there without copying it. It is part of the team core and travels with it: on a new
 project, each `adapter` line is a step for the new adapter, and that project's first retro
 reviews every entry, because the evidence comes from here.
 
@@ -14,13 +14,22 @@ Format, checked by `tests/unit/test_team_docs.py`:
   - `status`: `applied`, `trial until R-nn`, or `retired at R-nn: <reason>`;
   - `since`: `YYYY-MM-DD, <source>` (a retro ID, a gate of a named change, or `inherited`);
   - `evidence`: figures or quotes with where they come from, readable without the retro log;
+  - `outside skills` (optional): `<reason>: <why, one sentence>`, the reason one of
+    `authority` (a tier, guardrail or standing authorization the user decided; the entry
+    names `docs/team/roster.md` as a core place), `enforced` (a test, guard, hook or
+    machine-read configuration refuses a violation; the why names that file's existing path
+    in backticks, and it is not a Markdown file)
+    or `always-on` (the rule must hold on every call, before any skill loads; the entry
+    names the project instructions as an adapter place);
   - `applied in`: one sub-item per place, `core: <path> (<part>)` or
     `adapter: <path> (<part>); on a new project: <how to reproduce it, and measure it>`.
+- An applied or trial entry names a core skill (`.claude/skills/<name>/SKILL.md`) in
+  `applied in`, or gives `outside skills`, not both; a retired entry needs neither.
 - An entry is added when the Lead acts on a retro observation, when the user corrects or
   sets the workflow (in the same turn, or right after the check of an open run that guards
   the file: a maker's fingerprint check or `qa-end`; and by that change's CLOSE at the latest), and for every practice
   a change introduces (as a trial). Tier moves, architecture decisions and product behavior
-  are not entries. The retro reviews every trial that is due (`change-lifecycle`, LEARN).
+  are not entries. The retro reviews every trial that is due (`team-retro`).
 
 ## L-01 Start each change in a fresh Lead session
 - kind: lesson
@@ -44,6 +53,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - status: applied
 - since: 2026-11-26, the user at add-team-lifecycle; confirmed at R-01
 - evidence: the user's principle: the Lead, the reviewers and the architect judge and control, so they run on opus; the builders and QA do the daily work on sonnet; makers never go above sonnet
+- outside skills: authority: the user's decision on the tiers of checkers and makers; the roster records it, and `tests/unit/test_team_docs.py` keeps the roster equal to the agent files
 - applied in:
   - core: `docs/team/roster.md` (Tiers, Guardrails)
 
@@ -52,6 +62,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - status: applied
 - since: 2026-11-27, the G1 of speed-up-change-turnaround
 - evidence: the rule decided R-02's escalation (a UX reviewer trial one step down would have moved a reviewer from opus to sonnet, saving about 0.15 USD per change) but was written in no file; the user made it a guardrail: every checker except the QA engineer defaults to opus or above
+- outside skills: authority: the user's decision on the reviewers' models; the roster records it, and `tests/unit/test_team_docs.py` keeps the roster equal to the agent files
 - applied in:
   - core: `docs/team/roster.md` (Guardrails)
 
@@ -60,6 +71,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - status: applied
 - since: 2026-11-26, the user after add-team-lifecycle and fix-database-errors
 - evidence: a decision draft on fable cost 4.16 USD and a code review on fable 3.62 USD, against about 0.6 and 0.9 on opus, and the user judged they added too little ("opus is enough"); fable stays a per-spawn raise for the architect's audit only
+- outside skills: authority: the user's decision on fable for code review and decision drafts; the roster records it, and `tests/unit/test_team_docs.py` keeps the roster equal to the agent files
 - applied in:
   - core: `docs/team/roster.md` (Tiers, Guardrails)
 
@@ -68,6 +80,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - status: applied
 - since: 2026-11-26, the first stack evaluation
 - evidence: its one run at medium effort mis-added the totals of its own scoring table
+- outside skills: authority: the user's decision on the stack evaluator's effort; the roster records it, and `tests/unit/test_team_docs.py` keeps the roster equal to the agent files
 - applied in:
   - core: `docs/team/roster.md` (Tiers)
 
@@ -77,7 +90,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - since: 2026-11-27, R-02
 - evidence: the user's answer at R-02: a finding during build or verify is the designed check on a maker, not an escape; only a defect in its lane found after G2, by QA or the user, counts against its tier
 - applied in:
-  - core: `docs/team/roster.md` (Retro rules)
+  - core: `.claude/skills/team-retro/SKILL.md` (Tier rules: an escape for a maker)
 
 ## L-08 Give a decision draft a reading list
 - kind: lesson
@@ -85,6 +98,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - since: 2026-11-26, add-team-lifecycle
 - evidence: an architect decision draft with no reading list took 66 tool calls; with a list of the files the question names, the decisions it extends and the quality drivers, the draft of ADR-20 took 22
 - applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting agents: a decision draft's brief gives a reading list)
   - adapter: `.claude/commands/architect.md` (step 3, decide); on a new project: the command that starts the architect's decide mode passes the same reading list
 
 ## L-09 A scenario whose outcome only says something is absent passes before the code exists
@@ -94,7 +108,6 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - evidence: such a test is green before any code is written, so it proves nothing; adding one positive expectation makes it fail for the right reason
 - applied in:
   - core: `.claude/skills/spec-writing/SKILL.md` (outcomes)
-  - adapter: `CLAUDE.md` (Lessons learned); on a new project: keep the line in the project instructions
 
 ## L-10 Tests pin the time zone and the data directory
 - kind: lesson
@@ -102,6 +115,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - since: 2026-11-24, inherited
 - evidence: tests that read the machine's time zone or data directory passed on one machine and failed on another, and could touch the user's real data
 - applied in:
+  - core: `.claude/skills/tdd-red-green/SKILL.md` (Rules: a test is hermetic)
   - adapter: `.claude/rules/testing.md` (hermetic tests); on a new project: fixtures pin every environment input the product reads
 
 ## L-11 No lint or type suppression without a written reason
@@ -110,7 +124,8 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - since: 2026-11-24, inherited
 - evidence: an unexplained suppression hides a real error and cannot be reviewed later
 - applied in:
-  - adapter: `CLAUDE.md` (Lessons learned); on a new project: keep the line in the project instructions
+  - core: `.claude/skills/tdd-red-green/SKILL.md` (Rules: no suppression without a written reason)
+  - core: `.claude/skills/review-checklist/SKILL.md` (Rules and security: a suppression without a reason)
 
 ## L-12 Do not narrow specified behavior to make a task fit; raise it
 - kind: lesson
@@ -118,7 +133,8 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - since: 2026-11-24, inherited
 - evidence: dropping or deferring part of a scenario silently changes the contract the user approved
 - applied in:
-  - adapter: `CLAUDE.md` (Lessons learned); on a new project: keep the line in the project instructions
+  - core: `.claude/skills/tdd-red-green/SKILL.md` (Rules: do not narrow specified behavior)
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (BUILD: do not narrow specified behavior)
 
 ## L-13 A maker's lane includes moving and deleting its own files
 - kind: lesson
@@ -126,6 +142,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - since: 2026-11-27, split-cli-service-store
 - evidence: the maker guard refused moves and deletes, so a module split stopped until the user deleted the old file by hand
 - applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (BUILD step 1: a maker may move and delete files in its own lane)
   - adapter: `docs/team/profile.md` (Paths: guard roles, the maker guard's Bash modes); on a new project: the maker guard allows moving and deleting files whose every path is inside the running maker's lane
 
 ## L-14 Reviews start from the diff
@@ -182,7 +199,8 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - since: 2026-11-27, the proposal of speed-up-change-turnaround
 - evidence: the user: "remember my intent to shape a reusable team step by step, so make sure the lessons learnt, best practices, and workflow corrections are properly recorded to be reproduced"; before this, two lessons and one user rule were in no core file
 - applied in:
-  - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting a change, CLOSE, LEARN)
+  - core: `.claude/skills/team-retro/SKILL.md` (Steps, step 4)
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting a change: a correction's rule written into its skill; CLOSE step 4)
   - core: `docs/team/lessons.md`
 
 ## L-20 A guard asks only when the action is really risky
@@ -218,6 +236,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - since: 2026-11-27, speed-up-change-turnaround
 - evidence: R-02 saw one stale-rule finding reported by both; the code reviewer keeps rules about code inside a module, the architect rules about structure across modules, and the code reviewer keeps both when no architecture review runs; baseline for R-03: duplicate findings per change (R-02: 1 in 4 changes); R-03: no finding was reported by both in the two changes where both reviewed code (settle-add-and-due-behavior, route-external-reads-through-storage); the one duplicate in the window was between the code reviewer and the prompt audit (add-architecture-method-skills, ADR-21 rule 3), outside this split; confirmed
 - applied in:
+  - core: `.claude/skills/findings-format/SKILL.md` (Rule findings by scope)
   - core: `.claude/agents/code-reviewer.md` (rule-violation)
   - core: `.claude/agents/solution-architect.md` (What you read first: the lane; rule-violation)
 
@@ -235,6 +254,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - since: 2026-11-27, the G2 of speed-up-change-turnaround
 - evidence: the Lead numbered groups added during the build 1b and 3b; the work-record grammar reads only numbers joined by dots, so 4 of 11 agent runs lost their task link in the work records (their cost stayed in the ledger)
 - applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (PROPOSE step 3: groups and tasks numbered with plain numbers)
   - adapter: `openspec/config.yaml` (tasks rules); on a new project: the tasks template numbers groups and tasks with plain numbers, matching the work-record grammar
 
 ## L-26 Interview the user when the intent really needs clarifying
@@ -252,6 +272,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - since: 2026-11-27, the G1 of add-architecture-method-skills
 - evidence: the user at G1: "make a change to use architecture evaluation and risk assessment skills for architect's reviews as well as decide and audit"; retro R-02 had kept every method skill out of `review` so that a routine review would not grow; a review now reads the evaluation and risk-assessment skills (not views or design), so a change's effect on the quality scenarios and its lasting risks are judged when the change is made, not only at the next audit
 - applied in:
+  - core: `.claude/skills/architecture-evaluation/SKILL.md` (In a change review)
   - core: `.claude/agents/solution-architect.md` (Method skills by mode; Modes, review)
   - adapter: `.claude/commands/architect.md` (step 5, register entries from a review or an audit); on a new project: the command writes accepted register entries from reviews as well as audits
 
@@ -270,6 +291,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - status: applied
 - since: 2026-11-27, the G1 of add-architecture-method-skills
 - evidence: retro R-02 kept the architecture method skills out of the frontmatter so that every run would not load them; the user then added evaluation and risk assessment to reviews (L-27); at R-03, compare the architect's cost per run, taking each run's mode from the acceptance reports' Reviews rows, with the runs before this change (opus / medium, 0.59 USD per run over 9 runs, all modes together), and check that each report's first line names the skills it read; R-03: 6 of the 6 architect runs made under the rule named the skills they read in the first line, matching their Read calls (the one run without it built the rule); per run, decide cost 0.29 and 0.61, audit 1.62, a first review 1.00 and 1.19, a review rerun 0.48 and 0.67 USD: first reviews cost about twice the old 0.59 average, the price of L-27's evaluation and risk reading, which found a major in route-external-reads-through-storage; the per-mode loading keeps views and design out of reviews; confirmed
+- outside skills: enforced: the method-skill tests of `tests/unit/test_team_profile.py` refuse an agent that lists a method skill in its frontmatter
 - applied in:
   - core: `.claude/agents/solution-architect.md` (Method skills by mode)
   - adapter: `tests/unit/test_team_profile.py` (the method-skill tests); on a new project: keep the tests that the agent names its method skills by path, that none has `allowed-tools`, and that no agent's frontmatter lists them
@@ -312,7 +334,8 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - since: 2026-11-27, before route-external-reads-through-storage
 - evidence: the user: "record the backlog grooming and the plan keeping as explicit parts of the workflow (project rituals)"; the grooming of 2026-11-27 (commits f8ed016ec2c38fd4d93003538f2fea4597ddcab5, 68d3efa7cd4f49633220acb9256c7b1c2c30ac1c) dropped 1 item and merged 18 into 6, but it ran from a conversation with no written procedure and no trigger, and its commit left a defect naming a merged item, which a gate run hidden behind a pipe let through; the retro was the only recurring step the lifecycle named
 - applied in:
-  - core: `.claude/skills/change-lifecycle/SKILL.md` (Rituals; LEARN step 7; section 7, GROOM; CLOSE, the closing line)
+  - core: `.claude/skills/team-retro/SKILL.md` (Steps, step 7: a retro ends with a grooming)
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (Rituals; section 7, GROOM; CLOSE, the closing line)
   - core: `docs/team/roster.md` (RASI, backlog grooming and the work plan's order)
   - adapter: `CLAUDE.md` (Workflow, the rituals line); on a new project: the project instructions name the rituals and when the user is asked at a grooming; measure: at each retro, count the groomings run and whether each trigger in the Rituals table fired when due
   - adapter: `PLAN.md` (How the plan is kept); on a new project: the plan points to the Rituals table and section 7
@@ -340,6 +363,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - since: 2026-11-28, the PROPOSE of improve-review-tooling
 - evidence: spec-review reports were returned in chat only, so a declined finding was reported again at every review (B-08) and no review could be read later (B-13); the candidate script's `no-failure-scenario` heuristic flagged 37 of 68 requirements and the reviewer dismissed nearly all, so the user dropped it at PROPOSE; at R-05, count the findings per spec review and how many repeat an earlier declined one; R-05: applied: both whole-spec reviews of 2026-11-28 were saved with their decisions (14 findings, then 6), and the second repeated none of the first's 14, which it read through the saved report; the known-and-accepted list stayed empty, since every finding was deferred into the backlog, not declined
 - applied in:
+  - core: `.claude/skills/spec-writing/SKILL.md` (Reviewing specs: the list of declined findings)
   - core: `.claude/agents/spec-reviewer.md` (the known-and-accepted list in its inputs)
   - adapter: `.claude/commands/spec-review.md` (steps 3 and 4), `openspec/spec-review-accepted.md` (the list) and `docs/reviews/spec-review/` (the reports); on a new project: a list keyed by spec, requirement and category with a quote that a test checks still stands, and one saved report per review with its decisions; measure: repeated findings per review
 
@@ -381,13 +405,14 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - evidence: close-qa-runner-gaps was estimated at 30-75 min from G1 to G2 and had used about 230 min by the end of its fix round; one resumed test-engineer run for a one-line import fix reported 4 tool uses but about 78 minutes of wall time, and the Lead only waited for it; the user asked "what's taking so long this time", then: "make it a rule to keep work of the subagents time boxed, if it takes more than expected, proactively find and try to fix the reason"; the cost ledger records no run durations, so the first time boxes are per-role defaults (10 min for makers and reviewers, 20 for QA, about twice the runs of that change: makers 2-5 min, reviewers 1-6, QA 12); R-04 measured the 51 runs of the four changes from their transcripts' first and last timestamps: test engineer 0.4 to 11.3 min (its larger groups 7 to 11), software engineer 0.9 to 4.2, checkers 0.3 to 6.1, QA 2.3 to 11.9; the one overrun was the stalled 82-min test-engineer run above, before the rule; the test engineer's box became 15 min, the others stay; R-05 measured the four later changes: test engineer 0.6 to 2.9 min, software engineer 6.4, checkers 1.0 to 6.5 on a change's diff, QA 1.4 to 2; the one overrun was a code review of a whole test area (1,637 lines, review-test-suite), 13.5 min against 10, with no hung command or question; a whole-area review or audit now gets the 20-min box, the other figures stay; R-06 measured the eight changes' 127 runs: test engineer median 1.0 min (longest 6.1), software engineer 1.7 (3.2), checkers on a diff medians 0.9 to 2.8 (longest 6.2), QA median 14.1 with two overruns, 23.8 min (add-task-notifications: three loop scenarios waiting on real due times) and about 109 min (improve-qa-runner: open exploration on haiku, L-52); the test engineer's box fell to 10 min like the other makers; QA keeps 20, since L-52 ends open exploration on haiku
 - applied in:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting agents, the time-box rule, which also lists every overrun with its cause in G2, and the per-role figures, set at R-04 to R-06)
-  - core: `.claude/skills/change-lifecycle/SKILL.md` (LEARN step 2: count the overruns per role and set each role's time box)
+  - core: `.claude/skills/team-retro/SKILL.md` (Steps, step 2: count the overruns per role and set each role's time box)
 
 ## L-41 The makers may search read-only through their shell
 - kind: user-correction
 - status: applied
 - since: 2026-11-28, the BUILD of add-workflow-script
 - evidence: this Claude Code version has no Grep or Glob tool, so searching goes through Bash, and the maker guard allowed only the gates, read-only git and moves in the lane, and refused any command holding `|`, `(` or `$`, so a maker could not search at all and read whole files instead; at R-04 the test engineer's runs took 9 to 104 tool calls with 2 to 32 reads; the user: "it looks like test engineer is not permitted to use grep and glob due to bash denied to this agent. This makes the agent inefficient, likely the same is true about software engineer. That should be changed to make them more efficient"; at the G2 of add-workflow-script the Lead had left the QA engineer out (ADR-12, black-box), and the user: "by all means make all agent be able to search efficiently, there is no extra security risk, since all the agents are still the same claude code on my box"; so the QA engineer's shell gets the same one search, and its black-box rule stays an instruction (its Read tool was never hooked); the read-only reviewers have no Bash hook and keep their own search tools
+- outside skills: enforced: the maker guard allows the one read-only search and refuses other commands (`scripts/guard_search.py`)
 - applied in:
   - adapter: `scripts/guard_search.py` and `scripts/guard_makers.py` (the `test-bash` and `code-bash` modes); on a new project: let the maker modes allow one read-only search command (grep, find without actions, ls, cat, head, tail without -f, wc) with shell characters only inside single quotes; measure: tool calls and reads per maker run before and after
   - adapter: `docs/architecture/decisions/19-maker-lanes.md` (the dated amendment); on a new project: the lane decision states that the makers may search
@@ -430,6 +455,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - status: applied
 - since: 2026-11-29, the PROPOSE of fix-red-ids-and-qa-commands
 - evidence: a third time after L-20 and L-43, the real-data guard asked the user about a Lead command that did not run the product (a `python -c` check whose strings began with the product command); each earlier fix narrowed what counts as a run, and the asks kept coming; the user: "I keep asking you to fix this hook so that it does not ask my permission everytime. Can you just create a separate database solely for testing purposes!?"; now a command the guard reads as running the product runs with the data home set to a dedicated test database, and the guard asks only when a command points the data home at the real one or unsets it
+- outside skills: always-on: the real-data rule must hold on every call of every session, before any skill loads
 - applied in:
   - adapter: `CLAUDE.md` (Safety) and `docs/team/profile.md` (Running safely): the test database every product run names; the guard that rewrote commands was turned off (L-47) and deleted by delete-real-data-guard (B-91, 2026-11-30); on a new project: a guard that protects real data sends the product to a test copy by default and asks only when a command reaches for the real data on purpose; measure: the guard's asks per session, and runs against the real data
 
@@ -439,6 +465,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - since: 2026-11-29, the VERIFY of fix-red-ids-and-qa-commands
 - evidence: the user: "we are working productively but not on the product, for the last couple of days we are trying to fix the harness you are building, that is pure tech debt with the backlog of it growing and not giving us opportunity to get done with major tech debt issues and get back to new features and product fixes (and our product is extremely small to that matter), you should think and come up with a sound strategy on overcoming this stalemate"; on 2026-11-29 the source held 3,284 lines, the scripts 5,054 and the tests 24,527; about 3 of the last 14 archived changes touched the product; 31 backlog items were open; fix-red-ids-and-qa-commands grew from small to medium in one session, and its own review found two more guard holes; at R-06, compare the share of product changes and of the cost spent on them with these figures; R-06: 3 of the 8 archived changes since touched the product (reopen-and-purge, add-task-notifications, settle-database-failures), with $72.45 of the window's $148.82 (49%); wave 4's four testing changes ($61.97) ran by the user's order at the grooming of 2026-11-29; the source grew to 4,269 lines, the scripts fell to 4,834 (delete-real-data-guard removed about 1,200 lines with its tests) and the tests are 27,284; 16 backlog items are open, against 31; the plan's next three changes are product work
 - applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (GROOM step 5: the product's changes first, harness work within a budget)
   - adapter: `PLAN.md` (the order of work: the product waves first, as the user ordered at the grooming of 2026-11-29); on a new project: cap the harness's share of the work and put the product first, and measure it as the share of changes and cost that reach the product
 
 ## L-47 No hook guards the real data; every product run names its data home
@@ -446,6 +473,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - status: applied
 - since: 2026-11-29, the VERIFY of fix-red-ids-and-qa-commands
 - evidence: after L-45's rewrite, the widened real-data ask stopped the user again on the Lead's live check (a `printenv XDG_DATA_HOME` before a guarded product run, a mention of the data home that the new rule asks about); the user: "again the same issue! turn off that hook!!!"; the Lead emptied `.claude/settings.json`; the guard had asked wrongly five times across L-20, L-43, L-45 and this one, and each fix widened the parsing
+- outside skills: always-on: the real-data rule must hold on every call of every session, before any skill loads
 - applied in:
   - adapter: `CLAUDE.md` (Safety) and `docs/team/profile.md` (Running safely): every command that runs the product names an absolute data home in front of it; on a new project: protect the user's real data by a rule every product run follows (an explicit test data home), not by a hook that guesses from shell text, and measure: prompts per session and runs against the real data
 
@@ -455,6 +483,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - since: 2026-11-29, the BUILD of reopen-and-purge
 - evidence: the user: "after we are done with this item, groom the backlog and plan, move done items to Done bin, make sure both files up to date, conform to our strategy, easy to analyze by me"; on 2026-11-29 `PLAN.md` held 260 lines, about 110 of them in "Changes to this plan", and `BACKLOG.md` held 31 open items whose `why` lines ran to several hundred words; at R-06, ask the user whether the files read quickly and compare their sizes with these figures; R-06: `PLAN.md` holds 174 lines with a five-line summary first, and `BACKLOG.md` 16 open items in about 130 lines; the grooming brief of R-06 asked the user whether they read quickly; the user approved the brief, which recommended keeping the layout, without asking for a change
 - applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (GROOM step 6: the plan readable in a minute)
   - adapter: `PLAN.md` (How the plan is kept: a short summary first, the open work in order, the history kept short); on a new project: keep the working plan readable by the user in a minute, with the decisions they need first, and measure it by asking at each grooming
 
 ## L-49 Park a low-priority backlog item instead of dropping it
@@ -479,6 +508,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - status: applied
 - since: 2026-11-30, the INTAKE of speed-up-test-suite
 - evidence: the user: "I want you to cover the entire wave 4 at one run while I am busy with something else. So first do a good interview if needed to ask me about anything relevent and then you will on wave 4 by yourself"; in the interview the user chose: the Lead approves G1 and accepts G2 of each change itself and closes it (commit, archive, commit); an escalation that is reversible and inside the wave takes the Lead's recommendation and is listed under "Decisions made for you"; the architect decides how the coverage gate holds when an area's test set is skipped (B-78); no spending cap; wave 4 held four changes estimated at $67-122 and 125-280 min; at R-06, compare the wave's cost, time and escaped findings with those estimates, and ask the user whether any decision the Lead made alone had to be undone; to reproduce on a new project: when the user asks for an unattended run, interview first, record which gates the Lead may pass alone and how escalations are handled, keep every acceptance report as if the user would read it, and measure decisions the user later reverses; R-06: wave 4 cost $61.97 (13.31, 12.16, 13.42 and 23.08) against $67-122, and its four G1-to-G2 spans took about 360 min against 125-280, over because of one QA run of about 109 min (L-52); nothing escaped any of the four so far; the Lead took 13 decisions alone, listed under `Decisions made for you`; the user corrected one practice during the run (L-52), and the grooming brief of R-06 asked whether any decision had to be undone; the user approved the brief without naming one; the authorization covered wave 4 only and has lapsed
+- outside skills: authority: a standing authorization the user gave for one wave; the roster records it
 - applied in:
   - core: `docs/team/roster.md` (Standing authorizations, the wave-4 entry)
 
@@ -488,6 +518,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - since: 2026-11-30, the VERIFY of improve-qa-runner (wave 4, L-51)
 - evidence: the user: "you seem to have given qa engineer the task of exploration during this run. It's too limited to do fast efficient explorations, you should not charge agents running on haiku with exploration tasks"; in wave 4 every QA brief asked the haiku QA engineer to explore: runs took 13 to 15 minutes in the first three changes, and R-30 (improve-qa-runner) took about 109 minutes and 242 tool calls against a 20-minute time box; the exploration also produced false leads the Lead had to check (R-28 said QA-017 would fail from 1 December; it had checked titles only since R-25) and grew the scripted pack from about 333 s to 541 s
 - applied in:
+  - core: `.claude/skills/exploratory-testing/SKILL.md` (Scope of a run)
   - core: `.claude/agents/qa-engineer.md` (What you do on each run, step 2: cover the gaps the brief names; explore only when the brief asks)
   - adapter: `.claude/commands/qa.md` (step 2: the Lead names the gaps to cover; no open exploration on haiku); on a new project: the QA command's brief names the gaps for a QA agent on the cheapest tier and asks for exploration only on a tier the roster raises it to; measure: the QA run's minutes and tool calls against its time box
 
@@ -530,6 +561,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - since: 2026-12-02, the whole-spec review after speed-up-qa
 - evidence: the user accepted the review's 8 findings as proposed, and the Lead recorded the decisions and B-119 but left them uncommitted and asked whether to commit, since the project instructions say to commit only on request outside the lifecycle's "accept"; the user said: "commit then groom (for the future, typically, my acceptance means also you should commit)"; to reproduce on a new project: when the user accepts a result the Lead asked them to decide (review decisions, a grooming's plan, a record), commit what that acceptance settles in the same turn; pushing still waits for the user; measure at R-08: questions of the form "should I commit?" after an acceptance (from the transcripts)
 - applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting a change: an acceptance is the request to commit)
   - core: `.claude/commands/spec-review.md` (step 5: commit when the user accepts the decisions)
 
 ## L-58 Watch every long request, and say when it ends

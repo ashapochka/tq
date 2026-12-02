@@ -47,6 +47,13 @@ The Lead records each finding in the acceptance report with one class:
 
 A dismissed finding (wrong on inspection, rated minor) is listed with a one-line reason.
 
+## Rule findings by scope
+
+A finding about a rule of the code inside one module (names, comments, tests, error
+wording) belongs to the code review; one about structure across modules (layers, module
+size, where things live, decisions) belongs to the architecture review. When your brief
+says no architecture review runs for the change, the code review reports both (L-23).
+
 ## Out of your lane
 
 If you notice something another reviewer owns, add it in one line each under a "Seen in

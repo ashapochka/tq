@@ -39,3 +39,10 @@ add new scenarios beside them.
 - No two requirements define the same behavior; check the neighbouring specs.
 - Each capability does one job; split one that does several.
 - The Purpose still describes what the spec contains.
+
+## Reviewing specs
+
+When your brief gives a list of findings the user declined, do not report a finding with
+the same spec, requirement (or whole spec) and category as one of its entries. List each
+entry you skipped in one line under a `Known and accepted` heading after the findings
+(L-36).

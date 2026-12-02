@@ -26,6 +26,13 @@ scenarios the change touches; it does not rebuild the tree. A scenario is touche
 changed file implements, stores or tests its artifact. List the scenarios you weighed, and
 in one line the ones you judged untouched.
 
+## In a change review
+
+Weigh only the scenarios the change touches. Name each sensitivity or trade-off point the
+change creates or moves, give each risk that outlives the change as a proposed register
+entry (`risk-assessment`) or say there is none, and say whether the change affects a
+register entry that is not closed or realized (L-27).
+
 ## Approaches against scenarios
 
 A table, one row per evaluated scenario:

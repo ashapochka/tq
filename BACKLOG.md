@@ -144,6 +144,14 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the state folder `~/.local/state/agent-team/` is shared by every Claude Code session; with two team sessions at once, one session's watchdog keeps the other's idle notice silent, and the other's `send` stops the first one's watchdog and pauses the check, so unattended work goes unwatched
 - added: 2026-12-02
 
+### B-121 Make the reusable team a quality driver, with a scenario and a measure, before the core is separated
+- kind: decision
+- trigger: the change separate-team-core (wave 7), as its first step or a change placed just before it, whichever the next grooming chooses; or the first copy of the team core to another project, whichever comes first
+- estimate: small, $4-9, 15-30 min; one quality attribute in `docs/architecture/drivers.md` with one quality attribute scenario (source, stimulus, artifact, environment, response, measure, rating), such as "every applied lesson names a core skill or one of ADR-30's reasons, and a copied core's first retro confirms or retires every entry"; ADR-17, ADR-20 and ADR-30 cite it; comparable to choose-notification-channel ($4.68)
+- origin: lessons-into-skills, G1 (the architect's F-04 of the ADR-30 draft), the user's decision, 2026-12-02
+- why: the user's answer at G1: "reusable team must be a quality driver to prepare for its separation and reuse within proper backlog item"; today no driver or scenario states the reuse intent, so ADR-17, ADR-20 and ADR-30 can be judged only against team turnaround (QS-09, QS-10), and an audit cannot measure whether reuse holds
+- added: 2026-12-02
+
 ## Done
 
 ### B-112 Build the notifier the user chose: phone and desktop notices at every point the team waits

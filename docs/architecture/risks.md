@@ -280,3 +280,14 @@ says `without a commit` in its mitigation and needs no commits line.
 - owner: Lead
 - review: the first retro after build-notifier
 - links: ADR-29, QS-09, B-112
+
+## RK-25 Lessons written into widely loaded skills grow every agent's context
+- status: open
+- likelihood: medium
+- impact: low
+- since: 2026-12-02, lessons-into-skills
+- statement: If each retro and CLOSE writes new lessons into skills that many roles load (`findings-format`, named by 8 of 9 agents; `change-lifecycle`, read by the Lead in every change), then every run of those agents and every prompt audit grows with each retro, against QS-10 for the user who pays for the team.
+- mitigation: reduce: ADR-30 rule 1 puts a lesson in the narrowest skill its acting roles load; the retro lists each edited skill's line count beside the last retro's, and splits by kind of work a skill whose growth raised its loaders' cost per run
+- owner: Lead
+- review: at every retro
+- links: QS-10, ADR-30, ADR-17, ADR-20, B-107

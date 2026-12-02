@@ -736,6 +736,8 @@ def test_the_roster_states_the_reviewers_guardrail() -> None:
 
 LESSON_HEADING = re.compile(r"^## L-(\d\d) (.+)$")
 LESSON_FIELDS = ("kind", "status", "since", "evidence", "applied in")
+LESSON_FIELDS_WITH_OUTSIDE = (*LESSON_FIELDS[:-1], "outside skills", LESSON_FIELDS[-1])
+LESSON_FIELD_ORDERS = (LESSON_FIELDS, LESSON_FIELDS_WITH_OUTSIDE)
 LESSON_KINDS = ("lesson", "practice", "user-correction")
 LESSON_FIELD = re.compile(r"^- ([a-z ]+):(?: (.*))?$")
 LESSON_SUBITEM = re.compile(r"^  - (core|adapter): (.+)$")
@@ -793,8 +795,74 @@ def lesson_item_problems(head: str, items: list[str], root: Path) -> list[str]:
     return problems
 
 
-def lessons_problems(text: str, last_retro: int, root: Path) -> list[str]:
-    """Return what is wrong with the lessons record (design part 7)."""
+OUTSIDE_SKILLS = re.compile(r"(authority|enforced|always-on): (\S.*)")
+SKILL_PATH = re.compile(r"\.claude/skills/[a-z0-9-]+/SKILL\.md")
+ROSTER_PATH = "docs/team/roster.md"
+FIELDS_MESSAGE = (
+    "fields must be kind, status, since, evidence, optionally outside skills, "
+    "then applied in, in this order"
+)
+
+
+def _item_paths(items: list[str], label: str) -> list[str]:
+    """The first backticked path of each ``core:`` or ``adapter:`` sub-item with that label."""
+    found = []
+    for item in items:
+        match = LESSON_SUBITEM.match(item)
+        paths = BACKTICKED.findall(match[2]) if match and match[1] == label else []
+        if paths:
+            found.append(paths[0])
+    return found
+
+
+def lesson_outside_problems(
+    head: str, status: str, outside: str | None, items: list[str], root: Path, instructions: str
+) -> list[str]:
+    """Check the ``outside skills`` field against the entry's sub-items (ADR-30)."""
+    problems: list[str] = []
+    has_skill = any(SKILL_PATH.fullmatch(p) for p in _item_paths(items, "core"))
+    applied = status == "applied" or status.startswith("trial until ")
+    if outside is None:
+        if applied and not has_skill:
+            problems.append(
+                f"{head}: an applied lesson needs a core skill in applied in, or outside skills"
+            )
+        return problems
+    if has_skill:
+        problems.append(f"{head}: outside skills is given, but a core skill applies the lesson")
+    match = OUTSIDE_SKILLS.fullmatch(outside)
+    if not match:
+        problems.append(
+            f"{head}: outside skills must be authority, enforced or always-on, then ': <why>'"
+        )
+        return problems
+    return problems + _reason_problems(head, match[1], match[2], items, root, instructions)
+
+
+def _reason_problems(
+    head: str, reason: str, why: str, items: list[str], root: Path, instructions: str
+) -> list[str]:
+    """Check what each reason of ``outside skills`` asks of the entry (rules 5 to 7)."""
+    problems: list[str] = []
+    if reason == "authority" and ROSTER_PATH not in _item_paths(items, "core"):
+        problems.append(f"{head}: an authority lesson needs a core sub-item naming the roster")
+    if reason == "enforced" and not any(
+        not p.endswith(".md") and not Path(p).is_absolute() and (root / p).is_file()
+        for p in BACKTICKED.findall(why)
+    ):
+        problems.append(
+            f"{head}: an enforced lesson's why must name an existing checking file in backticks, "
+            "not a Markdown file"
+        )
+    if reason == "always-on" and instructions not in _item_paths(items, "adapter"):
+        problems.append(
+            f"{head}: an always-on lesson needs an adapter sub-item naming the project instructions"
+        )
+    return problems
+
+
+def lessons_problems(text: str, last_retro: int, root: Path, *, instructions: str) -> list[str]:
+    """Return what is wrong with the lessons record (design part 7, ADR-30)."""
     entries, problems = lesson_entries(text)
     previous = 0
     seen: set[int] = set()
@@ -810,8 +878,8 @@ def lessons_problems(text: str, last_retro: int, root: Path) -> list[str]:
         items = [line for line in lines if line.startswith("  ")]
         parsed = [LESSON_FIELD.match(line) for line in fields]
         keys = [m[1] for m in parsed if m]
-        if keys != list(LESSON_FIELDS) or len(parsed) != len(keys):
-            problems.append(f"{head}: fields must be {', '.join(LESSON_FIELDS)} in this order")
+        if tuple(keys) not in LESSON_FIELD_ORDERS or len(parsed) != len(keys):
+            problems.append(f"{head}: {FIELDS_MESSAGE}")
             continue
         values = {m[1]: m[2] or "" for m in parsed if m}
         if values["kind"] not in LESSON_KINDS:
@@ -823,6 +891,9 @@ def lessons_problems(text: str, last_retro: int, root: Path) -> list[str]:
         if values["applied in"] != "":
             problems.append(f"{head}: 'applied in:' has nothing after the colon")
         problems += lesson_item_problems(head, items, root)
+        problems += lesson_outside_problems(
+            head, values["status"], values.get("outside skills"), items, root, instructions
+        )
     return problems
 
 
@@ -836,7 +907,7 @@ Free text. Not an entry.
 - since: 2026-11-27, R-02
 - evidence: something
 - applied in:
-  - core: `core.md` (Section)
+  - core: `.claude/skills/x/SKILL.md` (Section)
   - adapter: `adapter.md` (Scripts); on a new project: copy it and measure
 
 ## L-03 Third one, with a gap before it
@@ -844,24 +915,54 @@ Free text. Not an entry.
 - status: trial until R-03
 - since: 2026-11-27, R-02
 - evidence: more
+- outside skills: enforced: `check.py` refuses a violation
 
 - applied in:
   - core: `core.md`
+
+## L-05 An authority
+- kind: user-correction
+- status: applied
+- since: 2026-11-27, R-02
+- evidence: the user decided
+- outside skills: authority: the user's tier decision
+- applied in:
+  - core: `docs/team/roster.md` (Tiers)
+
+## L-07 Always on
+- kind: lesson
+- status: applied
+- since: 2026-11-27, R-02
+- evidence: a real loss
+- outside skills: always-on: must hold before any skill loads
+- applied in:
+  - adapter: `instructions.md` (Safety); on a new project: write it again
 """
+INSTRUCTIONS = "instructions.md"
+ENFORCED = "- outside skills: enforced: `check.py` refuses a violation"
 
 
 @pytest.fixture
 def lessons_root(tmp_path: Path) -> Path:
-    (tmp_path / "core.md").write_text("x", encoding="utf-8")
-    (tmp_path / "adapter.md").write_text("x", encoding="utf-8")
+    for name in (
+        "core.md",
+        "adapter.md",
+        ".claude/skills/x/SKILL.md",
+        "docs/team/roster.md",
+        "check.py",
+        "instructions.md",
+    ):
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("x", encoding="utf-8")
     return tmp_path
 
 
 def test_a_good_lessons_record_has_no_problems(lessons_root: Path) -> None:
-    assert lessons_problems(GOOD_LESSONS, 2, lessons_root) == []
+    assert lessons_problems(GOOD_LESSONS, 2, lessons_root, instructions=INSTRUCTIONS) == []
 
 
-CORE_ITEM = "  - core: `core.md` (Section)"
+CORE_ITEM = "  - core: `.claude/skills/x/SKILL.md` (Section)"
 NEW_PROJECT = "; on a new project: copy it and measure"
 SINCE = "- since: 2026-11-27, R-02\n- evidence: more"
 
@@ -881,24 +982,110 @@ SINCE = "- since: 2026-11-27, R-02\n- evidence: more"
         ((SINCE, SINCE.replace("2026-11-27, R-02", "yesterday")), "L-03: since must be"),
         (("- applied in:\n" + CORE_ITEM, "- applied in: here\n" + CORE_ITEM), "has nothing"),
         (("- applied in:\n  - core: `core.md`\n", "- applied in:\n"), "L-03: applied in needs"),
-        ((CORE_ITEM, CORE_ITEM.replace("core.md", "missing.md")), "applied-in path does not exist"),
+        ((CORE_ITEM, CORE_ITEM.replace("x/SKILL", "y/SKILL")), "applied-in path does not exist"),
         ((CORE_ITEM, "  - both: `core.md`"), "L-01: bad applied-in sub-item"),
         ((NEW_PROJECT, " (no way to repeat it)"), "L-01: an adapter line needs"),
         ((NEW_PROJECT, "; on a new project: "), "L-01: an adapter line needs"),
+        (
+            ("- evidence: something\n", "- evidence: something\n- extra: z\n"),
+            "L-01: fields must be kind, status, since, evidence, optionally outside skills, "
+            "then applied in, in this order",
+        ),
+        (
+            (ENFORCED, "- outside skills: whatever"),
+            "L-03: outside skills must be authority, enforced or always-on, then ': <why>'",
+        ),
+        (
+            (ENFORCED, "- outside skills: enforced:"),
+            "L-03: outside skills must be authority, enforced or always-on, then ': <why>'",
+        ),
+        (
+            (ENFORCED + "\n", ""),
+            "L-03: an applied lesson needs a core skill in applied in, or outside skills",
+        ),
+        (
+            (
+                "- evidence: something\n",
+                "- evidence: something\n- outside skills: enforced: `check.py`\n",
+            ),
+            "L-01: outside skills is given, but a core skill applies the lesson",
+        ),
+        (
+            ("`docs/team/roster.md`", "`core.md`"),
+            "L-05: an authority lesson needs a core sub-item naming the roster",
+        ),
+        (
+            ("`check.py` refuses", "`core.md` refuses"),
+            "L-03: an enforced lesson's why must name an existing checking file in backticks, "
+            "not a Markdown file",
+        ),
+        (
+            ("`check.py` refuses", "`gone.py` refuses"),
+            "L-03: an enforced lesson's why must name an existing checking file in backticks, "
+            "not a Markdown file",
+        ),
+        (
+            (CORE_ITEM + "\n", ""),
+            "L-01: an applied lesson needs a core skill in applied in, or outside skills",
+        ),
+        (
+            (
+                "- outside skills: authority: the user's tier decision\n- applied in:\n"
+                "  - core: `docs/team/roster.md` (Tiers)",
+                "- applied in:\n  - core: `docs/team/roster.md` (Tiers)\n"
+                "- outside skills: authority: the user's tier decision",
+            ),
+            "L-05: " + FIELDS_MESSAGE,
+        ),
+        (
+            (
+                "- outside skills: authority: the user's tier decision",
+                "- outside skills: authority: ",
+            ),
+            "L-05: outside skills must be authority, enforced or always-on, then ': <why>'",
+        ),
+        (
+            ("`check.py` refuses", "`.claude` refuses"),
+            "L-03: an enforced lesson's why must name an existing checking file in backticks, "
+            "not a Markdown file",
+        ),
+        (
+            ("`instructions.md` (Safety)", "`adapter.md` (Safety)"),
+            "L-07: an always-on lesson needs an adapter sub-item naming the project instructions",
+        ),
     ],
 )  # fmt: skip
 def test_each_lessons_rule_has_a_sample_that_breaks_it(
     lessons_root: Path, change: tuple[str, str], expected: str
 ) -> None:
     assert change[0] in GOOD_LESSONS
-    problems = lessons_problems(GOOD_LESSONS.replace(*change), 2, lessons_root)
+    text = GOOD_LESSONS.replace(*change)
+    problems = lessons_problems(text, 2, lessons_root, instructions=INSTRUCTIONS)
+    assert any(expected in p for p in problems), problems
+
+
+def test_an_enforced_why_naming_an_absolute_path_is_refused(lessons_root: Path) -> None:
+    absolute = f"`{lessons_root / 'check.py'}` refuses"
+    assert "`check.py` refuses" in GOOD_LESSONS
+    text = GOOD_LESSONS.replace("`check.py` refuses", absolute)
+    problems = lessons_problems(text, 2, lessons_root, instructions=INSTRUCTIONS)
+    expected = (
+        "L-03: an enforced lesson's why must name an existing checking file in backticks, "
+        "not a Markdown file"
+    )
     assert any(expected in p for p in problems), problems
 
 
 def test_a_trial_in_a_later_retro_and_a_retired_entry_are_accepted(lessons_root: Path) -> None:
     text = GOOD_LESSONS.replace("trial until R-03", "retired at R-02: it did not pay")
-    assert lessons_problems(text, 2, lessons_root) == []
-    assert lessons_problems(GOOD_LESSONS, 1, lessons_root) == []
+    assert lessons_problems(text, 2, lessons_root, instructions=INSTRUCTIONS) == []
+    assert lessons_problems(GOOD_LESSONS, 1, lessons_root, instructions=INSTRUCTIONS) == []
+
+
+def test_a_retired_entry_needs_neither_a_core_skill_nor_outside_skills(lessons_root: Path) -> None:
+    text = GOOD_LESSONS.replace("trial until R-03", "retired at R-02: it did not pay")
+    text = text.replace(ENFORCED + "\n", "")
+    assert lessons_problems(text, 2, lessons_root, instructions=INSTRUCTIONS) == []
 
 
 def test_the_last_retro_number_is_the_highest_heading() -> None:
@@ -911,7 +1098,10 @@ def test_the_lessons_record_is_valid_and_has_its_seed_entries() -> None:
     text = (TEAM / "lessons.md").read_text(encoding="utf-8")
     last = last_retro_number((TEAM / "retro-log.md").read_text(encoding="utf-8"))
     assert last >= 2
-    assert lessons_problems(text, last, ROOT) == []
+    profile = (TEAM / "profile.md").read_text(encoding="utf-8")
+    found = re.search(r"^- project instructions: `([^`]+)`", profile, re.MULTILINE)
+    assert found, "the profile names no project instructions"
+    assert lessons_problems(text, last, ROOT, instructions=found[1]) == []
     titles = [m[2] for line in text.splitlines() if (m := LESSON_HEADING.match(line))]
     assert "Start each change in a fresh Lead session" in titles
     assert len(titles) >= 19

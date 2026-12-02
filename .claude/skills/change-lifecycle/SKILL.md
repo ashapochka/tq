@@ -26,7 +26,7 @@ are due and run them before the next INTAKE, in this table's order.
 | Ritual | When it is due | Procedure |
 |---|---|---|
 | Keep the work plan | At every INTAKE (take the `next` change, set it `in progress`), at every CLOSE, and at the end of every grooming | INTAKE step 1; CLOSE step 5; section 7, step 6; the plan's "How the plan is kept" (profile: Paths, work plan) |
-| Retro | When 8 or more archived changes are not listed in `docs/team/.retro` (the user's choice, 2026-11-29; it was 4) | Section 6 (LEARN) |
+| Retro | When 8 or more archived changes are not listed in `docs/team/.retro` (the user's choice, 2026-11-29; it was 4) | Section 6 (LEARN): the `team-retro` skill |
 | Whole-spec review | When `/spec-review`'s "archives since the last review" reaches 8, or before modifying a large spec | The spec-review command |
 | Groom the backlog | Right after every retro; when the plan has no `planned` change left; when 3 or more items wait under the plan's "Not yet placed"; or when the user asks | Section 7 (GROOM) |
 
@@ -57,7 +57,14 @@ review's findings (the user's choice, 2026-11-29, L-46).
   lessons record (`docs/team/lessons.md`) in the same turn, or, while a run guards the
   file (a maker run; a QA pass between `qa-start` and `qa-end`), right after that run's
   check (its fingerprint check, or `qa-end`), since an edit would void it; CLOSE catches
-  any left (ADR-20).
+  any left (ADR-20). Write its rule into the skill that loads when that work starts, or
+  give the entry its `outside skills` reason (ADR-30). A skill edited before VERIFY's
+  prompt audit is in that audit's paths; one edited later (at G2's answer, at CLOSE, at a
+  grooming or the retro) has its diff checked by the `prompt-auditor` before the commit,
+  and what it finds is fixed (ADR-30 rule 4).
+- An acceptance is the request to commit (L-57): when the user accepts what they were asked
+  to decide (G2's "accept", a grooming plan, a review's decisions), commit it in the same
+  turn; G1's "apply" starts the build and commits nothing; push waits for its own request.
 - Notices (ADR-29, L-58): tell the user when the team needs them, and watch the work they
   leave to it. Before you stop for the user (the PROPOSE interview's first question, the
   G1 brief, the G2 report, a grooming's plan brief, an escalation, a request to start the
@@ -83,7 +90,9 @@ review's findings (the user's choice, 2026-11-29, L-46).
 - Use the agent's default model and effort (its frontmatter, equal to the roster). Raise per
   spawn only as the roster's "Raised by the Lead" column says, effort before model.
 - Give an agent the inputs its command or this skill names, never your opinion of the work: a reviewer
-  handed a conclusion tends to confirm it.
+  handed a conclusion tends to confirm it. A decision draft's brief also gives a reading
+  list (the files the question names, the decisions it extends, the quality drivers and
+  the risk register) and says to read further only where those cite (L-08).
 - Name in each brief the areas that matter to the run and those that do not, as
   `Relevant: …` and `Not relevant: …` lines with folders from the profile's Paths; for a
   test-writing agent, name the feature file and step module of each capability it
@@ -168,7 +177,8 @@ review's findings (the user's choice, 2026-11-29, L-46).
    function its signature and every new output, error and help text its exact wording,
    labels and order (L-16). Group tasks by who makes them green (software engineer or
    Lead); merge small groups with the same implementer whose tests need none of each
-   other's code. Each task group lists, as lines the BUILD briefs copy: `Tests:` its test
+   other's code. Number the groups 1, 2, 3 and the tasks 1.1, 1.2: plain numbers joined
+   by dots, which the work records read (L-25). Each task group lists, as lines the BUILD briefs copy: `Tests:` its test
    files; `Reuse:` the helper and step modules and fixtures its tests reuse; `Design:` its
    design sections; `Signatures:` each public name its tests call, with its signature;
    `Run:` the test command for those files, with `-q --tb=line -rf`; and, for the software engineer, `Code:` the
@@ -204,6 +214,7 @@ write neither lane; a mutation you apply and restore (`mutation-spot-check`) is 
 not a write. You keep what neither may write (docs, configuration, agent and skill
 files, the guard and gate scripts) and build those yourself with `tdd-red-green`; the
 test engineer still writes their tests. Do not stop to ask; stop only for an escalation.
+Do not narrow, drop or defer specified behavior to make a task fit; raise it (L-12).
 
 **Before the first group, check that the design is ready** (L-16): for every task and
 scenario in the groups, the design names the public functions with their signatures,
@@ -425,45 +436,23 @@ a further request:
 3. Harvest with the agent costs script (profile: Scripts), and append the change's row to
    the estimates record (profile: Paths).
 4. Record in the lessons record every workflow correction the user gave during this change
-   that is not there yet (ADR-20).
+   that is not there yet (ADR-20), with its rule placed as Starting a change says (ADR-30).
+   Audit each skill this edits as Starting a change says (ADR-30 rule 4).
 5. Update the work plan (profile: Paths; L-32): mark this change done with its commit,
    mark the following one `next`, and place every backlog item the change added in the
    row it belongs to, or under "Not yet placed"; a row that gains an item gets its
    estimate revised (L-39); carry in what this session's waits found about later rows
    (Starting agents, L-54).
 6. Commit the archive, the ledger, the work records, the estimates record, the lessons
-   record, the work plan and the `commits` lines of step 2 (backlog, defect log, risk
+   record with any skill step 4 edited, the work plan and the `commits` lines of step 2 (backlog, defect log, risk
    register) together.
 
 Push only when asked. Then check which rituals are due (Rituals) and run them.
 
 ## 6. LEARN: the retro
 
-Due when 8 or more archived changes are not listed in `docs/team/.retro`.
-
-1. Harvest with the agent costs script (profile: Scripts), then `report --since <date of last
-   retro>` and `work --since <same date>`. Ledger dates are UTC days; a run is dated by
-   its last response.
-2. Read the `acceptance.md` of each change since the last retro. Per agent, collect: runs,
-   cost, cost per run, findings accepted, dismissed, and **escaped** (a defect in its lane
-   found later by QA, the user or another reviewer). From the `work` output, add per
-   agent: findings raised per backlog item, and runs without a record. From each report's
-   Findings, count the runs that passed their time box, per role, with their causes; set
-   each role's time box (Starting agents) to about twice its typical run, and record the
-   figures in the retro-log entry (L-40).
-3. Apply the retro rules in `docs/team/roster.md` (trial down, step up, revert). Change the
-   agent frontmatter and the roster table together; `tests/unit/test_team_docs.py` checks
-   they agree and that the guardrails hold. Anything outside the guardrails is escalated.
-4. Keep the lessons record (ADR-20): each trial due at this retro becomes `applied` with
-   its evidence, is extended once to a named later retro, or is retired with a reason;
-   check that each `applied in` place still states its lesson; add the retro's new
-   lessons. List the L-numbers added or changed in the retro-log entry.
-5. Note the Lead's share of the total cost; if it dominates, look at the Lead's context use
-   (long sessions, re-reads) before tuning agents.
-6. Append `## R-nn YYYY-MM-DD | changes: <names> | rows: <n>` to `docs/team/retro-log.md`
-   with the table and the changes made, add the covered archives to `docs/team/.retro`,
-   and report the tier changes in the next G2.
-7. Groom the backlog (section 7): a retro always ends with one.
+Due when 8 or more archived changes are not listed in `docs/team/.retro`. Run it as
+`.claude/skills/team-retro/SKILL.md` says; it ends with a grooming (section 7).
 
 ## 7. GROOM: the backlog grooming
 
@@ -491,7 +480,9 @@ answers. Read the records named below, not the code.
    An item that waits on something outside the plan is parked, with when it comes back.
    Estimate every open item and every planned change (`effort-estimation`, L-39): set or
    revise each item's `estimate` line.
-5. **Order** the changes in waves, and stop with the plan brief:
+5. **Order** the changes in waves. Put the product's changes before the harness's, and keep
+   harness work within a budget; prefer deleting a harness part to adding one (L-46). Stop
+   with the plan brief:
 
 ```
 ## Grooming: <date>
@@ -508,4 +499,5 @@ Reply "approve", or say what to change.
    the user gave), point every defect deferred to a merged item at the item that absorbed
    it, run the gate command (profile: Scripts) and read its own exit status, never one
    hidden behind a pipe, then commit the backlog, the work plan and the defect log
-   together.
+   together. Keep the plan readable in a minute: a short summary first, the open work in
+   order, and only the latest changes to the plan (L-48).
