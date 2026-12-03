@@ -56,14 +56,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the user asked to "rename project dir to tq and publish it on github"; the folder is still named after the OpenSpec trial (`openspectest`) and the repository has no remote; publishing is outward-facing and cannot be taken back once pushed, so every step that sends something out waits for the user's confirmation at the time; `scripts/team_lib/transcripts.py` derives the session folder from the repository's path (`~/.claude/projects/-home-asher-prj-openspectest`), so a rename must move or link that folder or the cost ledger loses its history
 - added: 2026-12-02
 
-### B-114 The team's stats and analytics as executable Jupyter notebooks
-- kind: tooling
-- trigger: the change notebook-analytics (wave 7 of the grooming plan of 2026-12-02); before the next retro (R-08) at the latest, since a retro is where the reports are used
-- estimate: large, $25-45, 60-120 min; a decision first (`/stack` and an ADR: Jupyter and a plotting library as dev dependencies only, the product staying standard-library at run time; outputs stripped before commit or kept; how a gate executes the notebooks), then notebooks that read the committed records (`docs/team/agent-runs.csv`, `work-records.csv`, `estimates.md`, the transcripts) through `scripts/team_lib`, and the R-07 time analysis rebuilt as one; may split into a decision change and a build change
-- origin: the user, 2026-12-02, after the grooming after R-07
-- why: the user asked to "make all project stats and analytics reports and charts into executable jupyter notebooks to improve both visualization and reproducability"; today the cost and work reports are text tables from `scripts/agent_costs.py`, the estimates are a hand-kept table, and R-07's charts were drawn by one-off scripts, now kept in `docs/team/retro/R-07/scripts/` with a README (their data files stayed in that session's scratchpad); notebooks put the data, the code and the charts in one place anyone can execute again; open points: where notebooks live (a `notebooks/` folder outside the coverage gate, or under `docs/team/`), whether they join the gates (executed with a fixed data snapshot) or stay a retro tool, and which existing text reports they replace
-- added: 2026-12-02
-
 ### B-115 Answer the team from the phone: replies to a notice reach the Lead
 - kind: tooling
 - trigger: the first retro after build-notifier (B-112) is archived, or the user's request, whichever comes first
@@ -79,6 +71,22 @@ items: which change each one goes to, in what order, and which are parked.
 - origin: the user, 2026-12-02, at choose-notification-channel's G2
 - why: the user accepted ADR-27 "with a note: let the pushover fallback sit in the backlog, let's have the telegram part and healthchecks.io implemented first and see how well they work"; Pushover scored second (118 of 140 against Telegram's 129), strongest on attention (priority 1 always sounds, priority 2 repeats until acknowledged) but a new install at $4.99 for Android, and the user prefers apps already in use
 - added: 2026-12-02
+
+### B-124 Optimize the outliers of the team's cost and time, gradually
+- kind: tooling
+- trigger: retro R-08 (its step 1 reads the notebook's charts), then every retro after it
+- estimate: small, $2-5, 15-30 min; per retro, to pick the outliers and place one or two fixes; each fix is its own backlog item with its own estimate
+- origin: the user, 2026-12-03, at notebook-analytics' G2 ("there are obvious outliers to the resource/time spend shown on the charts, these should be gradually optimized")
+- why: the first refresh of `notebooks/team-analytics.ipynb` shows clear outliers in where the cost and the time go: for example, QA passes and fixes runs (about 119 min) and reviewers (about 98 min) above the makers (about 78 min) over the last 8 changes, a few slow tests (the lock e2e tests, the kernel tests), and the slow QA areas (`due`, `real-clock`, `list`); at each retro, name the largest outliers, find their cause from the records, and place one or two fixes in the plan, so the team's turnaround and cost come down step by step rather than in one change
+- added: 2026-12-03
+
+### B-123 Fewer kernel starts in the notebook runner's tests
+- kind: tooling
+- trigger: the next change that edits the runner's tests (`tests/unit/team/test_run_notebooks*.py`) or `scripts/run_notebooks.py`, or a retro's kernel-test sum grows by more than 5 s (team-retro step 1), or B-124 picks the gate's time as an outlier, whichever comes first
+- estimate: small, $3-6, 15-30 min; run each group of failing fixtures in one runner call per module fixture (one kernel per notebook, but fewer calls and fewer waits), share the passing runs, and re-measure the gate's median against the parent
+- origin: notebook-analytics, G2 (decision 2, the user's acceptance of a 7.0 s growth), 2026-12-03
+- why: the gate's `pytest --cov` median grew by 7.0 s at notebook-analytics (32.3 s to 39.4 s) against ADR-33's 5 s; the runner's kernel tests start about 12 kernels (27.0 s serial), already spread over 7 files
+- added: 2026-12-03
 
 ### B-122 The red verdict shows the import error of a module that fails at import
 - kind: tooling
@@ -113,6 +121,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-02
 
 ## Done
+
+### B-114 The team's stats and analytics as executable Jupyter notebooks
+- kind: tooling
+- trigger: the change notebook-analytics (wave 7 of the grooming plan of 2026-12-02); before the next retro (R-08) at the latest, since a retro is where the reports are used
+- estimate: large, $28-48, 60-130 min; revised at PROPOSE, 2026-12-03 (all eight R-07 charts and a measuring command, the user at the interview); a decision first (`/stack` and an ADR: Jupyter and a plotting library as dev dependencies only, the product staying standard-library at run time; outputs stripped before commit or kept; how a gate executes the notebooks), then notebooks that read the committed records (`docs/team/agent-runs.csv`, `work-records.csv`, `estimates.md`, the transcripts) through `scripts/team_lib`, and the R-07 time analysis rebuilt as one; may split into a decision change and a build change
+- origin: the user, 2026-12-02, after the grooming after R-07
+- why: the user asked to "make all project stats and analytics reports and charts into executable jupyter notebooks to improve both visualization and reproducability"; today the cost and work reports are text tables from `scripts/agent_costs.py`, the estimates are a hand-kept table, and R-07's charts were drawn by one-off scripts, now kept in `docs/team/retro/R-07/scripts/` with a README (their data files stayed in that session's scratchpad); notebooks put the data, the code and the charts in one place anyone can execute again; open points: where notebooks live (a `notebooks/` folder outside the coverage gate, or under `docs/team/`), whether they join the gates (executed with a fixed data snapshot) or stay a retro tool, and which existing text reports they replace
+- added: 2026-12-02
+- closed: change notebook-analytics
+- commits: 7303a706a907424a4d0449047f021ed1b5e07451
+- date: 2026-12-03
 
 ### B-118 Shorten the busy-database scenarios' real lock waits
 - kind: tooling

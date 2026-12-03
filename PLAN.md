@@ -2,20 +2,21 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-03,
-at the light-lane commit of shorten-lock-waits.
+at notebook-analytics' CLOSE.
 
 ## At a glance
 
-- **Next:** notebook-analytics, then the rest of the team's records and reach (wave 7) and
-  the Lead's and the gate's speed (wave 8).
-- **To do:** 6 changes, $74-162 and 200-455 minutes from G1 to G2, PROPOSE not included.
+- **Next:** add-team-kpis, then the rest of the team's records and reach (wave 7) and the
+  Lead's and the gate's speed (wave 8).
+- **To do:** 5 changes, $46-114 and 140-325 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 2 items (B-115, B-116), both until build-notifier's notices have been used.
 - **Watch:** the gate's `pytest --cov` run is about 16-30 s on parallel workers (ADR-26);
   at choose-notification-channel four runs took 36.0, 28.9, 28.2 and 31.7 s (median
   30.3 s); split-test-sets (B-98, wave 8) answers it. Since shorten-lock-waits the QA pack
-  (`qa-end`, `fixes`) takes 126-130 s, inside QS-11's 150 s (it was 178-189 s; ADR-32). notebook-analytics (B-114) and add-team-kpis
-  (B-117) come before retro R-08.
+  (`qa-end`, `fixes`) takes 126-130 s, inside QS-11's 150 s (it was 178-189 s; ADR-32). Since notebook-analytics the gate's median is
+  about 39 s (+7.0 s for the notebook kernel tests, accepted; B-123). add-team-kpis (B-117)
+  comes before retro R-08, which reads the analytics notebook (B-124).
 
 ## How the plan is kept
 
@@ -70,8 +71,8 @@ whole-spec review).
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 23 | notebook-analytics | B-114 | next | large | 25-45 | 60-120 | The team's cost, work, estimate and time reports as executable Jupyter notebooks, the R-07 time analysis rebuilt as one; a decision first on dependencies and the gates |
-| 24 | add-team-kpis | B-117 | planned | medium | 8-18 | 30-60 | A short set of KPIs for the team's work (turnaround, cost per change, escaped defects, QA pass time), grounded on the quality attribute scenarios and reported at R-08, in the notebooks |
+| 23 | notebook-analytics | B-114 | done (2026-12-03, 7303a70) | large | 28-48 | 60-130 | The team's cost, work, estimate and time reports as executable Jupyter notebooks, the R-07 time analysis rebuilt as one; a decision first on dependencies and the gates |
+| 24 | add-team-kpis | B-117 | next | medium | 8-18 | 30-60 | A short set of KPIs for the team's work (turnaround, cost per change, escaped defects, QA pass time), grounded on the quality attribute scenarios and reported at R-08, in the notebooks |
 | 25 | separate-team-core | B-45, B-121 | planned | medium | 22-43 | 55-110 | The reusable team as a quality driver with a scenario and a measure first (B-121, the user at lessons-into-skills' G1), then the team core's tools and formats apart from this project's records, and one description of the repository's structure (B-40 merged in) |
 | 26 | publish-on-github | B-113 | planned | medium | 8-18 | 30-60 | A pre-publication check, the repository on GitHub (each outward step on the user's go-ahead), and the folder renamed to `tq` with the session folder moved |
 
@@ -100,11 +101,22 @@ about 67% at R-07, and the gate's pytest run reached a 30.3 s median.
 - B-122 The red verdict shows the import error of a module that fails at import
   (shorten-lock-waits' red check; small, $2-5, 10-20 min; the next change that edits
   `scripts/flow_red.py`).
+- B-123 Fewer kernel starts in the notebook runner's tests (notebook-analytics' G2, the
+  accepted 7.0 s growth of the gate; small, $3-6, 15-30 min; the next change that edits the
+  runner's tests, or a retro's kernel-test sum grows by more than 5 s).
+- B-124 Optimize the outliers of the team's cost and time, gradually (the user at
+  notebook-analytics' G2; small, $2-5, 15-30 min per retro; from retro R-08 on, which reads
+  the notebook's charts).
 
 ## Changes to this plan
 
 The latest first. Earlier entries, from 2026-11-27 on, are in the versions of this file at
 commits d68597a and 76bd701 (`git show 76bd701:PLAN.md`).
+
+- 2026-12-03, notebook-analytics done (7303a70; $36.72 and 95 minutes, inside its
+  estimate); add-team-kpis is next; B-123 (fewer kernel starts, the accepted 7.0 s growth
+  of the gate) and B-124 (the user: optimize the outliers the charts show, gradually, from
+  R-08 on) wait under "Not yet placed", 4 items, so a grooming is due.
 
 - 2026-12-03, shorten-lock-waits done in the light lane (c6a02af; the pack 126-130 s, from
   178-189 s); the code review found it against ADR-28 rules 1 and 3, and the user chose a
