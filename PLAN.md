@@ -2,15 +2,15 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-03,
-at notebook-analytics' CLOSE.
+at the grooming after notebook-analytics.
 
 ## At a glance
 
 - **Next:** add-team-kpis, then the rest of the team's records and reach (wave 7) and the
   Lead's and the gate's speed (wave 8).
-- **To do:** 5 changes, $46-114 and 140-325 minutes from G1 to G2, PROPOSE not included.
+- **To do:** 6 changes, $71-143 and 215-435 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 2 items (B-115, B-116), both until build-notifier's notices have been used.
+- **Parked:** 3 items (B-115, B-116, B-120), all until retro R-08, the first after build-notifier.
 - **Watch:** the gate's `pytest --cov` run is about 16-30 s on parallel workers (ADR-26);
   at choose-notification-channel four runs took 36.0, 28.9, 28.2 and 31.7 s (median
   30.3 s); split-test-sets (B-98, wave 8) answers it. Since shorten-lock-waits the QA pack
@@ -72,19 +72,21 @@ whole-spec review).
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
 | 23 | notebook-analytics | B-114 | done (2026-12-03, 7303a70) | large | 28-48 | 60-130 | The team's cost, work, estimate and time reports as executable Jupyter notebooks, the R-07 time analysis rebuilt as one; a decision first on dependencies and the gates |
-| 24 | add-team-kpis | B-117 | next | medium | 8-18 | 30-60 | A short set of KPIs for the team's work (turnaround, cost per change, escaped defects, QA pass time), grounded on the quality attribute scenarios and reported at R-08, in the notebooks |
+| 24 | add-team-kpis | B-117, B-124 | next | medium | 10-23 | 45-90 | A short set of KPIs for the team's work (turnaround, cost per change, escaped defects, QA pass time), grounded on the quality attribute scenarios and reported at R-08, in the notebooks; and the retro's review of the cost and time outliers the charts show, each retro placing one or two fixes (B-124, the user at notebook-analytics' G2) |
 | 25 | separate-team-core | B-45, B-121 | planned | medium | 22-43 | 55-110 | The reusable team as a quality driver with a scenario and a measure first (B-121, the user at lessons-into-skills' G1), then the team core's tools and formats apart from this project's records, and one description of the repository's structure (B-40 merged in) |
 | 26 | publish-on-github | B-113 | planned | medium | 8-18 | 30-60 | A pre-publication check, the repository on GitHub (each outward step on the user's go-ahead), and the folder renamed to `tq` with the session folder moved |
 
 ## Wave 8: the Lead's and the gate's speed
 
 The previously parked items the user asked to place (B-73, B-98): the Lead's share stayed
-about 67% at R-07, and the gate's pytest run reached a 30.3 s median.
+about 67% at R-07, and the gate's pytest run reached a 30.3 s median (about 39 s since
+notebook-analytics). The light-lane fix to the red verdict (B-122) goes first.
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
 | 27 | decide-engine-level-2 | B-73 | planned | medium | 8-16 | 20-45 | A spike and a decision on ADR-23's level 2: an engine that also starts the agents |
-| 28 | split-test-sets | B-98 | planned | large | 18-32 | 40-80 | Area test sets in the `green` task with a full gate at VERIFY (ADR-26 step 2) |
+| 28 | show-red-import-error | B-122 | planned | small | 2-5 | 10-20 | Light lane: the red verdict shows the import error of a module that fails at import |
+| 29 | split-test-sets | B-98, B-123 | planned | large | 21-38 | 55-110 | Area test sets in the `green` task with a full gate at VERIFY (ADR-26 step 2), and fewer kernel starts in the notebook runner's tests (B-123, the gate's accepted 7.0 s growth) |
 
 ## Parked
 
@@ -92,26 +94,22 @@ about 67% at R-07, and the gate's pytest run reached a 30.3 s median.
 |---|---|---|
 | B-115 | Answer the team from the phone: replies to a notice reach the Lead | the first retro after build-notifier is archived, or the user's request |
 | B-116 | Switch the phone notices to Pushover if Telegram proves unreliable | build-notifier's spike or a week of use shows late, silent or held-back Telegram notices, or the first retro after build-notifier |
+| B-120 | One watchdog per session: the notifier acts only on its own session's watchdog | before the user runs two team sessions at once, or retro R-08 (the first after build-notifier) |
 
 ## Not yet placed
 
-- B-120 One watchdog per session (build-notifier's VERIFY, the code reviewer's round 2
-  F-02, a stated limit accepted at its G2; medium, $8-15, 30-60 min; before the user runs
-  two team sessions at once, or the first retro after build-notifier).
-- B-122 The red verdict shows the import error of a module that fails at import
-  (shorten-lock-waits' red check; small, $2-5, 10-20 min; the next change that edits
-  `scripts/flow_red.py`).
-- B-123 Fewer kernel starts in the notebook runner's tests (notebook-analytics' G2, the
-  accepted 7.0 s growth of the gate; small, $3-6, 15-30 min; the next change that edits the
-  runner's tests, or a retro's kernel-test sum grows by more than 5 s).
-- B-124 Optimize the outliers of the team's cost and time, gradually (the user at
-  notebook-analytics' G2; small, $2-5, 15-30 min per retro; from retro R-08 on, which reads
-  the notebook's charts).
+None.
 
 ## Changes to this plan
 
 The latest first. Earlier entries, from 2026-11-27 on, are in the versions of this file at
 commits d68597a and 76bd701 (`git show 76bd701:PLAN.md`).
+
+- 2026-12-03, grooming after notebook-analytics (4 items unplaced; the user approved):
+  B-124 joins add-team-kpis (the KPIs and the outlier review both report at retros, from
+  the notebook); B-123 joins split-test-sets (the gate's speed); B-122 becomes the
+  light-lane row show-red-import-error in wave 8; B-120 is parked until R-08, one of its
+  triggers. Nothing dropped or merged.
 
 - 2026-12-03, notebook-analytics done (7303a70; $36.72 and 95 minutes, inside its
   estimate); add-team-kpis is next; B-123 (fewer kernel starts, the accepted 7.0 s growth

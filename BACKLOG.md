@@ -74,7 +74,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-124 Optimize the outliers of the team's cost and time, gradually
 - kind: tooling
-- trigger: retro R-08 (its step 1 reads the notebook's charts), then every retro after it
+- trigger: the change add-team-kpis (wave 7 of the grooming plan of 2026-12-03), which puts the outlier review into the retro's KPI report; then retro R-08 (its step 1 reads the notebook's charts) and every retro after it
 - estimate: small, $2-5, 15-30 min; per retro, to pick the outliers and place one or two fixes; each fix is its own backlog item with its own estimate
 - origin: the user, 2026-12-03, at notebook-analytics' G2 ("there are obvious outliers to the resource/time spend shown on the charts, these should be gradually optimized")
 - why: the first refresh of `notebooks/team-analytics.ipynb` shows clear outliers in where the cost and the time go: for example, QA passes and fixes runs (about 119 min) and reviewers (about 98 min) above the makers (about 78 min) over the last 8 changes, a few slow tests (the lock e2e tests, the kernel tests), and the slow QA areas (`due`, `real-clock`, `list`); at each retro, name the largest outliers, find their cause from the records, and place one or two fixes in the plan, so the team's turnaround and cost come down step by step rather than in one change
@@ -82,7 +82,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-123 Fewer kernel starts in the notebook runner's tests
 - kind: tooling
-- trigger: the next change that edits the runner's tests (`tests/unit/team/test_run_notebooks*.py`) or `scripts/run_notebooks.py`, or a retro's kernel-test sum grows by more than 5 s (team-retro step 1), or B-124 picks the gate's time as an outlier, whichever comes first
+- trigger: the change split-test-sets (wave 8 of the grooming plan of 2026-12-03), or the next change that edits the runner's tests (`tests/unit/team/test_run_notebooks*.py`) or `scripts/run_notebooks.py`, or a retro's kernel-test sum grows by more than 5 s (team-retro step 1), or B-124 picks the gate's time as an outlier, whichever comes first
 - estimate: small, $3-6, 15-30 min; run each group of failing fixtures in one runner call per module fixture (one kernel per notebook, but fewer calls and fewer waits), share the passing runs, and re-measure the gate's median against the parent
 - origin: notebook-analytics, G2 (decision 2, the user's acceptance of a 7.0 s growth), 2026-12-03
 - why: the gate's `pytest --cov` median grew by 7.0 s at notebook-analytics (32.3 s to 39.4 s) against ADR-33's 5 s; the runner's kernel tests start about 12 kernels (27.0 s serial), already spread over 7 files
@@ -90,7 +90,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-122 The red verdict shows the import error of a module that fails at import
 - kind: tooling
-- trigger: the next change that edits `scripts/flow_red.py`, or the next red run whose collection error the Lead has to look up in the log, whichever comes first
+- trigger: the change show-red-import-error (light lane, wave 8 of the grooming plan of 2026-12-03), or the next change that edits `scripts/flow_red.py`, or the next red run whose collection error the Lead has to look up in the log, whichever comes first
 - estimate: small, $2-5, 10-20 min; read the first `E   ` line of the module's collection error from pytest's output and put it in the module's `ERROR` detail line, with its test; comparable to the round-2 fixes of fix-red-and-guard-commands
 - origin: shorten-lock-waits, BUILD (the Lead's red check), 2026-12-03
 - why: pytest's `-rA` summary line for a collection error carries no message (`ERROR tests/unit/qa/test_fake_clock.py`), so the red task's verdict shows a red module without the reason; the Lead read the `ImportError` from the step's log to confirm it was red for the right reason
@@ -106,7 +106,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-120 One watchdog per session: the notifier acts only on its own session's watchdog
 - kind: tooling
-- trigger: before the user runs two team sessions at once, or the first retro after build-notifier (B-112) is archived, whichever comes first
+- trigger: parked at the grooming plan of 2026-12-03: before the user runs two team sessions at once, or retro R-08 (the first retro after build-notifier, B-112), whichever comes first
 - estimate: medium, $8-15, 30-60 min; `watch` records its session in the state folder (the pid file's second field, or one pid file per session), and the idle hook and `send` look up their own session (`find_session`) and skip or stop only that session's watchdog; ADR-29 rule 3 and its stated limit change with it
 - origin: build-notifier, VERIFY (the code reviewer's round 2, F-02, major), accepted by the user at G2 as a stated limit, 2026-12-02
 - why: the state folder `~/.local/state/agent-team/` is shared by every Claude Code session; with two team sessions at once, one session's watchdog keeps the other's idle notice silent, and the other's `send` stops the first one's watchdog and pauses the check, so unattended work goes unwatched
