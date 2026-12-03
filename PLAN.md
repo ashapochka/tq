@@ -100,6 +100,7 @@ notebook-analytics). The light-lane fix to the red verdict (B-122) goes first.
 ## Not yet placed
 
 - B-125: a target for the Lead's share of cost (the user at add-team-kpis' PROPOSE: a trend for now, a harder number later)
+- B-127: the review diff leaves out the notebooks' outputs (retro R-08's outlier review)
 
 ## Changes to this plan
 

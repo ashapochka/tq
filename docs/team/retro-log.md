@@ -484,3 +484,108 @@ go into the plan's rows).
 
 **To the grooming:** B-106, B-107, B-109 (the user's), B-110 and B-111 (this retro's), and the
 backlog research of 2026-12-02 (scopes and order for B-106, B-107, B-109).
+
+## R-08 2026-12-03 | changes: choose-notification-channel, speed-up-qa, close-spec-review-findings, build-notifier, lessons-into-skills, add-devops-engineer, notebook-analytics, add-team-kpis | rows: 160
+
+Eight changes since R-07, plus the two light-lane fixes of wave 6 (fix-red-and-guard-commands,
+shorten-lock-waits). The ledger rows are 160: the window's 148 agent runs and 12 Lead
+sessions. Costs are list-price equivalents.
+
+| Agent | Runs | Cost | Per run | Accepted | Dismissed | Escaped | Accepted rated major or blocker |
+|---|---|---|---|---|---|---|---|
+| code-reviewer (opus / high) | 22 | 19.08 | 0.87 | 107 | 0 (2 notes) | 0 | yes (16 majors) |
+| test-engineer (sonnet / low) | 56 | 14.57 | 0.26 | 2 spec-doubts, both settled in the design | 2 | 0 | – |
+| prompt-auditor (opus / high) | 16 | 9.42 | 0.59 | 55 | 0 | 0 | yes (8 majors) |
+| solution-architect (decide, review) | 7 | 7.32 | 1.05 | 30 | 0 | 0 | yes (10 majors) |
+| devops-engineer (sonnet / medium) | 19 | 5.37 | 0.28 | 5 disputes and gaps, all acted on | 0 | 0 | yes (1 major test-dispute) |
+| software-engineer (sonnet / medium) | 9 | 3.38 | 0.38 | none recorded | 0 | 0 | – |
+| stack-evaluator (opus / high) | 2 | 2.35 | 1.18 | two options tables (ADR-27, ADR-33) | – | 0 | – |
+| general-purpose stand-ins (spec-reviewer calibration) | 5 | 1.49 | 0.30 | on the fixtures | – | – | – |
+| spec-reviewer (opus / medium) | 1 | 0.80 | 0.80 | 5 | 0 | 0 | yes (1 major) |
+| ux-reviewer (opus / medium) | 2 | 0.79 | 0.40 | 13 | 0 | 0 | yes (2 majors) |
+| Explore | 1 | 0.63 | 0.63 | – | – | – | – |
+| qa-engineer (haiku / high) | 8 | 0.35 | 0.04 | 0 defects; 3 observations fixed | 1 (as designed) | 0 | – |
+| Lead (12 sessions) | 12 | 197.42 (2026-12-02 on, R-07's tail and this retro included) | about 14 per change | – | – | – | – |
+
+The eight changes cost 173.47 by the estimates record (4.68, 26.80, 13.62, 23.56, 13.87,
+26.06, 36.72, 28.16), every one inside or under its estimate; their agents 61.92, the
+light-lane fixes 3.61 more. The Lead averaged about 216,000 cached tokens a call
+(58.2 million over 269 calls in add-team-kpis' session), so a call's cost follows the
+session's length more than any one file: the change-lifecycle skill, 548 lines, is about 4%
+of it.
+
+KPIs, as the notebook shows them:
+
+| KPI | Target | 1-2 | 3-10 | 11-18 | 19-26 | 27-34 | 35-42 (newest) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Turnaround | ≥ 80% | - | 100% ✓ | **75% ✗** | **75% ✗** | **75% ✗** | 100% ✓ |
+| Cost per change | ≥ 90% | - | 100% ✓ | **75% ✗** | 100% ✓ | 100% ✓ | 100% ✓ |
+| Escaped defects | 0 defects | - | - | - | - | - | - |
+| QA pack time | ≤ 150 s | - | - | 29 s ✓ | 120 s ✓ | **543 s ✗** | **174 s ✗** |
+| QA engineer time | ≤ 20 min | 4.6 min ✓ | 3.0 min ✓ | 11.9 min ✓ | **23.8 min ✗** | **109.2 min ✗** | 3.6 min ✓ |
+| Lead's share of cost | trend | 0% | 73% | 72% | 70% | 69% | 70% |
+| Time-box overruns | ≤ 10% | 0% ✓ | 0% ✓ | 7% ✓ | 3% ✓ | 2% ✓ | 0% ✓ |
+
+**QA pack time, read against the reports (RK-31):** the window's `qa-end` passes were 190.7,
+168.4, 756.5 (choose-notification-channel, the full pack before speed-up-qa), 178.7, 180.5,
+124.2 and 64.2 s. The two since shorten-lock-waits (ADR-32) are 124.2 and 64.2 s, inside
+QS-11's 150 s; the miss is the window's older passes, and no new fix is placed.
+
+**Escapes: none.** No defect was found after a change's G2 in the window (the defect log
+still ends at D-13).
+
+**Outliers (B-124), from the notebook's tables and charts:**
+- Code review on the notebook changes: $1.24 and $1.29 a run at notebook-analytics and
+  add-team-kpis, against B-90's $0.80 (the light-lane reviews were $0.48 to $0.64). Cause:
+  the review diff carries `notebooks/team-analytics.ipynb` with its base64 charts (1.26 MB
+  of diff text at add-team-kpis). Placed: **B-127** (the review diff leaves out the
+  notebooks' outputs), small, $3-6, 15-30 min, light lane.
+- The Lead, 70% of the cost: driven by session length (above). It is already planned as
+  decide-engine-level-2 (B-73), which moves maker runs out of the Lead's context; no
+  second item.
+- Agent runs at 6× the 1.3-minute median: the devops engineer at 8.2 and 7.7 minutes and the
+  software engineer at 7.8 and 6.2, all inside their 10-minute boxes; each ran the gate
+  command (about 40 s) more than once. split-test-sets (B-98) answers it; no new item.
+- Tests: the two end-to-end lock-timeout tests (5.15 and 4.07 s) and the kernel tests;
+  the QA scenarios QA-127 and QA-153 (slow set, ADR-28) and QA-135 and QA-134 (lock
+  waits, already shortened by ADR-32). Covered by B-98, B-123 and ADR-32; no new item.
+
+**Suite times:** one serial run of the suite takes 71.5 s (unit 47.7, end-to-end 14.5,
+behavior 2.6; 64 s at R-07); every QA scenario alone takes 246.8 s over 207 scenarios (747
+s at R-07, before the fake clock). **Kernel tests' sum: 14.8 s** (41 tests), against
+RK-29's baseline of 27.0 s: no growth to report.
+
+**Time boxes (L-40).** No run passed its time box (0 of 148). Medians and longest runs, in
+minutes: test engineer 0.9 (5.5), software engineer 1.8 (7.8), devops engineer 1.3 (8.2),
+code reviewer 2.4 (5.5), prompt auditor 1.4 (5.1), UX reviewer 1.5 (2.4), solution
+architect 3.8 (4.5), stack evaluator 6.2 (7.4), QA engineer 0.6 (3.6). The boxes stay at 10
+minutes and `other` at 20: a box at twice a median of 1 to 2 minutes would cut off the
+makers' normal long runs (6 to 8 minutes).
+
+**Tier changes: none.** Every checker with findings had an accepted major; the stack
+evaluator gave options tables, no findings; no maker had an escape. The QA engineer meets
+the down-one-step rule (8 changes, 3 accepted observations, all minor, nothing escaped),
+but haiku / medium would put it further below the makers, which the guardrails escalate:
+it goes to the grooming as a question, with the recommendation to keep haiku / high (its
+runs cost $0.04 each).
+
+**Skill sizes (step 5; first count, R-07's from its commit ae18ebe):** change-lifecycle
+487 to 548, team-retro new at 78, build-and-environment new at 60, architecture-evaluation
+63 to 70, findings-format 54 to 61, spec-writing 41 to 48, exploratory-testing 51 to 57,
+tdd-red-green 38 to 44, diff-first-reading 33 to 38, review-checklist 52 to 53; the other
+ten unchanged (effort-estimation 85, risk-assessment 64, prompt-audit 61, architecture-views
+50, architecture-decisions 46, cli-ux-heuristics 45, architecture-design 44,
+mutation-spot-check 42, work-record 36, docs-sync 26). change-lifecycle's 61 more lines are
+about 1,000 tokens on each Lead call, about $0.05 a session at the cache-read price: no
+split.
+
+**Lessons.** L-54, L-55 and L-56 were due: all three applied, with their R-08 evidence
+from the session transcripts (waits at most 3 to 4 minutes; no stale time box after L-55;
+one silent stretch over 5 minutes after L-56). Each one's `applied in` place,
+change-lifecycle's Starting agents, still states its rule. No new lesson. The Lead's own
+process finding: the lessons record was edited through a Python heredoc, not the file
+tools (L-20); no question to the user resulted.
+
+**To the grooming:** B-127 (this retro's); B-115, B-116 and B-120, parked until this retro;
+B-125, unplaced until the Lead's share has two windows (it has six now, flat at 69% to
+73%); and the QA engineer's tier question.

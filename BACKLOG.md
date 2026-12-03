@@ -120,6 +120,14 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the user's answer at G1: "reusable team must be a quality driver to prepare for its separation and reuse within proper backlog item"; today no driver or scenario states the reuse intent, so ADR-17, ADR-20 and ADR-30 can be judged only against team turnaround (QS-09, QS-10), and an audit cannot measure whether reuse holds
 - added: 2026-12-02
 
+### B-127 The review diff leaves out the notebooks' outputs
+- kind: tooling
+- trigger: the next change that edits a notebook in `notebooks/` or `scripts/review_diff.py`, or a grooming that places it, whichever comes first
+- estimate: small, $3-6, 15-30 min; the review-diff command writes each changed `.ipynb` with its outputs stripped (cell sources and output types only, the images replaced by a one-line marker), with tests; a light-lane fix in the devops engineer's lane, comparable to fix-red-and-guard-commands ($2.09 in agents)
+- origin: retro R-08's outlier review (B-124), 2026-12-03
+- why: the code reviewer's runs cost $1.24 at notebook-analytics and $1.29 at add-team-kpis, against B-90's target of $0.80 a run ($0.48 to $0.64 on the light-lane changes); both diffs carried `notebooks/team-analytics.ipynb` with its base64 chart images (add-team-kpis' commit: 1.26 MB of diff text for that file), which `scripts/review_diff.py` includes as it does every path outside `openspec/changes`; the UX reviewer already judges the rendered notebook (L-60), so the code reviewer needs only the cells' code
+- added: 2026-12-03
+
 ## Done
 
 ### B-124 Optimize the outliers of the team's cost and time, gradually
