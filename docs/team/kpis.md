@@ -23,7 +23,7 @@ changed here, not in code. A target of `-` shows the KPI as a trend.
 | escapes | Escaped defects | crash or wrong defects whose `escaped` names a change of the window | defects | <= 0 | the tier rules (`team-retro`): blocker and major escapes |
 | qa-pack | QA pack time | the median seconds of the Lead's `qa-end` passes | s | <= 150 | QS-11 |
 | qa-engineer | QA engineer time | the longest QA engineer run | min | <= 20 | QS-11 |
-| lead-share | Lead's share of cost | the Lead sessions' cost on the window's days, of all cost on those days | % | - | none yet (B-125) |
+| lead-share | Lead's share of cost | the Lead sessions' cost on the window's days, of all cost on those days | % | <= 50 | the user's target at the grooming after retro R-08, 2026-12-03 (B-125, L-61) |
 | overruns | Time-box overruns | agent runs longer than their role's time box | % | <= 10 | L-40 |
 
 ## Time boxes
