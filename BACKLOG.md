@@ -26,7 +26,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-45 Separate the team core's tools and formats from this project's team records, with one description of the repository's structure
 - kind: decision
-- trigger: the change separate-team-core (wave 7 of the grooming plan of 2026-12-02), or the first copy of the team core to another project, or packaging it as a plugin, whichever comes first
+- trigger: the change separate-team-core (wave 8 of the grooming plan of 2026-12-03), or the first copy of the team core to another project, or packaging it as a plugin, whichever comes first
 - estimate: medium, $18-34, 40-80 min; raised at the grooming of 2026-12-02 from $10-18, 20-45 min for B-40 merged in (B-40 alone: $12-22, 25-50 min; the two share the profile and ADR-17's split)
 - origin: `/architect decide` for speed-up-change-turnaround (F-02), 2026-11-27
 - why: ADR-17 puts per-project records in the core (the cost ledger, the work records, `.retro`, the retro log) and says the core is copied unchanged, so a copy would bring this project's runs and retros along; the retro log already names the product, and the project-term check covers only agents, skills and (from ADR-20) the lessons record; decide which `docs/team` files are copied and which start empty, in a record that names the ADR-17 sentence it changes; merged from B-40 (One place to describe the repository's structure: merge the profile's paths with `STRUCTURE.md`): `docs/team/profile.md` (Paths, Scripts) and `STRUCTURE.md` both describe where things live, so every new file is described twice and they can drift (add-work-records had to add the work records and the cost script to both); the user likes the `STRUCTURE.md` format and wants one source; keep ADR-17's split: the reusable team core names no project facts and reads them through the profile, so the merged source must still give the agents named keys (source, tests, specs, user-visible text, guard and gate scripts, scripts by role) that `tests/unit/test_team_profile.py` and the maker guard can check; options include the profile pointing into `STRUCTURE.md` by named anchors, `STRUCTURE.md` carrying the named keys itself and the profile keeping only product, gates and safety, or one generated from the other; decide with `/architect decide` (it changes ADR-17's adapter), then fold the test of each into one
@@ -34,7 +34,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-73 Decide level 2 of ADR-23: an engine that also starts agents headlessly
 - kind: decision
-- trigger: the change decide-engine-level-2 (wave 8 of the grooming plan of 2026-12-02), or parked at the grooming after R-06 (L-49; its R-06 condition fired: 7.7 to 21 scripted Lead calls per task group, VERIFY included); comes back at retro R-07 if the Lead's share of the cost is still above 65%, whichever comes first
+- trigger: the change decide-engine-level-2 (wave 7 of the grooming plan of 2026-12-03), or parked at the grooming after R-06 (L-49; its R-06 condition fired: 7.7 to 21 scripted Lead calls per task group, VERIFY included); comes back at retro R-07 if the Lead's share of the cost is still above 65%, whichever comes first
 - estimate: medium, $8-16, 20-45 min; a spike and a decision, like choose-workflow-engine
 - origin: choose-workflow-engine (ADR-23, deferred), 2026-11-28
 - why: starting makers with `claude -p --agent <maker> --output-format json` and chaining a phase would save about 4 to 6 more Lead calls per change (the stack evaluator's estimate, about $0.25 to $0.6), but harvest counts a headless session as a Lead session (`scripts/team_lib/transcripts.py`), permission prompts become denials, and that frontmatter hooks fire under `--agent` rests on one source; spike first on a throwaway branch and data directory (`--max-budget-usd 1`, a trivial task that also tries one write outside its lane): does the hook deny it, do `effort` and `skills` apply, is `total_cost_usd` present, where does the transcript land; then record how the Lead's red confirmation (ADR-19), the time boxes (L-40) and the risk of a maker running outside the Lead's view carry over
@@ -42,7 +42,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-98 Area test sets in the `green` task, with a full gate at VERIFY (ADR-26 step 2)
 - kind: tooling
-- trigger: the change split-test-sets (wave 8 of the grooming plan of 2026-12-02), or parked at speed-up-test-suite (L-49); comes back when the gate's pytest line is above 30 s as the median of 3 runs, or a time box overruns on the gate (ADR-26, decision 3), whichever comes first
+- trigger: the change split-test-sets (wave 7 of the grooming plan of 2026-12-03), or parked at speed-up-test-suite (L-49); comes back when the gate's pytest line is above 30 s as the median of 3 runs, or a time box overruns on the gate (ADR-26, decision 3), whichever comes first
 - estimate: large, $18-32, 40-80 min; about 40 test files moved into `tests/product`, `tests/tooling`, `tests/records` and `tests/shared`, a set selector beside `scripts/flow_steps.py`, a full gate step in `verify`, the profile's watched paths
 - origin: speed-up-test-suite, architect decide (B-78, F-02), 2026-11-30
 - why: the user asked for test sets that run only when their own area changes (B-78, 2026-11-29); ADR-26 adopted parallel workers first (66.7 s to about 15 s) and set this step's trigger; merged from architect F-02 (product tests import `qa_lib.old_database`): put `test_old_database.py` in the shared set and map `scripts/qa_lib/old_database.py` to the product set too
@@ -50,7 +50,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-113 Rename the project folder to `tq` and publish the repository on GitHub
 - kind: tooling
-- trigger: the change publish-on-github (wave 7 of the grooming plan of 2026-12-02), or the user's request to publish, whichever comes first
+- trigger: the change publish-on-github (wave 8 of the grooming plan of 2026-12-03), or the user's request to publish, whichever comes first
 - estimate: medium, $8-18, 30-60 min; a pre-publication check (no secret, no real task data, no personal path or address in the files or the history; the user's email in commits is the user's call), the license and the visibility (public or private) decided with the user, `gh repo create` and the first push on the user's go-ahead, then the folder rename and what it moves (the Claude project folder and its memory and transcripts, which the agent-costs script finds by the repository's path)
 - origin: the user, 2026-12-02, after the grooming after R-07
 - why: the user asked to "rename project dir to tq and publish it on github"; the folder is still named after the OpenSpec trial (`openspectest`) and the repository has no remote; publishing is outward-facing and cannot be taken back once pushed, so every step that sends something out waits for the user's confirmation at the time; `scripts/team_lib/transcripts.py` derives the session folder from the repository's path (`~/.claude/projects/-home-asher-prj-openspectest`), so a rename must move or link that folder or the cost ledger loses its history
@@ -58,7 +58,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-115 Answer the team from the phone: replies to a notice reach the Lead
 - kind: tooling
-- trigger: the first retro after build-notifier (B-112) is archived, or the user's request, whichever comes first
+- trigger: parked at the grooming plan of 2026-12-03: the user's request
 - estimate: large, $18-35, 60-120 min; a decision on which replies are safe to take remotely (an interview answer, "apply", "accept") and how a reply is authenticated and reaches a waiting or new session, then the receiver on the chosen channel (choose-notification-channel's ADR), with tests on a fake channel
 - origin: the user, 2026-12-02, at the PROPOSE interview of choose-notification-channel
 - why: the user chose "notify only now; replies as a backlog item": the notices stay one-way in choose-notification-channel and build-notifier, while the channel's ability to carry replies is weighed as a plus; replies touch the user gates (G1, G2), so they need their own safety design: only the user may answer, a reply must name the gate it answers, and an outward-facing step still waits for the user at the terminal
@@ -66,7 +66,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-116 Switch the phone notices to Pushover if Telegram proves unreliable
 - kind: tooling
-- trigger: build-notifier's spike or a week of use shows Telegram notices arriving later than about a minute, or silently, after the Unrestricted battery setting, or held back on the phone while Telegram Desktop is active (ADR-27, Decision, item 4); else the first retro after build-notifier is archived, which judges how well the notices worked, whichever comes first
+- trigger: parked at the grooming plan of 2026-12-03: a Telegram notice is seen arriving late (more than about a minute), silently, after the Unrestricted battery setting, or held back on the phone while Telegram Desktop is active (ADR-27, Decision, item 4); the user at the grooming after R-08: the notices reach them
 - estimate: medium, $8-16, 25-50 min; a new ADR that supersedes ADR-27's Part A, the sender switched to Pushover's message API (`urllib`, priority 1 so it always sounds), the user key and app token in ADR-27's secret file, healthchecks.io's alerts moved to Pushover or kept on email, and the fake-channel tests carried over
 - origin: the user, 2026-12-02, at choose-notification-channel's G2
 - why: the user accepted ADR-27 "with a note: let the pushover fallback sit in the backlog, let's have the telegram part and healthchecks.io implemented first and see how well they work"; Pushover scored second (118 of 140 against Telegram's 129), strongest on attention (priority 1 always sounds, priority 2 repeats until acknowledged) but a new install at $4.99 for Android, and the user prefers apps already in use
@@ -74,23 +74,15 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-126 A notebook-runner test fails now and then on a stray separator line in its captured output
 - kind: tooling
-- trigger: the change split-test-sets (it reworks the kernel tests, B-123), or the test fails a second time, whichever comes first
+- trigger: the change split-test-sets (wave 7 of the grooming plan of 2026-12-03), which reworks the kernel tests (B-123), or the test fails a second time, whichever comes first
 - estimate: small, $2-5, 10-20 min; find what prints the `-----` line into the runner's captured output (a kernel or coverage message on a parallel worker) and make the test read the runner's summary line, not the last line
 - origin: the Lead, 2026-12-03, at add-team-kpis' VERIFY (the `green` gate run after the devops fix run)
 - why: `tests/unit/team/test_run_notebooks_options.py::test_no_name_runs_every_notebook_of_the_folder_in_sorted_order` failed once with `assert '------------...' == 'notebooks run: 2, failed: 0'` (the last captured line was a separator, not the summary), then passed on an immediate rerun of the gate with no change; the test and the runner are notebook-analytics' (B-114), untouched by add-team-kpis; a gate that fails for no code reason costs a rerun each time
 - added: 2026-12-03
 
-### B-125 Set a target for the Lead's share of the team's cost
-- kind: tooling
-- trigger: the retro after the KPI record has shown the Lead's share for two retro windows (R-09 at the earliest), or the user asks, whichever comes first
-- estimate: small, $2-5, 10-20 min; read the share's trend in the analytics notebook's KPI section, propose a harder number than the trend to the user at the retro's grooming, and write it into the KPI record's target cell (a record edit, no code)
-- origin: the user, 2026-12-03, at add-team-kpis' PROPOSE interview
-- why: the user, asked what the Lead's share of cost (about 67% at R-07) should be judged against: "trend for now but let's shoot for a harder number in the future"; add-team-kpis shows the share as a trend without a target
-- added: 2026-12-03
-
 ### B-123 Fewer kernel starts in the notebook runner's tests
 - kind: tooling
-- trigger: the change split-test-sets (wave 8 of the grooming plan of 2026-12-03), or the next change that edits the runner's tests (`tests/unit/team/test_run_notebooks*.py`) or `scripts/run_notebooks.py`, or a retro's kernel-test sum grows by more than 5 s (team-retro step 1), or B-124 picks the gate's time as an outlier, whichever comes first
+- trigger: the change split-test-sets (wave 7 of the grooming plan of 2026-12-03), or the next change that edits the runner's tests (`tests/unit/team/test_run_notebooks*.py`) or `scripts/run_notebooks.py`, or a retro's kernel-test sum grows by more than 5 s (team-retro step 1), or B-124 picks the gate's time as an outlier, whichever comes first
 - estimate: small, $3-6, 15-30 min; run each group of failing fixtures in one runner call per module fixture (one kernel per notebook, but fewer calls and fewer waits), share the passing runs, and re-measure the gate's median against the parent
 - origin: notebook-analytics, G2 (decision 2, the user's acceptance of a 7.0 s growth), 2026-12-03
 - why: the gate's `pytest --cov` median grew by 7.0 s at notebook-analytics (32.3 s to 39.4 s) against ADR-33's 5 s; the runner's kernel tests start about 12 kernels (27.0 s serial), already spread over 7 files
@@ -98,7 +90,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-122 The red verdict shows the import error of a module that fails at import
 - kind: tooling
-- trigger: the change show-red-import-error (light lane, wave 8 of the grooming plan of 2026-12-03), or the next change that edits `scripts/flow_red.py`, or the next red run whose collection error the Lead has to look up in the log, whichever comes first
+- trigger: the change show-red-import-error (light lane, wave 7 of the grooming plan of 2026-12-03), or the next change that edits `scripts/flow_red.py`, or the next red run whose collection error the Lead has to look up in the log, whichever comes first
 - estimate: small, $2-5, 10-20 min; read the first `E   ` line of the module's collection error from pytest's output and put it in the module's `ERROR` detail line, with its test; comparable to the round-2 fixes of fix-red-and-guard-commands
 - origin: shorten-lock-waits, BUILD (the Lead's red check), 2026-12-03
 - why: pytest's `-rA` summary line for a collection error carries no message (`ERROR tests/unit/qa/test_fake_clock.py`), so the red task's verdict shows a red module without the reason; the Lead read the `ImportError` from the step's log to confirm it was red for the right reason
@@ -106,7 +98,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-120 One watchdog per session: the notifier acts only on its own session's watchdog
 - kind: tooling
-- trigger: parked at the grooming plan of 2026-12-03: before the user runs two team sessions at once, or retro R-08 (the first retro after build-notifier, B-112), whichever comes first
+- trigger: parked at the grooming plan of 2026-12-03: before the user runs two team sessions at once (no sessions overlapped in R-08's window)
 - estimate: medium, $8-15, 30-60 min; `watch` records its session in the state folder (the pid file's second field, or one pid file per session), and the idle hook and `send` look up their own session (`find_session`) and skip or stop only that session's watchdog; ADR-29 rule 3 and its stated limit change with it
 - origin: build-notifier, VERIFY (the code reviewer's round 2, F-02, major), accepted by the user at G2 as a stated limit, 2026-12-02
 - why: the state folder `~/.local/state/agent-team/` is shared by every Claude Code session; with two team sessions at once, one session's watchdog keeps the other's idle notice silent, and the other's `send` stops the first one's watchdog and pauses the check, so unattended work goes unwatched
@@ -114,7 +106,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-121 Make the reusable team a quality driver, with a scenario and a measure, before the core is separated
 - kind: decision
-- trigger: the change separate-team-core (wave 7 of the grooming plan of 2026-12-02), as its first step (placed at the CLOSE of lessons-into-skills), or the first copy of the team core to another project, whichever comes first
+- trigger: the change separate-team-core (wave 8 of the grooming plan of 2026-12-03), as its first step (placed at the CLOSE of lessons-into-skills), or the first copy of the team core to another project, whichever comes first
 - estimate: small, $4-9, 15-30 min; one quality attribute in `docs/architecture/drivers.md` with one quality attribute scenario (source, stimulus, artifact, environment, response, measure, rating), such as "every applied lesson names a core skill or one of ADR-30's reasons, and a copied core's first retro confirms or retires every entry"; ADR-17, ADR-20 and ADR-30 cite it; comparable to choose-notification-channel ($4.68)
 - origin: lessons-into-skills, G1 (the architect's F-04 of the ADR-30 draft), the user's decision, 2026-12-02
 - why: the user's answer at G1: "reusable team must be a quality driver to prepare for its separation and reuse within proper backlog item"; today no driver or scenario states the reuse intent, so ADR-17, ADR-20 and ADR-30 can be judged only against team turnaround (QS-09, QS-10), and an audit cannot measure whether reuse holds
@@ -122,10 +114,18 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-127 The review diff leaves out the notebooks' outputs
 - kind: tooling
-- trigger: the next change that edits a notebook in `notebooks/` or `scripts/review_diff.py`, or a grooming that places it, whichever comes first
+- trigger: the change trim-review-diff (light lane, wave 7 of the grooming plan of 2026-12-03), or the next change that edits a notebook in `notebooks/` or `scripts/review_diff.py`, whichever comes first
 - estimate: small, $3-6, 15-30 min; the review-diff command writes each changed `.ipynb` with its outputs stripped (cell sources and output types only, the images replaced by a one-line marker), with tests; a light-lane fix in the devops engineer's lane, comparable to fix-red-and-guard-commands ($2.09 in agents)
 - origin: retro R-08's outlier review (B-124), 2026-12-03
 - why: the code reviewer's runs cost $1.24 at notebook-analytics and $1.29 at add-team-kpis, against B-90's target of $0.80 a run ($0.48 to $0.64 on the light-lane changes); both diffs carried `notebooks/team-analytics.ipynb` with its base64 chart images (add-team-kpis' commit: 1.26 MB of diff text for that file), which `scripts/review_diff.py` includes as it does every path outside `openspec/changes`; the UX reviewer already judges the rendered notebook (L-60), so the code reviewer needs only the cells' code
+- added: 2026-12-03
+
+### B-128 Delegate the Lead's drafting and bookkeeping to a drafting agent
+- kind: tooling
+- trigger: the change delegate-lead-drafting (wave 7 of the grooming plan of 2026-12-03), or a retro whose newest KPI window shows the Lead's share above 50% while the change waits, whichever comes first
+- estimate: medium, $10-20, 30-60 min; a drafting agent on sonnet (its agent file, roster row and lane: the session scratchpad) for PROPOSE drafts (proposal, design, tasks), the acceptance report's sections and CLOSE bookkeeping, with the Lead's review; the retro's transcript measures (trial evidence: waits, silent stretches, stale time boxes) as a script in `scripts/`, so a retro's gathering is one agent run
+- origin: the user, 2026-12-03, at the grooming after retro R-08 (L-61)
+- why: the Lead was 70% of the cost at R-08 (69% to 73% in every window since R-02) while three makers worked: a Lead call re-reads about 220,000 tokens on opus, and the Lead keeps all drafting and bookkeeping (add-team-kpis' session: 564 calls, 121 of them reads); the user set the Lead's share target to 50% at this grooming and asked the Lead to delegate
 - added: 2026-12-03
 
 ## Done
@@ -920,3 +920,14 @@ items: which change each one goes to, in what order, and which are parked.
 - kind: tooling
 - closed: dropped: done directly, not through a change; the audit ran on 2026-11-25 and its fixes are commit 19ba6fd
 - date: 2026-11-25
+
+### B-125 Set a target for the Lead's share of the team's cost
+- kind: tooling
+- trigger: the retro after the KPI record has shown the Lead's share for two retro windows (R-09 at the earliest), or the user asks, whichever comes first
+- estimate: small, $2-5, 10-20 min; read the share's trend in the analytics notebook's KPI section, propose a harder number than the trend to the user at the retro's grooming, and write it into the KPI record's target cell (a record edit, no code)
+- origin: the user, 2026-12-03, at add-team-kpis' PROPOSE interview
+- why: the user, asked what the Lead's share of cost (about 67% at R-07) should be judged against: "trend for now but let's shoot for a harder number in the future"; add-team-kpis shows the share as a trend without a target
+- added: 2026-12-03
+- closed: dropped: done directly at the grooming after retro R-08, not through an OpenSpec change: the user set the target, at most 50%, earlier than its trigger ("lets set it aggressively to 50%"); the KPI record's lead-share row is the commit below
+- commits: 78c032655f87c707aa54b702197de44ffd1c623f
+- date: 2026-12-03

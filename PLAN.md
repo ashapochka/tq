@@ -2,22 +2,18 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-03,
-at the grooming after notebook-analytics.
+at the grooming after retro R-08.
 
 ## At a glance
 
-- **Next:** retro R-08 (due: 8 archives since R-07) and its grooming, then
-  separate-team-core and the rest of the team's records and reach (wave 7) and the Lead's
-  and the gate's speed (wave 8).
-- **To do:** 5 changes, $55-113 and 175-350 minutes from G1 to G2, PROPOSE not included.
+- **Next:** delegate-lead-drafting (wave 7), then the rest of wave 7, then wave 8.
+- **To do:** 7 changes, $76-150 and 220-445 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 3 items (B-115, B-116, B-120), all until retro R-08, the first after build-notifier.
-- **Watch:** the gate's `pytest --cov` run is about 16-30 s on parallel workers (ADR-26);
-  at choose-notification-channel four runs took 36.0, 28.9, 28.2 and 31.7 s (median
-  30.3 s); split-test-sets (B-98, wave 8) answers it. Since shorten-lock-waits the QA pack
-  (`qa-end`, `fixes`) takes 126-130 s, inside QS-11's 150 s (it was 178-189 s; ADR-32). Since notebook-analytics the gate's median is
-  about 39 s (+7.0 s for the notebook kernel tests, accepted; B-123). Since add-team-kpis the
-  notebook opens with the KPI table and the outlier tables, which R-08 reads first (B-124).
+- **Parked:** 3 items (B-115, B-116, B-120), each until its own condition (see Parked).
+- **Watch:** the Lead's share has a target now, at most 50% (70% at R-08, B-128). The
+  gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
+  for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it). The
+  QA pack (`qa-end`, `fixes`) takes 126-130 s, inside QS-11's 150 s (ADR-32).
 
 ## How the plan is kept
 
@@ -61,51 +57,62 @@ adds product items when they come.
 | 21 | fix-red-and-guard-commands | B-94, B-84 | done (2026-12-02, 25a544e) | small | 6-13 | 20-45 | The `red` task reports a module that fails at import as red and takes parametrized ids; the maker guard allows `git ls-files` and `pytest --collect-only`. Lanes since ADR-31: the `red` task (`flow_red.py`, a check script) is the devops engineer's, its first ops run; the guard is the Lead's |
 | 22 | shorten-lock-waits | B-118 | done (2026-12-03, c6a02af) | small | 3-8 | 15-30 | The storage and task-ID scenarios' real 6-second lock waits shortened or merged, so the QA pack nears QS-11's 150 s |
 
-## Wave 7: the team's records and reach
+## Wave 7: the Lead's and the gate's speed
+
+Worked first (the user, at the grooming after retro R-08): the Lead was 70% of the cost
+at R-08 and the user set its share target to 50%, so the drafting agent comes first (B-128,
+L-61); the gate's median reached about 39 s. The decision on ADR-23's level 2 follows it,
+then the two light-lane fixes (B-122, B-127) and the test sets.
+
+| # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|
+| 30 | delegate-lead-drafting | B-128 | next | medium | 10-20 | 30-60 | A drafting agent on sonnet for the Lead's PROPOSE drafts, acceptance-report sections and CLOSE bookkeeping, and the retro's transcript measures as a script (L-61; the Lead's share toward 50%) |
+| 31 | decide-engine-level-2 | B-73 | planned | medium | 8-16 | 20-45 | A spike and a decision on ADR-23's level 2: an engine that also starts the agents |
+| 32 | show-red-import-error | B-122 | planned | small | 2-5 | 10-20 | Light lane: the red verdict shows the import error of a module that fails at import |
+| 33 | trim-review-diff | B-127 | planned | small | 3-6 | 15-30 | Light lane: the review diff leaves out the notebooks' outputs, so a code review of a notebook change reads its code, not its charts |
+| 34 | split-test-sets | B-98, B-123, B-126 | planned | large | 23-42 | 60-120 | Area test sets in the `green` task with a full gate at VERIFY (ADR-26 step 2), fewer kernel starts in the notebook runner's tests (B-123, the gate's accepted 7.0 s growth), and the runner test that fails now and then on a stray separator line (B-126) |
+
+## Wave 8: the team's records and reach
 
 The user's two requests of 2026-12-02 (B-114, B-113) and the core's separation they bear
-on. The notebooks come first because B-114 must land before retro R-08; the repository is
-published after the team core is separated from this project's records, so the published
-tree shows the split (the user approved the order at this grooming).
-The KPIs (B-117) follow the notebooks, which report them at R-08 (the grooming after the
-whole-spec review).
+on; its notebooks and KPIs are done. It follows wave 7 on purpose: the team is put in a
+better condition before it is made reusable (the user at the grooming after R-08). The
+repository is published after the core is separated, so the published tree shows the split.
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
 | 23 | notebook-analytics | B-114 | done (2026-12-03, 7303a70) | large | 28-48 | 60-130 | The team's cost, work, estimate and time reports as executable Jupyter notebooks, the R-07 time analysis rebuilt as one; a decision first on dependencies and the gates |
 | 24 | add-team-kpis | B-117, B-124 | done (2026-12-03, 618092a) | large | 18-34 | 45-95 | A short set of KPIs for the team's work (turnaround, cost per change, escaped defects, QA pass time), grounded on the quality attribute scenarios and reported at R-08, in the notebooks; and the retro's review of the cost and time outliers the charts show, each retro placing one or two fixes (B-124, the user at notebook-analytics' G2) |
-| 25 | separate-team-core | B-45, B-121 | next | medium | 22-43 | 55-110 | The reusable team as a quality driver with a scenario and a measure first (B-121, the user at lessons-into-skills' G1), then the team core's tools and formats apart from this project's records, and one description of the repository's structure (B-40 merged in) |
-| 26 | publish-on-github | B-113 | planned | medium | 8-18 | 30-60 | A pre-publication check, the repository on GitHub (each outward step on the user's go-ahead), and the folder renamed to `tq` with the session folder moved |
-
-## Wave 8: the Lead's and the gate's speed
-
-The previously parked items the user asked to place (B-73, B-98): the Lead's share stayed
-about 67% at R-07, and the gate's pytest run reached a 30.3 s median (about 39 s since
-notebook-analytics). The light-lane fix to the red verdict (B-122) goes first.
-
-| # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
-|---|---|---|---|---|---|---|---|
-| 27 | decide-engine-level-2 | B-73 | planned | medium | 8-16 | 20-45 | A spike and a decision on ADR-23's level 2: an engine that also starts the agents |
-| 28 | show-red-import-error | B-122 | planned | small | 2-5 | 10-20 | Light lane: the red verdict shows the import error of a module that fails at import |
-| 29 | split-test-sets | B-98, B-123, B-126 | planned | large | 23-42 | 60-120 | Area test sets in the `green` task with a full gate at VERIFY (ADR-26 step 2), fewer kernel starts in the notebook runner's tests (B-123, the gate's accepted 7.0 s growth), and the runner test that fails now and then on a stray separator line (B-126) |
+| 35 | separate-team-core | B-45, B-121 | planned | medium | 22-43 | 55-110 | The reusable team as a quality driver with a scenario and a measure first (B-121, the user at lessons-into-skills' G1), then the team core's tools and formats apart from this project's records, and one description of the repository's structure (B-40 merged in) |
+| 36 | publish-on-github | B-113 | planned | medium | 8-18 | 30-60 | A pre-publication check, the repository on GitHub (each outward step on the user's go-ahead), and the folder renamed to `tq` with the session folder moved |
 
 ## Parked
 
 | Item | What it is | Comes back when |
 |---|---|---|
-| B-115 | Answer the team from the phone: replies to a notice reach the Lead | the first retro after build-notifier is archived, or the user's request |
-| B-116 | Switch the phone notices to Pushover if Telegram proves unreliable | build-notifier's spike or a week of use shows late, silent or held-back Telegram notices, or the first retro after build-notifier |
-| B-120 | One watchdog per session: the notifier acts only on its own session's watchdog | before the user runs two team sessions at once, or retro R-08 (the first after build-notifier) |
+| B-115 | Answer the team from the phone: replies to a notice reach the Lead | the user asks |
+| B-116 | Switch the phone notices to Pushover if Telegram proves unreliable | a Telegram notice is seen late, silent or held back (the user at the grooming after R-08: the notices reach them) |
+| B-120 | One watchdog per session: the notifier acts only on its own session's watchdog | before the user runs two team sessions at once (no sessions overlapped in R-08's window) |
 
 ## Not yet placed
 
-- B-125: a target for the Lead's share of cost (the user at add-team-kpis' PROPOSE: a trend for now, a harder number later)
-- B-127: the review diff leaves out the notebooks' outputs (retro R-08's outlier review)
+None: B-125 is closed (the user's target) and B-127 is placed.
 
 ## Changes to this plan
 
 The latest first. Earlier entries, from 2026-11-27 on, are in the versions of this file at
-commits d68597a and 76bd701 (`git show 76bd701:PLAN.md`).
+commits d68597a, 76bd701 and 3a4335d (`git show 3a4335d:PLAN.md`).
+
+- 2026-12-03, grooming after retro R-08 (3a4335d; the user approved): the user swapped the
+  waves: "before separating the team core it is logical to actually do wave 8 to get the
+  team in a better condition before making it reusable", so the Lead's and the gate's speed
+  is wave 7, worked first, and the team's records and reach (separate-team-core,
+  publish-on-github) is wave 8, with its done rows. B-128 (a drafting agent for the Lead's
+  drafting and bookkeeping; the Lead's share was 70% at R-08) added and placed first as
+  delegate-lead-drafting (the user's correction, L-61). B-127 placed in the light lane as
+  trim-review-diff. B-125 closed: the user set the target, at most 50%, in
+  `docs/team/kpis.md`. B-115, B-116 and B-120 re-parked with new comeback conditions. The
+  QA engineer stays on haiku / high (the user). Nothing dropped or merged.
 
 - 2026-12-03, add-team-kpis done (618092a; $28.16 and 90 minutes, inside its estimate of
   $18-34 and 45-95; the first G2 stood at $20.05 and 47 minutes, then the user's look at
@@ -143,83 +150,6 @@ commits d68597a and 76bd701 (`git show 76bd701:PLAN.md`).
   fix the devops engineer's first ops run and its guard fix the Lead's; B-90's target of
   $0.80 or less a code-review run is measured at the next change and at retro R-08; no
   backlog item added, so no grooming is due.
-
-- 2026-12-02, CLOSE of lessons-into-skills: done (bbd6615; $13.87 against $22-42, 20 min
-  against 60-120; ADR-30 accepted, RK-25 in the register); add-devops-engineer next;
-  B-121 (the reusable team as a quality driver, the user's G1 answer) placed in
-  separate-team-core as its first step, whose estimate rises from $18-34, 40-80 min to
-  $22-43, 55-110 min; "Not yet placed" holds B-120 only, so no grooming is due.
-
-- 2026-12-02, CLOSE of build-notifier: done (1d1c5b5; $23.56 against $22-40, 62 min
-  against 70-140; ADR-29 accepted); lessons-into-skills next; B-120 (one watchdog per
-  session, the code reviewer's round-2 F-02, a stated limit accepted at G2) waits under
-  "Not yet placed", 1 item, so no grooming is due.
-
-- 2026-12-02, CLOSE of close-spec-review-findings: done (bca907c; $13.62 against $14-28,
-  27 min against 45-90, specs and tests only); build-notifier next; no backlog item added,
-  so "Not yet placed" stays empty.
-
-- 2026-12-02, grooming after the whole-spec review, approved by the user: nothing dropped
-  or merged (B-117 kept apart from B-114, since together they would be the largest change
-  yet); B-119 placed as close-spec-review-findings, next, ahead of build-notifier (product
-  first, L-46; F-01 is a major contract gap); B-118 placed in the light lane as
-  shorten-lock-waits rather than parked until R-08; B-117 placed as add-team-kpis after
-  notebook-analytics, so its KPIs are reported at R-08.
-
-- 2026-12-02, CLOSE of speed-up-qa: done (d36eb07; $26.80 against $20-38, 63 min against
-  70-140); build-notifier next; B-117 (the user's G1 answer) and B-118 (the Lead's VERIFY
-  measurement) wait under "Not yet placed", 2 items, so no grooming is due.
-
-- 2026-12-02, grooming after choose-notification-channel, approved by the user: nothing
-  dropped; B-40 merged into B-45 (separate-team-core); every item parked at the grooming
-  after R-07 placed, as the user asked then: B-90 into add-devops-engineer, B-84 with B-94
-  in the light lane (fix-red-and-guard-commands, renamed from fix-red-collection-errors),
-  B-45 and B-113 in wave 7 after B-114's notebooks, B-73 and B-98 in wave 8; B-115 and
-  B-116 parked until build-notifier's notices have been used (the user's G2 note).
-- 2026-12-02, CLOSE of choose-notification-channel: done with 64e0619 (ADR-27: a
-  Telegram bot, healthchecks.io, an owner-only secret file); speed-up-qa next; B-112's
-  estimate raised from $16-30, 50-110 min to $18-34, 60-125 min for ADR-27's added work;
-  B-115 (replies from the phone, the user at the interview) and B-116 (the Pushover
-  fallback, which the user put in the backlog at G2 until Telegram is built and used) wait
-  under "Not yet placed", which now holds 4 items, so a grooming is due before speed-up-qa.
-
-- 2026-12-02, grooming after R-07, approved by the user: B-101 merged into B-110; B-109
-  split into a decision (choose-notification-channel) and a build (B-112, build-notifier);
-  wave 5 in the brief's order; B-94 to the light lane; B-73 re-parked (L-54 targets the
-  Lead's waits first); the user asked that the next grooming place every parked item in the
-  plan; done wave 3's rows are in Done below.
-- 2026-12-02, CLOSE of split-due-expressions: done with 5be8f01; the plan has no planned
-  change left, so retro R-07 and the grooming come next (roster, L-53).
-- 2026-12-02, CLOSE of polish-task-id-form: done with f93b586; split-due-expressions
-  next; B-109 (the user's: notifications, important) waits under "Not yet placed" with
-  B-106 and B-107; the grooming they make due is held until after R-07 (roster, L-53).
-- 2026-12-02, CLOSE of check-hook-startup: done with 4221ef1 (no code: the installed
-  hook is under 45 ms in every round); polish-task-id-form next; it re-measures the hook
-  if it adds an import on the path (RK-01, now medium).
-- 2026-12-02, CLOSE of close-spec-gaps: done with 3415732; check-hook-startup next;
-  B-108 (from its reviews) placed in polish-task-id-form, whose estimate rises from $8-16,
-  25-50 min; B-106 and B-107 (the user's, 2026-12-01) wait for the grooming after R-07
-  (L-53).
-- 2026-12-01, grooming after reschedule-and-duplicate, approved by the user: nothing
-  dropped or merged; B-103 placed as check-hook-startup and B-105 with B-104 as
-  polish-task-id-form; close-spec-gaps stays next, ahead of both, because its items are
-  long outstanding (the user's choice); parked items unchanged.
-- 2026-12-01, CLOSE of reschedule-and-duplicate: done with f5a7eb3; close-spec-gaps
-  next; B-104 and B-105 wait under "Not yet placed", which now holds 3 items, so a
-  grooming is due.
-- 2026-12-01, CLOSE of polish-cli-wording: done with dd2d857; reschedule-and-duplicate
-  next; B-102 placed in close-spec-gaps (estimate raised from $10-20, 20-45 min);
-  B-103 waits for the next grooming.
-- 2026-11-30, grooming after retro R-06, approved by the user:
-  - nothing dropped or merged; the whole-spec review of 2026-11-30 deferred its 13
-    findings into B-86, B-61 (polish-cli-wording), B-69 (close-spec-gaps) and B-01
-    (split-due-expressions), whose estimates rose; B-01 now also splits out the data
-    location (F-04);
-  - B-95, the user's feature, placed right after polish-cli-wording as
-    reschedule-and-duplicate, ahead of the spec gaps (features first);
-  - B-73, B-84, B-90, B-94 and B-101 re-parked with new comeback conditions from the R-06
-    figures (B-73's and B-84's triggers had fired; their fixes would save little);
-  - the done waves 2 and 4 left the plan; their rows are in Done below.
 
 ## Done
 

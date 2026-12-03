@@ -16,20 +16,29 @@ Rituals), or when the user asks.
 
 ## Steps
 
-1. Harvest with the agent costs script (profile: Scripts), then `report --since <date of last
-   retro>` and `work --since <same date>`. Ledger dates are UTC days; a run is dated by
-   its last response. Then refresh the analytics (ADR-33): the suite times script's `tests`
-   and then `qa`, then the notebook runner (profile: Scripts). Read the notebook's KPI
-   table, its outlier tables and its charts for the steps below; step 6 commits what this
-   step wrote. Sum the kernel tests' rows in the test times record (profile: Paths): a
+1. Gather through one general-purpose agent on sonnet / medium (`change-lifecycle`,
+   Starting agents, L-61); do not run this step's commands yourself. Its brief: run the
+   commands below in order, and return, with the source of each figure, the per-agent tables
+   of `report` and of `work` (step 2), each role's run minutes and its time-box overruns
+   with their causes (step 2), per agent the findings accepted and dismissed and each
+   possible escape, quoted, from the `acceptance.md` of each change since the last retro
+   (step 2), the KPI and
+   outlier tables, the kernel tests' sum (below), the skill line counts (step 5), and each
+   due trial's measure from the session transcripts (step 4). You read the notebook's charts
+   and judge the figures. The commands: harvest with the agent costs script (profile:
+   Scripts), then `report --since <date of last retro>` and `work --since <same date>`.
+   Ledger dates are UTC days; a run is dated by its last response. Then refresh the
+   analytics (ADR-33): the suite times script's `tests` and then `qa`, then the notebook
+   runner (profile: Scripts). You read the notebook's charts for the steps below; step 6
+   commits what this step wrote. The agent sums the kernel tests' rows in the test times record (profile: Paths): a
    growth of more than 5 s over the sum in the last retro-log entry goes to the user
    (ADR-33, RK-29); without an earlier sum, the baseline is RK-29's (27.0 s at
    notebook-analytics).
-2. Read the `acceptance.md` of each change since the last retro. Per agent, collect: runs,
-   cost, cost per run, findings accepted, dismissed, and **escaped** (a defect in its lane
-   found later by QA, the user or another reviewer). From the `work` output, add per
-   agent: findings raised per backlog item, and runs without a record. From each report's
-   Findings, count the runs that passed their time box, per role, with their causes; set
+2. From step 1's figures, per agent: runs, cost, cost per run, findings accepted,
+   dismissed, and **escaped** (a defect in its lane found later by QA, the user or another
+   reviewer; you judge each possible escape step 1 quoted). From the `work` table, add per
+   agent: findings raised per backlog item, and runs without a record. From step 1's
+   overruns per role, with their causes, set
    each role's time box in the KPI record's time-box table (profile: Paths) to about twice
    its typical run, and record the figures in the retro-log entry (L-40). Then review the
    outliers (B-124): name the largest from the outlier tables and the charts, find each

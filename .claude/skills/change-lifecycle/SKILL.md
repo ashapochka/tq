@@ -111,16 +111,31 @@ rule 7), or "Reinstalls: none" (the user's choice, 2026-11-29, L-46).
   one runs by its name as loaded, and G2 says that its edit takes effect from the next
   session. A new one that cannot be started yet: when the change needs its run, stop at
   that phase and tell the user that the change resumes in a new session.
+- Delegate the reading, measuring and drafting; you judge (L-61). Each of your calls re-reads
+  your whole context on your tier (roster: Tiers), about ten times a sonnet agent's call at
+  R-08's figures. Hand to a
+  general-purpose agent on sonnet / medium (a work record as `work-record` describes): any
+  gathering of figures from the records, reports or transcripts, any reading across more
+  than about three files to answer a question, and the first draft of a record whose content
+  you name (a retro-log entry, an acceptance report's sections, backlog and plan entries).
+  Its brief names what to return (a table, the figures, the draft's path in the session
+  scratchpad); for a gathering or a reading, never your expected answer; for a draft, the
+  content you decided. You keep the judgments: triage, tiers, lessons, estimates, what the
+  user is asked, and every edit such an agent's work leads to outside the scratchpad, made
+  from its draft after you read it; a script its brief names may write the records that
+  script owns (the retro's harvest, suite times and notebook runner; `team-retro` step 6
+  commits them).
 - Work in parallel with the agents and never idle while they or a long run (a gate, a QA
   pass) work (L-54): start independent runs together, and in a wait, read freely but change
   no file the running work guards: during a maker run, any file outside its lane (BUILD
   step 1, from its save to its check); during a QA pass, any file outside `qa/`, untracked
   ones included (`/qa`, from `qa-start` to `qa-end`; a cost report's harvest writes the
   ledger, so it waits too); during a gate run, any project file (the gates read them).
-  Scratchpad drafts are always free: prepare the next step's briefs and records, explore
-  the next planned change (its specs, code and probes on a throwaway data directory) and
-  sketch its plan and decisions, and research backlog items for the next grooming (scope,
-  estimate, dependencies between items and where each change's boundary lies). Use a
+  Scratchpad drafts are always free: write the next step's briefs, and start agents (as
+  the bullet above says) to draft its records, explore the next planned change (its specs,
+  code and probes on a throwaway data directory) and research backlog items for the next
+  grooming (scope, estimate, dependencies between items and where each change's boundary
+  lies); you sketch the plan and decisions from what they return. Use a
   draft when that step comes. A draft for a step in a later session (the next change starts
   in a fresh one) does not survive in the session scratchpad: carry its scope, estimate
   and dependencies into the work plan's row for that change or item at CLOSE step 5.
@@ -173,8 +188,8 @@ rule 7), or "Reinstalls: none" (the user's choice, 2026-11-29, L-46).
    one the work plan (profile: Paths) marks `next`; set it `in progress`. Check the backlog (profile: Paths) for items whose trigger matches,
    the accepted ADRs it could contradict, and the lessons record.
    Read in full only the files the change will edit. For a wider question (where a name
-   is used, how a module works), use a read-only search agent and keep its conclusion,
-   not the files: what you read stays in your context for every later call (L-18).
+   is used, how a module works), delegate the reading (Starting agents, L-61) and keep the
+   agent's conclusion, not the files: what you read stays in your context for every later call (L-18).
 2. **Interview the user** when the intent, the scope or a trade-off really needs
    clarifying: what the user wants is not in the code, the docs or the lessons record, and
    a wrong guess would change the proposal. Ask in short rounds (the question tool, two to

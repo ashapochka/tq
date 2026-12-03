@@ -591,3 +591,14 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - evidence: add-team-kpis put a KPI table and an outlier list into the analytics notebook as printed text, and no UX review ran (the UX rule covered only the product's text paths); opened in Jupyter Lab, the table showed as raw Markdown and the outliers as lines of uneven length; the user: "the KPI section shows a broken table (markdown table output is not formatted into proper table), the output in outliers is almost unreadable (visualization is not thought out well, just textual output of different length, hard to read). you should use UX reviewer to make the notebook look good and visually appealing when you put new stuff into it"; to reproduce on a new project: when a change adds or changes what a notebook shows, run the UX reviewer on the rendered sections before G2; measure at R-08: notebook changes accepted without a UX review, and presentation complaints at G2
 - applied in:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (VERIFY, UX)
+
+## L-61 Delegate the reading, measuring and drafting; the Lead judges
+- kind: user-correction
+- status: trial until R-09
+- since: 2026-12-03, the grooming after retro R-08
+- evidence: retro R-08 took the Lead 64 minutes and 153 calls with no agent: 53 calls read and searched records and transcripts, and a transcript-measuring script was rewritten four times in the Lead's context; in the window the Lead was 70% of the cost (69% to 73% in every window since R-02) while three makers worked, because a Lead call re-reads a context of about 220,000 tokens on opus (add-team-kpis' session: 564 calls, of them 121 reads, 45 edits and 84 timers, stops and workflow steps; notebook-analytics': 872 calls), about ten times a sonnet agent's call; the user: "explain, why despite introducing additional makers agents and having full scale team under your command, you still spend 70% by yourself. I asked you previously to delegate work, but you seem to be greedy to do it yourself"; to reproduce on a new project: the Lead hands every gathering of figures, reading across many files and first draft of a record to an agent on a cheaper tier with a brief that names what to return, and keeps the judgments; measure at R-09: the Lead's share of cost, its calls per change, and the share of its calls that read or search
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting agents: delegate the reading, measuring and drafting)
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting agents: work in parallel)
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (PROPOSE step 1: a wider question)
+  - core: `.claude/skills/team-retro/SKILL.md` (step 1: the gathering goes to one agent)
