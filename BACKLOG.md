@@ -80,13 +80,13 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the user accepted ADR-27 "with a note: let the pushover fallback sit in the backlog, let's have the telegram part and healthchecks.io implemented first and see how well they work"; Pushover scored second (118 of 140 against Telegram's 129), strongest on attention (priority 1 always sounds, priority 2 repeats until acknowledged) but a new install at $4.99 for Android, and the user prefers apps already in use
 - added: 2026-12-02
 
-### B-118 Shorten the busy-database scenarios' real lock waits
+### B-122 The red verdict shows the import error of a module that fails at import
 - kind: tooling
-- trigger: the change shorten-lock-waits (light lane, wave 6 of the grooming plan of 2026-12-02, after the whole-spec review), or QS-11's pack target (150 s without the slow set) is judged at the next retro and missed, or the next change that edits `qa/scenarios/30-storage.md` or `67-task-id-form.md`, whichever comes first
-- estimate: small, $3-8, 15-30 min; measure each scenario's time (the runner could print the slowest few), then shorten or merge the `@lock 6` steps where a lock just past `tq`'s busy timeout still shows the refusal, without weakening what each checks
-- origin: speed-up-qa, VERIFY (the Lead's measurement), 2026-12-02
-- why: after ADR-28 the pack without the slow set took 189 s and 181 s against the assumed 150 s of QS-11; about 24 `@lock 6` steps in the storage and task-ID scenarios (real seconds, which the fake clock cannot move: they wait out or exceed `tq`'s busy timeout) account for most of the rest; the median scenario takes 0.2 s
-- added: 2026-12-02
+- trigger: the next change that edits `scripts/flow_red.py`, or the next red run whose collection error the Lead has to look up in the log, whichever comes first
+- estimate: small, $2-5, 10-20 min; read the first `E   ` line of the module's collection error from pytest's output and put it in the module's `ERROR` detail line, with its test; comparable to the round-2 fixes of fix-red-and-guard-commands
+- origin: shorten-lock-waits, BUILD (the Lead's red check), 2026-12-03
+- why: pytest's `-rA` summary line for a collection error carries no message (`ERROR tests/unit/qa/test_fake_clock.py`), so the red task's verdict shows a red module without the reason; the Lead read the `ImportError` from the step's log to confirm it was red for the right reason
+- added: 2026-12-03
 
 ### B-117 Introduce KPIs for the project's development, grounded on quality attribute scenarios
 - kind: tooling
@@ -113,6 +113,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-02
 
 ## Done
+
+### B-118 Shorten the busy-database scenarios' real lock waits
+- kind: tooling
+- trigger: the change shorten-lock-waits (light lane, wave 6 of the grooming plan of 2026-12-02, after the whole-spec review), or QS-11's pack target (150 s without the slow set) is judged at the next retro and missed, or the next change that edits `qa/scenarios/30-storage.md` or `67-task-id-form.md`, whichever comes first
+- estimate: small, $3-8, 15-30 min; measure each scenario's time (the runner could print the slowest few), then shorten or merge the `@lock 6` steps where a lock just past `tq`'s busy timeout still shows the refusal, without weakening what each checks
+- origin: speed-up-qa, VERIFY (the Lead's measurement), 2026-12-02
+- why: after ADR-28 the pack without the slow set took 189 s and 181 s against the assumed 150 s of QS-11; about 24 `@lock 6` steps in the storage and task-ID scenarios (real seconds, which the fake clock cannot move: they wait out or exceed `tq`'s busy timeout) account for most of the rest; the median scenario takes 0.2 s
+- added: 2026-12-02
+- closed: dropped: done in the light lane as shorten-lock-waits, not through an OpenSpec change; its fix is the commit below (the runner's own install waits 2 s, the 20 steps hold `@lock 3`, ADR-32 proposed; the pack takes 126-130 s)
+- commits: c6a02af0363aaeecfedb2976b6055f861bba5ef8
+- date: 2026-12-03
 
 ### B-94 The workflow `red` task takes parametrized test ids and reports a collection error as red
 - kind: tooling
