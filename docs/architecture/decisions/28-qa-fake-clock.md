@@ -84,7 +84,7 @@
 
 ## Consequences
 
-- Rules 1 and 3 amended by ADR-32 (shorten-lock-waits, 2026-12-03, if accepted): the
+- Rules 1 and 3 amended by ADR-32 (shorten-lock-waits, 2026-12-03): the
   runner's own install waits 2 seconds for a busy database instead of the shipped 5; the
   shipped wait is checked end to end.
 - Easier: the five moved scenarios lose about 438 s of waiting; a pass without the slow set

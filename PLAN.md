@@ -14,8 +14,7 @@ at the light-lane commit of shorten-lock-waits.
 - **Watch:** the gate's `pytest --cov` run is about 16-30 s on parallel workers (ADR-26);
   at choose-notification-channel four runs took 36.0, 28.9, 28.2 and 31.7 s (median
   30.3 s); split-test-sets (B-98, wave 8) answers it. Since shorten-lock-waits the QA pack
-  (`qa-end`, `fixes`) takes 126-130 s, inside QS-11's 150 s (it was 178-189 s; ADR-32,
-  proposed, waits for the user's accept). notebook-analytics (B-114) and add-team-kpis
+  (`qa-end`, `fixes`) takes 126-130 s, inside QS-11's 150 s (it was 178-189 s; ADR-32). notebook-analytics (B-114) and add-team-kpis
   (B-117) come before retro R-08.
 
 ## How the plan is kept

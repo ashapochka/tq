@@ -1,5 +1,5 @@
 # ADR-32 The QA runner's own install waits 2 seconds for a busy database; the shipped 5-second wait is checked end to end
-- status: proposed
+- status: accepted
 - date: 2026-12-03
 - origin: speed-up-qa
 
