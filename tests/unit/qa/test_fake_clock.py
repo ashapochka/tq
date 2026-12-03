@@ -177,6 +177,11 @@ from pathlib import Path
 for name in os.environ.get("FAKE_UV_PYTHONS", "").split():
     folder = Path(os.environ["UV_TOOL_DIR"]) / "tq" / "lib" / name / "site-packages"
     folder.mkdir(parents=True)
+    (folder / "tq").mkdir()
+    (folder / "tq" / "config.toml").write_text(
+        "busy_timeout_seconds = 5        # how long to wait\\n"
+        "reminder_busy_timeout_seconds = 0.2   # reminder\\n"
+    )
 """
 
 

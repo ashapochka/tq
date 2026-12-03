@@ -134,7 +134,7 @@ $ tq list
 #4  -  -<ANY>  <ANY>
 
 ## QA-052 Sixteen mixed commands at once all succeed, none ends in a busy error [concurrency, storage, add, done, rm, list]
-- origin: R-03, defect D-09 (database busy past the timeout). The runner cannot hold a write lock for more than 5 seconds (BACKLOG B-20), so this is the closest runnable scenario: it only shows that ordinary contention does not reach the busy error. It does not test the 5-second timeout itself.
+- origin: R-03, defect D-09 (database busy past the timeout). It only shows that sixteen commands at once do not reach the busy error, under the runner's 2-second busy timeout (qa/README.md, `@lock`; ADR-32); QA-083 checks the busy error itself.
 @db v2
 @parallel 16
 $ tq add a long title long title long title long title long title long title long title long title
@@ -294,7 +294,7 @@ $ tq list
 ## QA-083 A write lock held past the busy timeout gives a one-line busy error [storage, errors, concurrency]
 - origin: R-17, defect D-09 (a traceback when another program holds the database past the timeout; QA could not hold a lock before this runner directive); specs failure-reporting (database busy for too long); charter "Interruption and concurrency"
 @db v2
-@lock 6
+@lock 3
 $ tq add call dentist
 ! tq: <ANY>tq.db is busy<ANY>Try again.
 [exit 1]
@@ -376,8 +376,8 @@ $ tq add y -p urgent
 @db new
 $ tq add seed
 added #1  seed
-@lock 6
-@signal KILL 2
+@lock 3
+@signal KILL 1
 $ tq add interrupted add
 [exit 137]
 $ tq list
@@ -448,7 +448,7 @@ $ tq done 1
 [exit 1]
 
 ## QA-134 Every view of the task list shows the saved tasks while another program holds the write lock [list, concurrency, storage]
-- origin: R-25, specs task-list (requirement "Reading the tasks does not wait for a writer", every view); README (`tq list` does not wait while another program writes); B-71. The lock is held for 6 seconds, longer than the 5-second busy timeout, so a reader that waited would fail
+- origin: R-25, specs task-list (requirement "Reading the tasks does not wait for a writer", every view); README (`tq list` does not wait while another program writes); B-71. The lock is held for 3 seconds, longer than the runner's 2-second busy timeout, so a reader that waited would fail
 @db new
 $ tq add first
 added #1  first
@@ -456,16 +456,16 @@ $ tq add second
 added #2  second
 $ tq done 2
 done #2  second
-@lock 6
+@lock 3
 $ tq list
 #1  -  -  first
-@lock 6
+@lock 3
 $ tq list --done
 #2  -  <TIME>  second
-@lock 6
+@lock 3
 $ tq list --bin
 Nothing in the bin.
-@lock 6
+@lock 3
 $ tq watch --once
 
 ## QA-135 Every changing command waits for the write lock and then reports the busy database [storage, errors, concurrency, done, rm, restore, undo, purge]
@@ -473,25 +473,25 @@ $ tq watch --once
 @db new
 $ tq add first
 added #1  first
-@lock 6
+@lock 3
 $ tq done 1
 ! tq: <ANY>tq.db is busy<ANY>Try again.
 [exit 1]
-@lock 6
+@lock 3
 $ tq rm 1
 ! tq: <ANY>tq.db is busy<ANY>Try again.
 [exit 1]
-@lock 6
+@lock 3
 $ tq restore 1
 ! tq: <ANY>tq.db is busy<ANY>Try again.
 [exit 1]
-@lock 6
+@lock 3
 $ tq undo 1
 ! tq: <ANY>tq.db is busy<ANY>Try again.
 [exit 1]
 $ tq rm 1
 removed #1  first  (restore with: tq restore 1)
-@lock 6
+@lock 3
 $ tq purge --yes 1
 ! tq: <ANY>tq.db is busy<ANY>Try again.
 [exit 1]
@@ -503,7 +503,7 @@ $ tq list --bin
 ## QA-136 The first use of an old database waits for the write lock, then upgrades it [storage, upgrade, concurrency, list]
 - origin: R-25, specs task-list (requirement "Reading the tasks does not wait for a writer": a first use that must upgrade the database still waits); failure-reporting (database busy for too long)
 @db v2
-@lock 6
+@lock 3
 $ tq list
 ! tq: <ANY>tq.db is busy<ANY>Try again.
 [exit 1]
@@ -514,7 +514,7 @@ $ tq list
 ## QA-137 An empty database file is created under the write lock, so a reader waits for it [storage, concurrency, list]
 - origin: R-25, specs task-list (a first use that must create the database still waits for the lock); task-capture (an empty file is used as a new database). The docs do not say whether an empty file counts as "to create"; this pins that it does, as the lock rule says
 @db empty
-@lock 6
+@lock 3
 $ tq list
 ! tq: <ANY>tq.db is busy<ANY>Try again.
 [exit 1]
@@ -571,13 +571,13 @@ $ tq list
 #3  -  -  two
 
 ## QA-149 A database from a newer tq is refused at once while another program holds the write lock [storage, concurrency, errors, list, add]
-- origin: R-25, specs failure-reporting (requirement "A database from a newer tq is refused naming its file": every command that uses it prints the line); design D3 of settle-database-failures (the version is read before any lock). The lock is held 6 seconds, longer than the busy timeout, so a command that waits prints the busy line instead. D-13, fixed in settle-database-failures; QA verifies it (B-97)
+- origin: R-25, specs failure-reporting (requirement "A database from a newer tq is refused naming its file": every command that uses it prints the line); design D3 of settle-database-failures (the version is read before any lock). The lock is held 3 seconds, longer than the runner's 2-second busy timeout, so a command that waits prints the busy line instead. D-13, fixed in settle-database-failures; QA verifies it (B-97)
 @db newer
-@lock 6
+@lock 3
 $ tq list
 ! tq: The task database <ANY>tq.db was made by a newer version of tq (schema 1000; this version understands up to 3). Upgrade this program instead of using the file.
 [exit 1]
-@lock 6
+@lock 3
 $ tq add x
 ! tq: The task database <ANY>tq.db was made by a newer version of tq (schema 1000; this version understands up to 3). Upgrade this program instead of using the file.
 [exit 1]
@@ -585,7 +585,7 @@ $ tq add x
 ## QA-150 A quick check on a newer database under a write lock names the file at once [storage, concurrency, watch, errors]
 - origin: R-25, specs failure-reporting (the quick check on a newer database names the file) and task-reminders (a busy check is silent; a database that cannot be used is not busy). Passes on the working tree; QA-149 is the same state for the other commands
 @db newer
-@lock 6
+@lock 3
 $ tq watch --once
 ! tq: The task database <ANY>tq.db was made by a newer version of tq (schema 1000; this version understands up to 3). Upgrade this program instead of using the file.
 [exit 1]
@@ -601,7 +601,7 @@ $ tq watch --once
 ## QA-152 A mistake typed to add is reported at once under a write lock on a newer database [storage, concurrency, errors, add]
 - origin: R-26, README "Order of errors" (add checks the title before it opens the task database, so a mistake is reported even when the database cannot be used) and specs failure-reporting (a newer database is refused naming its file, at once). Explored in qa/scratch/r26-newer-lock.md (QA-901). The check must not wait for the lock, so a blank title gives its own message and never the busy line
 @db newer
-@lock 6
+@lock 3
 $ tq add "   "
 ! tq: A title is required.
 [exit 1]

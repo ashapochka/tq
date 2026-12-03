@@ -84,6 +84,9 @@
 
 ## Consequences
 
+- Rules 1 and 3 amended by ADR-32 (shorten-lock-waits, 2026-12-03, if accepted): the
+  runner's own install waits 2 seconds for a busy database instead of the shipped 5; the
+  shipped wait is checked end to end.
 - Easier: the five moved scenarios lose about 438 s of waiting; a pass without the slow set
   was estimated at about 150 s, with it about 290 s (desk arithmetic from R-07's figures).
   Measured at speed-up-qa: the pack without the slow set ran 199 scenarios in 189 s, against

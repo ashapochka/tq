@@ -16,11 +16,18 @@ from pathlib import Path
 import pytest
 
 from qa_lib.defects import Defect, blocking, parse_defects
-from qa_lib.files import install_tq, load_scenarios
+from qa_lib.files import (
+    QA_BUSY_TIMEOUT_SECONDS,
+    install_tq,
+    load_scenarios,
+    shorten_busy_timeout,
+)
+from qa_lib.locations import SandboxError
 from qa_lib.model import Scenario, ScenarioError
 from qa_lib.selection import Areas, select
 from qa_lib.slow_set import slow_set_problems
 from support.commit_hashes import CommitExists, commits_problem, git_commit_exists
+from support.qa_fakes import fake_command
 from support.repo_files import tracked_files
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -620,7 +627,10 @@ def test_install_tq_runs_uv_tool_install_in_the_repo_with_private_tool_folders(
         f"  open({str(record)!r}, 'w'))\n"
         # The installed tool has its one site-packages folder, where the clock shim goes.
         "tools = Path(os.environ['UV_TOOL_DIR'])\n"
-        "(tools / 'tq' / 'lib' / 'python3.12' / 'site-packages').mkdir(parents=True)\n",
+        "site = tools / 'tq' / 'lib' / 'python3.12' / 'site-packages'\n"
+        "(site / 'tq').mkdir(parents=True)\n"
+        # The installed package's configuration, whose lock wait install_tq shortens.
+        "(site / 'tq' / 'config.toml').write_text('busy_timeout_seconds = 5\\n')\n",
         encoding="utf-8",
     )
     fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
@@ -649,3 +659,101 @@ def test_install_tq_fails_when_uv_fails(tmp_path: Path, monkeypatch: pytest.Monk
     with pytest.raises(subprocess.CalledProcessError) as caught:
         install_tq(tmp_path, tmp_path / "root")
     assert caught.value.returncode == 5
+
+
+# --- the shortened busy timeout (ADR-32) ------------------------------------------------------
+
+SHIPPED_CONFIG = ROOT / "src" / "tq" / "config.toml"
+SHORT_LINE = "busy_timeout_seconds = 2  # shortened by the QA runner (qa/README.md)"
+CONFIG_UV = """\
+#!{python}
+import os
+from pathlib import Path
+
+folder = Path(os.environ["UV_TOOL_DIR"]) / "tq" / "lib" / "python3.12" / "site-packages"
+(folder / "tq").mkdir(parents=True)
+(folder / "tq" / "config.toml").write_text(
+    "busy_timeout_seconds = 5        # how long to wait\\n"
+    "reminder_busy_timeout_seconds = 0.2   # reminder\\n"
+)
+"""
+
+
+def site_with_config(tmp_path: Path, text: str | None) -> Path:
+    site = tmp_path / "site"
+    (site / "tq").mkdir(parents=True)
+    if text is not None:
+        (site / "tq" / "config.toml").write_text(text, encoding="utf-8")
+    return site
+
+
+def test_every_scenario_that_waits_for_the_busy_line_locks_longer_than_the_qa_timeout() -> None:
+    locks = [
+        command.lock_seconds
+        for scenario in load_scenarios(QA)
+        for command in scenario.commands
+        if command.lock_seconds is not None
+        and any("is busy" in line for line in command.expected_err)
+    ]
+    assert locks
+    assert [seconds for seconds in locks if seconds <= QA_BUSY_TIMEOUT_SECONDS] == []
+
+
+def test_the_qa_readme_names_the_qa_busy_timeout() -> None:
+    text = (QA / "README.md").read_text(encoding="utf-8")
+    assert f"busy_timeout_seconds = {QA_BUSY_TIMEOUT_SECONDS}" in text
+
+
+def test_shorten_busy_timeout_rewrites_only_the_busy_line_of_the_shipped_config(
+    tmp_path: Path,
+) -> None:
+    original = SHIPPED_CONFIG.read_text(encoding="utf-8")
+    site = site_with_config(tmp_path, original)
+    shorten_busy_timeout(site)
+    got = (site / "tq" / "config.toml").read_text(encoding="utf-8").splitlines(keepends=True)
+    before = original.splitlines(keepends=True)
+    assert len(got) == len(before)
+    changed = [(a, b) for a, b in zip(before, got, strict=True) if a != b]
+    assert len(changed) == 1
+    assert changed[0][0].startswith("busy_timeout_seconds")
+    assert changed[0][1] == SHORT_LINE + "\n"
+    assert any(line.startswith("reminder_busy_timeout_seconds = 0.2") for line in got)
+
+
+@pytest.mark.parametrize(
+    ("text", "found"),
+    [
+        ("a = 1\nreminder_busy_timeout_seconds = 0.2\n", 0),
+        ("busy_timeout_seconds = 5\nbusy_timeout_seconds = 6\n", 2),
+    ],
+)
+def test_shorten_busy_timeout_refuses_zero_or_two_busy_lines(
+    tmp_path: Path, text: str, found: int
+) -> None:
+    site = site_with_config(tmp_path, text)
+    config = site / "tq" / "config.toml"
+    message = f"{config}: expected one busy_timeout_seconds line, found {found}"
+    with pytest.raises(SandboxError, match=re.escape(message)):
+        shorten_busy_timeout(site)
+
+
+def test_shorten_busy_timeout_refuses_a_missing_file(tmp_path: Path) -> None:
+    site = site_with_config(tmp_path, None)
+    message = f"{site / 'tq' / 'config.toml'} does not exist"
+    with pytest.raises(SandboxError, match=re.escape(message)):
+        shorten_busy_timeout(site)
+
+
+def test_install_tq_shortens_the_busy_timeout_of_the_installed_copy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bin_dir = tmp_path / "fakebin"
+    bin_dir.mkdir()
+    fake_command(bin_dir / "uv", CONFIG_UV)
+    monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
+    root = tmp_path / "root"
+    install_tq(tmp_path, root)
+    config = root / "tools" / "tq" / "lib" / "python3.12" / "site-packages" / "tq" / "config.toml"
+    lines = config.read_text(encoding="utf-8").splitlines()
+    assert SHORT_LINE in lines
+    assert "reminder_busy_timeout_seconds = 0.2   # reminder" in lines

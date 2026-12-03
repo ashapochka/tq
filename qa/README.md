@@ -45,7 +45,7 @@ your real tasks are never touched.
 @stdin buy milk                input for the next command (escapes below)
 @parallel 4                    run the next 4 commands at the same time (only exit status is checked)
 @stdout-closed                 run the next command with its output already closed, as in `tq list | head -0`
-@lock 6                        hold a write lock on the task database for 6 seconds, from the next command's start
+@lock 3                        hold a write lock on the task database for 3 seconds, from the next command's start
 @keep-wal                      leave the next command's writes in the write-ahead log, as a crash would
 @signal INT 0.5                send the next command INT (or TERM, HUP, KILL) 0.5 seconds after it starts
 @tty                           the next command's standard input is a terminal; @stdin text is typed into it
@@ -101,7 +101,14 @@ What the directives mean in detail:
 - `@lock N` (seconds, above 0): the lock is taken just before the next command starts and
   released N seconds later, even while that command is still waiting for it, so a lock
   shorter than `tq`'s busy timeout is waited out. The command after the locked one starts
-  only once the lock is released.
+  only once the lock is released. The runner's own install of `tq` waits 2 seconds for a
+  write lock, not the shipped 5 (its copy of the configuration file sets
+  `busy_timeout_seconds = 2`; an end-to-end test checks the shipped wait; ADR-32), so a
+  lock of 3 seconds outlasts it and a scenario saves the rest. With `--tq` the command's
+  own busy timeout applies, so the scenarios that expect the busy line (QA-083, QA-135 to
+  QA-137, QA-204) fail against a `tq` that waits 3 seconds or more, and the scenarios that
+  show a command does not wait (QA-134, QA-149, QA-150, QA-152, QA-204, QA-205) cannot
+  catch a wait there: a command that waited would get the lock after 3 seconds.
 - `@lock` and `@keep-wal` need a task database: start with `@db`, or a command that
   creates one. `@keep-wal` also needs it in write-ahead-log mode (`@db v1`, `v2` or `new`,
   or one a `tq` command made); on any other file, `@db empty` included, the scenario fails

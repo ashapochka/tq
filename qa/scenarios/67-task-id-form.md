@@ -75,10 +75,10 @@ $ tq list --done="don't"
 @db new
 $ tq add first
 added #1  first
-@lock 6
+@lock 3
 $ tq 1
 #1  -  -  first
-@lock 6
+@lock 3
 $ tq add second
 ! tq: <ANY>tq.db is busy<ANY>Try again.
 [exit 1]
@@ -93,7 +93,7 @@ added #1  buy milk
 $ tq rm 1
 removed #1  buy milk  (restore with: tq restore 1)
 @tty
-@lock 6
+@lock 3
 @stdin n
 $ tq purge 1
 ! #1  -  <TIME>  buy milk
