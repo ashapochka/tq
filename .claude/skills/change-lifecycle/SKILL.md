@@ -132,10 +132,9 @@ rule 7), or "Reinstalls: none" (the user's choice, 2026-11-29, L-46).
   time boxes keep one status timer (`sleep 180` in the background) for all the work in
   flight, start the next one after each status line, and stop it when the last run ends
   (L-56). The time box is
-  about twice the role's usual run: 10 minutes for a maker or a checker reviewing a
-  change's diff (roster: Tiers, kind), 20 for the QA engineer, a checker reviewing a whole
-  area or auditing, and any other run (set at retros R-04 to R-06; a later retro may set
-  other figures). When
+  about twice the role's usual run, as the KPI record's time-box table lists it per role
+  (profile: Paths; a role it does not list takes its `other` row); the figures were set at
+  retros R-04 to R-06, and a later retro changes them in that table. When
   the timer ends and the run has not reported, find the reason before waiting longer: a
   command it left running (`ps -ef` for the product command (profile: Product), a gate's
   tool (profile: Gates), or a `sleep` that is not one of your timers, which are the
@@ -230,6 +229,8 @@ the `devops-engineer` only the scripts except the guard scripts and the build fi
 (`mutation-spot-check`) is a check, not a write. You keep what no maker may write (docs,
 configuration and settings, agent and skill files, the guard scripts) and build those
 yourself with `tdd-red-green`; the test engineer still writes their tests. Do not stop to ask; stop only for an escalation.
+At G1's "apply", note the time in UTC (`date -u +%Y-%m-%dT%H:%MZ`): G2's `report` task takes
+it as `--g1`.
 Do not narrow, drop or defer specified behavior to make a task fit; raise it (L-12).
 
 **Before the first group, check that the design is ready** (L-16): for every task and
@@ -327,6 +328,15 @@ Run these, in parallel where they do not depend on each other:
 - **UX.** When the diff touches the user-visible text paths (profile: Paths), start the
   `ux-reviewer` with the change name, the diff file written for the code review, and the
   paths of the change's proposal, delta specs and tasks.
+  When the change adds or changes what a notebook shows (a cell of a notebook in the
+  notebooks path (profile: Paths), a chart helper, or a function whose output a cell
+  shows), start a second `ux-reviewer` run on the notebook as a reader sees it rendered,
+  as the notebooks' README opens it: run the notebook runner (profile: Scripts) with
+  `--out` a scratchpad folder, and give the reviewer that file's path, the sections to
+  judge and the limits the notebook decision sets for its cells (the notebooks' README
+  names it), and ask for the exact presentation, consistent with the other sections
+  (L-60). Text printed raw where the reader expects a table or a
+  chart is a finding.
 - **Prompt audit.** When the change edits agent, skill or command files, or the team
   records agents read as instructions (roster, profile, lessons record), or the project
   instructions, conventions and workflow configuration the profile lists under Paths:
@@ -355,7 +365,9 @@ open defect one field: `fixing: <change-name>` when this change fixes it, or whi
 for the user under "Decisions for you"; `deferred: B-nn` when it is classed backlog, naming
 a new backlog item that mentions the defect's ID. A dismissed defect becomes `wontfix` with
 a `reason`. The defect log's check refuses an open defect with neither field, and an open
-crash defect with only `fixing` still blocks archive. The code reviewer's
+crash defect with only `fixing` still blocks archive. Give every new defect its `escaped`
+field too, as the QA format says (profile: Paths): the archived change whose G2 it got past,
+or `none`; the KPIs count the escapes from it. The code reviewer's
 rerun is told again whether an architecture review runs. When a fix changed code, run the `fixes`
 task with the code review's snapshot and `--since <base>`: in one call it runs the gates, the
 QA runner's pack (every scenario outside the slow set, and the slow set when the change selects
@@ -431,10 +443,13 @@ proposed is listed here as its RK draft, and every proposed change to an existin
 (status, rating, mitigation) as a one-line diff: "accept" applies them>
 
 ## Team cost
-<the `report` task (profile: Scripts, workflow tasks) with the change name and `<base>` runs, in
-one call, the agent costs script's `harvest`, `report --change <change-name>`, `report --run`
-for this session (the Lead: a session total, not a per-change figure; the newest session
-transcript unless `--session` names one) and `work --change <change-name>`: show its tables>
+<the `report` task (profile: Scripts, workflow tasks) with the change name, `<base>` and
+`--g1 <the G1 time>` (left out in the fast lane, which has no G1, or when the time was lost
+with an earlier session: the KPIs then take the change's first test-engineer run as G1) runs, in one call, the agent costs script's `harvest`, `report --change
+<change-name>`, `report --run` for this session (the Lead: a session total, not a per-change
+figure; the newest session transcript unless `--session` names one), `kpis` for the change and
+`work --change <change-name>`: show its tables, then its `change KPIs` lines as printed (the
+targets are the KPI record's, profile: Paths); a KPI not met gets one line with its cause>
 <from `work --change`: each agent's runs, tasks, findings and files per backlog item;
 if its footer counts runs without a record, name each run (agent, missing or malformed) under
 Findings as a minor process finding; a run you started without the work-record instruction is

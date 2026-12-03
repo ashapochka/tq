@@ -72,7 +72,7 @@ whole-spec review).
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
 | 23 | notebook-analytics | B-114 | done (2026-12-03, 7303a70) | large | 28-48 | 60-130 | The team's cost, work, estimate and time reports as executable Jupyter notebooks, the R-07 time analysis rebuilt as one; a decision first on dependencies and the gates |
-| 24 | add-team-kpis | B-117, B-124 | next | medium | 10-23 | 45-90 | A short set of KPIs for the team's work (turnaround, cost per change, escaped defects, QA pass time), grounded on the quality attribute scenarios and reported at R-08, in the notebooks; and the retro's review of the cost and time outliers the charts show, each retro placing one or two fixes (B-124, the user at notebook-analytics' G2) |
+| 24 | add-team-kpis | B-117, B-124 | in progress (2026-12-03) | large | 18-34 | 45-95 | A short set of KPIs for the team's work (turnaround, cost per change, escaped defects, QA pass time), grounded on the quality attribute scenarios and reported at R-08, in the notebooks; and the retro's review of the cost and time outliers the charts show, each retro placing one or two fixes (B-124, the user at notebook-analytics' G2) |
 | 25 | separate-team-core | B-45, B-121 | planned | medium | 22-43 | 55-110 | The reusable team as a quality driver with a scenario and a measure first (B-121, the user at lessons-into-skills' G1), then the team core's tools and formats apart from this project's records, and one description of the repository's structure (B-40 merged in) |
 | 26 | publish-on-github | B-113 | planned | medium | 8-18 | 30-60 | A pre-publication check, the repository on GitHub (each outward step on the user's go-ahead), and the folder renamed to `tq` with the session folder moved |
 
@@ -98,7 +98,8 @@ notebook-analytics). The light-lane fix to the red verdict (B-122) goes first.
 
 ## Not yet placed
 
-None.
+- B-125: a target for the Lead's share of cost (the user at add-team-kpis' PROPOSE: a trend for now, a harder number later)
+- B-126: a notebook-runner test that fails now and then on a stray separator line (add-team-kpis' VERIFY)
 
 ## Changes to this plan
 

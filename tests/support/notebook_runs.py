@@ -49,6 +49,16 @@ def load(path: Path) -> dict[str, Any]:
     return result
 
 
+def markdown_outputs(notebook: dict[str, Any]) -> list[str]:
+    """The text/markdown result of each cell output of a notebook."""
+    return [
+        "".join(output["data"]["text/markdown"])
+        for cell in notebook.get("cells", [])
+        for output in cell.get("outputs", [])
+        if "text/markdown" in output.get("data", {})
+    ]
+
+
 def stdout_text(notebook: dict[str, Any]) -> str:
     """All stdout stream text of a notebook's cells."""
     return "".join(

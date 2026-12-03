@@ -8,7 +8,7 @@ Usage: ``uv run python scripts/flow.py [--logs DIR] <task> ...``
     fixes <snapshot> <out> [--since REV]
     qa-start <dir> [--all | --since REV | --change NAME]
     qa-end <dir> [--since REV]
-    report <change> <base> [--session ID]
+    report <change> <base> [--session ID] [--g1 TIME]
 
 Exit 0 when every step is ok, 1 when a step is not, 2 on a usage error.
 A check script: in the devops engineer's lane, watched at G2.
@@ -82,12 +82,16 @@ def verify_steps(base: str, out_dir: str) -> tuple[Step, ...]:
     )
 
 
-def report_steps(change: str, base: str, session: str, watched: Sequence[str]) -> tuple[Step, ...]:
-    """Harvest the ledger, show the costs and work records, and list the watched paths."""
+def report_steps(
+    change: str, base: str, session: str, watched: Sequence[str], g1: str | None = None
+) -> tuple[Step, ...]:
+    """Harvest the ledger, show the costs, KPIs and work records, and list the watched paths."""
+    kpis = (*COSTS, "kpis", "--change", change, "--run", session, *(("--g1", g1) if g1 else ()))
     return (
         Step("harvest", (*COSTS, "harvest"), exit_zero),
         Step("change cost", (*COSTS, "report", "--change", change), show_all),
         Step("Lead session cost", (*COSTS, "report", "--run", session), show_all),
+        Step("change KPIs", kpis, show_all),
         Step("work records", (*COSTS, "work", "--change", change), show_all),
         Step("watched paths changed", ("git", "diff", "--stat", base, "--", *watched), show_all),
         Step("watched paths new", (*UNTRACKED, "--", *watched), show_all),
@@ -125,6 +129,7 @@ def _parser() -> argparse.ArgumentParser:
     sub["qa-end"].add_argument("--since", default="HEAD")
     sub["fixes"].add_argument("--since", default="HEAD")
     sub["report"].add_argument("--session")
+    sub["report"].add_argument("--g1")
     return parser
 
 
@@ -158,7 +163,7 @@ def _steps(args: argparse.Namespace, runner: Runner) -> tuple[Step, ...] | None:
         print(f"flow: no session transcript in {folder}; give --session ID", file=sys.stderr)
         return None
     watched = watched_paths(Path("docs/team/profile.md").read_text(encoding="utf-8"))
-    return report_steps(args.change, args.base, session, watched)
+    return report_steps(args.change, args.base, session, watched, args.g1)
 
 
 def main(argv: Sequence[str] | None = None, runner: Runner = subprocess.run) -> int:

@@ -1,11 +1,13 @@
 """The harvest of ``agent_costs.py``: one walk over the transcripts, merged into the records.
 
-The walk gives the cost ledger rows, the work records and the two time records; each
+The walk gives the cost ledger rows, the work records and the two time records; the defect
+log gives the defects record, which is rewritten whole after them. Each
 transcript file is read for its run and then again for its times. Each record is merged
 into its file as ``agent_costs.py``'s docstring says; a write that fails says what was
 already written.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -23,6 +25,11 @@ class HarvestFiles:
     agent_times: Path
     lead_calls: Path
     prices: Path
+    defect_log: Path
+    defects: Path
+
+
+DEFECTS_HEADER = ["id", "severity", "status", "escaped"]
 
 
 def timing(file: transcripts.TranscriptFile) -> tuple[list[csvfile.Row], list[csvfile.Row]]:
@@ -72,8 +79,12 @@ def write_times(
     csvfile.write_rows(files.lead_calls, times.LEAD_CALLS_HEADER, call_rows)
 
 
-def harvest(files: HarvestFiles) -> int:
-    """Run the harvest; return the exit status of ``agent_costs.py``."""
+def harvest(files: HarvestFiles, read_defects: Callable[[Path], list[csvfile.Row]]) -> int:
+    """Run the harvest; return the exit status of ``agent_costs.py``.
+
+    ``read_defects`` reads the defect log into rows of ``DEFECTS_HEADER``; it is passed in
+    because this package imports only the standard library and itself.
+    """
     project = transcripts.project_dir(files.repo, files.home)
     if not project.is_dir():
         print(f"no transcripts for this repository: {project} does not exist")
@@ -84,8 +95,12 @@ def harvest(files: HarvestFiles) -> int:
         existing_records = work.read_records(files.records)
         existing_times = csvfile.read_rows(files.agent_times, times.AGENT_TIMES_HEADER)
         existing_calls = csvfile.read_rows(files.lead_calls, times.LEAD_CALLS_HEADER)
+        defects = read_defects(files.defect_log)
     except (OSError, ValueError) as error:
-        print(f"cannot read the prices, the ledger, the work records or the time records: {error}")
+        print(
+            "cannot read the prices, the ledger, the work records, the time records "
+            f"or the defect log: {error}"
+        )
         return 3
     found = collect(project, files.repo, prices)
     try:
@@ -113,11 +128,20 @@ def harvest(files: HarvestFiles) -> int:
             "the ledger and the work records were written, so run harvest again to finish"
         )
         return 3
+    try:
+        csvfile.write_rows(files.defects, DEFECTS_HEADER, defects)
+    except OSError as error:
+        print(
+            f"cannot write the defects record: {error}; the ledger, the work records "
+            "and the time records were written, so run harvest again to finish"
+        )
+        return 3
     print(
         f"harvested {found.runs} runs into {len(found.new)} rows; "
         f"skipped {found.skipped} unreadable lines or blocks"
     )
     print(f"timed {len(found.agent_rows)} agent runs and {len(found.call_rows)} Lead calls")
+    print(f"copied {len(defects)} defects into the defects record")
     if found.unpriced:
         print(f"no price for: {', '.join(sorted(found.unpriced))}")
     return 0

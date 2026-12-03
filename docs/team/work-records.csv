@@ -552,29 +552,52 @@ a04444db7d1f65669,2026-12-03,notebook-analytics,test-engineer,B-114,1.1 2.1,,tes
 a075b1e176cd295c2,2026-12-03,notebook-analytics,solution-architect,B-114,,F-01:major F-02:minor,,yes
 a0e512a2ea7ba9da6,2026-12-03,notebook-analytics,test-engineer,B-114,3.1,,tests/fixtures/notebooks/broken.ipynb tests/fixtures/notebooks/slow.ipynb tests/unit/team/test_run_notebooks.py tests/unit/team/test_suite_times.py,yes
 a153764caf9036a71,2026-12-03,shorten-lock-waits,test-engineer,B-118,,,tests/unit/qa/test_fake_clock.py tests/unit/test_qa_files.py,yes
+a18197e0d233b9d39,2026-12-03,add-team-kpis,devops-engineer,B-117,,,scripts/team_lib/kinds.py,yes
 a26f21e99d4d57147,2026-12-03,notebook-analytics,test-engineer,B-114,3.1 4.1,,tests/fixtures/notebooks/broken.ipynb tests/fixtures/notebooks/dies.ipynb tests/fixtures/notebooks/font-cache-mixed.ipynb tests/fixtures/notebooks/interpreter.ipynb tests/fixtures/notebooks/slow.ipynb tests/support/notebook_runs.py tests/unit/team/test_run_notebooks.py tests/unit/team/test_run_notebooks_dead_kernel.py tests/unit/team/test_run_notebooks_kernel.py tests/unit/team/test_run_notebooks_options.py tests/unit/team/test_run_notebooks_passing.py tests/unit/team/test_run_notebooks_stderr.py tests/unit/team/test_run_notebooks_timeout.py tests/unit/test_notebooks.py,yes
+a2a66898d6efa9d0a,2026-12-03,add-team-kpis,prompt-auditor,B-117 B-124,,F-01:minor,,yes
 a2da7a7df03ea98d7,2026-12-03,notebook-analytics,devops-engineer,B-114,3.2,,scripts/team_charts.py,yes
+a2f0248b3e55e94bf,2026-12-03,add-team-kpis,ux-reviewer,B-117 B-124,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor,,yes
+a3269620121d5c453,2026-12-03,add-team-kpis,devops-engineer,B-117 B-124,3,,scripts/team_lib/kpi_outliers.py,yes
 a34cc2ca417c837f6,2026-12-03,notebook-analytics,devops-engineer,B-114,3.2,,scripts/run_notebooks.py scripts/team_lib/notebook_rules.py,yes
 a45e3aa804f0b2392,2026-12-03,notebook-analytics,test-engineer,B-114,1.1 2.1,,tests/support/transcript_files.py tests/unit/team/test_records.py tests/unit/team/test_times.py,yes
+a48eb8b90e4767898,2026-12-03,add-team-kpis,devops-engineer,B-124,,,scripts/team_lib/kpi_outliers.py,yes
+a5b9cdd99ab4f3119,2026-12-03,add-team-kpis,code-reviewer,B-117 B-124,,F-01:minor F-02:minor,,yes
 a5f89bb287d44b1b6,2026-12-03,notebook-analytics,devops-engineer,B-114,1.2 2.2 3.2,F-01:minor,scripts/agent_costs.py scripts/run_notebooks.py scripts/suite_times.py scripts/team_lib/analysis.py scripts/team_lib/harvest.py scripts/team_lib/kinds.py scripts/team_lib/notebook_rules.py scripts/team_lib/times.py,yes
+a6599da97369f0208,2026-12-03,add-team-kpis,prompt-auditor,B-117 B-124,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
 a6a1422812dd109d3,2026-12-03,notebook-analytics,qa-engineer,B-114,,,qa/LOG.md,yes
 a6a54420bce6be8e0,2026-12-03,notebook-analytics,stack-evaluator,B-114,,,,yes
 a6b88559d2bf22b7b,2026-12-03,shorten-lock-waits,code-reviewer,B-118,,F-08:minor,,yes
 a6c2196da0e525d9f,2026-12-03,notebook-analytics,test-engineer,B-114,1.1,,tests/unit/team/test_team_times.py,yes
+a7033f5470e99c87c,2026-12-03,add-team-kpis,test-engineer,B-117 B-124,3,,tests/unit/team/test_kpis.py,yes
+a7383e44728bbb043,2026-12-03,add-team-kpis,devops-engineer,B-117,1.2,F-01:major,scripts/agent_args.py scripts/agent_costs.py scripts/agent_kpis.py scripts/flow.py scripts/team_lib/harvest.py scripts/team_lib/kinds.py scripts/team_lib/kpi_lines.py scripts/team_lib/kpi_measure.py scripts/team_lib/kpi_outliers.py scripts/team_lib/kpi_records.py scripts/team_lib/kpis.py scripts/team_lib/time_analysis.py,yes
+a751403654c391e88,2026-12-03,add-team-kpis,ux-reviewer,B-117 B-124,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 a7a20caec6cb2d725,2026-12-03,notebook-analytics,prompt-auditor,B-114,,F-01:minor,,yes
 a7c1462bc8b91b383,2026-12-03,notebook-analytics,test-engineer,B-114,3.1 4.1,,tests/fixtures/team-records/test-times.csv tests/unit/team/test_team_charts.py,yes
+a872447c590cc7952,2026-12-03,add-team-kpis,test-engineer,B-117 B-124,2.1,,tests/fixtures/team-records/defects.csv tests/fixtures/team-records/kpis.md tests/unit/team/test_kpis.py tests/unit/test_notebooks.py tests/unit/test_qa_files.py,yes
+a8fee7dc245cdceb8,2026-12-03,add-team-kpis,test-engineer,B-124,,,tests/unit/team/test_kpis.py tests/unit/test_kpis_placeholder,yes
 a99ef06aae913c46f,2026-12-03,notebook-analytics,test-engineer,B-114,1.1 2.1,F-01:minor F-02:minor,tests/support/transcript_files.py tests/unit/team/test_analysis.py tests/unit/team/test_records.py tests/unit/team/test_time_analysis.py tests/unit/team/test_times.py tests/unit/test_agent_costs.py,yes
 a9c2c2c1352945cdf,2026-12-03,notebook-analytics,test-engineer,B-114,3.1 4.1,,tests/fixtures/notebooks/broken.ipynb tests/fixtures/notebooks/fails.ipynb tests/fixtures/notebooks/font-cache.ipynb tests/fixtures/notebooks/ok.ipynb tests/fixtures/notebooks/stderr.ipynb tests/fixtures/team-records/agent-runs.csv tests/fixtures/team-records/agent-times.csv tests/fixtures/team-records/estimates.md tests/fixtures/team-records/lead-calls.csv tests/fixtures/team-records/qa-times.csv tests/fixtures/team-records/test-times.csv tests/fixtures/team-records/work-records.csv tests/unit/team/test_run_notebooks.py tests/unit/team/test_suite_times.py tests/unit/team/test_team_charts.py tests/unit/test_notebooks.py,yes
+a9da6af9a877e21a6,2026-12-03,add-team-kpis,test-engineer,B-117 B-124,3.1,,tests/support/notebook_runs.py tests/unit/team/test_kpis.py tests/unit/team/test_markdown.py tests/unit/test_agent_costs.py tests/unit/test_notebooks.py,yes
 a9dab7b7aadc5a7ed,2026-12-03,shorten-lock-waits,devops-engineer,B-118,,,scripts/qa_lib/files.py,yes
+a9f2598bd96f078f8,2026-12-03,add-team-kpis,devops-engineer,B-117 B-124,1.1,,scripts/agent_args.py scripts/agent_costs.py scripts/agent_kpis.py scripts/team_lib/kpi_lines.py scripts/team_lib/kpi_measure.py scripts/team_lib/kpi_outliers.py scripts/team_lib/kpis.py,yes
 aa41061893340f467,2026-12-03,notebook-analytics,test-engineer,B-114,1.1 2.1 3.1,,tests/fixtures/team-records/test-times.csv tests/support/transcript_files.py tests/unit/team/test_analysis.py tests/unit/team/test_suite_times.py tests/unit/team/test_team_times.py tests/unit/test_architecture.py,yes
+aa4a58492497820d8,2026-12-03,add-team-kpis,test-engineer,B-117,1.1,F-01:minor F-02:minor,tests/unit/team/test_kpi_records.py tests/unit/team/test_kpis.py tests/unit/team/test_team_times.py tests/unit/team/test_time_analysis.py tests/unit/test_agent_costs.py tests/unit/test_flow.py,yes
 aad500863c8856502,2026-12-03,notebook-analytics,devops-engineer,B-114,1.2 2.2,,scripts/team_lib/times.py,yes
 ab79f0566317d1540,2026-12-03,notebook-analytics,devops-engineer,B-114,1.2 2.2,F-01:major F-02:blocker F-03:minor,scripts/agent_costs.py scripts/team_lib/analysis.py scripts/team_lib/estimates.py scripts/team_lib/harvest.py scripts/team_lib/records.py scripts/team_lib/time_analysis.py scripts/team_lib/times.py scripts/team_lib/transcripts.py,yes
+abbcccb24046abcd4,2026-12-03,add-team-kpis,test-engineer,B-117,,,tests/unit/team/test_team_times.py tests/unit/test_agent_costs.py,yes
+ac22c234ab7c4caf1,2026-12-03,add-team-kpis,code-reviewer,B-117 B-124,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor,,yes
 ac7f32152e4045670,2026-12-03,notebook-analytics,code-reviewer,B-114,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor F-13:minor,,yes
 ac8356f6d2885984a,2026-12-03,notebook-analytics,prompt-auditor,B-114,,F-01:major F-02:minor F-03:minor,,yes
 acb15a3e839f7e4c1,2026-12-03,notebook-analytics,code-reviewer,B-114,,F-14:major F-15:minor F-16:minor F-17:minor,,yes
+acb3e979582e5c549,2026-12-03,add-team-kpis,prompt-auditor,B-117 B-124,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,,yes
+acd175aaacbbb0770,2026-12-03,add-team-kpis,test-engineer,B-117,,,tests/unit/team/test_team_times.py,yes
 acd1b02630b4278d1,2026-12-03,notebook-analytics,devops-engineer,B-114,3.2,,scripts/run_notebooks.py scripts/suite_times.py scripts/team_charts.py,yes
 acf241e759372fe45,2026-12-03,notebook-analytics,devops-engineer,B-114,3.2,,pyproject.toml scripts/run_notebooks.py scripts/suite_times.py scripts/team_charts.py,yes
 acf69880796e15691,2026-12-03,notebook-analytics,solution-architect,B-114,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
 adac281be75273ee8,2026-12-03,notebook-analytics,test-engineer,B-114,3.1 4.1,,tests/fixtures/notebooks/broken.ipynb tests/unit/team/test_run_notebooks.py tests/unit/team/test_run_notebooks_dead_kernel.py,yes
+ae631f1e673df3aa5,2026-12-03,add-team-kpis,devops-engineer,B-117 B-124,3.2,,scripts/team_lib/kpi_measure.py scripts/team_lib/kpi_outliers.py scripts/team_lib/kpis.py scripts/team_lib/markdown.py,yes
 ae897caa8e81fe313,2026-12-03,notebook-analytics,devops-engineer,B-114,1.2,,scripts/team_lib/times.py,yes
+aec651cc434b4a583,2026-12-03,add-team-kpis,test-engineer,B-117 B-124,1.1,,tests/unit/team/test_kpi_records.py tests/unit/team/test_kpis.py tests/unit/test_agent_costs.py,yes
 af82630d80719e83e,2026-12-03,notebook-analytics,test-engineer,B-114,3.1,,tests/unit/team/test_run_notebooks.py,yes
+afe13ae3fdfaa18da,2026-12-03,add-team-kpis,qa-engineer,B-117 B-124,,,qa/LOG.md,yes
+aff04f35463db7c32,2026-12-03,add-team-kpis,devops-engineer,B-117,,,scripts/agent_kpis.py scripts/team_lib/kinds.py,yes

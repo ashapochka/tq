@@ -432,6 +432,7 @@ def test_report_steps_harvest_then_show_the_costs_and_the_watched_paths() -> Non
         ("harvest", (*costs, "harvest")),
         ("change cost", (*costs, "report", "--change", "chg")),
         ("Lead session cost", (*costs, "report", "--run", "sess")),
+        ("change KPIs", (*costs, "kpis", "--change", "chg", "--run", "sess")),
         ("work records", (*costs, "work", "--change", "chg")),
         ("watched paths changed", ("git", "diff", "--stat", "base", "--", "a.py", "b/")),
         (
@@ -439,7 +440,25 @@ def test_report_steps_harvest_then_show_the_costs_and_the_watched_paths() -> Non
             ("git", "ls-files", "--others", "--exclude-standard", "--", "a.py", "b/"),
         ),
     ]
-    assert [each.judge for each in steps] == [exit_zero] + [show_all] * 5
+    assert [each.judge for each in steps] == [exit_zero] + [show_all] * 6
+
+
+def test_report_steps_pass_the_g1_time_to_the_kpis_step() -> None:
+    steps = report_steps("chg", "base", "sess", ("a.py",), "2026-12-03T10:16Z")
+    costs = (*PY, "scripts/agent_costs.py")
+    kpis = next(each for each in steps if each.name == "change KPIs")
+    assert kpis.argv == (
+        *costs,
+        "kpis",
+        "--change",
+        "chg",
+        "--run",
+        "sess",
+        "--g1",
+        "2026-12-03T10:16Z",
+    )
+    assert kpis.judge == show_all
+    assert [each.name for each in steps].index("change KPIs") == 3
 
 
 # --- first_commit_scope, watched_paths, newest_session --------------------------------------
@@ -701,6 +720,24 @@ def test_main_report_with_a_session_runs_the_cost_and_watched_steps(tmp_path: Pa
     diff = next(argv for argv in runner.argvs if argv[:4] == ("git", "diff", "--stat", "base"))
     assert diff[4] == "--"
     assert len(diff) > 5
+
+
+def test_main_report_passes_g1_to_the_kpis_step(tmp_path: Path) -> None:
+    runner = FakeRunner()
+    argv = ["--logs", str(tmp_path), "report", "chg", "base", "--session", "abc"]
+    assert main([*argv, "--g1", "2026-12-03T10:16Z"], runner) == 0
+    costs = (*PY, "scripts/agent_costs.py")
+    kpis = (*costs, "kpis", "--change", "chg", "--run", "abc")
+    assert (*kpis, "--g1", "2026-12-03T10:16Z") in runner.argvs
+    assert kpis not in runner.argvs
+
+
+def test_main_report_without_g1_gives_the_kpis_step_no_g1(tmp_path: Path) -> None:
+    runner = FakeRunner()
+    argv = ["--logs", str(tmp_path), "report", "chg", "base", "--session", "abc"]
+    assert main(argv, runner) == 0
+    costs = (*PY, "scripts/agent_costs.py")
+    assert (*costs, "kpis", "--change", "chg", "--run", "abc") in runner.argvs
 
 
 def test_main_report_uses_the_newest_transcript_of_the_project(

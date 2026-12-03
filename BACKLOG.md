@@ -72,6 +72,22 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the user accepted ADR-27 "with a note: let the pushover fallback sit in the backlog, let's have the telegram part and healthchecks.io implemented first and see how well they work"; Pushover scored second (118 of 140 against Telegram's 129), strongest on attention (priority 1 always sounds, priority 2 repeats until acknowledged) but a new install at $4.99 for Android, and the user prefers apps already in use
 - added: 2026-12-02
 
+### B-126 A notebook-runner test fails now and then on a stray separator line in its captured output
+- kind: tooling
+- trigger: the change split-test-sets (it reworks the kernel tests, B-123), or the test fails a second time, whichever comes first
+- estimate: small, $2-5, 10-20 min; find what prints the `-----` line into the runner's captured output (a kernel or coverage message on a parallel worker) and make the test read the runner's summary line, not the last line
+- origin: the Lead, 2026-12-03, at add-team-kpis' VERIFY (the `green` gate run after the devops fix run)
+- why: `tests/unit/team/test_run_notebooks_options.py::test_no_name_runs_every_notebook_of_the_folder_in_sorted_order` failed once with `assert '------------...' == 'notebooks run: 2, failed: 0'` (the last captured line was a separator, not the summary), then passed on an immediate rerun of the gate with no change; the test and the runner are notebook-analytics' (B-114), untouched by add-team-kpis; a gate that fails for no code reason costs a rerun each time
+- added: 2026-12-03
+
+### B-125 Set a target for the Lead's share of the team's cost
+- kind: tooling
+- trigger: the retro after the KPI record has shown the Lead's share for two retro windows (R-09 at the earliest), or the user asks, whichever comes first
+- estimate: small, $2-5, 10-20 min; read the share's trend in the analytics notebook's KPI section, propose a harder number than the trend to the user at the retro's grooming, and write it into the KPI record's target cell (a record edit, no code)
+- origin: the user, 2026-12-03, at add-team-kpis' PROPOSE interview
+- why: the user, asked what the Lead's share of cost (about 67% at R-07) should be judged against: "trend for now but let's shoot for a harder number in the future"; add-team-kpis shows the share as a trend without a target
+- added: 2026-12-03
+
 ### B-124 Optimize the outliers of the team's cost and time, gradually
 - kind: tooling
 - trigger: the change add-team-kpis (wave 7 of the grooming plan of 2026-12-03), which puts the outlier review into the retro's KPI report; then retro R-08 (its step 1 reads the notebook's charts) and every retro after it

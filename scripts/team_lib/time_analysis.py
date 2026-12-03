@@ -22,7 +22,7 @@ ROLE_GROUPS: dict[str, tuple[str, ...]] = {
 }
 CALL_GROUPS = {
     "gate runs": ("gates",),
-    "QA passes and fixes runs": ("qa pass", "fixes"),
+    "QA passes and fixes runs": ("qa pass", "qa pack", "fixes"),
 }
 
 

@@ -1,0 +1,79 @@
+"""The KPI side of ``agent_costs.py``: the ``kpis`` action and the defect log's rows.
+
+``agent_costs.py`` imports this module; it is not a command of its own.
+"""
+
+import argparse
+import datetime
+import sys
+from pathlib import Path
+
+from qa_lib.defects import parse_defects
+from team_lib import csvfile, kpi_records, kpis, ledger, times
+from team_lib.estimates import DATE_PREFIX
+from team_lib.harvest import DEFECTS_HEADER
+
+
+def read_defect_rows(path: Path) -> list[csvfile.Row]:
+    """Read the defect log into rows of ``DEFECTS_HEADER``; a missing field is empty."""
+    defects = parse_defects(path.read_text(encoding="utf-8"))
+    return [
+        {
+            "id": d.id,
+            "severity": d.severity,
+            "status": d.status,
+            "escaped": DATE_PREFIX.sub("", d.fields.get("escaped", "")),
+        }
+        for d in defects
+    ]
+
+
+def _read_records(args: argparse.Namespace) -> kpis.Records:
+    """Read the records of the KPIs; a missing file is an error, not an empty record."""
+    for path in (args.ledger, args.agent_times, args.lead_calls, args.defects):
+        if not path.exists():
+            raise FileNotFoundError(f"{path} does not exist")
+    return kpis.Records(
+        [],
+        ledger.read_ledger(args.ledger),
+        csvfile.read_rows(args.agent_times, times.AGENT_TIMES_HEADER),
+        csvfile.read_rows(args.lead_calls, times.LEAD_CALLS_HEADER),
+        csvfile.read_rows(args.defects, DEFECTS_HEADER),
+    )
+
+
+def _minutes(args: argparse.Namespace, records: kpis.Records) -> int | None:
+    """Minutes from G1 to G2; G1 defaults to the first start of the change's test engineer."""
+    g1: datetime.datetime | None = args.g1
+    starts = [
+        row["start"]
+        for row in records.times
+        if row["change"] == args.change and row["agent"] == "test-engineer"
+    ]
+    if g1 is None and starts:
+        g1 = datetime.datetime.fromisoformat(min(starts))
+    if g1 is None:
+        return None
+    g2: datetime.datetime = args.g2 or datetime.datetime.now(datetime.UTC)
+    if g1 > g2:
+        print(f"kpis: G1 {g1.isoformat()} is after G2 {g2.isoformat()}", file=sys.stderr)
+        raise SystemExit(2)
+    return round((g2 - g1).total_seconds() / 60)
+
+
+def kpis_action(args: argparse.Namespace) -> int:
+    """Print the KPI lines of one change; return the exit status of ``agent_costs.py``."""
+    try:
+        targets = kpi_records.read_targets(args.kpis)
+        boxes = kpi_records.read_time_boxes(args.kpis)
+        estimate = kpi_records.plan_estimate(args.plan, args.change)
+        records = _read_records(args)
+        minutes = _minutes(args, records)
+    except (OSError, ValueError) as error:
+        print(f"cannot read the records for the KPIs: {error}")
+        return 3
+    session = sum(kpis.cost(row) for row in ledger.select(records.runs, None, None, args.run))
+    print(f"KPIs of {args.change} (targets: docs/team/kpis.md)")
+    lines = kpis.change_lines(records, args.change, targets, boxes, estimate, minutes, session)
+    print("\n".join(lines))
+    return 0

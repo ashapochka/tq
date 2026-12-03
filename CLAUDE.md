@@ -64,6 +64,12 @@ failed on a fresh checkout. Report test results with exact counts.
   `uv run python scripts/notify.py send --title '<what>: <change-name, or adhoc outside a change>' --text '<at most 5 lines:
   the outcome, or what you need and your recommendation>'` whether it finished, waits at
   a gate or is blocked.
+- "Show me the notebook" means a link to it running (L-59): refresh it, serve it in the
+  background with the command `notebooks/README.md` (Open it) gives, check that the page
+  answers and that the server's environment runs the notebook (`uv run --with jupyterlab
+  python scripts/run_notebooks.py --out <a scratchpad folder>`, which leaves the committed
+  file alone), and give the link the server prints (or `jupyter server list`), with `/lab`
+  replaced by `/lab/tree/<name>.ipynb`.
 - Do not change settings, hooks or permissions unless asked. Temporary files go in the scratchpad.
 
 ## Safety: the real database

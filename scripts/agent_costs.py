@@ -17,65 +17,67 @@ naming that item): cost, tasks, findings and files.
 
 ``harvest`` also writes the time records ``docs/team/agent-times.csv`` (one row per
 agent run: first to last transcript timestamp) and ``docs/team/lead-calls.csv`` (one
-row per Lead Bash call of a known kind), for the analytics notebook.
+row per Lead Bash call of a known kind), for the analytics notebook, and rewrites
+``docs/team/defects.csv`` whole from the defect log ``qa/DEFECTS.md`` (id, severity,
+status and the change each defect escaped).
+
+``kpis`` prints the KPI lines of one change for the acceptance report (targets in
+``docs/team/kpis.md``, estimate in ``PLAN.md``). G1 and G2 are ISO 8601 times with a zone;
+G1 defaults to the change's first test engineer start, G2 to now.
 
 Usage:
     uv run python scripts/agent_costs.py harvest
     uv run python scripts/agent_costs.py report [--change NAME] [--since YYYY-MM-DD] [--run ID]
     uv run python scripts/agent_costs.py work [--change NAME] [--since YYYY-MM-DD] [--item B-nn]
+    uv run python scripts/agent_costs.py kpis --change NAME --run SESSION [--g1 TIME] [--g2 TIME]
 
 Exit codes: 0 done, 1 no transcript folder for this repository, 2 bad arguments,
-3 the price table, the ledger, the work records or the time records cannot be read
-(nothing is written), or the time records cannot be written (the ledger was written).
+3 a record cannot be read (nothing is written), or a later one cannot be written (the
+earlier ones were written).
 """
 
 import argparse
-import datetime
-import re
 import sys
 from pathlib import Path
 
+from agent_args import iso_date, read_g1_g2
+from agent_kpis import kpis_action, read_defect_rows
 from team_lib import ledger, transcripts, work
 from team_lib.harvest import HarvestFiles, harvest
 
 ROOT = Path(__file__).resolve().parents[1]
 TEAM = ROOT / "docs" / "team"
-
-
-def iso_date(text: str) -> str:
-    """Accept only a real ``YYYY-MM-DD`` date, because the ledger compares dates as text."""
-    try:
-        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
-            raise ValueError(text)
-        datetime.date.fromisoformat(text)
-    except ValueError:
-        raise argparse.ArgumentTypeError(f"not a YYYY-MM-DD date: {text}") from None
-    return text
+HIDDEN_PATHS = {  # the files the options name, for tests and for other homes of the records
+    "ledger": TEAM / "agent-runs.csv",
+    "records": TEAM / "work-records.csv",
+    "agent-times": TEAM / "agent-times.csv",
+    "lead-calls": TEAM / "lead-calls.csv",
+    "prices": TEAM / "prices.json",
+    "defects": TEAM / "defects.csv",
+    "defect-log": ROOT / "qa" / "DEFECTS.md",
+    "kpis": TEAM / "kpis.md",
+    "plan": ROOT / "PLAN.md",
+}
 
 
 def parse(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=("harvest", "report", "work"))
+    parser.add_argument("action", choices=("harvest", "report", "work", "kpis"))
     parser.add_argument("--change", help="report one change")
     parser.add_argument("--run", help="report one run or Lead session, by its id")
     parser.add_argument("--since", type=iso_date, help="report from this UTC date on (YYYY-MM-DD)")
     parser.add_argument("--item", help="report the runs naming this backlog item")
+    parser.add_argument("--g1", help="kpis: the time of G1 (ISO 8601, with a zone)")
+    parser.add_argument("--g2", help="kpis: the time of G2 (default: now)")
     parser.add_argument("--repo", type=Path, default=ROOT, help=argparse.SUPPRESS)
     parser.add_argument("--home", type=Path, default=Path.home(), help=argparse.SUPPRESS)
-    parser.add_argument(
-        "--ledger", type=Path, default=TEAM / "agent-runs.csv", help=argparse.SUPPRESS
-    )
-    parser.add_argument(
-        "--records", type=Path, default=TEAM / "work-records.csv", help=argparse.SUPPRESS
-    )
-    parser.add_argument(
-        "--agent-times", type=Path, default=TEAM / "agent-times.csv", help=argparse.SUPPRESS
-    )
-    parser.add_argument(
-        "--lead-calls", type=Path, default=TEAM / "lead-calls.csv", help=argparse.SUPPRESS
-    )
-    parser.add_argument("--prices", type=Path, default=TEAM / "prices.json", help=argparse.SUPPRESS)
-    return parser.parse_args(argv)
+    for option, default in HIDDEN_PATHS.items():
+        parser.add_argument(f"--{option}", type=Path, default=default, help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    read_g1_g2(parser, args)
+    if args.action == "kpis" and not (args.change and args.run):
+        parser.error("kpis needs --change and --run")
+    return args
 
 
 def money(value: float, group: ledger.Group) -> str:
@@ -168,13 +170,21 @@ def harvest_action(args: argparse.Namespace) -> int:
             agent_times=args.agent_times,
             lead_calls=args.lead_calls,
             prices=args.prices,
-        )
+            defect_log=args.defect_log,
+            defects=args.defects,
+        ),
+        read_defect_rows,
     )
 
 
 def main(argv: list[str]) -> int:
     args = parse(argv)
-    actions = {"harvest": harvest_action, "report": report, "work": work_report}
+    actions = {
+        "harvest": harvest_action,
+        "report": report,
+        "work": work_report,
+        "kpis": kpis_action,
+    }
     return actions[args.action](args)
 
 

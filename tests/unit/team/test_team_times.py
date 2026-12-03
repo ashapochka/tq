@@ -55,8 +55,10 @@ def test_the_headers_are_those_of_the_records() -> None:
         ("uv run python scripts/run_gates.py", "gates"),
         ("uv run python scripts/flow.py green add-x", "gates"),
         ("uv run python scripts/flow.py qa-start D --change add-x", "qa pass"),
-        ("uv run python scripts/flow.py qa-end D --since HEAD", "qa pass"),
+        ("uv run python scripts/flow.py qa-end D --since HEAD", "qa pack"),
         ("uv run python scripts/qa_run.py all", "qa pass"),
+        ("uv run python scripts/qa_run.py --check-defects", "qa pass"),
+        ("cd /p && uv run python scripts/flow.py qa-end D", "qa pack"),
         ("uv run python scripts/flow.py red add-x @ids", "red check"),
         ("uv run python scripts/flow.py verify add-x", "review diff"),
         ("uv run python scripts/review_diff.py add-x", "review diff"),
@@ -66,6 +68,13 @@ def test_the_headers_are_those_of_the_records() -> None:
         ("openspec validate --all --strict", "openspec"),
         ("uv tool install .", "install"),
         ("git commit -m 'a message'", "commit"),
+        ("rtk bypass uv run python scripts/flow.py qa-end D --since HEAD", "qa pack"),
+        ("rtk uv run python scripts/run_gates.py", "gates"),
+        ("rtk bypass uv run python scripts/flow.py red A B --lane ops X", "red check"),
+        ("rtk bypass uv run pytest tests/unit/x.py -q", "targeted tests"),
+        ("rtk openspec validate --all --strict", "openspec"),
+        ("rtk bypass uv tool install --reinstall .", "install"),
+        ("rtk git commit -m x", "commit"),
     ],
 )
 def test_kind_of_names_each_known_command(command: str, kind: str) -> None:
@@ -99,6 +108,7 @@ def test_kind_of_a_script_row_matches_a_simple_command_that_runs_it(
         "qa-start add-x",
         "uv run python scripts/notify.py send --text 'flow.py fixes ran'",
         "echo uv tool install",
+        "echo rtk bypass",
     ],
 )
 def test_kind_of_a_script_row_ignores_a_mere_mention(command: str) -> None:

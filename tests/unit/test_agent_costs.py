@@ -31,7 +31,7 @@ from support.transcript_files import (
     with_block,
     write_jsonl,
 )
-from team_lib import ledger, pricing, transcripts, work
+from team_lib import csvfile, ledger, pricing, times, transcripts, work
 
 # --- transcripts ---------------------------------------------------------------
 
@@ -429,6 +429,15 @@ def test_writing_the_ledger_leaves_no_temporary_file(tmp_path: Path) -> None:
 # --- the command ---------------------------------------------------------------
 
 
+def defect_options(tmp_path: Path, log: str = "# Defects\n") -> list[str]:
+    """Write a defect log and name it and the defects record in the harvest options."""
+    (tmp_path / "DEFECTS.md").write_text(log, encoding="utf-8")
+    return [
+        "--defect-log", str(tmp_path / "DEFECTS.md"),
+        "--defects", str(tmp_path / "defects.csv"),
+    ]  # fmt: skip
+
+
 def setup_home(tmp_path: Path) -> list[str]:
     add_subagent(
         tmp_path,
@@ -444,6 +453,7 @@ def setup_home(tmp_path: Path) -> list[str]:
         "--records", str(tmp_path / "work.csv"),
         "--agent-times", str(tmp_path / "agent-times.csv"),
         "--lead-calls", str(tmp_path / "lead-calls.csv"),
+        *defect_options(tmp_path),
     ]  # fmt: skip
 
 
@@ -612,6 +622,7 @@ def test_harvest_with_every_model_priced_prints_no_missing_price_line(
         "--records", str(tmp_path / "work.csv"),
         "--agent-times", str(tmp_path / "agent-times.csv"),
         "--lead-calls", str(tmp_path / "lead-calls.csv"),
+        *defect_options(tmp_path),
     ]  # fmt: skip
     assert script.main(["harvest", *args]) == 0
     out = capsys.readouterr().out
@@ -1076,6 +1087,7 @@ def times_home(tmp_path: Path) -> list[str]:
         "--records", str(tmp_path / "work.csv"),
         "--agent-times", str(tmp_path / "agent-times.csv"),
         "--lead-calls", str(tmp_path / "lead-calls.csv"),
+        *defect_options(tmp_path),
     ]  # fmt: skip
 
 
@@ -1145,3 +1157,364 @@ def test_a_failed_time_records_write_says_to_run_harvest_again_and_exits_with_3(
     )
     assert (tmp_path / "runs.csv").exists()
     assert (tmp_path / "work.csv").exists()
+
+
+# --- the defects record ----------------------------------------------------------
+
+DEFECT_LOG = """# Defect log
+
+### D-14 A crash
+- severity: crash
+- status: fixed
+- escaped: add-x
+
+### D-15 A rough edge
+- severity: rough
+"""
+
+
+def test_harvest_writes_one_defects_row_per_defect_in_log_order_with_empty_cells(
+    tmp_path: Path,
+) -> None:
+    args = times_home(tmp_path)
+    defect_options(tmp_path, DEFECT_LOG)
+    assert script.main(["harvest", *args]) == 0
+    text = (tmp_path / "defects.csv").read_text(encoding="utf-8")
+    assert text.splitlines()[0] == "id,severity,status,escaped"
+    assert read_csv(tmp_path / "defects.csv") == [
+        {"id": "D-14", "severity": "crash", "status": "fixed", "escaped": "add-x"},
+        {"id": "D-15", "severity": "rough", "status": "", "escaped": ""},
+    ]
+
+
+@pytest.mark.parametrize(
+    ("escaped", "cell"),
+    [
+        ("2026-12-01-add-x", "add-x"),
+        ("none", "none"),
+        ("add-x", "add-x"),
+        ("2026-12-01", "2026-12-01"),
+    ],
+)
+def test_harvest_strips_a_leading_date_from_escaped(
+    tmp_path: Path, escaped: str, cell: str
+) -> None:
+    args = times_home(tmp_path)
+    log = f"# Defect log\n\n### D-14 A crash\n- severity: crash\n- escaped: {escaped}\n"
+    defect_options(tmp_path, log)
+    assert script.main(["harvest", *args]) == 0
+    assert [r["escaped"] for r in read_csv(tmp_path / "defects.csv")] == [cell]
+
+
+def test_harvest_rewrites_the_defects_record_whole(tmp_path: Path) -> None:
+    args = times_home(tmp_path)
+    (tmp_path / "defects.csv").write_text(
+        "id,severity,status,escaped\nD-99,crash,open,old\n", encoding="utf-8"
+    )
+    defect_options(tmp_path, DEFECT_LOG)
+    assert script.main(["harvest", *args]) == 0
+    assert [r["id"] for r in read_csv(tmp_path / "defects.csv")] == ["D-14", "D-15"]
+    defect_options(tmp_path, "# Defect log\n")
+    assert script.main(["harvest", *args]) == 0
+    assert (tmp_path / "defects.csv").read_text(encoding="utf-8").splitlines() == [
+        "id,severity,status,escaped"
+    ]
+
+
+def test_harvest_says_how_many_defects_it_copied_after_the_timed_line(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = times_home(tmp_path)
+    defect_options(tmp_path, DEFECT_LOG)
+    assert script.main(["harvest", *args]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[lines.index("timed 1 agent runs and 1 Lead calls") + 1] == (
+        "copied 2 defects into the defects record"
+    )
+
+
+def test_a_missing_defect_log_exits_with_3_and_writes_nothing(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = times_home(tmp_path)
+    args += ["--defect-log", str(tmp_path / "gone" / "DEFECTS.md")]
+    assert script.main(["harvest", *args]) == 3
+    out = capsys.readouterr().out
+    assert out.startswith(
+        "cannot read the prices, the ledger, the work records, the time records or the defect log: "
+    )
+    assert not (tmp_path / "runs.csv").exists()
+    assert not (tmp_path / "defects.csv").exists()
+
+
+def test_a_failed_defects_record_write_says_to_run_harvest_again_and_exits_with_3(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = times_home(tmp_path)
+    args += ["--defects", str(tmp_path / "no-such-folder" / "defects.csv")]
+    assert script.main(["harvest", *args]) == 3
+    out = capsys.readouterr().out.strip()
+    assert out.startswith("cannot write the defects record: ")
+    assert out.endswith(
+        "; the ledger, the work records and the time records were written, "
+        "so run harvest again to finish"
+    )
+    assert "copied" not in out
+    assert (tmp_path / "agent-times.csv").exists()
+    assert (tmp_path / "lead-calls.csv").exists()
+
+
+# --- the kpis action -------------------------------------------------------------
+
+KPIS_MD = """# KPIs
+
+## KPIs
+
+| Key | KPI | Measure | Unit | Target | Grounded on |
+|---|---|---|---|---|---|
+| turnaround | Turnaround | minutes | % | >= 80 | QS-09 |
+| cost | Cost per change | cost | % | >= 90 | QS-10 |
+| escapes | Escaped defects | count | defects | <= 0 | rules |
+| qa-pack | QA pack time | median | s | <= 150 | QS-11 |
+| qa-engineer | QA engineer time | longest | min | <= 20 | QS-11 |
+| lead-share | Lead's share of cost | share | % | - | none yet |
+| overruns | Time-box overruns | runs | % | <= 10 | L-40 |
+
+## Time boxes
+
+| Role | Minutes |
+|---|---|
+| test-engineer | 10 |
+| devops-engineer | 10 |
+| other | 20 |
+"""
+
+PLAN_MD = """| # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|
+| 1 | chg | B-1 | planned | medium | 10-23 | 45-90 | text |
+"""
+
+
+def time_record(run_id: str, change: str, agent: str, start: str, minutes: str) -> dict[str, str]:
+    return {
+        "run_id": run_id,
+        "date": start[:10],
+        "change": change,
+        "agent": agent,
+        "start": start,
+        "end": start,
+        "minutes": minutes,
+    }
+
+
+def call_record(call_id: str, kind: str, seconds: str) -> dict[str, str]:
+    return {
+        "call_id": call_id,
+        "session": "sess",
+        "date": "2026-12-03",
+        "change": "chg",
+        "kind": kind,
+        "start": "2026-12-03T10:00:00.000Z",
+        "seconds": seconds,
+        "mode": "foreground",
+    }
+
+
+def kpis_home(tmp_path: Path, plan: str = PLAN_MD) -> list[str]:
+    """Write the records of change chg and return the kpis options naming them."""
+    (tmp_path / "kpis.md").write_text(KPIS_MD, encoding="utf-8")
+    (tmp_path / "PLAN.md").write_text(plan, encoding="utf-8")
+    ledger.write_ledger(
+        tmp_path / "runs.csv",
+        [
+            row("a1", model="m1", cost="4.00", agent="code-reviewer", change="chg"),
+            row("a2", model="m2", cost="2.10", agent="software-engineer", change="chg"),
+            row("sess", model="m3", cost="12.30", agent="lead", change="session"),
+            row("a9", model="m4", cost="99.00", agent="code-reviewer", change="other"),
+        ],
+    )
+    start = "2026-12-03T09:30:00.000Z"
+    agent_rows = [
+        time_record("t1", "chg", "test-engineer", "2026-12-03T10:00:00.000Z", "5.00"),
+        time_record("t2", "chg", "test-engineer", start, "5.00"),
+        time_record("t0", "other", "test-engineer", "2026-12-03T08:00:00.000Z", "5.00"),
+        time_record("s1", "chg", "spec-reviewer", "2026-12-03T09:00:00.000Z", "5.00"),
+        time_record("q1", "chg", "qa-engineer", "2026-12-03T10:30:00.000Z", "8.20"),
+        time_record("d1", "chg", "devops-engineer", "2026-12-03T10:10:00.000Z", "14.10"),
+    ]
+    csvfile.write_rows(tmp_path / "agent-times.csv", times.AGENT_TIMES_HEADER, agent_rows)
+    calls = [call_record("c1", "qa pack", "120.0"), call_record("c2", "qa pack", "138.0")]
+    calls.append(call_record("c3", "qa pass", "1.0"))
+    csvfile.write_rows(tmp_path / "lead-calls.csv", times.LEAD_CALLS_HEADER, calls)
+    (tmp_path / "defects.csv").write_text("id,severity,status,escaped\n", encoding="utf-8")
+    return [
+        "--change", "chg", "--run", "sess",
+        "--kpis", str(tmp_path / "kpis.md"), "--plan", str(tmp_path / "PLAN.md"),
+        "--defects", str(tmp_path / "defects.csv"), "--ledger", str(tmp_path / "runs.csv"),
+        "--agent-times", str(tmp_path / "agent-times.csv"),
+        "--lead-calls", str(tmp_path / "lead-calls.csv"),
+    ]  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    "g1", ["2026-12-03T10:00Z", "2026-12-03T10:00:00+00:00", "2026-12-03T12:00:00+02:00"]
+)
+def test_kpis_prints_the_kpi_lines_of_the_change(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], g1: str
+) -> None:
+    args = kpis_home(tmp_path)
+    assert script.main(["kpis", *args, "--g1", g1, "--g2", "2026-12-03T11:02Z"]) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "KPIs of chg (targets: docs/team/kpis.md)",
+        "- Turnaround: 62 min from G1, estimate 45-90: met",
+        "- Cost per change: $18.40 (agents $6.10, Lead session $12.30), estimate $10-23: met",
+        "- Escaped defects: counted at retros, once found",
+        "- QA pack time: 129 s, the median of 2 qa-end passes: met (≤ 150 s)",
+        "- QA engineer time: 8.2 min, the longest of 1 run: met (≤ 20 min)",
+        "- Lead's share of cost: 67% (trend)",
+        "- Time-box overruns: 20%, 1 of 5 runs: not met (≤ 10%); "
+        "over: devops-engineer 14.1 min (box 10)",
+    ]
+
+
+def test_kpis_takes_the_smallest_start_of_the_changes_test_engineer_runs_as_g1(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = kpis_home(tmp_path)
+    assert script.main(["kpis", *args, "--g2", "2026-12-03T10:42:00+00:00"]) == 0
+    assert (
+        "- Turnaround: 72 min from G1, estimate 45-90: met" in capsys.readouterr().out.splitlines()
+    )
+
+
+def test_kpis_g1_after_g2_is_a_usage_error(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = kpis_home(tmp_path)
+    g1, g2 = "2026-12-03T12:00Z", "2026-12-03T11:00:00+00:00"
+    with pytest.raises(SystemExit) as raised:
+        script.main(["kpis", *args, "--g1", g1, "--g2", g2])
+    assert raised.value.code == 2
+    assert f"--g1 {g1} is after G2 {g2}" in capsys.readouterr().err
+
+
+def test_kpis_a_defaulted_g1_after_a_given_g2_is_a_usage_error(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = kpis_home(tmp_path)
+    with pytest.raises(SystemExit) as raised:
+        script.main(["kpis", *args, "--g2", "2026-12-03T08:00Z"])
+    assert raised.value.code == 2
+    expected = "kpis: G1 2026-12-03T09:30:00+00:00 is after G2 2026-12-03T08:00:00+00:00"
+    assert expected in capsys.readouterr().err
+
+
+def test_kpis_a_given_g1_after_a_defaulted_g2_is_a_usage_error(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = kpis_home(tmp_path)
+    with pytest.raises(SystemExit) as raised:
+        script.main(["kpis", *args, "--g1", "2999-01-01T00:00Z"])
+    assert raised.value.code == 2
+    err = capsys.readouterr().err
+    assert "kpis: G1 " in err
+    assert " is after G2 " in err
+
+
+def test_kpis_g1_equal_to_g2_is_accepted(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = kpis_home(tmp_path)
+    argv = ["kpis", *args, "--g1", "2026-12-03T11:00Z", "--g2", "2026-12-03T11:00:00+00:00"]
+    assert script.main(argv) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert any(line.startswith("- Turnaround: 0 min from G1") for line in lines)
+
+
+def test_kpis_with_a_default_g1_that_is_not_a_time_exits_with_3(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = kpis_home(tmp_path)
+    bad = time_record("t3", "chg", "test-engineer", "garbage", "5.00")
+    csvfile.write_rows(tmp_path / "agent-times.csv", times.AGENT_TIMES_HEADER, [bad])
+    assert script.main(["kpis", *args]) == 3
+    out = capsys.readouterr().out
+    assert out.startswith("cannot read the records for the KPIs: ")
+    assert "KPIs of" not in out
+
+
+def test_kpis_without_g1_or_a_test_engineer_run_asks_for_g1(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = kpis_home(tmp_path)
+    csvfile.write_rows(tmp_path / "agent-times.csv", times.AGENT_TIMES_HEADER, [])
+    assert script.main(["kpis", *args]) == 0
+    assert "- Turnaround: no G1 time; give --g1" in capsys.readouterr().out.splitlines()
+
+
+def test_kpis_g2_defaults_to_now(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    args = kpis_home(tmp_path)
+    assert script.main(["kpis", *args, "--g1", "2020-01-01T00:00Z"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    (turnaround,) = [line for line in lines if line.startswith("- Turnaround: ")]
+    assert turnaround.endswith(" min from G1, estimate 45-90: not met")
+
+
+def test_kpis_of_a_change_without_a_plan_row_says_no_estimate(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = kpis_home(tmp_path, plan="# Plan\n")
+    assert (
+        script.main(["kpis", *args, "--g1", "2026-12-03T10:00Z", "--g2", "2026-12-03T11:02Z"]) == 0
+    )
+    lines = capsys.readouterr().out.splitlines()
+    assert "- Turnaround: 62 min from G1, no estimate" in lines
+    assert any(line.endswith("Lead session $12.30), no estimate") for line in lines)
+
+
+@pytest.mark.parametrize("missing", ["--change", "--run"])
+def test_kpis_without_change_or_run_is_a_usage_error(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], missing: str
+) -> None:
+    args = kpis_home(tmp_path)
+    at = args.index(missing)
+    del args[at : at + 2]
+    with pytest.raises(SystemExit) as raised:
+        script.main(["kpis", *args])
+    assert raised.value.code == 2
+    assert "kpis needs --change and --run" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("option", ["--g1", "--g2"])
+@pytest.mark.parametrize("text", ["2026-12-03T10:16", "2026-12-03", "yesterday"])
+def test_kpis_refuses_a_time_without_a_zone_or_that_is_not_a_time(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], option: str, text: str
+) -> None:
+    args = kpis_home(tmp_path)
+    with pytest.raises(SystemExit) as raised:
+        script.main(["kpis", *args, option, text])
+    assert raised.value.code == 2
+    assert f"not an ISO time with a zone: {text}" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "option", ["--kpis", "--plan", "--defects", "--ledger", "--agent-times", "--lead-calls"]
+)
+def test_kpis_with_an_unreadable_record_exits_with_3(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], option: str
+) -> None:
+    args = kpis_home(tmp_path)
+    args[args.index(option) + 1] = str(tmp_path / "gone" / "record")
+    assert script.main(["kpis", *args, "--g1", "2026-12-03T10:00Z"]) == 3
+    out = capsys.readouterr().out
+    assert out.startswith("cannot read the records for the KPIs: ")
+    assert "KPIs of" not in out
+
+
+def test_kpis_with_a_damaged_ledger_exits_with_3(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = kpis_home(tmp_path)
+    bad_ledger(tmp_path / "runs.csv", "short row")
+    assert script.main(["kpis", *args]) == 3
+    assert capsys.readouterr().out.startswith("cannot read the records for the KPIs: ")

@@ -2,11 +2,19 @@
 
 The agent team's analytics, as an executable Jupyter notebook (B-114, ADR-33).
 
-- `team-analytics.ipynb`: costs, work, estimates, team time and suite time, sixteen charts
-  in five sections. It reads only the committed records in `docs/team/`: the cost ledger
-  (`agent-runs.csv`), the work records (`work-records.csv`), the estimates record
-  (`estimates.md`), the time records (`agent-times.csv`, `lead-calls.csv`) and the suite
-  times (`test-times.csv`, `qa-times.csv`).
+- `team-analytics.ipynb`: the KPIs and the outliers, then costs, work, estimates, team time
+  and suite time, sixteen charts, in six sections. It reads only the committed records in
+  `docs/team/`: the cost ledger (`agent-runs.csv`), the work records (`work-records.csv`),
+  the estimates record (`estimates.md`), the time records (`agent-times.csv`,
+  `lead-calls.csv`), the suite times (`test-times.csv`, `qa-times.csv`), the defects record
+  (`defects.csv`, which the harvest copies from `qa/DEFECTS.md`) and the KPI record
+  (`kpis.md`, the KPIs' targets and each role's time box; B-117).
+
+The KPI section shows one table, a column per window of 8 changes, oldest first, under a
+line that sums up the newest window; each retro copies it (the output's Markdown, which is
+also its plain text in the file) into its retro-log entry. Its outlier tables name the
+agent runs, tests and QA scenarios that take 3 times their median or more; each retro
+places one or two fixes for the largest (B-124).
 
 The notebook is committed with its outputs, so its charts show without running it. Its
 cells only call `scripts/team_lib` (the numbers, standard library only) and
@@ -16,8 +24,18 @@ by the gates. A gate test runs the notebook on a small snapshot of records
 
 ## Open it
 
-In VS Code, open `team-analytics.ipynb` and pick the project's `.venv` as the kernel (after
-`uv sync`). Jupyter Lab is not installed.
+In a browser (on Windows too: WSL forwards `127.0.0.1` to the host), serve the folder with
+Jupyter Lab, which `uv run --with` lays over the project's environment for this run only
+(no change to `pyproject.toml` or the lock):
+
+```
+uv run --with jupyterlab jupyter lab --no-browser --ip=127.0.0.1 --port=8888 \
+    --ServerApp.root_dir=notebooks
+```
+
+and open the `http://127.0.0.1:8888/lab?token=...` link it prints (`uv run --with jupyterlab
+jupyter server list` prints it again). In VS Code, open `team-analytics.ipynb` and pick the
+project's `.venv` as the kernel (after `uv sync`).
 
 ## Refresh it
 
@@ -25,7 +43,7 @@ Each retro refreshes the records and the notebook (`team-retro`, step 1), and so
 on request:
 
 ```
-uv run python scripts/agent_costs.py harvest     # the ledger, work and time records
+uv run python scripts/agent_costs.py harvest     # the ledger, work, time and defects records
 uv run python scripts/suite_times.py tests       # one serial test run, about 2 minutes
 uv run python scripts/suite_times.py qa          # every QA scenario alone, about 4 minutes
 uv run python scripts/run_notebooks.py           # runs the notebook in place

@@ -12,6 +12,7 @@ from typing import Any
 import pytest
 
 import run_notebooks
+from support.notebook_runs import markdown_outputs
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 NOTEBOOKS = REPO_ROOT / "notebooks"
@@ -121,6 +122,28 @@ def test_the_written_copy_holds_sixteen_charts(snapshot_run: Run) -> None:
         if "image/png" in output.get("data", {})
     ]
     assert len(images) == CHARTS
+
+
+def test_the_committed_notebook_has_a_kpis_section_before_the_costs() -> None:
+    notebook = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
+    headings = [
+        line.strip()
+        for cell in notebook["cells"]
+        if cell["cell_type"] == "markdown"
+        for line in "".join(cell["source"]).splitlines()
+        if line.startswith("## ")
+    ]
+    assert "## KPIs" in headings
+    assert "## Costs" in headings
+    assert headings.index("## KPIs") < headings.index("## Costs")
+
+
+def test_the_written_copy_shows_the_kpi_table_and_the_window_runs_as_markdown(
+    snapshot_run: Run,
+) -> None:
+    shown = markdown_outputs(snapshot_run.written)
+    assert any(line.startswith("| KPI | Target |") for text in shown for line in text.splitlines())
+    assert any("**Agent runs of the last " in text for text in shown)
 
 
 def test_the_written_copy_prints_the_estimate_outcomes(snapshot_run: Run) -> None:

@@ -120,6 +120,17 @@ def test_where_time_goes_groups_roles_and_adds_the_lead_calls_largest_first() ->
     ]
 
 
+def test_where_time_goes_counts_qa_pack_calls_in_the_qa_group() -> None:
+    calls = [
+        call("a", "qa pass", "60.0"),
+        call("a", "qa pack", "120.0"),
+        call("a", "fixes", "60.0"),
+        call("outside", "qa pack", "9999.0"),
+    ]
+    result = dict(time_analysis.where_time_goes([], calls, ["a"]))
+    assert result["QA passes and fixes runs"] == pytest.approx(4.0)
+
+
 def test_where_time_goes_counts_calls_without_seconds_as_zero() -> None:
     result = dict(
         time_analysis.where_time_goes(

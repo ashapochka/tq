@@ -83,10 +83,30 @@ def _defect_problems(
         problems.append(f"{where}: scenario {defect.scenario} does not exist")
     if scenario is not None:
         problems += _known_problems(defect, scenario)
+    problems += _escaped_problems(defect, archived)
     problems += _status_problems(defect, archived + in_progress)
     problems += _commits_problems(defect, commit_exists, _is_archived(defect, archived))
     problems += _link_problems(defect, archived, in_progress, open_backlog)
     return problems
+
+
+FIRST_ESCAPED_DEFECT = 14
+
+
+def _escaped_problems(defect: Defect, archived: list[str]) -> list[str]:
+    """A defect from D-14 on says which archived change let it through, or 'none' (B-117)."""
+    number = re.fullmatch(r"D-(\d+)", defect.id)
+    if number is None or int(number.group(1)) < FIRST_ESCAPED_DEFECT:
+        return []
+    value = defect.fields.get("escaped")
+    if not value:
+        return [
+            f"{defect.id}: a defect from D-14 on needs 'escaped: <archived change>' or "
+            "'escaped: none' (B-117)"
+        ]
+    if value != "none" and not _names_change(value, archived):
+        return [f"{defect.id}: 'escaped' must name an archived change or 'none', not '{value}'"]
+    return []
 
 
 def _names_change(name: str, changes: list[str]) -> bool:
@@ -281,6 +301,31 @@ def problems_of(
 def test_a_well_formed_open_defect_has_no_problems() -> None:
     assert problems_of(defect(fixing="new-fix")) == []
     assert problems_of(defect(deferred="B-18"), open_backlog=B18_MENTIONS) == []
+
+
+def numbered_problems(number: int, **fields: str) -> list[str]:
+    """Problems of an open defect D-<number> whose scenario is known by that ID."""
+    base = defect(fixing="new-fix", **fields)
+    name = f"D-{number:02d}"
+    return problems_of(Defect(name, base.title, base.fields), known=name)
+
+
+def test_a_defect_from_d14_on_without_escaped_is_refused() -> None:
+    assert numbered_problems(14) == [
+        "D-14: a defect from D-14 on needs 'escaped: <archived change>' or 'escaped: none' (B-117)"
+    ]
+
+
+def test_escaped_must_be_none_or_an_archived_change() -> None:
+    assert numbered_problems(14, escaped="none") == []
+    assert numbered_problems(15, escaped="a-fix") == []
+    assert numbered_problems(15, escaped="new-fix") == [
+        "D-15: 'escaped' must name an archived change or 'none', not 'new-fix'"
+    ]
+
+
+def test_a_defect_before_d14_needs_no_escaped() -> None:
+    assert numbered_problems(13) == []
 
 
 def test_missing_fields_and_bad_values_are_reported() -> None:

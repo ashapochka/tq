@@ -1,0 +1,6 @@
+id,severity,status,escaped
+D-01,crash,verified,
+D-02,wrong,verified,
+D-13,rough,verified,
+D-14,wrong,fixed,alpha
+D-15,crash,fixed,none

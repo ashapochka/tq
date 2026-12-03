@@ -159,6 +159,7 @@ The QA engineer runs no whole pass of its own: its entry gives the scripted pass
 - severity: crash | wrong | rough
 - status: open | fixed | verified | wontfix
 - found: <commit> or pre-existing
+- escaped: <archived change> or none   (the change's name without its date; from D-14 on: the change whose G2 the defect got past, or none when it was found in its own change's VERIFY or lies in code older than the team's lifecycle; the Lead sets it at triage)
 - repro: tq done 99999999999999999999
 - expected: what should happen
 - actual: what happens
@@ -178,11 +179,12 @@ An open `crash` defect that is not deferred blocks archive (`--check-defects`).
 
 Every outstanding defect names where its work is (B-36): an open one has `deferred` or
 `fixing` (not both), and a fixed one whose change is archived has `deferred` while it
-waits for QA. The QA engineer logs a new defect with neither; the Lead adds one when it
-triages QA's report. When QA verifies a fix, it sets `verified` and removes the
-`deferred` line; the Lead then closes that backlog item, or drops the defect from it, when
-it reads QA's report. `tests/unit/test_qa_files.py` checks these fields, and
-that the backlog item each `deferred` names mentions the defect.
+waits for QA. The QA engineer logs a new defect with neither, and without `escaped`; the
+Lead adds one when it triages QA's report, with the `escaped` field the team's KPIs count
+(B-117). When QA verifies a fix, it sets `verified` and removes the `deferred` line; the
+Lead then closes that backlog item, or drops the defect from it, when it reads QA's report.
+`tests/unit/test_qa_files.py` checks these fields (`escaped` from D-14 on: `none` or an
+archived change), and that the backlog item each `deferred` names mentions the defect.
 
 ## What the QA engineer does and does not do
 

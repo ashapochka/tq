@@ -346,3 +346,14 @@ says `without a commit` in its mitigation and needs no commits line.
 - owner: devops engineer
 - review: a notebook run that fails at the import of `team_charts` or matplotlib, or a new machine
 - links: ADR-33, QS-05, B-114
+
+## RK-31 KPIs computed from approximate records steer a retro wrong
+- status: open
+- likelihood: medium
+- impact: low
+- since: 2026-12-03, add-team-kpis
+- statement: If the team steers by KPIs computed from approximate records (Lead calls attributed by the latest `[name]` prefix, the Lead's share by archive day, one time box per role), then a KPI reads met or not met for the wrong reason and a retro places a fix on a false signal, against QS-09 and QS-10 for the user who pays for the team.
+- mitigation: reduce: the KPI record (`docs/team/kpis.md`) states each measure's approximation; a retro reads a KPI not met against the acceptance reports before it places a fix (`team-retro`)
+- owner: Lead
+- review: at every retro
+- links: QS-09, QS-10, QS-11, B-117, B-124

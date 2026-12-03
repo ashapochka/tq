@@ -404,7 +404,8 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - since: 2026-11-28, the VERIFY phase of close-qa-runner-gaps
 - evidence: close-qa-runner-gaps was estimated at 30-75 min from G1 to G2 and had used about 230 min by the end of its fix round; one resumed test-engineer run for a one-line import fix reported 4 tool uses but about 78 minutes of wall time, and the Lead only waited for it; the user asked "what's taking so long this time", then: "make it a rule to keep work of the subagents time boxed, if it takes more than expected, proactively find and try to fix the reason"; the cost ledger records no run durations, so the first time boxes are per-role defaults (10 min for makers and reviewers, 20 for QA, about twice the runs of that change: makers 2-5 min, reviewers 1-6, QA 12); R-04 measured the 51 runs of the four changes from their transcripts' first and last timestamps: test engineer 0.4 to 11.3 min (its larger groups 7 to 11), software engineer 0.9 to 4.2, checkers 0.3 to 6.1, QA 2.3 to 11.9; the one overrun was the stalled 82-min test-engineer run above, before the rule; the test engineer's box became 15 min, the others stay; R-05 measured the four later changes: test engineer 0.6 to 2.9 min, software engineer 6.4, checkers 1.0 to 6.5 on a change's diff, QA 1.4 to 2; the one overrun was a code review of a whole test area (1,637 lines, review-test-suite), 13.5 min against 10, with no hung command or question; a whole-area review or audit now gets the 20-min box, the other figures stay; R-06 measured the eight changes' 127 runs: test engineer median 1.0 min (longest 6.1), software engineer 1.7 (3.2), checkers on a diff medians 0.9 to 2.8 (longest 6.2), QA median 14.1 with two overruns, 23.8 min (add-task-notifications: three loop scenarios waiting on real due times) and about 109 min (improve-qa-runner: open exploration on haiku, L-52); the test engineer's box fell to 10 min like the other makers; QA keeps 20, since L-52 ends open exploration on haiku
 - applied in:
-  - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting agents, the time-box rule, which also lists every overrun with its cause in G2, and the per-role figures, set at R-04 to R-06)
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting agents, the time-box rule, which also lists every overrun with its cause in G2, and points to the per-role figures)
+  - core: `docs/team/kpis.md` (Time boxes: the per-role figures, set at R-04 to R-06; a retro changes them there)
   - core: `.claude/skills/team-retro/SKILL.md` (Steps, step 2: count the overruns per role and set each role's time box)
 
 ## L-41 The makers may search read-only through their shell
@@ -572,3 +573,21 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - applied in:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting a change, Notices)
   - adapter: `CLAUDE.md` (Workflow, Notices); on a new project: one line in the project instructions so the rule holds outside the lifecycle too
+
+## L-59 Show a notebook as a running server, linked for the host's browser
+- kind: user-correction
+- status: applied
+- since: 2026-12-03, the G2 of add-team-kpis
+- evidence: asked "give me the notebook with current kpi values before acceptance", the Lead re-ran the notebook and pasted its KPI table into the terminal; the user answered: "when I am asking to show me the notebook that means you provide the link to it running using the notebook kernel, so I could open it correctly in my browser on the host (windows)"; to reproduce on a new project: when the user asks to see a notebook, refresh it, start a notebook server on the project's environment in the background, check that the page answers and the notebook runs in the server's kernel, and give the link with its token; measure at R-08: requests to see a notebook answered without a link
+- outside skills: always-on: a request to see a notebook can come at any time, outside every skill
+- applied in:
+  - adapter: `CLAUDE.md` (Workflow); on a new project: one line in the project instructions naming the command that serves the notebooks
+  - adapter: `notebooks/README.md` (Open it); on a new project: the serve command with the address the user's browser reaches
+
+## L-60 Review a notebook's look with the UX reviewer before showing it
+- kind: user-correction
+- status: applied
+- since: 2026-12-03, the G2 of add-team-kpis
+- evidence: add-team-kpis put a KPI table and an outlier list into the analytics notebook as printed text, and no UX review ran (the UX rule covered only the product's text paths); opened in Jupyter Lab, the table showed as raw Markdown and the outliers as lines of uneven length; the user: "the KPI section shows a broken table (markdown table output is not formatted into proper table), the output in outliers is almost unreadable (visualization is not thought out well, just textual output of different length, hard to read). you should use UX reviewer to make the notebook look good and visually appealing when you put new stuff into it"; to reproduce on a new project: when a change adds or changes what a notebook shows, run the UX reviewer on the rendered sections before G2; measure at R-08: notebook changes accepted without a UX review, and presentation complaints at G2
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (VERIFY, UX)
