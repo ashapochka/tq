@@ -88,14 +88,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the user, asked what the Lead's share of cost (about 67% at R-07) should be judged against: "trend for now but let's shoot for a harder number in the future"; add-team-kpis shows the share as a trend without a target
 - added: 2026-12-03
 
-### B-124 Optimize the outliers of the team's cost and time, gradually
-- kind: tooling
-- trigger: the change add-team-kpis (wave 7 of the grooming plan of 2026-12-03), which puts the outlier review into the retro's KPI report; then retro R-08 (its step 1 reads the notebook's charts) and every retro after it
-- estimate: small, $2-5, 15-30 min; per retro, to pick the outliers and place one or two fixes; each fix is its own backlog item with its own estimate
-- origin: the user, 2026-12-03, at notebook-analytics' G2 ("there are obvious outliers to the resource/time spend shown on the charts, these should be gradually optimized")
-- why: the first refresh of `notebooks/team-analytics.ipynb` shows clear outliers in where the cost and the time go: for example, QA passes and fixes runs (about 119 min) and reviewers (about 98 min) above the makers (about 78 min) over the last 8 changes, a few slow tests (the lock e2e tests, the kernel tests), and the slow QA areas (`due`, `real-clock`, `list`); at each retro, name the largest outliers, find their cause from the records, and place one or two fixes in the plan, so the team's turnaround and cost come down step by step rather than in one change
-- added: 2026-12-03
-
 ### B-123 Fewer kernel starts in the notebook runner's tests
 - kind: tooling
 - trigger: the change split-test-sets (wave 8 of the grooming plan of 2026-12-03), or the next change that edits the runner's tests (`tests/unit/team/test_run_notebooks*.py`) or `scripts/run_notebooks.py`, or a retro's kernel-test sum grows by more than 5 s (team-retro step 1), or B-124 picks the gate's time as an outlier, whichever comes first
@@ -111,14 +103,6 @@ items: which change each one goes to, in what order, and which are parked.
 - origin: shorten-lock-waits, BUILD (the Lead's red check), 2026-12-03
 - why: pytest's `-rA` summary line for a collection error carries no message (`ERROR tests/unit/qa/test_fake_clock.py`), so the red task's verdict shows a red module without the reason; the Lead read the `ImportError` from the step's log to confirm it was red for the right reason
 - added: 2026-12-03
-
-### B-117 Introduce KPIs for the project's development, grounded on quality attribute scenarios
-- kind: tooling
-- trigger: the change add-team-kpis (wave 7 of the grooming plan of 2026-12-02, after the whole-spec review), or the user asks for the KPIs, or the first retro after speed-up-qa's team-turnaround quality attribute scenarios are accepted in `docs/architecture/drivers.md`, whichever comes first
-- estimate: medium, $8-18, 30-60 min; a short set of KPIs (turnaround, cost per change, escaped defects, QA pass time) with their source in the cost ledger, the estimates record and the QA run log, each grounded where it can be on a quality attribute scenario, and a report of them at retros, likely with B-114's notebooks
-- origin: the user, 2026-12-02, at speed-up-qa's G1
-- why: the user, answering the architect's finding that no driver measures the team's turnaround: "let the architect propose a QA scenario (s) on team turn around measures. Later on we will introduce KPI for the project development and some of them should be grounded on QAS"; folded in from the architect's F-02 at speed-up-qa: the cost ledger (`docs/team/agent-runs.csv`) has no run duration, so a QA-engineer-minutes KPI and the time-box overruns (L-40) can be read only from acceptance reports' free text; `agent_costs.py harvest` could add a `minutes` column from each run transcript's first and last message time, and until then each acceptance report states `QA engineer: N min`
-- added: 2026-12-02
 
 ### B-120 One watchdog per session: the notifier acts only on its own session's watchdog
 - kind: tooling
@@ -137,6 +121,28 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-02
 
 ## Done
+
+### B-124 Optimize the outliers of the team's cost and time, gradually
+- kind: tooling
+- trigger: the change add-team-kpis (wave 7 of the grooming plan of 2026-12-03), which puts the outlier review into the retro's KPI report; then retro R-08 (its step 1 reads the notebook's charts) and every retro after it
+- estimate: small, $2-5, 15-30 min; per retro, to pick the outliers and place one or two fixes; each fix is its own backlog item with its own estimate
+- origin: the user, 2026-12-03, at notebook-analytics' G2 ("there are obvious outliers to the resource/time spend shown on the charts, these should be gradually optimized")
+- why: the first refresh of `notebooks/team-analytics.ipynb` shows clear outliers in where the cost and the time go: for example, QA passes and fixes runs (about 119 min) and reviewers (about 98 min) above the makers (about 78 min) over the last 8 changes, a few slow tests (the lock e2e tests, the kernel tests), and the slow QA areas (`due`, `real-clock`, `list`); at each retro, name the largest outliers, find their cause from the records, and place one or two fixes in the plan, so the team's turnaround and cost come down step by step rather than in one change
+- added: 2026-12-03
+- closed: change add-team-kpis
+- commits: 618092a549030689510f39b5240223c6a62b9214
+- date: 2026-12-03
+
+### B-117 Introduce KPIs for the project's development, grounded on quality attribute scenarios
+- kind: tooling
+- trigger: the change add-team-kpis (wave 7 of the grooming plan of 2026-12-02, after the whole-spec review), or the user asks for the KPIs, or the first retro after speed-up-qa's team-turnaround quality attribute scenarios are accepted in `docs/architecture/drivers.md`, whichever comes first
+- estimate: medium, $8-18, 30-60 min; a short set of KPIs (turnaround, cost per change, escaped defects, QA pass time) with their source in the cost ledger, the estimates record and the QA run log, each grounded where it can be on a quality attribute scenario, and a report of them at retros, likely with B-114's notebooks
+- origin: the user, 2026-12-02, at speed-up-qa's G1
+- why: the user, answering the architect's finding that no driver measures the team's turnaround: "let the architect propose a QA scenario (s) on team turn around measures. Later on we will introduce KPI for the project development and some of them should be grounded on QAS"; folded in from the architect's F-02 at speed-up-qa: the cost ledger (`docs/team/agent-runs.csv`) has no run duration, so a QA-engineer-minutes KPI and the time-box overruns (L-40) can be read only from acceptance reports' free text; `agent_costs.py harvest` could add a `minutes` column from each run transcript's first and last message time, and until then each acceptance report states `QA engineer: N min`
+- added: 2026-12-02
+- closed: change add-team-kpis
+- commits: 618092a549030689510f39b5240223c6a62b9214
+- date: 2026-12-03
 
 ### B-114 The team's stats and analytics as executable Jupyter notebooks
 - kind: tooling
