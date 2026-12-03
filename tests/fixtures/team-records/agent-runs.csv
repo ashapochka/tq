@@ -1,0 +1,7 @@
+run_id,date,change,agent,model,effort,messages,input,cache_write_5m,cache_write_1h,cache_read,output,web_searches,cost_usd
+s-1,2026-11-01,session,lead,claude-opus-5-5,medium,10,100,0,5000,20000,900,0,3.250000
+a-1,2026-11-01,alpha,test-engineer,claude-sonnet-5-5,medium,4,40,3000,0,8000,700,0,1.100000
+a-2,2026-11-02,beta,software-engineer,claude-sonnet-5-5,medium,6,60,4000,0,9000,800,0,2.400000
+a-3,2026-11-02,beta,code-reviewer,claude-opus-5-5,high,5,50,3500,0,7000,600,0,1.800000
+s-2,2026-11-03,session,lead,claude-opus-5-5,medium,12,120,0,6000,25000,1000,0,4.000000
+a-4,2026-11-03,gamma,devops-engineer,claude-sonnet-5-5,medium,5,50,3000,0,7500,650,0,0.900000

@@ -172,13 +172,28 @@ def _meta(path: Path) -> dict[str, Any]:
     return data if isinstance(data, dict) else {}
 
 
-def runs(project: Path, repo: Path) -> Iterator[RunUsage]:
-    """Yield every subagent run and every main session found in ``project``."""
+@dataclass(frozen=True)
+class TranscriptFile:
+    """One transcript file and what its place and meta file say about the run."""
+
+    path: Path
+    run_id: str
+    agent: str
+    change: str
+
+
+def files(project: Path) -> Iterator[TranscriptFile]:
+    """Yield every main session, then every subagent run, found in ``project``."""
     for session in sorted(project.glob("*.jsonl")):
-        yield read_run(session, session.stem, "lead", "session", repo)
+        yield TranscriptFile(session, session.stem, "lead", "session")
     for path in sorted(project.glob("*/subagents/agent-*.jsonl")):
-        run_id = path.stem.removeprefix("agent-")
         meta = _meta(path.with_name(f"{path.stem}.meta.json"))
         agent = str(meta.get("agentType") or "unknown")
         change = change_of(str(meta.get("description") or ""))
-        yield read_run(path, run_id, agent, change, repo)
+        yield TranscriptFile(path, path.stem.removeprefix("agent-"), agent, change)
+
+
+def runs(project: Path, repo: Path) -> Iterator[RunUsage]:
+    """Yield every subagent run and every main session found in ``project``."""
+    for file in files(project):
+        yield read_run(file.path, file.run_id, file.agent, file.change, repo)

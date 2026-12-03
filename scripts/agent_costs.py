@@ -15,13 +15,18 @@ the work record the agent ended its report with, and the files it wrote.
 ``work`` sums the runs per backlog item and agent (``--item B-nn`` keeps the runs
 naming that item): cost, tasks, findings and files.
 
+``harvest`` also writes the time records ``docs/team/agent-times.csv`` (one row per
+agent run: first to last transcript timestamp) and ``docs/team/lead-calls.csv`` (one
+row per Lead Bash call of a known kind), for the analytics notebook.
+
 Usage:
     uv run python scripts/agent_costs.py harvest
     uv run python scripts/agent_costs.py report [--change NAME] [--since YYYY-MM-DD] [--run ID]
     uv run python scripts/agent_costs.py work [--change NAME] [--since YYYY-MM-DD] [--item B-nn]
 
 Exit codes: 0 done, 1 no transcript folder for this repository, 2 bad arguments,
-3 the price table, the ledger or the work records cannot be read (nothing is written).
+3 the price table, the ledger, the work records or the time records cannot be read
+(nothing is written), or the time records cannot be written (the ledger was written).
 """
 
 import argparse
@@ -30,7 +35,8 @@ import re
 import sys
 from pathlib import Path
 
-from team_lib import csvfile, ledger, pricing, transcripts, work
+from team_lib import ledger, transcripts, work
+from team_lib.harvest import HarvestFiles, harvest
 
 ROOT = Path(__file__).resolve().parents[1]
 TEAM = ROOT / "docs" / "team"
@@ -62,53 +68,14 @@ def parse(argv: list[str]) -> argparse.Namespace:
     parser.add_argument(
         "--records", type=Path, default=TEAM / "work-records.csv", help=argparse.SUPPRESS
     )
+    parser.add_argument(
+        "--agent-times", type=Path, default=TEAM / "agent-times.csv", help=argparse.SUPPRESS
+    )
+    parser.add_argument(
+        "--lead-calls", type=Path, default=TEAM / "lead-calls.csv", help=argparse.SUPPRESS
+    )
     parser.add_argument("--prices", type=Path, default=TEAM / "prices.json", help=argparse.SUPPRESS)
     return parser.parse_args(argv)
-
-
-def harvest(args: argparse.Namespace) -> int:
-    project = transcripts.project_dir(args.repo, args.home)
-    if not project.is_dir():
-        print(f"no transcripts for this repository: {project} does not exist")
-        return 1
-    try:
-        prices = pricing.load_prices(args.prices)
-        existing = ledger.read_ledger(args.ledger)
-        existing_records = work.read_records(args.records)
-    except (OSError, ValueError) as error:
-        print(f"cannot read the prices, the ledger or the work records: {error}")
-        return 3
-    new: list[csvfile.Row] = []
-    new_records: list[csvfile.Row] = []
-    unpriced: set[str] = set()
-    runs = skipped = 0
-    for run in transcripts.runs(project, args.repo):
-        rows, missing = ledger.rows_for(run, prices)
-        new += rows
-        unpriced |= missing
-        if run.agent != "lead":  # one session spans several changes: no work record
-            new_records.append(work.row_for(run))
-        runs += 1
-        skipped += run.skipped
-    try:
-        ledger.write_ledger(args.ledger, ledger.merge(existing, new))
-    except OSError as error:
-        print(f"cannot write the ledger: {error}; nothing was written")
-        return 3
-    try:
-        work.write_records(args.records, work.merge(existing_records, new_records))
-    except OSError as error:
-        print(
-            f"cannot write the work records: {error}; "
-            "the ledger was written, so run harvest again to finish"
-        )
-        return 3
-    print(
-        f"harvested {runs} runs into {len(new)} rows; skipped {skipped} unreadable lines or blocks"
-    )
-    if unpriced:
-        print(f"no price for: {', '.join(sorted(unpriced))}")
-    return 0
 
 
 def money(value: float, group: ledger.Group) -> str:
@@ -190,9 +157,24 @@ def work_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def harvest_action(args: argparse.Namespace) -> int:
+    """Run the harvest on the files the options name."""
+    return harvest(
+        HarvestFiles(
+            repo=args.repo,
+            home=args.home,
+            ledger=args.ledger,
+            records=args.records,
+            agent_times=args.agent_times,
+            lead_calls=args.lead_calls,
+            prices=args.prices,
+        )
+    )
+
+
 def main(argv: list[str]) -> int:
     args = parse(argv)
-    actions = {"harvest": harvest, "report": report, "work": work_report}
+    actions = {"harvest": harvest_action, "report": report, "work": work_report}
     return actions[args.action](args)
 
 

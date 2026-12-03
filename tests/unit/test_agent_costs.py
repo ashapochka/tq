@@ -9,109 +9,29 @@ line with ``message.id``, ``message.model``, ``message.usage``, ``effort`` and
 invented numbers.
 """
 
+import csv
 import json
 from pathlib import Path
 
 import pytest
 
 import agent_costs as script
+from support.transcript_files import (
+    REPO,
+    add_session,
+    add_subagent,
+    bash_call,
+    call_result,
+    prices_file,
+    project,
+    response,
+    stamp,
+    text_block,
+    tool_block,
+    with_block,
+    write_jsonl,
+)
 from team_lib import ledger, pricing, transcripts, work
-
-REPO = Path("/work/my_repo")
-PRICES = {
-    "source": "test",
-    "as_of": "2026-11-26",
-    "models": {
-        "big": {
-            "input": 4,
-            "output": 20,
-            "cache_read": 0.2,
-            "cache_write_5m": 5,
-            "cache_write_1h": 8,
-        },
-        "small": {
-            "input": 1,
-            "output": 2,
-            "cache_read": 0.1,
-            "cache_write_5m": 1,
-            "cache_write_1h": 2,
-            "long_prompt": {
-                "threshold": 100_000,
-                "input": 10,
-                "output": 20,
-                "cache_read": 1,
-                "cache_write_5m": 10,
-                "cache_write_1h": 20,
-            },
-        },
-    },
-}
-
-
-def response(
-    msg_id: str,
-    model: str = "big",
-    effort: str = "high",
-    *,
-    inp: int = 0,
-    out: int = 0,
-    read: int = 0,
-    w5: int = 0,
-    w1: int = 0,
-    web: int = 0,
-    day: str = "2026-11-25",
-) -> dict[str, object]:
-    """One assistant record as Claude Code writes it."""
-    return {
-        "type": "assistant",
-        "timestamp": f"{day}T10:00:00.000Z",
-        "effort": effort,
-        "message": {
-            "id": msg_id,
-            "model": model,
-            "usage": {
-                "input_tokens": inp,
-                "output_tokens": out,
-                "cache_read_input_tokens": read,
-                "cache_creation_input_tokens": w5 + w1,
-                "cache_creation": {
-                    "ephemeral_5m_input_tokens": w5,
-                    "ephemeral_1h_input_tokens": w1,
-                },
-                "server_tool_use": {"web_search_requests": web},
-            },
-        },
-    }
-
-
-def write_jsonl(path: Path, records: list[object], extra_lines: tuple[str, ...] = ()) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    lines = [json.dumps(r) for r in records] + list(extra_lines)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
-def project(home: Path) -> Path:
-    return transcripts.project_dir(REPO, home)
-
-
-def add_subagent(
-    home: Path, session: str, agent_id: str, meta: dict[str, object], records: list[object]
-) -> None:
-    folder = project(home) / session / "subagents"
-    write_jsonl(folder / f"agent-{agent_id}.jsonl", records)
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / f"agent-{agent_id}.meta.json").write_text(json.dumps(meta), encoding="utf-8")
-
-
-def add_session(home: Path, session: str, records: list[object]) -> None:
-    write_jsonl(project(home) / f"{session}.jsonl", records)
-
-
-def prices_file(tmp_path: Path) -> Path:
-    path = tmp_path / "prices.json"
-    path.write_text(json.dumps(PRICES), encoding="utf-8")
-    return path
-
 
 # --- transcripts ---------------------------------------------------------------
 
@@ -218,21 +138,6 @@ def test_cache_writes_without_a_split_count_as_five_minute_writes(tmp_path: Path
     add_session(tmp_path, "s1", [record])
     (run,) = transcripts.runs(project(tmp_path), REPO)
     assert (run.messages[0].cache_write_5m, run.messages[0].cache_write_1h) == (9, 0)
-
-
-def with_block(msg_id: str, block: object) -> dict[str, object]:
-    """An assistant record that carries one content block, as Claude Code writes them."""
-    record = response(msg_id, out=1)
-    record["message"]["content"] = [block]
-    return record
-
-
-def text_block(text: str) -> dict[str, object]:
-    return {"type": "text", "text": text}
-
-
-def tool_block(name: str, **tool_input: object) -> dict[str, object]:
-    return {"type": "tool_use", "name": name, "input": tool_input}
 
 
 def read_records(tmp_path: Path, records: list[object]) -> transcripts.RunUsage:
@@ -537,6 +442,8 @@ def setup_home(tmp_path: Path) -> list[str]:
         "--repo", str(REPO), "--home", str(tmp_path),
         "--ledger", str(tmp_path / "runs.csv"), "--prices", str(prices_file(tmp_path)),
         "--records", str(tmp_path / "work.csv"),
+        "--agent-times", str(tmp_path / "agent-times.csv"),
+        "--lead-calls", str(tmp_path / "lead-calls.csv"),
     ]  # fmt: skip
 
 
@@ -703,6 +610,8 @@ def test_harvest_with_every_model_priced_prints_no_missing_price_line(
         "--repo", str(REPO), "--home", str(tmp_path),
         "--ledger", str(tmp_path / "runs.csv"), "--prices", str(prices_file(tmp_path)),
         "--records", str(tmp_path / "work.csv"),
+        "--agent-times", str(tmp_path / "agent-times.csv"),
+        "--lead-calls", str(tmp_path / "lead-calls.csv"),
     ]  # fmt: skip
     assert script.main(["harvest", *args]) == 0
     out = capsys.readouterr().out
@@ -1107,3 +1016,132 @@ def test_report_without_run_prints_no_first_call_line(
     out = capsys.readouterr().out
     assert "add-x" in out
     assert "First call" not in out
+
+
+# --- the transcript files and the time records -----------------------------------
+
+
+def test_files_lists_sessions_then_subagents_with_their_run_agent_and_change(
+    tmp_path: Path,
+) -> None:
+    meta = {"agentType": "code-reviewer", "description": "[add-x] review"}
+    add_subagent(tmp_path, "s1", "a2", meta, [response("m1")])
+    add_subagent(tmp_path, "s1", "a1", meta, [response("m2")])
+    add_session(tmp_path, "s2", [response("m3")])
+    add_session(tmp_path, "s1", [response("m4")])
+    found = list(transcripts.files(project(tmp_path)))
+    base = project(tmp_path)
+    assert found == [
+        transcripts.TranscriptFile(base / "s1.jsonl", "s1", "lead", "session"),
+        transcripts.TranscriptFile(base / "s2.jsonl", "s2", "lead", "session"),
+        transcripts.TranscriptFile(
+            base / "s1" / "subagents" / "agent-a1.jsonl", "a1", "code-reviewer", "add-x"
+        ),
+        transcripts.TranscriptFile(
+            base / "s1" / "subagents" / "agent-a2.jsonl", "a2", "code-reviewer", "add-x"
+        ),
+    ]
+
+
+def test_a_subagent_without_meta_is_listed_as_unknown_and_adhoc(tmp_path: Path) -> None:
+    write_jsonl(project(tmp_path) / "s1" / "subagents" / "agent-a9.jsonl", [response("m1")])
+    (found,) = transcripts.files(project(tmp_path))
+    assert (found.run_id, found.agent, found.change) == ("a9", "unknown", "adhoc")
+
+
+def test_a_transcript_file_cannot_be_changed(tmp_path: Path) -> None:
+    found = transcripts.TranscriptFile(tmp_path / "x.jsonl", "x", "lead", "session")
+    with pytest.raises(AttributeError):
+        found.run_id = "y"  # type: ignore[misc]  # the assignment is the thing under test
+
+
+def times_home(tmp_path: Path) -> list[str]:
+    """One subagent run of 20 minutes and a Lead session with one gate run of 7 seconds."""
+    start, end = stamp("2026-11-25", "10:00:00"), stamp("2026-11-25", "10:20:00")
+    meta = {"agentType": "code-reviewer", "description": "[add-x] review"}
+    records = [{**response("m1", inp=1), "timestamp": start}, {**response("m2"), "timestamp": end}]
+    add_subagent(tmp_path, "s1", "a1", meta, records)
+    add_session(
+        tmp_path,
+        "s1",
+        [
+            bash_call("c1", start, "uv run python scripts/run_gates.py", "[add-x] gates"),
+            call_result("c1", stamp("2026-11-25", "10:00:07")),
+            bash_call("c2", end, "ls"),
+        ],
+    )
+    return [
+        "--repo", str(REPO), "--home", str(tmp_path),
+        "--ledger", str(tmp_path / "runs.csv"), "--prices", str(prices_file(tmp_path)),
+        "--records", str(tmp_path / "work.csv"),
+        "--agent-times", str(tmp_path / "agent-times.csv"),
+        "--lead-calls", str(tmp_path / "lead-calls.csv"),
+    ]  # fmt: skip
+
+
+def test_harvest_writes_the_agent_times_and_the_lead_calls(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = times_home(tmp_path)
+    assert script.main(["harvest", *args]) == 0
+    agent_rows = read_csv(tmp_path / "agent-times.csv")
+    assert agent_rows == [
+        {
+            "run_id": "a1",
+            "date": "2026-11-25",
+            "change": "add-x",
+            "agent": "code-reviewer",
+            "start": "2026-11-25T10:00:00.000Z",
+            "end": "2026-11-25T10:20:00.000Z",
+            "minutes": "20.00",
+        }
+    ]
+    (call,) = read_csv(tmp_path / "lead-calls.csv")
+    assert (call["call_id"], call["session"], call["change"]) == ("c1", "s1", "add-x")
+    assert (call["kind"], call["seconds"], call["mode"]) == ("gates", "7.0", "foreground")
+    lines = capsys.readouterr().out.splitlines()
+    assert "timed 1 agent runs and 1 Lead calls" in lines
+    assert lines.index("timed 1 agent runs and 1 Lead calls") == 1
+
+
+def read_csv(path: Path) -> list[dict[str, str]]:
+    with path.open(encoding="utf-8", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def test_a_second_harvest_merges_the_time_records_and_keeps_rows_whose_transcript_is_gone(
+    tmp_path: Path,
+) -> None:
+    args = times_home(tmp_path)
+    gone_run = "run_id,date,change,agent,start,end,minutes\n"
+    gone_run += "old,2026-11-01,c,qa,2026-11-01T10:00:00.000Z,2026-11-01T10:01:00.000Z,1.00\n"
+    (tmp_path / "agent-times.csv").write_text(gone_run, encoding="utf-8")
+    gone_call = "call_id,session,date,change,kind,start,seconds,mode\n"
+    gone_call += "oldc,s0,2026-11-01,c,gates,2026-11-01T10:00:00.000Z,3.0,foreground\n"
+    (tmp_path / "lead-calls.csv").write_text(gone_call, encoding="utf-8")
+    assert script.main(["harvest", *args]) == 0
+    first = [
+        (tmp_path / n).read_text(encoding="utf-8") for n in ("agent-times.csv", "lead-calls.csv")
+    ]
+    assert script.main(["harvest", *args]) == 0
+    second = [
+        (tmp_path / n).read_text(encoding="utf-8") for n in ("agent-times.csv", "lead-calls.csv")
+    ]
+    assert first == second
+    assert [r["run_id"] for r in read_csv(tmp_path / "agent-times.csv")] == ["old", "a1"]
+    assert [r["call_id"] for r in read_csv(tmp_path / "lead-calls.csv")] == ["oldc", "c1"]
+
+
+def test_a_failed_time_records_write_says_to_run_harvest_again_and_exits_with_3(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = times_home(tmp_path)
+    args[args.index("--agent-times") + 1] = str(tmp_path / "no-such-folder" / "agent-times.csv")
+    assert script.main(["harvest", *args]) == 3
+    out = capsys.readouterr().out.strip()
+    assert out.startswith("cannot write the time records: ")
+    assert out.endswith(
+        "; the ledger and the work records were written, so run harvest again to finish"
+    )
+    assert (tmp_path / "runs.csv").exists()
+    assert (tmp_path / "work.csv").exists()

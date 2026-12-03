@@ -1,0 +1,6 @@
+run_id,date,change,agent,backlog,tasks,findings,files,record
+a-1,2026-11-01,alpha,test-engineer,B-1,1.1,,2,yes
+a-2,2026-11-02,beta,software-engineer,B-1,2.1,,5,yes
+a-3,2026-11-02,beta,code-reviewer,,,F-01:major F-02:minor F-03:minor,,yes
+a-4,2026-11-03,gamma,devops-engineer,,,,,missing
+a-5,2026-11-03,gamma,code-reviewer,,,F-01:nit,,yes

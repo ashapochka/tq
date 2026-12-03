@@ -18,6 +18,9 @@ dev = [
     "pytest-cov>=5",
     "pytest-xdist>=3",  # workers in the gate command only, never in addopts (ADR-26)
     "ruff>=0.6",
+    "nbclient>=0.11.0",
+    "ipykernel>=7.4.0",
+    "matplotlib>=3.11.2",
 ]
 
 [build-system]
@@ -48,9 +51,11 @@ convention = "google"
 # Docstring rules apply to the package only, not to tests or scripts.
 "tests/**" = ["D"]
 "scripts/**" = ["D"]
+"notebooks/**" = ["D"]
 
 [tool.mypy]
 strict = true
+untyped_calls_exclude = ["nbformat"]  # nbformat's functions have no annotations (ADR-33)
 python_version = "3.11"  # check against the floor in requires-python (ADR-22)
 files = ["src", "scripts"]
 

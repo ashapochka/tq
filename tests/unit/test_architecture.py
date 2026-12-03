@@ -80,6 +80,30 @@ def test_domain_uses_only_the_standard_library_and_other_domain_modules() -> Non
     assert problems == []
 
 
+def _foreign_imports(source: str) -> list[str]:
+    """List the imports of a source text that are neither standard library nor ``tq.*``."""
+    return [
+        name
+        for name in sorted(_imports_in(source))
+        if not name.startswith(".")
+        and name.split(".")[0] not in sys.stdlib_module_names
+        and name.split(".")[0] != "tq"
+    ]
+
+
+def test_every_module_uses_only_the_standard_library_and_tq() -> None:
+    problems = []
+    for path in sorted(SRC.rglob("*.py")):
+        for name in _foreign_imports(path.read_text(encoding="utf-8")):
+            problems.append(f"{path.relative_to(SRC)}: imports {name}")
+    assert problems == []
+
+
+def test_a_third_party_import_is_found_among_the_allowed_ones() -> None:
+    sample = "import os\nimport dateutil\nfrom tq import domain\nfrom json import loads\n"
+    assert _foreign_imports(sample) == ["dateutil"]
+
+
 def test_domain_does_not_use_sqlite_or_operating_system_modules() -> None:
     assert _violations("domain", ["sqlite3", "os", "sys"]) == []
 

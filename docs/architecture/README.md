@@ -68,3 +68,4 @@ rewritten.
 | [ADR-30](decisions/30-lessons-in-skills.md) | An applied lesson's rule lives in a core skill, unless the user's authority, a check or an always-on safety rule holds it | accepted | 2026-12-02 |
 | [ADR-31](decisions/31-devops-lane.md) | A third maker, the devops engineer, writes the tooling lane; the Lead keeps the guard scripts | accepted | 2026-12-02 |
 | [ADR-32](decisions/32-qa-busy-timeout.md) | The QA runner's own install waits 2 seconds for a busy database; the shipped 5-second wait is checked end to end | accepted | 2026-12-03 |
+| [ADR-33](decisions/33-analytics-notebooks.md) | The team's analytics are Jupyter notebooks run by nbclient, with matplotlib PNG charts and cleaned outputs committed at retros | accepted | 2026-12-03 |

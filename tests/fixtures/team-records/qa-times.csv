@@ -1,0 +1,4 @@
+id,title,areas,seconds,outcome
+QA-001,Add a task,add list,1.20,PASS
+QA-002,Lock a database,lock,3.40,PASS
+QA-003,Plain run,,0.50,PASS

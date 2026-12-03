@@ -18,7 +18,12 @@ Rituals), or when the user asks.
 
 1. Harvest with the agent costs script (profile: Scripts), then `report --since <date of last
    retro>` and `work --since <same date>`. Ledger dates are UTC days; a run is dated by
-   its last response.
+   its last response. Then refresh the analytics (ADR-33): the suite times script's `tests`
+   and then `qa`, then the notebook runner (profile: Scripts). Read the notebook's charts for
+   the steps below; step 6 commits what this step wrote. Sum the kernel tests' rows in the
+   test times record (profile: Paths): a growth of more than 5 s over the sum in the last
+   retro-log entry goes to the user (ADR-33, RK-29); without an earlier sum, the baseline
+   is RK-29's (27.0 s at notebook-analytics).
 2. Read the `acceptance.md` of each change since the last retro. Per agent, collect: runs,
    cost, cost per run, findings accepted, dismissed, and **escaped** (a defect in its lane
    found later by QA, the user or another reviewer). From the `work` output, add per
@@ -42,9 +47,10 @@ Rituals), or when the user asks.
    whose growth raised its loaders' cost per run is split by kind of work, and the split's
    diff is prompt-audited like step 4's (RK-25).
 6. Append `## R-nn YYYY-MM-DD | changes: <names> | rows: <n>` to `docs/team/retro-log.md`
-   with the table and the changes made, add the covered archives to `docs/team/.retro`,
-   and report the tier changes in the next G2. Commit the retro-log entry, `.retro`, the
-   lessons record, the roster and every agent and skill file the retro changed together,
+   with the table, the kernel tests' sum (step 1) and the changes made, add the covered
+   archives to `docs/team/.retro`, and report the tier changes in the next G2. Commit the
+   retro-log entry, `.retro`, the lessons record, the roster, the records and the notebook
+   step 1 wrote (profile: Paths) and every agent and skill file the retro changed together,
    after the audit fixes of steps 4 and 5.
 7. Groom the backlog (`change-lifecycle`, section 7): a retro always ends with one.
 

@@ -1,0 +1,5 @@
+call_id,session,date,change,kind,start,seconds,mode
+t-1,s-1,2026-11-01,alpha,gates,2026-11-01T10:30:00.000Z,95.0,foreground
+t-2,s-1,2026-11-01,alpha,qa pass,2026-11-01T10:40:00.000Z,130.5,background
+t-3,s-2,2026-11-03,gamma,fixes,2026-11-03T10:30:00.000Z,12.0,foreground
+t-4,s-2,2026-11-03,gamma,gates,2026-11-03T10:45:00.000Z,,background

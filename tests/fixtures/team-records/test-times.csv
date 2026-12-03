@@ -1,0 +1,5 @@
+test,layer,area,seconds
+tests/unit/team/test_run_notebooks.py::test_a_cell_past_the_timeout_is_named_and_the_next_notebook_still_runs,unit,unit/team,2.500
+tests/unit/team/test_one.py::test_a,unit,unit/team,1.250
+tests/features/test_add.py::test_scenario,features,features/add,0.800
+tests/unit/test_two.py::test_b,unit,unit/test_two,0.120

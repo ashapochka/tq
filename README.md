@@ -296,6 +296,10 @@ gate: all of them must pass before a change is considered done.
 `uv run python scripts/run_gates.py` runs every gate at once and prints one line per gate
 (status, time, summary); it exits 0 only when all of them pass.
 
+The agent team's analytics (cost, work, estimates, and where the time goes) are an
+executable Jupyter notebook, `notebooks/team-analytics.ipynb`, committed with its charts;
+`notebooks/README.md` says how to open and refresh it.
+
 Conventions for contributors and for Claude Code are in `CLAUDE.md` and
 `.claude/rules/`; this README stays the single copy of the package tree. `STRUCTURE.md`
 maps the rest of the repository.

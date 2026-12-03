@@ -27,6 +27,9 @@ roles are agents listed in `docs/team/roster.md`.
 | QA runs | `qa/LOG.md` | the QA engineer |
 | Agent runs and their cost | `docs/team/agent-runs.csv` | `scripts/agent_costs.py harvest` |
 | What each agent run did, per backlog item | `docs/team/work-records.csv` (from each run's work record and its tool calls) | `scripts/agent_costs.py harvest` |
+| How long each agent run and each Lead gate, QA and check command took | `docs/team/agent-times.csv`, `docs/team/lead-calls.csv` (from the session transcripts) | `scripts/agent_costs.py harvest` |
+| How long each test and each QA scenario takes, run alone | `docs/team/test-times.csv`, `docs/team/qa-times.csv` | `scripts/suite_times.py`, at retros |
+| The team's analytics: charts of the records above | `notebooks/team-analytics.ipynb`, committed with its outputs (ADR-33) | `scripts/run_notebooks.py`, at retros |
 | Retros and tier changes | `docs/team/retro-log.md`, with `docs/team/.retro` | the Lead |
 | Who does what, tiers | `docs/team/roster.md` | the Lead (retro rules) |
 | What the team learned, and why | `docs/team/lessons.md` | the Lead (retro, CLOSE; ADR-20) |
@@ -92,7 +95,8 @@ roles are agents listed in `docs/team/roster.md`.
 - `.claude/commands/`: slash commands that start agents: /architect, /deliver, /qa, /spec-review and /stack.
 - `.claude/rules/`: conventions that load when matching files are touched.
 - `.claude/settings.json`: project settings: the notifier's two hooks (`Notification` sends a notice, `PostToolUse` marks activity for the watchdog) and the rule that denies the agents reading or editing the notifier's secret file (ADR-29). The real-data hook is gone (L-47).
-- `docs/team/`: the team's records: `docs/team/profile.md` (project facts), `docs/team/roster.md` (roles, RASI, tiers, guardrails), `docs/team/agent-runs.csv` (the cost ledger), `docs/team/work-records.csv` (the work records), `docs/team/prices.json` (list prices), `docs/team/retro-log.md` and `docs/team/.retro` (retros and the archives they covered), `docs/team/lessons.md` (what the team learned, ADR-20), `docs/team/estimates.md` (estimated and actual size, cost and time per change).
+- `docs/team/`: the team's records: `docs/team/profile.md` (project facts), `docs/team/roster.md` (roles, RASI, tiers, guardrails), `docs/team/agent-runs.csv` (the cost ledger), `docs/team/work-records.csv` (the work records), `docs/team/prices.json` (list prices), `docs/team/retro-log.md` and `docs/team/.retro` (retros and the archives they covered), `docs/team/lessons.md` (what the team learned, ADR-20), `docs/team/estimates.md` (estimated and actual size, cost and time per change), `docs/team/agent-times.csv` and `docs/team/lead-calls.csv` (the time records), `docs/team/test-times.csv` and `docs/team/qa-times.csv` (the suite times), `docs/team/retro/` (each retro's own material, such as R-07's charts).
+- `notebooks/`: the team's analytics as an executable Jupyter notebook, `notebooks/team-analytics.ipynb` (costs, work, estimates, team time, suite time), committed with its outputs and refreshed at each retro; `notebooks/README.md` says how to open and refresh it (ADR-33). The Lead's; outside every maker's lane.
 - `CLAUDE.md`: the project instructions every session reads: gates, workflow, safety, lessons.
 
 ## Tooling
@@ -104,8 +108,11 @@ roles are agents listed in `docs/team/roster.md`.
   (`scripts/qa_lib/clock_shim.py`) that the runner copies into its own install of `tq`
   (ADR-28).
 - `scripts/review_diff.py`: writes a change's diff for the reviewers, and later only the diff since that review.
-- `scripts/agent_costs.py`: harvests agent runs into the cost ledger and the work records, and reports costs and work per backlog item.
-- `scripts/team_lib/`: the cost tool's library (transcripts, prices, ledger, work records with their grammar and report cells, the shared CSV file helper).
+- `scripts/agent_costs.py`: harvests agent runs into the cost ledger, the work records and the time records, and reports costs and work per backlog item.
+- `scripts/team_lib/`: the team tools' library, standard library only (ADR-33): transcripts, prices, ledger, work records with their grammar and report cells, the harvest, the time records, the records folder, the estimates record, the notebook's chart data (analysis, time analysis), and the shared CSV file helper.
+- `scripts/suite_times.py`: times one serial run of the test suite and every QA scenario alone, into the suite-time records (at retros).
+- `scripts/run_notebooks.py`: runs the notebooks with nbclient, fails on a cell error or a stderr output, and writes them with their run metadata cleaned (ADR-33).
+- `scripts/team_charts.py`: the notebook's bar charts; the one module that imports matplotlib (ADR-33).
 - `scripts/architecture_candidates.py`: what the architect should look at, and the structural trigger for a review.
 - `scripts/arch_lib/`: its library.
 - `scripts/spec_review_candidates.py`: what the spec reviewer should look at.

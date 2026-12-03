@@ -220,10 +220,10 @@ says `without a commit` in its mitigation and needs no commits line.
 - likelihood: medium
 - impact: medium
 - since: 2026-12-01, reschedule-and-duplicate
-- statement: If a change adds code to a module already near its 200-line limit (`storage/task_changes.py` 190, `cli/parsers.py` 196 (polish-task-id-form), `domain/errors.py` 178; RK-12 and RK-18 are earlier cases) and its design does not plan the split, then the module is split mid-BUILD by a maker under its time box, the design is amended after G1 and the split's shape is chosen in a hurry, against QS-03 for the user who reviews the code.
+- statement: If a change adds code to a module already near its 200-line limit, in `src/` or `scripts/` (notebook-analytics split `agent_costs.py`, `times.py` and `run_notebooks.py` mid-BUILD; `storage/task_changes.py` 190, `cli/parsers.py` 196 (polish-task-id-form), `domain/errors.py` 178; RK-12 and RK-18 are earlier cases) and its design does not plan the split, then the module is split mid-BUILD by a maker under its time box, the design is amended after G1 and the split's shape is chosen in a hurry, against QS-03 for the user who reviews the code.
 - mitigation: reduce: the design of every change names each module it touches above 85% of its limit and plans that module's split by job as its first task group
 - owner: solution architect
-- review: the PROPOSE of every change that touches a module above 170 lines
+- review: the PROPOSE of every change that touches a module above 170 lines, in `src/` or `scripts/`
 - links: QS-03, ADR-04
 
 ## RK-20 An overdue task rescheduled by mistake loses its old due time
@@ -324,3 +324,25 @@ says `without a commit` in its mitigation and needs no commits line.
 - owner: Lead
 - review: at the first reinstall a brief allows before G2, or a change that raises the schema version
 - links: ADR-31, ADR-06, B-106
+
+## RK-29 A Jupyter upgrade breaks or slows the gate's notebook run
+- status: open
+- likelihood: medium
+- impact: medium
+- since: 2026-12-03, notebook-analytics
+- statement: If an upgrade of nbclient, ipykernel, pyzmq or matplotlib in the lock makes the kernel print a warning, start slowly or fail to start, then the gate fails or slows for a reason outside the code, for the team's turnaround.
+- mitigation: reduce: the lock pins the versions; the runner names the cell and the stderr line of a failure; the kernel tests are spread over several test files so the gate's workers share them; the gate's pytest growth is measured at notebook-analytics' G2 (median of 3 runs against the parent commit), and at each retro the kernel tests' sum in the test times record against the last retro's (27.0 s at notebook-analytics), each against ADR-33's 5 s of growth
+- owner: devops engineer
+- review: a lock upgrade, or a gate run that fails in a kernel test (`tests/unit/test_notebooks.py`, the runner's tests) with no code change
+- links: ADR-33, ADR-26, B-114
+
+## RK-30 The notebook kernel resolves to an interpreter outside the project
+- status: open
+- likelihood: low
+- impact: medium
+- since: 2026-12-03, notebook-analytics
+- statement: If a `python3` kernel spec outranks the virtual environment's (a user's `ipykernel install --user` with `JUPYTER_PREFER_ENV_PATH` turned off, or a system-wide spec), then the runner starts another interpreter, and the gate fails or a retro commits charts drawn by other library versions, against QS-05.
+- mitigation: reduce: Jupyter prefers the environment's spec inside a virtual environment (checked at notebook-analytics: the spec resolves to `.venv/share/jupyter/kernels/python3`, and jupyter_client runs its `python` as the runner's interpreter); a runner test asserts that a cell's `sys.executable` is the runner's
+- owner: devops engineer
+- review: a notebook run that fails at the import of `team_charts` or matplotlib, or a new machine
+- links: ADR-33, QS-05, B-114
