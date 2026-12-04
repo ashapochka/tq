@@ -2,14 +2,14 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-04,
-at decide-engine-level-2's CLOSE.
+at the grooming after the whole-spec review of 2026-12-04.
 
 ## At a glance
 
-- **Next:** show-red-import-error (wave 7, next), then the rest of wave 7, then wave 8.
-- **To do:** 5 changes, $58-114 and 170-340 minutes from G1 to G2, PROPOSE not included.
+- **Next:** close-spec-review-findings-2 (wave 7, next), then the rest of wave 7, then wave 8.
+- **To do:** 7 changes, $73-146 and 215-445 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 4 items (B-115, B-116, B-120, B-129), each until its own condition (see Parked).
+- **Parked:** 5 items (B-115, B-116, B-120, B-129, B-132), each until its own condition (see Parked).
 - **Watch:** the Lead's share has a target now, at most 50% (70% at R-08, B-128; 61% at delegate-lead-drafting, its first change with the drafter). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it). The
@@ -62,14 +62,17 @@ adds product items when they come.
 Worked first (the user, at the grooming after retro R-08): the Lead was 70% of the cost
 at R-08 and the user set its share target to 50%, so the drafting agent comes first (B-128,
 L-61); the gate's median reached about 39 s. The decision on ADR-23's level 2 follows it,
-then the two light-lane fixes (B-122, B-127) and the test sets.
+then the two light-lane fixes (B-122, B-127) and the test sets. The grooming of 2026-12-04
+put the spec review's findings first (the product comes first, L-46).
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
 | 30 | delegate-lead-drafting | B-128 | done (2026-12-04, af925a7) | large | 20-38 | 45-100 | A drafter on sonnet, a fourth maker fenced to the change folders and the planning records (ADR-34), for the Lead's reading, PROPOSE drafts, acceptance-report sections and CLOSE bookkeeping, and the retro's transcript measures as a script (L-61; the Lead's share toward 50%) |
 | 31 | decide-engine-level-2 | B-73 | done (2026-12-04, 0d59c7a) | medium | 10-20 | 30-60 | A spike (three headless `claude -p --agent` runs and one Claude Code workflow) and a decision on ADR-23's level 2: an engine that also starts the agents, the Lead still confirming red |
-| 32 | show-red-import-error | B-122 | next | small | 2-5 | 10-20 | Light lane: the red verdict shows the import error of a module that fails at import |
+| 37 | close-spec-review-findings-2 | B-131 | next | medium | 12-26 | 30-75 | The 12 accepted findings of the whole-spec review of 2026-12-04: failure-reporting's Purpose, `dup` and rescheduling under a closed pipe, `add --due` with no value, the task ID form's odd IDs, the 09:00 edge, the busy-database wait, a testable interrupted add, the reminder instant, the bin-before-done order, schema wording, one term for the due expression, and `midnight`; spec text, scenarios and tests (code only where a probe shows it differs) |
+| 32 | show-red-import-error | B-122 | planned | small | 2-5 | 10-20 | Light lane: the red verdict shows the import error of a module that fails at import |
 | 33 | trim-review-diff | B-127 | planned | small | 3-6 | 15-30 | Light lane: the review diff leaves out the notebooks' outputs, so a code review of a notebook change reads its code, not its charts |
+| 38 | warn-unread-transcripts | B-130 | planned | small | 3-6 | 15-30 | Light lane: harvest prints a warning per transcript it does not read (a workflow's agents under `subagents/workflows/`, a headless `claude -p --agent` session), with a fixture test each; the devops engineer's lane |
 | 34 | split-test-sets | B-98, B-123, B-126 | planned | large | 23-42 | 60-120 | Area test sets in the `green` task with a full gate at VERIFY (ADR-26 step 2), fewer kernel starts in the notebook runner's tests (B-123, the gate's accepted 7.0 s growth), and the runner test that fails now and then on a stray separator line (B-126) |
 
 ## Wave 8: the team's records and reach
@@ -94,17 +97,22 @@ repository is published after the core is separated, so the published tree shows
 | B-116 | Switch the phone notices to Pushover if Telegram proves unreliable | a Telegram notice is seen late, silent or held back (the user at the grooming after R-08: the notices reach them) |
 | B-120 | One watchdog per session: the notifier acts only on its own session's watchdog | before the user runs two team sessions at once (no sessions overlapped in R-08's window) |
 | B-129 | Re-spike and adopt level 2 of the workflow engine (ADR-35) | a retro after R-09 shows the lead share above 50% with 6 or fewer BUILD calls per maker task group (ADR-35 rule 4 a); then it runs the re-spike |
+| B-132 | Move the pipe, time-zone and configuration-file rules out of failure-reporting | a change adds a requirement to the failure-reporting spec, or the user asks |
 
 ## Not yet placed
 
-- B-130 (harvest warns about agent transcripts it does not read; small, $3-6, 15-30 min), from decide-engine-level-2's architect decide (F-01).
-- B-131 (fix the findings of the whole-spec review of 2026-12-04; medium, $12-26, 30-75 min), from the spec review of 2026-12-04 (F-01 to F-12).
-- B-132 (move the pipe, time-zone and configuration-file rules out of failure-reporting; small, $4-9, 15-30 min), from the spec review of 2026-12-04 (F-13).
+None: B-130 and B-131 are placed, B-132 is parked.
 
 ## Changes to this plan
 
 The latest first. Earlier entries, from 2026-11-27 on, are in the versions of this file at
 commits d68597a, 76bd701 and 3a4335d (`git show 3a4335d:PLAN.md`).
+
+- 2026-12-04, grooming after the whole-spec review of 2026-12-04 (the user approved):
+  B-131 (F-01 to F-12) placed first as close-spec-review-findings-2, the product first
+  (L-46); B-130 placed in the light lane as warn-unread-transcripts after
+  trim-review-diff; B-132 (F-13) parked until failure-reporting gains a requirement, kept
+  out of B-131's change (the user's deferral). Nothing dropped or merged.
 
 - 2026-12-04, decide-engine-level-2 done (0d59c7a; about $7.87 and 17 minutes, under its
   estimate of $10-20 and 30-60): ADR-35 keeps level 2 deferred; B-129 (its comeback,
