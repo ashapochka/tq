@@ -521,7 +521,7 @@ def test_full_diffs_a_changed_notebook_as_stripped_text(
 ) -> None:
     put(repo, "nb.ipynb", notebook("x = 1"))
     commit_all(repo)
-    put(repo, "nb.ipynb", notebook("x = 2"))
+    put(repo, "nb.ipynb", notebook("x = 22"))  # another size: no racy-git miss
     out = tmp_path / "d.diff"
     result = run(repo, "full", "HEAD", str(out), str(tmp_path / "snap"))
     assert result.returncode == 0, result.stderr
@@ -531,7 +531,7 @@ def test_full_diffs_a_changed_notebook_as_stripped_text(
     assert "--- a/nb.ipynb" in diff
     assert "+++ b/nb.ipynb" in diff
     assert "-x = 1" in diff
-    assert "+x = 2" in diff
+    assert "+x = 22" in diff
     assert MARK in diff
     assert "AAAA" not in diff
 
@@ -715,7 +715,7 @@ def test_a_changed_text_notebook_without_a_final_newline_is_counted(
 ) -> None:
     put(repo, "nb.ipynb", "abc")
     commit_all(repo)
-    put(repo, "nb.ipynb", "abd")
+    put(repo, "nb.ipynb", "abcd")  # another size, so git's stat check sees it at once
     out = tmp_path / "d.diff"
     result = run(repo, "full", "HEAD", str(out), str(tmp_path / "snap"))
     assert result.stdout.strip() == f"wrote {out}: 1 files, +1 -1"
