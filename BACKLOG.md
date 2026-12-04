@@ -120,6 +120,8 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the code reviewer's runs cost $1.24 at notebook-analytics and $1.29 at add-team-kpis, against B-90's target of $0.80 a run ($0.48 to $0.64 on the light-lane changes); both diffs carried `notebooks/team-analytics.ipynb` with its base64 chart images (add-team-kpis' commit: 1.26 MB of diff text for that file), which `scripts/review_diff.py` includes as it does every path outside `openspec/changes`; the UX reviewer already judges the rendered notebook (L-60), so the code reviewer needs only the cells' code
 - added: 2026-12-03
 
+## Done
+
 ### B-128 Delegate the Lead's drafting and bookkeeping to a drafting agent
 - kind: tooling
 - trigger: the change delegate-lead-drafting (wave 7 of the grooming plan of 2026-12-03), or a retro whose newest KPI window shows the Lead's share above 50% while the change waits, whichever comes first
@@ -127,8 +129,9 @@ items: which change each one goes to, in what order, and which are parked.
 - origin: the user, 2026-12-03, at the grooming after retro R-08 (L-61)
 - why: the Lead was 70% of the cost at R-08 (69% to 73% in every window since R-02) while three makers worked: a Lead call re-reads about 220,000 tokens on opus, and the Lead keeps all drafting and bookkeeping (add-team-kpis' session: 564 calls, 121 of them reads); the user set the Lead's share target to 50% at this grooming and asked the Lead to delegate
 - added: 2026-12-03
-
-## Done
+- closed: change delegate-lead-drafting
+- commits: af925a7b9ae176b9d24c8d39532c14da9310a40e
+- date: 2026-12-04
 
 ### B-124 Optimize the outliers of the team's cost and time, gradually
 - kind: tooling

@@ -616,8 +616,11 @@ ae631f1e673df3aa5,2026-12-03,add-team-kpis,devops-engineer,B-117 B-124,3.2,,scri
 ae897caa8e81fe313,2026-12-03,notebook-analytics,devops-engineer,B-114,1.2,,scripts/team_lib/times.py,yes
 aec651cc434b4a583,2026-12-03,add-team-kpis,test-engineer,B-117 B-124,1.1,,tests/unit/team/test_kpi_records.py tests/unit/team/test_kpis.py tests/unit/test_agent_costs.py,yes
 af0c2b6b00c270d2f,2026-12-03,delegate-lead-drafting,test-engineer,B-128,2.1 2.2 2.3 2.4,,tests/unit/team/test_lead_measures.py tests/unit/test_agent_costs.py tests/unit/test_review_diff.py,yes
+af7ddfdaa047717b1,2026-12-03,delegate-lead-drafting,drafter,B-128,,,openspec/changes/delegate-lead-drafting/acceptance.md,yes
 af7e9711b18b8f519,2026-12-03,delegate-lead-drafting,test-engineer,B-128,2.3,,tests/unit/team/test_lead_measures.py,yes
 af82630d80719e83e,2026-12-03,notebook-analytics,test-engineer,B-114,3.1,,tests/unit/team/test_run_notebooks.py,yes
 afe13ae3fdfaa18da,2026-12-03,add-team-kpis,qa-engineer,B-117 B-124,,,qa/LOG.md,yes
 afefac4df3a92a0cf,2026-12-03,delegate-lead-drafting,code-reviewer,B-128,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
 aff04f35463db7c32,2026-12-03,add-team-kpis,devops-engineer,B-117,,,scripts/agent_kpis.py scripts/team_lib/kinds.py,yes
+a6852f60eb88c1acc,2026-12-04,delegate-lead-drafting,test-engineer,B-128,,,tests/unit/team/test_lead_measures.py,yes
+acf1ebae18b38249c,2026-12-04,delegate-lead-drafting,prompt-auditor,B-128,,F-01:minor,,yes

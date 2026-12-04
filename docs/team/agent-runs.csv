@@ -586,7 +586,6 @@ afe04e7fa5166173c,2026-12-02,lessons-into-skills,test-engineer,claude-sonnet-5-5
 fc48749a-198d-465c-822d-f11bb38c6c02,2026-12-02,session,lead,claude-opus-5-5,high,36,76,0,117016,3097159,31634,0,2.188544
 29cb768d-b800-42bd-a894-aa4842b0c70e,2026-12-03,session,lead,claude-opus-5-5,high,154,350,0,514208,29710908,101061,0,12.078466
 4436a5ea-57ce-4059-906e-236c4a1a7254,2026-12-03,session,lead,claude-opus-5-5,high,114,238,0,204322,18262784,76247,0,6.813025
-968a4a93-5253-4d01-8011-e97ce5599621,2026-12-03,session,lead,claude-opus-5-5,high,168,380,0,315229,37381810,124627,0,12.492254
 a01da7ef290ee446a,2026-12-03,notebook-analytics,prompt-auditor,claude-opus-5-5,high,7,18,30970,0,132926,5608,0,0.293667
 a04444db7d1f65669,2026-12-03,notebook-analytics,test-engineer,claude-sonnet-5-5,low,7,14,36792,0,188191,9531,0,0.206137
 a075b1e176cd295c2,2026-12-03,notebook-analytics,solution-architect,claude-opus-5-5,medium,4,8,66021,0,125085,5730,0,0.469754
@@ -656,6 +655,7 @@ ae631f1e673df3aa5,2026-12-03,add-team-kpis,devops-engineer,claude-sonnet-5-5,med
 ae897caa8e81fe313,2026-12-03,notebook-analytics,devops-engineer,claude-sonnet-5-5,medium,6,12,24227,0,124007,3668,0,0.109672
 aec651cc434b4a583,2026-12-03,add-team-kpis,test-engineer,claude-sonnet-5-5,low,10,22,55644,0,374464,9792,0,0.274520
 af0c2b6b00c270d2f,2026-12-03,delegate-lead-drafting,test-engineer,claude-sonnet-5-5,low,12,26,90243,0,816477,19637,0,0.503677
+af7ddfdaa047717b1,2026-12-03,delegate-lead-drafting,drafter,claude-sonnet-5-5,medium,3,6,29410,0,43860,6202,0,0.139943
 af7e9711b18b8f519,2026-12-03,delegate-lead-drafting,test-engineer,claude-sonnet-5-5,low,5,12,19740,0,81212,1707,0,0.074565
 af82630d80719e83e,2026-12-03,notebook-analytics,test-engineer,claude-sonnet-5-5,low,4,8,17916,0,66031,1551,0,0.066919
 afe13ae3fdfaa18da,2026-12-03,add-team-kpis,qa-engineer,claude-haiku-5-5,high,7,14,48251,0,207062,7021,0,0.011614
@@ -663,3 +663,6 @@ afefac4df3a92a0cf,2026-12-03,delegate-lead-drafting,code-reviewer,claude-opus-5-
 aff04f35463db7c32,2026-12-03,add-team-kpis,devops-engineer,claude-sonnet-5-5,medium,7,14,22919,0,142470,2167,0,0.093243
 c36bb306-0caf-49bb-b336-01709b3eca6a,2026-12-03,session,lead,claude-opus-5-5,high,368,840,0,760559,83915529,276015,0,28.391238
 ea161c5d-8537-4503-b475-b3aa4fba3bc1,2026-12-03,session,lead,claude-opus-5-5,high,269,602,0,557447,58196452,209249,0,20.286254
+968a4a93-5253-4d01-8011-e97ce5599621,2026-12-04,session,lead,claude-opus-5-5,high,199,448,0,571312,43334725,144746,0,16.134153
+a6852f60eb88c1acc,2026-12-04,delegate-lead-drafting,test-engineer,claude-sonnet-5-5,low,4,10,19210,0,50586,1120,0,0.064304
+acf1ebae18b38249c,2026-12-04,delegate-lead-drafting,prompt-auditor,claude-opus-5-5,high,9,20,36242,0,230355,4868,0,0.324721
