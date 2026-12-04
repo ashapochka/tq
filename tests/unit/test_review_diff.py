@@ -7,6 +7,7 @@ throwaway git repository under ``tmp_path``. The command runs in-process through
 ``main(argv)``; one test runs the file as a command.
 """
 
+import json
 import os
 import shutil
 import subprocess
@@ -18,6 +19,7 @@ from pathlib import Path
 import pytest
 
 import review_diff
+import review_notebook
 from support.git_repo import git
 
 PROJECT = Path(__file__).resolve().parents[2]
@@ -67,6 +69,8 @@ def run(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> 
     """Run ``main(args)`` with the repository as the current folder."""
 
     def call(repo: Path, *args: str) -> Result:
+        monkeypatch.setenv("GIT_CONFIG_GLOBAL", "/dev/null")
+        monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
         monkeypatch.chdir(repo)
         try:
             code = review_diff.main(list(args))
@@ -482,3 +486,290 @@ def test_since_with_changes_and_paths(run: Runner, repo: Path, tmp_path: Path) -
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == f"wrote {out}: 1 files, +1 -1"
     assert "b.txt" not in out.read_text(encoding="utf-8")
+
+
+# --- notebooks are diffed as stripped text (B-127) ---------------------------------------
+
+MARK = "[output] display_data image/png omitted (5000 bytes)"
+
+
+def notebook(source: str = "x = 1") -> str:
+    """A notebook with one code cell whose output is an image/png of 5000 'A' characters."""
+    cell = {
+        "cell_type": "code",
+        "execution_count": 3,
+        "metadata": {},
+        "source": [source],
+        "outputs": [
+            {
+                "output_type": "display_data",
+                "data": {"image/png": "A" * 5000, "text/plain": ["<Figure>"]},
+                "metadata": {},
+            }
+        ],
+    }
+    return json.dumps({"cells": [cell], "metadata": {}, "nbformat": 4, "nbformat_minor": 5})
+
+
+def commit_all(repo: Path) -> None:
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "more")
+
+
+def test_full_diffs_a_changed_notebook_as_stripped_text(
+    run: Runner, repo: Path, tmp_path: Path
+) -> None:
+    put(repo, "nb.ipynb", notebook("x = 1"))
+    commit_all(repo)
+    put(repo, "nb.ipynb", notebook("x = 2"))
+    out = tmp_path / "d.diff"
+    result = run(repo, "full", "HEAD", str(out), str(tmp_path / "snap"))
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == f"wrote {out}: 1 files, +1 -1"
+    diff = out.read_text(encoding="utf-8")
+    assert diff.startswith("diff --git a/nb.ipynb b/nb.ipynb\n")
+    assert "--- a/nb.ipynb" in diff
+    assert "+++ b/nb.ipynb" in diff
+    assert "-x = 1" in diff
+    assert "+x = 2" in diff
+    assert MARK in diff
+    assert "AAAA" not in diff
+
+
+def test_since_strips_a_changed_notebook_too(run: Runner, repo: Path, tmp_path: Path) -> None:
+    put(repo, "nb.ipynb", notebook("x = 1"))
+    snap = tmp_path / "snap"
+    run(repo, "full", "HEAD", str(tmp_path / "first.diff"), str(snap))
+    put(repo, "nb.ipynb", notebook("x = 2"))
+    out = tmp_path / "fix.diff"
+    result = run(repo, "since", str(snap), str(out))
+    assert result.stdout.strip() == f"wrote {out}: 1 files, +1 -1"
+    diff = out.read_text(encoding="utf-8")
+    assert "+x = 2" in diff
+    assert MARK in diff
+    assert "AAAA" not in diff
+
+
+def test_an_added_notebook_diffs_against_empty_text(
+    run: Runner, repo: Path, tmp_path: Path
+) -> None:
+    put(repo, "nb.ipynb", notebook("x = 1"))
+    out = tmp_path / "d.diff"
+    result = run(repo, "full", "HEAD", str(out), str(tmp_path / "snap"))
+    assert result.stdout.strip() == f"wrote {out}: 1 files, +3 -0"
+    diff = out.read_text(encoding="utf-8")
+    assert diff.startswith("diff --git a/nb.ipynb b/nb.ipynb\n")
+    assert "+=== cell 1 code ===" in diff
+    assert f"+{MARK}" in diff
+    assert "AAAA" not in diff
+
+
+def test_a_deleted_notebook_diffs_against_empty_text(
+    run: Runner, repo: Path, tmp_path: Path
+) -> None:
+    put(repo, "nb.ipynb", notebook("x = 1"))
+    commit_all(repo)
+    (repo / "nb.ipynb").unlink()
+    out = tmp_path / "d.diff"
+    result = run(repo, "full", "HEAD", str(out), str(tmp_path / "snap"))
+    assert result.stdout.strip() == f"wrote {out}: 1 files, +0 -3"
+    diff = out.read_text(encoding="utf-8")
+    assert "diff --git a/nb.ipynb b/nb.ipynb" in diff
+    assert "-=== cell 1 code ===" in diff
+    assert f"-{MARK}" in diff
+    assert "AAAA" not in diff
+
+
+def test_a_malformed_notebook_is_diffed_as_it_is(run: Runner, repo: Path, tmp_path: Path) -> None:
+    put(repo, "nb.ipynb", "not json\n")
+    out = tmp_path / "d.diff"
+    result = run(repo, "full", "HEAD", str(out), str(tmp_path / "snap"))
+    assert result.stdout.strip() == f"wrote {out}: 1 files, +1 -0"
+    diff = out.read_text(encoding="utf-8")
+    assert "+not json" in diff
+    assert "+++ b/nb.ipynb" in diff
+
+
+def test_a_text_file_beside_a_notebook_keeps_gits_form(
+    run: Runner, repo: Path, tmp_path: Path
+) -> None:
+    edit(repo)
+    put(repo, "nb.ipynb", notebook("x = 1"))
+    out = tmp_path / "d.diff"
+    result = run(repo, "full", "HEAD", str(out), str(tmp_path / "snap"))
+    assert result.stdout.strip() == f"wrote {out}: 3 files, +7 -1"
+    diff = out.read_text(encoding="utf-8")
+    assert "diff --git a/a.txt b/a.txt\nindex " in diff
+    assert "+TWO" in diff
+    assert MARK in diff
+    assert "AAAA" not in diff
+
+
+def test_a_path_limit_still_applies_to_notebooks(run: Runner, repo: Path, tmp_path: Path) -> None:
+    put(repo, "nb.ipynb", notebook("x = 1"))
+    put(repo, "other.ipynb", notebook("y = 1"))
+    out = tmp_path / "d.diff"
+    result = run(repo, "full", "HEAD", str(out), str(tmp_path / "snap"), "--", "nb.ipynb")
+    assert result.stdout.strip() == f"wrote {out}: 1 files, +3 -0"
+    diff = out.read_text(encoding="utf-8")
+    assert "nb.ipynb" in diff
+    assert "other.ipynb" not in diff
+
+
+def test_strip_notebook_keeps_source_and_marks_an_image() -> None:
+    lines = review_notebook.strip_notebook(notebook("a\nb")).splitlines()
+    assert lines == ["=== cell 1 code ===", "a", "b", MARK]
+
+
+def test_strip_notebook_numbers_cells_and_handles_markdown_and_no_outputs() -> None:
+    cells = [
+        {"cell_type": "markdown", "metadata": {}, "source": ["# Title"]},
+        {"cell_type": "code", "execution_count": None, "metadata": {}, "source": ["pass"]},
+    ]
+    text = json.dumps({"cells": cells, "metadata": {}, "nbformat": 4})
+    assert review_notebook.strip_notebook(text).splitlines() == [
+        "=== cell 1 markdown ===",
+        "# Title",
+        "=== cell 2 code ===",
+        "pass",
+    ]
+
+
+def test_strip_notebook_summarizes_stream_error_and_text_outputs() -> None:
+    outputs = [
+        {"output_type": "stream", "name": "stdout", "text": ["a\n", "bc"]},
+        {"output_type": "error", "ename": "ValueError", "evalue": "bad", "traceback": ["t"]},
+        {"output_type": "execute_result", "data": {"text/plain": ["12", "34"]}, "metadata": {}},
+        {"output_type": "display_data", "data": {"text/plain": ["abc"]}, "metadata": {}},
+    ]
+    cell = {"cell_type": "code", "metadata": {}, "source": ["go()"], "outputs": outputs}
+    text = json.dumps({"cells": [cell], "metadata": {}, "nbformat": 4})
+    assert review_notebook.strip_notebook(text).splitlines() == [
+        "=== cell 1 code ===",
+        "go()",
+        "[output] stream stdout (4 chars)",
+        "[output] error ValueError",
+        "[output] execute_result text/plain (4 chars)",
+        "[output] display_data text/plain (3 chars)",
+    ]
+
+
+def test_strip_notebook_returns_text_that_is_not_json_unchanged() -> None:
+    assert review_notebook.strip_notebook("not json\n") == "not json\n"
+
+
+def test_a_notebook_whose_stripped_text_is_unchanged_is_left_out_of_the_diff(
+    run: Runner, repo: Path, tmp_path: Path
+) -> None:
+    put(repo, "nb.ipynb", notebook("x = 1"))
+    commit_all(repo)
+    changed = json.loads(notebook("x = 1"))
+    changed["cells"][0]["execution_count"] = 9
+    changed["metadata"] = {"kernel": "other"}
+    put(repo, "nb.ipynb", json.dumps(changed))
+    out = tmp_path / "d.diff"
+    result = run(repo, "full", "HEAD", str(out), str(tmp_path / "snap"))
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == f"wrote {out}: 0 files, +0 -0"
+    assert "nb.ipynb" not in out.read_text(encoding="utf-8")
+
+
+def test_a_source_line_starting_with_plus_signs_is_counted_as_added(
+    run: Runner, repo: Path, tmp_path: Path
+) -> None:
+    put(repo, "nb.ipynb", notebook("x = 1"))
+    commit_all(repo)
+    put(repo, "nb.ipynb", notebook("++x"))
+    out = tmp_path / "d.diff"
+    result = run(repo, "full", "HEAD", str(out), str(tmp_path / "snap"))
+    assert result.stdout.strip() == f"wrote {out}: 1 files, +1 -1"
+
+
+def test_a_notebook_whose_path_git_quotes_is_in_the_diff(
+    run: Runner, repo: Path, tmp_path: Path
+) -> None:
+    git(repo, "config", "core.quotePath", "true")
+    put(repo, "café.ipynb", notebook("x = 1"))
+    out = tmp_path / "d.diff"
+    result = run(repo, "full", "HEAD", str(out), str(tmp_path / "snap"))
+    assert result.stdout.strip() == f"wrote {out}: 1 files, +3 -0"
+    assert "diff --git a/café.ipynb b/café.ipynb" in out.read_text(encoding="utf-8")
+
+
+def test_text_plain_is_preferred_over_other_mime_types() -> None:
+    output = {
+        "output_type": "execute_result",
+        "data": {"text/html": ["<table/>"], "text/plain": ["df"]},
+        "metadata": {},
+        "execution_count": 1,
+    }
+    cell = {"cell_type": "code", "metadata": {}, "source": ["df"], "outputs": [output]}
+    text = json.dumps({"cells": [cell], "metadata": {}, "nbformat": 4})
+    assert review_notebook.strip_notebook(text).splitlines()[2:] == [
+        "[output] execute_result text/plain (2 chars)"
+    ]
+
+
+def test_a_changed_text_notebook_without_a_final_newline_is_counted(
+    run: Runner, repo: Path, tmp_path: Path
+) -> None:
+    put(repo, "nb.ipynb", "abc")
+    commit_all(repo)
+    put(repo, "nb.ipynb", "abd")
+    out = tmp_path / "d.diff"
+    result = run(repo, "full", "HEAD", str(out), str(tmp_path / "snap"))
+    assert result.stdout.strip() == f"wrote {out}: 1 files, +1 -1"
+
+
+def test_added_notebooks_without_final_newlines_keep_each_header_on_its_own_line(
+    run: Runner, repo: Path, tmp_path: Path
+) -> None:
+    put(repo, "a.ipynb", "abc")
+    put(repo, "b.ipynb", "def")
+    out = tmp_path / "d.diff"
+    run(repo, "full", "HEAD", str(out), str(tmp_path / "snap"))
+    lines = out.read_text(encoding="utf-8").splitlines()
+    headers = [line for line in lines if line.startswith("diff --git ")]
+    assert headers == ["diff --git a/a.ipynb b/a.ipynb", "diff --git a/b.ipynb b/b.ipynb"]
+
+
+def test_a_renamed_notebook_shows_both_sides(run: Runner, repo: Path, tmp_path: Path) -> None:
+    """Guards the --no-renames option."""
+    put(repo, "nb.ipynb", notebook("x = 1"))
+    commit_all(repo)
+    (repo / "nb.ipynb").rename(repo / "nb2.ipynb")
+    out = tmp_path / "d.diff"
+    result = run(repo, "full", "HEAD", str(out), str(tmp_path / "snap"))
+    assert result.stdout.strip() == f"wrote {out}: 2 files, +3 -3"
+    diff = out.read_text(encoding="utf-8")
+    assert "diff --git a/nb.ipynb" in diff
+    assert "diff --git a/nb2.ipynb" in diff
+
+
+@pytest.mark.parametrize("text", ['{"cells": [1]}\n', '{"cells": null}\n'])
+def test_strip_notebook_returns_json_that_is_not_a_notebook_unchanged(text: str) -> None:
+    assert review_notebook.strip_notebook(text) == text
+
+
+def test_strip_notebook_sizes_an_image_stored_as_a_list_by_its_joined_text() -> None:
+    output = {"output_type": "display_data", "data": {"image/svg+xml": ["<svg>\n", "</svg>"]}}
+    cell = {"cell_type": "code", "metadata": {}, "source": ["p"], "outputs": [output]}
+    text = json.dumps({"cells": [cell], "metadata": {}, "nbformat": 4})
+    assert review_notebook.strip_notebook(text).splitlines()[-1] == (
+        "[output] display_data image/svg+xml omitted (12 bytes)"
+    )
+
+
+def test_strip_notebook_gives_an_output_with_other_data_or_none_one_line() -> None:
+    outputs = [
+        {"output_type": "display_data", "data": {"text/html": ["<b>", "x</b>"]}, "metadata": {}},
+        {"output_type": "display_data", "data": {}, "metadata": {}},
+        {"output_type": "execute_result", "metadata": {}},
+    ]
+    cell = {"cell_type": "code", "metadata": {}, "source": ["p"], "outputs": outputs}
+    text = json.dumps({"cells": [cell], "metadata": {}, "nbformat": 4})
+    assert review_notebook.strip_notebook(text).splitlines()[2:] == [
+        "[output] display_data text/html (8 chars)",
+        "[output] display_data",
+        "[output] execute_result",
+    ]

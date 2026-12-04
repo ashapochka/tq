@@ -14,13 +14,17 @@ Usage (the project is the current directory):
 ``full`` writes the diff from ``<base>`` to the working tree to ``<out>`` and the tree id
 to ``<snapshot>``. ``since`` writes only what changed after that tree to ``<out>``; it
 does not update the snapshot. With paths, the diff and its counts cover only those paths;
-the snapshot always holds the whole tree. Prints ``wrote <out>: <n> files, +<a> -<d>``.
+the snapshot always holds the whole tree. Each changed ``.ipynb`` is written as a diff of
+its cells' text with each output summarized on one line (scripts/review_notebook.py); a
+notebook whose text is unchanged is left out and not counted. Prints
+``wrote <out>: <n> files, +<a> -<d>``.
 
 Exit codes: 0 done, 2 bad arguments, an unknown base, or a missing or malformed snapshot.
 """
 
 import argparse
 import contextlib
+import difflib
 import os
 import re
 import shutil
@@ -29,6 +33,8 @@ import sys
 import tempfile
 from collections.abc import Sequence
 from pathlib import Path
+
+from review_notebook import strip_notebook
 
 TREE_ID = re.compile(r"[0-9a-f]{40,64}")
 
@@ -76,17 +82,57 @@ def write_diff(
     paths: Sequence[str] = (),
     with_changes: bool = False,
 ) -> tuple[int, int, int]:
-    """Write the diff from ``old`` to ``new``; return (files, added, deleted)."""
+    """Write the diff from ``old`` to ``new``; return (files, added, deleted).
+
+    Notebooks are left out of git's diff and written as diffs of their stripped text.
+    """
     spec = pathspec(paths, with_changes)
-    out.write_text(git(project, "diff", old, new, *spec), encoding="utf-8")
+    text = git(project, "diff", old, new, *spec, ":!*.ipynb")
     files = added = deleted = 0
-    for line in git(project, "diff", "--numstat", old, new, *spec).splitlines():
+    for line in git(project, "diff", "--numstat", old, new, *spec, ":!*.ipynb").splitlines():
         plus, minus, _name = line.split("\t", 2)
         files += 1
         if plus != "-":  # a binary file shows "-": a file with no lines
             added += int(plus)
             deleted += int(minus)
+    names = git(project, "diff", "--name-only", "-z", "--no-renames", old, new, *spec)
+    for name in names.split("\0"):
+        if not name.endswith(".ipynb"):  # also skips the empty entry after the last "\0"
+            continue
+        diff = notebook_diff(project, old, new, name)
+        if diff:
+            text += diff
+            files += 1
+            # Skip the "diff --git", "---" and "+++" header lines; a source line such as
+            # "++x" shows as "+++x" in the body and must still count.
+            body = diff.splitlines()[3:]
+            added += sum(1 for ln in body if ln.startswith("+"))
+            deleted += sum(1 for ln in body if ln.startswith("-"))
+    out.write_text(text, encoding="utf-8")
     return files, added, deleted
+
+
+def notebook_diff(project: Path, old: str, new: str, name: str) -> str:
+    """Return a diff of the stripped text of notebook ``name`` between two trees."""
+    before = stripped_side(project, old, name)
+    after = stripped_side(project, new, name)
+    lines = difflib.unified_diff(
+        before.splitlines(),
+        after.splitlines(),
+        fromfile=f"a/{name}",
+        tofile=f"b/{name}",
+        lineterm="",
+    )
+    body = "\n".join(lines)
+    return f"diff --git a/{name} b/{name}\n{body}\n" if body else ""
+
+
+def stripped_side(project: Path, tree: str, name: str) -> str:
+    """Return the stripped text of ``name`` in ``tree``; empty if it is not there."""
+    try:
+        return strip_notebook(git(project, "show", f"{tree}:{name}"))
+    except subprocess.CalledProcessError:  # the notebook was added or deleted
+        return ""
 
 
 def saved_tree(snapshot: Path) -> str:

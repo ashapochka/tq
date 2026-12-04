@@ -110,6 +110,7 @@ roles are agents listed in `docs/team/roster.md`.
   (`scripts/qa_lib/clock_shim.py`) that the runner copies into its own install of `tq`
   (ADR-28).
 - `scripts/review_diff.py`: writes a change's diff for the reviewers, and later only the diff since that review; with `--with-changes`, also the change folders (the Lead's review of a drafter run, ADR-34).
+- `scripts/review_notebook.py`: a notebook's text for the review diff: its cells' sources, each output as one line and each image as a size, never the image itself (B-127).
 - `scripts/agent_costs.py`: harvests agent runs into the cost ledger, the work records and the time records, copies the defect log into the defects record, and reports costs, work per backlog item and one change's KPIs.
 - `scripts/agent_args.py`: the date and time arguments of `scripts/agent_costs.py`.
 - `scripts/agent_kpis.py`: the `kpis` action of `scripts/agent_costs.py`, and the defect log read for the harvest.
