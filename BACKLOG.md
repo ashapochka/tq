@@ -26,7 +26,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-136 A review-diff test fails now and then on a same-size edit git does not see
 - kind: tooling
-- trigger: the test fails a second time, or the next change that edits `scripts/review_diff.py`, `scripts/review_notebook.py` or `tests/tooling/unit/test_review_diff.py`, whichever comes first
+- trigger: the light-lane change fix-racy-review-diff-test (wave 7, the grooming of 2026-12-04 after move-tests-into-areas), or the test fails a second time, whichever comes first
 - estimate: small, $1-3, 5-15 min; the test's edit changes the file's size (for example `abc` to `abcd`), so git's index cannot take the changed file for unchanged; a test-engineer light-lane fix
 - origin: move-tests-into-areas, VERIFY (the Lead's final gate run), 2026-12-04
 - why: `tests/tooling/unit/test_review_diff.py::test_a_changed_text_notebook_without_a_final_newline_is_counted` (trim-review-diff, 22008f8) failed once in the gate with `0 files, +0 -0` against `1 files, +1 -1`, then passed alone and in two full runs: it rewrites `abc` as `abd`, the same size, likely within the same second as its commit, so git can treat the file as clean (racy git); a gate that fails for no code reason costs a rerun each time (like B-126)
@@ -34,7 +34,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-135 The architecture trigger fires only for a change to the dependencies
 - kind: tooling
-- trigger: the next change that edits `scripts/architecture_candidates.py` or `scripts/arch_lib/`, or a second change whose `verify` prints this trigger for a `pyproject.toml` edit outside its dependency tables, whichever comes first
+- trigger: the light-lane change narrow-architecture-trigger (wave 7, the grooming of 2026-12-04 after move-tests-into-areas), or a second change whose `verify` prints this trigger for a `pyproject.toml` edit outside its dependency tables, whichever comes first
 - estimate: small, $2-5, 10-20 min; the structural trigger reads only `[project] dependencies`, `[project.optional-dependencies]` and `[dependency-groups]` of `pyproject.toml` (and `uv.lock`), with a fixture test each way; a devops-engineer light-lane fix
 - origin: move-tests-into-areas, VERIFY (solution-architect review, seen in passing), 2026-12-04
 - why: `scripts/architecture_candidates.py` printed `TRIGGER: dependency change in pyproject.toml` for a hunk that changed only `[tool.pytest.ini_options]` (marker texts and `bdd_features_base_dir`), so the lifecycle started an architecture review that the trigger did not call for
@@ -42,7 +42,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-134 The QA runner sets the clock to an exact instant
 - kind: tooling
-- trigger: the next change whose scenarios turn on an exact local time (a default time, a reminder at its due instant, a day boundary), or the next change to `scripts/qa_lib/clock_shim.py`, whichever comes first
+- trigger: the next change whose scenarios turn on an exact local time (a default time, a reminder at its due instant, a day boundary), or the next change to `scripts/qa_lib/clock_shim.py`, whichever comes first; parked at the grooming of 2026-12-04 after move-tests-into-areas (L-49)
 - estimate: small, $4-8, 20-40 min; an absolute clock directive (for example `@clock 2026-11-24 09:00`) beside `@advance N` in the fake-clock shim and `qa/README.md`, with its runner tests; a devops-engineer fix like speed-up-qa's shim (ADR-28)
 - origin: close-spec-review-findings-2, VERIFY (QA run R-46, observation 1, medium), 2026-12-04
 - why: `@advance N` only moves forward from the real time, so the QA engineer could not pin `today` refused at exactly 09:00, `midnight` read at 08:00, or `watch --once` at exactly a due time on the installed command; those rules are covered by the behavior tests only
@@ -50,7 +50,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-133 A spec-review report can name a change whose name ends in a number
 - kind: tooling
-- trigger: the next change whose name ends in `-<number>` gets a spec review, or the change separate-team-core (it moves the record formats into the core), whichever comes first
+- trigger: the change separate-team-core (wave 8, the grooming of 2026-12-04 after move-tests-into-areas), or the next change whose name ends in `-<number>` gets a spec review, whichever comes first
 - estimate: small, $2-5, 10-20 min; a report-number suffix that cannot be part of a change name (for example `-r2`), in `tests/records/unit/test_spec_review_records.py`'s `REPORT_NAME` and the spec-review command's step 4, with the existing reports renamed if any uses the old suffix
 - origin: close-spec-review-findings-2, BUILD (the gate), 2026-12-04
 - why: the report-name rule reads a trailing `-2` as the second report of a day, so `2026-12-04-close-spec-review-findings-2.md` had to be titled with the scope `close-spec-review-findings`; its `run:` line still names the real change

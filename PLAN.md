@@ -2,15 +2,14 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-04,
-at the CLOSE of move-tests-into-areas.
+at the grooming after move-tests-into-areas.
 
 ## At a glance
 
-- **Next:** split-test-sets (wave 7), then wave 8.
-- **To do:** 3 changes, $48-95 and 135-270 minutes from G1 to G2, PROPOSE not included.
-- **Grooming due:** 4 items wait unplaced (B-133, B-134, B-135, B-136).
+- **Next:** fix-racy-review-diff-test (light lane, wave 7), then narrow-architecture-trigger, split-test-sets, then wave 8.
+- **To do:** 5 changes, $53-108 and 160-325 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 5 items (B-115, B-116, B-120, B-129, B-132), each until its own condition (see Parked).
+- **Parked:** 6 items (B-115, B-116, B-120, B-129, B-132, B-134), each until its own condition (see Parked).
 - **Watch:** the Lead's share has a target now, at most 50% (70% at R-08, B-128; 61% at delegate-lead-drafting, its first change with the drafter). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it). The
@@ -28,7 +27,7 @@ at the CLOSE of move-tests-into-areas.
   backlog item in its row or under "Not yet placed". A grooming rewrites the plan after the
   user approves its brief (`change-lifecycle`, section 7).
 - Every open backlog item appears exactly once: in a row, under "Parked" or under "Not yet
-  placed". A low-priority item is parked, never dropped (L-49). `tests/unit/test_plan.py`
+  placed". A low-priority item is parked, never dropped (L-49). `tests/records/unit/test_plan.py`
   checks this and the columns.
 - The plan stays readable at a glance (L-48): the summary above, and only the latest
   changes to the plan below.
@@ -64,7 +63,8 @@ Worked first (the user, at the grooming after retro R-08): the Lead was 70% of t
 at R-08 and the user set its share target to 50%, so the drafting agent comes first (B-128,
 L-61); the gate's median reached about 39 s. The decision on ADR-23's level 2 follows it,
 then the two light-lane fixes (B-122, B-127) and the test sets. The grooming of 2026-12-04
-put the spec review's findings first (the product comes first, L-46).
+put the spec review's findings first (the product comes first, L-46). The grooming after
+move-tests-into-areas put two light-lane fixes before split-test-sets: B-136's test fails at random in the gate split-test-sets runs often, and B-135's trigger would fire again on its pytest-config edits.
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
@@ -75,7 +75,9 @@ put the spec review's findings first (the product comes first, L-46).
 | 33 | trim-review-diff | B-127 | done (2026-12-04, 22008f8) | small | 3-6 | 15-30 | Light lane: the review diff leaves out the notebooks' outputs, so a code review of a notebook change reads its code, not its charts |
 | 38 | warn-unread-transcripts | B-130 | done (2026-12-04, 5af06a9) | small | 3-6 | 15-30 | Light lane: harvest prints a warning per transcript it does not read (a workflow's agents under `subagents/workflows/`, a headless `claude -p --agent` session), with a fixture test each; the devops engineer's lane |
 | 39 | move-tests-into-areas | B-123, B-126 | done (2026-12-04, dc47419) | large | 22-40 | 60-120 | Every test in an area folder (`tests/product`, `tooling`, `records`, `shared`, layers below; ADR-26 decision 3), the paths that name them updated, fewer notebook runs in the runner's tests (B-123) and its summary read from stdout only (B-126); every gate run stays full |
-| 34 | split-test-sets | B-98 | next | medium | 18-34 | 50-100 | Area test sets for the makers' gate runs and the `green` task, selected by the changed files, with a full gate at VERIFY and in `fixes`; ADR-26 rule 2 amended (the user at PROPOSE, 2026-12-04); the area rule for tests that read two areas decided first (RK-35) |
+| 40 | fix-racy-review-diff-test | B-136 | next | small | 1-3 | 5-15 | Light lane: the review-diff test's edit changes the file's size, so git cannot take the changed notebook for unchanged and the gate stops failing at random |
+| 41 | narrow-architecture-trigger | B-135 | planned | small | 2-5 | 10-20 | Light lane: the structural trigger fires only for an edit to the dependency tables of pyproject.toml (or uv.lock), so split-test-sets' pytest-config edits do not ask for an architecture review |
+| 34 | split-test-sets | B-98 | planned | medium | 18-34 | 50-100 | Area test sets for the makers' gate runs and the `green` task, selected by the changed files, with a full gate at VERIFY and in `fixes`; ADR-26 rule 2 amended (the user at PROPOSE, 2026-12-04); the area rule for tests that read two areas decided first (RK-35) |
 
 ## Wave 8: the team's records and reach
 
@@ -88,7 +90,7 @@ repository is published after the core is separated, so the published tree shows
 |---|---|---|---|---|---|---|---|
 | 23 | notebook-analytics | B-114 | done (2026-12-03, 7303a70) | large | 28-48 | 60-130 | The team's cost, work, estimate and time reports as executable Jupyter notebooks, the R-07 time analysis rebuilt as one; a decision first on dependencies and the gates |
 | 24 | add-team-kpis | B-117, B-124 | done (2026-12-03, 618092a) | large | 18-34 | 45-95 | A short set of KPIs for the team's work (turnaround, cost per change, escaped defects, QA pass time), grounded on the quality attribute scenarios and reported at R-08, in the notebooks; and the retro's review of the cost and time outliers the charts show, each retro placing one or two fixes (B-124, the user at notebook-analytics' G2) |
-| 35 | separate-team-core | B-45, B-121 | planned | medium | 22-43 | 55-110 | The reusable team as a quality driver with a scenario and a measure first (B-121, the user at lessons-into-skills' G1), then the team core's tools and formats apart from this project's records, and one description of the repository's structure (B-40 merged in) |
+| 35 | separate-team-core | B-45, B-121, B-133 | planned | medium | 24-48 | 65-130 | The reusable team as a quality driver with a scenario and a measure first (B-121, the user at lessons-into-skills' G1), then the team core's tools and formats apart from this project's records, and one description of the repository's structure (B-40 merged in); the spec-review report names take a suffix no change name can end in (B-133), since the core takes the record formats |
 | 36 | publish-on-github | B-113 | planned | medium | 8-18 | 30-60 | A pre-publication check, the repository on GitHub (each outward step on the user's go-ahead), and the folder renamed to `tq` with the session folder moved |
 
 ## Parked
@@ -100,18 +102,20 @@ repository is published after the core is separated, so the published tree shows
 | B-120 | One watchdog per session: the notifier acts only on its own session's watchdog | before the user runs two team sessions at once (no sessions overlapped in R-08's window) |
 | B-129 | Re-spike and adopt level 2 of the workflow engine (ADR-35) | a retro after R-09 shows the lead share above 50% with 6 or fewer BUILD calls per maker task group (ADR-35 rule 4 a); then it runs the re-spike |
 | B-132 | Move the pipe, time-zone and configuration-file rules out of failure-reporting | a change adds a requirement to the failure-reporting spec, or the user asks |
+| B-134 | The QA runner sets the clock to an exact instant | a change's scenarios turn on an exact local time (a default time, a reminder at its due instant, a day boundary), or a change edits `scripts/qa_lib/clock_shim.py` |
 
 ## Not yet placed
 
-- B-133 (a spec-review report can name a change whose name ends in a number), added at close-spec-review-findings-2's BUILD.
-- B-134 (the QA runner sets the clock to an exact instant), added at close-spec-review-findings-2's VERIFY (QA).
-- B-135 (the architecture trigger fires only for a change to the dependencies), added at move-tests-into-areas' VERIFY (architect).
-- B-136 (a review-diff test fails now and then on a same-size edit git does not see), added at move-tests-into-areas' VERIFY (the Lead's gate run).
+None.
 
 ## Changes to this plan
 
 The latest first. Earlier entries, from 2026-11-27 on, are in the versions of this file at
 commits d68597a, 76bd701 and 3a4335d (`git show 3a4335d:PLAN.md`).
+
+- 2026-12-04, grooming after move-tests-into-areas (the user approved): B-136 and B-135 as
+  light-lane rows 40 and 41 before split-test-sets; B-133 joins separate-team-core; B-134
+  parked until a change turns on an exact local time or edits the clock shim.
 
 - 2026-12-04, CLOSE of move-tests-into-areas: done (dc47419, $17.51, 38 min); split-test-sets
   next with the area rule first (RK-35); B-135 and B-136 added at VERIFY; four items
