@@ -128,6 +128,22 @@ items: which change each one goes to, in what order, and which are parked.
 - why: harvest globs `*/subagents/agent-*.jsonl` only (`scripts/team_lib/transcripts.py:189`), so a Claude Code workflow's agents (`<session>/subagents/workflows/<run>/agent-<id>.jsonl`) are skipped without notice, and a headless `claude -p --agent` session in the project folder would count as a Lead session; both distort QS-10 and QS-14's measures, and this change's spike cost was added by hand
 - added: 2026-12-04
 
+### B-131 Fix the findings of the whole-spec review of 2026-12-04
+- kind: spec
+- trigger: the change that the grooming after the spec review of 2026-12-04 places for it, or the next change that edits the failure-reporting, task-capture, task-show, due-expressions, task-storage, task-reminders, task-rescheduling, task-list or task-purge spec, whichever comes first
+- estimate: medium, $12-26, 30-75 min; like close-spec-review-findings ($13.62, 27 min) and close-spec-gaps ($18.80, 75 min): spec text and scenarios across about nine specs with their Gherkin and tests; F-02, F-03, F-06 and F-12 may need product code if a probe shows the code behaves otherwise
+- origin: spec-review 2026-12-04 (`docs/reviews/spec-review/2026-12-04-all.md`), F-01 to F-12 accepted by the user as proposed
+- why: F-01 (major): failure-reporting's Purpose says an `add` cut off at the title prompt stores nothing, against its rule and scenario; reword it. F-02 (major): failure-reporting's closed-pipe rule leaves out `dup` and the `--due` rescheduling form; add both with a scenario each. F-03 (major): task-capture does not say what `add --due` with no due words does; make it a usage error, status 2, with a scenario. F-04: task-show has no rule or scenarios for ID 0 or leading zeros in the task ID form. F-05: due-expressions leaves exactly 09:00 undecided between "already passed" and "in the past or now"; say which and add a scenario. F-06: failure-reporting states no lock wait of five seconds and no scenario for a lock released in time. F-07: task-storage's interrupted-add scenario is not decidable ("at any point", "still work"); make it concrete. F-08: task-reminders says "came due before" the check, against its Purpose's "at or after"; write "at or before". F-09: task-rescheduling has no scenario for a bin task before a done task. F-10: task-list, task-purge and task-show say "current schema"; reword as a database this version of `tq` has already opened. F-11: task-capture and neighbours call the words after `--due` an expression, a value and words; use "due expression". F-12: due-expressions has no scenario for the word `midnight`.
+- added: 2026-12-04
+
+### B-132 Move the pipe, time-zone and configuration-file rules out of failure-reporting
+- kind: spec
+- trigger: the next change that adds a requirement to the failure-reporting spec, or the user asks, whichever comes first
+- estimate: small, $4-9, 15-30 min; three requirements moved with their scenarios, their Gherkin feature files and the traceability keys, no behavior change
+- origin: spec-review 2026-12-04 (`docs/reviews/spec-review/2026-12-04-all.md`), F-13 (minor, cohesion) deferred by the user
+- why: failure-reporting holds the closed-pipe rule, the unknown time zone and the damaged configuration file besides storage failures; move "A closed output pipe ends quietly" and "A damaged configuration file is reported in one line" to program-help and "An unknown time zone is reported" to due-expressions
+- added: 2026-12-04
+
 ## Done
 
 ### B-73 Decide level 2 of ADR-23: an engine that also starts agents headlessly

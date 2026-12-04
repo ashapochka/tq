@@ -98,6 +98,8 @@ repository is published after the core is separated, so the published tree shows
 ## Not yet placed
 
 - B-130 (harvest warns about agent transcripts it does not read; small, $3-6, 15-30 min), from decide-engine-level-2's architect decide (F-01).
+- B-131 (fix the findings of the whole-spec review of 2026-12-04; medium, $12-26, 30-75 min), from the spec review of 2026-12-04 (F-01 to F-12).
+- B-132 (move the pipe, time-zone and configuration-file rules out of failure-reporting; small, $4-9, 15-30 min), from the spec review of 2026-12-04 (F-13).
 
 ## Changes to this plan
 
