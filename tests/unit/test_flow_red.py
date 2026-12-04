@@ -246,6 +246,86 @@ def test_the_real_run_goes_on_after_a_module_that_fails_at_import(tmp_path: Path
     (result,) = run_steps([red_step(ids, [])], ROOT, logs)
     assert result.status == "ok", result.verdict
     assert result.verdict.summary == "2 of 2 tests as expected"
+    (error_line,) = [line for line in result.verdict.details if line.startswith("ERROR")]
+    assert error_line.endswith("ModuleNotFoundError: No module named 'no_such_module_xyz'")
+
+
+def section(path: str, *body: str) -> str:
+    """The ERRORS section pytest prints for a module that fails at import."""
+    return f"____ ERROR collecting {path} ____\ntraceback line\n" + "".join(f"{b}\n" for b in body)
+
+
+def test_a_syntax_error_message_is_the_first_e_line_that_does_not_start_with_whitespace() -> None:
+    errors = section(
+        MODULE,
+        'E     File "t/test_bad.py", line 1',
+        "E       def test_x(:",
+        "E                  ^",
+        "E   SyntaxError: invalid syntax",
+    )
+    verdict = red_judge([], [MODULE])(2, f"{errors}{SUMMARY}ERROR {MODULE}\n")
+    assert "SyntaxError: invalid syntax" in verdict.details[0]
+    assert "File" not in verdict.details[0]
+
+
+def test_a_rule_line_closes_a_section_so_a_later_e_line_is_not_its_message() -> None:
+    errors = f"____ ERROR collecting {MODULE} ____\n=== FAILURES ===\nE   assert 1 == 2\n"
+    verdict = red_judge([], [MODULE])(2, f"{errors}{SUMMARY}ERROR {MODULE}\n")
+    assert "assert 1 == 2" not in verdict.details[0]
+
+
+def test_a_bare_error_line_takes_the_first_e_line_of_its_section() -> None:
+    errors = section(MODULE, f"E   {IMPORT_ERROR}", "E   second line")
+    verdict = red_judge([], [MODULE])(2, f"{errors}{SUMMARY}ERROR {MODULE}\n")
+    assert verdict.details == (
+        f"{'ERROR':<7} {MODULE}  {IMPORT_ERROR}  (unexpected: expected to pass)",
+    )
+
+
+def test_a_message_in_the_summary_line_wins_over_the_section() -> None:
+    errors = section(MODULE, "E   ImportError: from section")
+    verdict = red_judge([MODULE], [])(2, f"{errors}{SUMMARY}ERROR {MODULE} - from summary\n")
+    assert norm(verdict.details) == [f"ERROR {MODULE} from summary"]
+
+
+def test_two_modules_each_take_their_own_section_message() -> None:
+    other = "tests/b.py"
+    errors = section(MODULE, "E   ImportError: first") + section(other, "E   KeyError: second")
+    output = f"{errors}{SUMMARY}ERROR {MODULE}\nERROR {other}\n"
+    verdict = red_judge([MODULE, other], [])(2, output)
+    assert norm(verdict.details) == [
+        f"ERROR {MODULE} ImportError: first",
+        f"ERROR {other} KeyError: second",
+    ]
+
+
+def test_a_section_without_an_e_line_leaves_the_detail_line_bare() -> None:
+    verdict = red_judge([MODULE], [])(2, f"{section(MODULE)}{SUMMARY}ERROR {MODULE}\n")
+    assert verdict.details == (f"{'ERROR':<7} {MODULE}",)
+
+
+def test_a_section_without_an_e_line_does_not_take_one_from_a_later_section() -> None:
+    errors = section(MODULE) + "____ test_q ____\nE   assert 1 == 2\n"
+    verdict = red_judge([MODULE], [])(2, f"{errors}{SUMMARY}ERROR {MODULE}\n")
+    assert verdict.details == (f"{'ERROR':<7} {MODULE}",)
+
+
+def test_an_exact_header_match_wins_over_a_suffix_match() -> None:
+    errors = section("a.py", "E   KeyError: outside") + section(MODULE, "E   KeyError: inside")
+    verdict = red_judge([MODULE], [])(2, f"{errors}{SUMMARY}ERROR {MODULE}\n")
+    assert norm(verdict.details) == [f"ERROR {MODULE} KeyError: inside"]
+
+
+def test_an_absolute_id_takes_the_section_whose_header_is_its_suffix() -> None:
+    errors = section("test_s.py", "E   KeyError: k")
+    verdict = red_judge(["/tmp/x/test_s.py"], [])(2, f"{errors}{SUMMARY}ERROR /tmp/x/test_s.py\n")
+    assert norm(verdict.details) == ["ERROR /tmp/x/test_s.py KeyError: k"]
+
+
+def test_a_header_that_ends_the_id_only_past_a_slash_boundary_is_not_a_suffix() -> None:
+    errors = section("a.py", "E   KeyError: k")
+    verdict = red_judge(["tests/ba.py"], [])(2, f"{errors}{SUMMARY}ERROR tests/ba.py\n")
+    assert verdict.details == (f"{'ERROR':<7} tests/ba.py",)
 
 
 def test_a_hint_follows_the_missing_line_for_a_node_id_inside_a_module_that_fails_at_import() -> (

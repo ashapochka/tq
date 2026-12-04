@@ -1,7 +1,9 @@
 """The red-run judge of the workflow script (ADR-23, RK-07).
 
 It reads the short summary that ``pytest -rA`` prints: one ``OUTCOME test-id - message`` line
-per test. A check script: in the devops engineer's lane, watched at G2.
+per test. For a module that fails at import it also reads the message line of its
+``ERROR collecting`` section (the first ``E`` line not starting with whitespace).
+A check script: in the devops engineer's lane, watched at G2.
 """
 
 import os
@@ -16,6 +18,9 @@ RED_ENV = (("COLUMNS", "250"),)  # pytest cuts summary lines to the terminal wid
 # An id is a run of non-space characters, or one whose bracketed parameter part may hold
 # spaces: up to the first "]" that ends the line or comes before " - " and the message.
 OUTCOME = re.compile(r"^(PASSED|FAILED|ERROR|SKIPPED|XFAIL|XPASS) (\S*\[.*?\]|\S+)(?: - (.*))?$")
+
+# The header of a collection error's section in pytest's ERRORS part.
+COLLECTING = re.compile(r"^_+ ERROR collecting (\S+) _+$")
 
 
 def red_step(ids: Sequence[str], passing: Sequence[str]) -> Step:
@@ -37,15 +42,56 @@ def _absolute(test_id: str) -> str:
     return os.path.normpath(Path.cwd() / test_id)
 
 
+def collection_errors(output: str) -> dict[str, str]:
+    """The message of each ``ERROR collecting <path>`` section, by path as printed.
+
+    It is the first ``E`` line whose text after the prefix does not start with whitespace;
+    a syntax error's indented ``E`` lines come before it and are passed over.
+    """
+    messages: dict[str, str] = {}
+    path: str | None = None
+    for line in output.splitlines():
+        if header := COLLECTING.match(line):
+            path = header[1]
+        elif line.startswith(("___", "===")):
+            path = None  # another section starts: this one had no E line
+        elif path and line.startswith("E   ") and not line[4:5].isspace():
+            messages[path] = line[4:].strip()
+            path = None
+    return messages
+
+
+def _section_message(errors: dict[str, str], test_id: str) -> str:
+    """The message of the section for ``test_id``, or "" when it has none.
+
+    The section header names the path from pytest's rootdir, which can be only the file name
+    when the file is outside the current folder; so a header path also matches the end of the id.
+    """
+    if test_id in errors:
+        return errors[test_id]
+    for path, message in errors.items():
+        if test_id.endswith(f"/{path}"):
+            return message
+    return ""
+
+
+def _outcomes(output: str) -> list[tuple[str, str, str]]:
+    """Each outcome line as (outcome, absolute test id, message)."""
+    errors = collection_errors(output)
+    ran: list[tuple[str, str, str]] = []
+    for line in output.splitlines():
+        if match := OUTCOME.match(line):
+            test_id = _absolute(match[2])
+            # Only a module's ERROR line has a matching section.
+            ran.append((match[1], test_id, match[3] or _section_message(errors, test_id)))
+    return ran
+
+
 def red_judge(ids: Sequence[str], passing: Sequence[str]) -> Judge:
     """ok when each test failed, or passed if a ``passing`` id covers it, and every id ran."""
 
     def judge(code: int, output: str) -> Verdict:
-        ran = [
-            (match[1], _absolute(match[2]), match[3])
-            for line in output.splitlines()
-            if (match := OUTCOME.match(line))
-        ]
+        ran = _outcomes(output)
         if not ran:
             tail = tuple(output.splitlines()[-TAIL:])
             return Verdict(False, f"no test ran (pytest exit {code})", tail)
