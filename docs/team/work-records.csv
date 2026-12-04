@@ -623,33 +623,60 @@ afe13ae3fdfaa18da,2026-12-03,add-team-kpis,qa-engineer,B-117 B-124,,,qa/LOG.md,y
 afefac4df3a92a0cf,2026-12-03,delegate-lead-drafting,code-reviewer,B-128,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
 aff04f35463db7c32,2026-12-03,add-team-kpis,devops-engineer,B-117,,,scripts/agent_kpis.py scripts/team_lib/kinds.py,yes
 a0d4ff208ae962438,2026-12-04,close-spec-review-findings-2,test-engineer,B-131,,,tests/e2e/test_failures_e2e.py tests/support/crash_writer.py tests/support/steps_by_id.py tests/support/steps_capture.py tests/support/steps_command_line.py tests/support/steps_failures.py tests/support/write_lock.py,yes
+a0ea268dc9a040e54,2026-12-04,trim-review-diff,devops-engineer,B-127,,,scripts/review_diff.py scripts/review_notebook.py,yes
+a1047f71100ae65c7,2026-12-04,show-red-import-error,devops-engineer,B-122 B-130,,,scripts/flow_red.py scripts/team_lib/unread.py,yes
 a15aea63cc6ae0fea,2026-12-04,decide-engine-level-2,qa-engineer,B-73,,,qa/LOG.md,yes
+a15fd13f6d46f841f,2026-12-04,warn-unread-transcripts,test-engineer,B-130,,,tests/support/transcript_files.py tests/unit/test_agent_costs.py,yes
 a218e0869e6ce4fe2,2026-12-04,close-spec-review-findings-2,drafter,B-131,,,openspec/changes/close-spec-review-findings-2/design.md openspec/changes/close-spec-review-findings-2/proposal.md openspec/changes/close-spec-review-findings-2/specs/due-expressions/spec.md openspec/changes/close-spec-review-findings-2/specs/due-preview/spec.md openspec/changes/close-spec-review-findings-2/specs/failure-reporting/spec.md openspec/changes/close-spec-review-findings-2/specs/program-help/spec.md openspec/changes/close-spec-review-findings-2/specs/task-capture/spec.md openspec/changes/close-spec-review-findings-2/specs/task-duplication/spec.md openspec/changes/close-spec-review-findings-2/specs/task-list/spec.md openspec/changes/close-spec-review-findings-2/specs/task-purge/spec.md openspec/changes/close-spec-review-findings-2/specs/task-reminders/spec.md openspec/changes/close-spec-review-findings-2/specs/task-rescheduling/spec.md openspec/changes/close-spec-review-findings-2/specs/task-show/spec.md openspec/changes/close-spec-review-findings-2/specs/task-storage/spec.md openspec/changes/close-spec-review-findings-2/tasks.md,yes
+a2397ca8dec33a6d7,2026-12-04,show-red-import-error,code-reviewer,B-122,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
+a254a93ec05a345a2,2026-12-04,trim-review-diff,code-reviewer,B-127,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor,,yes
 a2b63564b8ec299e0,2026-12-04,close-spec-review-findings-2,code-reviewer,B-131,,F-01:minor,,yes
+a39bdc8d2ab07e244,2026-12-04,show-red-import-error,code-reviewer,B-122,,,,yes
 a44aef2443920631b,2026-12-04,decide-engine-level-2,solution-architect,B-73,,F-01:minor,,yes
 a45e2ad3ee4f9c020,2026-12-04,decide-engine-level-2,general-purpose,B-73,,,,yes
 a4bcadff22f4ad538,2026-12-04,delegate-lead-drafting,drafter,B-128,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
 a4dd49b6ef060f0e0,2026-12-04,adhoc,general-purpose,,,,,yes
+a4f7d658978b5d432,2026-12-04,warn-unread-transcripts,code-reviewer,B-130,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
+a51f40eb4fd59516a,2026-12-04,warn-unread-transcripts,test-engineer,B-130,,,tests/unit/test_agent_costs.py,yes
 a54a2661403411616,2026-12-04,close-spec-review-findings-2,spec-reviewer,B-131,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
 a5f7d5c9a9ed0fc09,2026-12-04,decide-engine-level-2,code-reviewer,B-73,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
+a66ccc347a40a6dc0,2026-12-04,show-red-import-error,devops-engineer,B-122,,,scripts/flow_red.py,yes
 a6790827e5b2bfbf3,2026-12-04,adhoc,spec-reviewer,,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor F-13:minor,,yes
 a6852f60eb88c1acc,2026-12-04,delegate-lead-drafting,test-engineer,B-128,,,tests/unit/team/test_lead_measures.py,yes
 a69faca8c83b632f8,2026-12-04,decide-engine-level-2,code-reviewer,B-73,,F-01:major F-02:minor F-03:minor,,yes
 a6ec771857bf9dd1c,2026-12-04,close-spec-review-findings-2,prompt-auditor,B-131,,,,yes
+a706823d9ad30069a,2026-12-04,warn-unread-transcripts,code-reviewer,B-130,,F-01:minor,,yes
+a73044a300ac0d6d1,2026-12-04,warn-unread-transcripts,devops-engineer,B-130,,,scripts/team_lib/harvest.py scripts/team_lib/transcripts.py scripts/team_lib/unread.py,yes
+a7517bad1b3ec993f,2026-12-04,show-red-import-error,devops-engineer,B-122,,,scripts/flow_red.py,yes
+a79c04979be6ee5a6,2026-12-04,show-red-import-error,test-engineer,B-122,,,tests/unit/test_flow_red.py,yes
 a7aaa4581cbb4f80a,2026-12-04,adhoc,drafter,,,,BACKLOG.md PLAN.md,yes
+a7f202e145655d52b,2026-12-04,trim-review-diff,test-engineer,B-127,,,tests/unit/test_review_diff.py,yes
+a80189940e402b763,2026-12-04,warn-unread-transcripts,test-engineer,B-130,,,tests/unit/test_agent_costs.py,yes
 a846ca66bf149f91b,2026-12-04,close-spec-review-findings-2,prompt-auditor,B-131,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 a8c64245661105eac,2026-12-04,close-spec-review-findings-2,drafter,B-131,,,openspec/changes/close-spec-review-findings-2/acceptance.md,yes
 a8f2cc72c3d7f10f0,2026-12-04,close-spec-review-findings-2,code-reviewer,B-131,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
+a9321fe93cb452d95,2026-12-04,trim-review-diff,test-engineer,B-127,,,tests/unit/test_review_diff.py,yes
 a932f72d62dace3ce,2026-12-04,adhoc,drafter,,,,BACKLOG.md PLAN.md,yes
 aa4d4f3deb6846f1b,2026-12-04,decide-engine-level-2,drafter,B-73,,,openspec/changes/decide-engine-level-2/acceptance.md,yes
 aa5b2898d994d9f6a,2026-12-04,close-spec-review-findings-2,test-engineer,B-131,1.1,,tests/features/due_expressions.feature tests/features/task_capture.feature tests/support/steps_command_line.py,yes
 aa5d8bd36c8f80d8b,2026-12-04,close-spec-review-findings-2,test-engineer,B-131,,,tests/support/steps_by_id.py,yes
 aaaf03f2dbb590455,2026-12-04,decide-engine-level-2,drafter,B-73,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
+aac666b7592a0d234,2026-12-04,trim-review-diff,code-reviewer,B-127,,F-01:minor F-02:minor,,yes
 aae1783ce97a9d91f,2026-12-04,close-spec-review-findings-2,qa-engineer,B-131,,,qa/LOG.md qa/scenarios/71-close-spec-review-findings-2.md qa/scratch/probe-gaps-1.md qa/scratch/probe-gaps-2.md,yes
+ab5e0f7e4b81d2997,2026-12-04,show-red-import-error,code-reviewer,B-122,,F-01:minor F-02:minor F-03:minor,,yes
 acf0f85f1bb34814b,2026-12-04,close-spec-review-findings-2,test-engineer,B-131,4.3,,tests/features/due_preview.feature tests/features/failure_reporting.feature tests/features/program_help.feature tests/features/task_capture.feature,yes
 acf1ebae18b38249c,2026-12-04,delegate-lead-drafting,prompt-auditor,B-128,,F-01:minor,,yes
+ad2105d6615576770,2026-12-04,warn-unread-transcripts,devops-engineer,B-130,,,scripts/team_lib/transcripts.py,yes
+ae51046566607be1b,2026-12-04,warn-unread-transcripts,test-engineer,B-130,,,tests/unit/test_agent_costs.py,yes
+ae5ca2d1da0275ef7,2026-12-04,show-red-import-error,test-engineer,B-122,,,tests/unit/test_flow_red.py,yes
+ae7307d17054f89b1,2026-12-04,show-red-import-error,test-engineer,B-122 B-127,,,tests/unit/test_flow_red.py tests/unit/test_review_diff.py,yes
+ae8b7d32a831e1842,2026-12-04,close-spec-review-findings-2,drafter,B-131,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
+aea7b8d4f5c6b0fc5,2026-12-04,warn-unread-transcripts,devops-engineer,B-130,,,scripts/team_lib/harvest.py scripts/team_lib/transcripts.py scripts/team_lib/unread.py,yes
 aeee79c4924b9051f,2026-12-04,close-spec-review-findings-2,test-engineer,B-131,3.1,,tests/features/task_reminders.feature tests/features/task_rescheduling.feature tests/features/task_show.feature,yes
 af0744363fb9a3c03,2026-12-04,decide-engine-level-2,drafter,B-73,2.2,,BACKLOG.md PLAN.md openspec/changes/decide-engine-level-2/design.md openspec/changes/decide-engine-level-2/proposal.md openspec/changes/decide-engine-level-2/tasks.md,yes
+af3a78410a11e2d78,2026-12-04,trim-review-diff,devops-engineer,B-127,,,scripts/review_diff.py,yes
+af43bdf8fbd9531af,2026-12-04,trim-review-diff,devops-engineer,B-127,,,scripts/review_diff.py scripts/review_notebook.py,yes
 af59a71003811e18a,2026-12-04,decide-engine-level-2,drafter,B-73,,,BACKLOG.md PLAN.md,yes
 af77548ffe35459a7,2026-12-04,decide-engine-level-2,drafter,B-73,,,openspec/changes/decide-engine-level-2/design.md openspec/changes/decide-engine-level-2/proposal.md openspec/changes/decide-engine-level-2/tasks.md,yes
 afe4d3a00d60bc2e2,2026-12-04,close-spec-review-findings-2,test-engineer,B-131,2.1,,tests/e2e/test_failures_e2e.py tests/features/failure_reporting.feature tests/features/task_storage.feature tests/support/crash_writer.py tests/support/steps_capture.py tests/support/steps_failures.py,yes
+afec78362d1a8c300,2026-12-04,trim-review-diff,test-engineer,B-127,,,tests/unit/test_review_diff.py,yes

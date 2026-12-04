@@ -96,14 +96,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the gate's `pytest --cov` median grew by 7.0 s at notebook-analytics (32.3 s to 39.4 s) against ADR-33's 5 s; the runner's kernel tests start about 12 kernels (27.0 s serial), already spread over 7 files
 - added: 2026-12-03
 
-### B-122 The red verdict shows the import error of a module that fails at import
-- kind: tooling
-- trigger: the change show-red-import-error (light lane, wave 7 of the grooming plan of 2026-12-03), or the next change that edits `scripts/flow_red.py`, or the next red run whose collection error the Lead has to look up in the log, whichever comes first
-- estimate: small, $2-5, 10-20 min; read the first `E   ` line of the module's collection error from pytest's output and put it in the module's `ERROR` detail line, with its test; comparable to the round-2 fixes of fix-red-and-guard-commands
-- origin: shorten-lock-waits, BUILD (the Lead's red check), 2026-12-03
-- why: pytest's `-rA` summary line for a collection error carries no message (`ERROR tests/unit/qa/test_fake_clock.py`), so the red task's verdict shows a red module without the reason; the Lead read the `ImportError` from the step's log to confirm it was red for the right reason
-- added: 2026-12-03
-
 ### B-120 One watchdog per session: the notifier acts only on its own session's watchdog
 - kind: tooling
 - trigger: parked at the grooming plan of 2026-12-03: before the user runs two team sessions at once (no sessions overlapped in R-08's window)
@@ -120,28 +112,12 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the user's answer at G1: "reusable team must be a quality driver to prepare for its separation and reuse within proper backlog item"; today no driver or scenario states the reuse intent, so ADR-17, ADR-20 and ADR-30 can be judged only against team turnaround (QS-09, QS-10), and an audit cannot measure whether reuse holds
 - added: 2026-12-02
 
-### B-127 The review diff leaves out the notebooks' outputs
-- kind: tooling
-- trigger: the change trim-review-diff (light lane, wave 7 of the grooming plan of 2026-12-03), or the next change that edits a notebook in `notebooks/` or `scripts/review_diff.py`, whichever comes first
-- estimate: small, $3-6, 15-30 min; the review-diff command writes each changed `.ipynb` with its outputs stripped (cell sources and output types only, the images replaced by a one-line marker), with tests; a light-lane fix in the devops engineer's lane, comparable to fix-red-and-guard-commands ($2.09 in agents)
-- origin: retro R-08's outlier review (B-124), 2026-12-03
-- why: the code reviewer's runs cost $1.24 at notebook-analytics and $1.29 at add-team-kpis, against B-90's target of $0.80 a run ($0.48 to $0.64 on the light-lane changes); both diffs carried `notebooks/team-analytics.ipynb` with its base64 chart images (add-team-kpis' commit: 1.26 MB of diff text for that file), which `scripts/review_diff.py` includes as it does every path outside `openspec/changes`; the UX reviewer already judges the rendered notebook (L-60), so the code reviewer needs only the cells' code
-- added: 2026-12-03
-
 ### B-129 Re-spike and adopt level 2 of the workflow engine when ADR-35's comeback condition holds
 - kind: decision
 - trigger: ADR-35 rule 4 (a): a retro after R-09 shows the lead-share KPI above 50% and the Lead's BUILD calls per maker task group at 6 or fewer (counted as ADR-35 rule 4 says); B-129 then runs the S1 re-spike, and its result (b) decides: skills loaded under `claude -p --agent` places the adoption change, otherwise B-129 is parked again with the Claude Code version tested, until (a) holds at a later retro on a newer Claude Code version
 - estimate: small, $3-6, 15-30 min; the re-spike and an amendment; the adoption change after it (ADR-35 rule 3, points 1 to 4, and RK-35) is estimated when it is placed
 - origin: decide-engine-level-2 (ADR-35), 2026-12-04
 - why: the spike of 2026-12-04 (Claude Code 2.1.336) showed hooks fire under `--agent` but the agent's skills do not load and effort comes from the shell; level 2 would save about 2 Lead calls per maker task group (2 to 4% of the Lead's cost per change); ADR-35 keeps it deferred and records the four conditions an adoption must build
-- added: 2026-12-04
-
-### B-130 Harvest warns about agent transcripts it does not read
-- kind: tooling
-- trigger: the change warn-unread-transcripts (wave 7 of the grooming plan of 2026-12-04), or the next change that touches `scripts/team_lib/transcripts.py`, or B-129's re-spike, whichever comes first
-- estimate: small, $3-6, 15-30 min; a warning line in harvest per transcript under `*/subagents/workflows/` and per top-level session with an `agent-setting` line, a fixture test for each; counts nothing differently
-- origin: decide-engine-level-2, solution-architect decide F-01 (minor), 2026-12-04
-- why: harvest globs `*/subagents/agent-*.jsonl` only (`scripts/team_lib/transcripts.py:189`), so a Claude Code workflow's agents (`<session>/subagents/workflows/<run>/agent-<id>.jsonl`) are skipped without notice, and a headless `claude -p --agent` session in the project folder would count as a Lead session; both distort QS-10 and QS-14's measures, and this change's spike cost was added by hand
 - added: 2026-12-04
 
 ### B-132 Move the pipe, time-zone and configuration-file rules out of failure-reporting
@@ -153,6 +129,39 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-04
 
 ## Done
+
+### B-122 The red verdict shows the import error of a module that fails at import
+- kind: tooling
+- trigger: the change show-red-import-error (light lane, wave 7 of the grooming plan of 2026-12-03), or the next change that edits `scripts/flow_red.py`, or the next red run whose collection error the Lead has to look up in the log, whichever comes first
+- estimate: small, $2-5, 10-20 min; read the first `E   ` line of the module's collection error from pytest's output and put it in the module's `ERROR` detail line, with its test; comparable to the round-2 fixes of fix-red-and-guard-commands
+- origin: shorten-lock-waits, BUILD (the Lead's red check), 2026-12-03
+- why: pytest's `-rA` summary line for a collection error carries no message (`ERROR tests/unit/qa/test_fake_clock.py`), so the red task's verdict shows a red module without the reason; the Lead read the `ImportError` from the step's log to confirm it was red for the right reason
+- added: 2026-12-03
+- closed: dropped: done in the light lane as show-red-import-error, not through an OpenSpec change; its fix is the commit below (the red verdict shows a module's collection error, a syntax error's own line included)
+- commits: e2197c3f45d1b1ea5a9b1b83c4b000b1acef918f
+- date: 2026-12-04
+
+### B-127 The review diff leaves out the notebooks' outputs
+- kind: tooling
+- trigger: the change trim-review-diff (light lane, wave 7 of the grooming plan of 2026-12-03), or the next change that edits a notebook in `notebooks/` or `scripts/review_diff.py`, whichever comes first
+- estimate: small, $3-6, 15-30 min; the review-diff command writes each changed `.ipynb` with its outputs stripped (cell sources and output types only, the images replaced by a one-line marker), with tests; a light-lane fix in the devops engineer's lane, comparable to fix-red-and-guard-commands ($2.09 in agents)
+- origin: retro R-08's outlier review (B-124), 2026-12-03
+- why: the code reviewer's runs cost $1.24 at notebook-analytics and $1.29 at add-team-kpis, against B-90's target of $0.80 a run ($0.48 to $0.64 on the light-lane changes); both diffs carried `notebooks/team-analytics.ipynb` with its base64 chart images (add-team-kpis' commit: 1.26 MB of diff text for that file), which `scripts/review_diff.py` includes as it does every path outside `openspec/changes`; the UX reviewer already judges the rendered notebook (L-60), so the code reviewer needs only the cells' code
+- added: 2026-12-03
+- closed: dropped: done in the light lane as trim-review-diff, not through an OpenSpec change; its fix is the commit below (the review diff writes each changed notebook as its cells' text with each output on one line)
+- commits: 22008f80bb3de49d18f5405909930674b7dce093
+- date: 2026-12-04
+
+### B-130 Harvest warns about agent transcripts it does not read
+- kind: tooling
+- trigger: the change warn-unread-transcripts (wave 7 of the grooming plan of 2026-12-04), or the next change that touches `scripts/team_lib/transcripts.py`, or B-129's re-spike, whichever comes first
+- estimate: small, $3-6, 15-30 min; a warning line in harvest per transcript under `*/subagents/workflows/` and per top-level session with an `agent-setting` line, a fixture test for each; counts nothing differently
+- origin: decide-engine-level-2, solution-architect decide F-01 (minor), 2026-12-04
+- why: harvest globs `*/subagents/agent-*.jsonl` only (`scripts/team_lib/transcripts.py:189`), so a Claude Code workflow's agents (`<session>/subagents/workflows/<run>/agent-<id>.jsonl`) are skipped without notice, and a headless `claude -p --agent` session in the project folder would count as a Lead session; both distort QS-10 and QS-14's measures, and this change's spike cost was added by hand
+- added: 2026-12-04
+- closed: dropped: done in the light lane as warn-unread-transcripts, not through an OpenSpec change; its fix is the commit below (harvest prints a line per workflow agent run it skips and per headless session it counts as a Lead session)
+- commits: 5af06a9b51cb628a385a3bf4eccee341dab3464e
+- date: 2026-12-04
 
 ### B-131 Fix the findings of the whole-spec review of 2026-12-04
 - kind: spec
