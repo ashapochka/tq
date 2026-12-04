@@ -3,20 +3,47 @@
 Pure functions over plain data: ``changes`` is a list of ``(status, path)`` with
 status ``A``, ``D`` or ``M`` (as in ``git diff --name-status``), and the changed
 lines of each file are strings starting with ``+`` or ``-`` (as in a unified diff).
-The script that calls git builds these inputs; nothing here runs git.
+A dependency change in ``pyproject.toml`` is read from its old and new text, not from
+its changed lines. The script that calls git builds these inputs; nothing here runs git.
 """
 
 import re
+import tomllib
+from typing import Any
 
 from arch_lib.source import layer_of
 
 _SOURCE = re.compile(r"^src/tq/.+\.py$")
 _IMPORT = re.compile(r"^\+\s*(?:from (tq[\w.]*) import|import (tq[\w.]*))")
-_DEPENDENCY = re.compile(
-    r'^[+-]\s*(?:"[A-Za-z0-9_.\[\]-]+[^"]*",?\s*$|(?:dependencies|requires-python)\s*=)'
-)
 _SCHEMA_VERSION = re.compile(r"^[+-]SCHEMA_VERSION\s*=")
 _SCHEMA_FILE = "src/tq/storage/schema.py"
+
+
+def _dependency_settings(text: str) -> list[Any]:
+    table = tomllib.loads(text)
+    project = table.get("project", {})
+    if not isinstance(project, dict):
+        raise ValueError("pyproject.toml: project is not a table")
+    return [
+        project.get("dependencies"),
+        project.get("optional-dependencies"),
+        project.get("requires-python"),
+        table.get("dependency-groups"),
+    ]
+
+
+def dependencies_changed(old: str, new: str) -> bool:
+    """Tell whether the dependency settings of two ``pyproject.toml`` texts differ.
+
+    Compares ``project.dependencies``, ``project.optional-dependencies``,
+    ``project.requires-python`` and ``dependency-groups``. A text that is not
+    TOML, or whose ``project`` is not a table, counts as changed, so the check
+    fails safe.
+    """
+    try:
+        return _dependency_settings(old) != _dependency_settings(new)
+    except ValueError:  # tomllib.TOMLDecodeError is a ValueError
+        return True
 
 
 def _module_layer(path: str) -> str:
@@ -38,13 +65,17 @@ def _import_triggers(path: str, lines: list[str]) -> list[str]:
 
 
 def structural_triggers(
-    changes: list[tuple[str, str]], diff_lines: dict[str, list[str]]
+    changes: list[tuple[str, str]],
+    diff_lines: dict[str, list[str]],
+    pyproject: tuple[str, str],
 ) -> list[str]:
     """List the reasons a change is structural, one ``TRIGGER:`` line each.
 
     Args:
         changes: ``(status, path)`` pairs, in the order the lines should appear.
-        diff_lines: For each path, its changed lines, each starting with ``+`` or ``-``.
+        diff_lines: For each path, its changed lines, each starting with ``+`` or ``-``;
+            not read for ``pyproject.toml``.
+        pyproject: The old and new text of ``pyproject.toml``.
 
     Returns:
         A line per reason: a module added or removed under ``src/tq``, an added
@@ -58,7 +89,7 @@ def structural_triggers(
             found.append(f"TRIGGER: module {'added' if status == 'A' else 'removed'}: {path}")
         if status in ("A", "M") and _SOURCE.match(path):
             found += _import_triggers(path, lines)
-        if path == "pyproject.toml" and any(_DEPENDENCY.match(line) for line in lines):
+        if path == "pyproject.toml" and dependencies_changed(*pyproject):
             found.append("TRIGGER: dependency change in pyproject.toml")
         if path == _SCHEMA_FILE and any(_SCHEMA_VERSION.match(line) for line in lines):
             found.append("TRIGGER: schema version changed")

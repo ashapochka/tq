@@ -241,7 +241,7 @@ def test_sqlite_exceptions_named_in_raises_sections_are_listed(tmp_path: Path) -
 
 def test_a_new_or_removed_module_is_a_trigger() -> None:
     changes = [("A", "src/tq/storage/epoch.py"), ("D", "src/tq/old.py"), ("M", "src/tq/a.py")]
-    out = triggers.structural_triggers(changes, {})
+    out = triggers.structural_triggers(changes, {}, ("", ""))
     assert out == [
         "TRIGGER: module added: src/tq/storage/epoch.py",
         "TRIGGER: module removed: src/tq/old.py",
@@ -250,7 +250,7 @@ def test_a_new_or_removed_module_is_a_trigger() -> None:
 
 def test_files_outside_src_never_trigger_by_being_added() -> None:
     changes = [("A", "tests/unit/test_x.py"), ("A", "docs/a.md"), ("D", "scripts/old.py")]
-    assert triggers.structural_triggers(changes, {}) == []
+    assert triggers.structural_triggers(changes, {}, ("", "")) == []
 
 
 def test_an_added_cross_layer_import_is_a_trigger_but_a_same_layer_one_is_not() -> None:
@@ -262,29 +262,76 @@ def test_an_added_cross_layer_import_is_a_trigger_but_a_same_layer_one_is_not() 
             "+from tq import COMMAND_NAME",
         ],
     }
-    assert triggers.structural_triggers(changes, diff) == [
+    assert triggers.structural_triggers(changes, diff, ("", "")) == [
         "TRIGGER: cross-layer import added: src/tq/service.py: from tq.cli import main"
     ]
 
 
+_DEP_TRIGGER = "TRIGGER: dependency change in pyproject.toml"
+_BASE = '[project]\nname = "x"\ndependencies = []\n'
+_PYTEST_OLD = _BASE + '[tool.pytest.ini_options]\nmarkers = ["slow: a"]\n'
+_PYTEST_NEW = _BASE + '[tool.pytest.ini_options]\nmarkers = ["slow: a", "fast: b"]\n'
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("[project]\ndependencies = []\n", '[project]\ndependencies = ["rich"]\n'),
+        (
+            "[project]\n[project.optional-dependencies]\ndev = []\n",
+            '[project]\n[project.optional-dependencies]\ndev = ["x"]\n',
+        ),
+        ('[project]\nrequires-python = ">=3.11"\n', '[project]\nrequires-python = ">=3.12"\n'),
+        ("[dependency-groups]\ndev = []\n", '[dependency-groups]\ndev = ["pytest"]\n'),
+        ("", '[project]\ndependencies = ["rich"]\n'),
+        ('[project]\ndependencies = ["rich"]\n', ""),
+    ],
+)
+def test_dependencies_changed_is_true_when_a_dependency_key_differs(old: str, new: str) -> None:
+    assert triggers.dependencies_changed(old, new) is True
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        (_PYTEST_OLD, _PYTEST_NEW),
+        (_BASE + "[tool.ruff]\nline-length = 90\n", _BASE + "[tool.ruff]\nline-length = 100\n"),
+        (_BASE, _BASE),
+        ("", ""),
+        (
+            '[project]\nname = "x"\nversion = "1"\ndependencies = []\n',
+            '[project]\nname = "x"\nversion = "2"\ndependencies = []\n',
+        ),
+    ],
+)
+def test_dependencies_changed_is_false_for_other_changes(old: str, new: str) -> None:
+    assert triggers.dependencies_changed(old, new) is False
+
+
+@pytest.mark.parametrize("bad", ["[project\n= nonsense", "project = 'x'\n", "[[project]]\n"])
+def test_dependencies_changed_is_true_for_text_that_is_not_toml_or_has_no_project_table(
+    bad: str,
+) -> None:
+    good = "[project]\ndependencies = []\n"
+    assert triggers.dependencies_changed(good, bad) is True
+    assert triggers.dependencies_changed(bad, good) is True
+
+
 def test_a_dependency_change_in_pyproject_is_a_trigger() -> None:
     changes = [("M", "pyproject.toml")]
-    added = {"pyproject.toml": ['+    "rich>=13",']}
-    assert triggers.structural_triggers(changes, added) == [
-        "TRIGGER: dependency change in pyproject.toml"
-    ]
-    removed = {"pyproject.toml": ["-dependencies = []"]}
-    assert triggers.structural_triggers(changes, removed) == [
-        "TRIGGER: dependency change in pyproject.toml"
-    ]
-    unrelated = {"pyproject.toml": ["+line-length = 100", "+[tool.ruff]"]}
-    assert triggers.structural_triggers(changes, unrelated) == []
+    changed = (_BASE, _BASE.replace("[]", '["rich>=13"]'))
+    assert triggers.structural_triggers(changes, {}, changed) == [_DEP_TRIGGER]
+    assert triggers.structural_triggers(changes, {}, (_PYTEST_OLD, _PYTEST_NEW)) == []
+    # pyproject.toml is not among the changes: the texts are not read
+    assert triggers.structural_triggers([("M", "src/tq/a.py")], {}, changed) == []
 
 
 def test_a_schema_version_change_is_a_trigger() -> None:
     changes = [("M", "src/tq/storage/schema.py")]
     diff = {"src/tq/storage/schema.py": ["-SCHEMA_VERSION = 3", "+SCHEMA_VERSION = 4"]}
-    assert triggers.structural_triggers(changes, diff) == ["TRIGGER: schema version changed"]
+    assert triggers.structural_triggers(changes, diff, ("", "")) == [
+        "TRIGGER: schema version changed"
+    ]
     other = {
         "src/tq/storage/schema.py": [
             "+# SCHEMA_VERSION is documented here",
@@ -292,11 +339,11 @@ def test_a_schema_version_change_is_a_trigger() -> None:
             "+OLD_SCHEMA_VERSION = 2",
         ]
     }
-    assert triggers.structural_triggers(changes, other) == []
+    assert triggers.structural_triggers(changes, other, ("", "")) == []
 
 
 def test_no_changes_means_no_trigger() -> None:
-    assert triggers.structural_triggers([], {}) == []
+    assert triggers.structural_triggers([], {}, ("", "")) == []
 
 
 def test_a_unified_diff_is_split_into_changed_lines_per_file() -> None:
@@ -371,7 +418,7 @@ def test_git_changes_include_modified_added_deleted_and_untracked_files(tmp_path
         {
             "src/tq/a.py": "x = 1\n",
             "src/tq/gone.py": "y = 1\n",
-            "pyproject.toml": "dependencies = []\n",
+            "pyproject.toml": "[project]\ndependencies = []\n",
         },
     )
     git(tmp_path, "init", "-q")
@@ -382,11 +429,12 @@ def test_git_changes_include_modified_added_deleted_and_untracked_files(tmp_path
         {
             "src/tq/a.py": "x = 2\n",
             "src/tq/new.py": "from tq.cli import main\n",
-            "pyproject.toml": 'dependencies = ["rich"]\n',
+            "pyproject.toml": '[project]\ndependencies = ["rich"]\n',
         },
     )
     (tmp_path / "src/tq/gone.py").unlink()
-    changes, diff = script.git_changes(tmp_path, "HEAD")
+    changes, diff, pyproject = script.git_changes(tmp_path, "HEAD")
+    assert pyproject == ("[project]\ndependencies = []\n", '[project]\ndependencies = ["rich"]\n')
     assert sorted(changes) == [
         ("A", "src/tq/new.py"),
         ("D", "src/tq/gone.py"),
@@ -395,17 +443,65 @@ def test_git_changes_include_modified_added_deleted_and_untracked_files(tmp_path
     ]
     assert diff["src/tq/a.py"] == ["-x = 1", "+x = 2"]
     assert diff["src/tq/new.py"] == ["+from tq.cli import main"]
-    assert triggers.structural_triggers(changes, diff) == [
-        "TRIGGER: dependency change in pyproject.toml",
+    assert triggers.structural_triggers(changes, diff, pyproject) == [
+        _DEP_TRIGGER,
         "TRIGGER: module removed: src/tq/gone.py",
         "TRIGGER: module added: src/tq/new.py",
         "TRIGGER: cross-layer import added: src/tq/new.py: from tq.cli import main",
     ]
 
 
+def test_a_pytest_only_change_in_pyproject_gives_no_trigger_through_git(tmp_path: Path) -> None:
+    write_tree(tmp_path, {"pyproject.toml": _PYTEST_OLD})
+    git(tmp_path, "init", "-q")
+    git(tmp_path, "add", "-A")
+    git(tmp_path, "commit", "-q", "-m", "first")
+    write_tree(tmp_path, {"pyproject.toml": _PYTEST_NEW})
+    changes, diff, pyproject = script.git_changes(tmp_path, "HEAD")
+    assert changes == [("M", "pyproject.toml")]
+    assert pyproject == (_PYTEST_OLD, _PYTEST_NEW)
+    assert triggers.structural_triggers(changes, diff, pyproject) == []
+    lines = script.report(tmp_path, changes, diff, pyproject)
+    assert lines[lines.index("## structural-trigger") + 1] == "none"
+
+
+def test_a_pyproject_new_since_the_revision_has_an_empty_old_text(tmp_path: Path) -> None:
+    write_tree(tmp_path, {"src/tq/a.py": "x = 1\n"})
+    git(tmp_path, "init", "-q")
+    git(tmp_path, "add", "-A")
+    git(tmp_path, "commit", "-q", "-m", "first")
+    write_tree(tmp_path, {"pyproject.toml": '[project]\ndependencies = ["rich"]\n'})
+    changes, diff, pyproject = script.git_changes(tmp_path, "HEAD")
+    assert changes == [("A", "pyproject.toml")]
+    assert pyproject == ("", '[project]\ndependencies = ["rich"]\n')
+    lines = script.report(tmp_path, changes, diff, pyproject)
+    assert lines[lines.index("## structural-trigger") + 1] == _DEP_TRIGGER
+
+
+def test_a_deleted_pyproject_is_a_dependency_trigger_through_git(tmp_path: Path) -> None:
+    text = '[project]\ndependencies = ["rich"]\n'
+    write_tree(tmp_path, {"pyproject.toml": text})
+    git(tmp_path, "init", "-q")
+    git(tmp_path, "add", "-A")
+    git(tmp_path, "commit", "-q", "-m", "first")
+    (tmp_path / "pyproject.toml").unlink()
+    changes, diff, pyproject = script.git_changes(tmp_path, "HEAD")
+    assert changes == [("D", "pyproject.toml")]
+    assert pyproject == (text, "")
+    lines = script.report(tmp_path, changes, diff, pyproject)
+    assert lines[lines.index("## structural-trigger") + 1] == _DEP_TRIGGER
+
+
+def test_the_pyproject_texts_are_required_by_the_trigger_and_the_report(tmp_path: Path) -> None:
+    with pytest.raises(TypeError):
+        triggers.structural_triggers([], {})  # type: ignore[call-arg]  # checks the missing argument
+    with pytest.raises(TypeError):
+        script.report(tmp_path, [], {})  # type: ignore[call-arg]  # checks the missing argument
+
+
 def test_the_report_has_one_heading_per_section_and_none_when_empty(tmp_path: Path) -> None:
     write_tree(tmp_path, {"src/tq/domain/a.py": "x = 1\n"})
-    lines = script.report(tmp_path, [], {})
+    lines = script.report(tmp_path, [], {}, ("", ""))
     headings = [line for line in lines if line.startswith("## ")]
     assert headings == [
         "## layer-edges",
@@ -435,7 +531,7 @@ def test_main_prints_the_report_and_marks_with_a_flag(
 
 
 def test_the_real_tree_has_no_forbidden_edges_and_every_section() -> None:
-    lines = script.report(ROOT, [], {})
+    lines = script.report(ROOT, [], {}, ("", ""))
     assert not [line for line in lines if line.startswith("FORBIDDEN")]
     assert "## backend-errors-in-contracts" in lines
     assert any(line.startswith("cli -> ") for line in lines)
@@ -490,7 +586,10 @@ def test_files_in_pycache_are_not_loaded(tmp_path: Path) -> None:
 def test_untracked_files_outside_src_or_not_python_are_changes_without_lines(
     tmp_path: Path,
 ) -> None:
-    write_tree(tmp_path, {"src/tq/a.py": "x = 1\n"})
+    write_tree(
+        tmp_path,
+        {"src/tq/a.py": "x = 1\n", "pyproject.toml": "[project]\ndependencies = []\n"},
+    )
     git(tmp_path, "init", "-q")
     git(tmp_path, "add", "-A")
     git(tmp_path, "commit", "-q", "-m", "first")
@@ -498,13 +597,14 @@ def test_untracked_files_outside_src_or_not_python_are_changes_without_lines(
         tmp_path,
         {"notes.py": "z = 1\n", "src/tq/data.txt": "text\n", "src/tq/new.py": "w = 1\n"},
     )
-    changes, diff = script.git_changes(tmp_path, "HEAD")
+    changes, diff, pyproject = script.git_changes(tmp_path, "HEAD")
     assert changes == [
         ("A", "notes.py"),
         ("A", "src/tq/data.txt"),
         ("A", "src/tq/new.py"),
     ]
     assert diff == {"src/tq/new.py": ["+w = 1"]}
+    assert pyproject == ("", "")
 
 
 def test_main_without_a_git_repository_reports_it_and_still_prints_the_report(

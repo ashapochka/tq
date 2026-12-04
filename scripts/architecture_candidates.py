@@ -26,6 +26,7 @@ from arch_lib import checks, decisions, source, triggers
 
 Changes = list[tuple[str, str]]
 DiffLines = dict[str, list[str]]
+PyprojectTexts = tuple[str, str]
 
 
 def _git(repo: Path, *args: str) -> str:
@@ -33,8 +34,19 @@ def _git(repo: Path, *args: str) -> str:
     return done.stdout
 
 
-def git_changes(repo: Path, since: str) -> tuple[Changes, DiffLines]:
-    """Read what changed since ``since``: file statuses and changed lines.
+def _old_pyproject(repo: Path, since: str) -> str:
+    try:
+        return _git(repo, "show", f"{since}:pyproject.toml")
+    except subprocess.CalledProcessError:
+        return ""
+
+
+def git_changes(repo: Path, since: str) -> tuple[Changes, DiffLines, PyprojectTexts]:
+    """Read what changed since ``since``: file statuses, changed lines, pyproject texts.
+
+    The changed lines cover ``src`` only. The texts are ``pyproject.toml`` at
+    ``since`` and in the working tree (empty when absent), or both empty when
+    ``pyproject.toml`` is not among the changes.
 
     Renames are reported as a removal and an addition. Untracked files under
     ``src`` count as added, with every line added.
@@ -43,18 +55,21 @@ def git_changes(repo: Path, since: str) -> tuple[Changes, DiffLines]:
     for line in _git(repo, "diff", "--name-status", "--no-renames", since).splitlines():
         status, _, path = line.partition("\t")
         changes.append((status[0], path))
-    diff = triggers.parse_diff(
-        _git(repo, "diff", "-U0", "--no-renames", since, "--", "src", "pyproject.toml")
-    )
+    diff = triggers.parse_diff(_git(repo, "diff", "-U0", "--no-renames", since, "--", "src"))
     for path in _git(repo, "ls-files", "--others", "--exclude-standard").splitlines():
         changes.append(("A", path))
         if path.startswith("src/") and path.endswith(".py"):
             text = (repo / path).read_text(encoding="utf-8")
             diff[path] = [f"+{line}" for line in text.splitlines()]
-    return sorted(changes, key=lambda change: change[1]), diff
+    pyproject = ("", "")
+    if any(path == "pyproject.toml" for _, path in changes):
+        current = repo / "pyproject.toml"
+        text = current.read_text(encoding="utf-8") if current.exists() else ""
+        pyproject = (_old_pyproject(repo, since), text)
+    return sorted(changes, key=lambda change: change[1]), diff, pyproject
 
 
-def report(root: Path, changes: Changes, diff: DiffLines) -> list[str]:
+def report(root: Path, changes: Changes, diff: DiffLines, pyproject: PyprojectTexts) -> list[str]:
     """Build the whole report as lines of text."""
     modules = source.load_modules(root)
     sections = {
@@ -65,7 +80,7 @@ def report(root: Path, changes: Changes, diff: DiffLines) -> list[str]:
         "mutable-values": checks.mutable_values(modules),
         "backend-errors-in-contracts": checks.backend_errors(modules),
         "decisions": decisions.decision_lines(root),
-        "structural-trigger": triggers.structural_triggers(changes, diff),
+        "structural-trigger": triggers.structural_triggers(changes, diff, pyproject),
         "archives-since-last-audit": [decisions.archives_since_audit(root)],
     }
     out: list[str] = []
@@ -86,12 +101,13 @@ def main(argv: list[str] | None = None) -> int:
         return decisions.mark(args.root)
     changes: Changes = []
     diff: DiffLines = {}
+    pyproject = ("", "")
     if not args.no_git:
         try:
-            changes, diff = git_changes(args.root, args.since)
+            changes, diff, pyproject = git_changes(args.root, args.since)
         except (subprocess.CalledProcessError, FileNotFoundError) as error:
             print(f"git could not be read ({error}); no structural trigger", file=sys.stderr)
-    print("\n".join(report(args.root, changes, diff)))
+    print("\n".join(report(args.root, changes, diff, pyproject)))
     return 0
 
 
