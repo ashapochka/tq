@@ -334,7 +334,7 @@ When `purge` refuses tasks that are not in the bin, the system SHALL print one l
 - **AND** `tq list` prints the line `#1  -  -  first`
 
 ### Requirement: Purge lists its tasks without waiting for a writer
-While another program holds a write lock on a task database that already exists in the current schema, `purge` SHALL show its list and its question, refuse an unknown ID or a task not in the bin, and say `Nothing in the bin.`, without waiting for that lock; erasing still waits for it, as for any change.
+While another program holds a write lock on a task database that an earlier run of this version of `tq` has already opened (so it needs no upgrade), `purge` SHALL show its list and its question, refuse an unknown ID or a task not in the bin, and say `Nothing in the bin.`, without waiting for that lock; erasing waits for it as task-storage's "A changing command waits up to five seconds for a writer" says.
 
 #### Scenario: Purge asks while another program writes
 - **GIVEN** the local date is Tuesday 24 November 2026

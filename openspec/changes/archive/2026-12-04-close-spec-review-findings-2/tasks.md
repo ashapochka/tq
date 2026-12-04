@@ -86,7 +86,7 @@ the Lead makes them at archive.
 - [x] 4.1 Remove the folders `specs/due-preview/` and `specs/program-help/` of this change
   (design D2): they hold a note and no delta, and `openspec validate --strict` refuses them.
 - [x] 4.2 The D3 mutations, each restored; list the result of each.
-- [ ] 4.3 At CLOSE, right after the archive and before its commit: the Lead renames the
+- [x] 4.3 At CLOSE, right after the archive and before its commit: the Lead renames the
   five scenarios of design D2 in the main specs and sets the Purpose of failure-reporting
   (F-01): "(an `add` whose output is cut off still asks for the title and stores the
   task)", and adds to task-storage's Purpose "and that a changing command waits up to five
@@ -94,6 +94,6 @@ the Lead makes them at archive.
   `tests/features/task_capture.feature`, `failure_reporting.feature`,
   `due_preview.feature` and `program_help.feature`, steps unchanged (the feature files are
   its lane); then the gate command passes, `check_traceability.py` included.
-- [ ] 4.4 Code review of the diff, and its triaged findings.
-- [ ] 4.5 `/qa close-spec-review-findings-2`, with an exact report of its results.
-- [ ] 4.6 Gate: `uv run python scripts/run_gates.py` and `openspec validate --all --strict`.
+- [x] 4.4 Code review of the diff, and its triaged findings.
+- [x] 4.5 `/qa close-spec-review-findings-2`, with an exact report of its results.
+- [x] 4.6 Gate: `uv run python scripts/run_gates.py` and `openspec validate --all --strict`.

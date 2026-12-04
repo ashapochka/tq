@@ -40,7 +40,7 @@ The system SHALL reject an expression in `when` for exactly the same reasons as 
 - **THEN** the command prints `tq: Today at 09:00 has already passed. Give a time, for example: tq when today 17:00.`
 - **AND** exits with status 1
 
-#### Scenario: Preview of a due value starting with a dash
+#### Scenario: Preview of a due expression starting with a dash
 - **WHEN** the user runs `tq when -1h`
 - **THEN** the command prints an error listing the accepted forms
 - **AND** exits with status 1

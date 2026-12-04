@@ -126,7 +126,7 @@ When a message of `tq` names a value the user typed or set in `TZ`, the system S
 - **THEN** the last line of standard error is `tq done: error: argument ID: 'don't' is not a task ID. Write the number, like 3 or #3.`
 - **AND** the command exits with status 2
 
-#### Scenario: Due value with an apostrophe quoted in single quotes
+#### Scenario: Due expression with an apostrophe quoted in single quotes
 - **WHEN** the user runs `tq add call --due "don't"`
 - **THEN** no task is created
 - **AND** the command prints an error that starts with `tq: Unrecognized due time 'don't'.` and exits with status 1

@@ -2,12 +2,12 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-04,
-at the grooming after the whole-spec review of 2026-12-04.
+at the CLOSE of close-spec-review-findings-2.
 
 ## At a glance
 
-- **Next:** close-spec-review-findings-2 (wave 7, next), then the rest of wave 7, then wave 8.
-- **To do:** 7 changes, $73-146 and 215-445 minutes from G1 to G2, PROPOSE not included.
+- **Next:** show-red-import-error (wave 7, light lane), then trim-review-diff and warn-unread-transcripts (the unattended run under L-62), then split-test-sets, then wave 8.
+- **To do:** 6 changes, $61-120 and 185-370 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 5 items (B-115, B-116, B-120, B-129, B-132), each until its own condition (see Parked).
 - **Watch:** the Lead's share has a target now, at most 50% (70% at R-08, B-128; 61% at delegate-lead-drafting, its first change with the drafter). The
@@ -69,8 +69,8 @@ put the spec review's findings first (the product comes first, L-46).
 |---|---|---|---|---|---|---|---|
 | 30 | delegate-lead-drafting | B-128 | done (2026-12-04, af925a7) | large | 20-38 | 45-100 | A drafter on sonnet, a fourth maker fenced to the change folders and the planning records (ADR-34), for the Lead's reading, PROPOSE drafts, acceptance-report sections and CLOSE bookkeeping, and the retro's transcript measures as a script (L-61; the Lead's share toward 50%) |
 | 31 | decide-engine-level-2 | B-73 | done (2026-12-04, 0d59c7a) | medium | 10-20 | 30-60 | A spike (three headless `claude -p --agent` runs and one Claude Code workflow) and a decision on ADR-23's level 2: an engine that also starts the agents, the Lead still confirming red |
-| 37 | close-spec-review-findings-2 | B-131 | in progress (2026-12-04) | medium | 12-26 | 30-75 | The 12 accepted findings of the whole-spec review of 2026-12-04: failure-reporting's Purpose, `dup` and rescheduling under a closed pipe, `add --due` with no value, the task ID form's odd IDs, the 09:00 edge, the busy-database wait, a testable interrupted add, the reminder instant, the bin-before-done order, schema wording, one term for the due expression, and `midnight`; spec text, scenarios and tests (code only where a probe shows it differs) |
-| 32 | show-red-import-error | B-122 | planned | small | 2-5 | 10-20 | Light lane: the red verdict shows the import error of a module that fails at import |
+| 37 | close-spec-review-findings-2 | B-131 | done (2026-12-04, d7f8de3) | medium | 12-26 | 30-75 | The 12 accepted findings of the whole-spec review of 2026-12-04: failure-reporting's Purpose, `dup` and rescheduling under a closed pipe, `add --due` with no value, the task ID form's odd IDs, the 09:00 edge, the busy-database wait, a testable interrupted add, the reminder instant, the bin-before-done order, schema wording, one term for the due expression, and `midnight`; spec text, scenarios and tests (code only where a probe shows it differs) |
+| 32 | show-red-import-error | B-122 | next | small | 2-5 | 10-20 | Light lane: the red verdict shows the import error of a module that fails at import |
 | 33 | trim-review-diff | B-127 | planned | small | 3-6 | 15-30 | Light lane: the review diff leaves out the notebooks' outputs, so a code review of a notebook change reads its code, not its charts |
 | 38 | warn-unread-transcripts | B-130 | planned | small | 3-6 | 15-30 | Light lane: harvest prints a warning per transcript it does not read (a workflow's agents under `subagents/workflows/`, a headless `claude -p --agent` session), with a fixture test each; the devops engineer's lane |
 | 34 | split-test-sets | B-98, B-123, B-126 | planned | large | 23-42 | 60-120 | Area test sets in the `green` task with a full gate at VERIFY (ADR-26 step 2), fewer kernel starts in the notebook runner's tests (B-123, the gate's accepted 7.0 s growth), and the runner test that fails now and then on a stray separator line (B-126) |
@@ -108,6 +108,10 @@ repository is published after the core is separated, so the published tree shows
 
 The latest first. Earlier entries, from 2026-11-27 on, are in the versions of this file at
 commits d68597a, 76bd701 and 3a4335d (`git show 3a4335d:PLAN.md`).
+
+- 2026-12-04, CLOSE of close-spec-review-findings-2: done (d7f8de3, $12.69, 26 min);
+  show-red-import-error next; B-133 (BUILD) and B-134 (QA) wait unplaced; the user
+  authorized the rest of wave 7 but split-test-sets as an unattended run (L-62).
 
 - 2026-12-04, grooming after the whole-spec review of 2026-12-04 (the user approved):
   B-131 (F-01 to F-12) placed first as close-spec-review-findings-2, the product first

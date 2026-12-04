@@ -50,7 +50,7 @@ The system SHALL write a reminder as `due #<id>  <title>  (<due time>)`, with ` 
 - **THEN** the command prints the line `due #1  pay rent  [high]  (Tue 24 Nov 17:00)` and then the line `due #2  water plants  [low]  (Tue 24 Nov 17:00)`
 
 ### Requirement: Each task is reminded once
-The system SHALL remind each task once at most for each due time it is given ("A rescheduled task is reminded at its new due time"), whichever `watch` command or check reminds it. A check SHALL remind every task that came due before it and was not reminded yet, the earliest due time first and, for equal due times, the lowest ID first. When two checks run at the same time, each task SHALL be reminded by only one of them.
+The system SHALL remind each task once at most for each due time it is given ("A rescheduled task is reminded at its new due time"), whichever `watch` command or check reminds it. A check SHALL remind every task that came due at or before the time of the check and was not reminded yet, the earliest due time first and, for equal due times, the lowest ID first. When two checks run at the same time, each task SHALL be reminded by only one of them.
 
 #### Scenario: A reminded task is not reminded again
 - **GIVEN** the local date is Tuesday 24 November 2026
@@ -87,6 +87,15 @@ The system SHALL remind each task once at most for each due time it is given ("A
 - **WHEN** two `tq watch --once` commands start before either has finished
 - **THEN** the task's `due` line appears in the output of exactly one of them
 - **AND** both commands exit with status 0
+
+#### Scenario: Reminded at exactly its due time
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 08:00
+- **AND** the user has added `tq add call mom --due today 09:00`
+- **AND** the local time is now 09:00
+- **WHEN** the user runs `tq watch --once`
+- **THEN** the command prints the line `due #1  call mom  (Tue 24 Nov 09:00)`
+- **AND** the command exits with status 0
 
 ### Requirement: Only active tasks with a due time are reminded
 The system SHALL remind only tasks that have a due time and are neither done nor in the bin. A task that comes back to the list after its due time, and was not reminded before, SHALL be reminded at the next check; one that was reminded before SHALL NOT be reminded again.

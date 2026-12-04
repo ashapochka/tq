@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Says how `tq` fails when its surroundings let it down: when the data location or the task database cannot be used (a folder that cannot be entered or written, a data location under a Windows mount `/mnt`, a folder in place of the database, a damaged database, or one made by a newer `tq`), `tq` ends with one clear line on standard error and a non-zero exit status, naming the folder or file and saying what to do, never a program traceback, and changes nothing; a mistake in what the user typed to `add` is reported before the database is used; when the program reading its output goes away, `tq` ends silently, having done the command's work (an `add` cut off while asking for the title stores nothing); when `TZ` names no known time zone, `tq` warns in one line and goes on in UTC; and when the configuration file of the installed `tq` is missing or damaged, `tq` ends with one line asking the user to reinstall it, creating nothing at the data location.
+Says how `tq` fails when its surroundings let it down: when the data location or the task database cannot be used (a folder that cannot be entered or written, a data location under a Windows mount `/mnt`, a folder in place of the database, a damaged database, or one made by a newer `tq`), `tq` ends with one clear line on standard error and a non-zero exit status, naming the folder or file and saying what to do, never a program traceback, and changes nothing; a mistake in what the user typed to `add` is reported before the database is used; when the program reading its output goes away, `tq` ends silently, having done the command's work (an `add` whose output is cut off still asks for the title and stores the task); when `TZ` names no known time zone, `tq` warns in one line and goes on in UTC; and when the configuration file of the installed `tq` is missing or damaged, `tq` ends with one line asking the user to reinstall it, creating nothing at the data location.
 
 ## Requirements
 
@@ -37,7 +37,7 @@ The system SHALL report a failure to create, open, read or write the data locati
 - **AND** after the lock is released, `tq list` shows no task "call dentist"
 
 ### Requirement: A closed output pipe ends quietly
-The system SHALL stop with exit status 141, writing nothing on standard error but its prompts (program-help), when the program reading its output stops reading before the output is complete. An `add`, `done`, `undo`, `rm`, `restore` or `purge` command whose output is cut off this way has still applied its change to every task it names; a closed output pipe does not stop `add`'s title prompt or `purge`'s question.
+The system SHALL stop with exit status 141, writing nothing on standard error but its prompts (program-help), when the program reading its output stops reading before the output is complete. An `add`, `dup`, `done`, `undo`, `rm`, `restore` or `purge` command, or a task ID form command with `--due` (task-rescheduling), whose output is cut off this way has still applied its change to every task it names; a closed output pipe does not stop `add`'s title prompt or `purge`'s question.
 
 #### Scenario: Reader of the list goes away
 - **GIVEN** 20 000 active tasks, more than a pipe can hold
@@ -106,8 +106,24 @@ The system SHALL stop with exit status 141, writing nothing on standard error bu
 - **AND** the command exits with status 141
 - **AND** `tq list --bin` prints `Nothing in the bin.`
 
+#### Scenario: Reader of dup output goes away
+- **GIVEN** the user has added `tq add first`
+- **WHEN** the user runs `tq dup 1` and the program reading its output has already closed the pipe
+- **THEN** nothing is written to standard error
+- **AND** the command exits with status 141
+- **AND** `tq list` prints the lines `#1  -  -  first` and `#2  -  -  first`
+
+#### Scenario: Reader of reschedule output goes away
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 08:00
+- **AND** the user has added `tq add call`
+- **WHEN** the user runs `tq 1 --due +1h` and the program reading its output has already closed the pipe
+- **THEN** nothing is written to standard error
+- **AND** the command exits with status 141
+- **AND** `tq list` prints the line `#1  -  Tue 24 Nov 09:00  call`
+
 ### Requirement: Mistakes in an add command are reported before the database is used
-The system SHALL check the title, priority and due value given to `add` before it opens the task database, so that a mistake in them is reported, and nothing changes, even when the database cannot be used.
+The system SHALL check the title, priority and due expression given to `add` before it opens the task database, so that a mistake in them is reported, and nothing changes, even when the database cannot be used.
 
 #### Scenario: Empty title reported although the database is unusable
 - **GIVEN** the task database file holds text that is not a database
@@ -115,7 +131,7 @@ The system SHALL check the title, priority and due value given to `add` before i
 - **THEN** the command prints an error saying a title is required and exits with status 1
 - **AND** the file's content is unchanged
 
-#### Scenario: Bad due value reported although the database is unusable
+#### Scenario: Bad due expression reported although the database is unusable
 - **GIVEN** the task database file holds text that is not a database
 - **WHEN** the user runs `tq add call --due blah`
 - **THEN** the command prints an error listing the accepted forms and exits with status 1

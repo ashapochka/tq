@@ -94,7 +94,7 @@ The system SHALL resolve a weekday name to the earliest date, today included, on
 - **AND** the command does not report an error
 
 ### Requirement: Default time for date-only input
-The system SHALL use 09:00 local time when a due expression gives a date but no time of day. When that date is today and 09:00 has already passed, the system SHALL reject `today` and a date written with its year, with the example of a time that task-capture's "The example of a time is a whole add command" gives for `add` (and due-preview for `when`), and SHALL read a weekday name as the same weekday next week and a month and day without a year as the same date next year.
+The system SHALL use 09:00 local time when a due expression gives a date but no time of day. When that date is today and 09:00 has already passed or is now, the system SHALL reject `today` and a date written with its year, with the example of a time that task-capture's "The example of a time is a whole add command" gives for `add` (and due-preview for `when`), and SHALL read a weekday name as the same weekday next week and a month and day without a year as the same date next year.
 
 #### Scenario: Date only gets the default time
 - **GIVEN** the local time is 08:00 on a Tuesday
@@ -103,6 +103,13 @@ The system SHALL use 09:00 local time when a due expression gives a date but no 
 
 #### Scenario: Today with the default time already passed
 - **GIVEN** the local time is 10:00
+- **WHEN** the user runs `tq add review --due today`
+- **THEN** no task is created
+- **AND** the command prints `tq: Today at 09:00 has already passed. Give a time, for example: tq add review --due today 17:00.`
+- **AND** exits with status 1
+
+#### Scenario: Today at exactly the default time
+- **GIVEN** the local time is 09:00
 - **WHEN** the user runs `tq add review --due today`
 - **THEN** no task is created
 - **AND** the command prints `tq: Today at 09:00 has already passed. Give a time, for example: tq add review --due today 17:00.`
@@ -191,6 +198,11 @@ The system SHALL accept a time of day written with `am` or `pm`, joined to the t
 - **GIVEN** the local time is 08:00
 - **WHEN** the user runs `tq add lunch --due noon`
 - **THEN** the task is created with a due time of today at 12:00
+
+#### Scenario: Midnight as a word
+- **GIVEN** the local time is 08:00
+- **WHEN** the user runs `tq add backup --due midnight`
+- **THEN** the task is created with a due time of tomorrow at 00:00
 
 #### Scenario: Bare hour rejected
 - **WHEN** the user runs `tq add call --due 9`

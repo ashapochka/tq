@@ -32,7 +32,7 @@ The system SHALL, when the task ID form (task-show) has `--due` and a due time, 
 - **AND** `tq list` prints exactly the line `#1  -  -  call`
 
 ### Requirement: A new due time is read as add reads it
-The system SHALL read the words after the last `--due` as `add` reads its `--due` option, with the same refusals, changing nothing on a refusal; `none`, in any letter case, SHALL remove the due time. When a day's default time has passed, the example of a time SHALL be this command: `tq`, the IDs as numbers in the order given, `--due`, the due words and `17:00`. The priority, title and other times stay as they were.
+The system SHALL read the words after the last `--due` as `add` reads its `--due` option, with the same refusals, changing nothing on a refusal; `none`, in any letter case, SHALL remove the due time. When a day's default time has passed, the example of a time SHALL be this command: `tq`, the IDs as numbers in the order given, `--due`, the words of the due expression and `17:00`. The priority, title and other times stay as they were.
 
 #### Scenario: Remove a due time
 - **GIVEN** the local date is Tuesday 24 November 2026
@@ -106,3 +106,21 @@ The system SHALL refuse to reschedule when any named task is unknown, in the bin
 - **THEN** standard error is the line `tq: There is no task #7.`
 - **AND** the command exits with status 1
 - **AND** `tq list` prints exactly the line `#1  -  -  first`
+
+#### Scenario: Task in the bin refused by reschedule before a done task
+- **GIVEN** the user has added `tq add first`, then `tq add second`
+- **AND** the user has run `tq rm 1`
+- **AND** the user has run `tq done 2`
+- **WHEN** the user runs `tq 2 1 --due +1h`
+- **THEN** standard error is the line `tq: Task #1 is in the bin; restore it first with: tq restore 1`
+- **AND** the command exits with status 1
+- **AND** `tq list` prints `No tasks.`
+- **AND** `tq list --bin` prints a line starting `#1`
+
+#### Scenario: Unknown ID refused by reschedule before a task in the bin
+- **GIVEN** the user has added `tq add first`
+- **AND** the user has run `tq rm 1`
+- **WHEN** the user runs `tq 1 7 --due +1h`
+- **THEN** standard error is the line `tq: There is no task #7.`
+- **AND** the command exits with status 1
+- **AND** `tq list --bin` prints a line starting `#1`

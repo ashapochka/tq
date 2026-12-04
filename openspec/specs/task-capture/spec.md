@@ -64,8 +64,8 @@ The system SHALL assign each task an integer ID that is greater than every ID pr
 - **WHEN** the user adds two tasks one after the other
 - **THEN** the first is assigned an ID and the second is assigned a strictly larger ID
 
-### Requirement: Due value spanning several words
-The system SHALL read all words after `--due`, up to the next option or a `--` separator, as one due value, so that a due value needs no quotes. A due value that swallows the title words SHALL be rejected with an error that mentions the `--` separator.
+### Requirement: Due expression spanning several words
+The system SHALL read all words after `--due`, up to the next option or a `--` separator, as one due expression, so that a due expression needs no quotes. `--due` with no due words SHALL be a usage error, exit status 2. A due expression that swallows the title words SHALL be rejected with an error that mentions the `--` separator.
 
 #### Scenario: Due words after the title
 - **GIVEN** the local time is 08:00 on a Tuesday
@@ -81,6 +81,11 @@ The system SHALL read all words after `--due`, up to the next option or a `--` s
 - **WHEN** the user runs `tq add --due tomorrow 9am call dentist`
 - **THEN** no task is created
 - **AND** the command prints an error mentioning the `--` separator and exits with status 1
+
+#### Scenario: Due option without a value refused by add
+- **WHEN** the user runs each of `tq add call --due`, `tq add call --due -p high` and `tq add --due -- call`
+- **THEN** each command prints a usage error and exits with status 2
+- **AND** `tq list` prints `No tasks.`
 
 ### Requirement: Confirmation names the interpreted due time
 The system SHALL name the interpreted due time in the confirmation line, written as due-expressions writes a due time ("How a due time is written").
@@ -106,16 +111,16 @@ The system SHALL use the value of the last `--due` option when `add` is given mo
 - **WHEN** the user runs `tq add call --due blah --due +1h`
 - **THEN** a task titled "call" is created with a due time one hour after the current time
 
-### Requirement: A due value may start with a dash
-The system SHALL read a word after `--due` that starts with a dash followed by a digit as part of the due value, not as an option, and SHALL reject such a due value like any other unrecognized one.
+### Requirement: A due expression may start with a dash
+The system SHALL read a word after `--due` that starts with a dash followed by a digit as part of the due expression, not as an option, and SHALL reject such a due expression like any other unrecognized one.
 
-#### Scenario: Due value starting with a dash
+#### Scenario: Due expression starting with a dash
 - **WHEN** the user runs `tq add call --due -1h`
 - **THEN** no task is created
 - **AND** the command prints an error listing the accepted forms and exits with status 1
 
 ### Requirement: Titles that start with a dash
-The system SHALL read a word that starts with a dash followed by a digit, and is not part of a due value, as a title word. Any other word that starts with a single dash and is not an option of `add` SHALL be a title word only after `--`; without it the system SHALL refuse the command with a usage error that also says to write `--` before the title, and SHALL NOT change the task database.
+The system SHALL read a word that starts with a dash followed by a digit, and is not part of a due expression, as a title word. Any other word that starts with a single dash and is not an option of `add` SHALL be a title word only after `--`; without it the system SHALL refuse the command with a usage error that also says to write `--` before the title, and SHALL NOT change the task database.
 
 #### Scenario: Title starting with a negative number
 - **WHEN** the user runs `tq add -5 degrees outside`
@@ -176,9 +181,9 @@ When the input ends at the title prompt before a title is entered (Ctrl-D), the 
 - **AND** `tq list` prints `No tasks.`
 
 ### Requirement: Mistakes are reported before the title prompt
-Before `add` asks for a title, the system SHALL check the due value and the priority given to `add`, and SHALL refuse a data location under `/mnt` or one that cannot be entered, as failure-reporting says, and SHALL report such a mistake or refusal without asking. Other failures of the task database are reported after the title is entered.
+Before `add` asks for a title, the system SHALL check the due expression and the priority given to `add`, and SHALL refuse a data location under `/mnt` or one that cannot be entered, as failure-reporting says, and SHALL report such a mistake or refusal without asking. Other failures of the task database are reported after the title is entered.
 
-#### Scenario: Bad due value reported before the title prompt
+#### Scenario: Bad due expression reported before the title prompt
 - **WHEN** the user runs `tq add --due blah` with no title words
 - **THEN** the command prints an error listing the accepted forms and exits with status 1
 - **AND** the command does not print the `Title:` prompt
@@ -197,7 +202,7 @@ Before `add` asks for a title, the system SHALL check the due value and the prio
 - **AND** nothing is created at that location
 
 ### Requirement: The example of a time is a whole add command
-When `add` refuses a due value that names today without a time because the default time has passed, the error SHALL end with `Give a time, for example: <command>.`, where `<command>` is `tq add`, the title words given on the command line, `--due`, the due words and `17:00`, each word written so that a shell reads it back as the same word (in single quotes where a shell needs them). When a title word starts with a dash, the title words come last instead, after `--`.
+When `add` refuses a due expression that names today without a time because the default time has passed, the error SHALL end with `Give a time, for example: <command>.`, where `<command>` is `tq add`, the title words given on the command line, `--due`, the words of the due expression and `17:00`, each word written so that a shell reads it back as the same word (in single quotes where a shell needs them). When a title word starts with a dash, the title words come last instead, after `--`.
 
 #### Scenario: Example of a time without title words
 - **GIVEN** the local time is 10:00

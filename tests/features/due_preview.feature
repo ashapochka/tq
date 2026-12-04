@@ -34,7 +34,7 @@ Feature: Due preview
     Then the command reports `tq: Today at 09:00 has already passed. Give a time, for example: tq when today 17:00.`
     And the command exits with status 1
 
-  Scenario: Preview of a due value starting with a dash
+  Scenario: Preview of a due expression starting with a dash
     When the user runs `tq when -1h`
     Then the command prints an error listing the accepted forms
     And the command exits with status 1

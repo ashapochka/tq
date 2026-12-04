@@ -127,7 +127,7 @@ Feature: Failure reporting
     Then the command prints an error saying a title is required and exits with status 1
     And the file's content is unchanged
 
-  Scenario: Bad due value reported although the database is unusable
+  Scenario: Bad due expression reported although the database is unusable
     Given the task database file holds text that is not a database
     When the user runs `tq add call --due blah`
     Then the command prints an error listing the accepted forms and exits with status 1

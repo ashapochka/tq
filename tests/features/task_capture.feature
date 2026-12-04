@@ -45,7 +45,7 @@ Feature: Task capture
 
   # Requirement: Mistakes are reported before the title prompt
 
-  Scenario: Bad due value reported before the title prompt
+  Scenario: Bad due expression reported before the title prompt
     When the user runs `tq add --due blah` with no title words
     Then the command prints an error listing the accepted forms and exits with status 1
     And the command does not print the `Title:` prompt
@@ -93,7 +93,7 @@ Feature: Task capture
 
   # Requirement: A due value may start with a dash
 
-  Scenario: Due value starting with a dash
+  Scenario: Due expression starting with a dash
     When the user runs `tq add call --due -1h`
     Then no task is created
     And the command prints an error listing the accepted forms and exits with status 1

@@ -281,7 +281,7 @@ The system SHALL print, for `list --bin`, one line per removed task, in the same
 - **AND** the command exits with status 0
 
 ### Requirement: Reading the tasks does not wait for a writer
-While another program holds a write lock on a task database that already exists in the current schema, `tq list`, in every view, SHALL NOT wait for that lock: it SHALL show the tasks as they were before that program's unfinished change, and SHALL exit with status 0. A command that changes tasks, and the first use of a database that has to be created or upgraded, still wait for the lock, as the failure-reporting scenario "Database busy for too long" says.
+While another program holds a write lock on a task database that an earlier run of this version of `tq` has already opened (so it needs no upgrade), `tq list`, in every view, SHALL NOT wait for that lock: it SHALL show the tasks as they were before that program's unfinished change, and SHALL exit with status 0. A command that changes tasks, and the first use of a database that has to be created or upgraded, wait as task-storage's "A changing command waits up to five seconds for a writer" says.
 
 #### Scenario: Listing while another program writes
 - **GIVEN** the user has added `tq add first`

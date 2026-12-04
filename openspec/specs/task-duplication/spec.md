@@ -57,7 +57,7 @@ The system SHALL provide a `dup` command that takes one task ID, written `3` or 
 - **AND** `tq list` prints `No tasks.`
 
 ### Requirement: A copy's due time is read as add reads it
-The system SHALL give the copy the due time that follows the last `--due`, read as `add` reads its `--due` option, with the same refusals, and SHALL store nothing on a refusal. The example of a time in the message for a day whose default time has passed SHALL be the same command: `tq dup`, the ID as a number, `--due`, the due words and `17:00`. The word `none`, in any letter case, or no `--due` at all, SHALL give the copy no due time.
+The system SHALL give the copy the due time that follows the last `--due`, read as `add` reads its `--due` option, with the same refusals, and SHALL store nothing on a refusal. The example of a time in the message for a day whose default time has passed SHALL be the same command: `tq dup`, the ID as a number, `--due`, the words of the due expression and `17:00`. The word `none`, in any letter case, or no `--due` at all, SHALL give the copy no due time.
 
 #### Scenario: Duplicate a task without a due time
 - **GIVEN** the local date is Tuesday 24 November 2026

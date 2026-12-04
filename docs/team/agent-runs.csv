@@ -664,7 +664,7 @@ aff04f35463db7c32,2026-12-03,add-team-kpis,devops-engineer,claude-sonnet-5-5,med
 c36bb306-0caf-49bb-b336-01709b3eca6a,2026-12-03,session,lead,claude-opus-5-5,high,368,840,0,760559,83915529,276015,0,28.391238
 ea161c5d-8537-4503-b475-b3aa4fba3bc1,2026-12-03,session,lead,claude-opus-5-5,high,269,602,0,557447,58196452,209249,0,20.286254
 36d46c92-c483-4670-b7ed-e6aaed74d2ed,2026-12-04,session,lead,claude-opus-5-5,high,135,310,0,300835,25124644,101864,0,9.470129
-4ae3f882-92d5-4d85-b00b-a3259adbd6c5,2026-12-04,session,lead,claude-opus-5-5,high,119,274,0,227380,19161108,75883,0,7.170018
+4ae3f882-92d5-4d85-b00b-a3259adbd6c5,2026-12-04,session,lead,claude-opus-5-5,high,133,306,0,244189,22894062,85460,0,8.242748
 968a4a93-5253-4d01-8011-e97ce5599621,2026-12-04,session,lead,claude-opus-5-5,high,213,478,0,588318,45520292,151164,0,16.835794
 a0d4ff208ae962438,2026-12-04,close-spec-review-findings-2,test-engineer,claude-sonnet-5-5,low,5,10,34285,0,104052,7718,0,0.173318
 a15aea63cc6ae0fea,2026-12-04,decide-engine-level-2,qa-engineer,claude-haiku-5-5,high,7,14,42082,0,186641,5514,0,0.009885
@@ -682,6 +682,7 @@ a69faca8c83b632f8,2026-12-04,decide-engine-level-2,code-reviewer,claude-opus-5-5
 a6ec771857bf9dd1c,2026-12-04,close-spec-review-findings-2,prompt-auditor,claude-opus-5-5,high,7,16,28015,0,154943,5009,0,0.271308
 a7aaa4581cbb4f80a,2026-12-04,adhoc,drafter,claude-sonnet-5-5,medium,4,8,23414,0,50606,2516,0,0.088772
 a846ca66bf149f91b,2026-12-04,close-spec-review-findings-2,prompt-auditor,claude-opus-5-5,high,13,28,64572,0,515893,13107,0,0.688291
+a8c64245661105eac,2026-12-04,close-spec-review-findings-2,drafter,claude-sonnet-5-5,medium,4,8,26782,0,68356,4957,0,0.123377
 a8f2cc72c3d7f10f0,2026-12-04,close-spec-review-findings-2,code-reviewer,claude-opus-5-5,high,11,22,71633,0,506879,17697,0,0.813569
 a932f72d62dace3ce,2026-12-04,adhoc,drafter,claude-sonnet-5-5,medium,5,10,27652,0,102981,4433,0,0.123778
 aa4d4f3deb6846f1b,2026-12-04,decide-engine-level-2,drafter,claude-sonnet-5-5,medium,4,8,29946,0,63164,5559,0,0.136787
@@ -689,6 +690,7 @@ aa5b2898d994d9f6a,2026-12-04,close-spec-review-findings-2,test-engineer,claude-s
 aa5d8bd36c8f80d8b,2026-12-04,close-spec-review-findings-2,test-engineer,claude-sonnet-5-5,low,9,18,25753,0,174190,3601,0,0.117848
 aaaf03f2dbb590455,2026-12-04,decide-engine-level-2,drafter,claude-sonnet-5-5,medium,5,10,32374,0,94655,4720,0,0.137621
 aae1783ce97a9d91f,2026-12-04,close-spec-review-findings-2,qa-engineer,claude-haiku-5-5,high,34,68,133835,0,2962390,40040,0,0.211174
+acf0f85f1bb34814b,2026-12-04,close-spec-review-findings-2,test-engineer,claude-sonnet-5-5,low,7,16,18586,0,119265,2540,0,0.083823
 acf1ebae18b38249c,2026-12-04,delegate-lead-drafting,prompt-auditor,claude-opus-5-5,high,9,20,36242,0,230355,4868,0,0.324721
 aeee79c4924b9051f,2026-12-04,close-spec-review-findings-2,test-engineer,claude-sonnet-5-5,low,7,16,28565,0,138624,3646,0,0.121767
 af0744363fb9a3c03,2026-12-04,decide-engine-level-2,drafter,claude-sonnet-5-5,medium,4,8,28728,0,77975,4354,0,0.123173

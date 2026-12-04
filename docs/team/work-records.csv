@@ -638,6 +638,7 @@ a69faca8c83b632f8,2026-12-04,decide-engine-level-2,code-reviewer,B-73,,F-01:majo
 a6ec771857bf9dd1c,2026-12-04,close-spec-review-findings-2,prompt-auditor,B-131,,,,yes
 a7aaa4581cbb4f80a,2026-12-04,adhoc,drafter,,,,BACKLOG.md PLAN.md,yes
 a846ca66bf149f91b,2026-12-04,close-spec-review-findings-2,prompt-auditor,B-131,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
+a8c64245661105eac,2026-12-04,close-spec-review-findings-2,drafter,B-131,,,openspec/changes/close-spec-review-findings-2/acceptance.md,yes
 a8f2cc72c3d7f10f0,2026-12-04,close-spec-review-findings-2,code-reviewer,B-131,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
 a932f72d62dace3ce,2026-12-04,adhoc,drafter,,,,BACKLOG.md PLAN.md,yes
 aa4d4f3deb6846f1b,2026-12-04,decide-engine-level-2,drafter,B-73,,,openspec/changes/decide-engine-level-2/acceptance.md,yes
@@ -645,6 +646,7 @@ aa5b2898d994d9f6a,2026-12-04,close-spec-review-findings-2,test-engineer,B-131,1.
 aa5d8bd36c8f80d8b,2026-12-04,close-spec-review-findings-2,test-engineer,B-131,,,tests/support/steps_by_id.py,yes
 aaaf03f2dbb590455,2026-12-04,decide-engine-level-2,drafter,B-73,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
 aae1783ce97a9d91f,2026-12-04,close-spec-review-findings-2,qa-engineer,B-131,,,qa/LOG.md qa/scenarios/71-close-spec-review-findings-2.md qa/scratch/probe-gaps-1.md qa/scratch/probe-gaps-2.md,yes
+acf0f85f1bb34814b,2026-12-04,close-spec-review-findings-2,test-engineer,B-131,4.3,,tests/features/due_preview.feature tests/features/failure_reporting.feature tests/features/program_help.feature tests/features/task_capture.feature,yes
 acf1ebae18b38249c,2026-12-04,delegate-lead-drafting,prompt-auditor,B-128,,F-01:minor,,yes
 aeee79c4924b9051f,2026-12-04,close-spec-review-findings-2,test-engineer,B-131,3.1,,tests/features/task_reminders.feature tests/features/task_rescheduling.feature tests/features/task_show.feature,yes
 af0744363fb9a3c03,2026-12-04,decide-engine-level-2,drafter,B-73,2.2,,BACKLOG.md PLAN.md openspec/changes/decide-engine-level-2/design.md openspec/changes/decide-engine-level-2/proposal.md openspec/changes/decide-engine-level-2/tasks.md,yes
