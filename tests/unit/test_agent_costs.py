@@ -18,8 +18,10 @@ import pytest
 import agent_costs as script
 from support.transcript_files import (
     REPO,
+    add_headless,
     add_session,
     add_subagent,
+    add_workflow_agent,
     bash_call,
     call_result,
     prices_file,
@@ -31,7 +33,7 @@ from support.transcript_files import (
     with_block,
     write_jsonl,
 )
-from team_lib import csvfile, ledger, pricing, times, transcripts, work
+from team_lib import csvfile, ledger, pricing, times, transcripts, unread, work
 
 # --- transcripts ---------------------------------------------------------------
 
@@ -468,6 +470,110 @@ def test_harvest_is_idempotent_and_warns_about_unpriced_models(
     out = capsys.readouterr().out
     assert "2 runs" in out
     assert "no price for: mystery" in out
+
+
+def harvest_lines(args: list[str], capsys: pytest.CaptureFixture[str]) -> list[str]:
+    assert script.main(["harvest", *args]) == 0
+    return capsys.readouterr().out.splitlines()
+
+
+def test_harvest_warns_about_a_workflow_agent_run(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = setup_home(tmp_path)
+    add_workflow_agent(tmp_path, "s1", "r2", "b2")
+    add_workflow_agent(tmp_path, "s1", "r1", "b1")
+    lines = harvest_lines(args, capsys)
+    first = "s1/subagents/workflows/r1/agent-b1.jsonl"
+    second = "s1/subagents/workflows/r2/agent-b2.jsonl"
+    warnings = [line for line in lines if line.startswith("skipped (not read)")]
+    assert warnings == [
+        f"skipped (not read): {first} is a workflow agent run",
+        f"skipped (not read): {second} is a workflow agent run",
+    ]
+    assert any(line.startswith("harvested 2 runs") for line in lines)
+    summary = next(line for line in lines if line.startswith("copied "))
+    assert lines.index(summary) < lines.index(warnings[0])
+    assert lines.index(warnings[-1]) < lines.index("no price for: mystery")
+    rows = ledger.read_ledger(tmp_path / "runs.csv")
+    assert sorted(r["run_id"] for r in rows) == ["a1", "s1"]
+
+
+def test_harvest_warns_about_a_headless_agent_session(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = setup_home(tmp_path)
+    add_headless(tmp_path, "h1")
+    lines = harvest_lines(args, capsys)
+    text = "counted as a Lead session: h1.jsonl is a headless agent session"
+    warning = f"{text} (it has an agent-setting line)"
+    assert warning in lines
+    assert any(line.startswith("harvested 3 runs") for line in lines)
+    summary = next(line for line in lines if line.startswith("copied "))
+    assert lines.index(summary) < lines.index(warning)
+    assert lines.index(warning) < lines.index("no price for: mystery")
+    rows = ledger.read_ledger(tmp_path / "runs.csv")
+    assert sorted(r["run_id"] for r in rows) == ["a1", "h1", "s1"]
+
+
+def test_harvest_on_a_normal_home_prints_no_such_line(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    lines = harvest_lines(setup_home(tmp_path), capsys)
+    assert any(line.startswith("harvested 2 runs") for line in lines)
+    assert not [line for line in lines if line.startswith(("skipped (not read)", "counted as"))]
+
+
+def test_harvest_ignores_lines_that_are_not_json_in_the_headless_check(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = setup_home(tmp_path)
+    write_jsonl(project(tmp_path) / "bad.jsonl", [response("m9", inp=1)], ("{not json", "[1, 2]"))
+    lines = harvest_lines(args, capsys)
+    assert any(line.startswith("harvested 3 runs") for line in lines)
+    assert not [line for line in lines if line.startswith("counted as")]
+
+
+def test_unread_lists_workflow_and_headless_transcripts_with_their_reason(tmp_path: Path) -> None:
+    add_subagent(tmp_path, "s1", "a1", {"agentType": "x"}, [response("m1")])
+    add_session(tmp_path, "s1", [response("m2")])
+    add_headless(tmp_path, "h1")
+    workflow = add_workflow_agent(tmp_path, "s1", "r1", "b1")
+    assert unread.unread(project(tmp_path)) == [
+        (project(tmp_path) / "h1.jsonl", "headless"),
+        (workflow, "workflow"),
+    ]
+
+
+def test_unread_ignores_a_session_that_cannot_be_read(tmp_path: Path) -> None:
+    (project(tmp_path) / "dir.jsonl").mkdir(parents=True)
+    write_jsonl(project(tmp_path) / "bad.jsonl", [], ("{not json",))
+    assert unread.unread(project(tmp_path)) == []
+
+
+SETTING_LINE = json.dumps({"type": "agent-setting", "agentSetting": "test-engineer"})
+
+
+def test_unread_skips_a_bad_line_before_the_agent_setting_line(tmp_path: Path) -> None:
+    path = project(tmp_path) / "h2.jsonl"
+    write_jsonl(path, [], (SETTING_LINE[:-5], SETTING_LINE))
+    assert unread.unread(project(tmp_path)) == [(path, "headless")]
+
+
+def test_unread_ignores_json_lines_that_only_mention_agent_setting(tmp_path: Path) -> None:
+    lines = (
+        json.dumps({"type": "user", "message": "what is an agent-setting line?"}),
+        json.dumps(["agent-setting"]),
+    )
+    write_jsonl(project(tmp_path) / "lead.jsonl", [], lines)
+    assert unread.unread(project(tmp_path)) == []
+
+
+def test_unread_survives_undecodable_bytes_before_the_agent_setting_line(tmp_path: Path) -> None:
+    path = project(tmp_path) / "h3.jsonl"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b"\xff\n" + SETTING_LINE.encode("utf-8") + b"\n")
+    assert unread.unread(project(tmp_path)) == [(path, "headless")]
 
 
 def test_a_grown_run_replaces_its_row(tmp_path: Path) -> None:

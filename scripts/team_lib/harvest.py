@@ -11,7 +11,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import csvfile, ledger, pricing, times, transcripts, work
+from . import csvfile, ledger, pricing, times, transcripts, unread, work
 
 
 @dataclass(frozen=True)
@@ -79,6 +79,18 @@ def write_times(
     csvfile.write_rows(files.lead_calls, times.LEAD_CALLS_HEADER, call_rows)
 
 
+def warn_unread(project: Path) -> None:
+    """Print one line for each workflow run the harvest skips and headless session it counts."""
+    for path, reason in unread.unread(project):
+        if reason == "workflow":
+            print(f"skipped (not read): {path.relative_to(project)} is a workflow agent run")
+        else:
+            print(
+                f"counted as a Lead session: {path.name} is a headless agent session "
+                "(it has an agent-setting line)"
+            )
+
+
 def harvest(files: HarvestFiles, read_defects: Callable[[Path], list[csvfile.Row]]) -> int:
     """Run the harvest; return the exit status of ``agent_costs.py``.
 
@@ -142,6 +154,7 @@ def harvest(files: HarvestFiles, read_defects: Callable[[Path], list[csvfile.Row
     )
     print(f"timed {len(found.agent_rows)} agent runs and {len(found.call_rows)} Lead calls")
     print(f"copied {len(defects)} defects into the defects record")
+    warn_unread(project)
     if found.unpriced:
         print(f"no price for: {', '.join(sorted(found.unpriced))}")
     return 0

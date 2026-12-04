@@ -100,6 +100,21 @@ def add_session(home: Path, session: str, records: list[object]) -> None:
     write_jsonl(project(home) / f"{session}.jsonl", records)
 
 
+AGENT_SETTING = {"type": "agent-setting", "agentSetting": "test-engineer"}
+
+
+def add_workflow_agent(home: Path, session: str, run: str, agent_id: str) -> Path:
+    """A workflow agent transcript: ``<session>/subagents/workflows/<run>/agent-<id>.jsonl``."""
+    path = project(home) / session / "subagents" / "workflows" / run / f"agent-{agent_id}.jsonl"
+    write_jsonl(path, [response(f"w-{agent_id}", inp=1)])
+    return path
+
+
+def add_headless(home: Path, session: str) -> None:
+    """A top-level session that holds an ``agent-setting`` line."""
+    add_session(home, session, [AGENT_SETTING, response(f"h-{session}", inp=1)])
+
+
 def prices_file(tmp_path: Path) -> Path:
     path = tmp_path / "prices.json"
     path.write_text(json.dumps(PRICES), encoding="utf-8")
