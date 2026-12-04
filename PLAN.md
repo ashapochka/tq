@@ -2,12 +2,12 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-04,
-at the grooming after move-tests-into-areas.
+at the close of the light-lane fixes of wave 7.
 
 ## At a glance
 
-- **Next:** fix-racy-review-diff-test (light lane, wave 7), then narrow-architecture-trigger, split-test-sets, then wave 8.
-- **To do:** 5 changes, $53-108 and 160-325 minutes from G1 to G2, PROPOSE not included.
+- **Next:** split-test-sets (wave 7), then wave 8.
+- **To do:** 3 changes, $50-100 and 145-290 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 6 items (B-115, B-116, B-120, B-129, B-132, B-134), each until its own condition (see Parked).
 - **Watch:** the Lead's share has a target now, at most 50% (70% at R-08, B-128; 61% at delegate-lead-drafting, its first change with the drafter). The
@@ -75,9 +75,9 @@ move-tests-into-areas put two light-lane fixes before split-test-sets: B-136's t
 | 33 | trim-review-diff | B-127 | done (2026-12-04, 22008f8) | small | 3-6 | 15-30 | Light lane: the review diff leaves out the notebooks' outputs, so a code review of a notebook change reads its code, not its charts |
 | 38 | warn-unread-transcripts | B-130 | done (2026-12-04, 5af06a9) | small | 3-6 | 15-30 | Light lane: harvest prints a warning per transcript it does not read (a workflow's agents under `subagents/workflows/`, a headless `claude -p --agent` session), with a fixture test each; the devops engineer's lane |
 | 39 | move-tests-into-areas | B-123, B-126 | done (2026-12-04, dc47419) | large | 22-40 | 60-120 | Every test in an area folder (`tests/product`, `tooling`, `records`, `shared`, layers below; ADR-26 decision 3), the paths that name them updated, fewer notebook runs in the runner's tests (B-123) and its summary read from stdout only (B-126); every gate run stays full |
-| 40 | fix-racy-review-diff-test | B-136 | next | small | 1-3 | 5-15 | Light lane: the review-diff test's edit changes the file's size, so git cannot take the changed notebook for unchanged and the gate stops failing at random |
-| 41 | narrow-architecture-trigger | B-135 | planned | small | 2-5 | 10-20 | Light lane: the structural trigger fires only for an edit to the dependency tables of pyproject.toml (or uv.lock), so split-test-sets' pytest-config edits do not ask for an architecture review |
-| 34 | split-test-sets | B-98 | planned | medium | 18-34 | 50-100 | Area test sets for the makers' gate runs and the `green` task, selected by the changed files, with a full gate at VERIFY and in `fixes`; ADR-26 rule 2 amended (the user at PROPOSE, 2026-12-04); the area rule for tests that read two areas decided first (RK-35) |
+| 40 | fix-racy-review-diff-test | B-136 | done (2026-12-04, 6f51d99) | small | 1-3 | 5-15 | Light lane: the review-diff test's edit changes the file's size, so git cannot take the changed notebook for unchanged and the gate stops failing at random |
+| 41 | narrow-architecture-trigger | B-135 | done (2026-12-04, 3338d72) | small | 2-5 | 10-20 | Light lane: the structural trigger fires only when pyproject.toml's dependencies, optional dependencies, dependency groups or `requires-python` change (a uv.lock change alone does not: the user, 2026-12-04), so split-test-sets' pytest-config edits do not ask for an architecture review |
+| 34 | split-test-sets | B-98 | next | medium | 18-34 | 50-100 | Area test sets for the makers' gate runs and the `green` task, selected by the changed files, with a full gate at VERIFY and in `fixes`; ADR-26 rule 2 amended (the user at PROPOSE, 2026-12-04); the area rule for tests that read two areas decided first (RK-35) |
 
 ## Wave 8: the team's records and reach
 
@@ -112,6 +112,10 @@ None.
 
 The latest first. Earlier entries, from 2026-11-27 on, are in the versions of this file at
 commits d68597a, 76bd701 and 3a4335d (`git show 3a4335d:PLAN.md`).
+
+- 2026-12-04, the light-lane fixes fix-racy-review-diff-test (6f51d99) and
+  narrow-architecture-trigger (3338d72) done; the user decided at its start that a uv.lock
+  change alone does not fire the trigger; split-test-sets next; no backlog item added.
 
 - 2026-12-04, grooming after move-tests-into-areas (the user approved): B-136 and B-135 as
   light-lane rows 40 and 41 before split-test-sets; B-133 joins separate-team-core; B-134

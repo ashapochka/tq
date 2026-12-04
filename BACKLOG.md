@@ -24,22 +24,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-136 A review-diff test fails now and then on a same-size edit git does not see
-- kind: tooling
-- trigger: the light-lane change fix-racy-review-diff-test (wave 7, the grooming of 2026-12-04 after move-tests-into-areas), or the test fails a second time, whichever comes first
-- estimate: small, $1-3, 5-15 min; the test's edit changes the file's size (for example `abc` to `abcd`), so git's index cannot take the changed file for unchanged; a test-engineer light-lane fix
-- origin: move-tests-into-areas, VERIFY (the Lead's final gate run), 2026-12-04
-- why: `tests/tooling/unit/test_review_diff.py::test_a_changed_text_notebook_without_a_final_newline_is_counted` (trim-review-diff, 22008f8) failed once in the gate with `0 files, +0 -0` against `1 files, +1 -1`, then passed alone and in two full runs: it rewrites `abc` as `abd`, the same size, likely within the same second as its commit, so git can treat the file as clean (racy git); a gate that fails for no code reason costs a rerun each time (like B-126)
-- added: 2026-12-04
-
-### B-135 The architecture trigger fires only for a change to the dependencies
-- kind: tooling
-- trigger: the light-lane change narrow-architecture-trigger (wave 7, the grooming of 2026-12-04 after move-tests-into-areas), or a second change whose `verify` prints this trigger for a `pyproject.toml` edit outside its dependency tables, whichever comes first
-- estimate: small, $2-5, 10-20 min; the structural trigger reads only `[project] dependencies`, `[project.optional-dependencies]` and `[dependency-groups]` of `pyproject.toml` (and `uv.lock`), with a fixture test each way; a devops-engineer light-lane fix
-- origin: move-tests-into-areas, VERIFY (solution-architect review, seen in passing), 2026-12-04
-- why: `scripts/architecture_candidates.py` printed `TRIGGER: dependency change in pyproject.toml` for a hunk that changed only `[tool.pytest.ini_options]` (marker texts and `bdd_features_base_dir`), so the lifecycle started an architecture review that the trigger did not call for
-- added: 2026-12-04
-
 ### B-134 The QA runner sets the clock to an exact instant
 - kind: tooling
 - trigger: the next change whose scenarios turn on an exact local time (a default time, a reminder at its due instant, a day boundary), or the next change to `scripts/qa_lib/clock_shim.py`, whichever comes first; parked at the grooming of 2026-12-04 after move-tests-into-areas (L-49)
@@ -129,6 +113,28 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-04
 
 ## Done
+
+### B-136 A review-diff test fails now and then on a same-size edit git does not see
+- kind: tooling
+- trigger: the light-lane change fix-racy-review-diff-test (wave 7, the grooming of 2026-12-04 after move-tests-into-areas), or the test fails a second time, whichever comes first
+- estimate: small, $1-3, 5-15 min; the test's edit changes the file's size (for example `abc` to `abcd`), so git's index cannot take the changed file for unchanged; a test-engineer light-lane fix
+- origin: move-tests-into-areas, VERIFY (the Lead's final gate run), 2026-12-04
+- why: `tests/tooling/unit/test_review_diff.py::test_a_changed_text_notebook_without_a_final_newline_is_counted` (trim-review-diff, 22008f8) failed once in the gate with `0 files, +0 -0` against `1 files, +1 -1`, then passed alone and in two full runs: it rewrites `abc` as `abd`, the same size, likely within the same second as its commit, so git can treat the file as clean (racy git); a gate that fails for no code reason costs a rerun each time (like B-126)
+- added: 2026-12-04
+- closed: dropped: done in the light lane as fix-racy-review-diff-test, not through an OpenSpec change; its fix is the commit below (both review-diff tests that rewrote a committed file at the same size now change its size)
+- commits: 6f51d99eb2d0b8541a48844cead02d3a28367adc
+- date: 2026-12-04
+
+### B-135 The architecture trigger fires only for a change to the dependencies
+- kind: tooling
+- trigger: the light-lane change narrow-architecture-trigger (wave 7, the grooming of 2026-12-04 after move-tests-into-areas), or a second change whose `verify` prints this trigger for a `pyproject.toml` edit outside its dependency tables, whichever comes first
+- estimate: small, $2-5, 10-20 min; the structural trigger reads only `[project] dependencies`, `[project.optional-dependencies]` and `[dependency-groups]` of `pyproject.toml` (and `uv.lock`), with a fixture test each way; a devops-engineer light-lane fix
+- origin: move-tests-into-areas, VERIFY (solution-architect review, seen in passing), 2026-12-04
+- why: `scripts/architecture_candidates.py` printed `TRIGGER: dependency change in pyproject.toml` for a hunk that changed only `[tool.pytest.ini_options]` (marker texts and `bdd_features_base_dir`), so the lifecycle started an architecture review that the trigger did not call for
+- added: 2026-12-04
+- closed: dropped: done in the light lane as narrow-architecture-trigger, not through an OpenSpec change; its fix is the commit below (the trigger compares `project.dependencies`, `project.optional-dependencies`, `project.requires-python` and `dependency-groups` of pyproject.toml's old and new text, parsed with tomllib, a text that is not TOML or whose `project` is not a table counting as changed; a uv.lock change alone does not trigger, the user's decision of 2026-12-04)
+- commits: 3338d720f9079df162ae24c30463bfefcc82d145
+- date: 2026-12-04
 
 ### B-122 The red verdict shows the import error of a module that fails at import
 - kind: tooling
