@@ -2,14 +2,14 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-04,
-at delegate-lead-drafting's CLOSE.
+during decide-engine-level-2 (estimate revised, B-129 parked, B-130 unplaced).
 
 ## At a glance
 
-- **Next:** decide-engine-level-2 (wave 7, next), then the rest of wave 7, then wave 8.
-- **To do:** 6 changes, $56-112 and 175-345 minutes from G1 to G2, PROPOSE not included.
+- **Next:** decide-engine-level-2 (wave 7, in progress since 2026-12-04), then the rest of wave 7, then wave 8.
+- **To do:** 6 changes, $68-134 and 200-400 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 3 items (B-115, B-116, B-120), each until its own condition (see Parked).
+- **Parked:** 4 items (B-115, B-116, B-120, B-129), each until its own condition (see Parked).
 - **Watch:** the Lead's share has a target now, at most 50% (70% at R-08, B-128; 61% at delegate-lead-drafting, its first change with the drafter). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it). The
@@ -67,7 +67,7 @@ then the two light-lane fixes (B-122, B-127) and the test sets.
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
 | 30 | delegate-lead-drafting | B-128 | done (2026-12-04, af925a7) | large | 20-38 | 45-100 | A drafter on sonnet, a fourth maker fenced to the change folders and the planning records (ADR-34), for the Lead's reading, PROPOSE drafts, acceptance-report sections and CLOSE bookkeeping, and the retro's transcript measures as a script (L-61; the Lead's share toward 50%) |
-| 31 | decide-engine-level-2 | B-73 | next | medium | 8-16 | 20-45 | A spike and a decision on ADR-23's level 2: an engine that also starts the agents |
+| 31 | decide-engine-level-2 | B-73 | in progress (2026-12-04) | medium | 10-20 | 30-60 | A spike (three headless `claude -p --agent` runs and one Claude Code workflow) and a decision on ADR-23's level 2: an engine that also starts the agents, the Lead still confirming red |
 | 32 | show-red-import-error | B-122 | planned | small | 2-5 | 10-20 | Light lane: the red verdict shows the import error of a module that fails at import |
 | 33 | trim-review-diff | B-127 | planned | small | 3-6 | 15-30 | Light lane: the review diff leaves out the notebooks' outputs, so a code review of a notebook change reads its code, not its charts |
 | 34 | split-test-sets | B-98, B-123, B-126 | planned | large | 23-42 | 60-120 | Area test sets in the `green` task with a full gate at VERIFY (ADR-26 step 2), fewer kernel starts in the notebook runner's tests (B-123, the gate's accepted 7.0 s growth), and the runner test that fails now and then on a stray separator line (B-126) |
@@ -93,15 +93,22 @@ repository is published after the core is separated, so the published tree shows
 | B-115 | Answer the team from the phone: replies to a notice reach the Lead | the user asks |
 | B-116 | Switch the phone notices to Pushover if Telegram proves unreliable | a Telegram notice is seen late, silent or held back (the user at the grooming after R-08: the notices reach them) |
 | B-120 | One watchdog per session: the notifier acts only on its own session's watchdog | before the user runs two team sessions at once (no sessions overlapped in R-08's window) |
+| B-129 | Re-spike and adopt level 2 of the workflow engine (ADR-35) | a retro after R-09 shows the lead share above 50% with 6 or fewer BUILD calls per maker task group (ADR-35 rule 4 a); then it runs the re-spike |
 
 ## Not yet placed
 
-None: B-125 is closed (the user's target) and B-127 is placed.
+- B-130 (harvest warns about agent transcripts it does not read; small, $3-6, 15-30 min), from decide-engine-level-2's architect decide (F-01).
 
 ## Changes to this plan
 
 The latest first. Earlier entries, from 2026-11-27 on, are in the versions of this file at
 commits d68597a, 76bd701 and 3a4335d (`git show 3a4335d:PLAN.md`).
+
+- 2026-12-04, decide-engine-level-2 in progress: row 31's estimate raised from $8-16 and
+  20-45 minutes to $10-20 and 30-60 for the spike (design, Estimate); B-129 (the comeback
+  of level 2, ADR-35 rule 4) parked; B-130 (harvest warns about transcripts it does not
+  read, the architect's F-01) waits under Not yet placed. The To-do line recomputed from
+  the rows ($56-112 and 175-345 minutes before, already stale).
 
 - 2026-12-03, grooming after retro R-08 (3a4335d; the user approved): the user swapped the
   waves: "before separating the team core it is logical to actually do wave 8 to get the

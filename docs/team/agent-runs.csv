@@ -663,6 +663,16 @@ afefac4df3a92a0cf,2026-12-03,delegate-lead-drafting,code-reviewer,claude-opus-5-
 aff04f35463db7c32,2026-12-03,add-team-kpis,devops-engineer,claude-sonnet-5-5,medium,7,14,22919,0,142470,2167,0,0.093243
 c36bb306-0caf-49bb-b336-01709b3eca6a,2026-12-03,session,lead,claude-opus-5-5,high,368,840,0,760559,83915529,276015,0,28.391238
 ea161c5d-8537-4503-b475-b3aa4fba3bc1,2026-12-03,session,lead,claude-opus-5-5,high,269,602,0,557447,58196452,209249,0,20.286254
-968a4a93-5253-4d01-8011-e97ce5599621,2026-12-04,session,lead,claude-opus-5-5,high,199,448,0,571312,43334725,144746,0,16.134153
+36d46c92-c483-4670-b7ed-e6aaed74d2ed,2026-12-04,session,lead,claude-opus-5-5,high,83,192,0,203307,11679322,54290,0,5.048888
+968a4a93-5253-4d01-8011-e97ce5599621,2026-12-04,session,lead,claude-opus-5-5,high,213,478,0,588318,45520292,151164,0,16.835794
+a15aea63cc6ae0fea,2026-12-04,decide-engine-level-2,qa-engineer,claude-haiku-5-5,high,7,14,42082,0,186641,5514,0,0.009885
+a44aef2443920631b,2026-12-04,decide-engine-level-2,solution-architect,claude-opus-5-5,medium,8,16,78002,0,398505,16606,0,0.801895
+a45e2ad3ee4f9c020,2026-12-04,decide-engine-level-2,general-purpose,claude-sonnet-5-5,medium,12,24,50715,0,452637,7037,0,0.242469
+a4bcadff22f4ad538,2026-12-04,delegate-lead-drafting,drafter,claude-sonnet-5-5,medium,5,10,23099,0,79721,4197,0,0.107710
+a5f7d5c9a9ed0fc09,2026-12-04,decide-engine-level-2,code-reviewer,claude-opus-5-5,high,10,22,58840,0,391963,14532,0,0.663321
 a6852f60eb88c1acc,2026-12-04,delegate-lead-drafting,test-engineer,claude-sonnet-5-5,low,4,10,19210,0,50586,1120,0,0.064304
+a69faca8c83b632f8,2026-12-04,decide-engine-level-2,code-reviewer,claude-opus-5-5,high,12,26,40183,0,349771,10186,0,0.474693
 acf1ebae18b38249c,2026-12-04,delegate-lead-drafting,prompt-auditor,claude-opus-5-5,high,9,20,36242,0,230355,4868,0,0.324721
+af0744363fb9a3c03,2026-12-04,decide-engine-level-2,drafter,claude-sonnet-5-5,medium,4,8,28728,0,77975,4354,0,0.123173
+af59a71003811e18a,2026-12-04,decide-engine-level-2,drafter,claude-sonnet-5-5,medium,4,8,22309,0,49654,2661,0,0.087364
+af77548ffe35459a7,2026-12-04,decide-engine-level-2,drafter,claude-sonnet-5-5,medium,5,10,37456,0,107623,6957,0,0.173992

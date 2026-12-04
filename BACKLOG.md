@@ -120,6 +120,22 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the code reviewer's runs cost $1.24 at notebook-analytics and $1.29 at add-team-kpis, against B-90's target of $0.80 a run ($0.48 to $0.64 on the light-lane changes); both diffs carried `notebooks/team-analytics.ipynb` with its base64 chart images (add-team-kpis' commit: 1.26 MB of diff text for that file), which `scripts/review_diff.py` includes as it does every path outside `openspec/changes`; the UX reviewer already judges the rendered notebook (L-60), so the code reviewer needs only the cells' code
 - added: 2026-12-03
 
+### B-129 Re-spike and adopt level 2 of the workflow engine when ADR-35's comeback condition holds
+- kind: decision
+- trigger: ADR-35 rule 4 (a): a retro after R-09 shows the lead-share KPI above 50% and the Lead's BUILD calls per maker task group at 6 or fewer (counted as ADR-35 rule 4 says); B-129 then runs the S1 re-spike, and its result (b) decides: skills loaded under `claude -p --agent` places the adoption change, otherwise B-129 is parked again with the Claude Code version tested, until (a) holds at a later retro on a newer Claude Code version
+- estimate: small, $3-6, 15-30 min; the re-spike and an amendment; the adoption change after it (ADR-35 rule 3, points 1 to 4, and RK-35) is estimated when it is placed
+- origin: decide-engine-level-2 (ADR-35), 2026-12-04
+- why: the spike of 2026-12-04 (Claude Code 2.1.336) showed hooks fire under `--agent` but the agent's skills do not load and effort comes from the shell; level 2 would save about 2 Lead calls per maker task group (2 to 4% of the Lead's cost per change); ADR-35 keeps it deferred and records the four conditions an adoption must build
+- added: 2026-12-04
+
+### B-130 Harvest warns about agent transcripts it does not read
+- kind: tooling
+- trigger: the next change that touches `scripts/team_lib/transcripts.py`, or B-129's re-spike, whichever comes first
+- estimate: small, $3-6, 15-30 min; a warning line in harvest per transcript under `*/subagents/workflows/` and per top-level session with an `agent-setting` line, a fixture test for each; counts nothing differently
+- origin: decide-engine-level-2, solution-architect decide F-01 (minor), 2026-12-04
+- why: harvest globs `*/subagents/agent-*.jsonl` only (`scripts/team_lib/transcripts.py:189`), so a Claude Code workflow's agents (`<session>/subagents/workflows/<run>/agent-<id>.jsonl`) are skipped without notice, and a headless `claude -p --agent` session in the project folder would count as a Lead session; both distort QS-10 and QS-14's measures, and this change's spike cost was added by hand
+- added: 2026-12-04
+
 ## Done
 
 ### B-128 Delegate the Lead's drafting and bookkeeping to a drafting agent

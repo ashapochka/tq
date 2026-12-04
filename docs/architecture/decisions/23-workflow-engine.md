@@ -139,3 +139,6 @@ Level 2 (also starting agents), with the guarantees driver added.
 - **Rule 3 amended by ADR-31 (add-devops-engineer, 2026-12-02):** the workflow scripts are
   check scripts in the devops engineer's lane, watched at G2; the software engineer still
   cannot edit them, since the code lane's fingerprint covers all of `scripts/`.
+- **Level 2 decided in ADR-35 (decide-engine-level-2, 2026-12-04):** it stays
+  deferred; ADR-35 records the spike, declines a Claude Code workflow per task group, and
+  sets the conditions and the comeback for `claude -p --agent`.

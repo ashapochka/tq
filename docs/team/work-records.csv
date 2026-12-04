@@ -622,5 +622,14 @@ af82630d80719e83e,2026-12-03,notebook-analytics,test-engineer,B-114,3.1,,tests/u
 afe13ae3fdfaa18da,2026-12-03,add-team-kpis,qa-engineer,B-117 B-124,,,qa/LOG.md,yes
 afefac4df3a92a0cf,2026-12-03,delegate-lead-drafting,code-reviewer,B-128,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
 aff04f35463db7c32,2026-12-03,add-team-kpis,devops-engineer,B-117,,,scripts/agent_kpis.py scripts/team_lib/kinds.py,yes
+a15aea63cc6ae0fea,2026-12-04,decide-engine-level-2,qa-engineer,B-73,,,qa/LOG.md,yes
+a44aef2443920631b,2026-12-04,decide-engine-level-2,solution-architect,B-73,,F-01:minor,,yes
+a45e2ad3ee4f9c020,2026-12-04,decide-engine-level-2,general-purpose,B-73,,,,yes
+a4bcadff22f4ad538,2026-12-04,delegate-lead-drafting,drafter,B-128,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
+a5f7d5c9a9ed0fc09,2026-12-04,decide-engine-level-2,code-reviewer,B-73,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
 a6852f60eb88c1acc,2026-12-04,delegate-lead-drafting,test-engineer,B-128,,,tests/unit/team/test_lead_measures.py,yes
+a69faca8c83b632f8,2026-12-04,decide-engine-level-2,code-reviewer,B-73,,F-01:major F-02:minor F-03:minor,,yes
 acf1ebae18b38249c,2026-12-04,delegate-lead-drafting,prompt-auditor,B-128,,F-01:minor,,yes
+af0744363fb9a3c03,2026-12-04,decide-engine-level-2,drafter,B-73,2.2,,BACKLOG.md PLAN.md openspec/changes/decide-engine-level-2/design.md openspec/changes/decide-engine-level-2/proposal.md openspec/changes/decide-engine-level-2/tasks.md,yes
+af59a71003811e18a,2026-12-04,decide-engine-level-2,drafter,B-73,,,BACKLOG.md PLAN.md,yes
+af77548ffe35459a7,2026-12-04,decide-engine-level-2,drafter,B-73,,,openspec/changes/decide-engine-level-2/design.md openspec/changes/decide-engine-level-2/proposal.md openspec/changes/decide-engine-level-2/tasks.md,yes
