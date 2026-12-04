@@ -24,6 +24,26 @@ Feature: Show tasks by ID
     And standard output is empty
     And the command exits with status 1
 
+  Scenario: ID 0 is an unknown ID for the ID form
+    When the user runs `tq 0`
+    Then standard error is the line `tq: There is no task #0.`
+    And the command exits with status 1
+
+  Scenario: An ID with leading zeros is named without them by the ID form
+    When the user runs `tq 007`
+    Then standard error is the line `tq: There is no task #7.`
+    And the command exits with status 1
+
+  Scenario: A very long unknown ID refused by the ID form
+    When the user runs `tq 99999999999999999999`
+    Then standard error is the line `tq: There is no task #99999999999999999999.`
+    And the command exits with status 1
+
+  Scenario: An ID with leading zeros is named without them by the ID form with --due
+    When the user runs `tq 007 --due +1h`
+    Then standard error is the line `tq: There is no task #7.`
+    And the command exits with status 1
+
   Scenario: A word that is not an ID refused by the ID form
     Given the user has added `tq add buy milk`
     When the user runs each of `tq 1 x` and `tq 1 -p high`

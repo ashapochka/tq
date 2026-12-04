@@ -24,15 +24,15 @@ from datetime import UTC, datetime
 READY_TIMEOUT_SECONDS = 30
 
 
-def kill_writer_mid_transaction() -> None:
-    """Run a writer in a child process and SIGKILL it inside its transaction.
+def kill_writer_mid_transaction(title: str = "second") -> None:
+    """Run a writer that adds ``title`` in a child process and SIGKILL it inside its transaction.
 
     The data directory is taken from ``XDG_DATA_HOME`` in the environment.
 
     Raises:
         RuntimeError: If the child dies or hangs before reaching the pause.
     """
-    _run_child_and_kill("--writer-child")
+    _run_child_and_kill("--writer-child", title)
 
 
 def kill_migration_midway() -> None:
@@ -48,10 +48,10 @@ def kill_migration_midway() -> None:
     _run_child_and_kill("--migration-child")
 
 
-def _run_child_and_kill(flag: str) -> None:
+def _run_child_and_kill(flag: str, *arguments: str) -> None:
     """Start this file as a child with ``flag``, wait for ``ready``, then SIGKILL it."""
     child = subprocess.Popen(
-        [sys.executable, "-I", __file__, flag],
+        [sys.executable, "-I", __file__, flag, *arguments],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
@@ -78,7 +78,7 @@ def _pause() -> None:
     time.sleep(120)
 
 
-def _writer_child() -> None:
+def _writer_child(title: str) -> None:
     """Child side of ``kill_writer_mid_transaction``."""
     from tq.storage.configuration import ConfigurationFile
     from tq.storage.environment import Environment
@@ -93,7 +93,7 @@ def _writer_child() -> None:
         "CREATE TEMP TRIGGER pause_after_insert AFTER INSERT ON tasks "
         "BEGIN SELECT pause_here(); END"
     )
-    store.add("interrupted task", None, datetime.now(UTC))
+    store.add(title, None, datetime.now(UTC))
 
 
 def _migration_child() -> None:
@@ -130,6 +130,6 @@ def _migration_child() -> None:
 
 if __name__ == "__main__":
     if "--writer-child" in sys.argv:
-        _writer_child()
+        _writer_child(sys.argv[sys.argv.index("--writer-child") + 1])
     elif "--migration-child" in sys.argv:
         _migration_child()

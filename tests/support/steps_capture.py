@@ -3,7 +3,6 @@
 import os
 import re
 import shlex
-import sqlite3
 import threading
 from pathlib import Path
 
@@ -139,9 +138,18 @@ def _when_two_run_together(world: World) -> None:
         raise errors[0]
 
 
-@when(parsers.re(r"`tq add` is interrupted at any point before it prints its confirmation$"))
-def _when_interrupted(world: World) -> None:
-    crash_writer.kill_writer_mid_transaction()
+@given(parsers.re(r'one task "(?P<title>[^"]+)" is stored$'))
+def _given_one_task_stored(world: World, title: str) -> None:
+    assert world.run(["add", title]) == 0, world.stderr
+
+
+@when(
+    parsers.re(
+        r"`tq add (?P<title>\w+)` is killed while it writes the task, before it has finished$"
+    )
+)
+def _when_killed_while_writing(world: World, title: str) -> None:
+    crash_writer.kill_writer_mid_transaction(title)
 
 
 # --- Then: what was stored -------------------------------------------------
@@ -212,25 +220,27 @@ def _then_neither_failed(world: World) -> None:
     assert world.exit_codes == [0, 0]
 
 
-@then(parsers.re(r"the task database contains either the complete new task or no new task$"))
-def _then_complete_or_nothing(world: World) -> None:
-    if world.db_path.exists():
-        connection = sqlite3.connect(world.db_path)
-        try:
-            assert connection.execute("PRAGMA integrity_check").fetchone() == ("ok",)
-        finally:
-            connection.close()
-    tasks = world.tasks()
-    assert len(tasks) <= 1
-    for task in tasks:
-        assert str(task["title"]).strip()
-        assert task["created_utc"] is not None
+@then(
+    parsers.re(
+        r"`tq list` prints either only the line `(?P<only>[^`]+)`, or that line and the line "
+        r"`(?P<both>[^`]+)`$"
+    )
+)
+def _then_list_is_one_or_two_lines(world: World, only: str, both: str) -> None:
+    assert world.run(["list"]) == 0, world.stderr
+    lines = world.stdout.splitlines()
+    assert lines in ([only], [only, both]), lines
 
 
-@then(parsers.re(r"later `tq add` commands still work$"))
-def _then_later_adds_work(world: World) -> None:
-    assert world.run(["add", "after the crash"]) == 0
-    assert "after the crash" in [task["title"] for task in world.tasks()]
+@then(
+    parsers.re(
+        r"a following `tq add third` prints a line starting `(?P<start>[^`]+)` and exits with "
+        r"status 0$"
+    )
+)
+def _then_following_add_works(world: World, start: str) -> None:
+    assert world.run(["add", "third"]) == 0, world.stderr
+    assert any(line.startswith(start) for line in world.stdout.splitlines()), world.stdout
 
 
 @then(parsers.re(r"the data location is created and the task is stored$"))

@@ -214,6 +214,9 @@ rule 7), or "Reinstalls: none" (the user's choice, 2026-11-29, L-46).
    assumption recorded in the proposal.
    When the user leaves several changes to an unattended run, ask every one of those
    changes' questions in this first interview, since no later answer will come (L-53).
+   Before that interview, probe the product on a throwaway data directory (profile:
+   Running safely) for each question its behavior can answer, and ask only what it does
+   not answer (L-62).
 3. Write the proposal, delta specs, design and tasks (the `openspec-propose` workflow),
    writing scenarios as `spec-writing` describes. The `drafter` drafts them (Starting
    agents, L-61) from your decisions: the intent, the interview answers, each requirement

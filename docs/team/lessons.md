@@ -604,3 +604,12 @@ Format, checked by `tests/unit/test_team_docs.py`:
   - core: `.claude/skills/team-retro/SKILL.md` (step 1: the gathering goes to one agent)
   - core: `.claude/agents/drafter.md` (the drafter, an agent that drafts in place in its lane; ADR-34)
   - core: `scripts/team_lib/lead_measures.py` (the agent costs script's `measures`: the Lead's transcript measures for R-09)
+
+## L-62 Run the rest of wave 7 unattended, with a due grooming up to its plan brief
+- kind: user-correction
+- status: applied
+- since: 2026-12-04, the INTAKE of close-spec-review-findings-2
+- evidence: the user: "work on wave 7 except the last item (test sets) unattended. If any interview needed do it before work"; in one interview before the first change the user chose: the Lead passes G1 and G2 of close-spec-review-findings-2, show-red-import-error, trim-review-diff and warn-unread-transcripts and closes each, as under L-53; no spending cap; no push; a grooming that falls due during or after the run is run up to its plan brief, which stays the user's; close-spec-review-findings-2 needed no product question, since the findings were accepted as proposed at the spec review and probes on a throwaway data directory showed the product already behaves as each proposal says; the four changes are estimated at $20-43 and 70-155 min; to reproduce on a new project: as L-53, and probe the product before the interview so that its questions are only those the code does not answer; measure at R-09: cost and time against the estimates, questions that arose later and were decided by the Lead, and decisions the user reverses
+- applied in:
+  - core: `docs/team/roster.md` (Standing authorizations, the entry for the rest of wave 7)
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (PROPOSE step 2: the product probed before the first interview of an unattended run)

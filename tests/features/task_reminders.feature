@@ -84,6 +84,15 @@ Feature: Task reminders
     Then the task's `due` line appears in the output of exactly one of them
     And both commands exit with status 0
 
+  Scenario: Reminded at exactly its due time
+    Given the local date is Tuesday 24 November 2026
+    And the local time is now 08:00
+    And the user has added `tq add call mom --due today 09:00`
+    And the local time is now 09:00
+    When the user runs `tq watch --once`
+    Then the command prints the line `due #1  call mom  (Tue 24 Nov 09:00)`
+    And the command exits with status 0
+
   # Requirement: A rescheduled task is reminded at its new due time
 
   Scenario: A rescheduled task is reminded again

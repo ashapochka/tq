@@ -108,6 +108,13 @@ Feature: Due expressions
     And the command prints `tq: Today at 09:00 has already passed. Give a time, for example: tq add review --due today 17:00.`
     And exits with status 1
 
+  Scenario: Today at exactly the default time
+    Given the local time is 09:00
+    When the user runs `tq add review --due today`
+    Then no task is created
+    And the command prints `tq: Today at 09:00 has already passed. Give a time, for example: tq add review --due today 17:00.`
+    And exits with status 1
+
   Scenario: Today's weekday without a time after the default time
     Given the local date is Monday 23 November 2026
     And the local time is now 10:00
@@ -188,6 +195,11 @@ Feature: Due expressions
     Given the local time is 08:00
     When the user runs `tq add lunch --due noon`
     Then the task is created with a due time of today at 12:00
+
+  Scenario: Midnight as a word
+    Given the local time is 08:00
+    When the user runs `tq add backup --due midnight`
+    Then the task is created with a due time of tomorrow at 00:00
 
   Scenario: Bare hour rejected
     When the user runs `tq add call --due 9`

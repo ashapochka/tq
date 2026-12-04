@@ -44,14 +44,22 @@ Feature: Task storage
   # Requirement: A stored task survives interrupts and crashes
 
   Scenario: Command interrupted during add
-    When `tq add` is interrupted at any point before it prints its confirmation
-    Then the task database contains either the complete new task or no new task
-    And later `tq add` commands still work
+    Given one task "first" is stored
+    When `tq add second` is killed while it writes the task, before it has finished
+    Then `tq list` prints either only the line `#1  -  -  first`, or that line and the line `#2  -  -  second`
+    And a following `tq add third` prints a line starting `added #` and exits with status 0
 
   Scenario: Two terminals add at the same time
     When two `tq add` commands run at the same moment in different terminals
     Then both tasks are stored with different IDs
     And neither command fails because of the other
+
+  # Requirement: A changing command waits up to five seconds for a writer
+
+  Scenario: Database busy for a moment
+    Given another program holds a write lock on the task database and releases it after about one second
+    When the user runs `tq add call dentist`
+    Then the command prints `added #1  call dentist` and exits with status 0
 
   # Requirement: Which commands create the data location
 

@@ -151,6 +151,11 @@ Feature: Task capture
     Then no task is created
     And the command prints an error mentioning the `--` separator and exits with status 1
 
+  Scenario: Due option without a value refused by add
+    When the user runs each of `tq add call --due`, `tq add call --due -p high` and `tq add --due -- call`
+    Then each command prints a usage error and exits with status 2
+    And `tq list` prints `No tasks.`
+
   # Requirement: Confirmation names the interpreted due time
 
   Scenario: Weekday and date shown

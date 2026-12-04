@@ -37,6 +37,7 @@ class Surroundings:
     """What a scenario broke, so it can be checked and put right afterwards."""
 
     lock: sqlite3.Connection | None = None
+    timer: threading.Timer | None = None  # releases the lock soon, in "busy for a moment"
     read_only: list[Path] = field(default_factory=list)
     file_before: bytes | None = None  # the database file as the scenario left it, for "unchanged"
     folder_files: dict[str, bytes] = field(default_factory=dict)  # a folder's files, same use
@@ -47,6 +48,8 @@ def surroundings() -> Iterator[Surroundings]:
     """Break things for one scenario; always release the lock and restore permissions."""
     state = Surroundings()
     yield state
+    if state.timer is not None:
+        state.timer.join()
     if state.lock is not None:
         state.lock.close()
     for folder in state.read_only:
@@ -220,6 +223,21 @@ def _given_no_permission(world: World, surroundings: Surroundings) -> None:
 def _given_lock_held(world: World, surroundings: Surroundings) -> None:
     assert world.run(["list"]) == 0, world.stderr
     surroundings.lock = take_write_lock(world)
+
+
+@given(
+    parsers.re(
+        r"another program holds a write lock on the task database and releases it after about "
+        r"one second$"
+    )
+)
+def _given_lock_released_soon(world: World, surroundings: Surroundings) -> None:
+    # The configured 5 s timeout stays; the timer releases the lock after 0.3 s, far inside it.
+    assert world.run(["list"]) == 0, world.stderr
+    lock = take_write_lock(world, shorten_timeout=False, release_from_timer=True)
+    surroundings.lock = lock
+    surroundings.timer = threading.Timer(0.3, lock.execute, ["ROLLBACK"])
+    surroundings.timer.start()
 
 
 @given(parsers.re(r"20 000 active tasks, more than a pipe can hold$"))
@@ -398,11 +416,21 @@ def _when_list_reader_goes_away(world: World) -> None:
 
 @when(
     parsers.re(
-        r"the user runs `tq (?P<words>(?:done|undo|rm|restore|purge --yes) [\d ]+)` and the "
+        r"the user runs `tq (?P<words>(?:done|undo|rm|restore|dup|purge --yes) [\d ]+)` and the "
         r"program reading its output has already closed the pipe$"
     )
 )
 def _when_ids_reader_gone(world: World, words: str) -> None:
+    _run_into_pipe(world, words.split(), read_first_line=False)
+
+
+@when(
+    parsers.re(
+        r"the user runs `tq (?P<words>\d+ --due \+1h)` and the "
+        r"program reading its output has already closed the pipe$"
+    )
+)
+def _when_due_reader_gone(world: World, words: str) -> None:
     _run_into_pipe(world, words.split(), read_first_line=False)
 
 

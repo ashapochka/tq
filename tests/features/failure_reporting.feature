@@ -103,6 +103,22 @@ Feature: Failure reporting
     And the command exits with status 141
     And `tq list --bin` prints `Nothing in the bin.`
 
+  Scenario: Reader of dup output goes away
+    Given the user has added `tq add first`
+    When the user runs `tq dup 1` and the program reading its output has already closed the pipe
+    Then nothing is written to standard error
+    And the command exits with status 141
+    And `tq list` prints the lines `#1  -  -  first` and `#2  -  -  first`
+
+  Scenario: Reader of reschedule output goes away
+    Given the local date is Tuesday 24 November 2026
+    And the local time is now 08:00
+    And the user has added `tq add call`
+    When the user runs `tq 1 --due +1h` and the program reading its output has already closed the pipe
+    Then nothing is written to standard error
+    And the command exits with status 141
+    And `tq list` prints the line `#1  -  Tue 24 Nov 09:00  call`
+
   # Requirement: Mistakes in an add command are reported before the database is used
 
   Scenario: Empty title reported although the database is unusable

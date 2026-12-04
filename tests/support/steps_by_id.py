@@ -127,11 +127,14 @@ def _then_each_prints_line(each_command: list[CommandRun], line: str) -> None:
         assert run.stdout == line + "\n", run
 
 
-@then(parsers.re(r"each prints a usage error and exits with status 2$"))
+@then(parsers.re(r"each (?:command )?prints a usage error and exits with status 2$"))
 def _then_each_usage_error(each_command: list[CommandRun]) -> None:
     for run in each_command:
         assert run.code == 2, run
-        assert "usage" in run.stderr.lower(), run
+        # A command name (add, dup) has its own parser; a task ID uses the top-level one.
+        name = next(word for word in run.words if word != "tq")
+        prefix = "usage: tq" + (f" {name}" if name.isalpha() else "")
+        assert run.stderr.startswith(prefix), run
         assert run.stdout == "", run
 
 

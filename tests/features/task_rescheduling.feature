@@ -98,3 +98,21 @@ Feature: Reschedule tasks
     Then standard error is the line `tq: There is no task #7.`
     And the command exits with status 1
     And `tq list` prints exactly the line `#1  -  -  first`
+
+  Scenario: Task in the bin refused by reschedule before a done task
+    Given the user has added `tq add first`, then `tq add second`
+    And the user has run `tq rm 1`
+    And the user has run `tq done 2`
+    When the user runs `tq 2 1 --due +1h`
+    Then standard error is the line `tq: Task #1 is in the bin; restore it first with: tq restore 1`
+    And the command exits with status 1
+    And `tq list` prints `No tasks.`
+    And `tq list --bin` prints a line starting `#1`
+
+  Scenario: Unknown ID refused by reschedule before a task in the bin
+    Given the user has added `tq add first`
+    And the user has run `tq rm 1`
+    When the user runs `tq 1 7 --due +1h`
+    Then standard error is the line `tq: There is no task #7.`
+    And the command exits with status 1
+    And `tq list --bin` prints a line starting `#1`

@@ -69,7 +69,7 @@ put the spec review's findings first (the product comes first, L-46).
 |---|---|---|---|---|---|---|---|
 | 30 | delegate-lead-drafting | B-128 | done (2026-12-04, af925a7) | large | 20-38 | 45-100 | A drafter on sonnet, a fourth maker fenced to the change folders and the planning records (ADR-34), for the Lead's reading, PROPOSE drafts, acceptance-report sections and CLOSE bookkeeping, and the retro's transcript measures as a script (L-61; the Lead's share toward 50%) |
 | 31 | decide-engine-level-2 | B-73 | done (2026-12-04, 0d59c7a) | medium | 10-20 | 30-60 | A spike (three headless `claude -p --agent` runs and one Claude Code workflow) and a decision on ADR-23's level 2: an engine that also starts the agents, the Lead still confirming red |
-| 37 | close-spec-review-findings-2 | B-131 | next | medium | 12-26 | 30-75 | The 12 accepted findings of the whole-spec review of 2026-12-04: failure-reporting's Purpose, `dup` and rescheduling under a closed pipe, `add --due` with no value, the task ID form's odd IDs, the 09:00 edge, the busy-database wait, a testable interrupted add, the reminder instant, the bin-before-done order, schema wording, one term for the due expression, and `midnight`; spec text, scenarios and tests (code only where a probe shows it differs) |
+| 37 | close-spec-review-findings-2 | B-131 | in progress (2026-12-04) | medium | 12-26 | 30-75 | The 12 accepted findings of the whole-spec review of 2026-12-04: failure-reporting's Purpose, `dup` and rescheduling under a closed pipe, `add --due` with no value, the task ID form's odd IDs, the 09:00 edge, the busy-database wait, a testable interrupted add, the reminder instant, the bin-before-done order, schema wording, one term for the due expression, and `midnight`; spec text, scenarios and tests (code only where a probe shows it differs) |
 | 32 | show-red-import-error | B-122 | planned | small | 2-5 | 10-20 | Light lane: the red verdict shows the import error of a module that fails at import |
 | 33 | trim-review-diff | B-127 | planned | small | 3-6 | 15-30 | Light lane: the review diff leaves out the notebooks' outputs, so a code review of a notebook change reads its code, not its charts |
 | 38 | warn-unread-transcripts | B-130 | planned | small | 3-6 | 15-30 | Light lane: harvest prints a warning per transcript it does not read (a workflow's agents under `subagents/workflows/`, a headless `claude -p --agent` session), with a fixture test each; the devops engineer's lane |
@@ -101,7 +101,8 @@ repository is published after the core is separated, so the published tree shows
 
 ## Not yet placed
 
-None: B-130 and B-131 are placed, B-132 is parked.
+- B-133 (a spec-review report can name a change whose name ends in a number), added at close-spec-review-findings-2's BUILD.
+- B-134 (the QA runner sets the clock to an exact instant), added at close-spec-review-findings-2's VERIFY (QA).
 
 ## Changes to this plan
 

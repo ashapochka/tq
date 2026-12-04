@@ -174,4 +174,23 @@ check-hook-startup, polish-task-id-form and split-due-expressions:
   made for you` with the recommendation taken and why; any other question stops the run as
   an escalation does.
 
+Approved by the user on 2026-12-04, for the rest of wave 7 but split-test-sets (L-62):
+close-spec-review-findings-2, show-red-import-error, trim-review-diff and
+warn-unread-transcripts:
+
+- The two wave-4 rules above apply to these four changes, with `Accepted by the Lead under
+  L-62.` as the last line of `acceptance.md` (the three light-lane fixes need no report:
+  their commit messages name L-62 and end with a `Decisions made for you:` list, `none`
+  when empty). No spending cap.
+- A grooming that falls due during the run (3 or more items under "Not yet placed") waits
+  until the fourth change is committed (warn-unread-transcripts' light-lane commit). Then
+  the Lead runs one `harvest` and reports the four changes' cost and time against their
+  estimates (close-spec-review-findings-2 with `report --change`, the three light-lane
+  fixes with `work --item` for B-122, B-127 and B-130): in the grooming's plan brief when
+  a grooming is due, which the Lead runs up to that brief and stops (the plan brief is the
+  user's); otherwise in a closing notice, and stops.
+- At PROPOSE the Lead does not interview: the interview of 2026-12-04 (L-62's evidence)
+  goes into close-spec-review-findings-2's design under "Interview". A question that arises
+  later is handled as for the rest of wave 3 above.
+
 Push stays on request only.

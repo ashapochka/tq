@@ -153,6 +153,36 @@ def test_a_lock_held_past_the_real_timeout(tq: Run, folder: Path) -> None:
     assert "call dentist" not in tq("list").stdout
 
 
+HOLD_LOCK_ONE_SECOND = """
+import sqlite3, sys, time
+lock = sqlite3.connect(sys.argv[1], isolation_level=None)
+lock.execute("BEGIN IMMEDIATE")
+print("locked", flush=True)
+time.sleep(1.0)
+lock.execute("ROLLBACK")
+"""
+
+
+def test_a_lock_held_for_a_moment_is_waited_for(tq: Run, folder: Path) -> None:
+    assert tq("add", "existing").returncode == 0
+    holder = subprocess.Popen(
+        [sys.executable, "-c", HOLD_LOCK_ONE_SECOND, str(folder / SETTINGS.database_file)],
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        assert holder.stdout is not None
+        assert holder.stdout.readline().strip() == "locked"
+        result = tq("add", "call dentist")
+    finally:
+        holder.wait(timeout=15)
+        if holder.stdout is not None:
+            holder.stdout.close()
+    assert (result.returncode, result.stderr) == (0, "")
+    assert result.stdout.strip() == "added #2  call dentist"
+    assert "call dentist" in tq("list").stdout
+
+
 def test_a_closed_pipe_ends_quietly(
     tq_executable: Path, tq_env: dict[str, str], folder: Path
 ) -> None:

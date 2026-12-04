@@ -24,6 +24,22 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
+### B-134 The QA runner sets the clock to an exact instant
+- kind: tooling
+- trigger: the next change whose scenarios turn on an exact local time (a default time, a reminder at its due instant, a day boundary), or the next change to `scripts/qa_lib/clock_shim.py`, whichever comes first
+- estimate: small, $4-8, 20-40 min; an absolute clock directive (for example `@clock 2026-11-24 09:00`) beside `@advance N` in the fake-clock shim and `qa/README.md`, with its runner tests; a devops-engineer fix like speed-up-qa's shim (ADR-28)
+- origin: close-spec-review-findings-2, VERIFY (QA run R-46, observation 1, medium), 2026-12-04
+- why: `@advance N` only moves forward from the real time, so the QA engineer could not pin `today` refused at exactly 09:00, `midnight` read at 08:00, or `watch --once` at exactly a due time on the installed command; those rules are covered by the behavior tests only
+- added: 2026-12-04
+
+### B-133 A spec-review report can name a change whose name ends in a number
+- kind: tooling
+- trigger: the next change whose name ends in `-<number>` gets a spec review, or the change separate-team-core (it moves the record formats into the core), whichever comes first
+- estimate: small, $2-5, 10-20 min; a report-number suffix that cannot be part of a change name (for example `-r2`), in `tests/unit/test_spec_review_records.py`'s `REPORT_NAME` and the spec-review command's step 4, with the existing reports renamed if any uses the old suffix
+- origin: close-spec-review-findings-2, BUILD (the gate), 2026-12-04
+- why: the report-name rule reads a trailing `-2` as the second report of a day, so `2026-12-04-close-spec-review-findings-2.md` had to be titled with the scope `close-spec-review-findings`; its `run:` line still names the real change
+- added: 2026-12-04
+
 ### B-45 Separate the team core's tools and formats from this project's team records, with one description of the repository's structure
 - kind: decision
 - trigger: the change separate-team-core (wave 8 of the grooming plan of 2026-12-03), or the first copy of the team core to another project, or packaging it as a plugin, whichever comes first
