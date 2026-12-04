@@ -32,14 +32,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: ADR-17 puts per-project records in the core (the cost ledger, the work records, `.retro`, the retro log) and says the core is copied unchanged, so a copy would bring this project's runs and retros along; the retro log already names the product, and the project-term check covers only agents, skills and (from ADR-20) the lessons record; decide which `docs/team` files are copied and which start empty, in a record that names the ADR-17 sentence it changes; merged from B-40 (One place to describe the repository's structure: merge the profile's paths with `STRUCTURE.md`): `docs/team/profile.md` (Paths, Scripts) and `STRUCTURE.md` both describe where things live, so every new file is described twice and they can drift (add-work-records had to add the work records and the cost script to both); the user likes the `STRUCTURE.md` format and wants one source; keep ADR-17's split: the reusable team core names no project facts and reads them through the profile, so the merged source must still give the agents named keys (source, tests, specs, user-visible text, guard and gate scripts, scripts by role) that `tests/unit/test_team_profile.py` and the maker guard can check; options include the profile pointing into `STRUCTURE.md` by named anchors, `STRUCTURE.md` carrying the named keys itself and the profile keeping only product, gates and safety, or one generated from the other; decide with `/architect decide` (it changes ADR-17's adapter), then fold the test of each into one
 - added: 2026-11-27
 
-### B-73 Decide level 2 of ADR-23: an engine that also starts agents headlessly
-- kind: decision
-- trigger: the change decide-engine-level-2 (wave 7 of the grooming plan of 2026-12-03), or parked at the grooming after R-06 (L-49; its R-06 condition fired: 7.7 to 21 scripted Lead calls per task group, VERIFY included); comes back at retro R-07 if the Lead's share of the cost is still above 65%, whichever comes first
-- estimate: medium, $8-16, 20-45 min; a spike and a decision, like choose-workflow-engine
-- origin: choose-workflow-engine (ADR-23, deferred), 2026-11-28
-- why: starting makers with `claude -p --agent <maker> --output-format json` and chaining a phase would save about 4 to 6 more Lead calls per change (the stack evaluator's estimate, about $0.25 to $0.6), but harvest counts a headless session as a Lead session (`scripts/team_lib/transcripts.py`), permission prompts become denials, and that frontmatter hooks fire under `--agent` rests on one source; spike first on a throwaway branch and data directory (`--max-budget-usd 1`, a trivial task that also tries one write outside its lane): does the hook deny it, do `effort` and `skills` apply, is `total_cost_usd` present, where does the transcript land; then record how the Lead's red confirmation (ADR-19), the time boxes (L-40) and the risk of a maker running outside the Lead's view carry over
-- added: 2026-11-28
-
 ### B-98 Area test sets in the `green` task, with a full gate at VERIFY (ADR-26 step 2)
 - kind: tooling
 - trigger: the change split-test-sets (wave 7 of the grooming plan of 2026-12-03), or parked at speed-up-test-suite (L-49); comes back when the gate's pytest line is above 30 s as the median of 3 runs, or a time box overruns on the gate (ADR-26, decision 3), whichever comes first
@@ -137,6 +129,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-04
 
 ## Done
+
+### B-73 Decide level 2 of ADR-23: an engine that also starts agents headlessly
+- kind: decision
+- trigger: the change decide-engine-level-2 (wave 7 of the grooming plan of 2026-12-03), or parked at the grooming after R-06 (L-49; its R-06 condition fired: 7.7 to 21 scripted Lead calls per task group, VERIFY included); comes back at retro R-07 if the Lead's share of the cost is still above 65%, whichever comes first
+- estimate: medium, $8-16, 20-45 min; a spike and a decision, like choose-workflow-engine
+- origin: choose-workflow-engine (ADR-23, deferred), 2026-11-28
+- why: starting makers with `claude -p --agent <maker> --output-format json` and chaining a phase would save about 4 to 6 more Lead calls per change (the stack evaluator's estimate, about $0.25 to $0.6), but harvest counts a headless session as a Lead session (`scripts/team_lib/transcripts.py`), permission prompts become denials, and that frontmatter hooks fire under `--agent` rests on one source; spike first on a throwaway branch and data directory (`--max-budget-usd 1`, a trivial task that also tries one write outside its lane): does the hook deny it, do `effort` and `skills` apply, is `total_cost_usd` present, where does the transcript land; then record how the Lead's red confirmation (ADR-19), the time boxes (L-40) and the risk of a maker running outside the Lead's view carry over; the outcome is ADR-35: level 2 stays deferred, its comeback is B-129
+- added: 2026-11-28
+- closed: change decide-engine-level-2
+- commits: 0d59c7ae00ae948dac8e42f0bcdfa3b7e37860a5
+- date: 2026-12-04
 
 ### B-128 Delegate the Lead's drafting and bookkeeping to a drafting agent
 - kind: tooling

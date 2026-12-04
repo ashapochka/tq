@@ -57,3 +57,4 @@ estimate either.
 | 2026-12-03-notebook-analytics | 2026-12-03 | large | 4 | 70 | 28-48 | 36.72 | 60-130 | 95 |
 | 2026-12-03-add-team-kpis | 2026-12-03 | large | 3 | 51 | 18-34 | 28.16 | 45-95 | 90 |
 | 2026-12-04-delegate-lead-drafting | 2026-12-04 | large | 3 | 40 | 20-38 | 26.40 | 45-100 | 40 |
+| 2026-12-04-decide-engine-level-2 | 2026-12-04 | medium | 3 | 11 | 10-20 | 7.87 | 30-60 | 17 |

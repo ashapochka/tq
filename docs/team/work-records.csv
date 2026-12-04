@@ -629,6 +629,8 @@ a4bcadff22f4ad538,2026-12-04,delegate-lead-drafting,drafter,B-128,,,BACKLOG.md P
 a5f7d5c9a9ed0fc09,2026-12-04,decide-engine-level-2,code-reviewer,B-73,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
 a6852f60eb88c1acc,2026-12-04,delegate-lead-drafting,test-engineer,B-128,,,tests/unit/team/test_lead_measures.py,yes
 a69faca8c83b632f8,2026-12-04,decide-engine-level-2,code-reviewer,B-73,,F-01:major F-02:minor F-03:minor,,yes
+aa4d4f3deb6846f1b,2026-12-04,decide-engine-level-2,drafter,B-73,,,openspec/changes/decide-engine-level-2/acceptance.md,yes
+aaaf03f2dbb590455,2026-12-04,decide-engine-level-2,drafter,B-73,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
 acf1ebae18b38249c,2026-12-04,delegate-lead-drafting,prompt-auditor,B-128,,F-01:minor,,yes
 af0744363fb9a3c03,2026-12-04,decide-engine-level-2,drafter,B-73,2.2,,BACKLOG.md PLAN.md openspec/changes/decide-engine-level-2/design.md openspec/changes/decide-engine-level-2/proposal.md openspec/changes/decide-engine-level-2/tasks.md,yes
 af59a71003811e18a,2026-12-04,decide-engine-level-2,drafter,B-73,,,BACKLOG.md PLAN.md,yes
