@@ -353,7 +353,40 @@ says `without a commit` in its mitigation and needs no commits line.
 - impact: low
 - since: 2026-12-03, add-team-kpis
 - statement: If the team steers by KPIs computed from approximate records (Lead calls attributed by the latest `[name]` prefix, the Lead's share by archive day, one time box per role), then a KPI reads met or not met for the wrong reason and a retro places a fix on a false signal, against QS-09 and QS-10 for the user who pays for the team.
-- mitigation: reduce: the KPI record (`docs/team/kpis.md`) states each measure's approximation; a retro reads a KPI not met against the acceptance reports before it places a fix (`team-retro`)
+- mitigation: reduce: the KPI record (`docs/team/kpis.md`) states each measure's approximation; a retro reads a KPI not met against the acceptance reports before it places a fix (`team-retro`); `measures` skips the transcript lines it cannot read, with fixture tests (delegate-lead-drafting)
 - owner: Lead
 - review: at every retro
 - links: QS-09, QS-10, QS-11, B-117, B-124
+
+## RK-32 A drafted delta spec changes the contract the Lead decided
+- status: open
+- likelihood: medium
+- impact: medium
+- since: 2026-12-03, delegate-lead-drafting
+- statement: If the drafter adds, drops or weakens a requirement or scenario that the Lead's brief did not decide, and the Lead's diff review misses it, then G1 approves a contract nobody chose, against the specs-first constraint for the user who approves it.
+- mitigation: reduce: the Lead's brief lists the requirement and scenario names, and the Lead checks that the delta's names equal it (ADR-34 rule 4); the spec reviewer runs on every delta before its tests; G1 shows the scenario list
+- owner: Lead
+- review: at R-09, and at the first spec-review finding or G1 correction traced to drafted text
+- links: QS-10, ADR-34, ADR-19, B-128
+
+## RK-33 The Lead's share does not fall because briefing and review replace drafting
+- status: open
+- likelihood: medium
+- impact: low
+- since: 2026-12-03, delegate-lead-drafting
+- statement: If the Lead's briefs carry most of the text and its reviews re-read whole files, then drafter runs add cost without cutting the Lead's calls, and the lead-share KPI stays near 70%, against QS-10 for the user who pays for the team.
+- mitigation: reduce: briefs give decisions, not text (ADR-34 rule 3); the Lead reviews one diff since a snapshot (rule 4); R-09 measures L-61 (the Lead's share, its calls per change, the share of its calls that read or search) against R-08
+- owner: Lead
+- review: at R-09
+- links: QS-10, ADR-34, B-128, B-125
+
+## RK-34 A drafter run overlaps a run that reads or guards its files
+- status: open
+- likelihood: low
+- impact: medium
+- since: 2026-12-03, delegate-lead-drafting
+- statement: If the Lead starts a drafter run while a maker, a gate run or a QA pass runs, then a half-written record turns that run's gate red, or a fingerprint restore wipes the drafter's work, against QS-09 for the user who waits on the change.
+- mitigation: avoid: ADR-34 rule 5 keeps drafter runs apart from maker runs, gate runs and QA passes; the makers' fingerprints keep guarding the draft lane, so an overlap shows as a fingerprint difference, not as a silent write
+- owner: Lead
+- review: at the first maker gate failure traced to a draft-lane file, and at R-09
+- links: QS-09, ADR-34, ADR-19

@@ -181,5 +181,8 @@ Out of reach:
   - `test_guard_ops.py` and `test_guard_makers.py`: the modes and commands (rule 2).
 - **Notes in older records:** ADR-19's Consequences say that rules 1, 2, 4, 7 and 8 are
   amended by this record. ADR-23's Consequences say that rule 3 is amended by it.
+- **2026-12-03 (delegate-lead-drafting, ADR-34):** rules 1 and 2 are amended by ADR-34: a
+  fourth maker, the drafter, and its two guard modes. The makers' fingerprints (rules 5
+  and 6) are unchanged and keep guarding the draft lane.
 - **Deferred:** none. If rule 5 finds an unnamed check-script edit in a run, the next retro
   weighs returning the check scripts to the Lead (the third option above).

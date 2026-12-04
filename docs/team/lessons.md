@@ -602,3 +602,5 @@ Format, checked by `tests/unit/test_team_docs.py`:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting agents: work in parallel)
   - core: `.claude/skills/change-lifecycle/SKILL.md` (PROPOSE step 1: a wider question)
   - core: `.claude/skills/team-retro/SKILL.md` (step 1: the gathering goes to one agent)
+  - core: `.claude/agents/drafter.md` (the drafter, an agent that drafts in place in its lane; ADR-34)
+  - core: `scripts/team_lib/lead_measures.py` (the agent costs script's `measures`: the Lead's transcript measures for R-09)

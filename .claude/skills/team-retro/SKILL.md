@@ -16,20 +16,22 @@ Rituals), or when the user asks.
 
 ## Steps
 
-1. Gather through one general-purpose agent on sonnet / medium (`change-lifecycle`,
-   Starting agents, L-61); do not run this step's commands yourself. Its brief: run the
+1. Run the commands that write records yourself first: harvest with the agent costs
+   script (profile: Scripts), the suite times script's `tests` and then `qa`, and the
+   notebook runner (ADR-33). Then gather through the `drafter` (`change-lifecycle`,
+   Starting agents, L-61). Its brief: run the
    commands below in order, and return, with the source of each figure, the per-agent tables
    of `report` and of `work` (step 2), each role's run minutes and its time-box overruns
    with their causes (step 2), per agent the findings accepted and dismissed and each
    possible escape, quoted, from the `acceptance.md` of each change since the last retro
    (step 2), the KPI and
    outlier tables, the kernel tests' sum (below), the skill line counts (step 5), and each
-   due trial's measure from the session transcripts (step 4). You read the notebook's charts
-   and judge the figures. The commands: harvest with the agent costs script (profile:
-   Scripts), then `report --since <date of last retro>` and `work --since <same date>`.
-   Ledger dates are UTC days; a run is dated by its last response. Then refresh the
-   analytics (ADR-33): the suite times script's `tests` and then `qa`, then the notebook
-   runner (profile: Scripts). You read the notebook's charts for the steps below; step 6
+   due trial's measure from the session transcripts (step 4) and the `measures` table. You read the notebook's charts
+   and judge the figures. The commands: `report --since <date of last retro>` and `work --since <same date>` of the
+   agent costs script (profile: Scripts). Then `measures --since <date of last retro>`
+   for the trials' transcript measures: the Lead's waits, silent stretches and stale
+   timers, and its calls and read share.
+   Ledger dates are UTC days; a run is dated by its last response. The agent reads the records your refresh wrote (ADR-33). You read the notebook's charts for the steps below; step 6
    commits what this step wrote. The agent sums the kernel tests' rows in the test times record (profile: Paths): a
    growth of more than 5 s over the sum in the last retro-log entry goes to the user
    (ADR-33, RK-29); without an earlier sum, the baseline is RK-29's (27.0 s at
@@ -61,10 +63,12 @@ Rituals), or when the user asks.
    last retro's (none at the first) and record the counts in the retro-log entry; a skill
    whose growth raised its loaders' cost per run is split by kind of work, and the split's
    diff is prompt-audited like step 4's (RK-25).
-6. Append `## R-nn YYYY-MM-DD | changes: <names> | rows: <n>` to `docs/team/retro-log.md`
+6. Have the `drafter` append `## R-nn YYYY-MM-DD | changes: <names> | rows: <n>` to
+   `docs/team/retro-log.md`
    with the table, the KPI table as the notebook shows it (the output's Markdown), the outliers reviewed with the
-   backlog items placed (step 2), the kernel tests' sum (step 1) and the changes made, add the covered
-   archives to `docs/team/.retro`, and report the tier changes in the next G2. Commit the
+   backlog items placed (step 2), the kernel tests' sum (step 1) and the changes made. Add the covered
+   archives to `docs/team/.retro` yourself (outside its lane), and report the tier changes in
+   the next G2. Commit the
    retro-log entry, `.retro`, the lessons record, the roster, the KPI record when step 2
    changed a time box, the records and the notebook step 1 wrote (profile: Paths) and every agent and skill file the retro changed together,
    after the audit fixes of steps 4 and 5.

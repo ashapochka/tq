@@ -157,3 +157,8 @@ procedure) and does not make the hooks a security boundary.
   engineer writes `scripts/` except the guard scripts, plus `pyproject.toml` and
   `uv.lock`. The check scripts are in the devops lane and watched at G2. The Lead keeps
   the guard scripts.
+- **2026-12-03 (delegate-lead-drafting, ADR-34):** rules 1 and 2 are amended by ADR-34.
+  There are four makers: the drafter writes the change folders (not the archive) and the
+  backlog, plan, estimates and retro-log files, in its own lane and guard
+  (`scripts/guard_draft.py`). The Lead no longer writes every spec edit itself: it
+  decides them and is accountable for them.

@@ -2,11 +2,14 @@
 
 A tree is built without touching the real index: ``git add -A`` (which honors
 ``.gitignore``) runs against a temporary index file, then ``git write-tree`` names what
-it holds, new files included. ``openspec/changes`` is left out of every diff.
+it holds, new files included. ``openspec/changes`` is left out of every diff unless
+``--with-changes`` is given; the snapshot is the same either way.
 
 Usage (the project is the current directory):
-    uv run python scripts/review_diff.py full  <base> <out> <snapshot> [-- <path>...]
-    uv run python scripts/review_diff.py since <snapshot> <out> [-- <path>...]
+    uv run python scripts/review_diff.py full  <base> <out> <snapshot>
+        [--with-changes] [-- <path>...]
+    uv run python scripts/review_diff.py since <snapshot> <out>
+        [--with-changes] [-- <path>...]
 
 ``full`` writes the diff from ``<base>`` to the working tree to ``<out>`` and the tree id
 to ``<snapshot>``. ``since`` writes only what changed after that tree to ``<out>``; it
@@ -58,16 +61,23 @@ def snapshot_tree(project: Path) -> str:
         return git(project, "write-tree", env=env).strip()
 
 
-def pathspec(paths: Sequence[str]) -> tuple[str, ...]:
-    """Return git's pathspec: the paths (the whole tree if none), less ``openspec/changes``."""
-    return ("--", *(paths or (".",)), ":!openspec/changes")
+def pathspec(paths: Sequence[str], with_changes: bool = False) -> tuple[str, ...]:
+    """Return git's pathspec: the paths (the whole tree if none), less ``openspec/changes``
+    unless ``with_changes``."""
+    left_out = () if with_changes else (":!openspec/changes",)
+    return ("--", *(paths or (".",)), *left_out)
 
 
 def write_diff(
-    project: Path, old: str, new: str, out: Path, paths: Sequence[str] = ()
+    project: Path,
+    old: str,
+    new: str,
+    out: Path,
+    paths: Sequence[str] = (),
+    with_changes: bool = False,
 ) -> tuple[int, int, int]:
     """Write the diff from ``old`` to ``new``; return (files, added, deleted)."""
-    spec = pathspec(paths)
+    spec = pathspec(paths, with_changes)
     out.write_text(git(project, "diff", old, new, *spec), encoding="utf-8")
     files = added = deleted = 0
     for line in git(project, "diff", "--numstat", old, new, *spec).splitlines():
@@ -90,11 +100,12 @@ def saved_tree(snapshot: Path) -> str:
 def run(args: argparse.Namespace, project: Path) -> None:
     if args.mode == "full":
         new = snapshot_tree(project)
-        counts = write_diff(project, args.base, new, args.out, args.paths)
+        counts = write_diff(project, args.base, new, args.out, args.paths, args.with_changes)
         args.snapshot.write_text(new + "\n", encoding="utf-8")
     else:
         old = saved_tree(args.snapshot)
-        counts = write_diff(project, old, snapshot_tree(project), args.out, args.paths)
+        new = snapshot_tree(project)
+        counts = write_diff(project, old, new, args.out, args.paths, args.with_changes)
     print(f"wrote {args.out}: {counts[0]} files, +{counts[1]} -{counts[2]}")
 
 
@@ -109,6 +120,9 @@ def parse(argv: Sequence[str] | None) -> argparse.Namespace:
     since.add_argument("snapshot", type=Path)
     since.add_argument("out", type=Path)
     for mode in (full, since):
+        mode.add_argument(
+            "--with-changes", action="store_true", help="keep openspec/changes in the diff"
+        )
         mode.add_argument("paths", nargs="*", metavar="path", help="limit the diff to these paths")
     return parser.parse_args(argv)
 

@@ -283,6 +283,43 @@ def test_the_script_answers_allow_and_deny_for_ops_bash() -> None:
     assert denied["permissionDecisionReason"].startswith("The devops engineer may only run")
 
 
+def test_the_script_answers_allow_and_deny_for_draft_write() -> None:
+    target = str(PROJECT / "openspec" / "changes" / "x" / "proposal.md")
+    archive = str(PROJECT / "openspec" / "changes" / "archive" / "x.md")
+    allowed = output_of(run_script("draft-write", json.dumps(write(target))))
+    denied = output_of(run_script("draft-write", json.dumps(write(archive))))
+    assert allowed["permissionDecision"] == "allow"
+    assert denied["permissionDecision"] == "deny"
+    assert denied["permissionDecisionReason"].startswith("The drafter may only write")
+
+
+def test_the_script_answers_allow_and_deny_for_draft_bash() -> None:
+    allowed = output_of(run_script("draft-bash", json.dumps(bash("openspec list --json"))))
+    denied = output_of(run_script("draft-bash", json.dumps(bash("openspec archive x"))))
+    assert allowed["permissionDecision"] == "allow"
+    assert denied["permissionDecision"] == "deny"
+    assert denied["permissionDecisionReason"].startswith("The drafter may only run")
+
+
+def test_decide_routes_the_draft_modes() -> None:
+    assert decide("draft-bash", bash("git status"), PROJECT).kind == "allow"
+    deny = decide("draft-bash", bash("tq list"), PROJECT)
+    assert deny.kind == "deny"
+    assert deny.reason.startswith("The drafter may only run")
+    assert decide("draft-write", write(str(PROJECT / "PLAN.md")), PROJECT).kind == "allow"
+    assert decide("draft-write", write(str(PROJECT / "README.md")), PROJECT).kind == "deny"
+
+
+@pytest.mark.parametrize("mode", ["draft-write", "draft-bash"])
+@pytest.mark.parametrize("payload", [[1, 2], {"tool_input": 5}])
+def test_a_payload_of_the_wrong_shape_is_denied_in_the_draft_modes(
+    mode: str, payload: object
+) -> None:
+    decision = decide(mode, payload, PROJECT)
+    assert decision.kind == "deny"
+    assert decision.reason.startswith("The drafter may only")
+
+
 def test_decide_routes_the_ops_modes() -> None:
     assert decide("ops-bash", bash("ps aux"), PROJECT).kind == "allow"
     assert decide("ops-bash", bash("tq list"), PROJECT).kind == "deny"

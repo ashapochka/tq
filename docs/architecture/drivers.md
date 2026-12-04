@@ -189,6 +189,17 @@ has not been confirmed says "assumed".
 - rating: M/M
 - origin: build-notifier (the architect's F-04 at its `/architect decide`; accepted at its G2, 2026-12-02)
 
+### QS-14 The Lead's share of the team's cost stays at or under half
+- attribute: team turnaround
+- source: the user
+- stimulus: a retro window closes
+- artifact: the Lead's session and what it delegates (ADR-34)
+- environment: a window of changes run by the Lead with its makers, checkers and the drafter
+- response: the lead-share KPI is computed from the cost ledger (`docs/team/kpis.md`)
+- measure: at or under 50% of the window's cost (the user's target at the grooming after R-08, B-125); not yet met: 70% at R-08
+- rating: M/M
+- origin: delegate-lead-drafting (the architect's F-06 at its `/architect decide`; accepted at its G2, 2026-12-04)
+
 ## Constraints
 
 - Runtime uses the Python standard library only; development tools are not

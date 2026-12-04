@@ -505,6 +505,51 @@ def test_harvest_without_a_transcript_folder_fails(
     assert "no transcripts" in capsys.readouterr().out
 
 
+def test_measures_parses_with_since_and_session() -> None:
+    args = script.parse(["measures", "--since", "2026-12-01", "--session", "abc"])
+    assert (args.action, args.since, args.session) == ("measures", "2026-12-01", "abc")
+    assert script.parse(["measures"]).session is None
+
+
+def lead_session(tmp_path: Path) -> None:
+    call = {"type": "tool_use", "id": "c1", "name": "Read", "input": {"file_path": "/x"}}
+    edit = {"type": "tool_use", "id": "c2", "name": "Edit", "input": {"file_path": "/x"}}
+    line = {
+        "type": "assistant",
+        "timestamp": stamp("2026-12-01", "10:00:00"),
+        "message": {"content": [call, edit]},
+    }
+    add_session(tmp_path, "abcdef123456", [line])
+
+
+def test_measures_prints_the_table_for_the_home_s_transcripts(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    lead_session(tmp_path)
+    assert script.main(["measures", "--repo", str(REPO), "--home", str(tmp_path)]) == 0
+    out = capsys.readouterr().out
+    assert "| abcdef12 | 2026-12-01 10:00 | 2 | 50 | 0 | 0.0 | 0.0 | 0 | 0.0 | 0 |" in out
+    assert "Total: 1 sessions, 2 calls, 50% read or search" in out
+
+
+def test_measures_session_and_since_narrow_the_table(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    lead_session(tmp_path)
+    base = ["measures", "--repo", str(REPO), "--home", str(tmp_path)]
+    assert script.main([*base, "--session", "other"]) == 0
+    assert capsys.readouterr().out.strip() == "No Lead session in the window."
+    assert script.main([*base, "--since", "2026-12-02"]) == 0
+    assert capsys.readouterr().out.strip() == "No Lead session in the window."
+
+
+def test_measures_without_a_transcript_folder_says_so_and_exits_0(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert script.main(["measures", "--repo", str(REPO), "--home", str(tmp_path)]) == 0
+    assert capsys.readouterr().out.strip() == "No Lead session in the window."
+
+
 def test_bad_arguments_exit_with_2() -> None:
     with pytest.raises(SystemExit) as raised:
         script.main(["fly"])

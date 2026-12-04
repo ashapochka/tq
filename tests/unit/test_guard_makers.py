@@ -290,7 +290,23 @@ def test_the_protected_scripts_are_exactly_these() -> None:
         "scripts/guard_search.py",
         "scripts/guard_shell.py",
         "scripts/guard_ops.py",
+        "scripts/guard_draft.py",
     )
+
+
+def test_the_draft_guard_is_the_last_protected_script_and_no_maker_may_write_it() -> None:
+    # ADR-34: the drafter's guard stays out of every maker's lane, the devops engineer's too.
+    assert PROTECTED_SCRIPTS[-1] == "scripts/guard_draft.py"
+    target = str(PROJECT / "scripts" / "guard_draft.py")
+    for mode in ("test-write", "code-write", "ops-write"):
+        assert kind(mode, write(target)) == "deny", mode
+    assert kind("ops-bash", bash("rm scripts/guard_draft.py")) == "deny"
+    assert kind("ops-bash", bash("uv run ruff format scripts/guard_draft.py")) == "deny"
+
+
+def test_the_maker_guard_stays_within_the_size_limit() -> None:
+    lines = (PROJECT / "scripts" / "guard_makers.py").read_text(encoding="utf-8").splitlines()
+    assert len(lines) <= 200
 
 
 @pytest.mark.parametrize("mode", BASH_MODES)

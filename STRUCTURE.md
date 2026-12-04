@@ -92,7 +92,7 @@ roles are agents listed in `docs/team/roster.md`.
 ## Team (agents and process)
 
 - `.claude/`: the Claude Code project setup.
-- `.claude/agents/`: the agent definitions: code reviewer, spec reviewer, solution architect, stack evaluator, QA engineer, test engineer, software engineer, devops engineer, UX reviewer, prompt auditor (the reusable core, ADR-17). The three makers write in their own lanes: the test engineer `tests/`, the software engineer `src/tq/`, the devops engineer `scripts/` except the guard scripts plus `pyproject.toml` and `uv.lock` (ADR-19, ADR-31).
+- `.claude/agents/`: the agent definitions: code reviewer, spec reviewer, solution architect, stack evaluator, QA engineer, test engineer, software engineer, devops engineer, drafter, UX reviewer, prompt auditor (the reusable core, ADR-17). The four makers write in their own lanes: the test engineer `tests/`, the software engineer `src/tq/`, the devops engineer `scripts/` except the guard scripts plus `pyproject.toml` and `uv.lock`, the drafter `openspec/changes/` except the archive, and the backlog, plan, estimates and retro-log files (ADR-19, ADR-31, ADR-34).
 - `.claude/skills/`: shared procedures, one folder with a SKILL.md file each; `.claude/skills/change-lifecycle/` is the team's process (ADR-15, ADR-19).
 - `.claude/commands/`: slash commands that start agents: /architect, /deliver, /qa, /spec-review and /stack.
 - `.claude/rules/`: conventions that load when matching files are touched.
@@ -109,11 +109,11 @@ roles are agents listed in `docs/team/roster.md`.
   (`scripts/qa_lib/old_database.py`) that the upgrade tests use too, and the fake clock
   (`scripts/qa_lib/clock_shim.py`) that the runner copies into its own install of `tq`
   (ADR-28).
-- `scripts/review_diff.py`: writes a change's diff for the reviewers, and later only the diff since that review.
+- `scripts/review_diff.py`: writes a change's diff for the reviewers, and later only the diff since that review; with `--with-changes`, also the change folders (the Lead's review of a drafter run, ADR-34).
 - `scripts/agent_costs.py`: harvests agent runs into the cost ledger, the work records and the time records, copies the defect log into the defects record, and reports costs, work per backlog item and one change's KPIs.
 - `scripts/agent_args.py`: the date and time arguments of `scripts/agent_costs.py`.
 - `scripts/agent_kpis.py`: the `kpis` action of `scripts/agent_costs.py`, and the defect log read for the harvest.
-- `scripts/team_lib/`: the team tools' library, standard library only (ADR-33): transcripts, prices, ledger, work records with their grammar and report cells, the harvest, the time records, the records folder, the estimates record, the notebook's chart data (analysis, time analysis), the KPIs (the KPI record's reader, the measures, the outliers and one change's lines; `scripts/team_lib/kpis.py` is the module callers import), and the shared CSV file helper.
+- `scripts/team_lib/`: the team tools' library, standard library only (ADR-33): transcripts, prices, ledger, work records with their grammar and report cells, the harvest, the time records, the records folder, the estimates record, the notebook's chart data (analysis, time analysis), the KPIs (the KPI record's reader, the measures, the outliers and one change's lines; `scripts/team_lib/kpis.py` is the module callers import), the Lead's transcript measures (`scripts/team_lib/lead_measures.py` for the `measures` report, and `scripts/team_lib/lead_work.py` for one transcript line and the background work), and the shared CSV file helper.
 - `scripts/suite_times.py`: times one serial run of the test suite and every QA scenario alone, into the suite-time records (at retros).
 - `scripts/run_notebooks.py`: runs the notebooks with nbclient, fails on a cell error or a stderr output, and writes them with their run metadata cleaned (ADR-33).
 - `scripts/team_charts.py`: the notebook's bar charts; the one module that imports matplotlib (ADR-33).
@@ -124,6 +124,7 @@ roles are agents listed in `docs/team/roster.md`.
 - `scripts/claude_guard.py`: the agents' hook guard: the QA lanes, and the entry for the maker lanes.
 - `scripts/guard_makers.py`: the hook guard's maker lanes: writes, gates and Bash per lane (ADR-19, ADR-31).
 - `scripts/guard_ops.py`: the devops engineer's own commands: sync, lock, dev dependencies, the reinstall and `ps` (ADR-31).
+- `scripts/guard_draft.py`: the drafter's lane and commands, the draft-write and draft-bash modes (ADR-34).
 - `scripts/guard_shell.py`: the shell rules the guards share (shell operators, read-only git).
 - `scripts/guard_moves.py`: which moves and deletes a maker may run in its own lane (ADR-19).
 - `scripts/run_gates.py`: the gate command: every gate in one run, one summary line each (ADR-19).

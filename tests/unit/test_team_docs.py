@@ -1150,3 +1150,46 @@ def test_the_rasi_table_has_a_devops_column_and_the_scripts_row() -> None:
     assert rows["Scripts, build and environment to green"][column] == "R"
     assert rows["Code to green"][column] == "\N{EN DASH}"
     assert {len(row) for row in rows.values()} == {len(header)}
+
+
+# --- the drafter (ADR-34, design D4) --------------------------------------------------
+
+DRAFTER_R_ROWS = {"Proposal and spec delta", "Backlog hygiene"}
+DRAFTER_S_ROWS = {
+    "Backlog grooming and the work plan's order",
+    "Accept the result (G2)",
+    "Commit and archive",
+    "Retro and tier changes",
+}
+
+
+def test_the_roles_table_has_a_drafter_row_naming_the_agent() -> None:
+    rows = {table_cells(line)[0]: table_cells(line) for line in roster_section("Roles")}
+    assert "Drafter" in rows
+    assert "`drafter`" in rows["Drafter"][-1]
+
+
+def test_the_drafters_skills_row_equals_its_agent_file() -> None:
+    rows = roster_skill_rows((TEAM / "roster.md").read_text(encoding="utf-8"))
+    assert rows["drafter"] == listed_skills(agent_files()["drafter"])
+
+
+def test_the_rasi_table_has_a_drafter_column_with_r_s_and_dashes() -> None:
+    lines = [line for line in roster_section("RASI") if line.startswith("|")]
+    header = table_cells(lines[0])
+    assert "Drafter" in header, "the RASI table needs a `Drafter` column"
+    column = header.index("Drafter")
+    rows = {table_cells(line)[0]: table_cells(line) for line in lines[2:]}
+    assert {len(row) for row in rows.values()} == {len(header)}
+    letters = {activity: row[column] for activity, row in rows.items()}
+    assert {a for a, letter in letters.items() if letter == "R"} == DRAFTER_R_ROWS
+    assert {a for a, letter in letters.items() if letter == "S"} == DRAFTER_S_ROWS
+    others = set(letters) - DRAFTER_R_ROWS - DRAFTER_S_ROWS
+    assert others, "the other rows exist"
+    assert {letters[a] for a in others} == {"\N{EN DASH}"}
+
+
+def test_the_lifecycle_and_retro_skills_name_the_drafter() -> None:
+    retro = ROOT / ".claude" / "skills" / "team-retro" / "SKILL.md"
+    assert "`drafter`" in SKILL.read_text(encoding="utf-8")
+    assert "`drafter`" in retro.read_text(encoding="utf-8")

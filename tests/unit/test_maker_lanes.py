@@ -13,6 +13,7 @@ import sys
 from collections.abc import Iterable
 from pathlib import Path
 
+from guard_draft import DRAFT_EXCLUDED, DRAFT_FILES, DRAFT_MODES, DRAFT_ROOTS
 from guard_makers import CODE_ROOTS, OPS_FILES, OPS_ROOTS, PROTECTED_SCRIPTS, TEST_ROOTS
 from lane_ops import CHECK_INPUTS
 from support.team_files import AGENTS, ROOT, frontmatter, frontmatter_block
@@ -24,6 +25,7 @@ LANES = {
     "test-engineer": ("test-write", "test-bash"),
     "software-engineer": ("code-write", "code-bash"),
     "devops-engineer": ("ops-write", "ops-bash"),
+    "drafter": ("draft-write", "draft-bash"),
 }
 GUARD_PREFIX = '"python3 \\"${CLAUDE_PROJECT_DIR}/scripts/claude_guard.py\\" '
 CHECK_SCRIPTS = [  # design D1, in order
@@ -199,6 +201,36 @@ def test_the_guard_scripts_line_equals_the_protected_scripts_in_order() -> None:
     assert {"scripts/claude_guard.py", *imported} <= set(PROTECTED_SCRIPTS)
     assert profile_line("guard scripts (outside every maker's lane)") == list(PROTECTED_SCRIPTS)
     assert all((ROOT / path).is_file() for path in PROTECTED_SCRIPTS)
+
+
+def test_the_draft_lane_equals_the_profile_paths() -> None:
+    # ADR-34, D3: the draft roots and files are the profile's five paths; the archive is excluded.
+    paths = profile_paths(PROFILE.read_text(encoding="utf-8"))
+    wanted = {
+        paths[role]
+        for role in ("changes in progress", "backlog", "work plan", "estimates record", "retro log")
+    }
+    assert set(DRAFT_ROOTS + DRAFT_FILES) == wanted
+    assert (paths["archived changes"],) == DRAFT_EXCLUDED
+
+
+def test_the_draft_guard_is_the_last_guard_script_in_the_profile() -> None:
+    line = profile_line("guard scripts (outside every maker's lane)")
+    assert line[-1] == "scripts/guard_draft.py"
+    assert tuple(line) == PROTECTED_SCRIPTS
+
+
+def test_the_drafter_is_fenced_with_its_own_modes() -> None:
+    assert set(DRAFT_MODES) == set(LANES["drafter"])
+    text = (AGENTS / "drafter.md").read_text(encoding="utf-8")
+    write_mode, bash_mode = LANES["drafter"]
+    assert maker_problems("drafter", text, write_mode, bash_mode) == []
+
+
+def test_the_draft_guard_imports_only_the_standard_library_and_the_guards() -> None:
+    stems = {Path(path).stem for path in PROTECTED_SCRIPTS}
+    source = (ROOT / "scripts" / "guard_draft.py").read_text(encoding="utf-8")
+    assert foreign_imports(source, stems) == []
 
 
 def test_the_check_scripts_are_in_the_ops_lane_and_watched() -> None:

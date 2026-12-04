@@ -389,3 +389,96 @@ def test_write_diff_returns_the_files_added_and_deleted_lines(repo: Path, tmp_pa
     counts = review_diff.write_diff(repo, old, review_diff.snapshot_tree(repo), out)
     assert counts == (2, 4, 1)
     assert "+++ b/new.txt" in out.read_text(encoding="utf-8")
+
+
+# --- --with-changes ---------------------------------------------------------------------
+
+
+def test_pathspec_with_changes_keeps_openspec_changes() -> None:
+    assert review_diff.pathspec((), with_changes=True) == ("--", ".")
+    assert review_diff.pathspec(["a.txt", "src"], with_changes=True) == ("--", "a.txt", "src")
+
+
+def test_write_diff_with_changes_counts_the_change_folder_files(repo: Path, tmp_path: Path) -> None:
+    old = review_diff.snapshot_tree(repo)
+    edit(repo)
+    new = review_diff.snapshot_tree(repo)
+    plain = review_diff.write_diff(repo, old, new, tmp_path / "p.diff")
+    kept = review_diff.write_diff(repo, old, new, tmp_path / "k.diff", with_changes=True)
+    assert plain == (2, 4, 1)
+    assert kept == (4, 6, 2)
+    assert "openspec/changes/c/new.md" in (tmp_path / "k.diff").read_text(encoding="utf-8")
+
+
+def test_write_diff_with_changes_and_paths(repo: Path, tmp_path: Path) -> None:
+    old = review_diff.snapshot_tree(repo)
+    edit(repo)
+    new = review_diff.snapshot_tree(repo)
+    counts = review_diff.write_diff(
+        repo, old, new, tmp_path / "d.diff", ["openspec"], with_changes=True
+    )
+    assert counts == (2, 2, 1)
+
+
+def test_full_with_changes_keeps_new_and_edited_change_files(
+    run: Runner, repo: Path, tmp_path: Path
+) -> None:
+    edit(repo)
+    out, snap = tmp_path / "d.diff", tmp_path / "snap"
+    result = run(repo, "full", "HEAD", str(out), str(snap), "--with-changes")
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == f"wrote {out}: 4 files, +6 -2"
+    diff = out.read_text(encoding="utf-8")
+    assert "+++ b/openspec/changes/c/new.md" in diff
+    assert "+- [x] 1" in diff
+    assert "ignored.txt" not in diff
+
+
+def test_full_with_changes_and_paths_limits_the_diff(
+    run: Runner, repo: Path, tmp_path: Path
+) -> None:
+    edit(repo)
+    out, snap = tmp_path / "d.diff", tmp_path / "snap"
+    result = run(repo, "full", "HEAD", str(out), str(snap), "--with-changes", "--", "openspec")
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == f"wrote {out}: 2 files, +2 -1"
+    assert "a.txt" not in out.read_text(encoding="utf-8")
+
+
+def test_the_snapshot_is_the_same_with_or_without_changes(
+    run: Runner, repo: Path, tmp_path: Path
+) -> None:
+    edit(repo)
+    run(repo, "full", "HEAD", str(tmp_path / "a.diff"), str(tmp_path / "a.snap"))
+    run(repo, "full", "HEAD", str(tmp_path / "b.diff"), str(tmp_path / "b.snap"), "--with-changes")
+    assert (tmp_path / "a.snap").read_text(encoding="utf-8") == (tmp_path / "b.snap").read_text(
+        encoding="utf-8"
+    )
+
+
+def test_since_with_changes_keeps_the_change_folder_edits(
+    run: Runner, repo: Path, tmp_path: Path
+) -> None:
+    snap = tmp_path / "snap"
+    run(repo, "full", "HEAD", str(tmp_path / "first.diff"), str(snap), "--with-changes")
+    put(repo, "openspec/changes/c/tasks.md", "- [x] later\n")
+    put(repo, "openspec/changes/c/design.md", "d\n")
+    out = tmp_path / "fix.diff"
+    result = run(repo, "since", str(snap), str(out), "--with-changes")
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == f"wrote {out}: 2 files, +2 -1"
+    diff = out.read_text(encoding="utf-8")
+    assert "+- [x] later" in diff
+    assert "openspec/changes/c/design.md" in diff
+
+
+def test_since_with_changes_and_paths(run: Runner, repo: Path, tmp_path: Path) -> None:
+    snap = tmp_path / "snap"
+    run(repo, "full", "HEAD", str(tmp_path / "first.diff"), str(snap))
+    put(repo, "openspec/changes/c/tasks.md", "- [x] later\n")
+    put(repo, "b.txt", "b\n")
+    out = tmp_path / "fix.diff"
+    result = run(repo, "since", str(snap), str(out), "--with-changes", "--", "openspec")
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == f"wrote {out}: 1 files, +1 -1"
+    assert "b.txt" not in out.read_text(encoding="utf-8")

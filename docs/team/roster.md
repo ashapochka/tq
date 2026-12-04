@@ -20,6 +20,7 @@ team has learned, with its evidence, is in `lessons.md` (ADR-20).
 | Test engineer | Red tests from scenarios and tasks, in the test lane only | `test-engineer` agent (maker) |
 | Software engineer | Smallest code to green, in the source lane only | `software-engineer` agent (maker) |
 | Devops engineer | Build, dependencies, install and environment, the gate and workflow scripts, in its lane only; on call for environment trouble | `devops-engineer` agent (maker) |
+| Drafter | Reading, gathering figures, first drafts of the change's planning files, acceptance-report sections and the bookkeeping records, in the draft lane only | `drafter` agent (maker) |
 | UX reviewer | Wording, help, errors, prompts, exit codes | `ux-reviewer` agent |
 | Prompt auditor | Contradictions, unfollowable steps, core leaks and format drift in the team's instructions | `prompt-auditor` agent |
 | Tech writer | Docs in sync with the code | Definition-of-done item |
@@ -38,6 +39,7 @@ report with a `work-record`, which the agent costs script's `harvest` collects (
 | `test-engineer` | `tdd-red-green`, `findings-format`, `work-record` |
 | `software-engineer` | `tdd-red-green`, `review-checklist`, `findings-format`, `work-record` |
 | `devops-engineer` | `tdd-red-green`, `review-checklist`, `findings-format`, `build-and-environment`, `work-record` |
+| `drafter` | `spec-writing`, `work-record` |
 | `ux-reviewer` | `findings-format`, `cli-ux-heuristics`, `diff-first-reading`, `work-record` |
 | `code-reviewer` | `findings-format`, `review-checklist`, `mutation-spot-check`, `docs-sync`, `diff-first-reading`, `work-record` |
 | `spec-reviewer` | `findings-format`, `spec-writing`, `diff-first-reading`, `work-record` |
@@ -50,27 +52,27 @@ report with a `work-record`, which the agent costs script's `harvest` collects (
 
 R does it, A is accountable (one per row), S supports, I is informed.
 
-| Activity | User | Lead | SpecRev | Arch | CodeRev | QA | TestEng | SwEng | DevOps | UX | PromptAud |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Intent, priority, scope | A | R | – | S | – | – | – | – | – | – | – |
-| Backlog hygiene | I | A/R | – | S | – | S | – | – | – | – | – |
-| Backlog grooming and the work plan's order | A | R | – | – | – | – | – | – | – | – | – |
-| Proposal and spec delta | I | A/R | – | S | – | – | – | – | – | – | – |
-| Spec quality review | I | A | R | – | – | – | – | – | – | – | – |
-| Technology or ADR decision | A | S | – | R | – | – | – | – | – | – | – |
-| Approve the proposal (G1) | A/R | S | I | I | – | – | – | – | – | – | – |
-| Red tests (scenarios, coverage gaps, review fixes) | I | A | – | – | – | – | R | I | – | – | – |
-| Code to green | I | A | – | S | – | – | S | R | – | – | – |
-| Scripts, build and environment to green | I | A | – | S | – | – | S | – | R | – | – |
-| Code review | I | A | – | – | R | – | – | – | – | – | – |
-| Wording and CLI review | I | A | – | – | – | – | – | – | – | R | – |
-| Prompt audit of instruction edits | I | A | – | – | – | – | – | – | – | – | R |
-| Structural check | I | A | – | R | – | – | – | – | – | – | – |
-| Exploratory QA and defects | I | A | – | – | – | R | – | – | – | – | – |
-| Triage of findings | S | A/R | S | S | S | S | S | S | S | S | S |
-| Accept the result (G2) | A/R | S | – | – | – | S | – | – | – | – | – |
-| Commit and archive | A | R | – | I | – | I | – | – | – | – | – |
-| Retro and tier changes | I | A/R | S | S | S | S | S | S | S | S | S |
+| Activity | User | Lead | SpecRev | Arch | CodeRev | QA | TestEng | SwEng | DevOps | Drafter | UX | PromptAud |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Intent, priority, scope | A | R | – | S | – | – | – | – | – | – | – | – |
+| Backlog hygiene | I | A | – | S | – | S | – | – | – | R | – | – |
+| Backlog grooming and the work plan's order | A | R | – | – | – | – | – | – | – | S | – | – |
+| Proposal and spec delta | I | A | – | S | – | – | – | – | – | R | – | – |
+| Spec quality review | I | A | R | – | – | – | – | – | – | – | – | – |
+| Technology or ADR decision | A | S | – | R | – | – | – | – | – | – | – | – |
+| Approve the proposal (G1) | A/R | S | I | I | – | – | – | – | – | – | – | – |
+| Red tests (scenarios, coverage gaps, review fixes) | I | A | – | – | – | – | R | I | – | – | – | – |
+| Code to green | I | A | – | S | – | – | S | R | – | – | – | – |
+| Scripts, build and environment to green | I | A | – | S | – | – | S | – | R | – | – | – |
+| Code review | I | A | – | – | R | – | – | – | – | – | – | – |
+| Wording and CLI review | I | A | – | – | – | – | – | – | – | – | R | – |
+| Prompt audit of instruction edits | I | A | – | – | – | – | – | – | – | – | – | R |
+| Structural check | I | A | – | R | – | – | – | – | – | – | – | – |
+| Exploratory QA and defects | I | A | – | – | – | R | – | – | – | – | – | – |
+| Triage of findings | S | A/R | S | S | S | S | S | S | S | – | S | S |
+| Accept the result (G2) | A/R | S | – | – | – | S | – | – | – | S | – | – |
+| Commit and archive | A | R | – | I | – | I | – | – | – | S | – | – |
+| Retro and tier changes | I | A/R | S | S | S | S | S | S | S | S | S | S |
 
 ## Tiers
 
@@ -87,14 +89,15 @@ produces it. The Lead (main session) is set by the user; today opus / high.
 | `test-engineer` | maker | sonnet | low | medium, then high, for a complex task group or after a red loop; never above sonnet (the user's decision of 2026-11-27); low from the grooming after retro R-04 (the user's decision of 2026-11-28, instead of haiku), confirmed at R-05 (two changes, nothing escaped, no red loop from a test that departed from its scenario) |
 | `software-engineer` | maker | sonnet | medium | high for a complex task group or after a red loop; never above sonnet (the user's decision of 2026-11-27) |
 | `devops-engineer` | maker | sonnet | medium | high for a complex task group or after a red loop; never above sonnet (the user's decision at the PROPOSE of add-devops-engineer, 2026-12-02) |
+| `drafter` | maker | sonnet | medium | high for a long brief or after a rework; never above sonnet (the user's decision at delegate-lead-drafting's G2, 2026-12-04; ADR-34 rule 7) |
 | `ux-reviewer` | checker | opus | medium | – |
 | `prompt-auditor` | checker | opus | high | – |
 
 ## Guardrails
 
-- A checker's default tier is never below a maker's. The three makers (test, software
-  and devops engineer) stay on sonnet (never above, by the user's decisions of
-  2026-11-27 and, for the devops engineer, 2026-12-02); a move that puts a checker below a maker
+- A checker's default tier is never below a maker's. The four makers (test, software and devops engineer, and the drafter) stay on sonnet
+  (never above, by the user's decisions of 2026-11-27 and, for the devops engineer,
+  2026-12-02, and for the drafter, 2026-12-04, ADR-34 rule 7); a move that puts a checker below a maker
   is escalated. The `test-engineer` runs on sonnet / low, below the medium floor
   of the retro's tier rules (`team-retro`, One step): the user's decision at the grooming after R-04 (2026-11-28), in place of
   a move to haiku, confirmed at R-05. The `qa-engineer` is the one user-approved exception: sonnet at the G1 of

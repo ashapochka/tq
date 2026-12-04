@@ -30,6 +30,7 @@ Usage:
     uv run python scripts/agent_costs.py report [--change NAME] [--since YYYY-MM-DD] [--run ID]
     uv run python scripts/agent_costs.py work [--change NAME] [--since YYYY-MM-DD] [--item B-nn]
     uv run python scripts/agent_costs.py kpis --change NAME --run SESSION [--g1 TIME] [--g2 TIME]
+    uv run python scripts/agent_costs.py measures [--since YYYY-MM-DD] [--session ID]
 
 Exit codes: 0 done, 1 no transcript folder for this repository, 2 bad arguments,
 3 a record cannot be read (nothing is written), or a later one cannot be written (the
@@ -42,7 +43,7 @@ from pathlib import Path
 
 from agent_args import iso_date, read_g1_g2
 from agent_kpis import kpis_action, read_defect_rows
-from team_lib import ledger, transcripts, work
+from team_lib import lead_measures, ledger, transcripts, work
 from team_lib.harvest import HarvestFiles, harvest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -62,7 +63,8 @@ HIDDEN_PATHS = {  # the files the options name, for tests and for other homes of
 
 def parse(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=("harvest", "report", "work", "kpis"))
+    parser.add_argument("action", choices=("harvest", "report", "work", "kpis", "measures"))
+    parser.add_argument("--session", help="measures: one Lead session, by its id")
     parser.add_argument("--change", help="report one change")
     parser.add_argument("--run", help="report one run or Lead session, by its id")
     parser.add_argument("--since", type=iso_date, help="report from this UTC date on (YYYY-MM-DD)")
@@ -177,6 +179,11 @@ def harvest_action(args: argparse.Namespace) -> int:
     )
 
 
+def measures_action(args: argparse.Namespace) -> int:
+    project = transcripts.project_dir(args.repo, args.home)
+    return lead_measures.print_report(project, args.since, args.session)
+
+
 def main(argv: list[str]) -> int:
     args = parse(argv)
     actions = {
@@ -184,6 +191,7 @@ def main(argv: list[str]) -> int:
         "report": report,
         "work": work_report,
         "kpis": kpis_action,
+        "measures": measures_action,
     }
     return actions[args.action](args)
 

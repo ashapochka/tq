@@ -113,27 +113,41 @@ rule 7), or "Reinstalls: none" (the user's choice, 2026-11-29, L-46).
   that phase and tell the user that the change resumes in a new session.
 - Delegate the reading, measuring and drafting; you judge (L-61). Each of your calls re-reads
   your whole context on your tier (roster: Tiers), about ten times a sonnet agent's call at
-  R-08's figures. Hand to a
-  general-purpose agent on sonnet / medium (a work record as `work-record` describes): any
-  gathering of figures from the records, reports or transcripts, any reading across more
-  than about three files to answer a question, and the first draft of a record whose content
-  you name (a retro-log entry, an acceptance report's sections, backlog and plan entries).
-  Its brief names what to return (a table, the figures, the draft's path in the session
-  scratchpad); for a gathering or a reading, never your expected answer; for a draft, the
-  content you decided. You keep the judgments: triage, tiers, lessons, estimates, what the
-  user is asked, and every edit such an agent's work leads to outside the scratchpad, made
-  from its draft after you read it; a script its brief names may write the records that
-  script owns (the retro's harvest, suite times and notebook runner; `team-retro` step 6
-  commits them).
+  R-08's figures. Hand to the `drafter` (sonnet / medium; its lane is the profile's draft
+  files, ADR-34): any gathering of figures from the records, reports or transcripts, any
+  reading across more than about three files to answer a question, and the first draft of
+  a record whose content you name (a change's proposal, delta specs, design and tasks, a
+  retro-log entry, an acceptance report's sections, backlog and plan entries). Its brief
+  names what to return (a table, the figures) for a gathering or a reading, never your
+  expected answer; for a draft, it gives the content you decided and the file to write;
+  for a delta spec, the list of requirement and scenario names. The `drafter` writes its
+  drafts in place, in its lane, and writes `TODO(lead): <question>` where the brief leaves
+  a gap. Before each drafter run take a snapshot of the whole working tree (profile:
+  Scripts, review diff: `full HEAD <scratch>/pre.diff <scratch>/before.snap
+  --with-changes`); do not edit the draft lane while it runs; after it, read the diff
+  since the snapshot (`since <scratch>/before.snap <scratch>/after.diff --with-changes`),
+  change folders included, and edit from there. For a delta spec, check that its
+  requirement and scenario names equal the brief's list. A draft for a file outside its
+  lane (lessons, skills, ADRs, the roster) comes in its final report as text. You keep
+  the judgments: triage, tiers, lessons, estimates, what the user is asked, and every
+  edit outside the lane, made from its report after you read it. Run the commands that
+  write records (a harvest, the retro's suite times and notebook runner) yourself, before
+  its run; the ritual that ran them commits them (CLOSE step 6, or `team-retro` step 6).
 - Work in parallel with the agents and never idle while they or a long run (a gate, a QA
   pass) work (L-54): start independent runs together, and in a wait, read freely but change
   no file the running work guards: during a maker run, any file outside its lane (BUILD
   step 1, from its save to its check); during a QA pass, any file outside `qa/`, untracked
   ones included (`/qa`, from `qa-start` to `qa-end`; a cost report's harvest writes the
-  ledger, so it waits too); during a gate run, any project file (the gates read them).
-  Scratchpad drafts are always free: write the next step's briefs, and start agents (as
-  the bullet above says) to draft its records, explore the next planned change (its specs,
-  code and probes on a throwaway data directory) and research backlog items for the next
+  ledger, so it waits too); during a gate run, any project file (the gates read them). A `drafter` run never
+  overlaps a maker run (makers run the gates inside their runs), a gate run or workflow
+  step, or a QA pass; it may overlap a read-only checker run whose brief reads none of the
+  files the drafter writes.
+  Scratchpad drafts are always free: write the next step's briefs, and start a general-purpose agent on sonnet / medium that writes only to the session
+  scratchpad (a work record as `work-record` describes); the `drafter` cannot do this, since it
+  never overlaps these runs and cannot run the product, to explore the next planned change (its specs,
+  code and probes on a throwaway data directory made inside the scratchpad,
+  as the profile's Running safely section says, with the temporary folder inside the
+  scratchpad) and research backlog items for the next
   grooming (scope, estimate, dependencies between items and where each change's boundary
   lies); you sketch the plan and decisions from what they return. Use a
   draft when that step comes. A draft for a step in a later session (the next change starts
@@ -201,7 +215,13 @@ rule 7), or "Reinstalls: none" (the user's choice, 2026-11-29, L-46).
    When the user leaves several changes to an unattended run, ask every one of those
    changes' questions in this first interview, since no later answer will come (L-53).
 3. Write the proposal, delta specs, design and tasks (the `openspec-propose` workflow),
-   writing scenarios as `spec-writing` describes. The design gives every new public
+   writing scenarios as `spec-writing` describes. The `drafter` drafts them (Starting
+   agents, L-61) from your decisions: the intent, the interview answers, each requirement
+   and scenario name with what it checks, the design decisions, and the task groups. Create the change folder with its
+   `.openspec.yaml` before its run, and have its brief point it to this step's rules for the
+   design and the tasks (the rest of this step). Read
+   the diff since your snapshot and fix it; the estimate, the risks and the G1 brief stay
+   yours. The design gives every new public
    function its signature and every new output, error and help text its exact wording,
    labels and order (L-16). Group tasks by who makes them green (software engineer,
    devops engineer or Lead; a group's `Code:` lies in one maker's lane: split a group that
@@ -421,7 +441,11 @@ asks only about the minor findings sent to the user this way.
 ## 4. G2: the acceptance report
 
 Write `openspec/changes/<change-name>/acceptance.md` (it is archived with the change and
-feeds the retro), show it, and stop:
+feeds the retro), show it, and stop. Save to the session scratchpad the gate command's
+log, the `report` task's output, the reviewers' reports and your triage list. The
+`drafter` drafts from them the sections Gates, Reviews, Findings, Maker edits to watched paths and Team cost (its brief gives the design's estimate
+ranges and your cause for each KPI not met); you write Outcome, Demo, Decisions for you and Tier changes, and
+check the rest against the saved outputs:
 
 ```
 # Acceptance: <change-name>
@@ -491,14 +515,18 @@ a further request:
    step 1, preceded by any earlier commit of this change's work (made on the user's
    request before CLOSE): each backlog item moved to Done, each defect it fixed, each
    register entry it closed (profile: Paths; L-30). A fixed defect QA has not verified also
-   gets `deferred: B-nn`, naming a new backlog item that mentions the defect, triggered by
-   the next QA run.
-3. Harvest with the agent costs script (profile: Scripts), and append the change's row to
-   the estimates record (profile: Paths).
+   gets `deferred: B-nn`, naming a new backlog item that mentions the defect, triggered by the next QA run. One `drafter` run does this step's backlog part and steps 3 and 5 together;
+   start it only after you have archived (this step), harvested (step 3) and decided step
+   5's placements and revised estimates. It writes the `commits` lines in the backlog
+   from the hash you give it; the defect log's and the risk register's `commits` lines
+   stay with you (outside its lane).
+3. Harvest with the agent costs script (profile: Scripts), and have the `drafter` append
+   the change's row to the estimates record (profile: Paths).
 4. Record in the lessons record every workflow correction the user gave during this change
    that is not there yet (ADR-20), with its rule placed as Starting a change says (ADR-30).
    Audit each skill this edits as Starting a change says (ADR-30 rule 4).
-5. Update the work plan (profile: Paths; L-32): mark this change done with its commit,
+5. Have the `drafter` update the work plan (profile: Paths; L-32) from the placements and
+   revised estimates you decide: mark this change done with its commit,
    mark the following one `next`, and place every backlog item the change added in the
    row it belongs to, or under "Not yet placed"; a row that gains an item gets its
    estimate revised (L-39); carry in what this session's waits found about later rows

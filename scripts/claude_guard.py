@@ -9,6 +9,7 @@ and the answer is JSON on standard output:
 * ``qa-write``: for the QA agent's Write and Edit tools. Only files under ``qa/``.
 * ``test-write``, ``code-write``, ``ops-write``, ``test-bash``, ``code-bash`` and ``ops-bash``:
   the maker agents' lanes, decided in ``guard_makers`` (ADR-19, ADR-31).
+* ``draft-write`` and ``draft-bash``: the drafter's lane, decided in ``guard_draft`` (ADR-34).
 
 Any failure inside the guard fails safe: ``deny`` for a known mode, ``ask`` for a mode the
 guard does not know (such as the ``real-database`` mode it no longer has, L-47). Standard
@@ -24,6 +25,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from guard_draft import DRAFT_MODES, DRAFT_REASONS, draft_allows
 from guard_makers import MAKER_MODES, REASONS, maker_allows
 from guard_search import SEARCH_REASON, is_read_only_search
 from guard_shell import SHELL_OPERATORS, is_read_only_git
@@ -68,6 +70,8 @@ def decide(mode: str, payload: object, project: Path) -> Decision:
         return _check_qa_bash(tool_input.get("command"))
     if mode == "qa-write":
         return _check_qa_write(tool_input.get("file_path"), project)
+    if mode in DRAFT_MODES and draft_allows(mode, tool_input, project):
+        return Decision("allow", "inside the draft lane")
     if mode in MAKER_MODES and maker_allows(mode, tool_input, project):
         return Decision("allow", "inside the lane")
     return fail_safe  # a maker's step outside its lane is denied; an unknown mode asks
@@ -75,6 +79,8 @@ def decide(mode: str, payload: object, project: Path) -> Decision:
 
 def _fail_safe(mode: str) -> Decision:
     """Deny for a known mode, with its reason; ask for a mode the guard does not know."""
+    if mode in DRAFT_MODES:
+        return Decision("deny", DRAFT_REASONS[mode])
     if mode in MAKER_MODES:
         return Decision("deny", REASONS[mode])
     if mode == "qa-bash":

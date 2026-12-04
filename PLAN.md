@@ -6,7 +6,7 @@ at the grooming after retro R-08.
 
 ## At a glance
 
-- **Next:** delegate-lead-drafting (wave 7), then the rest of wave 7, then wave 8.
+- **Next:** delegate-lead-drafting (wave 7, in progress), then the rest of wave 7, then wave 8.
 - **To do:** 7 changes, $76-150 and 220-445 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 3 items (B-115, B-116, B-120), each until its own condition (see Parked).
@@ -66,7 +66,7 @@ then the two light-lane fixes (B-122, B-127) and the test sets.
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 30 | delegate-lead-drafting | B-128 | next | medium | 10-20 | 30-60 | A drafting agent on sonnet for the Lead's PROPOSE drafts, acceptance-report sections and CLOSE bookkeeping, and the retro's transcript measures as a script (L-61; the Lead's share toward 50%) |
+| 30 | delegate-lead-drafting | B-128 | in progress (2026-12-03) | large | 20-38 | 45-100 | A drafter on sonnet, a fourth maker fenced to the change folders and the planning records (ADR-34), for the Lead's reading, PROPOSE drafts, acceptance-report sections and CLOSE bookkeeping, and the retro's transcript measures as a script (L-61; the Lead's share toward 50%) |
 | 31 | decide-engine-level-2 | B-73 | planned | medium | 8-16 | 20-45 | A spike and a decision on ADR-23's level 2: an engine that also starts the agents |
 | 32 | show-red-import-error | B-122 | planned | small | 2-5 | 10-20 | Light lane: the red verdict shows the import error of a module that fails at import |
 | 33 | trim-review-diff | B-127 | planned | small | 3-6 | 15-30 | Light lane: the review diff leaves out the notebooks' outputs, so a code review of a notebook change reads its code, not its charts |
