@@ -11,7 +11,7 @@ from collections import Counter
 from arch_lib.source import ALLOWED, Module, imports_of, layer_of
 
 SIZE_LIMIT = 200
-"""The module size limit; the same number as ``tests/unit/test_architecture.py``."""
+"""The module size limit; the same number as ``tests/shared/unit/test_architecture.py``."""
 HEADROOM_RATIO = 0.85
 FUNCTION_LIMIT = 25
 _ABSTRACT = {"ABC", "Protocol"}

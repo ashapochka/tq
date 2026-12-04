@@ -1,7 +1,7 @@
 ---
 description: Architecture review of a change, an audit of the whole application, or an ADR draft, with the solution-architect agent
 argument-hint: [review [<change-name> | since <rev>] | audit | decide <question>]
-allowed-tools: Bash(uv run python scripts/architecture_candidates.py *) Bash(uv run python scripts/review_diff.py *) Bash(git log *) Bash(uv run pytest tests/unit/test_arch_docs.py) Read Grep Glob
+allowed-tools: Bash(uv run python scripts/architecture_candidates.py *) Bash(uv run python scripts/review_diff.py *) Bash(git log *) Bash(uv run pytest tests/records/unit/test_arch_docs.py) Read Grep Glob
 ---
 
 Run the solution architect. Scope: `$ARGUMENTS`. The first word is the mode: `review`
@@ -39,7 +39,7 @@ Run the solution architect. Scope: `$ARGUMENTS`. The first word is the mode: `re
    after they decide. Inside a change, the Lead triages by the `change-lifecycle` skill (ADR-15)
    and a record it drafts stays `proposed` until the user's answer at a gate:
    - an ADR draft they accept: write `docs/architecture/decisions/NN-slug.md` and add its row to
-     the index in `docs/architecture/README.md`; `uv run pytest tests/unit/test_arch_docs.py`
+     the index in `docs/architecture/README.md`; `uv run pytest tests/records/unit/test_arch_docs.py`
      checks both;
    - a finding they accept: it becomes an OpenSpec change that starts with a failing test (a
      fitness test where the report proposes one);
@@ -50,4 +50,4 @@ Run the solution architect. Scope: `$ARGUMENTS`. The first word is the mode: `re
      `uv run python scripts/architecture_candidates.py --mark`;
    - a proposed register entry they accept (from a review or an audit): write it to
      `docs/architecture/risks.md` with the next `RK` number, and apply each accepted change
-     to an existing entry; `uv run pytest tests/unit/test_arch_docs.py` checks the register.
+     to an existing entry; `uv run pytest tests/records/unit/test_arch_docs.py` checks the register.

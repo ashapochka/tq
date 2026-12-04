@@ -84,7 +84,7 @@
    status 1 (`failure-reporting`). There are no built-in default values.
 8. **Python 3.11 is the floor** (`requires-python = ">=3.11"`), so the standard library
    reads TOML. ADR-01's standard-library-only rule is unchanged.
-9. **Fitness test.** `tests/unit/test_architecture_rules.py` asserts that no module of `tq`
+9. **Fitness test.** `tests/shared/unit/test_architecture_rules.py` asserts that no module of `tq`
    outside `tq.storage`:
    - imports `os`, `pathlib`, `zoneinfo`, `importlib`, `tomllib`, `configparser`, `shutil`
      or `glob`;

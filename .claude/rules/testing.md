@@ -5,11 +5,15 @@ paths:
 
 # Testing
 
-Layers are chosen by folder and marked automatically: `tests/unit` (unit),
-`tests/features` (behavior: Gherkin through pytest-bdd, in-process
+Tests lie at `tests/<area>/<layer>/`, with the area names of ADR-26 decision 3. The area is what a test
+exercises: `product` (`src/tq`), `tooling` (`scripts/`), `records` (the team's and the
+project's documents) or `shared` (a test that reads two areas or the whole repository).
+`tests/shared/unit/test_test_layout.py` checks the layout. Layers are chosen by folder and
+marked automatically: `unit` (unit, under any area; it runs in the UTC time zone),
+`tests/product/features` (behavior: Gherkin through pytest-bdd, in-process
 `cli.main(argv, stdin, now, settings)` with an injected clock and the configured settings
 from `tests/support/configuration.py`; the configuration-failure scenarios run `cli.run`),
-`tests/e2e` (the
+`tests/product/e2e` (the
 installed `tq` run as a subprocess). Shared steps and helpers are in
 `tests/support/`, registered in `tests/conftest.py`.
 
@@ -25,7 +29,7 @@ installed `tq` run as a subprocess). Shared steps and helpers are in
   (the `run` fixture for `cli.main`; for another clock, build a `run` on
   `make_runner(capsys, now)`), `tests/support/git_repo.py` (`git()`, shut off from
   the developer's git configuration; every test that writes to a git repository uses it,
-  checked by `tests/unit/test_git_helper.py`), `tests/support/qa_fakes.py` (`scenario()`,
+  checked by `tests/shared/unit/test_git_helper.py`), `tests/support/qa_fakes.py` (`scenario()`,
   `run_one()` for the QA runner) and `tests/support/hook_payloads.py` (`PROJECT`, `bash()`,
   `write()` for the guard hooks).
 - Every spec `#### Scenario:` (ADR-18) has a Gherkin `Scenario:` of the same name.

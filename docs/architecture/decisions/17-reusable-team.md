@@ -21,7 +21,7 @@ This record extends ADR-12, ADR-13 and ADR-15 and changes none of their sentence
 **Two parts.** The *core* is the agent definitions (`.claude/agents/`), the skills
 (`.claude/skills/`) and the team tooling that ADR-15 names (`scripts/agent_costs.py`,
 `docs/team/prices.json`, `agent-runs.csv`, `roster.md`, `.retro`, `retro-log.md`,
-`tests/unit/test_team_docs.py`). The *adapter* is `docs/team/profile.md`, the slash
+`tests/records/unit/test_team_docs.py`). The *adapter* is `docs/team/profile.md`, the slash
 commands, `CLAUDE.md`, `.claude/rules/`, the OpenSpec specs, the product scripts and
 the hook scripts.
 
@@ -66,7 +66,7 @@ minor; an open crash still blocks archive (ADR-12).
 
 ## Consequences
 
-- Format tests in `tests/unit/test_team_docs.py` and `tests/unit/test_team_profile.py`: the profile's sections exist and every
+- Format tests in `tests/records/unit/test_team_docs.py` and `tests/records/unit/test_team_profile.py`: the profile's sections exist and every
   path and script it names exists; the project-term set taken from the profile is not
   empty and appears in no agent body or skill (whole words, case-sensitive, `hooks:`
   skipped); no skill given through `skills:` has `allowed-tools`; every `skills:` entry

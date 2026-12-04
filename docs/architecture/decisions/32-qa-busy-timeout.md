@@ -18,9 +18,9 @@
   another.
 - The busy timeout is configuration, not code: `tq` reads it from the `config.toml` next to
   its installed package. The specs say "longer than five seconds"; the unit test
-  `tests/unit/test_configuration_copies.py` keeps that wording equal to the shipped value.
+  `tests/shared/unit/test_configuration_copies.py` keeps that wording equal to the shipped value.
 - The behavior tests already shorten it to 0.2 s (`tests/support/write_lock.py`). One
-  end-to-end test, `tests/e2e/test_failures_e2e.py`, runs the installed command against a
+  end-to-end test, `tests/product/e2e/test_failures_e2e.py`, runs the installed command against a
   real lock and checks that it waits the shipped timeout before the busy error.
 - The user's choice at shorten-lock-waits' escalation (2026-12-03): write a new decision
   and keep the shortened wait.

@@ -76,5 +76,5 @@
 - The `coverage` package needs version 7.10 or later, the first release with
   `patch = ["subprocess"]`. This was checked on 7.9.2 and 7.10.0. The dev group
   states that lower bound.
-- `tests/unit/test_coverage_gate.py` fails if a coverage or mypy setting is loosened,
+- `tests/shared/unit/test_coverage_gate.py` fails if a coverage or mypy setting is loosened,
   or if a pragma has no reason.

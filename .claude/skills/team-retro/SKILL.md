@@ -49,7 +49,7 @@ Rituals), or when the user asks.
    the KPI table's newest column shows not met against the acceptance reports before placing a fix for it: the
    records are approximate (the KPI record says how; RK-31).
 3. Apply the tier rules below. Change the agent frontmatter and the roster table together;
-   `tests/unit/test_team_docs.py` checks they agree and that the guardrails hold. Anything
+   `tests/records/unit/test_team_docs.py` checks they agree and that the guardrails hold. Anything
    outside the guardrails is escalated.
 4. Keep the lessons record (ADR-20): each trial due at this retro becomes `applied` with
    its evidence, is extended once to a named later retro, or is retired with a reason;

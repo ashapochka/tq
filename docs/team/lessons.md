@@ -6,7 +6,7 @@ holds the reason and the evidence; the rule itself lives in a core skill, or whe
 project, each `adapter` line is a step for the new adapter, and that project's first retro
 reviews every entry, because the evidence comes from here.
 
-Format, checked by `tests/unit/test_team_docs.py`:
+Format, checked by `tests/records/unit/test_team_docs.py`:
 
 - Heading `## L-nn <title>`; numbers increase and are never reused.
 - Fields in this order:
@@ -53,7 +53,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - status: applied
 - since: 2026-11-26, the user at add-team-lifecycle; confirmed at R-01
 - evidence: the user's principle: the Lead, the reviewers and the architect judge and control, so they run on opus; the builders and QA do the daily work on sonnet; makers never go above sonnet
-- outside skills: authority: the user's decision on the tiers of checkers and makers; the roster records it, and `tests/unit/test_team_docs.py` keeps the roster equal to the agent files
+- outside skills: authority: the user's decision on the tiers of checkers and makers; the roster records it, and `tests/records/unit/test_team_docs.py` keeps the roster equal to the agent files
 - applied in:
   - core: `docs/team/roster.md` (Tiers, Guardrails)
 
@@ -62,7 +62,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - status: applied
 - since: 2026-11-27, the G1 of speed-up-change-turnaround
 - evidence: the rule decided R-02's escalation (a UX reviewer trial one step down would have moved a reviewer from opus to sonnet, saving about 0.15 USD per change) but was written in no file; the user made it a guardrail: every checker except the QA engineer defaults to opus or above
-- outside skills: authority: the user's decision on the reviewers' models; the roster records it, and `tests/unit/test_team_docs.py` keeps the roster equal to the agent files
+- outside skills: authority: the user's decision on the reviewers' models; the roster records it, and `tests/records/unit/test_team_docs.py` keeps the roster equal to the agent files
 - applied in:
   - core: `docs/team/roster.md` (Guardrails)
 
@@ -71,7 +71,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - status: applied
 - since: 2026-11-26, the user after add-team-lifecycle and fix-database-errors
 - evidence: a decision draft on fable cost 4.16 USD and a code review on fable 3.62 USD, against about 0.6 and 0.9 on opus, and the user judged they added too little ("opus is enough"); fable stays a per-spawn raise for the architect's audit only
-- outside skills: authority: the user's decision on fable for code review and decision drafts; the roster records it, and `tests/unit/test_team_docs.py` keeps the roster equal to the agent files
+- outside skills: authority: the user's decision on fable for code review and decision drafts; the roster records it, and `tests/records/unit/test_team_docs.py` keeps the roster equal to the agent files
 - applied in:
   - core: `docs/team/roster.md` (Tiers, Guardrails)
 
@@ -80,7 +80,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - status: applied
 - since: 2026-11-26, the first stack evaluation
 - evidence: its one run at medium effort mis-added the totals of its own scoring table
-- outside skills: authority: the user's decision on the stack evaluator's effort; the roster records it, and `tests/unit/test_team_docs.py` keeps the roster equal to the agent files
+- outside skills: authority: the user's decision on the stack evaluator's effort; the roster records it, and `tests/records/unit/test_team_docs.py` keeps the roster equal to the agent files
 - applied in:
   - core: `docs/team/roster.md` (Tiers)
 
@@ -291,10 +291,10 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - status: applied
 - since: 2026-11-27, the G1 of add-architecture-method-skills
 - evidence: retro R-02 kept the architecture method skills out of the frontmatter so that every run would not load them; the user then added evaluation and risk assessment to reviews (L-27); at R-03, compare the architect's cost per run, taking each run's mode from the acceptance reports' Reviews rows, with the runs before this change (opus / medium, 0.59 USD per run over 9 runs, all modes together), and check that each report's first line names the skills it read; R-03: 6 of the 6 architect runs made under the rule named the skills they read in the first line, matching their Read calls (the one run without it built the rule); per run, decide cost 0.29 and 0.61, audit 1.62, a first review 1.00 and 1.19, a review rerun 0.48 and 0.67 USD: first reviews cost about twice the old 0.59 average, the price of L-27's evaluation and risk reading, which found a major in route-external-reads-through-storage; the per-mode loading keeps views and design out of reviews; confirmed
-- outside skills: enforced: the method-skill tests of `tests/unit/test_team_profile.py` refuse an agent that lists a method skill in its frontmatter
+- outside skills: enforced: the method-skill tests of `tests/records/unit/test_team_profile.py` refuse an agent that lists a method skill in its frontmatter
 - applied in:
   - core: `.claude/agents/solution-architect.md` (Method skills by mode)
-  - adapter: `tests/unit/test_team_profile.py` (the method-skill tests); on a new project: keep the tests that the agent names its method skills by path, that none has `allowed-tools`, and that no agent's frontmatter lists them
+  - adapter: `tests/records/unit/test_team_profile.py` (the method-skill tests); on a new project: keep the tests that the agent names its method skills by path, that none has `allowed-tools`, and that no agent's frontmatter lists them
 
 ## L-30 A closed item names the commits that closed it
 - kind: user-correction
@@ -306,7 +306,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
   - adapter: `BACKLOG.md` (the rules at the top); on a new project: the backlog's closing rule names the commits field, the phrase that exempts a no-work drop and the exempt list; measure: the format test refuses a sample Done item without the field
   - adapter: `qa/README.md` (the defect format); on a new project: the defect format has a commits field for fixed and verified defects; measure: the format test refuses a sample defect of an archived change without it
   - adapter: `docs/architecture/risks.md` (the entry format); on a new project: the register format has a commits field for closed entries and names the phrase `without a commit`; measure: the format test refuses a sample closed entry without either
-  - adapter: `tests/unit/test_backlog.py`, `tests/unit/test_qa_files.py`, `tests/unit/test_arch_docs.py` (the commits checks); on a new project: each format test requires commits on every item closed after the rule (a defect once its change is archived), names the phrase that exempts a closure without work, and keeps an exempt list for those closed before; measure: the test fails on a closed item without commits
+  - adapter: `tests/records/unit/test_backlog.py`, `tests/tooling/unit/test_qa_files.py`, `tests/records/unit/test_arch_docs.py` (the commits checks); on a new project: each format test requires commits on every item closed after the rule (a defect once its change is archived), names the phrase that exempts a closure without work, and keeps an exempt list for those closed before; measure: the test fails on a closed item without commits
 
 ## L-31 Tell each agent which areas are relevant and which are not
 - kind: practice
@@ -394,8 +394,8 @@ Format, checked by `tests/unit/test_team_docs.py`:
 - applied in:
   - core: `.claude/skills/effort-estimation/SKILL.md` (Estimate a backlog item or a planned change)
   - core: `.claude/skills/change-lifecycle/SKILL.md` (PROPOSE step 4, the plan row; Findings policy, the backlog row; CLOSE step 5; section 7, steps 4 to 6)
-  - adapter: `BACKLOG.md` (the format's estimate line) and `tests/unit/test_backlog.py`; on a new project: every open item has an `estimate` line of size, cost range and time range, checked by the backlog's format test
-  - adapter: `PLAN.md` (How the plan is kept; the Size, Cost USD and Time min columns) and `tests/unit/test_plan.py`; on a new project: every planned change in the plan shows a size, a cost range and a time range, checked by the plan's test; measure: at each retro, count how many changes' actuals fell inside the plan's estimate made at grooming, beside the one made at PROPOSE
+  - adapter: `BACKLOG.md` (the format's estimate line) and `tests/records/unit/test_backlog.py`; on a new project: every open item has an `estimate` line of size, cost range and time range, checked by the backlog's format test
+  - adapter: `PLAN.md` (How the plan is kept; the Size, Cost USD and Time min columns) and `tests/records/unit/test_plan.py`; on a new project: every planned change in the plan shows a size, a cost range and a time range, checked by the plan's test; measure: at each retro, count how many changes' actuals fell inside the plan's estimate made at grooming, beside the one made at PROPOSE
   - adapter: `CLAUDE.md` (Workflow, the backlog line); on a new project: the project instructions say a new backlog item gets a trigger and an estimate
 
 ## L-40 Time-box every agent run and chase an overrun's cause
@@ -449,7 +449,7 @@ Format, checked by `tests/unit/test_team_docs.py`:
   - core: `.claude/agents/test-engineer.md` and `.claude/agents/software-engineer.md` (What you read: the brief's lists and the `Widened` line; running only their own files; lint with the in-lane fixing options; the table of denied commands)
   - core: `.claude/skills/change-lifecycle/SKILL.md` (PROPOSE step 3: each task group lists the lines the briefs copy, and the cap of about 8 test files per test-engineer run; BUILD steps 2 and 3: the `Tests:`, `Code:`, `Reuse:`, `Design:`, `Signatures:` and `Run:` lines; step 5: a follow-up goes to a fresh run; after the last group: the `Widened` lines)
   - core: `.claude/agents/qa-engineer.md` (the table of denied commands, fix-red-ids-and-qa-commands)
-  - adapter: `tests/unit/test_maker_commands.py` and `docs/team/profile.md` (watched at G2); on a new project: test each hooked agent's denied-command table (the makers', the QA engineer's) against its guard; measure: context before the first edit, tool calls and denied calls per maker run, and denied calls per QA run, before and after
+  - adapter: `tests/tooling/unit/test_maker_commands.py` and `docs/team/profile.md` (watched at G2); on a new project: test each hooked agent's denied-command table (the makers', the QA engineer's) against its guard; measure: context before the first edit, tool calls and denied calls per maker run, and denied calls per QA run, before and after
 
 ## L-45 The real-data guard sends the product to a test database instead of asking
 - kind: user-correction

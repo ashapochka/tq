@@ -25,11 +25,11 @@
   `python3 "${CLAUDE_PROJECT_DIR}/scripts/claude_guard.py" <mode>`. The guard scripts
   import only the standard library and each other.
 - **The gates' settings live in `pyproject.toml`**: pytest, coverage (`fail_under = 100`,
-  pinned by `tests/unit/test_coverage_gate.py`), mypy and ruff. No test checks that
+  pinned by `tests/shared/unit/test_coverage_gate.py`), mypy and ruff. No test checks that
   `[project].dependencies` stays empty (ADR-01): `architecture_candidates.py` only flags
   a change to it.
 - **Where `tq` gets installed.** The e2e tests and the QA runner install it into
-  throwaway tool folders (`tests/e2e/conftest.py`, ADR-28). A plain
+  throwaway tool folders (`tests/product/e2e/conftest.py`, ADR-28). A plain
   `uv tool install --reinstall .` therefore replaces the user's own command (README).
 - **Scripts are held to 200 lines.** `guard_makers.py` and `flow.py` are at 199.
 - **The givens, settled by the user in the PROPOSE interview of 2026-12-02** (the change's

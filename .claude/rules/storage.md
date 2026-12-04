@@ -14,7 +14,7 @@ paths:
   it does not wait for a writer in WAL mode); a change that follows such a read checks
   again inside its own `transaction` (polish-task-id-form, ADR-02;
   `test_no_write_sql_inside_a_read_transaction_of_storage` in
-  `tests/unit/test_architecture_rules.py` finds write SQL written inside the block; SQL in
+  `tests/shared/unit/test_architecture_rules.py` finds write SQL written inside the block; SQL in
   a function the block calls is left to review).
 - Switching to WAL can be refused at once as locked (`failures.is_locked`; SQLite says
   "database is locked") without waiting for the busy timeout;
@@ -28,7 +28,7 @@ paths:
 - `AUTOINCREMENT` on task IDs, so IDs are never reused, not even after a purge (ADR-24 rule
   1). `rm` only sets `removed_utc`. Only `erasure.py` deletes rows, and only tasks in the
   bin, after `check_all_in_bin` inside the transaction (ADR-24 rules 3 and 5; fitness test
-  in `tests/unit/test_architecture_rules.py`).
+  in `tests/shared/unit/test_architecture_rules.py`).
 - Schema version (ADR-06) is `PRAGMA user_version`, set from `SCHEMA_VERSION`. Migrations are the
   numbered `_MIGRATIONS` list: a step only adds, and runs in the same
   transaction as the version bump. A database from a newer `tq` is refused,

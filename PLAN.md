@@ -2,12 +2,12 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-04,
-after the light-lane fixes of wave 7 (L-62).
+at the PROPOSE of move-tests-into-areas (split-test-sets cut in two).
 
 ## At a glance
 
-- **Next:** split-test-sets (wave 7, the user starts it), then wave 8.
-- **To do:** 3 changes, $53-103 and 145-290 minutes from G1 to G2, PROPOSE not included.
+- **Next:** move-tests-into-areas (in progress), then split-test-sets, then wave 8.
+- **To do:** 4 changes, $68-131 and 190-380 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 5 items (B-115, B-116, B-120, B-129, B-132), each until its own condition (see Parked).
 - **Watch:** the Lead's share has a target now, at most 50% (70% at R-08, B-128; 61% at delegate-lead-drafting, its first change with the drafter). The
@@ -73,7 +73,8 @@ put the spec review's findings first (the product comes first, L-46).
 | 32 | show-red-import-error | B-122 | done (2026-12-04, e2197c3) | small | 2-5 | 10-20 | Light lane: the red verdict shows the import error of a module that fails at import |
 | 33 | trim-review-diff | B-127 | done (2026-12-04, 22008f8) | small | 3-6 | 15-30 | Light lane: the review diff leaves out the notebooks' outputs, so a code review of a notebook change reads its code, not its charts |
 | 38 | warn-unread-transcripts | B-130 | done (2026-12-04, 5af06a9) | small | 3-6 | 15-30 | Light lane: harvest prints a warning per transcript it does not read (a workflow's agents under `subagents/workflows/`, a headless `claude -p --agent` session), with a fixture test each; the devops engineer's lane |
-| 34 | split-test-sets | B-98, B-123, B-126 | next | large | 23-42 | 60-120 | Area test sets in the `green` task with a full gate at VERIFY (ADR-26 step 2), fewer kernel starts in the notebook runner's tests (B-123, the gate's accepted 7.0 s growth), and the runner test that fails now and then on a stray separator line (B-126) |
+| 39 | move-tests-into-areas | B-123, B-126 | in progress (2026-12-04) | large | 22-40 | 60-120 | Every test in an area folder (`tests/product`, `tooling`, `records`, `shared`, layers below; ADR-26 decision 3), the paths that name them updated, fewer notebook runs in the runner's tests (B-123) and its summary read from stdout only (B-126); every gate run stays full |
+| 34 | split-test-sets | B-98 | planned | medium | 16-30 | 45-90 | Area test sets for the makers' gate runs and the `green` task, selected by the changed files, with a full gate at VERIFY and in `fixes`; ADR-26 rule 2 amended (the user at PROPOSE, 2026-12-04) |
 
 ## Wave 8: the team's records and reach
 
@@ -103,11 +104,17 @@ repository is published after the core is separated, so the published tree shows
 
 - B-133 (a spec-review report can name a change whose name ends in a number), added at close-spec-review-findings-2's BUILD.
 - B-134 (the QA runner sets the clock to an exact instant), added at close-spec-review-findings-2's VERIFY (QA).
+- B-135 (the architecture trigger fires only for a change to the dependencies), added at move-tests-into-areas' VERIFY (architect).
+- B-136 (a review-diff test fails now and then on a same-size edit git does not see), added at move-tests-into-areas' VERIFY (the Lead's gate run).
 
 ## Changes to this plan
 
 The latest first. Earlier entries, from 2026-11-27 on, are in the versions of this file at
 commits d68597a, 76bd701 and 3a4335d (`git show 3a4335d:PLAN.md`).
+
+- 2026-12-04, PROPOSE of split-test-sets: the user chose top-level area folders and set runs
+  for the makers too, and split the change in two: move-tests-into-areas (B-123, B-126) first,
+  then split-test-sets (B-98).
 
 - 2026-12-04, the light-lane fixes of wave 7, unattended (L-62): show-red-import-error
   (e2197c3), trim-review-diff (22008f8) and warn-unread-transcripts (5af06a9) done;

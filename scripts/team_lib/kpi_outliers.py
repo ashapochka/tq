@@ -76,7 +76,7 @@ def _part(
 
 
 def _test_cells(row: Row) -> list[str]:
-    """The name and file of a test id such as ``tests/unit/test_a.py::test_one_two``."""
+    """The name and file of a test id such as ``tests/tooling/unit/test_a.py::test_one_two``."""
     path, found, name = row["test"].partition("::")
     if not found:
         return [row["test"], "-"]

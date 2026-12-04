@@ -2,7 +2,7 @@
 
 The scenarios in an OpenSpec spec are the contract. This script fails (exit
 status 1) and lists the names that have no executable counterpart in
-``tests/features/``, so the specs and the tests cannot drift apart.
+``tests/product/features/``, so the specs and the tests cannot drift apart.
 
 By default it checks:
 
@@ -67,7 +67,7 @@ def live_changes(changes: Path) -> list[Path]:
 def find_missing(root: Path, only_change: str | None = None, check_all: bool = False) -> list[str]:
     """Return ``spec path: scenario name`` for each scenario without a Gherkin twin."""
     features: set[str] = set()
-    for feature in (root / "tests" / "features").glob("**/*.feature"):
+    for feature in (root / "tests" / "product" / "features").glob("**/*.feature"):
         features.update(scenario_names(feature, GHERKIN_SCENARIO))
     missing = []
     for spec in spec_files(root, only_change, check_all):

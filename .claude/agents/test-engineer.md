@@ -91,12 +91,12 @@ Each command on the left is denied; the one on the right does the same and is al
 
 | Denied | Use instead |
 |---|---|
-| `sed -n 10,40p tests/unit/test_example.py` | the Read tool, with `offset` and `limit` |
+| `sed -n 10,40p tests/product/unit/test_example.py` | the Read tool, with `offset` and `limit` |
 | `grep -rn "def test_" tests` | `grep -rn 'def test_' tests` |
-| `uv run pytest tests/unit/test_example.py 2>&1 \| tail -5` | `uv run pytest tests/unit/test_example.py -q --tb=line -rf` |
+| `uv run pytest tests/product/unit/test_example.py 2>&1 \| tail -5` | `uv run pytest tests/product/unit/test_example.py -q --tb=line -rf` |
 | `grep -rn 'fixture' tests \| head` | `grep -rn -m 5 'fixture' tests` |
 | `cd tests && ls support` | `ls tests/support` |
-| `uv run ruff format --no-cache scripts/example.py` | `uv run ruff format --no-cache tests/unit/test_example.py` |
+| `uv run ruff format --no-cache scripts/example.py` | `uv run ruff format --no-cache tests/product/unit/test_example.py` |
 
 ## Report
 

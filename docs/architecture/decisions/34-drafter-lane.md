@@ -19,8 +19,8 @@
   agent and skill files, the guard scripts and every spec edit." Hooks catch accidents.
   The Lead's fingerprint of everything outside a maker's lane is the structural check,
   because the test run executes the makers' code (ADR-19 rule 4).
-- **The gates read every file the drafter would write:** `tests/unit/test_backlog.py`,
-  `tests/unit/test_plan.py`, `tests/unit/test_team_docs.py` (`retro-log.md`,
+- **The gates read every file the drafter would write:** `tests/records/unit/test_backlog.py`,
+  `tests/records/unit/test_plan.py`, `tests/records/unit/test_team_docs.py` (`retro-log.md`,
   `estimates.md`), `openspec validate --all --strict` and `check_traceability.py` (the
   change folders). Makers run the gates inside their runs (ADR-19 rule 5c).
 - **The review-diff tool leaves `openspec/changes` out of every diff**

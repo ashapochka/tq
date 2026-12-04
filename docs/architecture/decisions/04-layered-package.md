@@ -16,7 +16,7 @@ depends on `render`, `service` and `domain`; `service` on `storage` and `domain`
 `storage` is the only layer that touches the disk or `sqlite3`; `render` builds
 text and never prints; `cli` alone reads arguments, prints and exits. Modules stay
 at 200 lines or less. Services receive their store through the constructor.
-`tests/unit/test_architecture.py` enforces the import rules and the size limit.
+`tests/shared/unit/test_architecture.py` enforces the import rules and the size limit.
 The README "Architecture" section holds the tree, and a test checks it matches the
 files.
 

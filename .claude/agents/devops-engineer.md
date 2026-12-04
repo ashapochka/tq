@@ -132,8 +132,8 @@ Each command on the left is denied; the one on the right does the same and is al
 | `uv pip install pytest-timeout` | `uv add --dev pytest-timeout` |
 | `ps -ef \| grep pytest` | `ps -eo pid,ppid,etime,cmd` |
 | `sed -n 10,40p scripts/example.py` | the Read tool, with `offset` and `limit` |
-| `uv run pytest tests/unit/test_example.py 2>&1 \| tail -5` | `uv run pytest tests/unit/test_example.py -q --tb=line -rf` |
-| `uv run ruff format --no-cache tests/unit/test_example.py` | `uv run ruff format --no-cache scripts/example.py` |
+| `uv run pytest tests/tooling/unit/test_example.py 2>&1 \| tail -5` | `uv run pytest tests/tooling/unit/test_example.py -q --tb=line -rf` |
+| `uv run ruff format --no-cache tests/tooling/unit/test_example.py` | `uv run ruff format --no-cache scripts/example.py` |
 
 ## When a test looks wrong
 

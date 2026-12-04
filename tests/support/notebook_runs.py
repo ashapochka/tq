@@ -22,11 +22,15 @@ class Run:
 
 
 def run_main(argv: list[str]) -> tuple[int, str]:
-    """Call ``main`` and return its exit code and everything it printed."""
-    out, err = io.StringIO(), io.StringIO()
-    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+    """Call ``main`` and return its exit code and what it printed on stdout.
+
+    The runner writes nothing to its own stderr; anything there comes from a library or
+    the kernel and stays in pytest's capture.
+    """
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
         code = run_notebooks.main(argv)
-    return code, out.getvalue() + err.getvalue()
+    return code, out.getvalue()
 
 
 def run_fixtures(out: Path, records: Path, names: list[str], *options: str) -> Run:

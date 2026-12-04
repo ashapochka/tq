@@ -90,7 +90,7 @@ Each command on the left is denied; the one on the right does the same and is al
 |---|---|
 | `sed -n 10,40p scripts/example.py` | the Read tool, with `offset` and `limit` |
 | `grep -rn "def " src` | `grep -rn 'def ' src` |
-| `uv run pytest tests/unit/test_example.py 2>&1 \| tail -5` | `uv run pytest tests/unit/test_example.py -q --tb=line -rf` |
+| `uv run pytest tests/product/unit/test_example.py 2>&1 \| tail -5` | `uv run pytest tests/product/unit/test_example.py -q --tb=line -rf` |
 | `grep -rn 'import' src \| head` | `grep -rn -m 5 'import' src` |
 | `cd src && ls` | `ls src` |
 

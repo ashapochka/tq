@@ -60,7 +60,7 @@
      ADR-16).
    - The domain error for a task that is not in the bin names no command line; `cli` adds
      "remove it first with: tq rm <id>".
-8. **Fitness test.** `tests/unit/test_architecture_rules.py` asserts that a `DELETE`
+8. **Fitness test.** `tests/shared/unit/test_architecture_rules.py` asserts that a `DELETE`
    statement on the tasks table appears in exactly one storage module, the erasure module.
    It is tested against a sample that breaks the rule. The test cannot see SQL built at run
    time.

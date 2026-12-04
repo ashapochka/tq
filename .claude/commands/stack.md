@@ -1,7 +1,7 @@
 ---
 description: Compare technologies for a question against the project's drivers, with the stack-evaluator agent
 argument-hint: <question, for example how tq should send terminal notifications from WSL>
-allowed-tools: Bash(uv run pytest tests/unit/test_arch_docs.py) Read Grep Glob
+allowed-tools: Bash(uv run pytest tests/records/unit/test_arch_docs.py) Read Grep Glob
 ---
 
 Evaluate a technology question: `$ARGUMENTS`. If it is empty, ask what to evaluate and stop.
@@ -15,6 +15,6 @@ Evaluate a technology question: `$ARGUMENTS`. If it is empty, ask what to evalua
    skill (ADR-15). If the user accepts the proposed record, write it to
    `docs/architecture/decisions/NN-slug.md` with the status they choose (`accepted`, or
    `proposed` while a spike runs) and add its row to the index in
-   `docs/architecture/README.md`; `uv run pytest tests/unit/test_arch_docs.py` checks both. If they
+   `docs/architecture/README.md`; `uv run pytest tests/records/unit/test_arch_docs.py` checks both. If they
    decline, nothing is written; a deferred question becomes a `BACKLOG.md` item (kind `decision`,
    with a trigger), and its ID is reported.

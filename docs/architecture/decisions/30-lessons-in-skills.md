@@ -81,7 +81,7 @@
 - Adds the index row.
 - Adds rule 4 to `change-lifecycle` CLOSE step 4 and to `team-retro`.
 
-**Fitness test**, in `tests/unit/test_team_docs.py`, extending `lessons_problems`. Each rule gets a sample that breaks it:
+**Fitness test**, in `tests/records/unit/test_team_docs.py`, extending `lessons_problems`. Each rule gets a sample that breaks it:
 - The fields are `kind, status, since, evidence, [outside skills], applied in`, in this order. `outside skills` is optional.
 - An `applied` or `trial until` entry has at least one `core:` sub-item whose path matches `.claude/skills/<name>/SKILL.md`, or an `outside skills` field. It cannot have both. A `retired` entry is accepted with neither.
 - `outside skills` matches `(authority|enforced|always-on): \S.*`.

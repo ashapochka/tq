@@ -133,7 +133,7 @@ design or an ADR.
 - Adds the record to `change-lifecycle` (LEARN, CLOSE), the roster's opening lines and
   `STRUCTURE.md`.
 
-**Fitness test**, in `tests/unit/test_team_docs.py`, with samples that break each rule:
+**Fitness test**, in `tests/records/unit/test_team_docs.py`, with samples that break each rule:
 - the headings are `L-nn`, unique and increasing;
 - the fields appear in order;
 - each status follows its pattern;
@@ -142,7 +142,7 @@ design or an ADR.
 - every `applied in` path exists;
 - every `adapter` line has `on a new project:`;
 - `lessons.md` passes the project-term check (its file joins the core files in
-  `tests/unit/test_team_profile.py`).
+  `tests/records/unit/test_team_profile.py`).
 
 The test cannot see whether a target file states the practice, or whether a correction was
 missed. The retro and G2 cover those.

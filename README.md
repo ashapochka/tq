@@ -304,12 +304,14 @@ Conventions for contributors and for Claude Code are in `CLAUDE.md` and
 `.claude/rules/`; this README stays the single copy of the package tree. `STRUCTURE.md`
 maps the rest of the repository.
 
-Tests come in three layers, chosen by folder:
+Tests lie at `tests/<area>/<layer>/`: the area is `product` (the `tq` package), `tooling`
+(the scripts), `records` (the project's documents) or `shared` (tests that read more than
+one of these, or the whole repository). They come in three layers, chosen by folder:
 
-- `tests/unit/` (marker `unit`): one piece in isolation.
-- `tests/features/` (marker `behavior`): Gherkin scenarios, one per scenario in
+- `tests/<area>/unit/` (marker `unit`): one piece in isolation.
+- `tests/product/features/` (marker `behavior`): Gherkin scenarios, one per scenario in
   the OpenSpec specs, run in-process with a controlled clock.
-- `tests/e2e/` (marker `e2e`): the installed `tq` command run as a real
+- `tests/product/e2e/` (marker `e2e`): the installed `tq` command run as a real
   subprocess. These tests need `uv tool install` to work, so they run slower.
 
 Work is specified with [OpenSpec](https://github.com/Fission-AI/OpenSpec) under
@@ -395,7 +397,7 @@ src/tq/
     desktop.py           WindowsToast: a Windows notification through powershell.exe; the only module that starts a program (ADR-14)
 ```
 
-Dependency rules (checked by `tests/unit/test_architecture.py`):
+Dependency rules (checked by `tests/shared/unit/test_architecture.py`):
 
 - `domain` uses the standard library only and does no I/O: no `print`,
   `input`, `sys`, `os` or `sqlite3`.

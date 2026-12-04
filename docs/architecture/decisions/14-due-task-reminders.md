@@ -152,7 +152,7 @@ Changed with this record:
   values); `.claude/rules/storage.md` states the claim rule in place of "`announced_utc`
   is reserved"; `.claude/rules/architecture.md` confines `subprocess` to
   `storage/desktop.py`.
-- Fitness tests in `tests/unit/test_architecture_rules.py`: no module outside
+- Fitness tests in `tests/shared/unit/test_architecture_rules.py`: no module outside
   `storage/desktop.py` imports `subprocess`; no ordinary command and not `watch --once`
   loads `subprocess` or `xml.etree`; the service reaches the new storage names only
   through its listed boundary. In the storage tests: no title changes the program's

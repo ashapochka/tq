@@ -38,7 +38,7 @@
    gate-command step, and the makers' gate runs and `fixes` stay full, so a skipped set is
    caught at VERIFY at the latest. Step 2 is adopted when, after step 1, the gate's pytest
    line is above 30 s as the median of 3 runs, or a time box overruns on the gate (L-40).
-4. Fitness tests in `tests/unit/test_coverage_gate.py`: the gate's pytest argv keeps
+4. Fitness tests in `tests/shared/unit/test_coverage_gate.py`: the gate's pytest argv keeps
    `--cov` and holds no narrowing option or path; `testpaths` is `["tests"]`; `addopts`
    starts no workers.
 
@@ -62,3 +62,9 @@
   (RK-17): tests own their files under `tmp_path` and bound a wait by a handshake.
 - The end-to-end fixture installs `tq` once per worker that runs an end-to-end test.
 - The area sets wait for step 2's trigger, kept as a parked backlog item.
+- 2026-12-04, move-tests-into-areas: tests lie at `tests/<area>/<layer>/`; the areas are those
+  of decision 3, with `features` and `e2e` only under `product`; `conftest.py` only at
+  `tests/conftest.py` and `tests/product/e2e/conftest.py`; a test whose layer folder is `unit`
+  runs with `TZ=UTC`; `tests/shared/unit/test_test_layout.py` checks the layout. Every gate
+  run stays full (rule 2 unchanged). The area rule for a test that reads two areas is decided
+  in split-test-sets (RK-35).

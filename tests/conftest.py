@@ -1,5 +1,7 @@
 """Shared pytest setup: layer markers and an isolated data directory."""
 
+import time
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -20,17 +22,45 @@ pytest_plugins = [
     "support.cli_runner",
 ]
 
+TESTS = Path(__file__).resolve().parent
+
 # Folder name -> marker, so tests need no per-test decorators.
 _LAYER_MARKERS = {"unit": "unit", "features": "behavior", "e2e": "e2e"}
+
+
+def _layer(path: Path) -> str:
+    """The layer folder of a test: the second part below tests/ (tests/<area>/<layer>/...).
+
+    A path outside tests/ has no layer (an empty string).
+    """
+    try:
+        parts = path.resolve().relative_to(TESTS).parts
+    except ValueError:
+        return ""
+    return parts[1] if len(parts) > 1 else ""
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     """Mark each test with its layer, taken from the folder it lives in."""
     for item in items:
-        parts = Path(str(item.fspath)).parts
-        for folder, marker in _LAYER_MARKERS.items():
-            if folder in parts:
-                item.add_marker(getattr(pytest.mark, marker))
+        marker = _LAYER_MARKERS.get(_layer(Path(str(item.fspath))))
+        if marker:
+            item.add_marker(getattr(pytest.mark, marker))
+
+
+@pytest.fixture(autouse=True)
+def utc_time_zone(
+    request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[None]:
+    """Set the process time zone to UTC for a unit test, then restore it."""
+    if _layer(request.path) != "unit":
+        yield
+        return
+    monkeypatch.setenv("TZ", "UTC")
+    time.tzset()
+    yield
+    monkeypatch.undo()
+    time.tzset()
 
 
 @pytest.fixture(autouse=True)

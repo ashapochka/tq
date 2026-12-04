@@ -20,7 +20,7 @@ paths:
   decision as `(ADR-nn)`. A change's `design.md` holds that change's choices; one
   that outlives the change is promoted to an ADR at archive.
 - Keep the index table in `docs/architecture/README.md` equal to the files; the
-  unit test `tests/unit/test_arch_docs.py` fails when it drifts or when an
+  unit test `tests/records/unit/test_arch_docs.py` fails when it drifts or when an
   `ADR-nn` mention names no record.
 - Only the main session writes these files. The agents propose. A record drafted
   inside a change is written `proposed` and becomes `accepted` only by the user's

@@ -44,5 +44,5 @@
 - 2026-12-01, polish-cli-wording: `render.py` became the package `render/` (`table`,
   `results`, `hints`), and the parsers of add and when moved from `cli/parsers.py` to
   `cli/capture_parsers.py`. Rule 2 now reads "stays in the `render` package"; RK-12 closes
-  with that change. `tests/unit/test_architecture_rules.py` checks rule 2's other side: a
+  with that change. `tests/shared/unit/test_architecture_rules.py` checks rule 2's other side: a
   command's `cli` module never imports another command's module.

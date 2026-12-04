@@ -63,11 +63,11 @@ files = ["src", "scripts"]
 testpaths = ["tests"]
 pythonpath = ["tests", "scripts"]
 markers = [
-    "unit: fast tests of one piece in isolation (tests/unit)",
-    "behavior: Gherkin scenarios run in-process (tests/features)",
-    "e2e: the installed command run as a real subprocess (tests/e2e)",
+    "unit: fast tests of one piece in isolation (tests/<area>/unit)",
+    "behavior: Gherkin scenarios run in-process (tests/product/features)",
+    "e2e: the installed command run as a real subprocess (tests/product/e2e)",
 ]
-bdd_features_base_dir = "tests/features"
+bdd_features_base_dir = "tests/product/features"
 # Any warning fails the run, so leaks such as an unclosed database are caught.
 filterwarnings = ["error"]
 

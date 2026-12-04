@@ -18,11 +18,27 @@ items: which change each one goes to, in what order, and which are parked.
   the work (L-30): a change's commits, or the commit of work done directly. Work done
   outside a change is committed first; the item moves to Done, with that hash, in a
   second commit. A dropped item needs one too, unless its reason says `no work in this repository`. Items closed before the rule are listed as exempt in
-  `tests/unit/test_backlog.py`.
+  `tests/records/unit/test_backlog.py`.
 - Code comments that defer work are written `TODO(B-nn)` and name an open item.
-- `tests/unit/test_backlog.py` checks this format.
+- `tests/records/unit/test_backlog.py` checks this format.
 
 ## Open
+
+### B-136 A review-diff test fails now and then on a same-size edit git does not see
+- kind: tooling
+- trigger: the test fails a second time, or the next change that edits `scripts/review_diff.py`, `scripts/review_notebook.py` or `tests/tooling/unit/test_review_diff.py`, whichever comes first
+- estimate: small, $1-3, 5-15 min; the test's edit changes the file's size (for example `abc` to `abcd`), so git's index cannot take the changed file for unchanged; a test-engineer light-lane fix
+- origin: move-tests-into-areas, VERIFY (the Lead's final gate run), 2026-12-04
+- why: `tests/tooling/unit/test_review_diff.py::test_a_changed_text_notebook_without_a_final_newline_is_counted` (trim-review-diff, 22008f8) failed once in the gate with `0 files, +0 -0` against `1 files, +1 -1`, then passed alone and in two full runs: it rewrites `abc` as `abd`, the same size, likely within the same second as its commit, so git can treat the file as clean (racy git); a gate that fails for no code reason costs a rerun each time (like B-126)
+- added: 2026-12-04
+
+### B-135 The architecture trigger fires only for a change to the dependencies
+- kind: tooling
+- trigger: the next change that edits `scripts/architecture_candidates.py` or `scripts/arch_lib/`, or a second change whose `verify` prints this trigger for a `pyproject.toml` edit outside its dependency tables, whichever comes first
+- estimate: small, $2-5, 10-20 min; the structural trigger reads only `[project] dependencies`, `[project.optional-dependencies]` and `[dependency-groups]` of `pyproject.toml` (and `uv.lock`), with a fixture test each way; a devops-engineer light-lane fix
+- origin: move-tests-into-areas, VERIFY (solution-architect review, seen in passing), 2026-12-04
+- why: `scripts/architecture_candidates.py` printed `TRIGGER: dependency change in pyproject.toml` for a hunk that changed only `[tool.pytest.ini_options]` (marker texts and `bdd_features_base_dir`), so the lifecycle started an architecture review that the trigger did not call for
+- added: 2026-12-04
 
 ### B-134 The QA runner sets the clock to an exact instant
 - kind: tooling
@@ -35,7 +51,7 @@ items: which change each one goes to, in what order, and which are parked.
 ### B-133 A spec-review report can name a change whose name ends in a number
 - kind: tooling
 - trigger: the next change whose name ends in `-<number>` gets a spec review, or the change separate-team-core (it moves the record formats into the core), whichever comes first
-- estimate: small, $2-5, 10-20 min; a report-number suffix that cannot be part of a change name (for example `-r2`), in `tests/unit/test_spec_review_records.py`'s `REPORT_NAME` and the spec-review command's step 4, with the existing reports renamed if any uses the old suffix
+- estimate: small, $2-5, 10-20 min; a report-number suffix that cannot be part of a change name (for example `-r2`), in `tests/records/unit/test_spec_review_records.py`'s `REPORT_NAME` and the spec-review command's step 4, with the existing reports renamed if any uses the old suffix
 - origin: close-spec-review-findings-2, BUILD (the gate), 2026-12-04
 - why: the report-name rule reads a trailing `-2` as the second report of a day, so `2026-12-04-close-spec-review-findings-2.md` had to be titled with the scope `close-spec-review-findings`; its `run:` line still names the real change
 - added: 2026-12-04
@@ -45,15 +61,15 @@ items: which change each one goes to, in what order, and which are parked.
 - trigger: the change separate-team-core (wave 8 of the grooming plan of 2026-12-03), or the first copy of the team core to another project, or packaging it as a plugin, whichever comes first
 - estimate: medium, $18-34, 40-80 min; raised at the grooming of 2026-12-02 from $10-18, 20-45 min for B-40 merged in (B-40 alone: $12-22, 25-50 min; the two share the profile and ADR-17's split)
 - origin: `/architect decide` for speed-up-change-turnaround (F-02), 2026-11-27
-- why: ADR-17 puts per-project records in the core (the cost ledger, the work records, `.retro`, the retro log) and says the core is copied unchanged, so a copy would bring this project's runs and retros along; the retro log already names the product, and the project-term check covers only agents, skills and (from ADR-20) the lessons record; decide which `docs/team` files are copied and which start empty, in a record that names the ADR-17 sentence it changes; merged from B-40 (One place to describe the repository's structure: merge the profile's paths with `STRUCTURE.md`): `docs/team/profile.md` (Paths, Scripts) and `STRUCTURE.md` both describe where things live, so every new file is described twice and they can drift (add-work-records had to add the work records and the cost script to both); the user likes the `STRUCTURE.md` format and wants one source; keep ADR-17's split: the reusable team core names no project facts and reads them through the profile, so the merged source must still give the agents named keys (source, tests, specs, user-visible text, guard and gate scripts, scripts by role) that `tests/unit/test_team_profile.py` and the maker guard can check; options include the profile pointing into `STRUCTURE.md` by named anchors, `STRUCTURE.md` carrying the named keys itself and the profile keeping only product, gates and safety, or one generated from the other; decide with `/architect decide` (it changes ADR-17's adapter), then fold the test of each into one
+- why: ADR-17 puts per-project records in the core (the cost ledger, the work records, `.retro`, the retro log) and says the core is copied unchanged, so a copy would bring this project's runs and retros along; the retro log already names the product, and the project-term check covers only agents, skills and (from ADR-20) the lessons record; decide which `docs/team` files are copied and which start empty, in a record that names the ADR-17 sentence it changes; merged from B-40 (One place to describe the repository's structure: merge the profile's paths with `STRUCTURE.md`): `docs/team/profile.md` (Paths, Scripts) and `STRUCTURE.md` both describe where things live, so every new file is described twice and they can drift (add-work-records had to add the work records and the cost script to both); the user likes the `STRUCTURE.md` format and wants one source; keep ADR-17's split: the reusable team core names no project facts and reads them through the profile, so the merged source must still give the agents named keys (source, tests, specs, user-visible text, guard and gate scripts, scripts by role) that `tests/records/unit/test_team_profile.py` and the maker guard can check; options include the profile pointing into `STRUCTURE.md` by named anchors, `STRUCTURE.md` carrying the named keys itself and the profile keeping only product, gates and safety, or one generated from the other; decide with `/architect decide` (it changes ADR-17's adapter), then fold the test of each into one
 - added: 2026-11-27
 
-### B-98 Area test sets in the `green` task, with a full gate at VERIFY (ADR-26 step 2)
+### B-98 Area test sets for the makers' gate runs and the `green` task, with a full gate at VERIFY (ADR-26 step 2)
 - kind: tooling
 - trigger: the change split-test-sets (wave 7 of the grooming plan of 2026-12-03), or parked at speed-up-test-suite (L-49); comes back when the gate's pytest line is above 30 s as the median of 3 runs, or a time box overruns on the gate (ADR-26, decision 3), whichever comes first
-- estimate: large, $18-32, 40-80 min; about 40 test files moved into `tests/product`, `tests/tooling`, `tests/records` and `tests/shared`, a set selector beside `scripts/flow_steps.py`, a full gate step in `verify`, the profile's watched paths
+- estimate: medium, $16-30, 45-90 min; a set selector from the changed files beside `scripts/flow_steps.py`, a set option for the makers' gate runs and `green`, a full gate step in `verify`, ADR-26 rule 2 amended; the files are already in area folders (move-tests-into-areas)
 - origin: speed-up-test-suite, architect decide (B-78, F-02), 2026-11-30
-- why: the user asked for test sets that run only when their own area changes (B-78, 2026-11-29); ADR-26 adopted parallel workers first (66.7 s to about 15 s) and set this step's trigger; merged from architect F-02 (product tests import `qa_lib.old_database`): put `test_old_database.py` in the shared set and map `scripts/qa_lib/old_database.py` to the product set too
+- why: the user asked for test sets that run only when their own area changes (B-78, 2026-11-29); ADR-26 adopted parallel workers first (66.7 s to about 15 s) and set this step's trigger; merged from architect F-02 (product tests import `qa_lib.old_database`): put `test_old_database.py` in the shared set and map `scripts/qa_lib/old_database.py` to the product set too; the user at PROPOSE, 2026-12-04: top-level area folders, and the makers' gate runs use the sets too
 - added: 2026-11-30
 
 ### B-113 Rename the project folder to `tq` and publish the repository on GitHub
@@ -82,7 +98,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-126 A notebook-runner test fails now and then on a stray separator line in its captured output
 - kind: tooling
-- trigger: the change split-test-sets (wave 7 of the grooming plan of 2026-12-03), which reworks the kernel tests (B-123), or the test fails a second time, whichever comes first
+- trigger: the change move-tests-into-areas (wave 7, split from split-test-sets at its PROPOSE on 2026-12-04), or the test fails a second time, whichever comes first
 - estimate: small, $2-5, 10-20 min; find what prints the `-----` line into the runner's captured output (a kernel or coverage message on a parallel worker) and make the test read the runner's summary line, not the last line
 - origin: the Lead, 2026-12-03, at add-team-kpis' VERIFY (the `green` gate run after the devops fix run)
 - why: `tests/unit/team/test_run_notebooks_options.py::test_no_name_runs_every_notebook_of_the_folder_in_sorted_order` failed once with `assert '------------...' == 'notebooks run: 2, failed: 0'` (the last captured line was a separator, not the summary), then passed on an immediate rerun of the gate with no change; the test and the runner are notebook-analytics' (B-114), untouched by add-team-kpis; a gate that fails for no code reason costs a rerun each time
@@ -90,7 +106,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-123 Fewer kernel starts in the notebook runner's tests
 - kind: tooling
-- trigger: the change split-test-sets (wave 7 of the grooming plan of 2026-12-03), or the next change that edits the runner's tests (`tests/unit/team/test_run_notebooks*.py`) or `scripts/run_notebooks.py`, or a retro's kernel-test sum grows by more than 5 s (team-retro step 1), or B-124 picks the gate's time as an outlier, whichever comes first
+- trigger: the change move-tests-into-areas (wave 7, split from split-test-sets at its PROPOSE on 2026-12-04), or the next change that edits the runner's tests (`tests/tooling/unit/team/test_run_notebooks*.py`) or `scripts/run_notebooks.py`, or a retro's kernel-test sum grows by more than 5 s (team-retro step 1), or B-124 picks the gate's time as an outlier, whichever comes first
 - estimate: small, $3-6, 15-30 min; run each group of failing fixtures in one runner call per module fixture (one kernel per notebook, but fewer calls and fewer waits), share the passing runs, and re-measure the gate's median against the parent
 - origin: notebook-analytics, G2 (decision 2, the user's acceptance of a 7.0 s growth), 2026-12-03
 - why: the gate's `pytest --cov` median grew by 7.0 s at notebook-analytics (32.3 s to 39.4 s) against ADR-33's 5 s; the runner's kernel tests start about 12 kernels (27.0 s serial), already spread over 7 files

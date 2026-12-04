@@ -99,9 +99,9 @@
   QA. The fitness test catches the second; the first is left to review.
 - Start-up measurements (RK-01) never use the QA install; B-103's method installs `HEAD` into
   its own folder.
-- Fitness tests (in `tests/unit/qa/test_fake_clock.py`, citing ADR-28):
+- Fitness tests (in `tests/tooling/unit/qa/test_fake_clock.py`, citing ADR-28):
   1. The shim covers every wall-clock read: the clock-read finder of
-     `tests/unit/test_architecture_rules.py` is widened to `now`, `utcnow` and `today` on any
+     `tests/shared/unit/test_architecture_rules.py` is widened to `now`, `utcnow` and `today` on any
      object and `time`, `time_ns`, `localtime`, `gmtime`, `ctime` and `strftime` on the `time`
      module, plus SQL string literals holding `'now'`, `CURRENT_TIMESTAMP`, `CURRENT_DATE` or
      `CURRENT_TIME`; every read in `src/tq` must be a `now` call, the one the shim moves. A

@@ -3,7 +3,7 @@
 The facts the agent team needs about this project, in one place (ADR-17). The agents and
 skills are generic and read this file for them. It holds facts only: it grants no tool,
 no tier and no authorization. When the project changes, this file changes with it; a
-test (`tests/unit/test_team_profile.py`) checks that every path in Paths and every
+test (`tests/records/unit/test_team_profile.py`) checks that every path in Paths and every
 script in Scripts exists. Detailed conventions stay in `CLAUDE.md` and
 `.claude/rules/`; the map of the whole repository is `STRUCTURE.md`.
 
@@ -42,7 +42,7 @@ script in Scripts exists. Detailed conventions stay in `CLAUDE.md` and
 - guard roles: the maker guard is `scripts/guard_makers.py` with `scripts/guard_moves.py`, `scripts/guard_search.py` and, for the ops-bash mode, `scripts/guard_ops.py`; the QA guard's qa-bash mode also uses `scripts/guard_search.py`; the draft guard is `scripts/guard_draft.py` (the draft-write and draft-bash modes, with `scripts/guard_search.py` and `scripts/guard_shell.py` for the bash mode), routed by `scripts/claude_guard.py`; all use the shell rules in `scripts/guard_shell.py`
 - user-visible text (what the UX reviewer checks): `src/tq/cli/`, `src/tq/render/`, `src/tq/domain/errors.py`, `src/tq/domain/due/`, `src/tq/storage/failures.py`, `README.md`, and the notebooks' rendered outputs (`notebooks/`; L-60)
 - tests: `tests/`
-- architecture tests: `tests/unit/test_architecture.py`
+- architecture tests: `tests/shared/unit/test_architecture.py`
 - user docs and package tree: `README.md`
 - project instructions: `CLAUDE.md`
 - conventions: `.claude/rules/`
@@ -78,8 +78,8 @@ script in Scripts exists. Detailed conventions stay in `CLAUDE.md` and
 - suite times (measured at retros): `docs/team/test-times.csv`, `docs/team/qa-times.csv`
 - notebooks (the Lead's, outside every maker's lane; ADR-33): `notebooks/`
 - the notebook's test fixtures: `tests/fixtures/team-records/`, `tests/fixtures/notebooks/`
-- kernel tests (their rows in the test times record are the notebooks' cost to the gate; ADR-33): `tests/unit/test_notebooks.py` and the files test_run_notebooks*.py in `tests/unit/team/`
-- watched at G2 (maker edits listed, B-37): `tests/unit/test_architecture.py`, `tests/unit/test_architecture_rules.py`, `tests/unit/test_coverage_gate.py`, `tests/unit/test_maker_lanes.py`, `tests/unit/test_guard_makers.py`, `tests/unit/test_guard_draft.py`, `tests/unit/test_claude_guard.py`, `tests/unit/test_team_docs.py`, `tests/unit/test_team_profile.py`, `tests/unit/test_traceability.py`, `tests/unit/test_arch_docs.py`, `tests/unit/test_backlog.py`, `tests/unit/test_plan.py`, `tests/unit/test_spec_review_records.py`, `tests/unit/test_qa_files.py`, `tests/unit/test_run_gates.py`, `tests/unit/test_lane_fingerprint.py`, `tests/unit/test_review_diff.py`, `tests/unit/test_flow.py`, `tests/unit/test_flow_red.py`, `tests/unit/test_guard_search.py`, `tests/unit/test_maker_commands.py`, `tests/unit/qa/test_fake_clock.py`, `tests/support/clock_reads.py`, `scripts/architecture_candidates.py`, `scripts/arch_lib/`, `scripts/spec_review_candidates.py`, `scripts/qa_run.py`, `scripts/qa_lib/`, `scripts/agent_costs.py`, `scripts/agent_args.py`, `scripts/agent_kpis.py`, `scripts/team_lib/`, `scripts/review_diff.py`, `scripts/review_notebook.py`, `scripts/check_traceability.py`, `scripts/run_gates.py`, `scripts/lane_fingerprint.py`, `scripts/flow.py`, `scripts/flow_steps.py`, `scripts/flow_red.py`, `scripts/flow_qa.py`, `scripts/lane_ops.py`, `scripts/run_notebooks.py`, `tests/unit/test_notebooks.py`, `pyproject.toml`
+- kernel tests (their rows in the test times record are the notebooks' cost to the gate; ADR-33): `tests/tooling/unit/test_notebooks.py` and the files test_run_notebooks*.py in `tests/tooling/unit/team/`
+- watched at G2 (maker edits listed, B-37): `tests/shared/unit/test_architecture.py`, `tests/shared/unit/test_test_layout.py`, `tests/shared/unit/test_architecture_rules.py`, `tests/shared/unit/test_coverage_gate.py`, `tests/tooling/unit/test_maker_lanes.py`, `tests/tooling/unit/test_guard_makers.py`, `tests/tooling/unit/test_guard_draft.py`, `tests/tooling/unit/test_claude_guard.py`, `tests/records/unit/test_team_docs.py`, `tests/records/unit/test_team_profile.py`, `tests/tooling/unit/test_traceability.py`, `tests/records/unit/test_arch_docs.py`, `tests/records/unit/test_backlog.py`, `tests/records/unit/test_plan.py`, `tests/records/unit/test_spec_review_records.py`, `tests/tooling/unit/test_qa_files.py`, `tests/tooling/unit/test_run_gates.py`, `tests/tooling/unit/test_lane_fingerprint.py`, `tests/tooling/unit/test_review_diff.py`, `tests/tooling/unit/test_flow.py`, `tests/tooling/unit/test_flow_red.py`, `tests/tooling/unit/test_guard_search.py`, `tests/tooling/unit/test_maker_commands.py`, `tests/tooling/unit/qa/test_fake_clock.py`, `tests/support/clock_reads.py`, `scripts/architecture_candidates.py`, `scripts/arch_lib/`, `scripts/spec_review_candidates.py`, `scripts/qa_run.py`, `scripts/qa_lib/`, `scripts/agent_costs.py`, `scripts/agent_args.py`, `scripts/agent_kpis.py`, `scripts/team_lib/`, `scripts/review_diff.py`, `scripts/review_notebook.py`, `scripts/check_traceability.py`, `scripts/run_gates.py`, `scripts/lane_fingerprint.py`, `scripts/flow.py`, `scripts/flow_steps.py`, `scripts/flow_red.py`, `scripts/flow_qa.py`, `scripts/lane_ops.py`, `scripts/run_notebooks.py`, `tests/tooling/unit/test_notebooks.py`, `pyproject.toml`
 
 The QA engineer is black-box: it must not read the source or the tests above (ADR-12).
 The maker agents' write lanes (tests for the test engineer; the source for the software
@@ -104,7 +104,7 @@ engineer; the scripts except the guard scripts, and the build files, for the dev
 ## Build and environment
 
 - package manager: `uv`; dependencies are declared in `pyproject.toml` and locked in `uv.lock`
-- runtime dependencies: none, the standard library only (ADR-01; a fitness test in `tests/unit/test_architecture_rules.py`)
+- runtime dependencies: none, the standard library only (ADR-01; a fitness test in `tests/shared/unit/test_architecture_rules.py`)
 - dev dependencies: the `dev` group, changed with `uv add --dev NAME` and `uv remove --dev NAME`
 - sync: `uv sync`, the first gate
 - install the product command from a checkout: `uv tool install --reinstall .` (it replaces the user's own `tq`; only on the brief's allowance, ADR-31)
@@ -121,7 +121,8 @@ engineer; the scripts except the guard scripts, and the build files, for the dev
 
 ## Test layers
 
-- unit: `tests/unit/`, plain pytest
-- behavior: `tests/features/`, Gherkin through pytest-bdd, in-process with an injected clock; every spec scenario has a Gherkin scenario of the same name
-- end-to-end: `tests/e2e/`, the installed command run as a subprocess
+- areas (the names of ADR-26 decision 3; `tests/shared/unit/test_test_layout.py` checks the layout): `tests/product/`, `tests/tooling/`, `tests/records/`, `tests/shared/`, each with its layer folders below
+- unit: `tests/<area>/unit/`, plain pytest
+- behavior: `tests/product/features/`, Gherkin through pytest-bdd, in-process with an injected clock; every spec scenario has a Gherkin scenario of the same name
+- end-to-end: `tests/product/e2e/`, the installed command run as a subprocess
 - shared steps and helpers: `tests/support/`

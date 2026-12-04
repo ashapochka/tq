@@ -71,7 +71,7 @@ The constraint is ADR-04's import rules.
   `PartlyRecognizedDueError.understood`).
 - Amended by settle-add-and-due-behavior: the fitness test checks the strings, not the
   imports. Imports of `COMMAND_NAME` stay allowed, because rule 1 lets a message name the
-  program (trial audit H-02). The test in `tests/unit/test_architecture_rules.py` reads every
+  program (trial audit H-02). The test in `tests/shared/unit/test_architecture_rules.py` reads every
   non-docstring string under `tq.domain`, `tq.service` and `tq.storage`. It refuses a command
   named after the program, whether through `{COMMAND_NAME}` or literally, and an option or a
   bare `--`.

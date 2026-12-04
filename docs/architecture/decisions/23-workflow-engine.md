@@ -123,8 +123,8 @@ Level 2 (also starting agents), with the guarantees driver added.
   profile's Scripts section change with it, which needs a prompt audit. The Lead may need an
   allow rule for the new command, a settings change only the user can ask for (`CLAUDE.md`).
 - **Must change in the adoption change:** `PROTECTED_SCRIPTS` and the profile's guard list
-  (with `tests/unit/test_maker_lanes.py`, which pins the profile's list to
-  `PROTECTED_SCRIPTS`, and `tests/unit/test_guard_makers.py`), the profile's Scripts section,
+  (with `tests/tooling/unit/test_maker_lanes.py`, which pins the profile's list to
+  `PROTECTED_SCRIPTS`, and `tests/tooling/unit/test_guard_makers.py`), the profile's Scripts section,
   the BUILD, VERIFY, G2 and CLOSE steps of `change-lifecycle` and `.claude/commands/qa.md`.
   Under ADR-17 the script is adapter: the core skill names its tasks only through the
   profile. Its sequences also run core team tooling (`scripts/agent_costs.py`), so the

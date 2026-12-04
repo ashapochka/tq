@@ -110,7 +110,7 @@ produces it. The Lead (main session) is set by the user; today opus / high.
 - Raise effort before the model; lower the model only after effort.
 - A maker still red after two gate loops on one task group is rerun one step up (effort,
   to high); still red after that, the Lead escalates (ADR-19).
-- `tests/unit/test_team_docs.py` keeps this table equal to the agent files and
+- `tests/records/unit/test_team_docs.py` keeps this table equal to the agent files and
   checks the first two rules.
 
 ## Retro rules

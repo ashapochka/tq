@@ -2,7 +2,7 @@
 
 Where everything in this repository lives, what it holds, and which file is the source
 of truth for it. Every tracked top-level entry, and every entry one level down in the
-container folders, is described here; `tests/unit/test_structure_map.py` fails when one
+container folders, is described here; `tests/records/unit/test_structure_map.py` fails when one
 is missing or when a path below does not exist. Deeper detail lives where this map
 points: the package tree in `README.md`, the paths the agent team reads in
 `docs/team/profile.md`.
@@ -55,28 +55,33 @@ roles are agents listed in `docs/team/roster.md`.
 - `openspec/specs/`: one folder per capability, each with `openspec/specs/<capability>/spec.md`, the contract for `tq`'s behavior. Every scenario has a Gherkin scenario of the same name.
 - `openspec/changes/`: changes in progress, one folder each, and `openspec/changes/archive/` with every finished change; those archived since the lifecycle (ADR-15) also hold their acceptance report.
 - `openspec/.spec-review`: the archives covered by the last whole-spec review (the /spec-review command).
-- `openspec/spec-review-accepted.md`: the spec-review findings the user declined, which the spec reviewer does not report again. Checked by `tests/unit/test_spec_review_records.py`.
+- `openspec/spec-review-accepted.md`: the spec-review findings the user declined, which the spec reviewer does not report again. Checked by `tests/records/unit/test_spec_review_records.py`.
 
 ## Documentation and decisions
 
 - `STRUCTURE.md`: this map of the repository.
 - `docs/`: project documentation that is not user docs: `docs/architecture/` (below),
   `docs/reviews/` (below) and `docs/team/` (see Team).
-- `docs/reviews/`: saved review reports: `docs/reviews/spec-review/` holds one file per spec-review report with the decisions taken on it, and `docs/reviews/spec-review/calibration-key.md`, the planted defects the calibration checks for (the /spec-review command). Checked by `tests/unit/test_spec_review_records.py`. `docs/reviews/test-suite/` holds one report per review of the test suite (its measurements, findings, ranked proposals and the decisions taken on them), with its appendix `<date>-cuts.md` (each proposed cut's remaining test and mutations; the change review-test-suite).
+- `docs/reviews/`: saved review reports: `docs/reviews/spec-review/` holds one file per spec-review report with the decisions taken on it, and `docs/reviews/spec-review/calibration-key.md`, the planted defects the calibration checks for (the /spec-review command). Checked by `tests/records/unit/test_spec_review_records.py`. `docs/reviews/test-suite/` holds one report per review of the test suite (its measurements, findings, ranked proposals and the decisions taken on them), with its appendix `<date>-cuts.md` (each proposed cut's remaining test and mutations; the change review-test-suite).
 - `docs/architecture/`: architecture records: `docs/architecture/decisions/` (one ADR per file), `docs/architecture/README.md` (the decision index), `docs/architecture/drivers.md` (quality drivers and scenarios), `docs/architecture/risks.md` (the risk register), `docs/architecture/health-log.md` (audit results), and `docs/architecture/.audited` (the archives covered by the last audit).
 
 ## Planning
 
-- `BACKLOG.md`: everything deferred, one item per ID with a kind and a trigger; Done items name the change that closed them and its commits. Checked by `tests/unit/test_backlog.py`.
-- `PLAN.md`: the working plan: the backlog's open items grouped into planned changes, in the order the team works on them (four waves: features, the light lane for small tooling fixes, spec gaps and defects, testing improvements), with each change's status; the Lead takes the next change from here and updates it at every CLOSE and grooming (L-32). Checked by `tests/unit/test_plan.py`.
+- `BACKLOG.md`: everything deferred, one item per ID with a kind and a trigger; Done items name the change that closed them and its commits. Checked by `tests/records/unit/test_backlog.py`.
+- `PLAN.md`: the working plan: the backlog's open items grouped into planned changes, in the order the team works on them (four waves: features, the light lane for small tooling fixes, spec gaps and defects, testing improvements), with each change's status; the Lead takes the next change from here and updates it at every CLOSE and grooming (L-32). Checked by `tests/records/unit/test_plan.py`.
 
 ## Quality
 
-- `tests/`: the automated tests, in three layers (ADR-05, ADR-18).
-- `tests/unit/`: unit tests, plus the doc and fitness tests that keep the team files, the backlog, the gates and this map honest.
-- `tests/unit/notify/`: the team notifier's tests, against a local fake server and a fake PowerShell (ADR-27, ADR-29).
-- `tests/features/`: behavior tests, one Gherkin feature per capability, run in-process through pytest-bdd with an injected clock.
-- `tests/e2e/`: end-to-end tests that run the installed `tq` as a subprocess.
+- `tests/`: the automated tests, in four areas and three layers (ADR-05, ADR-18, ADR-26).
+- `tests/product/`: the tests of the `tq` package, in all three layers.
+- `tests/tooling/`: the unit tests of the scripts.
+- `tests/records/`: the doc tests that keep the team files, the backlog, the plan and this map honest.
+- `tests/shared/`: tests that read more than one area: the architecture and coverage-gate fitness tests, the layout of the test folders itself, the secrets scan.
+- `tests/product/unit/`: unit tests of the `tq` package.
+- `tests/tooling/unit/`: unit tests of the scripts: the guards, the workflow tasks, the QA runner, the team tools.
+- `tests/tooling/unit/notify/`: the team notifier's tests, against a local fake server and a fake PowerShell (ADR-27, ADR-29).
+- `tests/product/features/`: behavior tests, one Gherkin feature per capability, run in-process through pytest-bdd with an injected clock.
+- `tests/product/e2e/`: end-to-end tests that run the installed `tq` as a subprocess.
 - `tests/support/`: shared steps, helpers and builders.
 - `tests/fixtures/`: sample spec trees for the spec-review candidate tests and the spec-review calibration (`/spec-review calibrate`); the seeded tree's planted defects are listed in `docs/reviews/spec-review/calibration-key.md`, which a test checks against the fixture (every quoted phrase of the key is in it).
 - `tests/conftest.py`: registers the shared steps and pins `TZ` and `XDG_DATA_HOME`.

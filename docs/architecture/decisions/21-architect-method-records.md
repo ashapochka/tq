@@ -94,10 +94,10 @@ next to the cost ledger, ADR-15); where team records live (B-45); the architect'
   line which skills it read, and the trial audit shows whether it does.
 - Each run spends one Read per method skill. Its cost is compared at R-03 (lessons trial
   L-29).
-- Tests now, in `tests/unit/test_arch_docs.py`: the drivers' section order and the
+- Tests now, in `tests/records/unit/test_arch_docs.py`: the drivers' section order and the
   `QS-nn` entry format; the register's format, its statuses, ratings and links that
   resolve.
-- Tests now, in `tests/unit/test_team_profile.py`: a skill named by path exists and counts
+- Tests now, in `tests/records/unit/test_team_profile.py`: a skill named by path exists and counts
   as used; the architect names the four method skills by path and no agent lists them in
   `skills:`; no skill named by path has `allowed-tools` (rule 5).
 - Records that change now: the profile's Paths gains the risk register; the roster's

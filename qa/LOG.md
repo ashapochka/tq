@@ -519,3 +519,14 @@ One entry per QA run, oldest first. Heading shape:
 - not tried: the exact-time cases (gaps 3 and 6, above); the "Database busy for a moment" requirement (F-06), which is not among the brief's gaps; the renamed scenarios (archive-time, per the proposal). No exploration, per the brief.
 - by ID: QA-213 to QA-218 (6 passed, see above).
 
+## R-47 2026-12-04 | trigger: move-tests-into-areas (test files moved into the area folders `tests/product/`, `tests/tooling/`, `tests/records/` and `tests/shared/`, with their layer folders, and the notebook runner's tests reworked; no change to `tq` behaviour and no file under `src/tq`; backlog items served: B-123, B-126) | commit: working-tree
+- scope: (HEAD 1b3893882332c6bdefb682a85d9e49e833148640; the change is not yet committed) the brief's scope was read: the change moves test files and reworks the notebook runner's tests, and changes no `tq` behaviour and no file under `src/tq`. The change's proposal, design and tasks were not read, as the brief named no gap in them. `git status --short -- qa` shows one changed QA file, `qa/README.md`; `git diff HEAD -- qa/README.md` shows two lines changed, both a test-path update in the format file (`tests/unit/test_qa_files.py` now `tests/tooling/unit/test_qa_files.py`, in the run-log and defects sections), with no format rule changed. No other QA file changed. The product was not run by this QA pass beyond the scripted one.
+- scripted pass (qa-start --change move-tests-into-areas, given by the brief): 3 of 213 scenarios selected, 3 passed, 0 known, 0 failed, 0 fixed?. Selection: smoke only, because every changed path maps to no area in `qa/areas.json` (test, script and doc files). The slow set was left out (QA-153, QA-127): no change selects real-clock. The runner's last line with its time was not in the brief, so no time is copied here; the Lead should take it from the runner's output.
+- gaps covered: none (the brief named none and asked for no exploration). The change adds or changes no `tq` behaviour that a scenario could pin down.
+- added: none. No scenario fits a test move that changes no `tq` behaviour, and the brief asked for none.
+- results: no FAIL or FIXED? to explain. No scenario was run by ID, and no runner option besides the scripted pass was used.
+- defects: none new; no defect changed. `--check-defects` was not run in this pass (no runner option was asked for).
+- observations: none in the QA lane. The path update in `qa/README.md` is consistent with the move; it is a reference fix, not a behaviour change.
+- not tried: the moved test files, the notebook runner's tests and the notebook runner itself (team tooling, not `tq` behaviour; QA may not read the tests, and the brief asked for no exploration). No `qa/scratch` file was written.
+- by ID: none run (no scenario added or changed).
+

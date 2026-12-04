@@ -20,13 +20,13 @@ checks the files match).
   `os.devnull`, `os.dup2`, `os.close` and `os.O_WRONLY` (ADR-22 rule 4); the argument-less
   `.astimezone()` may appear only in `domain` and `render` (rule 3). Only
   `storage/desktop.py` imports `subprocess`, in any layer (ADR-14 rule 8). Fitness tests in
-  `tests/unit/test_architecture_rules.py` check all three.
+  `tests/shared/unit/test_architecture_rules.py` check all three.
 - The values `src/tq/config.toml` holds are those ADR-22 rule 5 lists. They are loaded
   once per start by `cli.run` through `service.settings.load_settings()` into a frozen
   `Settings` (`domain/settings.py`) and passed down as arguments: a function or class that
   uses one value takes that value; one that uses two or more, or keeps them, takes the
   whole `Settings` (ADR-22 rule 6). Never a constant, a module global or a cached loader
-  (fitness tests in `tests/unit/test_architecture_rules.py`; aliases and hand-made caches
+  (fitness tests in `tests/shared/unit/test_architecture_rules.py`; aliases and hand-made caches
   are left to review).
   Adding a value to the file, or keeping a new name or limit as a code constant, is a
   decision: stop and raise it.
@@ -37,13 +37,13 @@ checks the files match).
 - `cli`: the only module that reads arguments or stdin, prints, or exits.
   It never imports `sqlite3` or `tq.storage`.
 - If a change needs a forbidden import, stop and raise it. Do not add it.
-  `tests/unit/test_architecture.py` enforces these rules.
+  `tests/shared/unit/test_architecture.py` enforces these rules.
 - A message that repeats a value (one the user typed, or the `TZ` value) quotes it with
   `quoted()` from `domain/quoting.py`. Outside that module no code uses `!r`, `repr(` or a
   value between hand-typed single quotes in an f-string; only `program` and `_APP_ID`, a
   command example and a fixed name, may stand between literal quotes (program-help;
   `test_messages_quote_values_only_through_quoted` in
-  `tests/unit/test_architecture_rules.py` checks it; string concatenation, `%` and
+  `tests/shared/unit/test_architecture_rules.py` checks it; string concatenation, `%` and
   `.format`, and quotes not next to a single value are left to review). Words a message
   lists without quotes (argparse's `unrecognized arguments:`) or writes for the shell (the
   hint after a command name that follows task IDs) go through `escaped()` instead
@@ -69,21 +69,21 @@ Review judges these; the bullets that name a test are also checked at the gates.
   in through constructors, no inheritance for code reuse: a class's base is only
   `Exception`, the `TqError` family, `Enum` or `IntEnum`, or `argparse.ArgumentParser` for
   `CommandParser`, which overrides `error` as argparse documents (checked by
-  `test_no_class_of_tq_inherits_for_code_reuse` in `tests/unit/test_architecture_rules.py`).
+  `test_no_class_of_tq_inherits_for_code_reuse` in `tests/shared/unit/test_architecture_rules.py`).
 - Do not over-abstract: no factory, registry or plugin mechanism until two concrete
   uses exist; no single-method stateless classes. An ABC or `Protocol` base is a
   decision even then: the base-class rule above allows neither, so stop and raise it.
 - A layer package's `__init__.py` (`domain`, `storage`, `service`, `render`) is a marker: a
   docstring that re-exports nothing, so each name is imported from the module that
-  holds it (`tests/unit/test_architecture_rules.py`). Code in an `__init__.py` is the
+  holds it (`tests/shared/unit/test_architecture_rules.py`). Code in an `__init__.py` is the
   exception and is its package's entry point: `cli` (`run`, `main`, dispatch) and
   `domain/due` (`parse_due`). The `tq` package's own `__init__.py` holds only its
   docstring: names and tuning values come from `src/tq/config.toml` (ADR-22).
-- Modules 200 lines or less (`tests/unit/test_architecture.py` enforces it),
+- Modules 200 lines or less (`tests/shared/unit/test_architecture.py` enforces it),
   functions about 25 or less. Split by job, not by size alone.
 - Every public module, class, function and method has a Google-style
   docstring (purpose, arguments, returns, raises, caller obligations). Ruff
   checks its presence on `src/`. Comments explain why, never what.
 - Name each module after its layer and job so the tree reads on its own.
 - A comment that defers work is written `TODO(B-nn)` and names an open item in
-  `BACKLOG.md`; `tests/unit/test_backlog.py` rejects any other TODO.
+  `BACKLOG.md`; `tests/records/unit/test_backlog.py` rejects any other TODO.

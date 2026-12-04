@@ -43,18 +43,19 @@ def parse_durations(text: str) -> dict[str, float]:
 
 
 def layer_of(test: str) -> str:
-    """The test layer: the second part of the path (``unit``, ``features``, ``e2e``)."""
-    return test.split("/")[1]
+    """The test layer: the third part of the path (``tests/<area>/<layer>/...``)."""
+    return test.split("/")[2]
 
 
 def area_of(test: str) -> str:
-    """The test's area: its folder under ``unit``, its feature, else its layer and file."""
+    """The test's area: its area folder, then its ``unit`` folder, feature, or file."""
     parts = test.split("::")[0].removesuffix(".py").split("/")
-    if parts[1] == "unit" and len(parts) > 3:
-        return f"unit/{parts[2]}"
-    if parts[1] == "features":
-        return "features/" + parts[2].removeprefix("test_")
-    return f"{parts[1]}/{parts[2]}"
+    area, layer = parts[1], parts[2]
+    if layer == "unit" and len(parts) > 4:
+        return f"{area}/unit/{parts[3]}"
+    if layer == "features":
+        return f"{area}/features/" + parts[3].removeprefix("test_")
+    return f"{area}/{layer}/{parts[3]}"
 
 
 def test_rows(durations: dict[str, float]) -> list[Row]:
