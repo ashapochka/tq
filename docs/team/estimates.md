@@ -59,3 +59,4 @@ estimate either.
 | 2026-12-04-delegate-lead-drafting | 2026-12-04 | large | 3 | 40 | 20-38 | 26.40 | 45-100 | 40 |
 | 2026-12-04-decide-engine-level-2 | 2026-12-04 | medium | 3 | 11 | 10-20 | 7.87 | 30-60 | 17 |
 | 2026-12-04-close-spec-review-findings-2 | 2026-12-04 | medium | 3 | 21 | 12-26 | 12.69 | 30-75 | 26 |
+| 2026-12-04-move-tests-into-areas | 2026-12-04 | large | 4 | 235 | 22-40 | 17.51 | 60-120 | 38 |

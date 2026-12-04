@@ -697,6 +697,7 @@ af1920f03496aa743,2026-12-04,split-test-sets,drafter,B-98 B-123 B-126,,,,yes
 af2f830f36306b087,2026-12-04,move-tests-into-areas,test-engineer,,1.6,,tests/shared/unit/test_configuration_copies.py,yes
 af3a78410a11e2d78,2026-12-04,trim-review-diff,devops-engineer,B-127,,,scripts/review_diff.py,yes
 af43bdf8fbd9531af,2026-12-04,trim-review-diff,devops-engineer,B-127,,,scripts/review_diff.py scripts/review_notebook.py,yes
+af4c536e63e57cd97,2026-12-04,move-tests-into-areas,drafter,B-123 B-126,,,openspec/changes/move-tests-into-areas/acceptance.md,yes
 af59a71003811e18a,2026-12-04,decide-engine-level-2,drafter,B-73,,,BACKLOG.md PLAN.md,yes
 af77548ffe35459a7,2026-12-04,decide-engine-level-2,drafter,B-73,,,openspec/changes/decide-engine-level-2/design.md openspec/changes/decide-engine-level-2/proposal.md openspec/changes/decide-engine-level-2/tasks.md,yes
 afe4d3a00d60bc2e2,2026-12-04,close-spec-review-findings-2,test-engineer,B-131,2.1,,tests/e2e/test_failures_e2e.py tests/features/failure_reporting.feature tests/features/task_storage.feature tests/support/crash_writer.py tests/support/steps_capture.py tests/support/steps_failures.py,yes

@@ -2,12 +2,13 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-04,
-at the PROPOSE of move-tests-into-areas (split-test-sets cut in two).
+at the CLOSE of move-tests-into-areas.
 
 ## At a glance
 
-- **Next:** move-tests-into-areas (in progress), then split-test-sets, then wave 8.
-- **To do:** 4 changes, $68-131 and 190-380 minutes from G1 to G2, PROPOSE not included.
+- **Next:** split-test-sets (wave 7), then wave 8.
+- **To do:** 3 changes, $48-95 and 135-270 minutes from G1 to G2, PROPOSE not included.
+- **Grooming due:** 4 items wait unplaced (B-133, B-134, B-135, B-136).
 - **Open defects:** none.
 - **Parked:** 5 items (B-115, B-116, B-120, B-129, B-132), each until its own condition (see Parked).
 - **Watch:** the Lead's share has a target now, at most 50% (70% at R-08, B-128; 61% at delegate-lead-drafting, its first change with the drafter). The
@@ -73,8 +74,8 @@ put the spec review's findings first (the product comes first, L-46).
 | 32 | show-red-import-error | B-122 | done (2026-12-04, e2197c3) | small | 2-5 | 10-20 | Light lane: the red verdict shows the import error of a module that fails at import |
 | 33 | trim-review-diff | B-127 | done (2026-12-04, 22008f8) | small | 3-6 | 15-30 | Light lane: the review diff leaves out the notebooks' outputs, so a code review of a notebook change reads its code, not its charts |
 | 38 | warn-unread-transcripts | B-130 | done (2026-12-04, 5af06a9) | small | 3-6 | 15-30 | Light lane: harvest prints a warning per transcript it does not read (a workflow's agents under `subagents/workflows/`, a headless `claude -p --agent` session), with a fixture test each; the devops engineer's lane |
-| 39 | move-tests-into-areas | B-123, B-126 | in progress (2026-12-04) | large | 22-40 | 60-120 | Every test in an area folder (`tests/product`, `tooling`, `records`, `shared`, layers below; ADR-26 decision 3), the paths that name them updated, fewer notebook runs in the runner's tests (B-123) and its summary read from stdout only (B-126); every gate run stays full |
-| 34 | split-test-sets | B-98 | planned | medium | 16-30 | 45-90 | Area test sets for the makers' gate runs and the `green` task, selected by the changed files, with a full gate at VERIFY and in `fixes`; ADR-26 rule 2 amended (the user at PROPOSE, 2026-12-04) |
+| 39 | move-tests-into-areas | B-123, B-126 | done (2026-12-04, dc47419) | large | 22-40 | 60-120 | Every test in an area folder (`tests/product`, `tooling`, `records`, `shared`, layers below; ADR-26 decision 3), the paths that name them updated, fewer notebook runs in the runner's tests (B-123) and its summary read from stdout only (B-126); every gate run stays full |
+| 34 | split-test-sets | B-98 | next | medium | 18-34 | 50-100 | Area test sets for the makers' gate runs and the `green` task, selected by the changed files, with a full gate at VERIFY and in `fixes`; ADR-26 rule 2 amended (the user at PROPOSE, 2026-12-04); the area rule for tests that read two areas decided first (RK-35) |
 
 ## Wave 8: the team's records and reach
 
@@ -111,6 +112,10 @@ repository is published after the core is separated, so the published tree shows
 
 The latest first. Earlier entries, from 2026-11-27 on, are in the versions of this file at
 commits d68597a, 76bd701 and 3a4335d (`git show 3a4335d:PLAN.md`).
+
+- 2026-12-04, CLOSE of move-tests-into-areas: done (dc47419, $17.51, 38 min); split-test-sets
+  next with the area rule first (RK-35); B-135 and B-136 added at VERIFY; four items
+  unplaced, so a grooming is due.
 
 - 2026-12-04, PROPOSE of split-test-sets: the user chose top-level area folders and set runs
   for the makers too, and split the change in two: move-tests-into-areas (B-123, B-126) first,

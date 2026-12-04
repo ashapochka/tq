@@ -67,9 +67,9 @@ items: which change each one goes to, in what order, and which are parked.
 ### B-98 Area test sets for the makers' gate runs and the `green` task, with a full gate at VERIFY (ADR-26 step 2)
 - kind: tooling
 - trigger: the change split-test-sets (wave 7 of the grooming plan of 2026-12-03), or parked at speed-up-test-suite (L-49); comes back when the gate's pytest line is above 30 s as the median of 3 runs, or a time box overruns on the gate (ADR-26, decision 3), whichever comes first
-- estimate: medium, $16-30, 45-90 min; a set selector from the changed files beside `scripts/flow_steps.py`, a set option for the makers' gate runs and `green`, a full gate step in `verify`, ADR-26 rule 2 amended; the files are already in area folders (move-tests-into-areas)
+- estimate: medium, $18-34, 50-100 min; a set selector from the changed files beside `scripts/flow_steps.py`, a set option for the makers' gate runs and `green`, a full gate step in `verify`, ADR-26 rule 2 amended; the files are already in area folders (move-tests-into-areas), plus the area-rule decision and moving about a dozen record-reading checks (RK-35)
 - origin: speed-up-test-suite, architect decide (B-78, F-02), 2026-11-30
-- why: the user asked for test sets that run only when their own area changes (B-78, 2026-11-29); ADR-26 adopted parallel workers first (66.7 s to about 15 s) and set this step's trigger; merged from architect F-02 (product tests import `qa_lib.old_database`): put `test_old_database.py` in the shared set and map `scripts/qa_lib/old_database.py` to the product set too; the user at PROPOSE, 2026-12-04: top-level area folders, and the makers' gate runs use the sets too
+- why: the user asked for test sets that run only when their own area changes (B-78, 2026-11-29); ADR-26 adopted parallel workers first (66.7 s to about 15 s) and set this step's trigger; merged from architect F-02 (product tests import `qa_lib.old_database`): put `test_old_database.py` in the shared set and map `scripts/qa_lib/old_database.py` to the product set too; the user at PROPOSE, 2026-12-04: top-level area folders, and the makers' gate runs use the sets too; move-tests-into-areas (dc47419) moved the files; the area rule for a test that reads two areas (RK-35, solution-architect F-01 major, the user's acceptance 2026-12-04) is decided at this change's PROPOSE, the Lead recommending to move the few checks that run script code against the real records into `records` or `shared` (option a)
 - added: 2026-11-30
 
 ### B-113 Rename the project folder to `tq` and publish the repository on GitHub
@@ -95,22 +95,6 @@ items: which change each one goes to, in what order, and which are parked.
 - origin: the user, 2026-12-02, at choose-notification-channel's G2
 - why: the user accepted ADR-27 "with a note: let the pushover fallback sit in the backlog, let's have the telegram part and healthchecks.io implemented first and see how well they work"; Pushover scored second (118 of 140 against Telegram's 129), strongest on attention (priority 1 always sounds, priority 2 repeats until acknowledged) but a new install at $4.99 for Android, and the user prefers apps already in use
 - added: 2026-12-02
-
-### B-126 A notebook-runner test fails now and then on a stray separator line in its captured output
-- kind: tooling
-- trigger: the change move-tests-into-areas (wave 7, split from split-test-sets at its PROPOSE on 2026-12-04), or the test fails a second time, whichever comes first
-- estimate: small, $2-5, 10-20 min; find what prints the `-----` line into the runner's captured output (a kernel or coverage message on a parallel worker) and make the test read the runner's summary line, not the last line
-- origin: the Lead, 2026-12-03, at add-team-kpis' VERIFY (the `green` gate run after the devops fix run)
-- why: `tests/unit/team/test_run_notebooks_options.py::test_no_name_runs_every_notebook_of_the_folder_in_sorted_order` failed once with `assert '------------...' == 'notebooks run: 2, failed: 0'` (the last captured line was a separator, not the summary), then passed on an immediate rerun of the gate with no change; the test and the runner are notebook-analytics' (B-114), untouched by add-team-kpis; a gate that fails for no code reason costs a rerun each time
-- added: 2026-12-03
-
-### B-123 Fewer kernel starts in the notebook runner's tests
-- kind: tooling
-- trigger: the change move-tests-into-areas (wave 7, split from split-test-sets at its PROPOSE on 2026-12-04), or the next change that edits the runner's tests (`tests/tooling/unit/team/test_run_notebooks*.py`) or `scripts/run_notebooks.py`, or a retro's kernel-test sum grows by more than 5 s (team-retro step 1), or B-124 picks the gate's time as an outlier, whichever comes first
-- estimate: small, $3-6, 15-30 min; run each group of failing fixtures in one runner call per module fixture (one kernel per notebook, but fewer calls and fewer waits), share the passing runs, and re-measure the gate's median against the parent
-- origin: notebook-analytics, G2 (decision 2, the user's acceptance of a 7.0 s growth), 2026-12-03
-- why: the gate's `pytest --cov` median grew by 7.0 s at notebook-analytics (32.3 s to 39.4 s) against ADR-33's 5 s; the runner's kernel tests start about 12 kernels (27.0 s serial), already spread over 7 files
-- added: 2026-12-03
 
 ### B-120 One watchdog per session: the notifier acts only on its own session's watchdog
 - kind: tooling
@@ -199,6 +183,28 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-11-28
 - closed: change decide-engine-level-2
 - commits: 0d59c7ae00ae948dac8e42f0bcdfa3b7e37860a5
+- date: 2026-12-04
+
+### B-126 A notebook-runner test fails now and then on a stray separator line in its captured output
+- kind: tooling
+- trigger: the change move-tests-into-areas (wave 7, split from split-test-sets at its PROPOSE on 2026-12-04), or the test fails a second time, whichever comes first
+- estimate: small, $2-5, 10-20 min; find what prints the `-----` line into the runner's captured output (a kernel or coverage message on a parallel worker) and make the test read the runner's summary line, not the last line
+- origin: the Lead, 2026-12-03, at add-team-kpis' VERIFY (the `green` gate run after the devops fix run)
+- why: `tests/unit/team/test_run_notebooks_options.py::test_no_name_runs_every_notebook_of_the_folder_in_sorted_order` failed once with `assert '------------...' == 'notebooks run: 2, failed: 0'` (the last captured line was a separator, not the summary), then passed on an immediate rerun of the gate with no change; the test and the runner are notebook-analytics' (B-114), untouched by add-team-kpis; a gate that fails for no code reason costs a rerun each time; at its close, the summary is read from stdout only; the source of the separator line was not found, so the item comes back if the test fails that way again (a new item then)
+- added: 2026-12-03
+- closed: change move-tests-into-areas
+- commits: dc474192ae9ce557012a44aa9030fd96ab7b6db6
+- date: 2026-12-04
+
+### B-123 Fewer kernel starts in the notebook runner's tests
+- kind: tooling
+- trigger: the change move-tests-into-areas (wave 7, split from split-test-sets at its PROPOSE on 2026-12-04), or the next change that edits the runner's tests (`tests/tooling/unit/team/test_run_notebooks*.py`) or `scripts/run_notebooks.py`, or a retro's kernel-test sum grows by more than 5 s (team-retro step 1), or B-124 picks the gate's time as an outlier, whichever comes first
+- estimate: small, $3-6, 15-30 min; run each group of failing fixtures in one runner call per module fixture (one kernel per notebook, but fewer calls and fewer waits), share the passing runs, and re-measure the gate's median against the parent
+- origin: notebook-analytics, G2 (decision 2, the user's acceptance of a 7.0 s growth), 2026-12-03
+- why: the gate's `pytest --cov` median grew by 7.0 s at notebook-analytics (32.3 s to 39.4 s) against ADR-33's 5 s; the runner's kernel tests start about 12 kernels (27.0 s serial), already spread over 7 files
+- added: 2026-12-03
+- closed: change move-tests-into-areas
+- commits: dc474192ae9ce557012a44aa9030fd96ab7b6db6
 - date: 2026-12-04
 
 ### B-128 Delegate the Lead's drafting and bookkeeping to a drafting agent
