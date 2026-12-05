@@ -1,4 +1,4 @@
-"""Checkers of the maker agents' hooks, the roster and the profile's Paths (ADR-19).
+"""Checkers of the maker agents' hooks and the roster (ADR-19).
 
 Shared by ``tests/tooling/unit/test_maker_lanes.py`` and
 ``tests/shared/unit/test_maker_lanes_shared.py``. Nothing here reads a project file when it is
@@ -12,7 +12,6 @@ from support.team_files import frontmatter, frontmatter_block
 MAKER_TOOLS = {"Read", "Grep", "Glob", "Bash", "Write", "Edit"}
 GUARD_PREFIX = '"python3 \\"${CLAUDE_PROJECT_DIR}/scripts/claude_guard.py\\" '
 ROSTER_KIND = re.compile(r"^\| `(?P<agent>[a-z-]+)` \| (?P<kind>\w+) \|")
-PATH_ENTRY = re.compile(r"^- (?P<role>[^:]+): `(?P<path>[^`]+)`")
 
 
 def hooks_of(text: str) -> list[tuple[str, str]]:
@@ -54,16 +53,6 @@ def makers(roster: str) -> list[str]:
         for line in roster.splitlines()
         if (m := ROSTER_KIND.match(line)) and m["kind"] == "maker"
     ]
-
-
-def profile_paths(text: str) -> dict[str, str]:
-    """The profile's Paths entries, role to path without a trailing slash."""
-    section = text.split("## Paths", 1)[1].split("\n## ", 1)[0]
-    return {
-        m["role"]: m["path"].rstrip("/")
-        for line in section.splitlines()
-        if (m := PATH_ENTRY.match(line))
-    }
 
 
 def command_prefix_problems(name: str, text: str) -> list[str]:

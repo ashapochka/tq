@@ -298,7 +298,7 @@ says `without a commit` in its mitigation and needs no commits line.
 - impact: medium
 - since: 2026-12-02, add-devops-engineer
 - statement: If a devops run changes a check script or the gate settings in `pyproject.toml`, then the Lead's `green --lane ops` check of that run is made by the changed code, and a weakened check passes unseen, against the specs-first constraint and QS-09 for the user who accepts the change.
-- mitigation: reduce: the check-inputs sums checked with `sha256sum -c --strict` before the green report is trusted (ADR-31 rule 5); the check scripts' tests in the test lane at full branch coverage; the check scripts watched at G2 and read by the code review
+- mitigation: reduce: the check-inputs sums checked with `sha256sum -c --strict` before the green report is trusted (ADR-31 rule 5); the check scripts' tests in the test lane at full branch coverage; the check scripts carry the map's `watched at G2` key (ADR-37) and are read by the code review
 - owner: Lead
 - review: at the first ops run whose sums fail for a file its group did not name, and at every retro until three changes have used the devops engineer
 - links: QS-09, ADR-31, ADR-19, ADR-23, B-106
@@ -412,3 +412,14 @@ says `without a commit` in its mitigation and needs no commits line.
 - owner: solution architect
 - review: when a `--changed` run fails on coverage alone
 - links: ADR-36, ADR-18, B-98
+
+## RK-37 A key tag the map reader cannot parse drops a path from what the team watches
+- status: open
+- likelihood: low
+- impact: medium
+- since: 2026-12-05, separate-team-core
+- statement: If an entry's key tag in `STRUCTURE.md` is mistyped or written in another form, then its path silently leaves that key's value, and a maker's edit to a watched check file is missing from the G2 report, against QS-09 for the user who accepts the change.
+- mitigation: reduce: ADR-37's FT-1 fails on any line with a key tag that does not parse, and on a count mismatch; `flow.py report` exits 2 when "watched at G2" is empty; the minimum watched set is asserted in `tests/shared/unit/test_structure_map_shared.py`
+- owner: solution architect
+- review: when a G2 report lists no watched edit for a change that touched a check or guard script, or when the tag grammar changes
+- links: ADR-37, ADR-17, ADR-31, QS-09, B-45

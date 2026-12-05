@@ -22,7 +22,7 @@ word is the name of an in-progress change).
    step 2, the known-and-accepted list (`openspec/spec-review-accepted.md`), and the backlog line (`Backlog items this run serves: <IDs>`, see `change-lifecycle`, Starting agents; `none` without a change). Do not give it your own opinions of the specs or this conversation.
 4. Save the agent's report before showing it, as
    `docs/reviews/spec-review/<YYYY-MM-DD>-<scope>.md` (scope: the change name or `all`;
-   a second report of the same day and scope adds `-2`, `-3`), in this shape:
+   a second report of the same day and scope adds `-r2`, `-r3`, which no change name ends in: `change-lifecycle`, GROOM step 4), in this shape:
 
    ```
    # Spec review: <scope>, <YYYY-MM-DD>

@@ -18,9 +18,9 @@ from support.maker_checks import (
     command_prefix_problems,
     maker_problems,
     makers,
-    profile_paths,
 )
 from support.team_files import ROOT
+from team_lib.repo_map import map_keys
 
 # --- the checkers can fail ---------------------------------------------------
 
@@ -80,8 +80,8 @@ def test_makers_and_paths_are_read() -> None:
     )
     assert makers(roster) == ["a"]
     assert makers("## Skills\n| `a` | maker | sonnet | medium | - |\n") == []
-    profile = "## Paths\n\n- source: `src/x/`\n- tests: `tests/`\n\n## Scripts\n- s: `y`\n"
-    assert profile_paths(profile) == {"source": "src/x", "tests": "tests"}
+    sample = "- `src/x/` (key: source)\n- `tests/` (key: tests)\n- `y`: no key\n"
+    assert map_keys(sample) == {"source": ("src/x/",), "tests": ("tests/",)}
 
 
 # --- the repository ------------------------------------------------------------

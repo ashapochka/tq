@@ -9,10 +9,10 @@ The Lead (the main session) runs every change through these phases. The user is 
 the PROPOSE interview (step 2, L-26), at two gates, G1 and G2, to approve the plan at a
 grooming (section 7), and for escalations.
 At any other time, do not ask: decide by this procedure and report. Roles, tiers and the standing authorizations are in
-`docs/team/roster.md`; the reasons are in the decision log (profile: Paths).
+`docs/team/roster.md`; the reasons are in the decision log (map: decisions).
 
-The project profile, `docs/team/profile.md`, names the product, its gates, scripts and
-paths; read it at the start of every change.
+The project profile, `docs/team/profile.md`, names the product, its gates and scripts; the map,
+`STRUCTURE.md`, says where things live; read both at the start of every change.
 
 ```
 INTAKE/PROPOSE --> [G1 approve] --> BUILD --> VERIFY --> [G2 accept] --> CLOSE --> (rituals when due)
@@ -25,7 +25,7 @@ are due and run them before the next INTAKE, in this table's order.
 
 | Ritual | When it is due | Procedure |
 |---|---|---|
-| Keep the work plan | At every INTAKE (take the `next` change, set it `in progress`), at every CLOSE, and at the end of every grooming | INTAKE step 1; CLOSE step 5; section 7, step 6; the plan's "How the plan is kept" (profile: Paths, work plan) |
+| Keep the work plan | At every INTAKE (take the `next` change, set it `in progress`), at every CLOSE, and at the end of every grooming | INTAKE step 1; CLOSE step 5; section 7, step 6; the plan's "How the plan is kept" (map: work plan) |
 | Retro | When 8 or more archived changes are not listed in `docs/team/.retro` (the user's choice, 2026-11-29; it was 4) | Section 6 (LEARN): the `team-retro` skill |
 | Whole-spec review | When `/spec-review`'s "archives since the last review" reaches 8, or before modifying a large spec | The spec-review command |
 | Groom the backlog | Right after every retro; when the plan has no `planned` change left; when 3 or more items wait under the plan's "Not yet placed"; or when the user asks | Section 7 (GROOM) |
@@ -98,7 +98,7 @@ rule 7), or "Reinstalls: none" (the user's choice, 2026-11-29, L-46).
   list (the files the question names, the decisions it extends, the quality drivers and
   the risk register) and says to read further only where those cite (L-08).
 - Name in each brief the areas that matter to the run and those that do not, as
-  `Relevant: …` and `Not relevant: …` lines with folders from the profile's Paths; for a
+  `Relevant: …` and `Not relevant: …` lines with folders from the map (`STRUCTURE.md`); for a
   test-writing agent, name the feature file and step module of each capability it
   touches (L-31).
 - An agent defined or edited during this session may not be loaded yet: a new one may be
@@ -114,8 +114,8 @@ rule 7), or "Reinstalls: none" (the user's choice, 2026-11-29, L-46).
   that phase and tell the user that the change resumes in a new session.
 - Delegate the reading, measuring and drafting; you judge (L-61). Each of your calls re-reads
   your whole context on your tier (roster: Tiers), about ten times a sonnet agent's call at
-  R-08's figures. Hand to the `drafter` (sonnet / medium; its lane is the profile's draft
-  files, ADR-34): any gathering of figures from the records, reports or transcripts, any
+  R-08's figures. Hand to the `drafter` (sonnet / medium; its lane is the draft
+  files (map: draft files), ADR-34): any gathering of figures from the records, reports or transcripts, any
   reading across more than about three files to answer a question, and the first draft of
   a record whose content you name (a change's proposal, delta specs, design and tasks, a
   retro-log entry, an acceptance report's sections, backlog and plan entries). Its brief
@@ -163,7 +163,7 @@ rule 7), or "Reinstalls: none" (the user's choice, 2026-11-29, L-46).
   flight, start the next one after each status line, and stop it when the last run ends
   (L-56). The time box is
   about twice the role's usual run, as the KPI record's time-box table lists it per role
-  (profile: Paths; a role it does not list takes its `other` row); the figures were set at
+  (map: KPI record), a role it does not list taking its `other` row; the figures were set at
   retros R-04 to R-06, and a later retro changes them in that table. When
   the timer ends and the run has not reported, find the reason before waiting longer: a
   command it left running (`ps -ef` for the product command (profile: Product), a gate's
@@ -200,7 +200,7 @@ rule 7), or "Reinstalls: none" (the user's choice, 2026-11-29, L-46).
 ## 1. INTAKE and PROPOSE
 
 1. Restate the intent in one sentence. Unless the user names other work, the change is the
-   one the work plan (profile: Paths) marks `next`; set it `in progress`. Check the backlog (profile: Paths) for items whose trigger matches,
+   one the work plan (map: work plan) marks `next`; set it `in progress`. Check the backlog (map: backlog) for items whose trigger matches,
    the accepted ADRs it could contradict, and the lessons record.
    Read in full only the files the change will edit. For a wider question (where a name
    is used, how a module works), delegate the reading (Starting agents, L-61) and keep the
@@ -242,7 +242,7 @@ rule 7), or "Reinstalls: none" (the user's choice, 2026-11-29, L-46).
 4. Estimate the change with `effort-estimation` and rate its risks with
    `risk-assessment`: put both in the design (`## Estimate`, `## Risks`), write the
    estimate into the change's row of the work plan (L-39), and add each risk that
-   outlives the change to the risk register (profile: Paths).
+   outlives the change to the risk register (map: risk register).
 5. Run `/spec-review <change-name>` if there are delta specs; fix what is in scope.
 6. If the change makes a decision that outlives it, run `/architect decide <question>`.
 7. End with the **G1 brief**, and stop:
@@ -264,7 +264,7 @@ Reply "apply" to approve, or say what to change.
 Three maker agents build, each in its own write lane, enforced by hooks (ADR-19,
 ADR-31): the `test-engineer` writes only tests, the `software-engineer` only the source,
 the `devops-engineer` only the scripts except the guard scripts and the build files
-(profile: Paths). You write no maker's lane; a mutation you apply and restore
+(map: tests, source, scripts, guard scripts, build files). You write no maker's lane; a mutation you apply and restore
 (`mutation-spot-check`) is a check, not a write. You keep what no maker may write (docs,
 configuration and settings, agent and skill files, the guard scripts) and build those
 yourself with `tdd-red-green`; the test engineer still writes their tests. Do not stop to ask; stop only for an escalation.
@@ -280,7 +280,7 @@ first; it is your lane.
 Per task group, in order:
 
 1. **Guard everything the next maker must not touch**: every file outside its own lane,
-   including configuration, docs, the guard scripts (profile: Paths) and, for the test
+   including configuration, docs, the guard scripts (map: guard scripts) and, for the test
    and code lanes, the environment's start-up files. Use the lane fingerprint command
    (profile: Scripts) to save everything outside the maker's lane (it takes the lane's
    name: `test`, `code` or `ops`), with a new
@@ -375,11 +375,11 @@ Run these, in parallel where they do not depend on each other:
 - **Architecture.** If the `verify` task listed a TRIGGER, run `/architect review
   <change-name>`.
 - **QA.** `/qa <change-name>`.
-- **UX.** When the diff touches the user-visible text paths (profile: Paths), start the
+- **UX.** When the diff touches the user-visible text paths (map: user-visible text), start the
   `ux-reviewer` with the change name, the diff file written for the code review, and the
   paths of the change's proposal, delta specs and tasks.
   When the change adds or changes what a notebook shows (a cell of a notebook in the
-  notebooks path (profile: Paths), a chart helper, or a function whose output a cell
+  notebooks path (map: notebooks), a chart helper, or a function whose output a cell
   shows), start a second `ux-reviewer` run on the notebook as a reader sees it rendered,
   as the notebooks' README opens it: run the notebook runner (profile: Scripts) with
   `--out` a scratchpad folder, and give the reviewer that file's path, the sections to
@@ -389,7 +389,7 @@ Run these, in parallel where they do not depend on each other:
   chart is a finding.
 - **Prompt audit.** When the change edits agent, skill or command files, or the team
   records agents read as instructions (roster, profile, lessons record), or the project
-  instructions, conventions and workflow configuration the profile lists under Paths:
+  instructions, conventions and workflow configuration (map: project instructions, conventions):
   start the `prompt-auditor` with the change name, the diff of those files (written with
   the review-diff command's `full`, those paths after `--`, and a snapshot file of its own
   in the scratchpad), their paths, the path of the change's design, and the tests that
@@ -416,7 +416,7 @@ for the user under "Decisions for you"; `deferred: B-nn` when it is classed back
 a new backlog item that mentions the defect's ID. A dismissed defect becomes `wontfix` with
 a `reason`. The defect log's check refuses an open defect with neither field, and an open
 crash defect with only `fixing` still blocks archive. Give every new defect its `escaped`
-field too, as the QA format says (profile: Paths): the archived change whose G2 it got past,
+field too, as the QA format says (map: QA format): the archived change whose G2 it got past,
 or `none`; the KPIs count the escapes from it. The code reviewer's
 rerun is told again whether an architecture review runs. When a fix changed code, run the `fixes`
 task with the code review's snapshot and `--since <base>`: in one call it runs the gates, the
@@ -485,7 +485,7 @@ watchdog and the failed notices (Starting a change, Notices); then each reinstal
 product command a devops run made, with its reason (ADR-31 rule 7), or "Reinstalls: none">
 
 ## Maker edits to watched paths
-<the `report` task's two watched-paths steps (the profile's watched paths): changed files
+<the `report` task's two watched-paths steps (map: watched at G2): changed files
 (`git diff --stat <base>`) and new ones (listed as new), or "None".
 The lanes make every edit there a maker's: list each, so a loosened gate test or a changed
 lifecycle tool is seen>
@@ -503,7 +503,7 @@ with an earlier session: the KPIs then take the change's first test-engineer run
 <change-name>`, `report --run` for this session (the Lead: a session total, not a per-change
 figure; the newest session transcript unless `--session` names one), `kpis` for the change and
 `work --change <change-name>`: show its tables, then its `change KPIs` lines as printed (the
-targets are the KPI record's, profile: Paths); a KPI not met gets one line with its cause>
+targets are in the KPI record (map: KPI record)); a KPI not met gets one line with its cause>
 <from `work --change`: each agent's runs, tasks, findings and files per backlog item;
 if its footer counts runs without a record, name each run (agent, missing or malformed) under
 Findings as a minor process finding; a run you started without the work-record instruction is
@@ -523,24 +523,24 @@ Reply "accept", or say what to change.
 a further request:
 
 1. Set every `proposed` ADR of this change to `accepted` (file and index), write each
-   accepted register entry to the risk register (profile: Paths) and apply each accepted
+   accepted register entry to the risk register (map: risk register) and apply each accepted
    change to an existing one, as the architect command says, and commit the change.
 2. Archive it (the archive guidance in `openspec/config.yaml` applies). Every item the
    change closes gets a `commits` line with the full 40-character hash of the commit from
    step 1, preceded by any earlier commit of this change's work (made on the user's
    request before CLOSE): each backlog item moved to Done, each defect it fixed, each
-   register entry it closed (profile: Paths; L-30). A fixed defect QA has not verified also
+   register entry it closed (map: backlog, defect log, risk register) (L-30). A fixed defect QA has not verified also
    gets `deferred: B-nn`, naming a new backlog item that mentions the defect, triggered by the next QA run. One `drafter` run does this step's backlog part and steps 3 and 5 together;
    start it only after you have archived (this step), harvested (step 3) and decided step
    5's placements and revised estimates. It writes the `commits` lines in the backlog
    from the hash you give it; the defect log's and the risk register's `commits` lines
    stay with you (outside its lane).
 3. Harvest with the agent costs script (profile: Scripts), and have the `drafter` append
-   the change's row to the estimates record (profile: Paths).
+   the change's row to the estimates record (map: estimates record).
 4. Record in the lessons record every workflow correction the user gave during this change
    that is not there yet (ADR-20), with its rule placed as Starting a change says (ADR-30).
    Audit each skill this edits as Starting a change says (ADR-30 rule 4).
-5. Have the `drafter` update the work plan (profile: Paths; L-32) from the placements and
+5. Have the `drafter` update the work plan (map: work plan) (L-32) from the placements and
    revised estimates you decide: mark this change done with its commit,
    mark the following one `next`, and place every backlog item the change added in the
    row it belongs to, or under "Not yet placed"; a row that gains an item gets its
@@ -564,8 +564,7 @@ Keeps the backlog short and the work plan true (L-33). The order of work is the 
 answers. Read the records named below, not the code.
 
 1. Read the backlog's open items, the work plan, the open and deferred defects of the
-   defect log, the open entries of the risk register and the estimates record (profile:
-   Paths).
+   defect log, the open entries of the risk register and the estimates record (map: backlog, work plan, defect log, risk register, estimates record).
 2. **Drop** only an item whose trigger can no longer fire, or never fired over many archives
    while a gate already catches what it feared: `closed: dropped: <reason>; no work in
    this repository`. An item that later work already settled closes with the commits
@@ -576,8 +575,10 @@ answers. Read the records named below, not the code.
    merged one as `closed: dropped: merged into B-nn at grooming; no work in this
    repository`.
 4. **Group** the remaining items into planned changes, each one OpenSpec change no larger
-   than the largest in the estimates record (profile: Paths), unless the user asks to fold a
-   wave's dependent changes into one (L-50, trial), and name each change. Set
+   than the largest in the estimates record (map: estimates record), unless the user asks to fold a
+   wave's dependent changes into one (L-50, trial), and name each change; a change name never
+   ends in `-r` and a number, the suffix of a second spec-review report of a day (`/spec-review`,
+   step 4). Set
    each item's trigger to name its change (`the change <name> (wave <n> of the grooming
    plan of <date>)`), keeping an earlier condition as `..., whichever comes first`.
    An item that waits on something outside the plan is parked, with when it comes back.

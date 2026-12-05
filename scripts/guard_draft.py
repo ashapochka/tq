@@ -4,7 +4,7 @@ The drafter writes only the change folders under ``openspec/changes/`` (never th
 the backlog, the plan, the estimates record and the retro log. Its shell runs only read-only
 git, one read-only search, the agent costs script's read-only reports and three read-only
 ``openspec`` actions, each with only its listed options. A guard script: only the Lead edits
-it. The roots are written here, not read from the profile; a test keeps them equal (ADR-17).
+it. The roots are written here, not read from the map; a test keeps them equal (ADR-17, ADR-37).
 """
 
 from __future__ import annotations

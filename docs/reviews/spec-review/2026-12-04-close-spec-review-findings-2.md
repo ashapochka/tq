@@ -1,4 +1,4 @@
-# Spec review: close-spec-review-findings, 2026-12-04
+# Spec review: close-spec-review-findings-2, 2026-12-04
 
 - run: `[close-spec-review-findings-2] spec review`, spec-reviewer, opus / medium
 - specs: `openspec/changes/close-spec-review-findings-2/specs/due-expressions/spec.md`, `openspec/changes/close-spec-review-findings-2/specs/failure-reporting/spec.md`, `openspec/changes/close-spec-review-findings-2/specs/task-capture/spec.md`, `openspec/changes/close-spec-review-findings-2/specs/task-duplication/spec.md`, `openspec/changes/close-spec-review-findings-2/specs/task-list/spec.md`, `openspec/changes/close-spec-review-findings-2/specs/task-purge/spec.md`, `openspec/changes/close-spec-review-findings-2/specs/task-reminders/spec.md`, `openspec/changes/close-spec-review-findings-2/specs/task-rescheduling/spec.md`, `openspec/changes/close-spec-review-findings-2/specs/task-show/spec.md`, `openspec/changes/close-spec-review-findings-2/specs/task-storage/spec.md`

@@ -2,10 +2,12 @@
 
 The facts the agent team needs about this project, in one place (ADR-17). The agents and
 skills are generic and read this file for them. It holds facts only: it grants no tool,
-no tier and no authorization. When the project changes, this file changes with it; a
-test (`tests/shared/unit/test_team_profile_shared.py`) checks that every path in Paths and every
-script in Scripts exists. Detailed conventions stay in `CLAUDE.md` and
-`.claude/rules/`; the map of the whole repository is `STRUCTURE.md`.
+no tier and no authorization. When the project changes, this file changes with it. Where
+things live is not here: the map `STRUCTURE.md` holds it, with the keys the agents read
+(ADR-37). A test (`tests/shared/unit/test_structure_map_shared.py`) checks that this file
+has exactly the sections below, that every script in Scripts exists, and that every path
+it names is an entry in the map. Detailed conventions stay in `CLAUDE.md` and
+`.claude/rules/`.
 
 ## Product
 
@@ -31,57 +33,7 @@ script in Scripts exists. Detailed conventions stay in `CLAUDE.md` and
 - `uv run python scripts/check_traceability.py`
 - `openspec validate --all --strict`
 
-## Paths
-
-- source: `src/tq/`
-- scripts: `scripts/`
-- build files (the devops engineer's lane besides the scripts): `pyproject.toml`, `uv.lock`
-- draft files (the drafter's lane, ADR-34): changes in progress, backlog, work plan, estimates record and retro log, as the entries of that name below say; archived changes left out
-- guard scripts (outside every maker's lane): `scripts/claude_guard.py`, `scripts/guard_makers.py`, `scripts/guard_moves.py`, `scripts/guard_search.py`, `scripts/guard_shell.py`, `scripts/guard_ops.py`, `scripts/guard_draft.py`
-- check scripts (in the devops engineer's lane, watched at G2): `scripts/check_traceability.py`, `scripts/run_gates.py`, `scripts/lane_fingerprint.py`, `scripts/flow.py`, `scripts/flow_steps.py`, `scripts/flow_red.py`, `scripts/flow_qa.py`, `scripts/lane_ops.py`, `scripts/gate_sets.py`
-- guard roles: the maker guard is `scripts/guard_makers.py` with `scripts/guard_moves.py`, `scripts/guard_search.py` and, for the ops-bash mode, `scripts/guard_ops.py`; the QA guard's qa-bash mode also uses `scripts/guard_search.py`; the draft guard is `scripts/guard_draft.py` (the draft-write and draft-bash modes, with `scripts/guard_search.py` and `scripts/guard_shell.py` for the bash mode), routed by `scripts/claude_guard.py`; all use the shell rules in `scripts/guard_shell.py`
-- user-visible text (what the UX reviewer checks): `src/tq/cli/`, `src/tq/render/`, `src/tq/domain/errors.py`, `src/tq/domain/due/`, `src/tq/storage/failures.py`, `README.md`, and the notebooks' rendered outputs (`notebooks/`; L-60)
-- tests: `tests/`
-- architecture tests: `tests/shared/unit/test_architecture.py`
-- user docs and package tree: `README.md`
-- project instructions: `CLAUDE.md`
-- conventions: `.claude/rules/`
-- testing conventions: `.claude/rules/testing.md`
-- spec-authoring rules: `.claude/rules/openspec.md`
-- decision format: `.claude/rules/adr.md`
-- specs: `openspec/specs/`
-- spec-review accepted list (findings the user declined): `openspec/spec-review-accepted.md`
-- spec-review reports and calibration key: `docs/reviews/spec-review/`
-- changes in progress: `openspec/changes/`
-- archived changes: `openspec/changes/archive/`
-- backlog: `BACKLOG.md`
-- work plan: `PLAN.md`
-- decisions: `docs/architecture/decisions/`
-- decision index: `docs/architecture/README.md`
-- quality drivers: `docs/architecture/drivers.md`
-- architecture health log: `docs/architecture/health-log.md`
-- risk register: `docs/architecture/risks.md`
-- QA folder: `qa/`
-- QA scenarios: `qa/scenarios/`
-- defect log: `qa/DEFECTS.md`
-- QA run log: `qa/LOG.md`
-- QA format: `qa/README.md`
-- QA charters and corner-case classes: `qa/charters.md`
-- QA areas (scenario tags): `qa/areas.json`
-- QA scratch space: `qa/scratch/`
-- team folder: `docs/team/`
-- estimates record: `docs/team/estimates.md`
-- retro log: `docs/team/retro-log.md`
-- KPI record (the KPIs, their targets and each role's time box; B-117): `docs/team/kpis.md`
-- defects record (harvested from the defect log, for the KPIs): `docs/team/defects.csv`
-- time records (harvested): `docs/team/agent-times.csv`, `docs/team/lead-calls.csv`
-- suite times (measured at retros): `docs/team/test-times.csv`, `docs/team/qa-times.csv`
-- notebooks (the Lead's, outside every maker's lane; ADR-33): `notebooks/`
-- the notebook's test fixtures: `tests/fixtures/team-records/`, `tests/fixtures/notebooks/`
-- kernel tests (their rows in the test times record are the notebooks' cost to the gate; ADR-33): `tests/tooling/unit/test_notebooks.py` and the files test_run_notebooks*.py in `tests/tooling/unit/team/`
-- watched at G2 (maker edits listed, B-37): `tests/shared/unit/test_architecture.py`, `tests/shared/unit/test_test_layout.py`, `tests/shared/unit/test_architecture_rules.py`, `tests/shared/unit/test_coverage_gate.py`, `tests/tooling/unit/test_maker_lanes.py`, `tests/tooling/unit/test_guard_makers.py`, `tests/tooling/unit/test_guard_draft.py`, `tests/tooling/unit/test_claude_guard.py`, `tests/records/unit/test_team_docs.py`, `tests/records/unit/test_team_profile.py`, `tests/tooling/unit/test_traceability.py`, `tests/records/unit/test_arch_docs.py`, `tests/records/unit/test_backlog.py`, `tests/records/unit/test_plan.py`, `tests/records/unit/test_spec_review_records.py`, `tests/tooling/unit/test_qa_files.py`, `tests/tooling/unit/test_run_gates.py`, `tests/tooling/unit/test_lane_fingerprint.py`, `tests/tooling/unit/test_review_diff.py`, `tests/tooling/unit/test_flow.py`, `tests/tooling/unit/test_flow_red.py`, `tests/tooling/unit/test_guard_search.py`, `tests/tooling/unit/test_maker_commands.py`, `tests/tooling/unit/qa/test_fake_clock.py`, `tests/product/unit/test_clock_reads.py`, `tests/records/unit/test_qa_records.py`, `tests/support/clock_reads.py`, `tests/tooling/unit/test_gate_sets.py`, `tests/shared/unit/test_test_areas.py`, `tests/shared/unit/test_maker_lanes_shared.py`, `tests/shared/unit/test_maker_commands_shared.py`, `tests/shared/unit/test_team_profile_shared.py`, `tests/shared/unit/test_traceability_shared.py`, `tests/shared/unit/test_arch_docs_shared.py`, `tests/shared/unit/test_backlog_shared.py`, `tests/shared/unit/test_qa_files_shared.py`, `tests/shared/unit/test_run_gates_shared.py`, `tests/shared/unit/test_flow_shared.py`, `tests/shared/unit/test_fake_clock_shared.py`, `tests/support/maker_checks.py`, `tests/support/command_tables.py`, `tests/support/backlog_checks.py`, `tests/support/qa_checks.py`, `tests/support/adr_checks.py`, `tests/support/profile_checks.py`, `scripts/architecture_candidates.py`, `scripts/arch_lib/`, `scripts/spec_review_candidates.py`, `scripts/qa_run.py`, `scripts/qa_lib/`, `scripts/agent_costs.py`, `scripts/agent_args.py`, `scripts/agent_kpis.py`, `scripts/team_lib/`, `scripts/review_diff.py`, `scripts/review_notebook.py`, `scripts/check_traceability.py`, `scripts/run_gates.py`, `scripts/gate_sets.py`, `scripts/lane_fingerprint.py`, `scripts/flow.py`, `scripts/flow_steps.py`, `scripts/flow_red.py`, `scripts/flow_qa.py`, `scripts/lane_ops.py`, `scripts/run_notebooks.py`, `tests/tooling/unit/test_notebooks.py`, `pyproject.toml`
-
-The QA engineer is black-box: it must not read the source or the tests above (ADR-12).
+The QA engineer is black-box: it must not read the source or the tests (map: source, tests), ADR-12.
 The maker agents' write lanes (tests for the test engineer; the source for the software
 engineer; the scripts except the guard scripts, and the build files, for the devops engineer; the draft files, for the drafter) are set by the guard scripts, not by this file (ADR-19, ADR-31).
 

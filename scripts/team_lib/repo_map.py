@@ -1,0 +1,46 @@
+"""Read the key tags of the repository map, ``STRUCTURE.md`` (ADR-37).
+
+An entry line is ``- `PATH` (key: NAME): text``, or ``(keys: NAME, NAME)`` for several
+keys; a sub-entry is indented by two spaces. A line with a key tag that does not parse
+raises ``ValueError``.
+"""
+
+import re
+from pathlib import Path
+
+MAP_PATH = Path("STRUCTURE.md")
+
+_ENTRY = re.compile(r"^(?:  )?- `([^`]+)`(?: \(keys?: ([^,():]+(?:, [^,():]+)*)\))?(?::|$)")
+_TAG_START = re.compile(r"\(keys?[: ]")
+
+
+def map_keys(text: str) -> dict[str, tuple[str, ...]]:
+    """Each key of the map with its paths, in map order."""
+    keys: dict[str, tuple[str, ...]] = {}
+    for number, line in enumerate(text.splitlines(), start=1):
+        entry = _ENTRY.match(line)
+        if entry is None:
+            if _TAG_START.search(line):
+                raise ValueError(f"line {number}: a key tag that does not parse: {line}")
+            continue
+        path, names = entry.groups()
+        for name in names.split(", ") if names else ():
+            keys[name] = (*keys.get(name, ()), path)
+    return keys
+
+
+def watched_paths(path: Path = MAP_PATH) -> tuple[str, ...]:
+    """The map's paths under the key "watched at G2"; ``ValueError`` with the reason when the
+    file cannot be read, a tag does not parse, or no path has the key."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError as error:
+        raise ValueError(f"cannot read {path}: {error.strerror}") from error
+    try:
+        keys = map_keys(text)
+    except ValueError as error:
+        raise ValueError(f"{path}: {error}") from error
+    watched = keys.get("watched at G2", ())
+    if not watched:
+        raise ValueError(f'{path} lists no path under the key "watched at G2"')
+    return watched

@@ -22,8 +22,8 @@ follow it.
 
 ## What you read
 
-- The project profile (`docs/team/profile.md`): the paths and scripts the instructions
-  may name.
+- The project profile (`docs/team/profile.md`): the scripts the instructions
+  may name; the map (`STRUCTURE.md`) holds the paths they may name.
 - The change's design, for the decisions the user made.
 - The diff, as `diff-first-reading` says. A file the diff points to (a skill an agent
   names, a heading a step cites, the test that reads a format) is a stated reason to

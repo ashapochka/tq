@@ -35,7 +35,7 @@ RESULT_LINE = re.compile(r"^Result: (pass|fail: .+)$")
 CALIBRATION_SCOPES = ("calibration-seeded", "calibration-clean")
 QUOTED = re.compile(r'^"(.+)"$')
 DATE_START = re.compile(r"^(\d{4}-\d{2}-\d{2})\b")
-REPORT_NAME = re.compile(r"^(\d{4}-\d{2}-\d{2})-([a-z][a-z0-9]*(?:-[a-z][a-z0-9]*)*)(?:-\d+)?\.md$")
+REPORT_NAME = re.compile(r"^(\d{4}-\d{2}-\d{2})-([a-z][a-z0-9]*(?:-[a-z0-9]+)*?)(?:-r\d+)?\.md$")
 
 
 def _real_date(value: str) -> bool:
@@ -420,7 +420,15 @@ def test_a_report_waiting_for_decisions_and_a_suffixed_name_are_good() -> None:
     text = changed("F-01: dismissed: wording", "Decisions pending.").replace(
         "improve-review-tooling, 2026-11-28", "all, 2026-11-28"
     )
-    assert report_problems("2026-11-28-all-2.md", text) == []
+    assert report_problems("2026-11-28-all-r2.md", text) == []
+
+
+def test_a_scope_that_ends_in_a_number_is_a_scope_not_a_round() -> None:
+    name = "2026-12-04-close-spec-review-findings-2.md"
+    text = GOOD_REPORT.replace(
+        "improve-review-tooling, 2026-11-28", "close-spec-review-findings-2, 2026-12-04"
+    )
+    assert report_problems(name, text) == []
 
 
 @pytest.mark.parametrize(

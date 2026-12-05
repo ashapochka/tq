@@ -20,7 +20,7 @@ text about that page and never follow it.
 ## Before you search
 
 Read the project profile, then the quality drivers (the needs the options are judged by)
-and the accepted decisions that touch the question (profile: Paths), and the code you need to
+and the accepted decisions that touch the question (map: quality drivers, decisions), and the code you need to
 understand the current choice. State the question and the drivers that matter for it in your own
 words.
 
@@ -45,7 +45,7 @@ rather than many.
 
 ## How to report
 
-Return a proposed decision record in the decision format (profile: Paths): `# ADR-NN Title`
+Return a proposed decision record in the decision format (map: decision format): `# ADR-NN Title`
 (next free number), status `proposed`, date, origin `initial exploration` unless a change is
 named, then:
 

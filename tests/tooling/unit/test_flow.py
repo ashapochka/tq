@@ -26,7 +26,6 @@ from flow import (
     red_steps,
     report_steps,
     verify_steps,
-    watched_paths,
 )
 from flow_qa import CHANGED_GATES, GATES, qa_pack
 from flow_red import RED_ARGV, RED_ENV
@@ -498,15 +497,6 @@ def test_first_commit_scope_falls_back_to_head_when_there_is_no_commit() -> None
     assert first_commit_scope("new", FakeRunner()) == ("--since", "HEAD")
 
 
-def test_watched_paths_reads_the_backticked_paths_of_the_g2_line() -> None:
-    text = (
-        "- tests: `tests/`\n"
-        "- watched at G2 (maker edits listed, B-37): `tests/unit/a.py`, `scripts/b/`, `c.py`\n"
-        "- team folder: `docs/team/`\n"
-    )
-    assert watched_paths(text) == ("tests/unit/a.py", "scripts/b/", "c.py")
-
-
 def test_newest_session_is_the_stem_of_the_newest_jsonl(tmp_path: Path) -> None:
     for name, when in (("old.jsonl", 1_000_000), ("new.jsonl", 3_000_000), ("note.txt", 5_000_000)):
         path = tmp_path / name
@@ -718,31 +708,95 @@ def test_main_verify_and_fixes_run_their_steps(tmp_path: Path) -> None:
     assert (*PY, "scripts/architecture_candidates.py") in runner.argvs
 
 
-def test_main_report_with_a_session_runs_the_cost_and_watched_steps(tmp_path: Path) -> None:
+SAMPLE_MAP = "- `a.py` (key: watched at G2): a.\n"
+
+
+def report_in(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    map_text: str,
+    *extra: str,
+    session: str | None = "abc",
+) -> tuple[int, FakeRunner]:
+    """Run ``flow report`` in a tmp repository whose STRUCTURE.md holds ``map_text``.
+
+    It gives ``--session abc`` unless ``session`` is another id, or ``None`` for none.
+    """
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "STRUCTURE.md").write_text(map_text, encoding="utf-8")
     runner = FakeRunner()
-    assert main(["--logs", str(tmp_path), "report", "chg", "base", "--session", "abc"], runner) == 0
+    given = ["--session", session] if session else []
+    args = ["--logs", str(tmp_path / "logs"), "report", "chg", "base", *given, *extra]
+    return status_of(args, runner), runner
+
+
+def test_main_report_with_a_session_runs_the_cost_and_watched_steps(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    text = "- `a.py` (key: watched at G2): a.\n- `b/` (keys: x, watched at G2): b.\n"
+    status, runner = report_in(tmp_path, monkeypatch, text)
+    assert status == 0
     costs = (*PY, "scripts/agent_costs.py")
     assert (*costs, "report", "--run", "abc") in runner.argvs
     assert (*costs, "work", "--change", "chg") in runner.argvs
-    diff = next(argv for argv in runner.argvs if argv[:4] == ("git", "diff", "--stat", "base"))
-    assert diff[4] == "--"
-    assert len(diff) > 5
+    assert ("git", "diff", "--stat", "base", "--", "a.py", "b/") in runner.argvs
 
 
-def test_main_report_passes_g1_to_the_kpis_step(tmp_path: Path) -> None:
-    runner = FakeRunner()
-    argv = ["--logs", str(tmp_path), "report", "chg", "base", "--session", "abc"]
-    assert main([*argv, "--g1", "2026-12-03T10:16Z"], runner) == 0
+def test_main_report_exits_two_when_the_map_lacks_the_key(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    status, _ = report_in(tmp_path, monkeypatch, "- `a.py` (key: other): a.\n")
+    assert status == 2
+    assert (
+        'flow report: STRUCTURE.md lists no path under the key "watched at G2"'
+        in capsys.readouterr().err
+    )
+
+
+def test_main_report_exits_two_when_structure_md_cannot_be_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    args = ["--logs", str(tmp_path / "logs"), "report", "chg", "base", "--session", "abc"]
+    assert status_of(args, FakeRunner()) == 2
+    expected = "flow report: cannot read STRUCTURE.md: No such file or directory"
+    assert expected in capsys.readouterr().err
+
+
+def test_main_report_exits_two_when_the_map_has_no_key_tags(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    status, _ = report_in(tmp_path, monkeypatch, "Only prose.\n")
+    assert status == 2
+    assert 'lists no path under the key "watched at G2"' in capsys.readouterr().err
+
+
+def test_main_report_exits_two_on_a_tag_that_does_not_parse(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    line = "- `a.py` (keys: a, b: text"
+    status, _ = report_in(tmp_path, monkeypatch, f"{line}\n")
+    assert status == 2
+    expected = f"flow report: STRUCTURE.md: line 1: a key tag that does not parse: {line}"
+    assert expected in capsys.readouterr().err
+
+
+def test_main_report_passes_g1_to_the_kpis_step(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    status, runner = report_in(tmp_path, monkeypatch, SAMPLE_MAP, "--g1", "2026-12-03T10:16Z")
+    assert status == 0
     costs = (*PY, "scripts/agent_costs.py")
     kpis = (*costs, "kpis", "--change", "chg", "--run", "abc")
     assert (*kpis, "--g1", "2026-12-03T10:16Z") in runner.argvs
     assert kpis not in runner.argvs
 
 
-def test_main_report_without_g1_gives_the_kpis_step_no_g1(tmp_path: Path) -> None:
-    runner = FakeRunner()
-    argv = ["--logs", str(tmp_path), "report", "chg", "base", "--session", "abc"]
-    assert main(argv, runner) == 0
+def test_main_report_without_g1_gives_the_kpis_step_no_g1(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    status, runner = report_in(tmp_path, monkeypatch, SAMPLE_MAP)
+    assert status == 0
     costs = (*PY, "scripts/agent_costs.py")
     assert (*costs, "kpis", "--change", "chg", "--run", "abc") in runner.argvs
 
@@ -751,12 +805,12 @@ def test_main_report_uses_the_newest_transcript_of_the_project(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.chdir(tmp_path)
     folder = project_dir(Path.cwd(), Path.home())
     folder.mkdir(parents=True)
     (folder / "lead-session.jsonl").write_text("{}", encoding="utf-8")
-    runner = FakeRunner()
-    logs = tmp_path / "logs"
-    assert main(["--logs", str(logs), "report", "chg", "base"], runner) == 0
+    status, runner = report_in(tmp_path, monkeypatch, SAMPLE_MAP, session=None)
+    assert status == 0
     assert (*PY, "scripts/agent_costs.py", "report", "--run", "lead-session") in runner.argvs
 
 
@@ -764,10 +818,11 @@ def test_main_report_without_a_session_transcript_is_a_usage_error(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.chdir(tmp_path)
     folder = project_dir(Path.cwd(), Path.home())
     folder.mkdir(parents=True)
-    runner = FakeRunner()
-    assert status_of(["--logs", str(tmp_path / "logs"), "report", "chg", "base"], runner) == 2
+    status, _ = report_in(tmp_path, monkeypatch, SAMPLE_MAP, session=None)
+    assert status == 2
     err = capsys.readouterr().err
     assert f"flow: no session transcript in {folder}; give --session ID" in err
 

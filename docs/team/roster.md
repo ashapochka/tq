@@ -29,7 +29,7 @@ team has learned, with its evidence, is in `lessons.md` (ADR-20).
 ## Skills
 
 Procedures live in skills (`.claude/skills/`), project facts in the profile
-(`profile.md`); agents name their skills in frontmatter (ADR-17), or by path in their body
+(`profile.md`) and where things live in the map (`STRUCTURE.md`, ADR-37); agents name their skills in frontmatter (ADR-17), or by path in their body
 for a skill only some modes read (ADR-21). Every agent ends its
 report with a `work-record`, which the agent costs script's `harvest` collects (profile: Scripts).
 

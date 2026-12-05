@@ -27,11 +27,11 @@ Each name below is a finding category.
 - `ambiguous-instruction`: two reasonable readings that lead to different actions, a term
   the files never define, or a trigger with no test ("when needed", "if relevant").
 - `core-leak`: a project fact (the product's name or command, a product script, a path of
-  the product's source or specs) written into the core instead of the project profile,
-  which the core reads for such facts. The core is the agents, the skills and the team's
-  own tooling and records (the roster, the lessons record, the retro log, the cost script
-  with its ledger and prices, and the test of the team docs). The adapter is the profile,
-  the commands, the project instructions, the conventions, the specs, the product scripts
+  the product's source or specs) written into the core instead of the project profile or
+  the map, which the core reads for such facts (a location by its key in the map). The
+  core is the agents, the skills and the team's own tooling and records (the roster, the
+  lessons record, the retro log, the cost script with its ledger and prices, and the test
+  of the team docs). The adapter is the profile, the map (`STRUCTURE.md`), the commands, the project instructions, the conventions, the specs, the product scripts
   and the hook scripts, and it may name project facts. Paths of the team's own files are
   not project facts. A `hooks:` command line in an agent's frontmatter may name an adapter
   script.

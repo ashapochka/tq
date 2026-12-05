@@ -1,11 +1,12 @@
 """Checks that the agent team is a reusable core plus a project adapter (ADR-17).
 
 The core (agents and skills) must name no project fact; those live in the project
-profile, ``docs/team/profile.md``, whose paths and scripts must exist. Skills carry
+profile, ``docs/team/profile.md``, whose seven sections exist and whose scripts must exist;
+where things live is the map's (ADR-37). Skills carry
 procedure, never tools, and every reviewer reports in the shared findings format.
-The profile checker is in ``tests/support/profile_checks.py``; the real profile is checked in
-``tests/shared/unit/test_team_profile_shared.py``. Each checker here is tested on a sample
-that breaks it first.
+The profile checker is in ``tests/support/profile_checks.py``; the real profile and the
+map are checked in ``tests/shared/unit/test_structure_map_shared.py``. Each checker here is
+tested on a sample that breaks it first.
 """
 
 import re
@@ -13,12 +14,11 @@ from pathlib import Path
 
 from support.profile_checks import (
     BACKTICKED,
+    PROFILE_SECTIONS,
     SCRIPT,
-    WATCHED_KEY,
     profile_problems,
     profile_text,
     sections,
-    watched_paths,
 )
 from support.team_files import AGENTS, ROOT, frontmatter, frontmatter_block
 
@@ -117,17 +117,6 @@ def path_skill_tool_problems(texts: dict[str, str], skills: dict[str, str]) -> l
     return [p for name in named if name in skills for p in skill_tool_problems(name, skills[name])]
 
 
-def paths_entries(text: str) -> dict[str, str]:
-    """The profile's Paths lines as key to first backticked path."""
-    entries: dict[str, str] = {}
-    for line in sections(text).get("Paths", []):
-        key, _, value = line.partition(": ")
-        found = BACKTICKED.findall(value)
-        if found:
-            entries[key] = found[0]
-    return entries
-
-
 def skills_form_problems(name: str, text: str) -> list[str]:
     """A ``skills:`` value must be the flow form ``[a, b]``, which ``skills_of`` reads."""
     keys = frontmatter(text)
@@ -153,25 +142,58 @@ SAMPLE_PROFILE = """# Profile
 - never on real data
 ## Gates
 - `make test`
-## Paths
-- specs: `nowhere/specs/`
 ## Scripts
 - QA runner: `uv run python scripts/zz_run.py`
+## Build and environment
+- package manager: `uv`
+## Notices
+- channel: none
 ## Test layers
 - unit
 """
 
 
+def test_the_profile_sections_are_the_seven_of_the_decision() -> None:
+    assert PROFILE_SECTIONS == (
+        "Product",
+        "Running safely",
+        "Gates",
+        "Scripts",
+        "Build and environment",
+        "Notices",
+        "Test layers",
+    )
+
+
 def test_profile_problems_are_found(tmp_path: Path) -> None:
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts" / "zz_run.py").write_text("x", encoding="utf-8")
+    assert profile_problems(SAMPLE_PROFILE, tmp_path) == []
     problems = profile_problems(SAMPLE_PROFILE.replace("## Gates", "## Gate"), tmp_path)
     assert "missing section 'Gates'" in problems
-    assert "path does not exist: nowhere/specs/" in problems
-    assert "script does not exist: scripts/zz_run.py" in problems
+    absent = profile_problems(SAMPLE_PROFILE, tmp_path / "other")
+    assert "script does not exist: scripts/zz_run.py" in absent
     bare = SAMPLE_PROFILE.replace("scripts/zz_run.py", "zz-run")
     assert (
         "a Scripts entry names no script file: QA runner: `uv run python zz-run`"
         in profile_problems(bare, tmp_path)
     )
+
+
+def test_each_of_the_seven_sections_is_required(tmp_path: Path) -> None:
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts" / "zz_run.py").write_text("x", encoding="utf-8")
+    for name in PROFILE_SECTIONS:
+        sample = SAMPLE_PROFILE.replace(f"## {name}\n", f"## {name} gone\n")
+        problems = profile_problems(sample, tmp_path)
+        assert f"missing section '{name}'" in problems, name
+
+
+def test_a_profile_with_a_paths_section_is_a_problem(tmp_path: Path) -> None:
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts" / "zz_run.py").write_text("x", encoding="utf-8")
+    sample = SAMPLE_PROFILE.replace("## Scripts", "## Paths\n- specs: `nowhere/`\n## Scripts")
+    assert profile_problems(sample, tmp_path) == ["unexpected section 'Paths'"]
 
 
 def test_project_terms_come_from_the_profile() -> None:
@@ -236,11 +258,6 @@ def test_a_skill_read_by_path_with_tools_is_found() -> None:
     assert path_skill_tool_problems(agents, {"m-two": skills["m-two"]}) == []
 
 
-def test_the_paths_keys_are_read() -> None:
-    assert paths_entries(SAMPLE_PROFILE) == {"specs": "nowhere/specs/"}
-    assert paths_entries(SAMPLE_PROFILE.replace("- specs: `nowhere/specs/`", "- plain: none")) == {}
-
-
 # --- the repository ------------------------------------------------------------
 
 
@@ -253,18 +270,6 @@ def core_files() -> dict[str, str]:
     skills = {f"skill {name}": text for name, text in skill_files().items()}
     record = {"record lessons": (ROOT / "docs" / "team" / "lessons.md").read_text(encoding="utf-8")}
     return agents | skills | record
-
-
-def test_the_watched_paths_key_is_read_like_the_other_paths_lines(tmp_path: Path) -> None:
-    sample = SAMPLE_PROFILE.replace(
-        "- specs: `nowhere/specs/`",
-        f"- {WATCHED_KEY}: `a.py`, `b/`\n- specs: `c.py`",
-    )
-    assert watched_paths(sample) == ["a.py", "b/"]
-    assert watched_paths(SAMPLE_PROFILE) == []
-    problems = profile_problems(sample, tmp_path)
-    assert "path does not exist: a.py" in problems
-    assert "path does not exist: b/" in problems
 
 
 def test_the_lessons_record_is_one_of_the_core_files_of_the_term_check() -> None:
@@ -330,12 +335,6 @@ def test_the_lifecycle_names_the_estimate_and_risk_skills_and_labels() -> None:
     assert "`risk-assessment`" in lifecycle
     assert re.search(r"^Size: .*\bEstimate: ", lifecycle, re.MULTILINE)
     assert re.search(r"^Risks: ", lifecycle, re.MULTILINE)
-
-
-def test_the_profile_paths_have_the_risk_register_and_the_estimates_record() -> None:
-    entries = paths_entries(profile_text())
-    assert entries.get("risk register") == "docs/architecture/risks.md"
-    assert entries.get("estimates record") == "docs/team/estimates.md"
 
 
 def test_every_reviewer_reports_in_the_findings_format() -> None:

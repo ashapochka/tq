@@ -5,13 +5,12 @@ description: How to write an architecture decision record with honest options an
 
 # Architecture decisions
 
-The decision log's format is a checked rule (profile: Paths, decision format); this
+The decision log's format is a checked rule (map: decision format); this
 skill is how to write a good one.
 
 ## Before drafting
 
-- Read the accepted decisions the question touches and the quality drivers (profile:
-  Paths). Read only what they cite beyond that; a decision needs judgment, not a sweep.
+- Read the accepted decisions the question touches and the quality drivers (map: decisions, quality drivers). Read only what they cite beyond that; a decision needs judgment, not a sweep.
 - State the question in one sentence and what forces it now.
 
 ## The record

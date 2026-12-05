@@ -53,7 +53,7 @@ One of four kinds, with the concrete action and its owner (a role):
 
 ## The register
 
-- A risk that outlives its change goes to the risk register (profile: Paths); one that
+- A risk that outlives its change goes to the risk register (map: risk register); one that
   ends with its change stays in that change's design.
 - Only the Lead writes entries. A change's own lasting risks are written at PROPOSE and
   shown in the G1 brief; if the user's G1 answer drops one, remove it (it was never

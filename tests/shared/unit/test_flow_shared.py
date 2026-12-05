@@ -1,17 +1,16 @@
-"""The test of the workflow script that reads the profile (ADR-23; area rule, ADR-36 decision 6).
+"""The test of the workflow report's watched paths on the real map (ADR-23, ADR-37).
 
-Split from ``tests/tooling/unit/test_flow.py``: it runs ``watched_paths`` (tooling) on the real
-profile (records), so it lies in ``tests/shared``.
+It reads the real ``STRUCTURE.md`` (records) with the map reader (tooling), so it lies in
+``tests/shared`` (ADR-36 decision 6).
 """
 
-from flow import watched_paths
 from support.team_files import ROOT
+from team_lib.repo_map import MAP_PATH, map_keys
 
-PROFILE = ROOT / "docs" / "team" / "profile.md"
 
-
-def test_watched_paths_reads_the_real_profile() -> None:
-    paths = watched_paths(PROFILE.read_text(encoding="utf-8"))
-    assert "tests/tooling/unit/test_guard_makers.py" in paths
-    assert "scripts/review_diff.py" in paths
-    assert "docs/team/" not in paths
+def test_the_real_map_watches_the_check_scripts_at_g2() -> None:
+    keys = map_keys((ROOT / MAP_PATH).read_text(encoding="utf-8"))
+    watched = keys.get("watched at G2", ())
+    assert watched
+    assert set(keys.get("check scripts", ())) <= set(watched)
+    assert "docs/team/" not in watched

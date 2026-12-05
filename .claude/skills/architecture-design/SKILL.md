@@ -11,7 +11,7 @@ design concept answers to one.
 ## Inputs
 
 - The question, and what forces it now.
-- The drivers by id (profile: Paths): quality scenarios (`QS-nn`), constraints and
+- The drivers by id (map: quality drivers): quality scenarios (`QS-nn`), constraints and
   concerns the question touches.
 - The accepted decisions the question touches.
 

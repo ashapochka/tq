@@ -12,8 +12,8 @@ Six modes, routed here by ``claude_guard.decide``, two for each maker:
   shell operators; or one read-only search (``guard_search``, L-41). The devops engineer also
   has its own commands (``guard_ops``). Any other option is denied, whatever its spelling.
 
-The roots are written here, not read from the profile, which grants no write path (ADR-17);
-a unit test checks that they equal its paths. These hooks catch accidents; pytest runs the
+The roots are written here, not read from the map, whose keys grant no write path (ADR-17,
+ADR-37); a test checks that they equal its keys. These hooks catch accidents; pytest runs the
 makers' code, so the Lead's fingerprint of the other lanes is the real check.
 """
 

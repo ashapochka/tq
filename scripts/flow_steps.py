@@ -9,6 +9,7 @@ A check script: in the devops engineer's lane, watched at G2.
 import os
 import re
 import subprocess
+import sys
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -161,10 +162,15 @@ def first_commit_scope(name: str, runner: Runner) -> tuple[str, ...]:
     return ("--since", f"{hashes[0]}~1") if hashes else ("--since", "HEAD")
 
 
-def watched_paths(profile_text: str) -> tuple[str, ...]:
-    """The backticked paths of the profile's ``- watched at G2`` line."""
-    lines = [line for line in profile_text.splitlines() if line.startswith("- watched at G2")]
-    return tuple(re.findall(r"`([^`]+)`", " ".join(lines)))
+def map_watched_paths() -> tuple[str, ...] | None:
+    """The map's watched paths; None, with a ``flow report`` message, when they cannot be read."""
+    from team_lib.repo_map import watched_paths
+
+    try:
+        return watched_paths()
+    except ValueError as error:
+        print(f"flow report: {error}", file=sys.stderr)
+        return None
 
 
 def newest_session(folder: Path) -> str | None:

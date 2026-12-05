@@ -2,12 +2,12 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-05,
-at the close of split-test-sets.
+at the PROPOSE of separate-team-core.
 
 ## At a glance
 
-- **Next:** separate-team-core (wave 8), then publish-on-github.
-- **To do:** 2 changes, $32-66 and 95-190 minutes from G1 to G2, PROPOSE not included.
+- **Next:** separate-team-core in progress (wave 8), then move-team-core, then publish-on-github.
+- **To do:** 3 changes, $62-117 and 180-350 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 6 items (B-115, B-116, B-120, B-129, B-132, B-134), each until its own condition (see Parked).
 - **Watch:** the Lead's share has a target now, at most 50% (70% at R-08, B-128; 61% at delegate-lead-drafting, its first change with the drafter). The
@@ -93,7 +93,8 @@ repository is published after the core is separated, so the published tree shows
 |---|---|---|---|---|---|---|---|
 | 23 | notebook-analytics | B-114 | done (2026-12-03, 7303a70) | large | 28-48 | 60-130 | The team's cost, work, estimate and time reports as executable Jupyter notebooks, the R-07 time analysis rebuilt as one; a decision first on dependencies and the gates |
 | 24 | add-team-kpis | B-117, B-124 | done (2026-12-03, 618092a) | large | 18-34 | 45-95 | A short set of KPIs for the team's work (turnaround, cost per change, escaped defects, QA pass time), grounded on the quality attribute scenarios and reported at R-08, in the notebooks; and the retro's review of the cost and time outliers the charts show, each retro placing one or two fixes (B-124, the user at notebook-analytics' G2) |
-| 35 | separate-team-core | B-45, B-121, B-133 | next | medium | 24-48 | 65-130 | The reusable team as a quality driver with a scenario and a measure first (B-121, the user at lessons-into-skills' G1), then the team core's tools and formats apart from this project's records, and one description of the repository's structure (B-40 merged in); the spec-review report names take a suffix no change name can end in (B-133), since the core takes the record formats |
+| 35 | separate-team-core | B-121, B-133, B-138 | in progress (2026-12-05) | large | 24-44 | 60-120 | The reusable team core as a quality driver (QS-15, B-121), `STRUCTURE.md` as the one map that carries the named keys the agents read, with one reader and the profile's Paths gone (B-138, ADR-37), and the spec-review report names with a suffix no change name can end in (B-133) |
+| 42 | move-team-core | B-45 | planned | large | 30-55 | 90-170 | The team records to `records/team/`, the core scripts to `scripts/team/`, what a copy carries, and QS-15's check over the core scripts and the record formats |
 | 36 | publish-on-github | B-113 | planned | medium | 8-18 | 30-60 | A pre-publication check, the repository on GitHub (each outward step on the user's go-ahead), and the folder renamed to `tq` with the session folder moved |
 
 ## Parked
@@ -115,6 +116,10 @@ repository is published after the core is separated, so the published tree shows
 
 The latest first. Earlier entries, from 2026-11-27 on, are in the versions of this file at
 commits d68597a, 76bd701 and 3a4335d (`git show 3a4335d:PLAN.md`).
+
+- 2026-12-05, PROPOSE of separate-team-core: the user split the physical move into
+  move-team-core (B-45) and chose one map (B-138, ADR-37 proposed); B-121, B-133 and B-138 in
+  separate-team-core.
 
 - 2026-12-05, CLOSE of split-test-sets: done (7090380, $25.76, 48 min); separate-team-core
   next; B-137 added at VERIFY and left under Not yet placed (1 item, no grooming due); ADR-36

@@ -143,7 +143,7 @@ Format, checked by `tests/records/unit/test_team_docs.py`:
 - evidence: the maker guard refused moves and deletes, so a module split stopped until the user deleted the old file by hand
 - applied in:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (BUILD step 1: a maker may move and delete files in its own lane)
-  - adapter: `docs/team/profile.md` (Paths: guard roles, the maker guard's Bash modes); on a new project: the maker guard allows moving and deleting files whose every path is inside the running maker's lane
+  - adapter: `STRUCTURE.md`, the guard scripts' entries with their guard roles and the maker guard's Bash modes (map: guard scripts); on a new project: the maker guard allows moving and deleting files whose every path is inside the running maker's lane
 
 ## L-14 Reviews start from the diff
 - kind: practice
@@ -228,7 +228,7 @@ Format, checked by `tests/records/unit/test_team_docs.py`:
 - evidence: the user at R-02 chose "visible, not protected": protecting the tests that police lanes, coverage and size limits would move that writing to the Lead, the costliest role, yet a maker could loosen them inside its own lane unseen
 - applied in:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (G2, Maker edits to watched paths)
-  - adapter: `docs/team/profile.md` (Paths: watched at G2); on a new project: list the gate and fitness tests and the lifecycle tools inside the makers' lanes
+  - adapter: `STRUCTURE.md` (map: watched at G2); on a new project: list the gate and fitness tests and the lifecycle tools inside the makers' lanes
 
 ## L-23 The code reviewer and the architect split rule findings by scope
 - kind: practice
@@ -315,7 +315,7 @@ Format, checked by `tests/records/unit/test_team_docs.py`:
 - evidence: the user: "double check the agent properly localize their work (maybe you should hint agents when using them which areas of project are relevant and which are likely irrelevant to the task you give them"; a count of tool calls across the 22 runs of settle-add-and-due-behavior found no run straying into unrelated areas, but the test engineer's three main runs took 104, 122 and 112 calls, 43 to 47 of them reads, mostly finding the step libraries in `tests/support` and the source; the four review reruns briefed with "Relevant: … Not relevant: …" lines took 2 to 10 calls each; at R-04, compare the test engineer's calls and cost per run with these figures; R-04: applied: the test engineer's 11 runs in the four changes took 9 to 104 tool calls, median 38, with 2 to 32 reads (against 104 to 122 calls and 43 to 47 reads for the main runs before), and its cost per run fell from 0.95 to 0.50 USD; its one run of 104 calls wrote the first group of the five-group close-qa-runner-gaps
 - applied in:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting agents, the `Relevant: …` and `Not relevant: …` lines; written in improve-review-tooling)
-  - adapter: `docs/team/profile.md` (Paths, which the briefs name); on a new project: the brief names the relevant and the irrelevant folders, and for a test-writing agent the feature file and step module of each capability; measure: tool calls per run before and after
+  - adapter: `STRUCTURE.md`, the folders the briefs name; on a new project: the brief names the relevant and the irrelevant folders, and for a test-writing agent the feature file and step module of each capability; measure: tool calls per run before and after
 
 ## L-32 Keep an explicit work plan and take the next change from it
 - kind: user-correction
@@ -326,7 +326,7 @@ Format, checked by `tests/records/unit/test_team_docs.py`:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (INTAKE and PROPOSE, step 1: the next change; CLOSE, step 5: update the plan)
   - adapter: `PLAN.md` (the plan and how it is kept); on a new project: a plan file of waves and planned changes, each naming its backlog items, with a status per change; measure: at each CLOSE every open backlog item appears exactly once in the plan
   - adapter: `CLAUDE.md` (Workflow, the plan line); on a new project: the project instructions point to the plan
-  - adapter: `docs/team/profile.md` (Paths, work plan); on a new project: the profile names the plan's path so the core skill can find it
+  - adapter: `STRUCTURE.md` (map: work plan); on a new project: the map names the plan's path under the key `work plan` so the core skill can find it
 
 ## L-33 Grooming and plan keeping are named rituals with triggers
 - kind: user-correction
@@ -449,7 +449,7 @@ Format, checked by `tests/records/unit/test_team_docs.py`:
   - core: `.claude/agents/test-engineer.md` and `.claude/agents/software-engineer.md` (What you read: the brief's lists and the `Widened` line; running only their own files; lint with the in-lane fixing options; the table of denied commands)
   - core: `.claude/skills/change-lifecycle/SKILL.md` (PROPOSE step 3: each task group lists the lines the briefs copy, and the cap of about 8 test files per test-engineer run; BUILD steps 2 and 3: the `Tests:`, `Code:`, `Reuse:`, `Design:`, `Signatures:` and `Run:` lines; step 5: a follow-up goes to a fresh run; after the last group: the `Widened` lines)
   - core: `.claude/agents/qa-engineer.md` (the table of denied commands, fix-red-ids-and-qa-commands)
-  - adapter: `tests/tooling/unit/test_maker_commands.py` and `docs/team/profile.md` (watched at G2); on a new project: test each hooked agent's denied-command table (the makers', the QA engineer's) against its guard; measure: context before the first edit, tool calls and denied calls per maker run, and denied calls per QA run, before and after
+  - adapter: `tests/tooling/unit/test_maker_commands.py` and `STRUCTURE.md` (map: watched at G2); on a new project: test each hooked agent's denied-command table (the makers', the QA engineer's) against its guard; measure: context before the first edit, tool calls and denied calls per maker run, and denied calls per QA run, before and after
 
 ## L-45 The real-data guard sends the product to a test database instead of asking
 - kind: user-correction

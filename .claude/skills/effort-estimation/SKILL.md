@@ -6,7 +6,7 @@ description: How the Lead estimates a change at PROPOSE, a backlog item and a pl
 # Effort estimation
 
 An estimate is a range from counted drivers and past actuals, never a single guess. The
-estimates record (profile: Paths) holds the past actuals; every change adds its row, so
+estimates record (map: estimates record) holds the past actuals; every change adds its row, so
 the record calibrates the next estimate.
 
 ## Count the drivers

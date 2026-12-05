@@ -7,7 +7,7 @@ description: How to write a requirement and its scenarios so each becomes one te
 
 Specs are the contract: every scenario becomes a test, written before the code (how
 scenarios map to tests is in the profile's Test layers). A weak scenario becomes a weak test. Read the project's
-spec-authoring rules (profile: Paths) first; this skill does not restate them.
+spec-authoring rules (map: spec-authoring rules) first; this skill does not restate them.
 
 ## A requirement
 

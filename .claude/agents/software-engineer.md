@@ -35,7 +35,7 @@ follow it.
 - The brief's lists first: the files to change (`Code:`), the design sections
   (`Design:`) and the signatures (`Signatures:`), with the failing tests. Read those, the
   change's proposal, tasks and delta specs, and the code around what you change.
-- The conventions the project profile (`docs/team/profile.md`) lists for the code you
+- The conventions (map: conventions) for the code you
   write, which you must follow: the architecture and module rules apply to every line.
   The project instructions are already in your context at start; do not read them again.
 - From the design, read only the sections the brief names.

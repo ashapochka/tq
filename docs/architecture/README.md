@@ -72,3 +72,4 @@ rewritten.
 | [ADR-34](decisions/34-drafter-lane.md) | A fourth maker, the drafter, writes the change folders and the team's planning records from content the Lead decides | accepted | 2026-12-03 |
 | [ADR-35](decisions/35-engine-level-2.md) | Level 2 of the workflow engine stays deferred: the Lead still starts every maker, and an engine that starts makers must meet four conditions recorded here | accepted | 2026-12-04 |
 | [ADR-36](decisions/36-opt-in-test-sets.md) | A plain gate run stays full; `--changed` runs only the test sets the working tree's changes select, for the makers and `green`; VERIFY and `fixes` run the full gate | accepted | 2026-12-05 |
+| [ADR-37](decisions/37-one-repository-map.md) | The repository map is the one place that says where things live; agents read it by named keys | accepted | 2026-12-05 |

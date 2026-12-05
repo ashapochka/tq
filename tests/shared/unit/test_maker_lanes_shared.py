@@ -16,11 +16,10 @@ from support.maker_checks import (
     hooks_of,
     maker_problems,
     makers,
-    profile_paths,
 )
 from support.team_files import AGENTS, ROOT
+from team_lib.repo_map import MAP_PATH, map_keys
 
-PROFILE = ROOT / "docs" / "team" / "profile.md"
 ROSTER = ROOT / "docs" / "team" / "roster.md"
 LANES = {
     "test-engineer": ("test-write", "test-bash"),
@@ -28,7 +27,7 @@ LANES = {
     "devops-engineer": ("ops-write", "ops-bash"),
     "drafter": ("draft-write", "draft-bash"),
 }
-CHECK_SCRIPTS = [  # design D1, in order
+CHECK_SCRIPTS = {  # the map's check scripts (ADR-31), compared as a set
     "scripts/check_traceability.py",
     "scripts/run_gates.py",
     "scripts/lane_fingerprint.py",
@@ -38,14 +37,15 @@ CHECK_SCRIPTS = [  # design D1, in order
     "scripts/flow_qa.py",
     "scripts/lane_ops.py",
     "scripts/gate_sets.py",
-]
+    "scripts/team_lib/repo_map.py",
+    "scripts/team_lib/__init__.py",
+}
 
 
-def profile_line(label: str) -> list[str]:
-    """The backticked words of the profile's Paths entry that starts with ``- label``."""
-    text = PROFILE.read_text(encoding="utf-8").split("## Paths", 1)[1].split("\n## ", 1)[0]
-    lines = [line for line in text.splitlines() if line.startswith(f"- {label}")]
-    return re.findall(r"`([^`]+)`", lines[0]) if lines else []
+def paths(key: str) -> set[str]:
+    """The paths of a key of the real map, without a trailing slash."""
+    keys = map_keys((ROOT / MAP_PATH).read_text(encoding="utf-8"))
+    return {path.rstrip("/") for path in keys.get(key, ())}
 
 
 def test_every_maker_agent_is_fenced() -> None:
@@ -67,40 +67,27 @@ def test_each_maker_hook_names_its_own_bash_mode_and_not_the_old_one() -> None:
         assert "maker-bash" not in text, name
 
 
-def test_the_lanes_equal_the_profile_paths() -> None:
-    # D1, D7 (Profile): tests; source; scripts and the build files line.
-    paths = profile_paths(PROFILE.read_text(encoding="utf-8"))
-    assert (paths["tests"],) == TEST_ROOTS
-    assert (paths["source"],) == CODE_ROOTS
-    assert (paths["scripts"],) == OPS_ROOTS
-    assert tuple(profile_line("build files")) == OPS_FILES
+def test_the_lanes_equal_the_map_keys() -> None:
+    assert paths("tests") == set(TEST_ROOTS)
+    assert paths("source") == set(CODE_ROOTS)
+    assert paths("scripts") == set(OPS_ROOTS)
+    assert paths("build files") == set(OPS_FILES)
 
 
-def test_the_guard_scripts_line_equals_the_protected_scripts_in_order() -> None:
+def test_the_guard_scripts_key_equals_the_protected_scripts() -> None:
     guard = (ROOT / "scripts" / "claude_guard.py").read_text(encoding="utf-8")
     imported = {
         f"scripts/{name}.py" for name in re.findall(r"^from (guard_\w+) import", guard, re.M)
     }
     assert {"scripts/claude_guard.py", *imported} <= set(PROTECTED_SCRIPTS)
-    assert profile_line("guard scripts (outside every maker's lane)") == list(PROTECTED_SCRIPTS)
+    assert paths("guard scripts") == set(PROTECTED_SCRIPTS)
     assert all((ROOT / path).is_file() for path in PROTECTED_SCRIPTS)
 
 
-def test_the_draft_lane_equals_the_profile_paths() -> None:
-    # ADR-34, D3: the draft roots and files are the profile's five paths; the archive is excluded.
-    paths = profile_paths(PROFILE.read_text(encoding="utf-8"))
-    wanted = {
-        paths[role]
-        for role in ("changes in progress", "backlog", "work plan", "estimates record", "retro log")
-    }
-    assert set(DRAFT_ROOTS + DRAFT_FILES) == wanted
-    assert (paths["archived changes"],) == DRAFT_EXCLUDED
-
-
-def test_the_draft_guard_is_the_last_guard_script_in_the_profile() -> None:
-    line = profile_line("guard scripts (outside every maker's lane)")
-    assert line[-1] == "scripts/guard_draft.py"
-    assert tuple(line) == PROTECTED_SCRIPTS
+def test_the_draft_lane_equals_the_map_keys() -> None:
+    # ADR-34: the draft roots and files are the map's draft files; the archive is excluded.
+    assert paths("draft files") == set(DRAFT_ROOTS + DRAFT_FILES)
+    assert paths("archived changes") == set(DRAFT_EXCLUDED)
 
 
 def test_the_drafter_is_fenced_with_its_own_modes() -> None:
@@ -111,11 +98,10 @@ def test_the_drafter_is_fenced_with_its_own_modes() -> None:
 
 
 def test_the_check_scripts_are_in_the_ops_lane_and_watched() -> None:
-    checks = profile_line("check scripts (in the devops engineer's lane, watched at G2)")
+    checks = paths("check scripts")
     assert checks == CHECK_SCRIPTS
-    assert not set(checks) & set(PROTECTED_SCRIPTS)
-    watched = profile_line("watched at G2")
-    assert set(checks) | {"pyproject.toml"} <= set(watched)
+    assert not checks & set(PROTECTED_SCRIPTS)
+    assert checks | {"pyproject.toml"} <= paths("watched at G2")
 
 
 def test_every_maker_hook_command_starts_with_the_project_guard() -> None:

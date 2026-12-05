@@ -146,3 +146,5 @@ design or an ADR.
 
 The test cannot see whether a target file states the practice, or whether a correction was
 missed. The retro and G2 cover those.
+
+- Judged against QS-15 (the reusable team core, separate-team-core): the lessons record is a core record a copy carries with its entries.

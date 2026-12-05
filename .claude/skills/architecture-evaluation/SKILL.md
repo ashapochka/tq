@@ -11,10 +11,10 @@ where it can fail.
 
 ## Inputs
 
-- The quality scenarios and constraints in the drivers file (profile: Paths), cited by
+- The quality scenarios and constraints in the drivers file (map: quality drivers), cited by
   id (`QS-nn`). Each scenario has six parts (source, stimulus, artifact, environment,
   response, measure) and a rating, importance/difficulty, each H, M or L.
-- The accepted decisions, and the risk register (profile: Paths).
+- The accepted decisions, and the risk register (map: decisions, risk register).
 - Never invent a scenario during an evaluation. A driver with no scenario, or a
   scenario with no measure, is a finding that proposes one.
 

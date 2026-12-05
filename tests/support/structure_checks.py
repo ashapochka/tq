@@ -2,6 +2,7 @@
 
 Two test files use it: ``tests/records/unit/test_structure_map.py`` runs it on samples, and
 ``tests/shared/unit/test_structure_map_shared.py`` runs it on the real repository.
+It imports no script module; the key checks are in ``tests/support/map_key_checks.py``.
 Nothing here reads a project file until a test calls a function.
 """
 

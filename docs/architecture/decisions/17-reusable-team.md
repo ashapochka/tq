@@ -79,3 +79,5 @@ minor; an open crash still blocks archive (ADR-12).
   edits are listed at G2.
 - On another project, the adapter is rewritten (profile, commands, hook scripts, rules,
   specs) and the core is copied unchanged.
+- Paths amended by ADR-37 (separate-team-core): where things live is the map, `STRUCTURE.md`, read by named keys; the profile keeps seven sections and no Paths.
+- Judged against QS-15 (the reusable team core, separate-team-core).

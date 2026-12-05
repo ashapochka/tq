@@ -38,12 +38,12 @@ from flow_steps import (
     Step,
     exit_zero,
     first_commit_scope,
+    map_watched_paths,
     newest_session,
     report,
     run_steps,
     show_all,
     triggers,
-    watched_paths,
 )
 
 # The names moved to flow_qa stay importable from here (re-exports, not the whole API).
@@ -156,6 +156,11 @@ def _steps(args: argparse.Namespace, runner: Runner) -> tuple[Step, ...] | None:
         return qa_start_steps(args.dir, _scope(args, runner))
     if args.task == "qa-end":
         return qa_end_steps(args.dir, args.since)
+    return _report_steps(args)
+
+
+def _report_steps(args: argparse.Namespace) -> tuple[Step, ...] | None:
+    """The ``report`` steps, or None (with a message) when there is no session or no map key."""
     # Only here: the check tasks (red, green, verify, fixes, qa-*) load only check inputs (ADR-31).
     from team_lib.transcripts import project_dir
 
@@ -164,7 +169,9 @@ def _steps(args: argparse.Namespace, runner: Runner) -> tuple[Step, ...] | None:
     if session is None:
         print(f"flow: no session transcript in {folder}; give --session ID", file=sys.stderr)
         return None
-    watched = watched_paths(Path("docs/team/profile.md").read_text(encoding="utf-8"))
+    watched = map_watched_paths()
+    if watched is None:
+        return None
     return report_steps(args.change, args.base, session, watched, args.g1)
 
 

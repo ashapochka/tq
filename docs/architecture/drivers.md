@@ -37,6 +37,11 @@ In rough order of weight:
   and costs stay predictable. It weighs less than every product attribute above (L-46)
   (the user at speed-up-qa's G1, answering the architect's F-01; B-117; accepted at
   speed-up-qa's G2, 2026-12-02).
+- **Reusable team core.** The agent team's core (its agents, skills, team tools and record
+  formats) can be copied to another project and run there with only the adapter rewritten
+  (the profile, the map, the commands, the rules, the hook scripts and the specs); no core
+  file names this project (ADR-17). It weighs with team turnaround, below every product
+  attribute (L-46) (the user at lessons-into-skills' G1, B-121; separate-team-core).
 
 ## Quality scenarios
 
@@ -199,6 +204,17 @@ has not been confirmed says "assumed".
 - measure: at or under 50% of the window's cost (the user's target at the grooming after R-08, B-125); not yet met: 70% at R-08
 - rating: M/M
 - origin: delegate-lead-drafting (the architect's F-06 at its `/architect decide`; accepted at its G2, 2026-12-04)
+
+### QS-15 A copy of the team core needs no edit to a core file
+- attribute: reusable team core
+- source: the user
+- stimulus: the team core is copied to another project
+- artifact: the core files: the agents, the skills, the team tools and the team record formats (ADR-17, ADR-20, ADR-30, ADR-37)
+- environment: a new project whose adapter (the profile, the map, the commands, the rules, the hook scripts and the specs) is rewritten for it
+- response: the team runs a change there with the core files unchanged; every project fact a core file needs comes through the profile or a map key
+- measure: zero core files edited for the copy, checked on every gate run: no core file names a project term taken from the profile, and every core citation of a location names a key in the map (ADR-37, FT-2); the check covers the agents, the skills and the lessons record today, and the core scripts and team records once they move apart (B-45); the first real copy is the field check (assumed until then)
+- rating: M/M
+- origin: separate-team-core (B-121, the user at lessons-into-skills' G1, 2026-12-02; the measure chosen at separate-team-core's PROPOSE interview, 2026-12-05)
 
 ## Constraints
 

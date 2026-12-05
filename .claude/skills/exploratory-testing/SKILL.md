@@ -7,12 +7,12 @@ description: How to test a command-line product like a user would - charters, co
 
 You test the installed product from the outside, through the project's QA runner
 (profile: Scripts and Running safely), never against real data, and without reading the
-source or the tests (profile: Paths). Learn intended behavior from the user docs and the
+source or the tests (map: source, tests). Learn intended behavior from the user docs and the
 specs.
 
 ## A charter per area
 
-Start from the project's own charters and corner-case classes (profile: Paths) when it
+Start from the project's own charters and corner-case classes (map: QA charters and corner-case classes) when it
 has them. Otherwise write one sentence before exploring: "Explore <area> with
 <resources> to discover <risks>." Areas come from what changed; risks from those classes
 and the heuristics below. Keep the charter's scope; note other ideas for later.
@@ -40,7 +40,7 @@ shows the problem. Run it twice. Note what you did not check.
 
 ## Writing a defect
 
-Use the project's defect format (profile: Paths, QA format). One defect per root
+Use the project's defect format (map: QA format). One defect per root
 behavior: title as the symptom, the exact repro, expected (quote the spec or docs),
 actual (exact output and exit status), severity:
 

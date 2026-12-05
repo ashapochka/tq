@@ -32,7 +32,7 @@ Rituals), or when the user asks.
    for the trials' transcript measures: the Lead's waits, silent stretches and stale
    timers, and its calls and read share.
    Ledger dates are UTC days; a run is dated by its last response. The agent reads the records your refresh wrote (ADR-33). You read the notebook's charts for the steps below; step 6
-   commits what this step wrote. The agent sums the kernel tests' rows in the test times record (profile: Paths): a
+   commits what this step wrote. The agent sums the kernel tests' rows in the test times record (map: kernel tests, suite times): a
    growth of more than 5 s over the sum in the last retro-log entry goes to the user
    (ADR-33, RK-29); without an earlier sum, the baseline is RK-29's (27.0 s at
    notebook-analytics).
@@ -41,7 +41,7 @@ Rituals), or when the user asks.
    reviewer; you judge each possible escape step 1 quoted). From the `work` table, add per
    agent: findings raised per backlog item, and runs without a record. From step 1's
    overruns per role, with their causes, set
-   each role's time box in the KPI record's time-box table (profile: Paths) to about twice
+   each role's time box in the KPI record's time-box table (map: KPI record) to about twice
    its typical run, and record the figures in the retro-log entry (L-40). Then review the
    outliers (B-124): name the largest from the outlier tables and the charts, find each
    one's cause in the records and the acceptance reports, and place one or two fixes as
@@ -70,7 +70,7 @@ Rituals), or when the user asks.
    archives to `docs/team/.retro` yourself (outside its lane), and report the tier changes in
    the next G2. Commit the
    retro-log entry, `.retro`, the lessons record, the roster, the KPI record when step 2
-   changed a time box, the records and the notebook step 1 wrote (profile: Paths) and every agent and skill file the retro changed together,
+   changed a time box, the cost ledger and the work records (map: cost ledger, work records), the other records and the notebook step 1 wrote (map: time records, defects record, suite times, notebooks) and every agent and skill file the retro changed together,
    after the audit fixes of steps 4 and 5.
 7. Groom the backlog (`change-lifecycle`, section 7): a retro always ends with one.
 

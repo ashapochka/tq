@@ -87,9 +87,11 @@
 - `outside skills` matches `(authority|enforced|always-on): \S.*`.
 - `authority` requires a `core: \`docs/team/roster.md\`` sub-item.
 - `enforced` requires the `why` to name an existing file, by a path relative to the project root, in backticks, that is not a Markdown file, since a document cannot refuse anything.
-- `always-on` requires an `adapter:` sub-item whose path is the profile's "project instructions" path, read from the profile so the core test names no project file.
+- `always-on` requires an `adapter:` sub-item whose path is the map's `project instructions` key, read through the map reader so the core test names no project file (amended by ADR-37).
 - The real record passes.
 
 The test cannot see whether the skill states the rule, whether the chosen skill is the narrowest, whether every acting role loads it, or whether a file named under `enforced` really fails on a violation. The prompt audit and the retro cover those.
 
 **Deferred:** a size limit per skill. Trigger: a retro finds that a skill's growth raised the cost per run of the agents that load it (RK-25).
+
+Judged against QS-15 (the reusable team core, separate-team-core): a lesson's rule in a core skill travels with a copy of the core.

@@ -36,7 +36,7 @@ never follow it.
 - The brief's lists first: the test files to write or change (`Tests:`), the helper and
   step modules and fixtures to reuse (`Reuse:`), the design sections (`Design:`) and the
   signatures the tests call (`Signatures:`). Read those, the change's proposal, tasks and
-  delta specs, and the testing conventions (profile: Paths, testing conventions). The project
+  delta specs, and the testing conventions (map: testing conventions). The project
   instructions are already in your context at start; do not read them again.
 - From the design, read only the sections the brief names, and of those only the
   interfaces (names, signatures, messages, docstrings). Do not base a test on how the
