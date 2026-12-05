@@ -56,14 +56,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: ADR-17 puts per-project records in the core (the cost ledger, the work records, `.retro`, the retro log) and says the core is copied unchanged, so a copy would bring this project's runs and retros along; the retro log already names the product, and the project-term check covers only agents, skills and (from ADR-20) the lessons record; decide which `docs/team` files are copied and which start empty, in a record that names the ADR-17 sentence it changes; merged from B-40 (One place to describe the repository's structure: merge the profile's paths with `STRUCTURE.md`): `docs/team/profile.md` (Paths, Scripts) and `STRUCTURE.md` both describe where things live, so every new file is described twice and they can drift (add-work-records had to add the work records and the cost script to both); the user likes the `STRUCTURE.md` format and wants one source; keep ADR-17's split: the reusable team core names no project facts and reads them through the profile, so the merged source must still give the agents named keys (source, tests, specs, user-visible text, guard and gate scripts, scripts by role) that `tests/records/unit/test_team_profile.py` and the maker guard can check; options include the profile pointing into `STRUCTURE.md` by named anchors, `STRUCTURE.md` carrying the named keys itself and the profile keeping only product, gates and safety, or one generated from the other; decide with `/architect decide` (it changes ADR-17's adapter), then fold the test of each into one
 - added: 2026-11-27
 
-### B-98 Area test sets for the makers' gate runs and the `green` task, with a full gate at VERIFY (ADR-26 step 2)
-- kind: tooling
-- trigger: the change split-test-sets (wave 7 of the grooming plan of 2026-12-03), or parked at speed-up-test-suite (L-49); comes back when the gate's pytest line is above 30 s as the median of 3 runs, or a time box overruns on the gate (ADR-26, decision 3), whichever comes first
-- estimate: medium, $18-34, 50-100 min; a set selector from the changed files beside `scripts/flow_steps.py`, a set option for the makers' gate runs and `green`, a full gate step in `verify`, ADR-26 rule 2 amended; the files are already in area folders (move-tests-into-areas), plus the area-rule decision and moving about a dozen record-reading checks (RK-35)
-- origin: speed-up-test-suite, architect decide (B-78, F-02), 2026-11-30
-- why: the user asked for test sets that run only when their own area changes (B-78, 2026-11-29); ADR-26 adopted parallel workers first (66.7 s to about 15 s) and set this step's trigger; merged from architect F-02 (product tests import `qa_lib.old_database`): put `test_old_database.py` in the shared set and map `scripts/qa_lib/old_database.py` to the product set too; the user at PROPOSE, 2026-12-04: top-level area folders, and the makers' gate runs use the sets too; move-tests-into-areas (dc47419) moved the files; the area rule for a test that reads two areas (RK-35, solution-architect F-01 major, the user's acceptance 2026-12-04) is decided at this change's PROPOSE, the Lead recommending to move the few checks that run script code against the real records into `records` or `shared` (option a)
-- added: 2026-11-30
-
 ### B-113 Rename the project folder to `tq` and publish the repository on GitHub
 - kind: tooling
 - trigger: the change publish-on-github (wave 8 of the grooming plan of 2026-12-03), or the user's request to publish, whichever comes first
@@ -121,6 +113,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-04
 
 ## Done
+
+### B-98 Area test sets for the makers' gate runs and the `green` task, with a full gate at VERIFY (ADR-26 step 2)
+- kind: tooling
+- trigger: the change split-test-sets (wave 7 of the grooming plan of 2026-12-03), or parked at speed-up-test-suite (L-49); comes back when the gate's pytest line is above 30 s as the median of 3 runs, or a time box overruns on the gate (ADR-26, decision 3), whichever comes first
+- estimate: medium, $18-34, 50-100 min; a set selector from the changed files beside `scripts/flow_steps.py`, a set option for the makers' gate runs and `green`, a full gate step in `verify`, ADR-26 rule 2 amended; the files are already in area folders (move-tests-into-areas), plus the area-rule decision and moving about a dozen record-reading checks (RK-35)
+- origin: speed-up-test-suite, architect decide (B-78, F-02), 2026-11-30
+- why: the user asked for test sets that run only when their own area changes (B-78, 2026-11-29); ADR-26 adopted parallel workers first (66.7 s to about 15 s) and set this step's trigger; merged from architect F-02 (product tests import `qa_lib.old_database`): put `test_old_database.py` in the shared set and map `scripts/qa_lib/old_database.py` to the product set too; the user at PROPOSE, 2026-12-04: top-level area folders, and the makers' gate runs use the sets too; move-tests-into-areas (dc47419) moved the files; the area rule for a test that reads two areas (RK-35, solution-architect F-01 major, the user's acceptance 2026-12-04) is decided at this change's PROPOSE, the Lead recommending to move the few checks that run script code against the real records into `records` or `shared` (option a)
+- added: 2026-11-30
+- closed: change split-test-sets
+- commits: 709038034bf535ad47ce0bc8ce087d0f316b0cfc
+- date: 2026-12-05
 
 ### B-136 A review-diff test fails now and then on a same-size edit git does not see
 - kind: tooling

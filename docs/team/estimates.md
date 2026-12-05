@@ -60,3 +60,4 @@ estimate either.
 | 2026-12-04-decide-engine-level-2 | 2026-12-04 | medium | 3 | 11 | 10-20 | 7.87 | 30-60 | 17 |
 | 2026-12-04-close-spec-review-findings-2 | 2026-12-04 | medium | 3 | 21 | 12-26 | 12.69 | 30-75 | 26 |
 | 2026-12-04-move-tests-into-areas | 2026-12-04 | large | 4 | 235 | 22-40 | 17.51 | 60-120 | 38 |
+| 2026-12-05-split-test-sets | 2026-12-05 | medium | 3 | 83 | 18-34 | 25.76 | 50-100 | 48 |

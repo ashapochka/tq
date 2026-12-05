@@ -648,6 +648,7 @@ a4f7d658978b5d432,2026-12-04,warn-unread-transcripts,code-reviewer,B-130,,F-01:m
 a517899eff6e1660e,2026-12-04,move-tests-into-areas,devops-engineer,,2.1,F-01:minor,pyproject.toml scripts/arch_lib/checks.py scripts/check_traceability.py scripts/suite_times.py scripts/team_lib/kpi_outliers.py,yes
 a51f40eb4fd59516a,2026-12-04,warn-unread-transcripts,test-engineer,B-130,,,tests/unit/test_agent_costs.py,yes
 a54a2661403411616,2026-12-04,close-spec-review-findings-2,spec-reviewer,B-131,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
+a58f162a8a8c4fdaf,2026-12-04,adhoc,code-reviewer,B-135,,,,yes
 a5f7d5c9a9ed0fc09,2026-12-04,decide-engine-level-2,code-reviewer,B-73,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
 a6389657ae9fabc1d,2026-12-04,move-tests-into-areas,qa-engineer,B-123 B-126,,,qa/LOG.md,yes
 a66ccc347a40a6dc0,2026-12-04,show-red-import-error,devops-engineer,B-122,,,scripts/flow_red.py,yes
@@ -657,6 +658,7 @@ a69faca8c83b632f8,2026-12-04,decide-engine-level-2,code-reviewer,B-73,,F-01:majo
 a6ec771857bf9dd1c,2026-12-04,close-spec-review-findings-2,prompt-auditor,B-131,,,,yes
 a6fdc4f32ffa23167,2026-12-04,move-tests-into-areas,drafter,B-123 B-126,1.1 1.2 1.3 1.4 1.5 2.1 3.1 3.2 4.1 4.2,,BACKLOG.md PLAN.md openspec/changes/move-tests-into-areas/design.md openspec/changes/move-tests-into-areas/proposal.md openspec/changes/move-tests-into-areas/tasks.md,yes
 a706823d9ad30069a,2026-12-04,warn-unread-transcripts,code-reviewer,B-130,,F-01:minor,,yes
+a712faf9cce3e3679,2026-12-04,adhoc,test-engineer,B-136 B-135,,,tests/tooling/unit/test_architecture_candidates.py tests/tooling/unit/test_review_diff.py,yes
 a72b05f9caf40a40c,2026-12-04,move-tests-into-areas,devops-engineer,B-123 B-126,,,scripts/check_traceability.py,yes
 a73044a300ac0d6d1,2026-12-04,warn-unread-transcripts,devops-engineer,B-130,,,scripts/team_lib/harvest.py scripts/team_lib/transcripts.py scripts/team_lib/unread.py,yes
 a7517bad1b3ec993f,2026-12-04,show-red-import-error,devops-engineer,B-122,,,scripts/flow_red.py,yes
@@ -665,12 +667,14 @@ a7aaa4581cbb4f80a,2026-12-04,adhoc,drafter,,,,BACKLOG.md PLAN.md,yes
 a7f202e145655d52b,2026-12-04,trim-review-diff,test-engineer,B-127,,,tests/unit/test_review_diff.py,yes
 a80189940e402b763,2026-12-04,warn-unread-transcripts,test-engineer,B-130,,,tests/unit/test_agent_costs.py,yes
 a846ca66bf149f91b,2026-12-04,close-spec-review-findings-2,prompt-auditor,B-131,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
+a85b1f00acb502580,2026-12-04,adhoc,code-reviewer,B-136 B-135,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 a86e88dc24ad06385,2026-12-04,move-tests-into-areas,code-reviewer,B-123 B-126,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 a8998417151f33dbd,2026-12-04,move-tests-into-areas,test-engineer,B-123 B-126,,,tests/conftest.py tests/shared/unit/test_test_layout.py tests/tooling/unit/team/test_run_notebooks_kernel.py tests/tooling/unit/team/test_run_notebooks_options.py tests/tooling/unit/test_traceability.py,yes
 a8c64245661105eac,2026-12-04,close-spec-review-findings-2,drafter,B-131,,,openspec/changes/close-spec-review-findings-2/acceptance.md,yes
 a8f2cc72c3d7f10f0,2026-12-04,close-spec-review-findings-2,code-reviewer,B-131,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
 a9321fe93cb452d95,2026-12-04,trim-review-diff,test-engineer,B-127,,,tests/unit/test_review_diff.py,yes
 a932f72d62dace3ce,2026-12-04,adhoc,drafter,,,,BACKLOG.md PLAN.md,yes
+a9ba565b4df373f0c,2026-12-04,adhoc,devops-engineer,B-135,,,scripts/arch_lib/triggers.py scripts/architecture_candidates.py,yes
 aa4d4f3deb6846f1b,2026-12-04,decide-engine-level-2,drafter,B-73,,,openspec/changes/decide-engine-level-2/acceptance.md,yes
 aa5b2898d994d9f6a,2026-12-04,close-spec-review-findings-2,test-engineer,B-131,1.1,,tests/features/due_expressions.feature tests/features/task_capture.feature tests/support/steps_command_line.py,yes
 aa5d8bd36c8f80d8b,2026-12-04,close-spec-review-findings-2,test-engineer,B-131,,,tests/support/steps_by_id.py,yes
@@ -678,6 +682,9 @@ aaaf03f2dbb590455,2026-12-04,decide-engine-level-2,drafter,B-73,,,BACKLOG.md PLA
 aac666b7592a0d234,2026-12-04,trim-review-diff,code-reviewer,B-127,,F-01:minor F-02:minor,,yes
 aae1783ce97a9d91f,2026-12-04,close-spec-review-findings-2,qa-engineer,B-131,,,qa/LOG.md qa/scenarios/71-close-spec-review-findings-2.md qa/scratch/probe-gaps-1.md qa/scratch/probe-gaps-2.md,yes
 ab5e0f7e4b81d2997,2026-12-04,show-red-import-error,code-reviewer,B-122,,F-01:minor F-02:minor F-03:minor,,yes
+ab8d30da693365cf9,2026-12-04,adhoc,devops-engineer,B-135,,,scripts/arch_lib/triggers.py scripts/architecture_candidates.py,yes
+abe8162f69c76b7cb,2026-12-04,adhoc,test-engineer,B-135,,,tests/tooling/unit/test_architecture_candidates.py,yes
+ac147f32ee62075c8,2026-12-04,adhoc,drafter,,,,BACKLOG.md PLAN.md,yes
 acf0f85f1bb34814b,2026-12-04,close-spec-review-findings-2,test-engineer,B-131,4.3,,tests/features/due_preview.feature tests/features/failure_reporting.feature tests/features/program_help.feature tests/features/task_capture.feature,yes
 acf1ebae18b38249c,2026-12-04,delegate-lead-drafting,prompt-auditor,B-128,,F-01:minor,,yes
 ad2105d6615576770,2026-12-04,warn-unread-transcripts,devops-engineer,B-130,,,scripts/team_lib/transcripts.py,yes
@@ -691,6 +698,7 @@ ae8b7d32a831e1842,2026-12-04,close-spec-review-findings-2,drafter,B-131,,,BACKLO
 ae8d9aab838acdb9c,2026-12-04,move-tests-into-areas,test-engineer,,1.4,,tests/tooling/unit/test_agent_costs.py tests/tooling/unit/test_architecture_candidates.py tests/tooling/unit/test_flow.py tests/tooling/unit/test_lane_fingerprint.py tests/tooling/unit/test_notebooks.py tests/tooling/unit/test_qa_files.py tests/tooling/unit/test_review_diff.py tests/tooling/unit/test_spec_review_candidates.py tests/tooling/unit/test_traceability.py,yes
 aea7b8d4f5c6b0fc5,2026-12-04,warn-unread-transcripts,devops-engineer,B-130,,,scripts/team_lib/harvest.py scripts/team_lib/transcripts.py scripts/team_lib/unread.py,yes
 aeaaa527937256be8,2026-12-04,move-tests-into-areas,solution-architect,B-123 B-126,,,,yes
+aeadee7fe027f4d6c,2026-12-04,move-tests-into-areas,drafter,B-123 B-126,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
 aeee79c4924b9051f,2026-12-04,close-spec-review-findings-2,test-engineer,B-131,3.1,,tests/features/task_reminders.feature tests/features/task_rescheduling.feature tests/features/task_show.feature,yes
 af0744363fb9a3c03,2026-12-04,decide-engine-level-2,drafter,B-73,2.2,,BACKLOG.md PLAN.md openspec/changes/decide-engine-level-2/design.md openspec/changes/decide-engine-level-2/proposal.md openspec/changes/decide-engine-level-2/tasks.md,yes
 af1920f03496aa743,2026-12-04,split-test-sets,drafter,B-98 B-123 B-126,,,,yes
@@ -703,3 +711,28 @@ af77548ffe35459a7,2026-12-04,decide-engine-level-2,drafter,B-73,,,openspec/chang
 afe4d3a00d60bc2e2,2026-12-04,close-spec-review-findings-2,test-engineer,B-131,2.1,,tests/e2e/test_failures_e2e.py tests/features/failure_reporting.feature tests/features/task_storage.feature tests/support/crash_writer.py tests/support/steps_capture.py tests/support/steps_failures.py,yes
 afec78362d1a8c300,2026-12-04,trim-review-diff,test-engineer,B-127,,,tests/unit/test_review_diff.py,yes
 aff2f33d019b4d90e,2026-12-04,move-tests-into-areas,test-engineer,,1.6,,tests/conftest.py tests/records/unit/test_arch_docs.py tests/records/unit/test_backlog.py tests/records/unit/test_plan.py tests/records/unit/test_readme_tree.py tests/records/unit/test_spec_review_records.py tests/records/unit/test_team_profile.py tests/shared/unit/test_architecture.py tests/shared/unit/test_architecture_rules.py tests/shared/unit/test_configuration_copies.py tests/shared/unit/test_coverage_gate.py tests/shared/unit/test_git_helper.py,yes
+a0a76a2a5fc73923d,2026-12-05,split-test-sets,drafter,B-98,,,openspec/changes/split-test-sets/design.md openspec/changes/split-test-sets/proposal.md openspec/changes/split-test-sets/tasks.md,yes
+a0b214662533183bb,2026-12-05,split-test-sets,code-reviewer,B-98,,F-01:major F-02:minor F-03:minor,,yes
+a0ebd39fe47c2d669,2026-12-05,split-test-sets,test-engineer,B-98,2.1 3.1,F-01:minor,tests/shared/unit/test_coverage_gate.py tests/tooling/unit/test_flow.py tests/tooling/unit/test_gate_sets.py tests/tooling/unit/test_guard_makers.py tests/tooling/unit/test_run_gates.py,yes
+a1b5ddf0c0efe037d,2026-12-05,split-test-sets,test-engineer,B-98,1.2,,tests/records/unit/test_arch_docs.py tests/records/unit/test_backlog.py tests/records/unit/test_readme_tree.py tests/records/unit/test_structure_map.py tests/records/unit/test_team_profile.py tests/shared/unit/test_arch_docs_shared.py tests/shared/unit/test_architecture_candidates_shared.py tests/shared/unit/test_backlog_shared.py tests/shared/unit/test_fake_clock_shared.py tests/shared/unit/test_qa_files_shared.py tests/shared/unit/test_readme_tree_shared.py tests/shared/unit/test_structure_map_shared.py tests/shared/unit/test_team_profile_shared.py tests/shared/unit/test_test_areas.py tests/shared/unit/test_traceability_shared.py tests/shared/unit/test_version_placeholder.py tests/tooling/unit/qa/test_fake_clock.py tests/tooling/unit/test_architecture_candidates.py tests/tooling/unit/test_qa_files.py tests/tooling/unit/test_traceability.py,yes
+a1c7693736ae030e0,2026-12-05,split-test-sets,prompt-auditor,B-98,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
+a2dc1327ac07d9763,2026-12-05,split-test-sets,devops-engineer,B-98,2.1,,scripts/flow.py scripts/flow_qa.py scripts/gate_sets.py scripts/run_gates.py,yes
+a45095131656c49e2,2026-12-05,split-test-sets,devops-engineer,B-98,3.2,F-01:major F-02:major,scripts/lane_ops.py,yes
+a4c6335ecf180610d,2026-12-05,split-test-sets,test-engineer,B-98,,,tests/records/unit/test_arch_docs.py tests/records/unit/test_readme_tree.py tests/records/unit/test_structure_map.py tests/records/unit/test_team_profile.py tests/shared/unit/test_arch_docs_shared.py tests/shared/unit/test_readme_tree_shared.py tests/shared/unit/test_structure_map_shared.py tests/shared/unit/test_team_profile_shared.py tests/support/adr_checks.py tests/support/profile_checks.py tests/support/readme_tree.py tests/support/structure_checks.py tests/tooling/unit/qa/test_fake_clock.py tests/tooling/unit/test_qa_files.py,yes
+a4cd4db5b11202143,2026-12-05,split-test-sets,test-engineer,B-98,,,tests/shared/unit/test_maker_commands_shared.py tests/shared/unit/test_maker_lanes_shared.py tests/support/command_tables.py tests/support/maker_checks.py tests/tooling/unit/test_maker_commands.py tests/tooling/unit/test_maker_lanes.py,yes
+a4f1d5acb1aac8c82,2026-12-05,split-test-sets,qa-engineer,B-98,,,qa/LOG.md,yes
+a5cd85823da2c9f6c,2026-12-05,split-test-sets,test-engineer,B-98,3.2,,tests/shared/unit/test_maker_lanes_shared.py,yes
+a64ea8cee81acc704,2026-12-05,split-test-sets,drafter,B-98,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
+a65f2bde4b422f81d,2026-12-05,split-test-sets,test-engineer,B-98,2.1,,tests/tooling/unit/test_run_gates.py,yes
+a6660f1c0706aabf6,2026-12-05,split-test-sets,test-engineer,B-98,,,scripts/gate_sets.py tests/tooling/unit/test_gate_sets.py tests/tooling/unit/test_run_gates.py,yes
+a681d364e09d53296,2026-12-05,split-test-sets,code-reviewer,B-98,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor,,yes
+a6c73f4f6d6249482,2026-12-05,split-test-sets,ux-reviewer,B-98,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
+a795bad4a44f12449,2026-12-05,split-test-sets,prompt-auditor,B-98,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
+a8f42a33bff016075,2026-12-05,split-test-sets,devops-engineer,B-98,,,scripts/gate_sets.py scripts/run_gates.py,yes
+a985fea263c48ec84,2026-12-05,split-test-sets,solution-architect,B-98,,,,yes
+ab5b70aaf0bff3530,2026-12-05,split-test-sets,test-engineer,B-98,3.2,,tests/shared/unit/test_lane_ops_shared.py tests/tooling/unit/test_lane_fingerprint.py,yes
+abe4621d5ee90340a,2026-12-05,split-test-sets,drafter,B-98,,,,yes
+acb26a2f8886501a1,2026-12-05,split-test-sets,test-engineer,B-98,1.1,F-01:minor,tests/shared/unit/test_agent_costs_shared.py tests/shared/unit/test_flow_shared.py tests/shared/unit/test_kpi_records_shared.py tests/shared/unit/test_lane_ops_shared.py tests/shared/unit/test_maker_commands_shared.py tests/shared/unit/test_maker_lanes_shared.py tests/shared/unit/test_run_gates_shared.py tests/tooling/unit/team/test_kpi_records.py tests/tooling/unit/test_agent_costs.py tests/tooling/unit/test_flow.py tests/tooling/unit/test_lane_ops.py tests/tooling/unit/test_maker_commands.py tests/tooling/unit/test_maker_lanes.py tests/tooling/unit/test_run_gates.py,yes
+acbfb5cc8f78e8fbb,2026-12-05,split-test-sets,ux-reviewer,B-98,,,,yes
+adb7d583269935555,2026-12-05,split-test-sets,drafter,B-98,,,openspec/changes/split-test-sets/acceptance.md,yes
+af2696dc398de0bba,2026-12-05,split-test-sets,test-engineer,B-98,,,tests/product/unit/test_clock_reads.py tests/records/unit/test_backlog.py tests/records/unit/test_qa_records.py tests/shared/unit/test_backlog_shared.py tests/shared/unit/test_fake_clock_shared.py tests/shared/unit/test_qa_files_shared.py tests/support/backlog_checks.py tests/support/qa_checks.py tests/tooling/unit/qa/test_fake_clock.py tests/tooling/unit/test_qa_files.py,yes

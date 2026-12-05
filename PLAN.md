@@ -1,18 +1,21 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-04,
-at the close of the light-lane fixes of wave 7.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-05,
+at the close of split-test-sets.
 
 ## At a glance
 
-- **Next:** split-test-sets (wave 7), then wave 8.
-- **To do:** 3 changes, $50-100 and 145-290 minutes from G1 to G2, PROPOSE not included.
+- **Next:** separate-team-core (wave 8), then publish-on-github.
+- **To do:** 2 changes, $32-66 and 95-190 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 6 items (B-115, B-116, B-120, B-129, B-132, B-134), each until its own condition (see Parked).
 - **Watch:** the Lead's share has a target now, at most 50% (70% at R-08, B-128; 61% at delegate-lead-drafting, its first change with the drafter). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
-  for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it). The
+  for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
+  split-test-sets added `run_gates.py --changed`: a narrowed run takes about 25 s for product
+  only, 30 s for tooling only and 5 s for records only, against about 46-50 s for the full
+  gate (ADR-36, which superseded ADR-26). The
   QA pack (`qa-end`, `fixes`) takes 126-130 s, inside QS-11's 150 s (ADR-32).
 
 ## How the plan is kept
@@ -77,7 +80,7 @@ move-tests-into-areas put two light-lane fixes before split-test-sets: B-136's t
 | 39 | move-tests-into-areas | B-123, B-126 | done (2026-12-04, dc47419) | large | 22-40 | 60-120 | Every test in an area folder (`tests/product`, `tooling`, `records`, `shared`, layers below; ADR-26 decision 3), the paths that name them updated, fewer notebook runs in the runner's tests (B-123) and its summary read from stdout only (B-126); every gate run stays full |
 | 40 | fix-racy-review-diff-test | B-136 | done (2026-12-04, 6f51d99) | small | 1-3 | 5-15 | Light lane: the review-diff test's edit changes the file's size, so git cannot take the changed notebook for unchanged and the gate stops failing at random |
 | 41 | narrow-architecture-trigger | B-135 | done (2026-12-04, 3338d72) | small | 2-5 | 10-20 | Light lane: the structural trigger fires only when pyproject.toml's dependencies, optional dependencies, dependency groups or `requires-python` change (a uv.lock change alone does not: the user, 2026-12-04), so split-test-sets' pytest-config edits do not ask for an architecture review |
-| 34 | split-test-sets | B-98 | in progress (2026-12-05) | medium | 18-34 | 50-100 | Area test sets for the makers' gate runs and the `green` task, selected by the changed files, with a full gate at VERIFY and in `fixes`; ADR-26 rule 2 amended (the user at PROPOSE, 2026-12-04); the area rule for tests that read two areas decided first (RK-35) |
+| 34 | split-test-sets | B-98 | done (2026-12-05, 7090380) | medium | 18-34 | 50-100 | Area test sets for the makers' gate runs and the `green` task, selected by the changed files, with a full gate at VERIFY and in `fixes`; ADR-26 rule 2 amended (the user at PROPOSE, 2026-12-04); the area rule for tests that read two areas decided first (RK-35) |
 
 ## Wave 8: the team's records and reach
 
@@ -90,7 +93,7 @@ repository is published after the core is separated, so the published tree shows
 |---|---|---|---|---|---|---|---|
 | 23 | notebook-analytics | B-114 | done (2026-12-03, 7303a70) | large | 28-48 | 60-130 | The team's cost, work, estimate and time reports as executable Jupyter notebooks, the R-07 time analysis rebuilt as one; a decision first on dependencies and the gates |
 | 24 | add-team-kpis | B-117, B-124 | done (2026-12-03, 618092a) | large | 18-34 | 45-95 | A short set of KPIs for the team's work (turnaround, cost per change, escaped defects, QA pass time), grounded on the quality attribute scenarios and reported at R-08, in the notebooks; and the retro's review of the cost and time outliers the charts show, each retro placing one or two fixes (B-124, the user at notebook-analytics' G2) |
-| 35 | separate-team-core | B-45, B-121, B-133 | planned | medium | 24-48 | 65-130 | The reusable team as a quality driver with a scenario and a measure first (B-121, the user at lessons-into-skills' G1), then the team core's tools and formats apart from this project's records, and one description of the repository's structure (B-40 merged in); the spec-review report names take a suffix no change name can end in (B-133), since the core takes the record formats |
+| 35 | separate-team-core | B-45, B-121, B-133 | next | medium | 24-48 | 65-130 | The reusable team as a quality driver with a scenario and a measure first (B-121, the user at lessons-into-skills' G1), then the team core's tools and formats apart from this project's records, and one description of the repository's structure (B-40 merged in); the spec-review report names take a suffix no change name can end in (B-133), since the core takes the record formats |
 | 36 | publish-on-github | B-113 | planned | medium | 8-18 | 30-60 | A pre-publication check, the repository on GitHub (each outward step on the user's go-ahead), and the folder renamed to `tq` with the session folder moved |
 
 ## Parked
@@ -112,6 +115,10 @@ repository is published after the core is separated, so the published tree shows
 
 The latest first. Earlier entries, from 2026-11-27 on, are in the versions of this file at
 commits d68597a, 76bd701 and 3a4335d (`git show 3a4335d:PLAN.md`).
+
+- 2026-12-05, CLOSE of split-test-sets: done (7090380, $25.76, 48 min); separate-team-core
+  next; B-137 added at VERIFY and left under Not yet placed (1 item, no grooming due); ADR-36
+  accepted, superseding ADR-26; RK-36 added.
 
 - 2026-12-04, the light-lane fixes fix-racy-review-diff-test (6f51d99) and
   narrow-architecture-trigger (3338d72) done; the user decided at its start that a uv.lock
