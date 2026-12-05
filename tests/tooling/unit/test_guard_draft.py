@@ -37,7 +37,7 @@ def test_the_constants() -> None:
         "BACKLOG.md",
         "PLAN.md",
         "docs/team/estimates.md",
-        "docs/team/retro-log.md",
+        "records/team/retro-log.md",
     )
 
 
@@ -49,7 +49,7 @@ def test_the_reasons_word_for_word() -> None:
     assert DRAFT_REASONS["draft-write"] == (
         "The drafter may only write files under openspec/changes/ (never "
         "openspec/changes/archive/), BACKLOG.md, PLAN.md, docs/team/estimates.md and "
-        "docs/team/retro-log.md."
+        "records/team/retro-log.md."
     )
     assert DRAFT_REASONS["draft-bash"] == (
         "The drafter may only run read-only git, uv run python scripts/agent_costs.py with "
@@ -76,7 +76,7 @@ def test_the_module_is_within_the_size_limit() -> None:
         "BACKLOG.md",
         "PLAN.md",
         "docs/team/estimates.md",
-        "docs/team/retro-log.md",
+        "records/team/retro-log.md",
     ],
 )
 def test_the_drafter_may_write_its_files(relative: str) -> None:
@@ -165,7 +165,7 @@ def test_draft_allows_denies_another_mode() -> None:
         "git log --oneline -3",
         "git show --stat HEAD",
         "grep -rn 'a|b' openspec",
-        "ls docs/team",
+        "ls records/team",
         f"{AGENT_COSTS} report",
         f"{AGENT_COSTS} report --change add-x --run 3 --since 2026-12-01",
         f"{AGENT_COSTS} work --change add-x --item B-1",

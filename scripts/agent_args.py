@@ -1,8 +1,32 @@
-"""The date and time argument types of ``agent_costs.py``; not a command of its own."""
+"""The argument types and the hidden option defaults of ``agent_costs.py``; not a command."""
 
 import argparse
 import datetime
 import re
+from pathlib import Path
+
+from team_lib import records
+
+
+def hidden_paths() -> dict[str, Path]:
+    """Return the files the hidden options name, for tests and for other homes of the records.
+
+    Raises:
+        ValueError: the repository map does not give the two record folders.
+    """
+    run_home = records.default_records()
+    carried_home = records.default_carried()
+    return {
+        "ledger": run_home / "agent-runs.csv",
+        "records": run_home / "work-records.csv",
+        "agent-times": run_home / "agent-times.csv",
+        "lead-calls": run_home / "lead-calls.csv",
+        "prices": carried_home / "prices.json",
+        "defects": run_home / "defects.csv",
+        "defect-log": records.REPOSITORY / "qa" / "DEFECTS.md",
+        "kpis": carried_home / "kpis.md",
+        "plan": records.REPOSITORY / "PLAN.md",
+    }
 
 
 def iso_date(text: str) -> str:

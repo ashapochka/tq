@@ -10,17 +10,25 @@ path it names is a map entry (ADR-37). The checkers are in ``tests/support/struc
 
 from pathlib import Path
 
-from support.map_key_checks import citation_problems, entry_paths, key_problems, key_table
+from support.map_key_checks import (
+    citation_problems,
+    core_files,
+    core_path_problems,
+    entry_paths,
+    key_problems,
+    key_table,
+    names_run_records,
+    path_checked,
+)
 from support.profile_checks import PROFILE_SECTIONS, profile_problems, profile_text, sections
 from support.structure_checks import named_paths, structure_problems, tracked_paths
-from support.team_files import AGENTS, ROOT
+from support.team_files import ROOT
+from team_lib import records
 from team_lib.repo_map import map_keys
 
 MAP = ROOT / "STRUCTURE.md"
-SKILLS = ROOT / ".claude" / "skills"
-LESSONS = ROOT / "docs" / "team" / "lessons.md"
 
-# The key table of the design (D2): 46 keys and their counts.
+# The key table of the design (D2) and its counts.
 EXPECTED_KEYS = {
     "source": "one",
     "scripts": "one",
@@ -66,6 +74,13 @@ EXPECTED_KEYS = {
     "defects record": "one",
     "time records": "many",
     "suite times": "many",
+    "run records": "one",
+    "retros covered": "one",
+    "retro material": "one",
+    "team core": "many",
+    "team docs test": "one",
+    "lessons record": "one",
+    "OpenSpec configuration": "one",
     "notebooks": "one",
     "notebook test fixtures": "many",
     "kernel tests": "many",
@@ -105,30 +120,115 @@ def test_the_kernel_tests_key_names_every_notebook_kernel_test() -> None:
 # --- FT-2: the core cites the map ---------------------------------------------------
 
 
-def core_files() -> dict[str, str]:
-    agents = {f"agent {p.stem}": p.read_text(encoding="utf-8") for p in sorted(AGENTS.glob("*.md"))}
-    skills = {
-        f"skill {p.parent.name}": p.read_text(encoding="utf-8")
-        for p in sorted(SKILLS.glob("*/SKILL.md"))
+def core_texts() -> dict[str, str]:
+    """Every core file of the map's ``team core`` key, by its path from the root."""
+    keys = map_keys(map_text())
+    return {
+        p.relative_to(ROOT).as_posix(): p.read_text(encoding="utf-8")
+        for p in core_files(keys, ROOT)
     }
-    return agents | skills | {"record lessons": LESSONS.read_text(encoding="utf-8")}
+
+
+def test_the_core_key_holds_the_agents_the_skills_and_the_carried_records() -> None:
+    # FT-3. Red: the map has no `team core` key yet.
+    paths = set(map_keys(map_text()).get("team core", ()))
+    assert {
+        ".claude/agents/",
+        ".claude/skills/",
+        "docs/team/roster.md",
+        "docs/team/prices.json",
+        "docs/team/kpis.md",
+        "docs/team/lessons.md",
+        "docs/team/estimates.md",
+    } <= paths
+
+
+def test_no_core_path_is_the_profile_the_map_or_a_run_record() -> None:
+    keys = map_keys(map_text())
+    run_records = keys["run records"][0]
+    for path in keys.get("team core", ()):
+        assert path not in ("docs/team/profile.md", "STRUCTURE.md"), path
+        assert not path.startswith(run_records), path
 
 
 def test_the_core_files_are_found() -> None:
-    names = core_files()
-    assert any(n.startswith("agent ") for n in names)
-    assert any(n.startswith("skill ") for n in names)
-    assert "record lessons" in names
+    names = core_texts()
+    assert any(n.startswith(".claude/agents/") for n in names)
+    assert any(n.startswith(".claude/skills/") for n in names)
+    assert "docs/team/lessons.md" in names
+    assert "docs/team/estimates.md" in names
+    assert "docs/team/prices.json" in names
 
 
 def test_every_core_file_cites_only_keys_of_the_map_and_never_the_profiles_paths() -> None:
     keys = set(map_keys(map_text()))
     problems = {
         name: found
-        for name, text in core_files().items()
+        for name, text in core_texts().items()
         if (found := citation_problems(text, keys))
     }
     assert problems == {}
+
+
+# --- FT-5: the core cites keys, not paths (D6 b) -------------------------------------------
+
+
+def test_the_core_names_no_path_the_map_has_a_key_for() -> None:
+    keys = map_keys(map_text())
+    assert path_checked(keys, ROOT), "the map's team core key carries no file"
+    problems = [
+        problem
+        for path in path_checked(keys, ROOT)
+        for problem in core_path_problems(
+            path.read_text(encoding="utf-8"), path.relative_to(ROOT).as_posix(), keys
+        )
+    ]
+    assert problems == []
+
+
+# --- FT-4: the run records apart (D6 c) ---------------------------------------------------
+
+RUN_RECORD_KEYS = (
+    "cost ledger",
+    "work records",
+    "time records",
+    "suite times",
+    "defects record",
+    "retro log",
+    "retros covered",
+    "retro material",
+)
+
+
+def test_every_run_record_lies_under_the_run_records_path() -> None:
+    keys = map_keys(map_text())
+    folder = keys["run records"][0]
+    outside = [p for k in RUN_RECORD_KEYS for p in keys.get(k, ()) if not p.startswith(folder)]
+    assert outside == []
+
+
+def test_the_team_core_records_lie_in_the_team_folder() -> None:
+    keys = map_keys(map_text())
+    carried = records.map_folder(records.CARRIED_RECORDS_KEY, ROOT / "STRUCTURE.md")
+    # The profile has its own fixed place (ADR-38 rule 6), so it is left out.
+    files = [
+        Path(p)
+        for p in keys.get("team core", ())
+        if (ROOT / p).is_file() and Path(p).parent != Path() and p != "docs/team/profile.md"
+    ]
+    assert files, "the team core names no record file"
+    assert {p.parent for p in files} == {carried}
+
+
+def test_no_agent_or_skill_names_the_run_records_folder() -> None:
+    run_records = map_keys(map_text())["run records"][0]
+    literal = [
+        name
+        for name, text in core_texts().items()
+        if name.startswith((".claude/agents/", ".claude/skills/"))
+        and names_run_records(text, run_records)
+    ]
+    assert literal == []
 
 
 # --- the profile ----------------------------------------------------------------------
@@ -182,3 +282,51 @@ def test_the_map_has_the_risk_register_and_the_estimates_record() -> None:
     keys = map_keys(map_text())
     assert keys.get("risk register") == ("docs/architecture/risks.md",)
     assert keys.get("estimates record") == ("docs/team/estimates.md",)
+
+
+# --- the run records live apart in records/team/ (D1, D2) ----------------------------------
+
+RUN_RECORD_FILES = (
+    "agent-runs.csv",
+    "work-records.csv",
+    "agent-times.csv",
+    "lead-calls.csv",
+    "defects.csv",
+    "test-times.csv",
+    "qa-times.csv",
+    "retro-log.md",
+)
+
+
+def test_the_map_has_the_run_records_folder_with_its_three_keys() -> None:
+    keys = map_keys(map_text())
+    assert keys.get("run records") == ("records/team/",)
+    assert keys.get("retros covered") == ("records/team/.retro",)
+    assert keys.get("retro material") == ("records/team/retro/",)
+    assert "records" in (p.split("/")[0] for p in entry_paths(map_text()))
+
+
+def test_the_moved_files_keep_their_keys_under_the_run_records_folder() -> None:
+    keys = map_keys(map_text())
+    assert keys.get("cost ledger") == ("records/team/agent-runs.csv",)
+    assert keys.get("work records") == ("records/team/work-records.csv",)
+    assert keys.get("defects record") == ("records/team/defects.csv",)
+    assert keys.get("retro log") == ("records/team/retro-log.md",)
+    assert set(keys.get("time records", ())) == {
+        "records/team/agent-times.csv",
+        "records/team/lead-calls.csv",
+    }
+    assert set(keys.get("suite times", ())) == {
+        "records/team/test-times.csv",
+        "records/team/qa-times.csv",
+    }
+    assert "records/team/retro-log.md" in keys.get("draft files", ())
+
+
+def test_no_run_record_is_left_in_the_team_folder() -> None:
+    folder = ROOT / "docs" / "team"
+    left = [n for n in (*RUN_RECORD_FILES, ".retro", "retro") if (folder / n).exists()]
+    assert left == []
+    assert [n for n in RUN_RECORD_FILES if not (ROOT / "records" / "team" / n).is_file()] == []
+    assert (ROOT / "records" / "team" / ".retro").is_file()
+    assert (ROOT / "records" / "team" / "retro").is_dir()

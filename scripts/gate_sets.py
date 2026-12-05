@@ -20,14 +20,16 @@ PLAIN = ("uv", "run", "pytest", "--cov", "--numprocesses=auto", "--dist=loadfile
 OLD_DATABASE = "scripts/qa_lib/old_database.py"
 PRODUCT_PREFIXES = ("src/tq/", "tests/product/")
 TOOLING_PREFIXES = ("scripts/", "notebooks/", "tests/tooling/")
-RECORD_FILES = ("BACKLOG.md", "PLAN.md", "README.md", "STRUCTURE.md", "CLAUDE.md")
-RECORD_PREFIXES = ("docs/", "openspec/", "qa/", ".claude/", "tests/records/")
+RECORD_FILES = ("BACKLOG.md", "PLAN.md", "README.md", "CLAUDE.md")
+RECORD_PREFIXES = ("docs/", "openspec/", "qa/", ".claude/", "records/", "tests/records/")
 
 
 def areas_for(path: str) -> frozenset[str]:
     """The areas one changed path selects (first matching row); an unknown path selects all."""
     if path == OLD_DATABASE:
         return frozenset({"product", "tooling"})
+    if path == "STRUCTURE.md":  # the team scripts read the map at run time
+        return frozenset({"records", "tooling"})
     if path.startswith(PRODUCT_PREFIXES):
         return frozenset({"product"})
     if path.startswith(TOOLING_PREFIXES):

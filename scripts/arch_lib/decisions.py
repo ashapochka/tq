@@ -10,6 +10,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from team_lib import records
+
 DOCS = Path("docs") / "architecture"
 MARKER = DOCS / ".audited"
 _REFERENCE = re.compile(r"\bADR-(\d{2})\b")
@@ -21,7 +23,8 @@ def _mention_files(root: Path) -> list[Path]:
     paths = [root / "CLAUDE.md", root / "openspec" / "config.yaml"]
     paths += sorted((root / ".claude").rglob("*.md"))
     paths += sorted((root / DOCS).rglob("*.md"))
-    paths += sorted((root / "docs" / "team").rglob("*.md"))
+    for key in (records.CARRIED_RECORDS_KEY, records.RUN_RECORDS_KEY):
+        paths += sorted((root / records.map_folder(key, root / "STRUCTURE.md")).rglob("*.md"))
     paths += sorted((root / "src").rglob("*.py"))
     return [p for p in paths if p.is_file()]
 

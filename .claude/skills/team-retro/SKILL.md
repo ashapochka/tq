@@ -5,13 +5,13 @@ description: The agent team's retro - harvest the cost ledger, review each agent
 
 # Team retro
 
-The Lead runs the retro over the cost ledger `agent-runs.csv` and the changes'
+The Lead runs the retro over the cost ledger (map: cost ledger) and the changes'
 `acceptance.md` files. Moving an agent's tier is the Lead's within the roster's guardrails
 (`docs/team/roster.md`); anything outside them is escalated to the user.
 
 ## When
 
-When 8 or more archived changes are not listed in `docs/team/.retro` (`change-lifecycle`,
+When 8 or more archived changes are not listed in the retros-covered record (map: retros covered) (`change-lifecycle`,
 Rituals), or when the user asks.
 
 ## Steps
@@ -49,7 +49,7 @@ Rituals), or when the user asks.
    the KPI table's newest column shows not met against the acceptance reports before placing a fix for it: the
    records are approximate (the KPI record says how; RK-31).
 3. Apply the tier rules below. Change the agent frontmatter and the roster table together;
-   `tests/records/unit/test_team_docs.py` checks they agree and that the guardrails hold. Anything
+   the team docs test (map: team docs test) checks they agree and that the guardrails hold. Anything
    outside the guardrails is escalated.
 4. Keep the lessons record (ADR-20): each trial due at this retro becomes `applied` with
    its evidence, is extended once to a named later retro, or is retired with a reason;
@@ -64,10 +64,10 @@ Rituals), or when the user asks.
    whose growth raised its loaders' cost per run is split by kind of work, and the split's
    diff is prompt-audited like step 4's (RK-25).
 6. Have the `drafter` append `## R-nn YYYY-MM-DD | changes: <names> | rows: <n>` to
-   `docs/team/retro-log.md`
+   the retro log (map: retro log)
    with the table, the KPI table as the notebook shows it (the output's Markdown), the outliers reviewed with the
    backlog items placed (step 2), the kernel tests' sum (step 1) and the changes made. Add the covered
-   archives to `docs/team/.retro` yourself (outside its lane), and report the tier changes in
+   archives to the retros-covered record (map: retros covered) yourself (outside its lane), and report the tier changes in
    the next G2. Commit the
    retro-log entry, `.retro`, the lessons record, the roster, the KPI record when step 2
    changed a time box, the cost ledger and the work records (map: cost ledger, work records), the other records and the notebook step 1 wrote (map: time records, defects record, suite times, notebooks) and every agent and skill file the retro changed together,

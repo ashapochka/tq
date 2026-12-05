@@ -7,6 +7,7 @@ The checker is in ``tests/support/adr_checks.py``; its samples are in
 from pathlib import Path
 
 from support.adr_checks import Adr, check_references, parse_adr
+from team_lib import records
 
 ROOT = Path(__file__).resolve().parents[3]
 DOCS = ROOT / "docs" / "architecture"
@@ -27,7 +28,9 @@ def _reference_files() -> dict[str, str]:
     paths = [ROOT / "CLAUDE.md", ROOT / "openspec" / "config.yaml", ROOT / "README.md"]
     paths += sorted((ROOT / ".claude").rglob("*.md"))
     paths += sorted(DOCS.rglob("*.md"))
-    paths += sorted((ROOT / "docs" / "team").rglob("*.md"))
+    for key in (records.CARRIED_RECORDS_KEY, records.RUN_RECORDS_KEY):
+        home = records.map_folder(key, ROOT / "STRUCTURE.md")
+        paths += sorted((ROOT / home).rglob("*.md"))
     for folder in ("src", "tests", "scripts"):
         paths += [p for p in sorted((ROOT / folder).rglob("*.py")) if p.name not in SKIPPED_FILES]
     return {

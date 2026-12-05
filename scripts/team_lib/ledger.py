@@ -1,4 +1,4 @@
-"""The cost ledger ``docs/team/agent-runs.csv``: rows, merging and summaries.
+"""The cost ledger ``agent-runs.csv`` in the run records folder: rows, merging and summaries.
 
 One row per run and model. The key is ``(run_id, model)``: a later harvest of
 a run that grew replaces its row, and rows whose transcript is gone are kept,

@@ -33,6 +33,7 @@
     "qa/**": [],
     ".claude/**": [],
     "docs/**": [],
+    "records/**": [],
     "notebooks/**": [],
     "README.md": [],
     "CLAUDE.md": [],

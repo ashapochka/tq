@@ -19,23 +19,112 @@ def test_the_variable_is_team_records() -> None:
 
 
 def test_an_absolute_value_is_the_records_folder(tmp_path: Path) -> None:
-    assert records.records_dir({"TEAM_RECORDS": str(tmp_path)}, Path("/default")) == tmp_path
+    assert (
+        records.records_dir({"TEAM_RECORDS": str(tmp_path)}, lambda: Path("/default")) == tmp_path
+    )
+
+
+def test_the_default_is_not_called_when_the_variable_is_set(tmp_path: Path) -> None:
+    def refused() -> Path:
+        raise AssertionError("the default was called")
+
+    assert records.records_dir({"TEAM_RECORDS": str(tmp_path)}, refused) == tmp_path
 
 
 @pytest.mark.parametrize("environ", [{}, {"TEAM_RECORDS": ""}, {"OTHER": "/x"}])
 def test_an_unset_or_empty_variable_gives_the_default(environ: dict[str, str]) -> None:
-    assert records.records_dir(environ, Path("/default")) == Path("/default")
+    assert records.records_dir(environ, lambda: Path("/default")) == Path("/default")
 
 
 @pytest.mark.parametrize("value", ["relative/dir", ".", "docs/team"])
 def test_a_relative_value_is_refused_with_its_message(value: str) -> None:
     with pytest.raises(ValueError, match="TEAM_RECORDS must be an absolute path") as raised:
-        records.records_dir({"TEAM_RECORDS": value}, Path("/default"))
+        records.records_dir({"TEAM_RECORDS": value}, lambda: Path("/default"))
     assert str(raised.value) == f"TEAM_RECORDS must be an absolute path, not '{value}'"
 
 
-def test_the_default_records_folder_is_docs_team_of_the_repository() -> None:
-    assert records.default_records() == REPO_ROOT / "docs" / "team"
+def test_the_keys_are_the_map_names_of_the_two_homes() -> None:
+    assert records.RUN_RECORDS_KEY == "run records"
+    assert records.CARRIED_RECORDS_KEY == "team folder"
+
+
+def test_the_run_records_home_is_records_team_of_the_repository() -> None:
+    assert records.default_records() == REPO_ROOT / "records" / "team"
+
+
+def test_the_carried_records_home_is_docs_team_of_the_repository() -> None:
+    assert records.default_carried() == REPO_ROOT / "docs" / "team"
+
+
+def sample_map(tmp_path: Path, text: str) -> Path:
+    path = tmp_path / "STRUCTURE.md"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_map_folder_gives_the_path_without_its_trailing_slash(tmp_path: Path) -> None:
+    path = sample_map(tmp_path, "- `a/b/` (key: home): the home.\n- `c.py` (key: other): c.\n")
+    assert records.map_folder("home", path) == Path("a/b")
+
+
+def test_map_folder_of_an_unreadable_map_raises_with_the_reason(tmp_path: Path) -> None:
+    path = tmp_path / "STRUCTURE.md"
+    message = re.escape(f"cannot read {path}: No such file or directory")
+    with pytest.raises(ValueError, match=f"^{message}$"):
+        records.map_folder("home", path)
+
+
+def test_map_folder_of_a_malformed_tag_raises_with_the_line(tmp_path: Path) -> None:
+    line = "- `x/` (keys: a, b: text"
+    path = sample_map(tmp_path, f"- `ok/` (key: k): fine\n{line}\n")
+    message = re.escape(f"{path}: line 2: a key tag that does not parse: {line}")
+    with pytest.raises(ValueError, match=f"^{message}$"):
+        records.map_folder("k", path)
+
+
+def test_map_folder_of_a_key_without_path_raises(tmp_path: Path) -> None:
+    path = sample_map(tmp_path, "- `a/` (key: k): fine\n")
+    message = re.escape(f'{path}: the key "home" names no path')
+    with pytest.raises(ValueError, match=f"^{message}$"):
+        records.map_folder("home", path)
+
+
+def test_map_folder_of_a_key_with_two_paths_raises(tmp_path: Path) -> None:
+    path = sample_map(tmp_path, "- `a/` (key: home): a.\n- `b/` (key: home): b.\n")
+    message = re.escape(f'{path}: the key "home" names 2 paths; it must name one')
+    with pytest.raises(ValueError, match=f"^{message}$"):
+        records.map_folder("home", path)
+
+
+def test_carried_path_joins_the_name_to_the_variable_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("TEAM_RECORDS", str(tmp_path))
+    assert records.carried_path("kpis.md") == tmp_path / "kpis.md"
+
+
+def test_the_two_homes_without_the_variable(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("TEAM_RECORDS", raising=False)
+    assert records.carried_path("estimates.md") == REPO_ROOT / "docs" / "team" / "estimates.md"
+    assert records.carried_path("kpis.md") == REPO_ROOT / "docs" / "team" / "kpis.md"
+    assert records.path("agent-runs.csv") == REPO_ROOT / "records" / "team" / "agent-runs.csv"
+
+
+def test_the_variable_names_the_one_folder_for_both_kinds(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("TEAM_RECORDS", str(tmp_path))
+    assert records.carried_path("estimates.md") == tmp_path / "estimates.md"
+    assert records.carried_path("kpis.md") == tmp_path / "kpis.md"
+    assert records.path("agent-runs.csv") == tmp_path / "agent-runs.csv"
+
+
+def test_carried_path_with_a_relative_variable_is_refused(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("TEAM_RECORDS", "relative")
+    with pytest.raises(ValueError, match="must be an absolute path"):
+        records.carried_path("kpis.md")
 
 
 def test_path_joins_the_name_to_the_folder_the_variable_names(
@@ -49,7 +138,7 @@ def test_path_without_the_variable_uses_the_default_folder(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.delenv("TEAM_RECORDS", raising=False)
-    assert records.path("agent-runs.csv") == REPO_ROOT / "docs" / "team" / "agent-runs.csv"
+    assert records.path("agent-runs.csv") == REPO_ROOT / "records" / "team" / "agent-runs.csv"
 
 
 def test_path_with_a_relative_variable_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:

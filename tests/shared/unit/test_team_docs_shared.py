@@ -11,11 +11,12 @@ from support.team_files import ROOT
 from team_lib.repo_map import MAP_PATH, map_keys
 
 TEAM = ROOT / "docs" / "team"
+RUNS = ROOT / "records" / "team"
 
 
 def test_the_lessons_record_is_valid_and_has_its_seed_entries() -> None:
     text = (TEAM / "lessons.md").read_text(encoding="utf-8")
-    last = last_retro_number((TEAM / "retro-log.md").read_text(encoding="utf-8"))
+    last = last_retro_number((RUNS / "retro-log.md").read_text(encoding="utf-8"))
     assert last >= 2
     found = map_keys((ROOT / MAP_PATH).read_text(encoding="utf-8")).get("project instructions")
     assert found, "the map names no project instructions"

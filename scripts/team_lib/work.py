@@ -1,4 +1,4 @@
-"""The work records file ``docs/team/work-records.csv``: what each agent run said it did.
+"""The work records file ``work-records.csv``: what each agent run said it did.
 
 An agent ends its report with a three-line "work record" (backlog items, tasks,
 findings). This module parses it, turns one run into one CSV row, merges rows

@@ -156,7 +156,7 @@ has not been confirmed says "assumed".
 - stimulus: a planned change with a PROPOSE estimate is approved at G1
 - artifact: the change lifecycle: the Lead's session and every agent run charged to the change
 - environment: normal lifecycle operation; costs at list-price equivalents; a fast-lane fix is not counted
-- response: the change's cost is harvested into `docs/team/agent-runs.csv` and its total goes into `docs/team/estimates.md`
+- response: the change's cost is harvested into the cost ledger (`records/team/agent-runs.csv`) and its total goes into `docs/team/estimates.md`
 - measure: actual USD at or under the upper bound of the estimate for at least 90% of the changes in a retro window (assumed target); measured over the same 26 rows: 24 of 26 at or under (92%), the 2 over are settle-add-and-due-behavior 33.92 (16-27) and add-workflow-script 30.30 (15-25); the last 7 rows: 7 of 7; source: `docs/team/estimates.md`, columns Estimate USD and Actual USD, the agents' part from `uv run python scripts/agent_costs.py report --change NAME`, the Lead's part as its acceptance report apportions it; tracked as the KPI `cost` of the KPI record (`docs/team/kpis.md`), per window in the analytics notebook and per change at G2 (B-117)
 - rating: M/L
 - origin: speed-up-qa (the user's answer to the architect's F-01, B-117; accepted at its G2, 2026-12-02)
@@ -168,7 +168,7 @@ has not been confirmed says "assumed".
 - artifact: the QA runner, the scenario pack and its areas (`qa/scenarios/`, `qa/areas.json`), and the QA engineer's run
 - environment: WSL; a change that does not select the slow set, or one that does (ADR-28, rule 6)
 - response: every selected scenario reports its result, and no scenario outside the slow set waits on the real clock
-- measure: a pack without the slow set in 150 s or less, with it in 290 s or less (assumed targets, ADR-28's desk arithmetic), and the QA engineer's run within its 20-minute time box (L-40); measured before speed-up-qa (R-07, `docs/team/retro/R-07/`, from session transcripts): a full pass 747 s, of which 610 s in seven real-clock scenarios, median scenario 0.2 s; 17 scripted passes, median 9 min; 5 QA engineer runs, median 16.3 min, 3 of 5 within the box (overruns 24.3 and 64 min); measured at speed-up-qa: the pack without the slow set, 199 scenarios in 189 s; source: the runner's last line (`in <s> s`), copied into `qa/LOG.md`'s scripted-pass line for `qa-start`'s pass and into the acceptance report's QA line for the packs of `qa-end` and `fixes` (the Lead's runs, which the run log does not hold), and the acceptance report's QA line for the QA engineer's minutes; tracked as the KPIs `qa-pack` (the median `qa-end` pass, whose kind in the time records is `qa pack`) and `qa-engineer` of the KPI record (`docs/team/kpis.md`), per window in the analytics notebook and per change at G2 (B-117)
+- measure: a pack without the slow set in 150 s or less, with it in 290 s or less (assumed targets, ADR-28's desk arithmetic), and the QA engineer's run within its 20-minute time box (L-40); measured before speed-up-qa (R-07, `records/team/retro/R-07/`, from session transcripts): a full pass 747 s, of which 610 s in seven real-clock scenarios, median scenario 0.2 s; 17 scripted passes, median 9 min; 5 QA engineer runs, median 16.3 min, 3 of 5 within the box (overruns 24.3 and 64 min); measured at speed-up-qa: the pack without the slow set, 199 scenarios in 189 s; source: the runner's last line (`in <s> s`), copied into `qa/LOG.md`'s scripted-pass line for `qa-start`'s pass and into the acceptance report's QA line for the packs of `qa-end` and `fixes` (the Lead's runs, which the run log does not hold), and the acceptance report's QA line for the QA engineer's minutes; tracked as the KPIs `qa-pack` (the median `qa-end` pass, whose kind in the time records is `qa pack`) and `qa-engineer` of the KPI record (`docs/team/kpis.md`), per window in the analytics notebook and per change at G2 (B-117)
 - rating: M/M
 - origin: speed-up-qa (the user's answer to the architect's F-01, B-117; accepted at its G2, 2026-12-02)
 
@@ -209,10 +209,10 @@ has not been confirmed says "assumed".
 - attribute: reusable team core
 - source: the user
 - stimulus: the team core is copied to another project
-- artifact: the core files: the agents, the skills, the team tools and the team record formats (ADR-17, ADR-20, ADR-30, ADR-37)
+- artifact: the core files: the agents, the skills, the team tools and the team record formats, known by the map's `team core` key (ADR-17, ADR-20, ADR-30, ADR-37, ADR-38)
 - environment: a new project whose adapter (the profile, the map, the commands, the rules, the hook scripts and the specs) is rewritten for it
 - response: the team runs a change there with the core files unchanged; every project fact a core file needs comes through the profile or a map key
-- measure: zero core files edited for the copy, checked on every gate run: no core file names a project term taken from the profile, and every core citation of a location names a key in the map (ADR-37, FT-2); the check covers the agents, the skills and the lessons record today, and the core scripts and team records once they move apart (B-45); the first real copy is the field check (assumed until then)
+- measure: zero core files edited for the copy, checked on every gate run: no core file names a project term taken from the profile, and every core citation of a location names a key in the map (ADR-37, FT-2); the check covers the entries the map's `team core` key carries: the agents, the skills and the carried records today (ADR-38, with its literal-path rule), the core scripts from move-team-scripts (B-139); the first real copy is the field check (assumed until then)
 - rating: M/M
 - origin: separate-team-core (B-121, the user at lessons-into-skills' G1, 2026-12-02; the measure chosen at separate-team-core's PROPOSE interview, 2026-12-05)
 

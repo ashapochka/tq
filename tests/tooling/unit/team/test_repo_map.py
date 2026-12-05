@@ -53,6 +53,28 @@ def test_a_malformed_tag_raises_with_the_line_number(tag: str) -> None:
         map_keys(f"intro\n- `ok.py` (key: k): fine\n{line}\n")
 
 
+def test_read_keys_gives_the_keys_of_a_readable_map(tmp_path: Path) -> None:
+    path = tmp_path / "STRUCTURE.md"
+    path.write_text("- `a/` (key: k): a.\n", encoding="utf-8")
+    assert repo_map.read_keys(path) == {"k": ("a/",)}
+
+
+def test_read_keys_of_a_missing_file_raise_with_the_reason(tmp_path: Path) -> None:
+    path = tmp_path / "STRUCTURE.md"
+    message = re.escape(f"cannot read {path}: No such file or directory")
+    with pytest.raises(ValueError, match=f"^{message}$"):
+        repo_map.read_keys(path)
+
+
+def test_read_keys_of_a_malformed_tag_raise_with_the_line(tmp_path: Path) -> None:
+    path = tmp_path / "STRUCTURE.md"
+    line = "- `x.py` (keys: a, b: text"
+    path.write_text(f"ok\n{line}\n", encoding="utf-8")
+    message = re.escape(f"{path}: line 2: a key tag that does not parse: {line}")
+    with pytest.raises(ValueError, match=f"^{message}$"):
+        repo_map.read_keys(path)
+
+
 def test_watched_paths_are_the_paths_under_the_watched_key(tmp_path: Path) -> None:
     from team_lib.repo_map import watched_paths
 

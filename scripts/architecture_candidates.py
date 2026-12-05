@@ -107,7 +107,11 @@ def main(argv: list[str] | None = None) -> int:
             changes, diff, pyproject = git_changes(args.root, args.since)
         except (subprocess.CalledProcessError, FileNotFoundError) as error:
             print(f"git could not be read ({error}); no structural trigger", file=sys.stderr)
-    print("\n".join(report(args.root, changes, diff, pyproject)))
+    try:
+        lines = report(args.root, changes, diff, pyproject)
+    except ValueError as error:  # the map cannot give a records folder
+        parser.error(str(error))
+    print("\n".join(lines))
     return 0
 
 

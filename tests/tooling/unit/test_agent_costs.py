@@ -16,6 +16,7 @@ from pathlib import Path
 import pytest
 
 import agent_costs as script
+import agent_kpis
 from support.transcript_files import (
     REPO,
     add_headless,
@@ -33,9 +34,42 @@ from support.transcript_files import (
     with_block,
     write_jsonl,
 )
-from team_lib import csvfile, ledger, pricing, times, transcripts, unread, work
+from team_lib import csvfile, ledger, pricing, records, times, transcripts, unread, work
+
+ROOT_OF_REPO = Path(__file__).resolve().parents[3]
 
 # --- transcripts ---------------------------------------------------------------
+
+
+def test_the_hidden_paths_come_from_the_two_record_homes() -> None:
+    run_home = ROOT_OF_REPO / "records" / "team"
+    carried_home = ROOT_OF_REPO / "docs" / "team"
+    paths = script.hidden_paths()
+    assert paths["ledger"] == run_home / "agent-runs.csv"
+    assert paths["records"] == run_home / "work-records.csv"
+    assert paths["agent-times"] == run_home / "agent-times.csv"
+    assert paths["lead-calls"] == run_home / "lead-calls.csv"
+    assert paths["defects"] == run_home / "defects.csv"
+    assert paths["prices"] == carried_home / "prices.json"
+    assert paths["kpis"] == carried_home / "kpis.md"
+
+
+def test_a_broken_map_ends_in_a_parser_error_not_a_traceback(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    message = 'STRUCTURE.md: the key "run records" names no path'
+
+    def broken(*args: object, **kwargs: object) -> Path:
+        raise ValueError(message)
+
+    monkeypatch.setattr(records, "map_folder", broken)
+    monkeypatch.setattr("sys.argv", ["scripts/agent_costs.py"])
+    with pytest.raises(SystemExit) as exited:
+        script.main(["report"])
+    assert exited.value.code == 2
+    err = capsys.readouterr().err
+    assert err.splitlines()[-1] == f"agent_costs.py: error: {message}"
+    assert "Traceback" not in err
 
 
 def test_the_project_folder_replaces_every_non_alphanumeric_character(tmp_path: Path) -> None:
@@ -507,6 +541,36 @@ def test_harvest_warns_about_a_headless_agent_session(
     assert lines.index(warning) < lines.index("no price for: mystery")
     rows = ledger.read_ledger(tmp_path / "runs.csv")
     assert sorted(r["run_id"] for r in rows) == ["a1", "h1", "s1"]
+
+
+def test_harvest_into_an_empty_folder_writes_each_run_record_with_its_header(
+    tmp_path: Path,
+) -> None:
+    # Boundary guard (D6 d): a copy of the core starts with empty run records; the harvest
+    # already writes each record it owns with its header (team_lib/harvest.py).
+    home = tmp_path / "home"
+    transcripts.project_dir(REPO, home).mkdir(parents=True)
+    copy = tmp_path / "copy"
+    copy.mkdir()
+    (tmp_path / "DEFECTS.md").write_text("# Defects\n", encoding="utf-8")
+    args = [
+        "--repo", str(REPO), "--home", str(home), "--prices", str(prices_file(tmp_path)),
+        "--ledger", str(copy / "agent-runs.csv"), "--records", str(copy / "work-records.csv"),
+        "--agent-times", str(copy / "agent-times.csv"),
+        "--lead-calls", str(copy / "lead-calls.csv"),
+        "--defect-log", str(tmp_path / "DEFECTS.md"), "--defects", str(copy / "defects.csv"),
+    ]  # fmt: skip
+    assert script.main(["harvest", *args]) == 0
+    headers = {
+        "agent-runs.csv": ledger.HEADER,
+        "work-records.csv": work.HEADER,
+        "agent-times.csv": times.AGENT_TIMES_HEADER,
+        "lead-calls.csv": times.LEAD_CALLS_HEADER,
+        "defects.csv": ["id", "severity", "status", "escaped"],
+    }
+    for name, header in headers.items():
+        with (copy / name).open(encoding="utf-8", newline="") as handle:
+            assert next(csv.reader(handle)) == header, name
 
 
 def test_harvest_on_a_normal_home_prints_no_such_line(
@@ -1509,7 +1573,7 @@ def test_kpis_prints_the_kpi_lines_of_the_change(
     args = kpis_home(tmp_path)
     assert script.main(["kpis", *args, "--g1", g1, "--g2", "2026-12-03T11:02Z"]) == 0
     assert capsys.readouterr().out.splitlines() == [
-        "KPIs of chg (targets: docs/team/kpis.md)",
+        f"KPIs of chg (targets: {tmp_path / 'kpis.md'})",
         "- Turnaround: 62 min from G1, estimate 45-90: met",
         "- Cost per change: $18.40 (agents $6.10, Lead session $12.30), estimate $10-23: met",
         "- Escaped defects: counted at retros, once found",
@@ -1519,6 +1583,17 @@ def test_kpis_prints_the_kpi_lines_of_the_change(
         "- Time-box overruns: 20%, 1 of 5 runs: not met (≤ 10%); "
         "over: devops-engineer 14.1 min (box 10)",
     ]
+
+
+def test_kpis_header_gives_a_targets_file_inside_the_repository_relative_to_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = kpis_home(tmp_path)
+    monkeypatch.setattr(agent_kpis, "REPOSITORY", tmp_path)
+    args[args.index("--kpis") + 1] = str(tmp_path / "kpis.md")
+    script.main(["kpis", *args, "--g1", "2026-12-03T10:00Z", "--g2", "2026-12-03T11:02Z"])
+    first = capsys.readouterr().out.splitlines()[0]
+    assert first == "KPIs of chg (targets: kpis.md)"
 
 
 def test_kpis_takes_the_smallest_start_of_the_changes_test_engineer_runs_as_g1(

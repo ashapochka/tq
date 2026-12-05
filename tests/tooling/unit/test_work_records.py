@@ -1,4 +1,4 @@
-"""Tests of ``team_lib.work``: the work records file ``docs/team/work-records.csv``.
+"""Tests of ``team_lib.work``: ``work-records.csv`` (in the run records folder).
 
 A work record is the three-line block an agent ends its report with. The module
 parses it, turns one agent run into a CSV row, keeps the file and groups the

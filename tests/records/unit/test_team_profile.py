@@ -13,12 +13,10 @@ import re
 from pathlib import Path
 
 from support.profile_checks import (
-    BACKTICKED,
     PROFILE_SECTIONS,
-    SCRIPT,
     profile_problems,
-    profile_text,
-    sections,
+    project_terms,
+    term_problems,
 )
 from support.team_files import AGENTS, ROOT, frontmatter, frontmatter_block
 
@@ -33,47 +31,6 @@ REVIEWERS = (
 FINDINGS_WORDS = (
     "blocker", "major", "minor", "auto-fix", "backlog", "escalate", "crash", "wrong", "rough",
 )  # fmt: skip
-
-
-def project_terms(text: str) -> set[str]:
-    """The words no core file may use: product name, command, and product script names."""
-    parts = sections(text)
-    terms: set[str] = set()
-    for line in parts.get("Product", []):
-        key, _, value = line.partition(":")
-        if key.strip() in ("name", "command"):
-            terms.update(BACKTICKED.findall(value))
-    for line in parts.get("Scripts", []):
-        terms.update(Path(script).name for script in SCRIPT.findall(line))
-    return terms
-
-
-def core_text(text: str) -> str:
-    """A core file's text without its ``hooks:`` frontmatter, the one adapter exception."""
-    block = frontmatter_block(text)
-    kept, skipping = [], False
-    for line in block.splitlines():
-        if line.startswith("hooks:"):
-            skipping = True
-        elif not line.startswith(" "):
-            skipping = False
-        if not skipping:
-            kept.append(line)
-    body = text.split("---", 2)[2] if block else text
-    return "\n".join(kept) + "\n" + body
-
-
-# A term counts only as a whole word: "tq" in "src/tq/" counts, in "TqError" or "tqx" not.
-WHOLE_WORD = r"(?<!\w){}(?!\w)"
-
-
-def term_problems(name: str, text: str, terms: set[str]) -> list[str]:
-    body = core_text(text)
-    return [
-        f"{name} names the project term {term!r}"
-        for term in sorted(terms)
-        if re.search(WHOLE_WORD.format(re.escape(term)), body)
-    ]
 
 
 def skills_of(text: str) -> list[str]:
@@ -263,27 +220,6 @@ def test_a_skill_read_by_path_with_tools_is_found() -> None:
 
 def skill_files() -> dict[str, str]:
     return {p.parent.name: p.read_text(encoding="utf-8") for p in sorted(SKILLS.glob("*/SKILL.md"))}
-
-
-def core_files() -> dict[str, str]:
-    agents = {f"agent {p.stem}": p.read_text(encoding="utf-8") for p in sorted(AGENTS.glob("*.md"))}
-    skills = {f"skill {name}": text for name, text in skill_files().items()}
-    record = {"record lessons": (ROOT / "docs" / "team" / "lessons.md").read_text(encoding="utf-8")}
-    return agents | skills | record
-
-
-def test_the_lessons_record_is_one_of_the_core_files_of_the_term_check() -> None:
-    assert "record lessons" in core_files()
-
-
-def test_the_profile_declares_project_terms() -> None:
-    assert {"tq"} <= project_terms(profile_text())
-
-
-def test_the_core_names_no_project_term() -> None:
-    terms = project_terms(profile_text())
-    problems = [p for name, text in core_files().items() for p in term_problems(name, text, terms)]
-    assert problems == []
 
 
 def test_every_skill_has_a_name_and_description_and_no_tools() -> None:

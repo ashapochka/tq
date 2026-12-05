@@ -3,10 +3,14 @@
 Usage: ``uv run python scripts/run_notebooks.py [--records DIR] [--out DIR] [NAME ...]``
 
 Each notebook of ``notebooks/`` (or the NAMEs given) runs in its own Python kernel, with the
-records folder (default ``docs/team``) in the kernel's ``TEAM_RECORDS``. A notebook with a
-failing cell, or a cell that wrote to standard error, is reported and not written. The
-others are written to ``--out`` (default: in place) in a fixed layout, so a second run on
-unchanged records writes the same bytes. ``problems`` checks a committed notebook.
+records folder given with ``--records`` in the kernel's ``TEAM_RECORDS``; without it the
+variable is left out and the notebook finds the run records folder and the carried records
+folder: the map's ``run records`` and ``team folder`` keys name them (read by
+``team_lib/records.py``). A
+notebook with a failing cell, or a cell that wrote to standard error, is reported and not
+written. The others are written to ``--out`` (default: in place) in a fixed layout, so a
+second run on unchanged records writes the same bytes. ``problems`` checks a committed
+notebook.
 
 Exit status: 0 every notebook ran; 1 some notebook failed; 2 a usage error, an unknown
 notebook name or a missing records or output folder (nothing ran).
@@ -25,6 +29,7 @@ from jupyter_client.kernelspec import NoSuchKernel
 from nbclient import NotebookClient
 from nbclient.exceptions import CellTimeoutError, DeadKernelError
 
+from team_lib import records as team_records
 from team_lib.notebook_rules import clean, problems
 
 REPO = Path(__file__).resolve().parents[1]
@@ -69,7 +74,15 @@ def _failure(notebook: Any) -> str | None:
     return None
 
 
-def _execute(path: Path, records: Path, timeout: int) -> tuple[Any, str | None]:
+def _kernel_environment(records: Path | None) -> dict[str, str]:
+    """Our environment, with ``TEAM_RECORDS`` set to ``records``, or left out when None."""
+    environment = {k: v for k, v in os.environ.items() if k != RECORDS_VARIABLE}
+    if records is not None:
+        environment[RECORDS_VARIABLE] = str(records)
+    return environment
+
+
+def _execute(path: Path, records: Path | None, timeout: int) -> tuple[Any, str | None]:
     """Run one notebook in a new kernel; return it with the failure found, if any."""
     notebook = nbformat.reads(path.read_text(encoding="utf-8"), as_version=4)
     current = [-1]  # the index of the cell that started last; -1 before any started
@@ -86,7 +99,7 @@ def _execute(path: Path, records: Path, timeout: int) -> tuple[Any, str | None]:
         on_cell_start=note_cell,
     )
     try:
-        client.execute(env={**os.environ, RECORDS_VARIABLE: str(records)})
+        client.execute(env=_kernel_environment(records))
     except CellTimeoutError:
         return notebook, f"cell {current[0] + 1} timed out after {timeout} s"
     except DeadKernelError:
@@ -106,7 +119,7 @@ def _write(notebook: Any, target: Path) -> None:
     target.write_text(text, encoding="utf-8")
 
 
-def _run_one(path: Path, records: Path, out: Path, timeout: int) -> bool:
+def _run_one(path: Path, records: Path | None, out: Path, timeout: int) -> bool:
     """Run and write one notebook; print its line. Return True when it passed."""
     started = time.monotonic()
     notebook, failure = _execute(path, records, timeout)
@@ -118,11 +131,27 @@ def _run_one(path: Path, records: Path, out: Path, timeout: int) -> bool:
     return True
 
 
+def _default_homes(parser: argparse.ArgumentParser) -> str:
+    """Return the help's words on the two default folders; a broken map is a usage error."""
+    try:
+        run_home = team_records.map_folder(team_records.RUN_RECORDS_KEY)
+        carried_home = team_records.map_folder(team_records.CARRIED_RECORDS_KEY)
+    except ValueError as error:
+        parser.error(str(error))
+    return f"(default: {run_home} and {carried_home})"
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run the notebooks and report each; see the module's docstring for the exit status."""
     parser = argparse.ArgumentParser(description="Run the team's notebooks.")
     parser.add_argument("names", nargs="*", metavar="NAME", help="notebooks (default: all)")
-    parser.add_argument("--records", type=Path, default=REPO / "docs" / "team")
+    parser.add_argument(
+        "--records",
+        type=Path,
+        default=None,
+        metavar="DIR",
+        help=f"one folder holding every record, such as a test snapshot {_default_homes(parser)}",
+    )
     parser.add_argument("--out", type=Path, help="write the notebooks here (default: in place)")
     parser.add_argument(
         "--notebooks", type=Path, default=REPO / "notebooks", help=argparse.SUPPRESS
@@ -136,10 +165,12 @@ def main(argv: list[str] | None = None) -> int:
             print(f"no notebook named '{name}' in {folder}")
             return 2
     paths = [folder / f"{name}.ipynb" for name in names] or sorted(folder.glob("*.ipynb"))
-    records = args.records.absolute()
-    if not records.is_dir():
-        print(f"no records folder {records}")
-        return 2
+    records: Path | None = None
+    if args.records is not None:
+        records = args.records.absolute()
+        if not records.is_dir():
+            print(f"no records folder {records}")
+            return 2
     out: Path = args.out or folder
     if not out.is_dir():
         print(f"no output folder {out}")

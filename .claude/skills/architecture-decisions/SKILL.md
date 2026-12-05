@@ -26,6 +26,11 @@ skill is how to write a good one.
 - **Consequences**: what gets easier, what gets harder, what must change now (rules,
   docs, tests), and what is deferred with its trigger.
 - A record is superseded by a new one, never rewritten into its opposite.
+- A location that a copy of the team may lay out differently (a folder or file the team's
+  scripts read) is read at run time from its map key, never written in a script or in a
+  second configuration file; when the map has no key for it, the decision adds one. A guard
+  that writes its roots for speed has a test keeping them equal to the map. A path
+  in a script makes a copy edit code, and a second file drifts from the map (`STRUCTURE.md`).
 
 ## Fitness tests
 

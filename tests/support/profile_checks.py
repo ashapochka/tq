@@ -10,7 +10,7 @@ Nothing here reads a project file until a test calls a function.
 import re
 from pathlib import Path
 
-from support.team_files import ROOT
+from support.team_files import ROOT, frontmatter_block
 
 PROFILE = ROOT / "docs" / "team" / "profile.md"
 PROFILE_SECTIONS = (
@@ -56,3 +56,44 @@ def profile_problems(text: str, root: Path) -> list[str]:
 
 def profile_text() -> str:
     return PROFILE.read_text(encoding="utf-8")
+
+
+def project_terms(text: str) -> set[str]:
+    """The words no core file may use: product name, command, and product script names."""
+    parts = sections(text)
+    terms: set[str] = set()
+    for line in parts.get("Product", []):
+        key, _, value = line.partition(":")
+        if key.strip() in ("name", "command"):
+            terms.update(BACKTICKED.findall(value))
+    for line in parts.get("Scripts", []):
+        terms.update(Path(script).name for script in SCRIPT.findall(line))
+    return terms
+
+
+def core_text(text: str) -> str:
+    """A core file's text without its ``hooks:`` frontmatter, the one adapter exception."""
+    block = frontmatter_block(text)
+    kept, skipping = [], False
+    for line in block.splitlines():
+        if line.startswith("hooks:"):
+            skipping = True
+        elif not line.startswith(" "):
+            skipping = False
+        if not skipping:
+            kept.append(line)
+    body = text.split("---", 2)[2] if block else text
+    return "\n".join(kept) + "\n" + body
+
+
+# A term counts only as a whole word: "tq" in "src/tq/" counts, in "TqError" or "tqx" not.
+WHOLE_WORD = r"(?<!\w){}(?!\w)"
+
+
+def term_problems(name: str, text: str, terms: set[str]) -> list[str]:
+    body = core_text(text)
+    return [
+        f"{name} names the project term {term!r}"
+        for term in sorted(terms)
+        if re.search(WHOLE_WORD.format(re.escape(term)), body)
+    ]

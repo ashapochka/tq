@@ -2,9 +2,10 @@
 
 Usage: ``uv run python scripts/suite_times.py {tests,qa} [--out FILE]``
 
-``tests`` runs the whole test suite once, serially, and writes ``docs/team/test-times.csv``
+``tests`` runs the whole test suite once, serially, and writes ``test-times.csv``
 (one row per test, the slowest first). ``qa`` installs ``tq`` into a throwaway place, runs
-each QA scenario alone and writes ``docs/team/qa-times.csv`` (one row per scenario).
+each QA scenario alone and writes ``qa-times.csv`` (one row per scenario). Both files go
+to the run records folder, unless ``--out`` names another.
 
 Exit status: 0 the times were written; 1 the test run failed (nothing is written);
 2 a usage error; 3 a file could not be read or written.
@@ -24,6 +25,7 @@ from qa_lib.files import install_tq, load_scenarios
 from qa_lib.locations import SandboxError
 from qa_lib.model import ScenarioError
 from qa_lib.runner import run_scenarios
+from team_lib import records
 from team_lib.csvfile import Row, write_rows
 
 REPO = Path(__file__).resolve().parents[1]
@@ -136,11 +138,19 @@ def main(argv: list[str] | None = None) -> int:
     """Run the named measurement and write its record."""
     parser = argparse.ArgumentParser(description="Time the test suite or the QA pack.")
     parser.add_argument("what", choices=["tests", "qa"])
-    parser.add_argument("--out", type=Path, help="the file to write (default: docs/team/...)")
+    try:
+        home = records.map_folder(records.RUN_RECORDS_KEY)
+    except ValueError as error:
+        parser.error(str(error))
+    parser.add_argument(
+        "--out",
+        type=Path,
+        help=(f"the file to write (default: {home / 'test-times.csv'} or {home / 'qa-times.csv'})"),
+    )
     args = parser.parse_args(argv)
     if args.what == "tests":
-        return _time_tests(args.out or REPO / "docs" / "team" / "test-times.csv")
-    return _time_qa(args.out or REPO / "docs" / "team" / "qa-times.csv")
+        return _time_tests(args.out or records.default_records() / "test-times.csv")
+    return _time_qa(args.out or records.default_records() / "qa-times.csv")
 
 
 if __name__ == "__main__":

@@ -3,12 +3,13 @@
 The agent team's analytics, as an executable Jupyter notebook (B-114, ADR-33).
 
 - `team-analytics.ipynb`: the KPIs and the outliers, then costs, work, estimates, team time
-  and suite time, sixteen charts, in six sections. It reads only the committed records in
-  `docs/team/`: the cost ledger (`agent-runs.csv`), the work records (`work-records.csv`),
-  the estimates record (`estimates.md`), the time records (`agent-times.csv`,
-  `lead-calls.csv`), the suite times (`test-times.csv`, `qa-times.csv`), the defects record
-  (`defects.csv`, which the harvest copies from `qa/DEFECTS.md`) and the KPI record
-  (`kpis.md`, the KPIs' targets and each role's time box; B-117).
+  and suite time, sixteen charts, in six sections. It reads only committed records: from
+  `records/team/`, the cost ledger (`agent-runs.csv`), the work records
+  (`work-records.csv`), the time records (`agent-times.csv`, `lead-calls.csv`), the suite
+  times (`test-times.csv`, `qa-times.csv`) and the defects record (`defects.csv`, which the
+  harvest copies from `qa/DEFECTS.md`); from `docs/team/`, the estimates record
+  (`estimates.md`) and the KPI record (`kpis.md`, the KPIs' targets and each role's time
+  box; B-117). `scripts/team_lib/records.py` names both folders (ADR-38).
 
 The KPI section shows one table, a column per window of 8 changes, oldest first, under a
 line that sums up the newest window; each retro copies it (the output's Markdown, which is
@@ -51,6 +52,7 @@ uv run python scripts/run_notebooks.py           # runs the notebook in place
 
 Then commit the records and the notebook together. The runner fails on a cell error or a
 stderr output, names the cell, and writes nothing for a failed notebook. It cleans the run's
-metadata, so the same records give the same file. `--records DIR` runs it on other records
-(an absolute path reaches the kernel as `TEAM_RECORDS`), and `--out DIR` writes the result
-elsewhere.
+metadata, so the same records give the same file. `--records DIR` runs it on one folder
+that holds every record it reads, run records and carried records together, such as the
+test snapshot `tests/fixtures/team-records/` (an absolute path reaches the kernel as
+`TEAM_RECORDS`), and `--out DIR` writes the result elsewhere.

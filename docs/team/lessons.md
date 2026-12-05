@@ -613,3 +613,12 @@ Format, checked by `tests/records/unit/test_team_docs.py`:
 - applied in:
   - core: `docs/team/roster.md` (Standing authorizations, the entry for the rest of wave 7)
   - core: `.claude/skills/change-lifecycle/SKILL.md` (PROPOSE step 2: the product probed before the first interview of an unattended run)
+
+## L-63 A location a copy may change is read from the map, not written in code
+- kind: user-correction
+- status: applied
+- since: 2026-12-05, G2 of move-team-records
+- evidence: at G2 the Lead reported the two record folders as constants in `scripts/team_lib/records.py`, tied to the map by a test, and gave as the reason that scripts should not depend on a Markdown file; the user: "How reusable is that to put [paths] into the Python file? It's not quite reusable, right? So it's better to have [paths] in a config file"; the Lead found its reason weak (`lane_ops.py` and `flow_steps.py` already read the map at run time) and proposed the map itself as that configuration, since a separate file would name the same paths twice; the user chose to do it in the change before accepting; the architect's draft had rejected run-time reading, and the interview's split option had asked for it; to reproduce on a new project: when a decision fixes where the team's records or files live, read the place from the map's key at run time; measure at R-09: core scripts that write a project path
+- applied in:
+  - core: `.claude/skills/architecture-decisions/SKILL.md` (The record: a location a copy may lay out differently is read from its map key)
+  - adapter: `docs/architecture/decisions/38-team-core-copy.md` (rule 5: the map's `run records` and `team folder` keys name the folders); on a new project: the decision that places the team's records names their map keys

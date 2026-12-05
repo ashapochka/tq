@@ -153,6 +153,8 @@
   `--changed`") and its Gates citation; `.claude/rules/testing.md`'s area wording, cited as
   ADR-36; the `(ADR-26)` citation in `CLAUDE.md`; the makers' agent files and the
   `change-lifecycle` text that name the makers' gate command; ADR-26 superseded at CLOSE.
+- **Amended by ADR-38** (move-team-records): the team scripts read `STRUCTURE.md` at run
+  time, so a change to it selects the records and tooling sets.
 - **Deferred.** The three sets are re-measured after the RK-35 moves, and at each retro beside
   the suite times. Revisit when a set's median passes 30 s, or when a VERIFY gate fails in a
   test whose set the change did not select.

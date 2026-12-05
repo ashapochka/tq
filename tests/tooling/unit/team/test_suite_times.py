@@ -17,6 +17,7 @@ from qa_lib.locations import SandboxError
 from qa_lib.model import ScenarioError
 from qa_lib.runner import Result
 from support.qa_fakes import scenario
+from team_lib import records
 
 DURATIONS = """\
 ============================= slowest durations =============================
@@ -114,6 +115,38 @@ def read_csv(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(handle))
 
 
+def test_a_broken_map_ends_in_a_parser_error_not_a_traceback(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    message = 'STRUCTURE.md: the key "run records" names no path'
+
+    def broken(*args: object, **kwargs: object) -> Path:
+        raise ValueError(message)
+
+    monkeypatch.setattr(records, "map_folder", broken)
+    monkeypatch.setattr("sys.argv", ["scripts/suite_times.py"])
+    with pytest.raises(SystemExit) as exited:
+        suite_times.main(["tests"])
+    assert exited.value.code == 2
+    err = capsys.readouterr().err
+    assert err.splitlines()[-1] == f"suite_times.py: error: {message}"
+    assert "Traceback" not in err
+
+
+def test_main_with_out_reads_the_map_once(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    fake_pytest(monkeypatch, DURATIONS)
+    real = records.map_folder
+    calls: list[str] = []
+
+    def counted(key: str, *args: Any, **kwargs: Any) -> Path:
+        calls.append(key)
+        return real(key, *args, **kwargs)
+
+    monkeypatch.setattr(records, "map_folder", counted)
+    assert suite_times.main(["tests", "--out", str(tmp_path / "t.csv")]) == 0
+    assert len(calls) == 1
+
+
 def test_main_tests_writes_the_times_and_reports_them(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -194,7 +227,41 @@ def test_a_file_that_cannot_be_written_exits_three(
     assert f"cannot write {tmp_path}: " in captured.out + captured.err
 
 
+def test_the_default_test_times_file_is_in_the_run_records_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake_pytest(monkeypatch, DURATIONS)
+    monkeypatch.setattr(suite_times, "REPO", tmp_path)  # the old default then fails, not writes
+    monkeypatch.setattr(records, "default_records", lambda: tmp_path)
+    assert suite_times.main(["tests"]) == 0
+    assert (tmp_path / "test-times.csv").is_file()
+
+
+def test_the_out_help_names_both_default_files_in_the_run_records_folder(
+    capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("COLUMNS", "200")
+    with pytest.raises(SystemExit):
+        suite_times.main(["tests", "--help"])
+    out = " ".join(capsys.readouterr().out.split())
+    expected = (
+        "the file to write (default: records/team/test-times.csv or records/team/qa-times.csv)"
+    )
+    assert expected in out
+    assert "docs/team" not in out
+
+
 # --- main qa -------------------------------------------------------------------
+
+
+def test_the_default_qa_times_file_is_in_the_run_records_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake_qa(monkeypatch, tmp_path, ["PASS", "PASS"])
+    monkeypatch.setattr(suite_times, "REPO", tmp_path)
+    monkeypatch.setattr(records, "default_records", lambda: tmp_path)
+    assert suite_times.main(["qa"]) == 0
+    assert (tmp_path / "qa-times.csv").is_file()
 
 
 def fake_qa(

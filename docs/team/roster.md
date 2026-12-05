@@ -110,7 +110,7 @@ produces it. The Lead (main session) is set by the user; today opus / high.
 - Raise effort before the model; lower the model only after effort.
 - A maker still red after two gate loops on one task group is rerun one step up (effort,
   to high); still red after that, the Lead escalates (ADR-19).
-- `tests/records/unit/test_team_docs.py` keeps this table equal to the agent files and
+- The team docs test (map: team docs test) keeps this table equal to the agent files and
   checks the first two rules.
 
 ## Retro rules
@@ -154,13 +154,13 @@ check-hook-startup, polish-task-id-form and split-due-expressions:
   change comes from the run transcripts' timestamps; test times from one timed suite run
   (`pytest --durations=0`, grouped by test layer and by area: the folder or capability a
   test file belongs to). The QA runner records no time per scenario and is not changed for
-  the retro: a timing script in the scratchpad drives `scripts/qa_lib` and times each
-  scenario, grouped by `qa/areas.json` area; if that is not workable, one runner run per
+  the retro: a timing script in the scratchpad drives the QA runner (profile: Scripts) and its library
+  and times each scenario, grouped by QA area (map: QA areas); if that is not workable, one runner run per
   area minus the time of a one-scenario run (the install). The slowest items of each group
   are named as outliers; the granularity is the Lead's choice, whatever shows where the
   large blocks of time go. The charts are SVG files drawn with plain Python (no new
-  dependency) under `docs/team/retro/R-07/`, linked from the R-07 entry of
-  `docs/team/retro-log.md`, and the same charts on one private page made with the Artifact
+  dependency) in the retro material (map: retro material), linked from the R-07 entry of
+  the retro log (map: retro log), and the same charts on one private page made with the Artifact
   tool, whose link is in the Lead's final message of the run; if that tool is not
   available in the session, the message says so and links the SVG files.
 - A grooming that falls due before the fourth CLOSE (any Rituals trigger: 3 or more items

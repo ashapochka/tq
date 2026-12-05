@@ -21,6 +21,7 @@ from support.team_files import AGENTS, ROOT, frontmatter
 COMMANDS = ROOT / ".claude" / "commands"
 SKILL = ROOT / ".claude" / "skills" / "change-lifecycle" / "SKILL.md"
 TEAM = ROOT / "docs" / "team"
+RUNS = ROOT / "records" / "team"
 
 # Documented subagent frontmatter fields (code.claude.com/docs/en/sub-agents, 2026-11-26).
 KNOWN_KEYS = {
@@ -282,12 +283,12 @@ def test_the_price_table_is_valid() -> None:
 
 
 def test_the_ledger_has_its_header() -> None:
-    lines = (TEAM / "agent-runs.csv").read_text(encoding="utf-8").splitlines()
+    lines = (RUNS / "agent-runs.csv").read_text(encoding="utf-8").splitlines()
     assert lines[0] == LEDGER_HEADER
 
 
 def test_retro_log_headings_have_the_format() -> None:
-    lines = (TEAM / "retro-log.md").read_text(encoding="utf-8").splitlines()
+    lines = (RUNS / "retro-log.md").read_text(encoding="utf-8").splitlines()
     assert lines[0] == "# Team retro log"
     bad = [line for line in lines if line.startswith("## ") and not RETRO_HEADING.match(line)]
     assert bad == []
@@ -369,7 +370,7 @@ def test_every_change_archived_under_the_lifecycle_has_an_acceptance_report() ->
 
 
 def test_the_retro_marker_names_real_archives() -> None:
-    names = (TEAM / ".retro").read_text(encoding="utf-8").split()
+    names = (RUNS / ".retro").read_text(encoding="utf-8").split()
     archives = {p.name for p in ARCHIVE.iterdir()}
     assert names, ".retro is empty"
     assert sorted(set(names) - archives) == []

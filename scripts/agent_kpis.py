@@ -12,6 +12,7 @@ from qa_lib.defects import parse_defects
 from team_lib import csvfile, kpi_records, kpis, ledger, times
 from team_lib.estimates import DATE_PREFIX
 from team_lib.harvest import DEFECTS_HEADER
+from team_lib.records import REPOSITORY
 
 
 def read_defect_rows(path: Path) -> list[csvfile.Row]:
@@ -61,6 +62,13 @@ def _minutes(args: argparse.Namespace, records: kpis.Records) -> int | None:
     return round((g2 - g1).total_seconds() / 60)
 
 
+def _shown(path: Path) -> Path:
+    """Return ``path`` relative to the repository when it is inside it, else as given."""
+    if path.is_relative_to(REPOSITORY):
+        return path.relative_to(REPOSITORY)
+    return path
+
+
 def kpis_action(args: argparse.Namespace) -> int:
     """Print the KPI lines of one change; return the exit status of ``agent_costs.py``."""
     try:
@@ -73,7 +81,7 @@ def kpis_action(args: argparse.Namespace) -> int:
         print(f"cannot read the records for the KPIs: {error}")
         return 3
     session = sum(kpis.cost(row) for row in ledger.select(records.runs, None, None, args.run))
-    print(f"KPIs of {args.change} (targets: docs/team/kpis.md)")
+    print(f"KPIs of {args.change} (targets: {_shown(args.kpis)})")
     lines = kpis.change_lines(records, args.change, targets, boxes, estimate, minutes, session)
     print("\n".join(lines))
     return 0

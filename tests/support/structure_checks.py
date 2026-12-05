@@ -10,7 +10,7 @@ import re
 import subprocess
 from pathlib import Path
 
-CONTAINERS = (".claude", "docs", "openspec", "qa", "scripts", "src", "tests")
+CONTAINERS = (".claude", "docs", "openspec", "qa", "records", "scripts", "src", "tests")
 DESCRIBED = re.compile(r"^- `([^`]+)`")
 BACKTICKED = re.compile(r"`([^`\n]+)`")
 

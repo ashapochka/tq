@@ -98,8 +98,8 @@ pass: report it.
 
 ## Your lane
 
-You may write only scripts under `scripts/`, except the guard scripts, and the build
-files `pyproject.toml` and `uv.lock`. A hook denies tests, the source, specs, docs, other
+You may write only the scripts (map: scripts), except the guard scripts, and the build
+files (map: build files). A hook denies tests, the source, specs, docs, other
 configuration and the guard scripts (map: guard scripts). The Lead
 fingerprints every file outside your lane before and after your run, and records the
 check scripts and build files apart; a run that changed a file outside the lane is void,

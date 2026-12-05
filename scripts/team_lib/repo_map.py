@@ -29,18 +29,23 @@ def map_keys(text: str) -> dict[str, tuple[str, ...]]:
     return keys
 
 
-def watched_paths(path: Path = MAP_PATH) -> tuple[str, ...]:
-    """The map's paths under the key "watched at G2"; ``ValueError`` with the reason when the
-    file cannot be read, a tag does not parse, or no path has the key."""
+def read_keys(path: Path = MAP_PATH) -> dict[str, tuple[str, ...]]:
+    """The keys of the map file with their paths; ``ValueError`` with the reason when the
+    file cannot be read or a tag does not parse."""
     try:
         text = path.read_text(encoding="utf-8")
     except OSError as error:
         raise ValueError(f"cannot read {path}: {error.strerror}") from error
     try:
-        keys = map_keys(text)
+        return map_keys(text)
     except ValueError as error:
         raise ValueError(f"{path}: {error}") from error
-    watched = keys.get("watched at G2", ())
+
+
+def watched_paths(path: Path = MAP_PATH) -> tuple[str, ...]:
+    """The map's paths under the key "watched at G2"; ``ValueError`` with the reason when the
+    file cannot be read, a tag does not parse, or no path has the key."""
+    watched = read_keys(path).get("watched at G2", ())
     if not watched:
         raise ValueError(f'{path} lists no path under the key "watched at G2"')
     return watched

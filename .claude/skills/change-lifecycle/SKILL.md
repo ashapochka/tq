@@ -26,7 +26,7 @@ are due and run them before the next INTAKE, in this table's order.
 | Ritual | When it is due | Procedure |
 |---|---|---|
 | Keep the work plan | At every INTAKE (take the `next` change, set it `in progress`), at every CLOSE, and at the end of every grooming | INTAKE step 1; CLOSE step 5; section 7, step 6; the plan's "How the plan is kept" (map: work plan) |
-| Retro | When 8 or more archived changes are not listed in `docs/team/.retro` (the user's choice, 2026-11-29; it was 4) | Section 6 (LEARN): the `team-retro` skill |
+| Retro | When 8 or more archived changes are not listed in the retros-covered record (map: retros covered) (the user's choice, 2026-11-29; it was 4) | Section 6 (LEARN): the `team-retro` skill |
 | Whole-spec review | When `/spec-review`'s "archives since the last review" reaches 8, or before modifying a large spec | The spec-review command |
 | Groom the backlog | Right after every retro; when the plan has no `planned` change left; when 3 or more items wait under the plan's "Not yet placed"; or when the user asks | Section 7 (GROOM) |
 
@@ -137,7 +137,7 @@ rule 7), or "Reinstalls: none" (the user's choice, 2026-11-29, L-46).
 - Work in parallel with the agents and never idle while they or a long run (a gate, a QA
   pass) work (L-54): start independent runs together, and in a wait, read freely but change
   no file the running work guards: during a maker run, any file outside its lane (BUILD
-  step 1, from its save to its check); during a QA pass, any file outside `qa/`, untracked
+  step 1, from its save to its check); during a QA pass, any file outside the QA folder (map: QA folder), untracked
   ones included (`/qa`, from `qa-start` to `qa-end`; a cost report's harvest writes the
   ledger, so it waits too); during a gate run, any project file (the gates read them). A `drafter` run never
   overlaps a maker run (makers run the gates inside their runs), a gate run or workflow
@@ -455,8 +455,8 @@ asks only about the minor findings sent to the user this way.
 
 ## 4. G2: the acceptance report
 
-Write `openspec/changes/<change-name>/acceptance.md` (it is archived with the change and
-feeds the retro), show it, and stop. Save to the session scratchpad the gate command's
+Write `acceptance.md` in the change's folder (map: changes in progress); it is archived with
+the change and feeds the retro. Show it, and stop. Save to the session scratchpad the gate command's
 log, the `report` task's output, the reviewers' reports and your triage list. The
 `drafter` drafts from them the sections Gates, Reviews, Findings, Maker edits to watched paths and Team cost (its brief gives the design's estimate
 ranges and your cause for each KPI not met); you write Outcome, Demo, Decisions for you and Tier changes, and
@@ -525,7 +525,8 @@ a further request:
 1. Set every `proposed` ADR of this change to `accepted` (file and index), write each
    accepted register entry to the risk register (map: risk register) and apply each accepted
    change to an existing one, as the architect command says, and commit the change.
-2. Archive it (the archive guidance in `openspec/config.yaml` applies). Every item the
+2. Archive it (the archive guidance in the OpenSpec configuration (map: OpenSpec configuration)
+   applies). Every item the
    change closes gets a `commits` line with the full 40-character hash of the commit from
    step 1, preceded by any earlier commit of this change's work (made on the user's
    request before CLOSE): each backlog item moved to Done, each defect it fixed, each
@@ -554,8 +555,9 @@ Push only when asked. Then check which rituals are due (Rituals) and run them.
 
 ## 6. LEARN: the retro
 
-Due when 8 or more archived changes are not listed in `docs/team/.retro`. Run it as
-`.claude/skills/team-retro/SKILL.md` says; it ends with a grooming (section 7).
+Due when 8 or more archived changes are not listed in the retros-covered record
+(map: retros covered). Run it as `.claude/skills/team-retro/SKILL.md` says; it ends with a
+grooming (section 7).
 
 ## 7. GROOM: the backlog grooming
 

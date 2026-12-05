@@ -1,8 +1,8 @@
 """Track what the agent team costs, from the usage Claude Code records.
 
 ``harvest`` reads this repository's run transcripts (``~/.claude/projects/...``),
-prices every API response with ``docs/team/prices.json`` and merges one row per
-run and model into ``docs/team/agent-runs.csv``. Harvest at every acceptance
+prices every API response with ``prices.json`` and merges one row per
+run and model into the cost ledger ``agent-runs.csv``. Harvest at every acceptance
 report: Claude Code deletes old transcripts, the ledger keeps them.
 
 ``report`` sums the ledger per agent, model and effort, for one change
@@ -10,19 +10,20 @@ report: Claude Code deletes old transcripts, the ledger keeps them.
 UTC date on (``--since YYYY-MM-DD``; a run is dated by its last response).
 Figures are API list-price equivalents, not a bill.
 
-``harvest`` also merges one row per subagent run into ``docs/team/work-records.csv``:
+``harvest`` also merges one row per subagent run into ``work-records.csv``:
 the work record the agent ended its report with, and the files it wrote.
 ``work`` sums the runs per backlog item and agent (``--item B-nn`` keeps the runs
 naming that item): cost, tasks, findings and files.
 
-``harvest`` also writes the time records ``docs/team/agent-times.csv`` (one row per
-agent run: first to last transcript timestamp) and ``docs/team/lead-calls.csv`` (one
+``harvest`` also writes the time records ``agent-times.csv`` (one row per
+agent run: first to last transcript timestamp) and ``lead-calls.csv`` (one
 row per Lead Bash call of a known kind), for the analytics notebook, and rewrites
-``docs/team/defects.csv`` whole from the defect log ``qa/DEFECTS.md`` (id, severity,
-status and the change each defect escaped).
+``defects.csv`` whole from the defect log ``qa/DEFECTS.md`` (id, severity,
+status and the change each defect escaped). The map's ``run records`` and ``team folder``
+keys name the two record folders (read by ``team_lib/records.py``).
 
 ``kpis`` prints the KPI lines of one change for the acceptance report (targets in
-``docs/team/kpis.md``, estimate in ``PLAN.md``). G1 and G2 are ISO 8601 times with a zone;
+``kpis.md``, estimate in ``PLAN.md``). G1 and G2 are ISO 8601 times with a zone;
 G1 defaults to the change's first test engineer start, G2 to now.
 
 Usage:
@@ -41,24 +42,12 @@ import argparse
 import sys
 from pathlib import Path
 
-from agent_args import iso_date, read_g1_g2
+from agent_args import hidden_paths, iso_date, read_g1_g2
 from agent_kpis import kpis_action, read_defect_rows
 from team_lib import lead_measures, ledger, transcripts, work
 from team_lib.harvest import HarvestFiles, harvest
 
 ROOT = Path(__file__).resolve().parents[1]
-TEAM = ROOT / "docs" / "team"
-HIDDEN_PATHS = {  # the files the options name, for tests and for other homes of the records
-    "ledger": TEAM / "agent-runs.csv",
-    "records": TEAM / "work-records.csv",
-    "agent-times": TEAM / "agent-times.csv",
-    "lead-calls": TEAM / "lead-calls.csv",
-    "prices": TEAM / "prices.json",
-    "defects": TEAM / "defects.csv",
-    "defect-log": ROOT / "qa" / "DEFECTS.md",
-    "kpis": TEAM / "kpis.md",
-    "plan": ROOT / "PLAN.md",
-}
 
 
 def parse(argv: list[str]) -> argparse.Namespace:
@@ -73,7 +62,11 @@ def parse(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--g2", help="kpis: the time of G2 (default: now)")
     parser.add_argument("--repo", type=Path, default=ROOT, help=argparse.SUPPRESS)
     parser.add_argument("--home", type=Path, default=Path.home(), help=argparse.SUPPRESS)
-    for option, default in HIDDEN_PATHS.items():
+    try:
+        defaults = hidden_paths()
+    except ValueError as error:
+        parser.error(str(error))
+    for option, default in defaults.items():
         parser.add_argument(f"--{option}", type=Path, default=default, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     read_g1_g2(parser, args)

@@ -148,3 +148,4 @@ The test cannot see whether a target file states the practice, or whether a corr
 missed. The retro and G2 cover those.
 
 - Judged against QS-15 (the reusable team core, separate-team-core): the lessons record is a core record a copy carries with its entries.
+- Point 7's first item (which other team records a new project starts empty) is settled by ADR-38 (move-team-records).

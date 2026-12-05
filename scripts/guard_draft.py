@@ -18,7 +18,7 @@ from guard_shell import SHELL_OPERATORS, is_read_only_git
 DRAFT_MODES = ("draft-write", "draft-bash")
 DRAFT_ROOTS = ("openspec/changes",)
 DRAFT_EXCLUDED = ("openspec/changes/archive",)
-DRAFT_FILES = ("BACKLOG.md", "PLAN.md", "docs/team/estimates.md", "docs/team/retro-log.md")
+DRAFT_FILES = ("BACKLOG.md", "PLAN.md", "docs/team/estimates.md", "records/team/retro-log.md")
 DRAFT_COMMANDS = (
     "uv run python scripts/agent_costs.py with report, work, kpis or measures "
     "(never harvest), or openspec list, openspec show or openspec validate"
@@ -27,7 +27,7 @@ DRAFT_REASONS = {
     "draft-write": (
         "The drafter may only write files under openspec/changes/ (never "
         "openspec/changes/archive/), BACKLOG.md, PLAN.md, docs/team/estimates.md and "
-        "docs/team/retro-log.md."
+        "records/team/retro-log.md."
     ),
     "draft-bash": (
         f"The drafter may only run read-only git, {DRAFT_COMMANDS}, each with only its "

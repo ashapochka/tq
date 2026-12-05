@@ -73,3 +73,4 @@ rewritten.
 | [ADR-35](decisions/35-engine-level-2.md) | Level 2 of the workflow engine stays deferred: the Lead still starts every maker, and an engine that starts makers must meet four conditions recorded here | accepted | 2026-12-04 |
 | [ADR-36](decisions/36-opt-in-test-sets.md) | A plain gate run stays full; `--changed` runs only the test sets the working tree's changes select, for the makers and `green`; VERIFY and `fixes` run the full gate | accepted | 2026-12-05 |
 | [ADR-37](decisions/37-one-repository-map.md) | The repository map is the one place that says where things live; agents read it by named keys | accepted | 2026-12-05 |
+| [ADR-38](decisions/38-team-core-copy.md) | A copy of the team core carries its formats, its lessons and its estimates; the run records live apart in `records/team/` and a copy starts them empty | accepted | 2026-12-05 |

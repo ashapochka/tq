@@ -15,13 +15,21 @@ from support.structure_checks import structure_problems, tracked_paths
 
 # --- the checker can fail ------------------------------------------------------
 
-SAMPLE_TRACKED = ["README.md", "docs/team/profile.md", "docs/notes.md", "src/tq/cli.py"]
+SAMPLE_TRACKED = [
+    "README.md",
+    "docs/team/profile.md",
+    "docs/notes.md",
+    "records/team/retro-log.md",
+    "src/tq/cli.py",
+]
 SAMPLE_MAP = """# Structure
 ## Product
 - `README.md`: the user docs
 - `docs/`: documents
 - `docs/team/`: the team
 - `docs/notes.md`: notes
+- `records/`: the records
+- `records/team/`: the run records
 - `src/`: source
 - `src/tq/`: the package
 """
@@ -50,6 +58,13 @@ def test_an_undescribed_second_level_entry_is_found(tmp_path: Path) -> None:
     text = SAMPLE_MAP.replace("- `docs/team/`: the team\n", "")
     assert structure_problems(text, SAMPLE_TRACKED, sample_root(tmp_path)) == [
         "not described: docs/team"
+    ]
+
+
+def test_an_undescribed_entry_of_the_records_folder_is_found(tmp_path: Path) -> None:
+    text = SAMPLE_MAP.replace("- `records/team/`: the run records\n", "")
+    assert structure_problems(text, SAMPLE_TRACKED, sample_root(tmp_path)) == [
+        "not described: records/team"
     ]
 
 

@@ -14,6 +14,7 @@ import pytest
 import architecture_candidates as script
 from arch_lib import checks, decisions, source, triggers
 from support.git_repo import git
+from team_lib import records
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -366,10 +367,69 @@ def _adr(status: str) -> str:
     return f"# ADR-01 T\n- status: {status}\n- date: 2026-11-26\n- origin: initial exploration\n"
 
 
+def _map(run_records: str = "records/team/") -> str:
+    return (
+        "- `docs/team/` (key: team folder): carried records\n"
+        f"- `{run_records}` (key: run records): run records\n"
+    )
+
+
+def test_the_decisions_scan_reads_mentions_in_both_team_homes(tmp_path: Path) -> None:
+    write_tree(
+        tmp_path,
+        {
+            "STRUCTURE.md": _map(),
+            "docs/architecture/decisions/01-a.md": _adr("accepted"),
+            "docs/team/roster.md": "see ADR-77 here\n",
+            "records/team/retro-log.md": "and ADR-88 there\n",
+        },
+    )
+    lines = decisions.decision_lines(tmp_path)
+    assert "unresolved: docs/team/roster.md:1: ADR-77" in lines
+    assert "unresolved: records/team/retro-log.md:1: ADR-88" in lines
+
+
+def test_the_decisions_scan_reads_the_run_records_folder_of_the_scanned_map(
+    tmp_path: Path,
+) -> None:
+    write_tree(
+        tmp_path,
+        {
+            "STRUCTURE.md": _map("runs/"),
+            "docs/architecture/decisions/01-a.md": _adr("accepted"),
+            "runs/retro-log.md": "and ADR-88 there\n",
+            "records/team/old.md": "and ADR-99 there\n",
+        },
+    )
+    lines = decisions.decision_lines(tmp_path)
+    assert "unresolved: runs/retro-log.md:1: ADR-88" in lines
+    assert not any("ADR-99" in line for line in lines)
+
+
+def test_a_broken_map_ends_in_a_parser_error_not_a_traceback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    message = 'STRUCTURE.md: the key "run records" names no path'
+
+    def broken(*args: object, **kwargs: object) -> Path:
+        raise ValueError(message)
+
+    write_tree(tmp_path, {"docs/architecture/decisions/01-a.md": _adr("accepted")})
+    monkeypatch.setattr(records, "map_folder", broken)
+    monkeypatch.setattr("sys.argv", ["scripts/architecture_candidates.py"])
+    with pytest.raises(SystemExit) as exited:
+        script.main(["--root", str(tmp_path), "--no-git"])
+    assert exited.value.code == 2
+    err = capsys.readouterr().err
+    assert err.splitlines()[-1] == f"architecture_candidates.py: error: {message}"
+    assert "Traceback" not in err
+
+
 def test_decisions_report_counts_by_status_and_unresolved_references(tmp_path: Path) -> None:
     write_tree(
         tmp_path,
         {
+            "STRUCTURE.md": _map(),
             "docs/architecture/decisions/01-a.md": _adr("accepted"),
             "docs/architecture/decisions/02-b.md": _adr("accepted").replace("01", "02"),
             "docs/architecture/decisions/03-c.md": _adr("proposed").replace("01", "03"),

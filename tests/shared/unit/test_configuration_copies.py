@@ -33,6 +33,7 @@ VERSION_EXEMPT = (
     "openspec/changes/archive/",
     "BACKLOG.md",
     "docs/team/",
+    "records/team/",
     "qa/LOG.md",
     "qa/DEFECTS.md",
 )

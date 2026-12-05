@@ -11,7 +11,8 @@ from pathlib import Path
 from team_lib.repo_map import map_keys
 
 ENTRY = re.compile(r"^(?:  )?- `([^`]+)`")
-MAP_CITATION = re.compile(r"\((?:[^()]*[;,] )?map: ([^)]*)\)")
+PARENTHESIS = re.compile(r"\(([^()]*)\)")
+MAP_GROUP = re.compile(r"map: ([^;]*?)(?=;|, map:|$)")
 PROFILE_PATHS_WORDING = re.compile(r"profile(?:: |'s )Paths|docs/team/profile\.md` \(Paths")
 
 
@@ -75,7 +76,10 @@ def key_problems(text: str, root: Path) -> list[str]:
 def citation_problems(text: str, keys: set[str]) -> list[str]:
     """FT-2 for one core file: a ``(map: KEY)`` key not in ``keys``, and the old Paths wording."""
     problems: list[str] = []
-    for cited in MAP_CITATION.findall(text):
+    cited_groups = [
+        group for inside in PARENTHESIS.findall(text) for group in MAP_GROUP.findall(inside)
+    ]
+    for cited in cited_groups:
         problems += [
             f"cites the map key '{key}', which is not in the key table"
             for key in cited.split(", ")
@@ -86,6 +90,62 @@ def citation_problems(text: str, keys: set[str]) -> list[str]:
         for wording in PROFILE_PATHS_WORDING.findall(text)
     ]
     return problems
+
+
+BACKTICKED_TOKEN = re.compile(r"`([^`\n]+)`")
+ALWAYS_NAMEABLE = ("STRUCTURE.md", "docs/team/profile.md")
+RECORDS_WITH_ENTRIES = ("lessons record", "estimates record")
+
+
+def core_files(keys: dict[str, tuple[str, ...]], root: Path) -> list[Path]:
+    """The files under the ``team core`` key's paths (ADR-38): a file entry itself, a folder
+    entry's ``*.md`` and ``*.json`` files at any depth, sorted."""
+    found: set[Path] = set()
+    for path in keys.get("team core", ()):
+        entry = root / path
+        if entry.is_dir():
+            found.update(p for pattern in ("*.md", "*.json") for p in entry.rglob(pattern))
+        else:
+            found.add(entry)
+    return sorted(found)
+
+
+def _under(path: Path, entries: tuple[str, ...], root: Path) -> bool:
+    """Whether ``path`` is one of the ``entries`` or lies in a folder entry."""
+    return any(path == root / e or (root / e) in path.parents for e in entries)
+
+
+def path_checked(keys: dict[str, tuple[str, ...]], root: Path) -> list[Path]:
+    """The core files minus those under the records with entries (D6 b): their text is history."""
+    left_out = tuple(p for key in RECORDS_WITH_ENTRIES for p in keys.get(key, ()))
+    return [p for p in core_files(keys, root) if not _under(p, left_out, root)]
+
+
+def _matches(token: str, path: str) -> bool:
+    """A token equals a map path, or lies under it when the path is a folder (ends in ``/``)."""
+    return token == path or (path.endswith("/") and token.startswith(path))
+
+
+def core_path_problems(text: str, name: str, keys: dict[str, tuple[str, ...]]) -> list[str]:
+    """FT-5 for one core file: a backticked path the map has a key for must be cited by key."""
+    core_paths = keys.get("team core", ())
+    problems: list[str] = []
+    for token in BACKTICKED_TOKEN.findall(text):
+        if "/" not in token:
+            continue
+        if token in ALWAYS_NAMEABLE or any(_matches(token, p) for p in core_paths):
+            continue
+        for key, paths in keys.items():
+            if any(_matches(token, p) for p in paths):
+                problems.append(f'{name}: names {token}, the map\'s "{key}"; cite the key')
+                break
+    return problems
+
+
+def names_run_records(text: str, run_records: str) -> bool:
+    """FT-4: whether a text names the run records folder literally (the map's ``run records``
+    path) instead of citing its key."""
+    return run_records in text
 
 
 def entry_paths(text: str) -> set[str]:

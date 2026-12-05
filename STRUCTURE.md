@@ -51,7 +51,7 @@ than the map describes, and may have no description. Each path has one entry.
 | QA charters and corner-case classes | one | the charters and the classes of corner case |
 | QA areas | one | the scenario tags (areas) |
 | QA scratch space | one | the QA engineer's scratch space |
-| team folder | one | the team's folder |
+| team folder | one | the team's folder, where the scripts read the carried records (ADR-38) |
 | estimates record | one | the estimates and their actuals |
 | retro log | one | the retros' log |
 | KPI record | one | the KPIs, their targets and each role's time box (B-117) |
@@ -60,6 +60,13 @@ than the map describes, and may have no description. Each path has one entry.
 | work records | one | what each agent run did, per backlog item, harvested |
 | time records | many | harvested agent and Lead-call times |
 | suite times | many | the suites' times, measured at retros |
+| run records | one | the folder of the run records, which the scripts read from here; a copy starts it empty (ADR-38) |
+| retros covered | one | the archives the retros covered |
+| retro material | one | each retro's own material, such as R-07's charts |
+| team core | many | the files and folders a copy of the core carries (ADR-38) |
+| lessons record | one | what the team learned, and why (ADR-20) |
+| OpenSpec configuration | one | the OpenSpec schema, project context and per-artifact rules |
+| team docs test | one | the test that keeps the roster equal to the agent files and checks the team records' formats |
 | notebooks | one | the Lead's notebooks, outside every maker's lane (ADR-33) |
 | notebook test fixtures | many | the fixtures of the notebooks' tests |
 | kernel tests | many | the notebook tests; their rows in the test times record are the notebooks' cost to the gate (ADR-33); one entry per file |
@@ -83,14 +90,14 @@ roles are agents listed in `docs/team/roster.md`.
 | Defects | `qa/DEFECTS.md` | the QA engineer; the Lead adds `deferred: B-nn` or `fixing: <change>` to every outstanding defect at triage (B-36), and `escaped` to every new one (B-117) |
 | QA scenarios | `qa/scenarios/*.md` | the QA engineer |
 | QA runs | `qa/LOG.md` | the QA engineer |
-| Agent runs and their cost | `docs/team/agent-runs.csv` | `scripts/agent_costs.py harvest` |
-| What each agent run did, per backlog item | `docs/team/work-records.csv` (from each run's work record and its tool calls) | `scripts/agent_costs.py harvest` |
-| How long each agent run and each Lead gate, QA and check command took | `docs/team/agent-times.csv`, `docs/team/lead-calls.csv` (from the session transcripts) | `scripts/agent_costs.py harvest` |
-| Which change each defect got past, for the KPIs | `docs/team/defects.csv` (from `qa/DEFECTS.md`) | `scripts/agent_costs.py harvest` |
+| Agent runs and their cost | `records/team/agent-runs.csv` | `scripts/agent_costs.py harvest` |
+| What each agent run did, per backlog item | `records/team/work-records.csv` (from each run's work record and its tool calls) | `scripts/agent_costs.py harvest` |
+| How long each agent run and each Lead gate, QA and check command took | `records/team/agent-times.csv`, `records/team/lead-calls.csv` (from the session transcripts) | `scripts/agent_costs.py harvest` |
+| Which change each defect got past, for the KPIs | `records/team/defects.csv` (from `qa/DEFECTS.md`) | `scripts/agent_costs.py harvest` |
 | The team's KPIs, their targets and each role's time box | `docs/team/kpis.md` (B-117) | the Lead (targets and boxes at retros) |
-| How long each test and each QA scenario takes, run alone | `docs/team/test-times.csv`, `docs/team/qa-times.csv` | `scripts/suite_times.py`, at retros |
+| How long each test and each QA scenario takes, run alone | `records/team/test-times.csv`, `records/team/qa-times.csv` | `scripts/suite_times.py`, at retros |
 | The team's analytics: charts of the records above | `notebooks/team-analytics.ipynb`, committed with its outputs (ADR-33) | `scripts/run_notebooks.py`, at retros |
-| Retros and tier changes | `docs/team/retro-log.md`, with `docs/team/.retro` | the Lead |
+| Retros and tier changes | `records/team/retro-log.md`, with `records/team/.retro` | the Lead |
 | Who does what, tiers | `docs/team/roster.md` | the Lead (retro rules) |
 | What the team learned, and why | `docs/team/lessons.md` | the Lead (retro, CLOSE; ADR-20) |
 | Estimated and actual size, cost and time per change | `docs/team/estimates.md` | the Lead (estimate at PROPOSE, row at CLOSE) |
@@ -114,7 +121,7 @@ roles are agents listed in `docs/team/roster.md`.
 ## Behavior and changes (OpenSpec)
 
 - `openspec/`: the specs and changes, managed with the `openspec` command.
-- `openspec/config.yaml`: the OpenSpec schema, the project context, and per-artifact rules.
+- `openspec/config.yaml` (key: OpenSpec configuration): the OpenSpec schema, the project context, and per-artifact rules.
 - `openspec/specs/` (key: specs): one folder per capability, each with `openspec/specs/<capability>/spec.md`, the contract for `tq`'s behavior. Every scenario has a Gherkin scenario of the same name.
 - `openspec/changes/` (keys: draft files, changes in progress): changes in progress, one folder each; the finished ones are in the archive below.
   - `openspec/changes/archive/` (key: archived changes): every finished change; those archived since the lifecycle (ADR-15) also hold their acceptance report.
@@ -148,7 +155,7 @@ roles are agents listed in `docs/team/roster.md`.
 - `tests/product/`: the tests of the `tq` package, in all three layers.
 - `tests/tooling/`: the unit tests of the scripts.
 - `tests/records/`: the doc tests that keep the team files, the backlog, the plan and this map honest.
-  - `tests/records/unit/test_team_docs.py` (key: watched at G2)
+  - `tests/records/unit/test_team_docs.py` (keys: watched at G2, team docs test)
   - `tests/records/unit/test_team_profile.py` (key: watched at G2)
   - `tests/records/unit/test_arch_docs.py` (key: watched at G2)
   - `tests/records/unit/test_backlog.py` (key: watched at G2)
@@ -230,33 +237,38 @@ roles are agents listed in `docs/team/roster.md`.
 ## Team (agents and process)
 
 - `.claude/`: the Claude Code project setup.
-- `.claude/agents/`: the agent definitions: code reviewer, spec reviewer, solution architect, stack evaluator, QA engineer, test engineer, software engineer, devops engineer, drafter, UX reviewer, prompt auditor (the reusable core, ADR-17). The four makers write in their own lanes: the test engineer `tests/`, the software engineer `src/tq/`, the devops engineer `scripts/` except the guard scripts plus `pyproject.toml` and `uv.lock`, the drafter `openspec/changes/` except the archive, and the backlog, plan, estimates and retro-log files (ADR-19, ADR-31, ADR-34).
-- `.claude/skills/`: shared procedures, one folder with a SKILL.md file each; `.claude/skills/change-lifecycle/` is the team's process (ADR-15, ADR-19).
+- `.claude/agents/` (key: team core): the agent definitions: code reviewer, spec reviewer, solution architect, stack evaluator, QA engineer, test engineer, software engineer, devops engineer, drafter, UX reviewer, prompt auditor (the reusable core, ADR-17). The four makers write in their own lanes: the test engineer `tests/`, the software engineer `src/tq/`, the devops engineer `scripts/` except the guard scripts plus `pyproject.toml` and `uv.lock`, the drafter `openspec/changes/` except the archive, and the backlog, plan, estimates and retro-log files (ADR-19, ADR-31, ADR-34).
+- `.claude/skills/` (key: team core): shared procedures, one folder with a SKILL.md file each; `.claude/skills/change-lifecycle/` is the team's process (ADR-15, ADR-19).
 - `.claude/commands/`: slash commands that start agents: /architect, /deliver, /qa, /spec-review and /stack.
 - `.claude/rules/` (key: conventions): conventions that load when matching files are touched.
   - `.claude/rules/testing.md` (key: testing conventions)
   - `.claude/rules/openspec.md` (key: spec-authoring rules)
   - `.claude/rules/adr.md` (key: decision format)
 - `.claude/settings.json`: project settings: the notifier's two hooks (`Notification` sends a notice, `PostToolUse` marks activity for the watchdog) and the rule that denies the agents reading or editing the notifier's secret file (ADR-29). The real-data hook is gone (L-47).
-- `docs/team/` (key: team folder): the team's records.
+- `docs/team/` (key: team folder): the team's profile, formats and the records a copy of the core carries with their entries (ADR-38); the run records are in `records/team/`.
   - `docs/team/profile.md`: project facts.
-  - `docs/team/roster.md`: roles, RASI, tiers, guardrails.
-  - `docs/team/agent-runs.csv` (key: cost ledger): the cost ledger.
-  - `docs/team/work-records.csv` (key: work records): the work records.
-  - `docs/team/prices.json`: list prices.
-  - `docs/team/retro-log.md` (keys: draft files, retro log): the retros' log.
-  - `docs/team/.retro`: the archives the retros covered.
-  - `docs/team/lessons.md`: what the team learned (ADR-20).
-  - `docs/team/estimates.md` (keys: draft files, estimates record): estimated and actual size, cost and time per change.
-  - `docs/team/kpis.md` (key: KPI record): the KPIs, their targets and each role's time box (B-117).
-  - `docs/team/defects.csv` (key: defects record): the defects harvested from the defect log, for the KPIs.
-  - `docs/team/agent-times.csv` (key: time records): the agent run times (a time record).
-  - `docs/team/lead-calls.csv` (key: time records): the Lead's gate, QA and check command times (a time record).
-  - `docs/team/test-times.csv` (key: suite times): how long each test takes, run alone (a suite time).
-  - `docs/team/qa-times.csv` (key: suite times): how long each QA scenario takes, run alone (a suite time).
-  - `docs/team/retro/`: each retro's own material, such as R-07's charts.
+  - `docs/team/roster.md` (key: team core): roles, RASI, tiers, guardrails.
+  - `docs/team/prices.json` (key: team core): list prices.
+  - `docs/team/lessons.md` (keys: team core, lessons record): what the team learned (ADR-20).
+  - `docs/team/estimates.md` (keys: team core, draft files, estimates record): estimated and actual size, cost and time per change.
+  - `docs/team/kpis.md` (keys: team core, KPI record): the KPIs, their targets and each role's time box (B-117).
 - `notebooks/` (keys: user-visible text, notebooks): the team's analytics as an executable Jupyter notebook, `notebooks/team-analytics.ipynb` (KPIs and outliers, costs, work, estimates, team time, suite time), committed with its outputs and refreshed at each retro; `notebooks/README.md` says how to open and refresh it (ADR-33). The Lead's; outside every maker's lane.
 - `CLAUDE.md` (key: project instructions): the project instructions every session reads: gates, workflow, safety, lessons.
+
+## Run records
+
+- `records/`: records the team's runs write; a copy of the team core starts them empty (ADR-38).
+- `records/team/` (key: run records): the team's run records, written by harvests, retros and timing runs.
+  - `records/team/agent-runs.csv` (key: cost ledger): the cost ledger.
+  - `records/team/work-records.csv` (key: work records): the work records.
+  - `records/team/agent-times.csv` (key: time records): the agent run times (a time record).
+  - `records/team/lead-calls.csv` (key: time records): the Lead's gate, QA and check command times (a time record).
+  - `records/team/defects.csv` (key: defects record): the defects harvested from the defect log, for the KPIs.
+  - `records/team/test-times.csv` (key: suite times): how long each test takes, run alone (a suite time).
+  - `records/team/qa-times.csv` (key: suite times): how long each QA scenario takes, run alone (a suite time).
+  - `records/team/retro-log.md` (keys: draft files, retro log): the retros' log.
+  - `records/team/.retro` (key: retros covered): the archives the retros covered.
+  - `records/team/retro/` (key: retro material): each retro's own material, such as R-07's charts.
 
 ## Tooling
 
@@ -269,7 +281,7 @@ roles are agents listed in `docs/team/roster.md`.
 - `scripts/review_diff.py` (key: watched at G2): writes a change's diff for the reviewers, and later only the diff since that review; with `--with-changes`, also the change folders (the Lead's review of a drafter run, ADR-34).
 - `scripts/review_notebook.py` (key: watched at G2): a notebook's text for the review diff: its cells' sources, each output as one line and each image as a size, never the image itself (B-127).
 - `scripts/agent_costs.py` (key: watched at G2): harvests agent runs into the cost ledger, the work records and the time records, copies the defect log into the defects record, and reports costs, work per backlog item and one change's KPIs.
-- `scripts/agent_args.py` (key: watched at G2): the date and time arguments of `scripts/agent_costs.py`.
+- `scripts/agent_args.py` (key: watched at G2): the date and time arguments of `scripts/agent_costs.py`, and the default record paths of its hidden options.
 - `scripts/agent_kpis.py` (key: watched at G2): the `kpis` action of `scripts/agent_costs.py`, and the defect log read for the harvest.
 - `scripts/team_lib/` (key: watched at G2): the team tools' library, standard library only (ADR-33): transcripts (and the transcripts harvest does not read, for its warnings), prices, ledger, work records with their grammar and report cells, the harvest, the time records, the records folder, the estimates record, the notebook's chart data (analysis, time analysis), the KPIs (the KPI record's reader, the measures, the outliers and one change's lines; `scripts/team_lib/kpis.py` is the module callers import), the Lead's transcript measures (`scripts/team_lib/lead_measures.py` for the `measures` report, and `scripts/team_lib/lead_work.py` for one transcript line and the background work), and the shared CSV file helper.
   - `scripts/team_lib/__init__.py` (keys: check scripts, watched at G2): the package's marker; a check input, since importing the map reader runs it.

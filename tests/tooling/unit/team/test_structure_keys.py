@@ -7,7 +7,16 @@ The checks are in ``tests/support/map_key_checks.py`` and call the reader
 
 from pathlib import Path
 
-from support.map_key_checks import citation_problems, entry_paths, key_problems, key_table
+from support.map_key_checks import (
+    citation_problems,
+    core_files,
+    core_path_problems,
+    entry_paths,
+    key_problems,
+    key_table,
+    names_run_records,
+    path_checked,
+)
 
 SAMPLE_MAP = """# Structure
 
@@ -160,3 +169,119 @@ def test_a_citation_after_a_semicolon_or_comma_is_checked() -> None:
         expected = ["cites the map key 'ghost', which is not in the key table"]
         assert citation_problems(text, KEYS) == expected
     assert citation_problems("(profile: Gates; map: source)", KEYS) == []
+
+
+def test_every_map_group_of_one_parenthesis_is_checked() -> None:
+    # Mutation: read only the last group in MAP_GROUP's use (findall(inside)[-1:]).
+    problems = citation_problems("(map: no such key; never x, map: tests)", KEYS)
+    assert problems == ["cites the map key 'no such key', which is not in the key table"]
+
+
+# --- the core files and D6 b (ADR-38 rule 6) -------------------------------------------
+
+PATH_KEYS = {
+    "scripts": ("scripts/",),
+    "changes in progress": ("openspec/changes/",),
+    "retros covered": ("records/team/.retro",),
+    "team core": (".claude/agents/", "docs/team/roster.md"),
+}
+
+
+def names(token: str, key: str) -> str:
+    return f'core: names {token}, the map\'s "{key}"; cite the key'
+
+
+def test_a_token_equal_to_a_keys_path_is_found() -> None:
+    text = "Read `records/team/.retro` first."
+    assert core_path_problems(text, "core", PATH_KEYS) == [
+        names("records/team/.retro", "retros covered")
+    ]
+
+
+def test_a_token_under_a_folder_keys_path_is_found() -> None:
+    text = "See `openspec/changes/x/tasks.md` and `scripts/a.py`."
+    assert core_path_problems(text, "core", PATH_KEYS) == [
+        names("openspec/changes/x/tasks.md", "changes in progress"),
+        names("scripts/a.py", "scripts"),
+    ]
+
+
+def test_a_token_under_a_team_core_path_passes() -> None:
+    text = "See `.claude/agents/a.md` and `docs/team/roster.md`."
+    assert core_path_problems(text, "core", PATH_KEYS) == []
+
+
+def test_the_map_and_the_profile_may_be_named() -> None:
+    keys = PATH_KEYS | {"map": ("STRUCTURE.md",), "profile": ("docs/team/profile.md",)}
+    assert core_path_problems("`STRUCTURE.md` and `docs/team/profile.md`", "core", keys) == []
+
+
+def test_a_token_that_goes_past_a_file_keys_path_is_not_that_key() -> None:
+    assert core_path_problems("`records/team/.retrox`", "core", PATH_KEYS) == []
+
+
+def test_a_token_matching_two_keys_gives_one_message_naming_the_first() -> None:
+    keys = {"retro material": ("records/team/",), "retros covered": ("records/team/.retro",)}
+    assert core_path_problems("`records/team/.retro`", "core", keys) == [
+        names("records/team/.retro", "retro material")
+    ]
+
+
+def test_a_token_without_a_slash_or_not_in_the_map_is_ignored() -> None:
+    text = "`scripts` and `.retro` and `docs/elsewhere/x.md` and plain scripts/a.py"
+    assert core_path_problems(text, "core", PATH_KEYS) == []
+
+
+def test_a_sample_agent_text_with_a_literal_retro_path_fails() -> None:
+    agent = "---\nname: x\n---\nThe retro reads `records/team/.retro`."
+    assert core_path_problems(agent, "agent x", PATH_KEYS) != []
+
+
+def test_a_text_naming_the_run_records_folder_is_found() -> None:
+    assert names_run_records("It reads records/team/x.csv.", "records/team/")
+    assert not names_run_records("It reads the run records folder.", "records/team/")
+
+
+def make_core(tmp_path: Path) -> dict[str, tuple[str, ...]]:
+    for name in (
+        ".claude/agents/a.md",
+        ".claude/agents/sub/b.json",
+        ".claude/agents/c.txt",
+        "docs/team/roster.md",
+        "docs/team/lessons.md",
+        "docs/team/estimates.md",
+    ):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text("x", encoding="utf-8")
+    return {
+        "team core": (
+            ".claude/agents/",
+            "docs/team/roster.md",
+            "docs/team/lessons.md",
+            "docs/team/estimates.md",
+        ),
+        "lessons record": ("docs/team/lessons.md",),
+        "estimates record": ("docs/team/estimates.md",),
+    }
+
+
+def test_core_files_are_the_entries_files_and_the_folders_md_and_json_sorted(
+    tmp_path: Path,
+) -> None:
+    keys = make_core(tmp_path)
+    assert core_files(keys, tmp_path) == [
+        tmp_path / ".claude/agents/a.md",
+        tmp_path / ".claude/agents/sub/b.json",
+        tmp_path / "docs/team/estimates.md",
+        tmp_path / "docs/team/lessons.md",
+        tmp_path / "docs/team/roster.md",
+    ]
+
+
+def test_path_checked_leaves_out_the_records_with_entries(tmp_path: Path) -> None:
+    keys = make_core(tmp_path)
+    assert path_checked(keys, tmp_path) == [
+        tmp_path / ".claude/agents/a.md",
+        tmp_path / ".claude/agents/sub/b.json",
+        tmp_path / "docs/team/roster.md",
+    ]

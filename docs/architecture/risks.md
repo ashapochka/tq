@@ -423,3 +423,14 @@ says `without a commit` in its mitigation and needs no commits line.
 - owner: solution architect
 - review: when a G2 report lists no watched edit for a change that touched a check or guard script, or when the tag grammar changes
 - links: ADR-37, ADR-17, ADR-31, QS-09, B-45
+
+## RK-38 A copy's carried estimates rows count in the new project's first KPI windows
+- status: open
+- likelihood: medium
+- impact: low
+- since: 2026-12-05, move-team-records
+- statement: If a copy carries the estimates record's rows and nothing marks where they end, then the new project's turnaround and cost KPIs and its PROPOSE estimates draw on another product's changes for its first windows, against QS-09 and QS-10 for the user who steers by them.
+- mitigation: reduce: ADR-38 rule 8 defers the boundary to the copy script, built at the first real copy; until then the adopting project's first retro reviews the carried rows with the lessons (ADR-20 point 6)
+- owner: solution architect
+- review: at the first real copy of the team core
+- links: QS-09, QS-10, QS-15, ADR-38, ADR-20, B-45
