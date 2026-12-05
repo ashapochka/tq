@@ -5,13 +5,12 @@ Six modes, routed here by ``claude_guard.decide``, two for each maker:
 * ``test-write``, ``code-write``, ``ops-write``: the Write and Edit of the test engineer
   (under ``tests/``), the software engineer (under ``src/tq/``) and the devops engineer
   (under ``scripts/`` except the guard scripts, plus ``pyproject.toml`` and ``uv.lock``).
-* ``test-bash``, ``code-bash``, ``ops-bash``: each maker's Bash. Only the gates, each with
-  an allow-list of reading options (selection, verbosity, reporting to the terminal), the
-  gate command with no options, read-only ``git``, and moves, deletes and ruff's fixes and
-  formatting on paths inside the maker's own lane (``guard_moves.path_in_lane``), without
-  shell operators; or one read-only search (``guard_search``, L-41). The devops engineer
-  also has its own commands (``guard_ops``). Any other option is denied, whatever its
-  spelling.
+* ``test-bash``, ``code-bash``, ``ops-bash``: each maker's Bash. Only the gates, each with an
+  allow-list of reading options (selection, verbosity, reporting to the terminal), the gate
+  command plain or with ``--changed`` (ADR-36), read-only ``git``, and moves, deletes and
+  ruff's fixes and formatting on paths inside the maker's own lane (``path_in_lane``), without
+  shell operators; or one read-only search (``guard_search``, L-41). The devops engineer also
+  has its own commands (``guard_ops``). Any other option is denied, whatever its spelling.
 
 The roots are written here, not read from the profile, which grants no write path (ADR-17);
 a unit test checks that they equal its paths. These hooks catch accidents; pytest runs the
@@ -49,6 +48,7 @@ LANES: dict[str, tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]] = {
     "ops": (OPS_ROOTS, PROTECTED_SCRIPTS, OPS_FILES),
 }
 GATE_COMMAND = ("uv", "run", "python", "scripts/run_gates.py")
+GATE_COMMANDS = (GATE_COMMAND, (*GATE_COMMAND, "--changed"))
 _BASH = (
     "may only run the gates with their reading options (uv run pytest with "
     "-q, -v, -x, -s, -l, -k, -m, -r..., --tb=, --maxfail=, --durations=, --cov, --no-cov, "
@@ -57,7 +57,8 @@ _BASH = (
     "uv run ruff format --check or --diff; "
     "uv run mypy; uv run ruff check --fix or uv run ruff format on paths inside the lane; "
     "uv run python scripts/check_traceability.py --all or --change), "
-    "uv run python scripts/run_gates.py with no options, read-only git, and git mv, "
+    "uv run python scripts/run_gates.py with no options, "
+    "uv run python scripts/run_gates.py --changed (ADR-36), read-only git, and git mv, "
     "git rm (-q, -r, -f, --) or rm (no options) on paths inside "
 )
 _PLAIN = f", as one plain command without shell operators; or {SEARCH_REASON}."
@@ -97,10 +98,7 @@ _GATES: dict[tuple[str, ...], tuple[frozenset[str], tuple[str, ...]]] = {
         frozenset(_PYTEST_FLAGS | {"--co", "--collect-only", "--lf", "--ff", "--dist=loadfile"}),
         ("-r", "--tb=", "--maxfail=", "--durations=", "--numprocesses="),
     ),
-    _CHECK: (
-        frozenset({"--no-cache", "--statistics", "--show-fixes"}),
-        ("--output-format=",),
-    ),
+    _CHECK: (frozenset({"--no-cache", "--statistics", "--show-fixes"}), ("--output-format=",)),
     _FORMAT: (frozenset({"--check", "--diff", "--no-cache"}), ()),
     ("uv", "run", "mypy"): (frozenset(), ()),
     ("uv", "run", "python", "scripts/check_traceability.py"): (
@@ -163,7 +161,7 @@ def _command_allowed(
         words = shlex.split(command)
     except ValueError:
         return False
-    if tuple(words) == GATE_COMMAND or (ops and ops_command_allowed(words)):
+    if tuple(words) in GATE_COMMANDS or (ops and ops_command_allowed(words)):
         return True
     lane = (project, roots, protected)
     if move_allowed(words, *lane) or _ruff_writes_in_lane(words, *lane):

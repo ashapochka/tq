@@ -53,17 +53,22 @@ follow it.
    existing file in few edits, each covering a whole function or block.
 3. Run `uv run ruff format --no-cache <your files>` and
    `uv run ruff check --fix --no-cache <your files>` (the hook allows both on files inside
-   your lane only), then the gate command (profile: Scripts) once. It runs every gate and
-   prints one line each; read a gate's log only when it fails. Each must pass, including
-   the coverage floor. Close a gap by removing code that no test, scenario or
-   project rule needs, never by an exclusion. Code that specified behavior needs stays:
-   report its lines as needing a test.
+   your lane only), then the gate command with `--changed` (profile: Scripts) once: its
+   pytest runs only the test sets the working tree's changes select, and the Lead runs the
+   full gate at VERIFY (ADR-36). It runs every gate and prints one line each; read a
+   gate's log only when it fails. Each must pass, including the coverage floor. When the
+   coverage floor is the only failure, run the gate command with no options once: if that
+   run passes, remove and add nothing, and list the uncovered lines under "Disputes and
+   gaps" as a narrowed-run coverage gap (ADR-36). Otherwise close a gap by removing code
+   that no test, scenario or project rule needs, never by an exclusion. Code that
+   specified behavior needs stays: report its lines as needing a test.
 4. Tidy under green: names, duplication, docstrings, size limits. Walk the correctness,
    error-path, contract, readability and rules sections of `review-checklist` over your
    own diff (`git diff`, and `git status` for new files) and fix what you find. Its tests
    and docs items belong to other lanes: list what you notice under "Disputes and gaps".
    You write no findings report beyond your Report. Run the two fixing commands of step 3
-   again, then rerun the gate command.
+   again, then rerun the gate command with `--changed`;
+   a failure there that is coverage only is handled as in step 3, with one more plain run.
 
 You may write only source files: a hook denies tests, scripts, specs, configuration and
 the build files (the scripts and the build files are the devops engineer's lane). The
@@ -74,7 +79,7 @@ changed any of them is void. A script or build-file change you think is needed g
 A hook limits your Bash to the gates (profile: Gates) with their reading options only:
 the test run with a selection (paths, test ids, `-k`, `-m`) and terminal options (`-q`,
 `-v`, `-x`, `-r...`, `--tb=`, `--cov`, `--no-cov`, `--lf`, and the gate's `--numprocesses=` and `--dist=loadfile`), the linter with `--no-cache` (and `--fix` on files in your lane),
-the formatter with `--check` (or without it, on files in your lane), the type checker, and the traceability check, plus
+the formatter with `--check` (or without it, on files in your lane), the type checker, the traceability check, and the gate command with no options or with `--changed` only, plus
 read-only `git` (`diff`, `log`, `show`, `status`), and one read-only search command: `grep`, `find` (without `-exec`, `-delete` or `-fprint`), `ls`, `cat`, `head`, `tail` (without `-f`) or `wc`, with every shell character of a pattern (`|`, `(`, `)`, `{`, `}`, `$`, `;`, `&`, `<`, `>`, a backtick, `"` or `\`) inside single quotes, as in `grep -rn 'def \|class' <folder>`. Any other option is denied. The dependency sync and dependency changes are the devops engineer's (report a need under "Disputes and gaps"); the spec validation is the Lead's. Run each command as one
 plain command from the project directory, with no pipes, redirects, `&&`, `;`, `$` or
 parentheses outside a search's single-quoted pattern: no `| tail`, no `2>&1`, no `cd`. The

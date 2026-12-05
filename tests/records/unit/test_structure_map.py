@@ -4,65 +4,14 @@ The map describes each top-level entry of the repository (tracked files and new 
 that are not ignored) and, inside the container folders, each second-level entry. A path
 counts as described when a line starts with ``- `<path>```; a trailing slash is ignored.
 Every backticked value anywhere in the map that looks like a path must exist.
-Like the other doc tests, the checker is tested on samples that break it first,
-then on the repository.
+The checker is in ``tests/support/structure_checks.py``. This file tests it on samples that
+break it; ``tests/shared/unit/test_structure_map_shared.py`` runs it on the repository.
 """
 
-import re
-import subprocess
 from pathlib import Path
 
 from support.git_repo import git
-from support.team_files import ROOT
-
-MAP = ROOT / "STRUCTURE.md"
-CONTAINERS = (".claude", "docs", "openspec", "qa", "scripts", "src", "tests")
-DESCRIBED = re.compile(r"^- `([^`]+)`")
-BACKTICKED = re.compile(r"`([^`\n]+)`")
-
-
-def described_paths(text: str) -> set[str]:
-    """The paths the map describes, without a trailing slash."""
-    found: set[str] = set()
-    for line in text.splitlines():
-        match = DESCRIBED.match(line)
-        if match:
-            found.add(match.group(1).rstrip("/"))
-    return found
-
-
-def named_paths(text: str) -> set[str]:
-    """Every backticked value that looks like a path: it has ``/`` or ``.`` and no
-    space, ``<``, ``*`` or ``~``. A trailing slash is ignored."""
-    found: set[str] = set()
-    for value in BACKTICKED.findall(text):
-        if ("/" in value or "." in value) and not re.search(r"[ <*~]", value):
-            found.add(value.rstrip("/"))
-    return found
-
-
-def required_paths(tracked: list[str]) -> set[str]:
-    """Every first component, and the second component inside a container folder."""
-    required: set[str] = set()
-    for path in tracked:
-        parts = path.split("/")
-        required.add(parts[0])
-        if parts[0] in CONTAINERS and len(parts) > 1:
-            required.add("/".join(parts[:2]))
-    return required
-
-
-def structure_problems(text: str, tracked: list[str], root: Path) -> list[str]:
-    """Required entries the map leaves out, and described paths that do not exist."""
-    described = described_paths(text)
-    problems = [f"not described: {path}" for path in sorted(required_paths(tracked) - described)]
-    problems += [
-        f"path does not exist: {path}"
-        for path in sorted(described | named_paths(text))
-        if not (root / path).exists()
-    ]
-    return problems
-
+from support.structure_checks import structure_problems, tracked_paths
 
 # --- the checker can fail ------------------------------------------------------
 
@@ -165,19 +114,7 @@ def test_a_value_with_a_wildcard_placeholder_or_space_is_not_a_path(tmp_path: Pa
     assert structure_problems(text, SAMPLE_TRACKED, sample_root(tmp_path)) == []
 
 
-# --- the repository ------------------------------------------------------------
-
-
-def tracked_paths(root: Path) -> list[str]:
-    """Tracked files plus new files that are not ignored, split on NUL."""
-    result = subprocess.run(
-        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
-        cwd=root,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return [path for path in result.stdout.split("\0") if path]
+# --- the file listing ----------------------------------------------------------
 
 
 def test_a_new_untracked_file_is_listed_and_an_ignored_one_is_not(tmp_path: Path) -> None:
@@ -187,8 +124,3 @@ def test_a_new_untracked_file_is_listed_and_an_ignored_one_is_not(tmp_path: Path
     (tmp_path / "probe_dir" / "x.txt").write_text("x", encoding="utf-8")
     (tmp_path / "skip.txt").write_text("x", encoding="utf-8")
     assert sorted(tracked_paths(tmp_path)) == [".gitignore", "probe_dir/x.txt"]
-
-
-def test_the_repository_map_is_complete_and_true() -> None:
-    text = MAP.read_text(encoding="utf-8")
-    assert structure_problems(text, tracked_paths(ROOT), ROOT) == []

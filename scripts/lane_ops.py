@@ -24,6 +24,7 @@ CHECK_INPUTS = (
     "scripts/flow_red.py",
     "scripts/flow_qa.py",
     "scripts/lane_ops.py",
+    "scripts/gate_sets.py",
     "pyproject.toml",
     "uv.lock",
 )

@@ -530,13 +530,6 @@ def test_main_prints_the_report_and_marks_with_a_flag(
     assert "marked 1 archives as audited" in capsys.readouterr().out
 
 
-def test_the_real_tree_has_no_forbidden_edges_and_every_section() -> None:
-    lines = script.report(ROOT, [], {}, ("", ""))
-    assert not [line for line in lines if line.startswith("FORBIDDEN")]
-    assert "## backend-errors-in-contracts" in lines
-    assert any(line.startswith("cli -> ") for line in lines)
-
-
 # --- gaps: subscripted bases, other decorators, section ends, skipped files ---
 
 

@@ -17,14 +17,13 @@ from qa_lib.clock_shim import OFFSET_VARIABLE, apply, shifted_datetime
 from qa_lib.explore import explore
 from qa_lib.files import install_clock_shim, install_tq
 from qa_lib.locations import SandboxError
-from qa_lib.model import Scenario, ScenarioError
+from qa_lib.model import ScenarioError
 from qa_lib.sandbox import build_env
-from qa_lib.selection import Areas, select
-from support.clock_reads import clock_reads
+from qa_lib.selection import Areas
+from support.qa_checks import unmapped_clock_readers
 from support.qa_fakes import fake_command, run_one, scenario
 
 REPO = Path(__file__).resolve().parents[4]
-SRC = REPO / "src" / "tq"
 SHIM = REPO / "scripts" / "qa_lib" / "clock_shim.py"
 PTH_LINE = "import os, qa_clock_shim; qa_clock_shim.apply(os.environ)"
 
@@ -312,27 +311,6 @@ def test_a_scenario_cannot_set_the_clock_with_env(offset_tq: Path, tmp_path: Pat
 # --- the fitness tests of ADR-28 --------------------------------------------------------------
 
 
-def unmapped_clock_readers(sources: dict[str, str], areas: Areas) -> list[str]:
-    """The paths in ``sources`` that read the wall clock and map to no slow area.
-
-    A probe scenario tagged with every slow area is picked by ``select`` only when the
-    path maps to one of them (a path no rule covers selects everything, so that counts as
-    unmapped).
-    """
-    probe = [Scenario("QA-900", "probe", list(areas.slow), "t.md", 1)]
-    unmapped = []
-    for path, source in sources.items():
-        if not clock_reads(source):
-            continue
-        picked = select([path], probe, areas)
-        mapped = picked.ids == ["QA-900"] and not any(
-            "is not in areas.json" in reason for reason in picked.reasons
-        )
-        if not mapped:
-            unmapped.append(path)
-    return unmapped
-
-
 SAMPLE_AREAS = Areas(
     {"src/tq/cli/**": ["real-clock"], "src/tq/other.py": ["add"], "src/tq/quiet.py": []},
     {},
@@ -359,31 +337,3 @@ def test_a_file_without_a_clock_read_needs_no_slow_area() -> None:
 def test_without_any_slow_area_every_clock_read_is_unmapped() -> None:
     areas = Areas({"src/tq/cli/**": ["real-clock"]}, {}, [], {})
     assert unmapped_clock_readers({"src/tq/cli/x.py": SAMPLE_READ}, areas) == ["src/tq/cli/x.py"]
-
-
-def test_every_clock_read_in_tq_is_a_now_call_the_shim_moves() -> None:
-    """Fitness test 1: the shim replaces ``datetime.datetime.now`` and nothing else."""
-    reads = {
-        str(p.relative_to(REPO)): clock_reads(p.read_text()) for p in sorted(SRC.rglob("*.py"))
-    }
-    other = {path: names for path, names in reads.items() if set(names) - {"now"}}
-    assert other == {}
-
-
-def test_every_module_of_tq_that_reads_the_clock_maps_to_a_slow_area() -> None:
-    """Fitness test 2: the slow set is selected by every file that reads the clock."""
-    areas = Areas.load(REPO / "qa" / "areas.json")
-    sources = {str(p.relative_to(REPO)): p.read_text() for p in sorted(SRC.rglob("*.py"))}
-    assert unmapped_clock_readers(sources, areas) == []
-
-
-def test_the_installed_tq_shows_a_task_as_overdue_after_the_clock_is_advanced(
-    tmp_path: Path,
-) -> None:
-    """Fitness test 3: the shim of a real install moves the clock ``tq`` reads."""
-    tq = install_tq(REPO, tmp_path / "install")
-    text = "$ tq add x --due +1m\n$ tq list\n@advance 62\n$ tq list\n"
-    lines = explore(scenario(text), tq, tmp_path / "work", 60)
-    first, second = [i for i, line in enumerate(lines) if line == "$ tq list"]
-    assert not any("(overdue)" in line for line in lines[first:second])
-    assert any("(overdue)" in line for line in lines[second:])

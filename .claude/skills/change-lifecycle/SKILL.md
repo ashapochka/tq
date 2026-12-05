@@ -40,7 +40,8 @@ no spec) placed in the plan's light-lane wave skips PROPOSE, G1, QA and the cost
 the test engineer writes the failing test, the fix is made in its lane (the devops
 engineer for scripts and build files, the software engineer for the source, or the Lead
 for the guard scripts) with BUILD steps 1, 3 and 4 for a maker's run (for the devops
-engineer, `--lane ops` and the `checks.sums` check of step 3), the gate command passes, one
+engineer, `--lane ops` and the `checks.sums` check of step 3), the gate command passes with
+no options (the full gate, ADR-36; step 3's `--changed` run does not count), one
 `code-reviewer` run reviews the diff, its findings are fixed by the findings policy, and the
 Lead commits it, moves its backlog item to Done with the commit and marks the plan row
 done. It needs no acceptance report; the commit message lists the fix, the gates, the
@@ -314,11 +315,18 @@ Per task group, in order:
    5). Then run the `green` task (`--lane ops` for the devops engineer): it checks
    the fingerprint (for the ops lane it also lists changed environment start-up files: match
    each with a sync or dependency change the run reported, and restore or escalate the
-   rest, ADR-31 rule 6), then runs the gate command (profile: Scripts), which runs every gate
-   (profile: Gates) and prints one line each with exact counts (L-17); with `--save-test`
-   it also saves the test lane for the next group's test engineer. With merged groups, a green run passes
-   when its group's red tests pass and every gate passes except the other merged groups'
-   red tests; the gate command must pass in full after the last of them.
+   rest, ADR-31 rule 6), then runs the gate command with `--changed` (profile: Scripts),
+   which runs every gate (profile: Gates), pytest only on the test sets the working tree's
+   changes select, and prints one line each with exact counts (L-17; ADR-36); a coverage
+   failure there that a plain gate run does not reproduce is not the maker's to chase
+   (ADR-36, Consequences): run the plain gate command before briefing a fix. If the plain run passes, the
+   group passes; when you gave `green` a `--save-test` folder, save the test lane yourself
+   into that folder with the fingerprint command (`save test <folder>`), since the task
+   stops before its save when a gate fails. With `--save-test` and every gate passing, the
+   task saves the test lane for the next group's test engineer itself.
+   With merged groups, a green run passes when its group's red tests pass and every gate
+   passes except the other merged groups' red tests; the last group's `green` run must pass
+   every gate with no exception (the full gate still runs at VERIFY).
 4. **A changed fingerprint voids the run.** Run the fingerprint command's restore: it
    deletes what the run added outside its lane, brings back
    the snapshot and checks again. Then rerun the maker. Do not restore with
@@ -352,8 +360,12 @@ passes.
 Run these, in parallel where they do not depend on each other:
 
 - **Code review.** Run the `verify` task (profile: Scripts, workflow tasks) with `<base>`
-  and a folder in the session scratchpad (the task creates it): in one call it writes the full diff and its
-  snapshot there with the review-diff command and runs the architecture candidates script.
+  and a folder in the session scratchpad (the task creates it): in one call it runs the full
+  gate command (the backstop for the narrowed runs of BUILD, ADR-36) and, when it passes,
+  writes the full diff and its snapshot there with the review-diff command and runs the
+  architecture candidates script. A gate that fails here goes to the maker of its lane
+  (BUILD step 5), then run the `verify` task again; start no reviewer and no QA pass until
+  it passes.
   `<base>` is the commit before the change's first commit, or `HEAD` if it has none. Start
   the `code-reviewer` agent with the change name, base, diff path, the paths of the change's
   proposal, delta specs and tasks, the design's path marked "sections by citation only",

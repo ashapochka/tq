@@ -61,7 +61,7 @@ rewritten.
 | [ADR-23](decisions/23-workflow-engine.md) | The workflow's scripted steps run as named tasks in one repository script; the Lead still starts the agents | accepted | 2026-11-28 |
 | [ADR-24](decisions/24-purge-from-bin.md) | Purge erases tasks in the bin for good, after a question or --yes; IDs are never reused and rm still moves to the bin | accepted | 2026-11-29 |
 | [ADR-25](decisions/25-command-texts-in-cli.md) | A command's own parser and texts may live in its `cli` module; texts shared by several commands stay in `render` | accepted | 2026-11-29 |
-| [ADR-26](decisions/26-parallel-full-gate.md) | The gate runs every test on parallel workers; every gate run is a full run, and area test sets never stand in for it | accepted | 2026-11-30 |
+| [ADR-26](decisions/26-parallel-full-gate.md) | The gate runs every test on parallel workers; every gate run is a full run, and area test sets never stand in for it | superseded | 2026-11-30 |
 | [ADR-27](decisions/27-notification-channel.md) | Notices to the phone go through a Telegram bot; healthchecks.io watches the machine; the secrets live in an owner-only file outside the repository | accepted | 2026-12-02 |
 | [ADR-28](decisions/28-qa-fake-clock.md) | The QA runner shifts its own install's wall clock with a standard-library shim; only scenarios about the real clock wait on it | accepted | 2026-12-02 |
 | [ADR-29](decisions/29-notices-and-watchdog.md) | Notices come from the Lead at each wait point and from a Claude Code hook; the watchdog lives and dies with the session and pings only while the team works unattended | accepted | 2026-12-02 |
@@ -71,3 +71,4 @@ rewritten.
 | [ADR-33](decisions/33-analytics-notebooks.md) | The team's analytics are Jupyter notebooks run by nbclient, with matplotlib PNG charts and cleaned outputs committed at retros | accepted | 2026-12-03 |
 | [ADR-34](decisions/34-drafter-lane.md) | A fourth maker, the drafter, writes the change folders and the team's planning records from content the Lead decides | accepted | 2026-12-03 |
 | [ADR-35](decisions/35-engine-level-2.md) | Level 2 of the workflow engine stays deferred: the Lead still starts every maker, and an engine that starts makers must meet four conditions recorded here | accepted | 2026-12-04 |
+| [ADR-36](decisions/36-opt-in-test-sets.md) | A plain gate run stays full; `--changed` runs only the test sets the working tree's changes select, for the makers and `green`; VERIFY and `fixes` run the full gate | accepted | 2026-12-05 |

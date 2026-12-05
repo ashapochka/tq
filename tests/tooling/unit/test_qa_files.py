@@ -15,9 +15,8 @@ from pathlib import Path
 
 import pytest
 
-from qa_lib.defects import Defect, blocking, parse_defects
+from qa_lib.defects import Defect, blocking
 from qa_lib.files import (
-    QA_BUSY_TIMEOUT_SECONDS,
     install_tq,
     load_scenarios,
     shorten_busy_timeout,
@@ -25,227 +24,15 @@ from qa_lib.files import (
 from qa_lib.locations import SandboxError
 from qa_lib.model import Scenario, ScenarioError
 from qa_lib.selection import Areas, select
-from qa_lib.slow_set import slow_set_problems
-from support.commit_hashes import CommitExists, commits_problem, git_commit_exists
+from support.commit_hashes import CommitExists
+from support.qa_checks import (
+    SHORT_LINE,
+    check_defects,
+    check_log,
+    check_scenarios,
+    site_with_config,
+)
 from support.qa_fakes import fake_command
-from support.repo_files import tracked_files
-
-ROOT = Path(__file__).resolve().parents[3]
-QA = ROOT / "qa"
-SEVERITIES = {"crash", "wrong", "rough"}
-STATUSES = {"open", "fixed", "verified", "wontfix"}
-REQUIRED = ("severity", "status", "found", "repro", "expected", "actual", "scenario")
-LOG_HEADING = re.compile(r"^## (R-\d{2,}) (\d{4}-\d{2}-\d{2}) \| trigger: (.+) \| commit: (\S+)$")
-
-
-def check_defects(
-    defects: list[Defect],
-    scenarios: list[Scenario],
-    archived: list[str],
-    open_backlog: Mapping[str, str],
-    commit_exists: CommitExists = git_commit_exists,
-    in_progress: list[str] | None = None,
-) -> list[str]:
-    """List what is wrong with the defect log.
-
-    ``archived`` names the archived changes and ``in_progress`` the changes not yet archived:
-    a fix is recorded before its archive, but only an archived change's fix needs ``commits``.
-    """
-    by_id = {scenario.id: scenario for scenario in scenarios}
-    problems: list[str] = []
-    seen: set[str] = set()
-    for defect in defects:
-        if defect.id in seen:
-            problems.append(f"{defect.id}: duplicate ID")
-        seen.add(defect.id)
-        problems += _defect_problems(
-            defect, by_id, (archived, in_progress or []), open_backlog, commit_exists
-        )
-    return problems
-
-
-def _defect_problems(
-    defect: Defect,
-    scenarios: dict[str, Scenario],
-    changes: tuple[list[str], list[str]],
-    open_backlog: Mapping[str, str],
-    commit_exists: CommitExists,
-) -> list[str]:
-    archived, in_progress = changes
-    where = defect.id
-    problems = [f"{where}: missing '{key}'" for key in REQUIRED if not defect.fields.get(key)]
-    if defect.severity and defect.severity not in SEVERITIES:
-        problems.append(f"{where}: severity '{defect.severity}' is not one of {sorted(SEVERITIES)}")
-    if defect.status and defect.status not in STATUSES:
-        problems.append(f"{where}: status '{defect.status}' is not one of {sorted(STATUSES)}")
-    scenario = scenarios.get(defect.scenario)
-    if defect.scenario and scenario is None:
-        problems.append(f"{where}: scenario {defect.scenario} does not exist")
-    if scenario is not None:
-        problems += _known_problems(defect, scenario)
-    problems += _escaped_problems(defect, archived)
-    problems += _status_problems(defect, archived + in_progress)
-    problems += _commits_problems(defect, commit_exists, _is_archived(defect, archived))
-    problems += _link_problems(defect, archived, in_progress, open_backlog)
-    return problems
-
-
-FIRST_ESCAPED_DEFECT = 14
-
-
-def _escaped_problems(defect: Defect, archived: list[str]) -> list[str]:
-    """A defect from D-14 on says which archived change let it through, or 'none' (B-117)."""
-    number = re.fullmatch(r"D-(\d+)", defect.id)
-    if number is None or int(number.group(1)) < FIRST_ESCAPED_DEFECT:
-        return []
-    value = defect.fields.get("escaped")
-    if not value:
-        return [
-            f"{defect.id}: a defect from D-14 on needs 'escaped: <archived change>' or "
-            "'escaped: none' (B-117)"
-        ]
-    if value != "none" and not _names_change(value, archived):
-        return [f"{defect.id}: 'escaped' must name an archived change or 'none', not '{value}'"]
-    return []
-
-
-def _names_change(name: str, changes: list[str]) -> bool:
-    """Tell whether ``name`` is one of ``changes``, exactly or without its date prefix."""
-    return bool(name) and any(
-        c == name or re.fullmatch(r"\d{4}-\d{2}-\d{2}-" + re.escape(name), c) for c in changes
-    )
-
-
-def _link_problems(
-    defect: Defect, archived: list[str], in_progress: list[str], open_backlog: Mapping[str, str]
-) -> list[str]:
-    """Every outstanding defect names the work that will settle it (B-36)."""
-    where = defect.id
-    deferred = defect.fields.get("deferred")
-    fixing = defect.fields.get("fixing")
-    problems = []
-    if defect.status == "open":
-        if not deferred and not fixing:
-            problems.append(
-                f"{where}: an open defect needs 'deferred: B-nn' or "
-                "'fixing: <change in progress>' (B-36)"
-            )
-        if deferred and fixing:
-            problems.append(f"{where}: an open defect has 'deferred' or 'fixing', not both")
-        if fixing and not _names_change(fixing, in_progress):
-            problems.append(f"{where}: 'fixing' must name a change in progress, not '{fixing}'")
-    elif fixing:
-        problems.append(f"{where}: 'fixing' belongs on an open defect, not '{defect.status}'")
-    waits_for_qa = defect.status == "fixed" and _is_archived(defect, archived)
-    if waits_for_qa and not deferred:
-        problems.append(
-            f"{where}: a fixed defect of an archived change waits for QA and needs "
-            "'deferred: B-nn' (B-36)"
-        )
-    return problems + _deferred_problems(where, deferred, open_backlog)
-
-
-def _deferred_problems(
-    where: str, deferred: str | None, open_backlog: Mapping[str, str]
-) -> list[str]:
-    """``deferred`` names an open backlog item whose text mentions the defect."""
-    if not deferred:
-        return []
-    if deferred not in open_backlog:
-        return [f"{where}: 'deferred' must name an open backlog item, not '{deferred}'"]
-    if not re.search(rf"{re.escape(where)}(?!\d)", open_backlog[deferred]):
-        return [f"{where}: backlog item {deferred} does not mention {where}"]
-    return []
-
-
-def _status_problems(defect: Defect, archived: list[str]) -> list[str]:
-    """A fixed or verified defect names its archived change; a wontfix one says why."""
-    problems = []
-    if defect.status in ("fixed", "verified") and not _is_archived(defect, archived):
-        name = defect.fields.get("fixed-in", "")
-        problems.append(f"{defect.id}: 'fixed-in' must name an archived change, not '{name}'")
-    if defect.status == "wontfix" and not defect.fields.get("reason"):
-        problems.append(f"{defect.id}: a wontfix defect needs a 'reason'")
-    return problems
-
-
-def _is_archived(defect: Defect, archived: list[str]) -> bool:
-    """Tell whether the change named by ``fixed-in`` is archived."""
-    name = defect.fields.get("fixed-in", "")
-    return _names_change(name, archived)
-
-
-def _commits_problems(
-    defect: Defect, commit_exists: CommitExists, change_archived: bool
-) -> list[str]:
-    """Only a fixed or verified defect may have ``commits``; one of an archived change needs it."""
-    value = defect.fields.get("commits")
-    fixed = defect.status in ("fixed", "verified")
-    if value is None:
-        if fixed and change_archived:
-            return [f"{defect.id}: a defect fixed in an archived change needs 'commits' (L-30)"]
-        return []
-    if not fixed:
-        return [
-            f"{defect.id}: 'commits' belongs on a fixed or verified defect, not {defect.status!r}"
-        ]
-    problem = commits_problem(value, commit_exists)
-    return [f"{defect.id}: commits {problem}"] if problem else []
-
-
-def _known_problems(defect: Defect, scenario: Scenario) -> list[str]:
-    """An open or wontfix defect's scenario is tagged ``@known``; a fixed one is not."""
-    should_be_known = defect.status in ("open", "wontfix")
-    if should_be_known and scenario.known != defect.id:
-        return [f"{defect.id}: scenario {scenario.id} must carry '@known {defect.id}'"]
-    if not should_be_known and scenario.known is not None:
-        return [f"{defect.id}: scenario {scenario.id} still carries '@known {scenario.known}'"]
-    return []
-
-
-def check_scenarios(scenarios: list[Scenario], areas: Areas) -> list[str]:
-    """Every scenario has an origin and only known tags; every area has a scenario."""
-    known = _all_areas(areas)
-    problems = []
-    for scenario in scenarios:
-        if "origin" not in scenario.meta:
-            problems.append(f"{scenario.id}: missing '- origin: ...'")
-        problems += [
-            f"{scenario.id}: tag '{tag}' is not an area in areas.json"
-            for tag in scenario.tags
-            if tag not in known
-        ]
-    used = {tag for scenario in scenarios for tag in scenario.tags}
-    problems += [f"area '{area}' has no scenario" for area in sorted(known - used)]
-    return problems
-
-
-def _all_areas(areas: Areas) -> set[str]:
-    groups = [*areas.paths.values(), *areas.capabilities.values(), *areas.widen.values()]
-    return (
-        {tag for group in groups for tag in group}
-        | set(areas.always)
-        | {tag for tags in areas.widen for tag in [tags]}
-    )
-
-
-def check_log(text: str) -> list[str]:
-    """Run-log headings have the agreed shape, unique and ascending IDs."""
-    problems = []
-    last = 0
-    for line in text.splitlines():
-        if not line.startswith("## "):
-            continue
-        match = LOG_HEADING.match(line)
-        if match is None:
-            problems.append(f"bad run heading: {line!r}")
-            continue
-        number = int(match.group(1)[2:])
-        if number <= last:
-            problems.append(f"{match.group(1)}: run IDs must increase")
-        last = number
-    return problems
-
 
 # --- the checkers on samples ------------------------------------------------------------
 
@@ -542,92 +329,10 @@ def test_run_log_headings_must_have_the_agreed_shape_and_increase() -> None:
     assert check_log("# Run log\n\nNothing yet.\n") == []
 
 
-# --- the real files -------------------------------------------------------------------
-
-
-def archived_changes() -> list[str]:
-    """The archived changes."""
-    archive = ROOT / "openspec" / "changes" / "archive"
-    return [p.name for p in archive.iterdir() if p.is_dir()] if archive.is_dir() else []
-
-
-def changes_in_progress() -> list[str]:
-    """The changes not yet archived: a fix is recorded before its archive."""
-    changes = ROOT / "openspec" / "changes"
-    return [p.name for p in changes.iterdir() if p.is_dir() and p.name != "archive"]
-
-
-def open_backlog_items() -> dict[str, str]:
-    """Each open backlog item's ID and its whole block of text."""
-    text = (ROOT / "BACKLOG.md").read_text(encoding="utf-8")
-    open_part = text.split("## Open", 1)[1].split("## Done", 1)[0]
-    blocks = re.split(r"^(?=### B-\d+ )", open_part, flags=re.MULTILINE)
-    return {m[1]: block for block in blocks if (m := re.match(r"### (B-\d+) ", block))}
-
-
-@pytest.mark.parametrize("name", ["README.md", "charters.md", "areas.json", "DEFECTS.md", "LOG.md"])
-def test_the_qa_files_exist(name: str) -> None:
-    assert (QA / name).is_file(), f"qa/{name} is missing"
-
-
-def test_the_real_scenarios_and_areas_are_consistent() -> None:
-    scenarios = load_scenarios(QA)
-    assert scenarios, "qa/scenarios has no scenario yet"
-    assert check_scenarios(scenarios, Areas.load(QA / "areas.json")) == []
-
-
-def test_the_real_slow_set_has_no_problems() -> None:
-    """Boundary guard: passes today."""
-    assert slow_set_problems(load_scenarios(QA), Areas.load(QA / "areas.json")) == []
-
-
-def test_the_real_defect_log_is_consistent() -> None:
-    defects = parse_defects((QA / "DEFECTS.md").read_text(encoding="utf-8"))
-    problems = check_defects(
-        defects,
-        load_scenarios(QA),
-        archived_changes(),
-        open_backlog_items(),
-        in_progress=changes_in_progress(),
-    )
-    assert problems == []
-
-
-def spec_capabilities() -> list[str]:
-    """The capability folders of the specs and of every change in progress (not ``archive``)."""
-    folders = [ROOT / "openspec" / "specs"]
-    changes = ROOT / "openspec" / "changes"
-    folders += [p / "specs" for p in changes.iterdir() if p.is_dir() and p.name != "archive"]
-    return sorted(
-        {p.name for folder in folders if folder.is_dir() for p in folder.iterdir() if p.is_dir()}
-    )
-
-
-def test_every_tracked_file_is_covered_by_areas_json() -> None:
-    areas = Areas.load(QA / "areas.json")
-    uncovered = [
-        path
-        for path in tracked_files()
-        if any("is not in areas.json" in reason for reason in select([path], [], areas).reasons)
-    ]
-    assert not uncovered, "not covered by qa/areas.json:\n" + "\n".join(uncovered)
-
-
-def test_every_spec_capability_has_an_entry_in_areas_json() -> None:
-    areas = Areas.load(QA / "areas.json")
-    capabilities = spec_capabilities()
-    assert capabilities, "openspec/specs has no capability"
-    assert [name for name in capabilities if name not in areas.capabilities] == []
-
-
 def test_a_path_that_no_rule_covers_is_reported_by_the_coverage_check() -> None:
     areas = Areas({"src/**": ["add"]}, {}, ["smoke"], {})
     reasons = select(["PLAN.md"], [], areas).reasons
     assert any("PLAN.md is not in areas.json" in reason for reason in reasons)
-
-
-def test_the_real_run_log_is_consistent() -> None:
-    assert check_log((QA / "LOG.md").read_text(encoding="utf-8")) == []
 
 
 FILE_SCENARIO = "## {id} Title [x]\n$ tq list\n"
@@ -708,8 +413,6 @@ def test_install_tq_fails_when_uv_fails(tmp_path: Path, monkeypatch: pytest.Monk
 
 # --- the shortened busy timeout (ADR-32) ------------------------------------------------------
 
-SHIPPED_CONFIG = ROOT / "src" / "tq" / "config.toml"
-SHORT_LINE = "busy_timeout_seconds = 2  # shortened by the QA runner (qa/README.md)"
 CONFIG_UV = """\
 #!{python}
 import os
@@ -722,47 +425,6 @@ folder = Path(os.environ["UV_TOOL_DIR"]) / "tq" / "lib" / "python3.12" / "site-p
     "reminder_busy_timeout_seconds = 0.2   # reminder\\n"
 )
 """
-
-
-def site_with_config(tmp_path: Path, text: str | None) -> Path:
-    site = tmp_path / "site"
-    (site / "tq").mkdir(parents=True)
-    if text is not None:
-        (site / "tq" / "config.toml").write_text(text, encoding="utf-8")
-    return site
-
-
-def test_every_scenario_that_waits_for_the_busy_line_locks_longer_than_the_qa_timeout() -> None:
-    locks = [
-        command.lock_seconds
-        for scenario in load_scenarios(QA)
-        for command in scenario.commands
-        if command.lock_seconds is not None
-        and any("is busy" in line for line in command.expected_err)
-    ]
-    assert locks
-    assert [seconds for seconds in locks if seconds <= QA_BUSY_TIMEOUT_SECONDS] == []
-
-
-def test_the_qa_readme_names_the_qa_busy_timeout() -> None:
-    text = (QA / "README.md").read_text(encoding="utf-8")
-    assert f"busy_timeout_seconds = {QA_BUSY_TIMEOUT_SECONDS}" in text
-
-
-def test_shorten_busy_timeout_rewrites_only_the_busy_line_of_the_shipped_config(
-    tmp_path: Path,
-) -> None:
-    original = SHIPPED_CONFIG.read_text(encoding="utf-8")
-    site = site_with_config(tmp_path, original)
-    shorten_busy_timeout(site)
-    got = (site / "tq" / "config.toml").read_text(encoding="utf-8").splitlines(keepends=True)
-    before = original.splitlines(keepends=True)
-    assert len(got) == len(before)
-    changed = [(a, b) for a, b in zip(before, got, strict=True) if a != b]
-    assert len(changed) == 1
-    assert changed[0][0].startswith("busy_timeout_seconds")
-    assert changed[0][1] == SHORT_LINE + "\n"
-    assert any(line.startswith("reminder_busy_timeout_seconds = 0.2") for line in got)
 
 
 @pytest.mark.parametrize(

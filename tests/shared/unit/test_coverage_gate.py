@@ -13,6 +13,9 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+import flow
+import flow_qa
+import gate_sets
 import run_gates
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -310,6 +313,148 @@ def test_each_narrowing_word_in_the_gate_argv_is_found() -> None:
     for word in NARROWED:
         argv = ("uv", "run", "pytest", "--cov", word)
         assert gate_argv_problems(argv) == [f"the gate's pytest run is narrowed by {word}"], word
+
+
+# --- the --changed argv (ADR-36, D6) ---------------------------------------------
+
+
+def expected_cov(areas: frozenset[str]) -> str:
+    """The coverage option the table of D2 gives a selection short of every area."""
+    if "product" in areas and "tooling" in areas:
+        return "--cov"
+    if "product" in areas:
+        return "--cov=tq"
+    if "tooling" in areas:
+        return "--cov=scripts"
+    return "--no-cov"
+
+
+def changed_argv_problems(argv: Sequence[str], areas: frozenset[str]) -> list[str]:
+    """What in a ``--changed`` pytest command line breaks the gate, for a selection short of all."""
+    words = list(argv[list(argv).index("pytest") + 1 :])
+    problems = []
+    for needed in ("--numprocesses=auto", "--dist=loadfile"):
+        if needed not in words:
+            problems.append(f"the run lacks {needed}")
+    for word in words:
+        # A short option may take its value at once (-kfoo).
+        short = not word.startswith("--") and word.startswith(("-k", "-m", "-p"))
+        long = word.startswith(("--lf", "--override-ini"))
+        if short or long:
+            problems.append(f"the run is narrowed by {word}")
+    paths = [word for word in words if not word.startswith("-")]
+    if not paths or paths[-1] != "tests/shared":
+        problems.append("the paths do not end with tests/shared")
+    wanted = [f"tests/{area}" for area in gate_sets.AREAS if area in areas]
+    if paths[:-1] != wanted:
+        problems.append(f"the paths are {paths[:-1]}, not {wanted}")
+    cov = [word for word in words if word.startswith(("--cov", "--no-cov"))]
+    if cov != [expected_cov(areas)]:
+        problems.append(f"the coverage option is {cov}, not {expected_cov(areas)}")
+    return problems
+
+
+def proper_selections() -> list[frozenset[str]]:
+    return [
+        frozenset(chosen)
+        for size in range(1, len(gate_sets.AREAS))
+        for chosen in itertools.combinations(gate_sets.AREAS, size)
+    ]
+
+
+def sample(areas: frozenset[str], cov: str) -> tuple[str, ...]:
+    """A good ``--changed`` argv for ``areas`` with the coverage option ``cov``."""
+    paths = [f"tests/{area}" for area in gate_sets.AREAS if area in areas]
+    return ("uv", "run", "pytest", cov, *GATE_WORDS[1:], *paths, "tests/shared")
+
+
+def test_a_good_changed_argv_has_no_problems() -> None:
+    areas = frozenset({"product"})
+    assert changed_argv_problems(sample(areas, "--cov=tq"), areas) == []
+
+
+def test_a_changed_argv_without_tests_shared_is_found() -> None:
+    areas = frozenset({"product"})
+    argv = ("uv", "run", "pytest", "--cov=tq", *GATE_WORDS[1:], "tests/product")
+    assert changed_argv_problems(argv, areas) == [
+        "the paths do not end with tests/shared",
+        "the paths are [], not ['tests/product']",
+    ]
+
+
+def test_the_wrong_coverage_option_for_the_selection_is_found() -> None:
+    cases = [
+        (frozenset({"product"}), "--no-cov"),
+        (frozenset({"tooling"}), "--cov=tq"),
+        (frozenset({"product", "tooling"}), "--cov=tq"),
+        (frozenset({"records"}), "--cov"),
+    ]
+    for areas, cov in cases:
+        problems = changed_argv_problems(sample(areas, cov), areas)
+        assert len(problems) == 1, (areas, cov)
+        assert problems[0].startswith("the coverage option"), (areas, cov)
+
+
+def test_each_narrowing_word_in_a_changed_argv_is_found() -> None:
+    areas = frozenset({"product"})
+    good = sample(areas, "--cov=tq")
+    for word in ("-k", "-kfoo", "-m", "-mslow", "-p", "--lf", "--override-ini=addopts="):
+        argv = (*good[:3], word, *good[3:])
+        assert any("narrowed by" in each for each in changed_argv_problems(argv, areas)), word
+
+
+def test_a_changed_argv_without_workers_or_dist_is_found() -> None:
+    areas = frozenset({"records"})
+    argv = ("uv", "run", "pytest", "--no-cov", "tests/records", "tests/shared")
+    assert changed_argv_problems(argv, areas) == [
+        "the run lacks --numprocesses=auto",
+        "the run lacks --dist=loadfile",
+    ]
+
+
+def test_a_changed_argv_that_drops_an_area_path_is_found() -> None:
+    areas = frozenset({"product", "tooling"})
+    argv = ("uv", "run", "pytest", "--cov", *GATE_WORDS[1:], "tests/product", "tests/shared")
+    assert len(changed_argv_problems(argv, areas)) == 1
+
+
+def test_no_cov_with_product_selected_and_cov_tq_with_tooling_are_found() -> None:
+    for areas, cov in (
+        (frozenset({"product", "records"}), "--no-cov"),
+        (frozenset({"tooling", "records"}), "--cov=tq"),
+    ):
+        assert changed_argv_problems(sample(areas, cov), areas) != [], (areas, cov)
+
+
+def test_every_selection_short_of_every_area_gives_a_sound_argv() -> None:
+    for areas in proper_selections():
+        argv = gate_sets.pytest_argv(areas)
+        assert changed_argv_problems(argv, areas) == [], areas
+
+
+def test_every_area_selected_gives_the_plain_gate_argv() -> None:
+    (gate,) = [gate for gate in run_gates.GATES if gate.name == run_gates.PYTEST]
+    assert gate_sets.pytest_argv(frozenset(gate_sets.AREAS)) == gate.argv
+    assert gate_sets.pytest_argv(gate_sets.select([])) == gate.argv
+    assert gate_argv_problems(gate_sets.pytest_argv(frozenset(gate_sets.AREAS))) == []
+
+
+def test_the_real_selections_of_changed_files_give_sound_argvs() -> None:
+    for path in ("src/tq/a.py", "scripts/a.py", "BACKLOG.md", "scripts/qa_lib/old_database.py"):
+        areas = gate_sets.select([path])
+        assert changed_argv_problems(gate_sets.pytest_argv(areas), areas) == [], path
+
+
+def gate_step_argv(steps: Sequence[Any]) -> tuple[str, ...]:
+    (found,) = [each for each in steps if each.name == "gates"]
+    return tuple(found.argv)
+
+
+def test_green_runs_the_gates_with_changed_and_verify_and_fixes_without() -> None:
+    assert gate_step_argv(flow.green_steps("fp", None))[-1] == "--changed"
+    assert gate_step_argv(flow.verify_steps("main", "out"))[-1] != "--changed"
+    assert gate_step_argv(flow_qa.fixes_steps("snap", "out"))[-1] != "--changed"
+    assert gate_step_argv(flow.verify_steps("main", "out")) == flow_qa.GATES
 
 
 def test_a_bare_pragma_is_found() -> None:

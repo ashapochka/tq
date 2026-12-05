@@ -1,21 +1,8 @@
 """Tests of the ops lane's extras (ADR-31, design D3): check inputs and the environment line."""
 
-import re
 from pathlib import Path
 
-from lane_ops import CHECK_INPUTS, environment_lines, start_up_paths
-from support.team_files import ROOT
-
-PROFILE = ROOT / "docs" / "team" / "profile.md"
-CHECK_LINE = re.compile(r"^- check scripts \([^)]*\): (?P<paths>.+)$", re.MULTILINE)
-
-
-def test_check_inputs_are_the_profiles_check_scripts_then_the_build_files() -> None:
-    match = CHECK_LINE.search(PROFILE.read_text(encoding="utf-8"))
-    assert match, "the profile's Paths has no `check scripts (...)` line"
-    listed = tuple(re.findall(r"`([^`]+)`", match["paths"]))
-    assert len(listed) == 8
-    assert (*listed, "pyproject.toml", "uv.lock") == CHECK_INPUTS
+from lane_ops import environment_lines, start_up_paths
 
 
 def test_environment_lines_without_environment_sums_are_empty(tmp_path: Path) -> None:

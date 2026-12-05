@@ -317,7 +317,7 @@ def test_save_ops_writes_the_check_sums_and_prints_its_second_line(
     assert result.returncode == 0, result.stderr
     lines = result.stdout.splitlines()
     assert len(lines) == 2
-    assert lines[1] == f"saved 10 check inputs in {tmp_path}/checks.sums"
+    assert lines[1] == f"saved {len(CHECK_INPUTS)} check inputs in {tmp_path}/checks.sums"
     pairs = [
         line.split("  ", 1) for line in (tmp_path / "checks.sums").read_text("utf-8").splitlines()
     ]

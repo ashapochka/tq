@@ -2,26 +2,26 @@
 
 The ADR log only helps if it stays true: every record has the same fields, a
 superseded decision points at its replacement, the index lists exactly the
-files, and nothing refers to a decision that does not exist. This file holds
-the checker (like ``test_backlog.py``), tests of the checker on small samples,
-and one test of the real repository.
+files, and nothing refers to a decision that does not exist. The record reader and the
+reference scan are in ``tests/support/adr_checks.py``; the scan runs on the real repository
+in ``tests/shared/unit/test_arch_docs_shared.py``. This file holds the other checks, tests
+of the checkers on small samples, and tests of the real decision files.
 """
 
 import re
-from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+from support.adr_checks import FIELD, Adr, check_references, parse_adr
 from support.commit_hashes import CommitExists, commits_problem, git_commit_exists
 
 ROOT = Path(__file__).resolve().parents[3]
 DOCS = ROOT / "docs" / "architecture"
 DECISIONS = DOCS / "decisions"
 CHANGES = ROOT / "openspec" / "changes"
-THIS_FILE = Path(__file__).resolve()
 
 STATUSES = {"proposed", "accepted", "superseded", "rejected"}
 REQUIRED_FIELDS = ("status", "date", "origin")
@@ -49,63 +49,15 @@ NO_COMMIT_TEXT = "without a commit"
 INITIAL_ORIGIN = "initial exploration"
 
 HEALTH_FORMAT = "'## H-nn YYYY-MM-DD | scope: full | commit: <sha>'"
-HEADING = re.compile(r"^# ADR-(?P<num>\d{2}) (?P<title>.+)$")
-FIELD = re.compile(r"^- (?P<key>[a-z-]+): ?(?P<value>.*)$")
-SECTION = re.compile(r"^## (?P<name>.+)$")
 FILE_NAME = re.compile(r"^(?P<num>\d{2})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
 INDEX_ROW = re.compile(
     r"^\| \[ADR-(?P<num>\d{2})\]\((?P<path>[^)]+)\) \| (?P<title>.+?)"
     r" \| (?P<status>\w+) \| (?P<date>[\d-]+) \|$"
 )
-REFERENCE = re.compile(r"\bADR-(\d{2})\b")
 HEALTH_HEADING = re.compile(
     r"^## H-(?P<num>\d{2,}) (?P<date>\d{4}-\d{2}-\d{2}) \| scope: (?P<scope>full|review)"
     r" \| commit: (?P<commit>[0-9a-f]{7,40}|working-tree)$"
 )
-
-
-@dataclass
-class Adr:
-    """One decision record: its file name, number, title, fields and sections."""
-
-    file: str
-    num: str = ""
-    title: str = ""
-    fields: dict[str, str] = field(default_factory=dict)
-    sections: dict[str, str] = field(default_factory=dict)
-    problems: list[str] = field(default_factory=list)
-
-
-def parse_adr(file: str, text: str) -> Adr:
-    """Read one ADR file into its heading, fields and sections.
-
-    Args:
-        file: The file name, used in problem messages and to check the number.
-        text: The whole file text.
-
-    Returns:
-        The record, with ``problems`` listing what could not be read.
-    """
-    adr = Adr(file)
-    lines = text.splitlines()
-    match = HEADING.match(lines[0]) if lines else None
-    if match is None:
-        adr.problems.append(f"{file}: the first line must be '# ADR-NN Title'")
-    else:
-        adr.num, adr.title = match["num"], match["title"]
-    current: str | None = None
-    for line in lines[1:]:
-        section = SECTION.match(line)
-        if section:
-            current = section["name"]
-            adr.sections[current] = ""
-        elif current is not None:
-            adr.sections[current] += line + "\n"
-        elif FIELD.match(line):
-            found = FIELD.match(line)
-            assert found is not None
-            adr.fields[found["key"]] = found["value"].strip()
-    return adr
 
 
 def _iso_date(value: str) -> bool:
@@ -231,17 +183,6 @@ def check_drivers(text: str) -> list[str]:
         elif not match["body"].strip():
             problems.append(f"drivers.md: section '## {name}' is empty")
     return problems
-
-
-def check_references(files: dict[str, str], known: set[str]) -> list[str]:
-    """List ``ADR-nn`` mentions that name no existing decision."""
-    return [
-        f"{name}:{number}: ADR-{num} does not exist"
-        for name, text in files.items()
-        for number, line in enumerate(text.splitlines(), 1)
-        for num in REFERENCE.findall(line)
-        if num not in known
-    ]
 
 
 def check_health_log(text: str) -> list[str]:
@@ -768,20 +709,6 @@ def _adrs() -> list[Adr]:
     ]
 
 
-def _reference_files() -> dict[str, str]:
-    """Every file that may mention a decision, except this test and the script test."""
-    skip = {THIS_FILE.name, "test_architecture_candidates.py"}
-    paths = [ROOT / "CLAUDE.md", ROOT / "openspec" / "config.yaml", ROOT / "README.md"]
-    paths += sorted((ROOT / ".claude").rglob("*.md"))
-    paths += sorted(DOCS.rglob("*.md"))
-    paths += sorted((ROOT / "docs" / "team").rglob("*.md"))
-    for folder in ("src", "tests", "scripts"):
-        paths += [p for p in sorted((ROOT / folder).rglob("*.py")) if p.name not in skip]
-    return {
-        p.relative_to(ROOT).as_posix(): p.read_text(encoding="utf-8") for p in paths if p.is_file()
-    }
-
-
 def test_the_decision_log_exists_and_every_record_is_well_formed() -> None:
     assert DECISIONS.is_dir(), "docs/architecture/decisions is missing"
     adrs = _adrs()
@@ -803,11 +730,6 @@ def test_the_index_drivers_and_health_log_are_in_order() -> None:
             marker.read_text(encoding="utf-8"), {p.name for p in archive.iterdir() if p.is_dir()}
         )
     assert problems == []
-
-
-def test_every_mentioned_decision_exists() -> None:
-    known = {a.num for a in _adrs()}
-    assert check_references(_reference_files(), known) == []
 
 
 def test_the_real_drivers_file_has_well_formed_quality_scenarios() -> None:

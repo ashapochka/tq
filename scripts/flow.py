@@ -22,6 +22,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from flow_qa import (
+    CHANGED_GATES,
     DEFECT_CHECK,
     GATES,
     PY,
@@ -69,14 +70,15 @@ def red_steps(
 
 def green_steps(maker_fp: str, save_test: str | None, lane: str = "code") -> tuple[Step, ...]:
     """Check the maker's lane, run the gates, and optionally save the test lane."""
-    steps = (_fingerprint("check", lane, maker_fp), Step("gates", GATES, exit_zero))
+    steps = (_fingerprint("check", lane, maker_fp), Step("gates", CHANGED_GATES, exit_zero))
     return steps + ((_fingerprint("save", "test", save_test),) if save_test else ())
 
 
 def verify_steps(base: str, out_dir: str) -> tuple[Step, ...]:
-    """Write the review diff and list the architecture candidates."""
+    """Run the full gates, write the review diff and list the architecture candidates."""
     diff = (*REVIEW_DIFF, "full", base, f"{out_dir}/review.diff")
     return (
+        Step("gates", GATES, exit_zero),
         Step("review diff", (*diff, f"{out_dir}/review.snap"), exit_zero),
         Step("architecture candidates", (*PY, "scripts/architecture_candidates.py"), triggers),
     )

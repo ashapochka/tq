@@ -15,7 +15,8 @@ escalation as the skill defines it.
    `devops-engineer` agent for scripts and build files) turns them green, and you check
    the other lanes with
    `uv run python scripts/lane_fingerprint.py` and run every gate with
-   `uv run python scripts/run_gates.py`. Tick each task when its group passes.
+   `uv run python scripts/run_gates.py --changed` (the `green` task; the full gate runs at
+   VERIFY, ADR-36). Tick each task when its group passes.
 2. VERIFY as the skill says: the `code-reviewer` agent on the diff, the `ux-reviewer` agent
    when user-visible text changed, the architecture
    trigger check and `/architect review` if it fires, `/qa $ARGUMENTS`, and the proposed

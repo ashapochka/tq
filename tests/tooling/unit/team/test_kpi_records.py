@@ -187,13 +187,6 @@ def test_read_time_boxes_of_a_missing_file_raises_oserror(tmp_path: Path) -> Non
         kpi_records.read_time_boxes(tmp_path / "gone.md")
 
 
-def test_the_real_record_holds_every_key_once_and_an_other_box() -> None:
-    path = Path(__file__).resolve().parents[4] / "docs" / "team" / "kpis.md"
-    keys = [target.key for target in kpi_records.read_targets(path)]
-    assert sorted(keys) == sorted(kpi_records.KEYS)
-    assert "other" in kpi_records.read_time_boxes(path)
-
-
 # --- plan_estimate ---------------------------------------------------------------
 
 

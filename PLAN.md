@@ -77,7 +77,7 @@ move-tests-into-areas put two light-lane fixes before split-test-sets: B-136's t
 | 39 | move-tests-into-areas | B-123, B-126 | done (2026-12-04, dc47419) | large | 22-40 | 60-120 | Every test in an area folder (`tests/product`, `tooling`, `records`, `shared`, layers below; ADR-26 decision 3), the paths that name them updated, fewer notebook runs in the runner's tests (B-123) and its summary read from stdout only (B-126); every gate run stays full |
 | 40 | fix-racy-review-diff-test | B-136 | done (2026-12-04, 6f51d99) | small | 1-3 | 5-15 | Light lane: the review-diff test's edit changes the file's size, so git cannot take the changed notebook for unchanged and the gate stops failing at random |
 | 41 | narrow-architecture-trigger | B-135 | done (2026-12-04, 3338d72) | small | 2-5 | 10-20 | Light lane: the structural trigger fires only when pyproject.toml's dependencies, optional dependencies, dependency groups or `requires-python` change (a uv.lock change alone does not: the user, 2026-12-04), so split-test-sets' pytest-config edits do not ask for an architecture review |
-| 34 | split-test-sets | B-98 | next | medium | 18-34 | 50-100 | Area test sets for the makers' gate runs and the `green` task, selected by the changed files, with a full gate at VERIFY and in `fixes`; ADR-26 rule 2 amended (the user at PROPOSE, 2026-12-04); the area rule for tests that read two areas decided first (RK-35) |
+| 34 | split-test-sets | B-98 | in progress (2026-12-05) | medium | 18-34 | 50-100 | Area test sets for the makers' gate runs and the `green` task, selected by the changed files, with a full gate at VERIFY and in `fixes`; ADR-26 rule 2 amended (the user at PROPOSE, 2026-12-04); the area rule for tests that read two areas decided first (RK-35) |
 
 ## Wave 8: the team's records and reach
 
@@ -106,7 +106,7 @@ repository is published after the core is separated, so the published tree shows
 
 ## Not yet placed
 
-None.
+- B-137: two notebook-kernel tests fail under the full gate's load (small, $3-7, 15-30 min; added at split-test-sets' VERIFY).
 
 ## Changes to this plan
 

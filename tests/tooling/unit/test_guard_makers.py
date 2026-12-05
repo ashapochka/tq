@@ -331,6 +331,34 @@ def test_a_maker_may_not_pass_options_to_the_gate_command(mode: str, command: st
     assert "gates" in decision.reason
 
 
+@pytest.mark.parametrize("mode", BASH_MODES)
+def test_a_maker_may_run_the_gate_command_with_changed(mode: str) -> None:
+    assert kind(mode, bash("uv run python scripts/run_gates.py --changed")) == "allow"
+
+
+@pytest.mark.parametrize("mode", BASH_MODES)
+@pytest.mark.parametrize(
+    "command",
+    [
+        "uv run python scripts/run_gates.py --changed extra",
+        "uv run python scripts/run_gates.py --changed --logs x",
+        "uv run python scripts/run_gates.py --logs x",
+        "uv run python scripts/run_gates.py --changed=1",
+        "uv run python scripts/run_gates.py extra --changed",
+        "uv run python scripts/run_gates.py --changed --changed",
+        "uv run python scripts/run_gates.py --changed; rm -rf tests",
+    ],
+)
+def test_a_maker_may_not_add_other_words_to_changed(mode: str, command: str) -> None:
+    assert kind(mode, bash(command)) == "deny", command
+
+
+def test_the_deny_reason_names_both_gate_commands() -> None:
+    decision = decide("test-bash", bash("uv run python scripts/run_gates.py --logs x"), PROJECT)
+    assert "uv run python scripts/run_gates.py --changed" in decision.reason
+    assert "uv run python scripts/run_gates.py with no options" in decision.reason
+
+
 TEST_LANE_MOVES = [
     "git mv tests/unit/a.py tests/unit/b.py",
     "git mv tests/unit/a.py tests/support/a.py",

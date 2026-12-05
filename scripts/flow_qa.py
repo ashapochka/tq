@@ -10,6 +10,7 @@ from flow_steps import Step, exit_zero, same_as, save_to, show_all
 
 PY = ("uv", "run", "python")
 GATES = (*PY, "scripts/run_gates.py")
+CHANGED_GATES = (*GATES, "--changed")
 QA_RUN = (*PY, "scripts/qa_run.py")
 REVIEW_DIFF = (*PY, "scripts/review_diff.py")
 GIT_STATE = ("git", "status", "--short", "--", ".", ":!qa")

@@ -7,18 +7,17 @@ subprocess. The tests give fake gates (small ``python -c`` commands) to ``run_al
 
 import locale
 import re
-import shlex
 import sys
 import tempfile
+from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
 
 import run_gates
 from run_gates import GATES, Gate, Result, main, report, run_all, run_gate, summary
-from support.team_files import ROOT
+from support.git_repo import git
 
-PROFILE = ROOT / "docs" / "team" / "profile.md"
 WAIT = (
     "import os, sys, time\n"
     "def wait_for(path):\n"
@@ -55,18 +54,6 @@ def log_files(logs: Path) -> list[Path]:
 
 
 # --- the real gates -------------------------------------------------------------
-
-
-def test_the_gates_equal_the_profile_gates_in_order() -> None:
-    section = PROFILE.read_text(encoding="utf-8").split("## Gates", 1)[1].split("\n## ", 1)[0]
-    commands = [
-        tuple(shlex.split(match[1]))
-        for line in section.splitlines()
-        if (match := re.match(r"^- `([^`]+)`", line))
-    ]
-    assert [gate.argv for gate in GATES] == commands
-    assert len(GATES) == 7
-    assert GATES[0].argv == ("uv", "sync")
 
 
 def test_the_gate_names_are_the_short_names_of_the_report() -> None:
@@ -414,3 +401,178 @@ def test_main_exits_2_on_a_usage_error(capsys: pytest.CaptureFixture[str]) -> No
         main(["--no-such-option"])
     assert stop.value.code == 2
     assert "usage" in capsys.readouterr().err.lower()
+
+
+# --- --changed (ADR-36, D3) ---------------------------------------------------------
+
+PYTEST_GATE = Gate(run_gates.PYTEST, ("uv", "run", "pytest", "--cov", "--numprocesses=auto"))
+PLAIN_PYTEST = ("uv", "run", "pytest", "--cov", "--numprocesses=auto", "--dist=loadfile")
+
+
+def repo_with_changes(root: Path, *names: str) -> None:
+    """A committed repository (one file) in which each of ``names`` is a new, untracked file."""
+    git(root, "init", "-q")
+    (root / "base.txt").write_text("x\n", encoding="utf-8")
+    git(root, "add", ".")
+    git(root, "commit", "-q", "-m", "base")
+    for name in names:
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_text("x\n", encoding="utf-8")
+
+
+def spy_on_run_all(monkeypatch: pytest.MonkeyPatch) -> list[tuple[Gate, ...]]:
+    """Replace ``run_all`` by a fake that records the gates it gets and passes them all."""
+    seen: list[tuple[Gate, ...]] = []
+
+    def fake(gates: Sequence[Gate], cwd: Path, logs: Path) -> list[Result]:
+        seen.append(tuple(gates))
+        return [Result(gate, "ok", 0.0, "fine\n") for gate in gates]
+
+    monkeypatch.setattr(run_gates, "run_all", fake)
+    return seen
+
+
+def run_changed(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    *names: str,
+) -> tuple[list[str], tuple[Gate, ...]]:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    repo_with_changes(repo, *names)
+    monkeypatch.chdir(repo)
+    fakes(monkeypatch, ok("uv sync"), PYTEST_GATE, ok("mypy"))
+    seen = spy_on_run_all(monkeypatch)
+    assert main(["--changed", "--logs", str(tmp_path / "out")]) == 0
+    return capsys.readouterr().out.splitlines(), seen[0]
+
+
+@pytest.mark.parametrize(
+    ("names", "line"),
+    [
+        (
+            ("src/tq/a.py",),
+            "Test sets: product, shared (selected by 1 changed file; coverage of tq only)",
+        ),
+        (
+            ("scripts/b.py",),
+            "Test sets: tooling, shared (selected by 1 changed file; coverage of scripts only)",
+        ),
+        (
+            ("src/tq/a.py", "scripts/b.py"),
+            "Test sets: product, tooling, shared (selected by 2 changed files)",
+        ),
+        (
+            ("src/tq/a.py", "scripts/b.py", "docs/c.md", "docs/d.md"),
+            "Test sets: all (selected by 4 changed files)",
+        ),
+        (
+            ("scripts/b.py", "docs/c.md"),
+            "Test sets: tooling, records, shared "
+            "(selected by 2 changed files; coverage of scripts only)",
+        ),
+        (
+            ("PLAN.md", "BACKLOG.md"),
+            "Test sets: records, shared (selected by 2 changed files; no coverage)",
+        ),
+        (("pyproject.toml",), "Test sets: all (selected by 1 changed file)"),
+        (("src/tq/a.py", "uv.lock"), "Test sets: all (selected by 2 changed files)"),
+        ((), "Test sets: all (no changed files)"),
+    ],
+)
+def test_changed_prints_the_test_sets_line_before_the_gate_lines(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    names: tuple[str, ...],
+    line: str,
+) -> None:
+    lines, _ = run_changed(tmp_path, monkeypatch, capsys, *names)
+    assert lines[0] == line
+    assert lines[1].startswith("ok    uv sync")
+
+
+def test_changed_replaces_only_the_pytest_gate_argv_and_keeps_its_name(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _, gates = run_changed(tmp_path, monkeypatch, capsys, "PLAN.md")
+    assert [gate.name for gate in gates] == ["uv sync", run_gates.PYTEST, "mypy"]
+    assert gates[0] == ok("uv sync")
+    assert gates[2] == ok("mypy")
+    assert gates[1].argv == (
+        "uv",
+        "run",
+        "pytest",
+        "--no-cov",
+        "--numprocesses=auto",
+        "--dist=loadfile",
+        "tests/records",
+        "tests/shared",
+    )
+
+
+def test_changed_with_every_area_runs_the_plain_pytest_argv(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _, gates = run_changed(tmp_path, monkeypatch, capsys, "uv.lock")
+    assert gates[1].argv == PLAIN_PYTEST
+
+
+def test_a_plain_run_prints_no_test_sets_line_and_runs_the_gates_unchanged(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fakes(monkeypatch, ok("uv sync"), PYTEST_GATE)
+    seen = spy_on_run_all(monkeypatch)
+    assert main(["--logs", str(tmp_path / "out")]) == 0
+    assert seen == [(ok("uv sync"), PYTEST_GATE)]
+    assert "Test sets:" not in capsys.readouterr().out
+
+
+def test_a_plain_run_runs_the_real_gates_tuple(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen = spy_on_run_all(monkeypatch)
+    assert main(["--logs", str(tmp_path / "out")]) == 0
+    assert seen == [GATES]
+
+
+def test_changed_when_git_cannot_list_the_files_runs_every_set_and_says_so(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(run_gates, "changed_paths", lambda root: None)
+    fakes(monkeypatch, ok("uv sync"), PYTEST_GATE, ok("mypy"))
+    seen = spy_on_run_all(monkeypatch)
+    assert main(["--changed", "--logs", str(tmp_path / "out")]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0] == "Test sets: all (git could not list the changed files)"
+    assert seen[0][1].argv == PLAIN_PYTEST
+
+
+def test_sets_line_names_the_sets_and_the_coverage_of_a_selection() -> None:
+    line = run_gates.sets_line(frozenset({"records"}), ["PLAN.md"])
+    assert line == "Test sets: records, shared (selected by 1 changed file; no coverage)"
+
+
+def test_the_changed_option_help_says_what_runs_in_full(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    with pytest.raises(SystemExit):
+        main(["--help"])
+    text = " ".join(capsys.readouterr().out.split())
+    assert (
+        "pytest runs only the test sets your uncommitted changes select; "
+        "the other gates run in full"
+    ) in text
+
+
+def test_changed_exits_1_when_a_gate_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    repo_with_changes(repo, "PLAN.md")
+    monkeypatch.chdir(repo)
+    fakes(monkeypatch, ok("uv sync"), fail("mypy", "error: bad"))
+    assert main(["--changed", "--logs", str(tmp_path / "out")]) == 1
+    assert capsys.readouterr().out.splitlines()[0].startswith("Test sets: records, shared")

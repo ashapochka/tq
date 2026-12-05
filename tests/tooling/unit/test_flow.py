@@ -28,7 +28,7 @@ from flow import (
     verify_steps,
     watched_paths,
 )
-from flow_qa import qa_pack
+from flow_qa import CHANGED_GATES, GATES, qa_pack
 from flow_red import RED_ARGV, RED_ENV
 from flow_steps import (
     Result,
@@ -42,10 +42,8 @@ from flow_steps import (
     show_all,
     triggers,
 )
-from support.team_files import ROOT
 from team_lib.transcripts import project_dir
 
-PROFILE = ROOT / "docs" / "team" / "profile.md"
 Reply = tuple[int, str]
 
 
@@ -330,9 +328,14 @@ def test_green_steps_check_the_code_lane_then_run_the_gates() -> None:
             "fingerprint check code",
             (*PY, "scripts/lane_fingerprint.py", "check", "code", "fp/code"),
         ),
-        ("gates", (*PY, "scripts/run_gates.py")),
+        ("gates", (*PY, "scripts/run_gates.py", "--changed")),
     ]
+    assert steps[1].argv == CHANGED_GATES
     assert [each.judge for each in steps] == [exit_zero, exit_zero]
+
+
+def test_the_changed_gate_command_is_the_plain_one_with_changed() -> None:
+    assert (*GATES, "--changed") == CHANGED_GATES
 
 
 def test_green_steps_with_save_test_save_the_test_lane_last() -> None:
@@ -343,8 +346,18 @@ def test_green_steps_with_save_test_save_the_test_lane_last() -> None:
     assert steps[2].judge is exit_zero
 
 
-def test_verify_steps_diff_the_review_and_list_the_triggers() -> None:
+def test_verify_steps_run_the_full_gates_first_and_stop_when_they_fail() -> None:
     steps = verify_steps("main", "out")
+    assert shape(steps)[0] == ("gates", (*PY, "scripts/run_gates.py"))
+    assert steps[0].argv == GATES
+    assert "--changed" not in steps[0].argv
+    assert steps[0].judge is exit_zero
+    assert steps[0].stop is True
+    assert [each.name for each in steps][1] == "review diff"
+
+
+def test_verify_steps_diff_the_review_and_list_the_triggers() -> None:
+    steps = verify_steps("main", "out")[1:]
     assert shape(steps) == [
         (
             "review diff",
@@ -358,6 +371,7 @@ def test_verify_steps_diff_the_review_and_list_the_triggers() -> None:
 
 def test_fixes_steps_run_the_gates_the_qa_pass_and_the_diff_since() -> None:
     steps = fixes_steps("snap", "out.diff")
+    assert steps[0].argv == GATES
     assert shape(steps) == [
         ("gates", (*PY, "scripts/run_gates.py")),
         ("qa scripted pass", (*PY, "scripts/qa_run.py", "--pack", "HEAD")),
@@ -493,13 +507,6 @@ def test_watched_paths_reads_the_backticked_paths_of_the_g2_line() -> None:
     assert watched_paths(text) == ("tests/unit/a.py", "scripts/b/", "c.py")
 
 
-def test_watched_paths_reads_the_real_profile() -> None:
-    paths = watched_paths(PROFILE.read_text(encoding="utf-8"))
-    assert "tests/tooling/unit/test_guard_makers.py" in paths
-    assert "scripts/review_diff.py" in paths
-    assert "docs/team/" not in paths
-
-
 def test_newest_session_is_the_stem_of_the_newest_jsonl(tmp_path: Path) -> None:
     for name, when in (("old.jsonl", 1_000_000), ("new.jsonl", 3_000_000), ("note.txt", 5_000_000)):
         path = tmp_path / name
@@ -539,7 +546,7 @@ def test_green_steps_with_the_ops_lane_check_the_ops_lane() -> None:
             "fingerprint check ops",
             (*PY, "scripts/lane_fingerprint.py", "check", "ops", "fp/ops"),
         ),
-        ("gates", (*PY, "scripts/run_gates.py")),
+        ("gates", (*PY, "scripts/run_gates.py", "--changed")),
         ("fingerprint save test", (*PY, "scripts/lane_fingerprint.py", "save", "test", "fp/test")),
     ]
 
@@ -594,7 +601,7 @@ def test_main_runs_the_green_task_and_exits_zero(
     assert main(["--logs", str(logs), "green", "src"], runner) == 0
     assert runner.argvs == [
         (*PY, "scripts/lane_fingerprint.py", "check", "code", "src"),
-        (*PY, "scripts/run_gates.py"),
+        (*PY, "scripts/run_gates.py", "--changed"),
     ]
     assert f"2 of 2 steps passed. Logs: {logs}" in capsys.readouterr().out
     assert (logs / "1-fingerprint-check-code.log").read_text(encoding="utf-8") == "all fine\n"

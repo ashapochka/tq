@@ -3,17 +3,26 @@
 The core (agents and skills) must name no project fact; those live in the project
 profile, ``docs/team/profile.md``, whose paths and scripts must exist. Skills carry
 procedure, never tools, and every reviewer reports in the shared findings format.
-Like the other doc tests, each checker is tested on a sample that breaks it first.
+The profile checker is in ``tests/support/profile_checks.py``; the real profile is checked in
+``tests/shared/unit/test_team_profile_shared.py``. Each checker here is tested on a sample
+that breaks it first.
 """
 
 import re
 from pathlib import Path
 
+from support.profile_checks import (
+    BACKTICKED,
+    SCRIPT,
+    WATCHED_KEY,
+    profile_problems,
+    profile_text,
+    sections,
+    watched_paths,
+)
 from support.team_files import AGENTS, ROOT, frontmatter, frontmatter_block
 
-PROFILE = ROOT / "docs" / "team" / "profile.md"
 SKILLS = ROOT / ".claude" / "skills"
-PROFILE_SECTIONS = ("Product", "Running safely", "Gates", "Paths", "Scripts", "Test layers")
 REVIEWERS = (
     "code-reviewer",
     "spec-reviewer",
@@ -24,39 +33,6 @@ REVIEWERS = (
 FINDINGS_WORDS = (
     "blocker", "major", "minor", "auto-fix", "backlog", "escalate", "crash", "wrong", "rough",
 )  # fmt: skip
-BACKTICKED = re.compile(r"`([^`]+)`")
-SCRIPT = re.compile(r"\bscripts/[\w/]+\.py\b")
-
-
-def sections(text: str) -> dict[str, list[str]]:
-    """Return each ``## `` section's bullet lines."""
-    found: dict[str, list[str]] = {}
-    current = None
-    for line in text.splitlines():
-        if line.startswith("## "):
-            current = line[3:].strip()
-            found[current] = []
-        elif current is not None and line.startswith("- "):
-            found[current].append(line[2:])
-    return found
-
-
-def profile_problems(text: str, root: Path) -> list[str]:
-    """Missing sections, and paths or scripts named by the profile that do not exist."""
-    parts = sections(text)
-    problems = [f"missing section '{name}'" for name in PROFILE_SECTIONS if name not in parts]
-    for line in parts.get("Paths", []):
-        for value in BACKTICKED.findall(line):
-            if not (root / value).exists():
-                problems.append(f"path does not exist: {value}")
-    for line in parts.get("Scripts", []):
-        scripts = SCRIPT.findall(line)
-        if not scripts:
-            problems.append(f"a Scripts entry names no script file: {line}")
-        for script in scripts:
-            if not (root / script).is_file():
-                problems.append(f"script does not exist: {script}")
-    return problems
 
 
 def project_terms(text: str) -> set[str]:
@@ -268,10 +244,6 @@ def test_the_paths_keys_are_read() -> None:
 # --- the repository ------------------------------------------------------------
 
 
-def profile_text() -> str:
-    return PROFILE.read_text(encoding="utf-8")
-
-
 def skill_files() -> dict[str, str]:
     return {p.parent.name: p.read_text(encoding="utf-8") for p in sorted(SKILLS.glob("*/SKILL.md"))}
 
@@ -281,21 +253,6 @@ def core_files() -> dict[str, str]:
     skills = {f"skill {name}": text for name, text in skill_files().items()}
     record = {"record lessons": (ROOT / "docs" / "team" / "lessons.md").read_text(encoding="utf-8")}
     return agents | skills | record
-
-
-WATCHED_KEY = "watched at G2 (maker edits listed, B-37)"
-
-
-def watched_paths(text: str) -> list[str]:
-    """The backticked paths of the Paths line that starts with the watched-at-G2 key."""
-    for line in sections(text).get("Paths", []):
-        if line.startswith(f"{WATCHED_KEY}: "):
-            return BACKTICKED.findall(line.partition(": ")[2])
-    return []
-
-
-def test_the_profile_is_complete_and_true() -> None:
-    assert profile_problems(profile_text(), ROOT) == []
 
 
 def test_the_watched_paths_key_is_read_like_the_other_paths_lines(tmp_path: Path) -> None:
@@ -308,21 +265,6 @@ def test_the_watched_paths_key_is_read_like_the_other_paths_lines(tmp_path: Path
     problems = profile_problems(sample, tmp_path)
     assert "path does not exist: a.py" in problems
     assert "path does not exist: b/" in problems
-
-
-def test_the_profile_lists_the_paths_watched_at_g2() -> None:
-    paths = watched_paths(profile_text())
-    assert {
-        "tests/shared/unit/test_architecture.py",
-        "tests/tooling/unit/test_maker_lanes.py",
-        "tests/records/unit/test_team_docs.py",
-        "tests/records/unit/test_team_profile.py",
-        "tests/tooling/unit/test_review_diff.py",
-        "scripts/review_diff.py",
-        "scripts/agent_costs.py",
-        "scripts/team_lib/",
-    } <= set(paths)
-    assert [p for p in paths if not (ROOT / p).exists()] == []
 
 
 def test_the_lessons_record_is_one_of_the_core_files_of_the_term_check() -> None:

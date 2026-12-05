@@ -14,7 +14,7 @@ from qa_lib.matching import match_lines
 from qa_lib.runner import run_scenarios
 from qa_lib.transcript import parse_scenarios
 
-CONFIGURATION = Path(__file__).resolve().parents[4] / "src" / "tq" / "config.toml"
+CONFIGURATION = Path(__file__).resolve().parents[3] / "src" / "tq" / "config.toml"
 VERSION = tomllib.loads(CONFIGURATION.read_text())["project"]["version"]
 ECHO = "#!{python}\nimport sys\nprint(' '.join(sys.argv[1:]))\n"
 

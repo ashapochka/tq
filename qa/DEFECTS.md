@@ -1,7 +1,7 @@
 # Defects
 
 Every defect found by the QA engineer, from discovery to a verified fix. Format and
-rules are in `qa/README.md`; `tests/unit/test_qa_files.py` checks them.
+rules are in `qa/README.md`; `tests/shared/unit/test_qa_files_shared.py` checks them.
 
 ### D-01 A task ID beyond 64 bits ends in a traceback
 - severity: crash

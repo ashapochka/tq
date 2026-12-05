@@ -5,10 +5,19 @@ paths:
 
 # Testing
 
-Tests lie at `tests/<area>/<layer>/`, with the area names of ADR-26 decision 3. The area is what a test
-exercises: `product` (`src/tq`), `tooling` (`scripts/`), `records` (the team's and the
-project's documents) or `shared` (a test that reads two areas or the whole repository).
-`tests/shared/unit/test_test_layout.py` checks the layout. Layers are chosen by folder and
+Tests lie at `tests/<area>/<layer>/`, by the area rule of ADR-36 decision 6: a test's area is
+the one whose files it reads, imports or runs: `product` (`src/tq`), `tooling` (`scripts/`,
+`notebooks/`), `records` (the team's and the project's documents) or `shared` (a test that
+reads, imports or runs two areas' files, or the whole repository; it runs with every test
+set). The one exception: a product test may import a script module that
+`scripts/gate_sets.py` also maps to product (today `qa_lib.old_database`). Fixtures under `tests/fixtures/` or `tmp_path` and the helpers in `tests/support/`
+belong to no area themselves; what a test reads, imports or runs through a helper counts
+toward the test's area (ADR-36 decision 8: review checks it, no test does). When only some tests of a file read two areas, they move to
+`tests/shared/unit/<stem>_shared.py`, with their helpers in `tests/support/`, never copied.
+`tests/shared/unit/test_test_layout.py` checks the layout and
+`tests/shared/unit/test_test_areas.py` the rule by imports; the gate command's `--changed`
+runs only the sets the changed files select (`scripts/gate_sets.py`), so a test in the
+wrong area first fails at VERIFY's full gate. Layers are chosen by folder and
 marked automatically: `unit` (unit, under any area; it runs in the UTC time zone),
 `tests/product/features` (behavior: Gherkin through pytest-bdd, in-process
 `cli.main(argv, stdin, now, settings)` with an injected clock and the configured settings
@@ -52,6 +61,6 @@ installed `tq` run as a subprocess). Shared steps and helpers are in
   in-process through its `main(argv)` or the functions it calls. It runs as a subprocess
   only where a real process is the check: one test that proves it runs as a command, and
   for a hook, its reading of standard input in each mode.
-- Tests run on parallel workers in the gate (ADR-26): a test owns its files under
+- Tests run on parallel workers in the gate (ADR-36): a test owns its files under
   `tmp_path` and bounds a wait by a handshake, not by how fast the machine is. A test that
   fails at random under workers is fixed, never rerun or retried by a plugin (RK-17).

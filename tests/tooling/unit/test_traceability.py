@@ -38,11 +38,6 @@ def _tasks(root: Path, change: str, text: str) -> None:
     path.write_text(text, encoding="utf-8")
 
 
-def test_the_real_repository_is_traceable() -> None:
-    result = _run()
-    assert result.returncode == 0, result.stderr
-
-
 def test_passes_when_every_scenario_has_a_twin(tmp_path: Path) -> None:
     _spec(tmp_path, "specs/cap", "First one", "Second one")
     _feature(tmp_path, "Scenario: First one", "Scenario Outline: Second one")

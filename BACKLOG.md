@@ -24,6 +24,14 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
+### B-137 Two notebook-kernel tests fail under the full gate's load
+- kind: tooling
+- trigger: the next gate run that fails in `tests/tooling/unit/team/test_run_notebooks_kernel.py` with "Kernel didn't respond in 60 seconds", or the next change to `scripts/run_notebooks.py` or its tests, whichever comes first
+- estimate: small, $3-7, 15-30 min; find why the kernel start waits past nbclient's 60 s under the parallel suite (worker count, a startup timeout the test can set, or one kernel start shared by the module's tests), then fix it in the test or the runner by lane; a test that fails at random is fixed, never rerun (RK-17)
+- origin: split-test-sets, BUILD and VERIFY (the Lead's finding L-F01, minor), 2026-12-05
+- why: `test_a_font_cache_line_with_another_line_in_one_write_names_the_other_line` and `test_the_kernel_runs_the_interpreter_of_the_runner` failed once each in two of about eight gate runs on 2026-12-05 (one run took 102 s against about 47 s), with "Kernel didn't respond in 60 seconds"; they pass alone; the fix belongs to the notebook runner's tests, outside this change
+- added: 2026-12-05
+
 ### B-134 The QA runner sets the clock to an exact instant
 - kind: tooling
 - trigger: the next change whose scenarios turn on an exact local time (a default time, a reminder at its due instant, a day boundary), or the next change to `scripts/qa_lib/clock_shim.py`, whichever comes first; parked at the grooming of 2026-12-04 after move-tests-into-areas (L-49)

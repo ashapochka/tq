@@ -2,7 +2,7 @@
 
 Where everything in this repository lives, what it holds, and which file is the source
 of truth for it. Every tracked top-level entry, and every entry one level down in the
-container folders, is described here; `tests/records/unit/test_structure_map.py` fails when one
+container folders, is described here; `tests/shared/unit/test_structure_map_shared.py` fails when one
 is missing or when a path below does not exist. Deeper detail lives where this map
 points: the package tree in `README.md`, the paths the agent team reads in
 `docs/team/profile.md`.
@@ -67,7 +67,7 @@ roles are agents listed in `docs/team/roster.md`.
 
 ## Planning
 
-- `BACKLOG.md`: everything deferred, one item per ID with a kind and a trigger; Done items name the change that closed them and its commits. Checked by `tests/records/unit/test_backlog.py`.
+- `BACKLOG.md`: everything deferred, one item per ID with a kind and a trigger; Done items name the change that closed them and its commits. Checked by `tests/shared/unit/test_backlog_shared.py`.
 - `PLAN.md`: the working plan: the backlog's open items grouped into planned changes, in the order the team works on them (four waves: features, the light lane for small tooling fixes, spec gaps and defects, testing improvements), with each change's status; the Lead takes the next change from here and updates it at every CLOSE and grooming (L-32). Checked by `tests/records/unit/test_plan.py`.
 
 ## Quality
@@ -76,7 +76,7 @@ roles are agents listed in `docs/team/roster.md`.
 - `tests/product/`: the tests of the `tq` package, in all three layers.
 - `tests/tooling/`: the unit tests of the scripts.
 - `tests/records/`: the doc tests that keep the team files, the backlog, the plan and this map honest.
-- `tests/shared/`: tests that read more than one area: the architecture and coverage-gate fitness tests, the layout of the test folders itself, the secrets scan.
+- `tests/shared/`: tests that read, import or run more than one area's files, or the whole repository (ADR-36 decision 6); they run with every test set: the architecture and coverage-gate fitness tests, the layout of the test folders and the area rule themselves, the secrets scan, and the `_shared` halves of tests that check a script against the real records.
 - `tests/product/unit/`: unit tests of the `tq` package.
 - `tests/tooling/unit/`: unit tests of the scripts: the guards, the workflow tasks, the QA runner, the team tools.
 - `tests/tooling/unit/notify/`: the team notifier's tests, against a local fake server and a fake PowerShell (ADR-27, ADR-29).
@@ -133,7 +133,8 @@ roles are agents listed in `docs/team/roster.md`.
 - `scripts/guard_draft.py`: the drafter's lane and commands, the draft-write and draft-bash modes (ADR-34).
 - `scripts/guard_shell.py`: the shell rules the guards share (shell operators, read-only git).
 - `scripts/guard_moves.py`: which moves and deletes a maker may run in its own lane (ADR-19).
-- `scripts/run_gates.py`: the gate command: every gate in one run, one summary line each (ADR-19).
+- `scripts/run_gates.py`: the gate command: every gate in one run, one summary line each (ADR-19); with `--changed`, pytest runs only the test sets the changed files select (ADR-36).
+- `scripts/gate_sets.py`: the test-set selector: which areas a changed path selects, and the pytest command for them (ADR-36).
 - `scripts/lane_fingerprint.py`: saves, checks and restores everything outside a maker's lane (ADR-19).
 - `scripts/lane_ops.py`: the ops lane's extras: the check-inputs sums the Lead verifies with `sha256sum -c`, and the environment line (ADR-31).
 - `scripts/guard_search.py`: the one read-only search command a maker or the QA agent may run (ADR-19, L-41).

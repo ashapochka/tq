@@ -5,7 +5,8 @@ run at the same time, each in its own subprocess. Each gate's full output goes t
 file; the report shows each gate's status, time and summary (its last line, and for
 pytest the coverage total), then the last 30 lines of every failed gate, then a total.
 
-Usage: ``uv run python scripts/run_gates.py [--logs DIR]``. Exit 0 when every gate
+Usage: ``uv run python scripts/run_gates.py [--logs DIR] [--changed]``. With ``--changed``,
+pytest runs only the test sets the changed files select (ADR-36). Exit 0 when every gate
 passed, 1 otherwise, 2 on a usage error. A gate script: only the Lead edits it.
 """
 
@@ -19,8 +20,10 @@ import tempfile
 import time
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
+
+from gate_sets import AREAS, changed_paths, coverage_option, pytest_argv, select
 
 TAIL = 30
 PYTEST = "pytest --cov"
@@ -131,14 +134,51 @@ def _line(result: Result, width: int) -> str:
     return f"{line}  {summary(result)}".rstrip()
 
 
+COVERAGE_NOTES = {
+    "--cov=tq": "; coverage of tq only",
+    "--cov=scripts": "; coverage of scripts only",
+    "--no-cov": "; no coverage",
+}
+
+
+def sets_line(areas: frozenset[str], paths: Sequence[str] | None) -> str:
+    """The line that tells which test sets ``--changed`` runs and why."""
+    if areas >= frozenset(AREAS):
+        names = "all"
+    else:
+        names = ", ".join([area for area in AREAS if area in areas] + ["shared"])
+    if paths is None:
+        return f"Test sets: {names} (git could not list the changed files)"
+    if not paths:
+        return f"Test sets: {names} (no changed files)"
+    noun = "file" if len(paths) == 1 else "files"
+    note = COVERAGE_NOTES.get(coverage_option(areas), "")
+    return f"Test sets: {names} (selected by {len(paths)} changed {noun}{note})"
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the gates, print the report, and return the exit status."""
     parser = argparse.ArgumentParser(description="Run every gate and print a summary.")
     parser.add_argument("--logs", help="folder for the gates' full output (default: a new one)")
+    parser.add_argument(
+        "--changed",
+        action="store_true",
+        help="pytest runs only the test sets your uncommitted changes select; "
+        "the other gates run in full",
+    )
     args = parser.parse_args(argv)
     logs = Path(args.logs) if args.logs else Path(tempfile.mkdtemp(prefix="gates-"))
     logs.mkdir(parents=True, exist_ok=True)
-    results = run_all(GATES, Path.cwd(), logs)
+    gates: tuple[Gate, ...] = GATES
+    if args.changed:
+        paths = changed_paths(Path.cwd())
+        areas = select(paths or ())  # None (git failed) selects every area
+        print(sets_line(areas, paths))
+        gates = tuple(
+            replace(gate, argv=pytest_argv(areas)) if gate.name == PYTEST else gate
+            for gate in GATES
+        )
+    results = run_all(gates, Path.cwd(), logs)
     print(report(results, logs))
     return 0 if all(result.status == "ok" for result in results) else 1
 

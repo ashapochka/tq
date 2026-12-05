@@ -297,13 +297,6 @@ def test_an_unknown_model_has_no_price(tmp_path: Path) -> None:
     assert pricing.cost(usage("other", input=5), pricing.load_prices(prices_file(tmp_path))) is None
 
 
-def test_the_real_price_table_loads() -> None:
-    prices = pricing.load_prices(
-        Path(__file__).resolve().parents[3] / "docs" / "team" / "prices.json"
-    )
-    assert {"claude-opus-5-5", "claude-sonnet-5-5"} <= set(prices)
-
-
 # --- ledger --------------------------------------------------------------------
 
 

@@ -99,10 +99,10 @@ says `without a commit` in its mitigation and needs no commits line.
 - impact: medium
 - since: 2026-11-28, review-test-suite
 - statement: If each change keeps adding about 200 tests and 3 s to a serial suite, then the gate passes 90 s within about a dozen changes, and makers and the Lead overrun their time boxes, for the lifecycle's turnaround.
-- mitigation: reduce: parallel workers in the gate command (ADR-26 step 1, done in speed-up-test-suite: 66.7 s to about 15 s); area sets in green on ADR-26's trigger (step 2, B-98); lowest-layer assignment (B-75)
+- mitigation: reduce: parallel workers in the gate command (ADR-26 step 1, done in speed-up-test-suite: 66.7 s to about 15 s); area sets by `run_gates.py --changed` for the makers and `green` (ADR-36, done in split-test-sets: product only 25.2 s, tooling only 30.2 s, records only 5.3 s against about 46 s); lowest-layer assignment (B-75)
 - owner: solution architect
-- review: when the gate's pytest line exceeds 60 s, or a maker run overruns on the gate
-- links: ADR-18, B-67, QS-09
+- review: when the gate's pytest line exceeds 60 s, a maker run overruns on the gate, or a set's `--changed` median passes 30 s
+- links: ADR-18, ADR-36, B-67, QS-09
 
 ## RK-09 The real-data guard relies on Claude Code applying a hook's rewritten command
 - status: closed
@@ -202,7 +202,7 @@ says `without a commit` in its mitigation and needs no commits line.
 - mitigation: reduce: speed-up-test-suite ran the gate three times under workers and fixed the one flaky test it found (a pipe race); the shortened waits bound by a handshake where the test allows it; every data home is in its own tmp_path; a flaky test is fixed, never retried (`.claude/rules/testing.md`); its first event (B-100, tidy-test-support) was a test that inherited an ignored SIGINT from its runner, now started with the default disposition
 - owner: solution architect
 - review: when a gate run fails and passes on rerun with no change, or when pytest-xdist, pytest-cov or coverage is upgraded in `uv.lock`
-- links: QS-05, QS-09, ADR-18, ADR-26, B-78, B-79
+- links: QS-05, QS-09, ADR-18, ADR-26, ADR-36, B-78, B-79, B-137
 
 ## RK-18 The storage failure messages have no room left
 - status: open
@@ -392,12 +392,23 @@ says `without a commit` in its mitigation and needs no commits line.
 - links: QS-09, ADR-34, ADR-19
 
 ## RK-35 A test's area folder does not match the files it reads
-- status: open
-- likelihood: medium
+- status: mitigating
+- likelihood: low
 - impact: medium
 - since: 2026-12-04, move-tests-into-areas
 - statement: If a test reads files of an area other than the folder it lies in (a tooling test reading `BACKLOG.md`, `qa/` or `docs/team/`), then a change that touches only those files does not select its set, and a broken record passes the makers' runs and `green` and first fails at VERIFY, costing a redo of a task group, for QS-09.
-- mitigation: reduce: decide the area rule in split-test-sets' ADR-26 amendment (move record-reading tests to `records` or `shared`, or map record paths to the tooling set too); VERIFY's full gate stays the backstop (ADR-26 decision 3)
+- mitigation: reduce: done in split-test-sets: the two-area tests moved to `tests/shared` (ADR-36 decision 6), the import half is checked by FT-8, review owns file reads, subprocesses and imports through `tests/support/`; VERIFY's full gate stays the backstop (ADR-36 decision 7)
 - owner: solution architect
-- review: at split-test-sets' PROPOSE, and when a VERIFY gate fails in a test whose set the changed files did not select
-- links: ADR-26, QS-09, B-98
+- review: when a VERIFY gate fails in a test whose set the changed files did not select
+- links: ADR-36, ADR-26, QS-09, B-98
+
+## RK-36 A narrowed run fails on coverage the full gate meets
+- status: open
+- likelihood: low
+- impact: low
+- since: 2026-12-05, split-test-sets
+- statement: If a line of `src/tq` or `scripts` is covered only by another set's tests, then a `--changed` run fails on the coverage floor where the full gate passes, and a maker chases a false red or removes a needed line, for the lifecycle's turnaround.
+- mitigation: reduce: each set reached 100% on its own at split-test-sets; the makers' step 3 and the `green` task check a coverage-only failure with one plain run first (ADR-36 Consequences)
+- owner: solution architect
+- review: when a `--changed` run fails on coverage alone
+- links: ADR-36, ADR-18, B-98

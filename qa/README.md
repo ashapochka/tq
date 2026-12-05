@@ -148,7 +148,7 @@ last line with its time (`in 189 s`), which the team-turnaround measure QS-11 re
 The QA engineer runs no whole pass of its own: its entry gives the scripted pass it was given
 (that line with its time) and its by-ID runs (the IDs and the runner's last line). The
 `final --all` and whole-pack lines of entries before R-37 are not a template.
-`tests/tooling/unit/test_qa_files.py` checks the heading.
+`tests/shared/unit/test_qa_files_shared.py` checks the heading.
 
 ## Defects
 
@@ -183,7 +183,7 @@ waits for QA. The QA engineer logs a new defect with neither, and without `escap
 Lead adds one when it triages QA's report, with the `escaped` field the team's KPIs count
 (B-117). When QA verifies a fix, it sets `verified` and removes the `deferred` line; the
 Lead then closes that backlog item, or drops the defect from it, when it reads QA's report.
-`tests/tooling/unit/test_qa_files.py` checks these fields (`escaped` from D-14 on: `none` or an
+`tests/shared/unit/test_qa_files_shared.py` checks these fields (`escaped` from D-14 on: `none` or an
 archived change), and that the backlog item each `deferred` names mentions the defect.
 
 ## What the QA engineer does and does not do

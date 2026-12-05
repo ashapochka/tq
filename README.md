@@ -294,7 +294,11 @@ gate: all of them must pass before a change is considered done.
 | Install the command on your PATH | `uv tool install .` |
 
 `uv run python scripts/run_gates.py` runs every gate at once and prints one line per gate
-(status, time, summary); it exits 0 only when all of them pass.
+(status, time, summary); it exits 0 only when all of them pass. With `--changed`, pytest
+runs only the test sets your uncommitted changes select (product, tooling or records, plus
+the shared tests), after a `Test sets:` line that names them; a change outside those areas
+(such as `pyproject.toml` or `tests/support/`) selects them all, and the line says `all`. A
+plain run is the full gate.
 
 The agent team's analytics (cost, work, estimates, and where the time goes) are an
 executable Jupyter notebook, `notebooks/team-analytics.ipynb`, committed with its charts;

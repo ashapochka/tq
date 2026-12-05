@@ -1,7 +1,8 @@
 # ADR-26 The gate runs every test on parallel workers; every gate run is a full run, and area test sets never stand in for it
-- status: accepted
+- status: superseded
 - date: 2026-11-30
 - origin: speed-up-test-suite
+- superseded-by: ADR-36
 
 ## Context
 
