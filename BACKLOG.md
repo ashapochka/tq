@@ -24,14 +24,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-138 One map: STRUCTURE.md carries the named keys the agents read
-- kind: decision
-- trigger: the change separate-team-core (wave 8 of the grooming plan of 2026-12-03)
-- estimate: large, $24-44, 60-120 min; together with B-121 and B-133 the change's whole estimate
-- origin: separate-team-core, PROPOSE interview, 2026-12-05
-- why: the profile's Paths and `STRUCTURE.md` both say where things live, so every new file is described twice and the two can drift (B-40's why, carried from B-45); the user chose at the interview that `STRUCTURE.md` carries the keys on its entries and the profile keeps product, safety, gates, script commands, build, notices and test layers (ADR-37)
-- added: 2026-12-05
-
 ### B-137 Two notebook-kernel tests fail under the full gate's load
 - kind: tooling
 - trigger: the next gate run that fails in `tests/tooling/unit/team/test_run_notebooks_kernel.py` with "Kernel didn't respond in 60 seconds", or the next change to `scripts/run_notebooks.py` or its tests, whichever comes first
@@ -46,14 +38,6 @@ items: which change each one goes to, in what order, and which are parked.
 - estimate: small, $4-8, 20-40 min; an absolute clock directive (for example `@clock 2026-11-24 09:00`) beside `@advance N` in the fake-clock shim and `qa/README.md`, with its runner tests; a devops-engineer fix like speed-up-qa's shim (ADR-28)
 - origin: close-spec-review-findings-2, VERIFY (QA run R-46, observation 1, medium), 2026-12-04
 - why: `@advance N` only moves forward from the real time, so the QA engineer could not pin `today` refused at exactly 09:00, `midnight` read at 08:00, or `watch --once` at exactly a due time on the installed command; those rules are covered by the behavior tests only
-- added: 2026-12-04
-
-### B-133 A spec-review report can name a change whose name ends in a number
-- kind: tooling
-- trigger: the change separate-team-core (wave 8, the grooming of 2026-12-04 after move-tests-into-areas), or the next change whose name ends in `-<number>` gets a spec review, whichever comes first
-- estimate: small, $2-5, 10-20 min; a report-number suffix that cannot be part of a change name (for example `-r2`), in `tests/records/unit/test_spec_review_records.py`'s `REPORT_NAME` and the spec-review command's step 4, with the existing reports renamed if any uses the old suffix
-- origin: close-spec-review-findings-2, BUILD (the gate), 2026-12-04
-- why: the report-name rule reads a trailing `-2` as the second report of a day, so `2026-12-04-close-spec-review-findings-2.md` had to be titled with the scope `close-spec-review-findings`; its `run:` line still names the real change
 - added: 2026-12-04
 
 ### B-45 Move the team records and the core team scripts apart from this project's files, with what a copy carries
@@ -96,14 +80,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the state folder `~/.local/state/agent-team/` is shared by every Claude Code session; with two team sessions at once, one session's watchdog keeps the other's idle notice silent, and the other's `send` stops the first one's watchdog and pauses the check, so unattended work goes unwatched
 - added: 2026-12-02
 
-### B-121 Make the reusable team a quality driver, with a scenario and a measure, before the core is separated
-- kind: decision
-- trigger: the change separate-team-core (wave 8 of the grooming plan of 2026-12-03), as its first step (placed at the CLOSE of lessons-into-skills), or the first copy of the team core to another project, whichever comes first
-- estimate: small, $4-9, 15-30 min; one quality attribute in `docs/architecture/drivers.md` with one quality attribute scenario (source, stimulus, artifact, environment, response, measure, rating), such as "every applied lesson names a core skill or one of ADR-30's reasons, and a copied core's first retro confirms or retires every entry"; ADR-17, ADR-20 and ADR-30 cite it; comparable to choose-notification-channel ($4.68)
-- origin: lessons-into-skills, G1 (the architect's F-04 of the ADR-30 draft), the user's decision, 2026-12-02
-- why: the user's answer at G1: "reusable team must be a quality driver to prepare for its separation and reuse within proper backlog item"; today no driver or scenario states the reuse intent, so ADR-17, ADR-20 and ADR-30 can be judged only against team turnaround (QS-09, QS-10), and an audit cannot measure whether reuse holds
-- added: 2026-12-02
-
 ### B-129 Re-spike and adopt level 2 of the workflow engine when ADR-35's comeback condition holds
 - kind: decision
 - trigger: ADR-35 rule 4 (a): a retro after R-09 shows the lead-share KPI above 50% and the Lead's BUILD calls per maker task group at 6 or fewer (counted as ADR-35 rule 4 says); B-129 then runs the S1 re-spike, and its result (b) decides: skills loaded under `claude -p --agent` places the adoption change, otherwise B-129 is parked again with the Claude Code version tested, until (a) holds at a later retro on a newer Claude Code version
@@ -121,6 +97,39 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-04
 
 ## Done
+
+### B-138 One map: STRUCTURE.md carries the named keys the agents read
+- kind: decision
+- trigger: the change separate-team-core (wave 8 of the grooming plan of 2026-12-03)
+- estimate: large, $24-44, 60-120 min; together with B-121 and B-133 the change's whole estimate
+- origin: separate-team-core, PROPOSE interview, 2026-12-05
+- why: the profile's Paths and `STRUCTURE.md` both say where things live, so every new file is described twice and the two can drift (B-40's why, carried from B-45); the user chose at the interview that `STRUCTURE.md` carries the keys on its entries and the profile keeps product, safety, gates, script commands, build, notices and test layers (ADR-37)
+- added: 2026-12-05
+- closed: change separate-team-core
+- commits: 51cd43e0cd3e6d1e4087827817f0bb7f762a54a0
+- date: 2026-12-05
+
+### B-133 A spec-review report can name a change whose name ends in a number
+- kind: tooling
+- trigger: the change separate-team-core (wave 8, the grooming of 2026-12-04 after move-tests-into-areas), or the next change whose name ends in `-<number>` gets a spec review, whichever comes first
+- estimate: small, $2-5, 10-20 min; a report-number suffix that cannot be part of a change name (for example `-r2`), in `tests/records/unit/test_spec_review_records.py`'s `REPORT_NAME` and the spec-review command's step 4, with the existing reports renamed if any uses the old suffix
+- origin: close-spec-review-findings-2, BUILD (the gate), 2026-12-04
+- why: the report-name rule reads a trailing `-2` as the second report of a day, so `2026-12-04-close-spec-review-findings-2.md` had to be titled with the scope `close-spec-review-findings`; its `run:` line still names the real change
+- added: 2026-12-04
+- closed: change separate-team-core
+- commits: 51cd43e0cd3e6d1e4087827817f0bb7f762a54a0
+- date: 2026-12-05
+
+### B-121 Make the reusable team a quality driver, with a scenario and a measure, before the core is separated
+- kind: decision
+- trigger: the change separate-team-core (wave 8 of the grooming plan of 2026-12-03), as its first step (placed at the CLOSE of lessons-into-skills), or the first copy of the team core to another project, whichever comes first
+- estimate: small, $4-9, 15-30 min; one quality attribute in `docs/architecture/drivers.md` with one quality attribute scenario (source, stimulus, artifact, environment, response, measure, rating), such as "every applied lesson names a core skill or one of ADR-30's reasons, and a copied core's first retro confirms or retires every entry"; ADR-17, ADR-20 and ADR-30 cite it; comparable to choose-notification-channel ($4.68)
+- origin: lessons-into-skills, G1 (the architect's F-04 of the ADR-30 draft), the user's decision, 2026-12-02
+- why: the user's answer at G1: "reusable team must be a quality driver to prepare for its separation and reuse within proper backlog item"; today no driver or scenario states the reuse intent, so ADR-17, ADR-20 and ADR-30 can be judged only against team turnaround (QS-09, QS-10), and an audit cannot measure whether reuse holds
+- added: 2026-12-02
+- closed: change separate-team-core
+- commits: 51cd43e0cd3e6d1e4087827817f0bb7f762a54a0
+- date: 2026-12-05
 
 ### B-98 Area test sets for the makers' gate runs and the `green` task, with a full gate at VERIFY (ADR-26 step 2)
 - kind: tooling

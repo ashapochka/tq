@@ -745,6 +745,7 @@ aa205c3bc9e9169bb,2026-12-05,separate-team-core,drafter,B-121 B-133 B-138,,,BACK
 aaba96f0b75fcf9c2,2026-12-05,separate-team-core,devops-engineer,B-138,,,scripts/flow_steps.py scripts/lane_ops.py,yes
 ab5b70aaf0bff3530,2026-12-05,split-test-sets,test-engineer,B-98,3.2,,tests/shared/unit/test_lane_ops_shared.py tests/tooling/unit/test_lane_fingerprint.py,yes
 abe4621d5ee90340a,2026-12-05,split-test-sets,drafter,B-98,,,,yes
+ac56bc16c7f2d8981,2026-12-05,separate-team-core,drafter,B-121 B-133 B-138,,,openspec/changes/separate-team-core/acceptance.md,yes
 ac81fdc43bb6e3a33,2026-12-05,separate-team-core,devops-engineer,B-138,1.1,,scripts/flow.py scripts/flow_steps.py scripts/team_lib/repo_map.py,yes
 acb26a2f8886501a1,2026-12-05,split-test-sets,test-engineer,B-98,1.1,F-01:minor,tests/shared/unit/test_agent_costs_shared.py tests/shared/unit/test_flow_shared.py tests/shared/unit/test_kpi_records_shared.py tests/shared/unit/test_lane_ops_shared.py tests/shared/unit/test_maker_commands_shared.py tests/shared/unit/test_maker_lanes_shared.py tests/shared/unit/test_run_gates_shared.py tests/tooling/unit/team/test_kpi_records.py tests/tooling/unit/test_agent_costs.py tests/tooling/unit/test_flow.py tests/tooling/unit/test_lane_ops.py tests/tooling/unit/test_maker_commands.py tests/tooling/unit/test_maker_lanes.py tests/tooling/unit/test_run_gates.py,yes
 acbfb5cc8f78e8fbb,2026-12-05,split-test-sets,ux-reviewer,B-98,,,,yes

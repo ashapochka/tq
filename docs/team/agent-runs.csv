@@ -791,6 +791,7 @@ aa205c3bc9e9169bb,2026-12-05,separate-team-core,drafter,claude-sonnet-5-5,medium
 aaba96f0b75fcf9c2,2026-12-05,separate-team-core,devops-engineer,claude-sonnet-5-5,medium,19,38,29382,0,464537,5917,0,0.179155
 ab5b70aaf0bff3530,2026-12-05,split-test-sets,test-engineer,claude-sonnet-5-5,low,4,8,16027,0,63771,1361,0,0.060071
 abe4621d5ee90340a,2026-12-05,split-test-sets,drafter,claude-sonnet-5-5,medium,28,60,116162,0,1780633,23808,0,0.706668
+ac56bc16c7f2d8981,2026-12-05,separate-team-core,drafter,claude-sonnet-5-5,medium,3,6,33857,0,48228,7007,0,0.159547
 ac81fdc43bb6e3a33,2026-12-05,separate-team-core,devops-engineer,claude-sonnet-5-5,medium,13,26,34526,0,366928,8296,0,0.206020
 acb26a2f8886501a1,2026-12-05,split-test-sets,test-engineer,claude-sonnet-5-5,low,32,66,95676,0,1645635,27047,0,0.674355
 acbfb5cc8f78e8fbb,2026-12-05,split-test-sets,ux-reviewer,claude-opus-5-5,medium,4,8,47503,0,100968,2454,0,0.306821
@@ -802,4 +803,4 @@ af2696dc398de0bba,2026-12-05,split-test-sets,test-engineer,claude-sonnet-5-5,low
 af4cf06126337d698,2026-12-05,separate-team-core,prompt-auditor,claude-opus-5-5,high,12,28,52766,0,473012,8361,0,0.525764
 af71ed3cde44cbe30,2026-12-05,separate-team-core,general-purpose,claude-opus-5-5,medium,4,8,42030,0,100772,2179,0,0.273916
 affaccfcd63eb6429,2026-12-05,separate-team-core,qa-engineer,claude-haiku-5-5,high,16,32,51401,0,489484,10069,0,0.016358
-ff258322-50bd-4857-a264-694fa43f5ecf,2026-12-05,session,lead,claude-opus-5-5,high,157,378,0,319734,36210827,103508,0,11.871709
+ff258322-50bd-4857-a264-694fa43f5ecf,2026-12-05,session,lead,claude-opus-5-5,high,175,418,0,422504,39943280,112303,0,13.616420
