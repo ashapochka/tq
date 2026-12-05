@@ -757,7 +757,7 @@ af77548ffe35459a7,2026-12-04,decide-engine-level-2,drafter,claude-sonnet-5-5,med
 afe4d3a00d60bc2e2,2026-12-04,close-spec-review-findings-2,test-engineer,claude-sonnet-5-5,low,16,34,60788,0,685223,11303,0,0.333590
 afec78362d1a8c300,2026-12-04,trim-review-diff,test-engineer,claude-sonnet-5-5,low,10,22,31655,0,230006,4612,0,0.148302
 aff2f33d019b4d90e,2026-12-04,move-tests-into-areas,test-engineer,claude-sonnet-5-5,low,6,14,23055,0,114370,6800,0,0.137103
-6a720a90-9a70-452e-861c-c8baff5cf600,2026-12-05,session,lead,claude-opus-5-5,high,266,616,0,550137,59378667,185947,0,19.998233
+6a720a90-9a70-452e-861c-c8baff5cf600,2026-12-05,session,lead,claude-opus-5-5,high,275,634,0,565423,61729760,196448,0,20.800832
 a0648d4d6364fdf20,2026-12-05,separate-team-core,solution-architect,claude-opus-5-5,medium,12,26,106738,0,803108,30439,0,1.303196
 a06ae7c2f2484892f,2026-12-05,separate-team-core,general-purpose,claude-opus-5-5,medium,7,14,44868,0,224076,7277,0,0.414751
 a073694ad975a2904,2026-12-05,separate-team-core,test-engineer,claude-sonnet-5-5,low,13,28,50345,0,550662,12121,0,0.302195

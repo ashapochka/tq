@@ -40,20 +40,20 @@ items: which change each one goes to, in what order, and which are parked.
 - why: `@advance N` only moves forward from the real time, so the QA engineer could not pin `today` refused at exactly 09:00, `midnight` read at 08:00, or `watch --once` at exactly a due time on the installed command; those rules are covered by the behavior tests only
 - added: 2026-12-04
 
-### B-45 Move the team records and the core team scripts apart from this project's files, with what a copy carries
-- kind: decision
-- trigger: the change move-team-records (wave 8, split from move-team-core at its PROPOSE, 2026-12-05), or the first copy of the team core to another project, or packaging it as a plugin, whichever comes first
-- estimate: large, $20-38, 50-110 min; move-team-records only, the scripts part (B-139) estimated apart; the user split it from separate-team-core at its PROPOSE interview (2026-12-05) and again at move-team-core's (2026-12-05)
-- origin: `/architect decide` for speed-up-change-turnaround (F-02), 2026-11-27
-- why: ADR-17 puts per-project records in the core (the cost ledger, the work records, `.retro`, the retro log) and says the core is copied unchanged, so a copy would bring this project's runs and retros along; the retro log already names the product, and the project-term check covers only agents, skills and (from ADR-20) the lessons record; decide which `docs/team` files are copied and which start empty, in a record that names the ADR-17 sentence it changes; merged from B-40 (One place to describe the repository's structure: merge the profile's paths with `STRUCTURE.md`): `docs/team/profile.md` (Paths, Scripts) and `STRUCTURE.md` both describe where things live, so every new file is described twice and they can drift (add-work-records had to add the work records and the cost script to both); the user likes the `STRUCTURE.md` format and wants one source; keep ADR-17's split: the reusable team core names no project facts and reads them through the profile, so the merged source must still give the agents named keys (source, tests, specs, user-visible text, guard and gate scripts, scripts by role) that `tests/records/unit/test_team_profile.py` and the maker guard can check; options include the profile pointing into `STRUCTURE.md` by named anchors, `STRUCTURE.md` carrying the named keys itself and the profile keeping only product, gates and safety, or one generated from the other; decide with `/architect decide` (it changes ADR-17's adapter), then fold the test of each into one; the one-map part of the B-40 merge moved to B-138 (ADR-37, separate-team-core); the user's decisions at separate-team-core's PROPOSE interview (2026-12-05): the records (cost ledger, work, time and defects records, suite times, retro log, `.retro`, `retro/`) move to `records/team/` at the root, the core team scripts to `scripts/team/`, and the profile stays at `docs/team/profile.md`; a copy carries the formats (roster, prices, KPI record) and also the lessons record and the estimates record with their entries, and starts the run records empty; QS-15's check then covers the core scripts and the record formats (ADR-37's deferred stricter form: no core file names a map key's value outside the core's folders), with the project-term set limited to the product's scripts; split at move-team-core's PROPOSE (2026-12-05): the scripts part moved to B-139
-- added: 2026-11-27
-
 ### B-139 Move the clean-core team scripts to scripts/team/
 - kind: tooling
 - trigger: the change move-team-scripts (wave 8, split from move-team-core at its PROPOSE, 2026-12-05)
-- estimate: large, $22-40, 60-120 min
+- estimate: large, $24-44, 65-130 min; raised at move-team-records' CLOSE for the three carried points
 - origin: move-team-core, PROPOSE interview, 2026-12-05
-- why: the user's choice of the clean core (team_lib, the notifier with notify_lib, agent_costs, agent_args, agent_kpis, run_notebooks, team_charts, review_notebook) and the split; the inventory's figures (4,674 lines of clean core; imports by flat module name through `pythonpath = ["tests", "scripts"]`, so a moved script loses its imports unless the path changes); the mixed scripts (guards, lane fingerprint, flow tasks, run_gates, review_diff, suite_times) stay in `scripts/` until a later change makes them read the map
+- why: the user's choice of the clean core (team_lib, the notifier with notify_lib, agent_costs, agent_args, agent_kpis, run_notebooks, team_charts, review_notebook) and the split; the inventory's figures (4,674 lines of clean core; imports by flat module name through `pythonpath = ["tests", "scripts"]`, so a moved script loses its imports unless the path changes); the mixed scripts (guards, lane fingerprint, flow tasks, run_gates, review_diff, suite_times) stay in `scripts/` until a later change makes them read the map; carried from move-team-records: `scripts/arch_lib/decisions.py` now imports `team_lib`, so the move takes that import along; the guard scripts still write their roots (ADR-38 rule 5, kept equal to the map by a test): decide whether they read the map; `agent_args.hidden_paths()` still writes `qa/DEFECTS.md` and `PLAN.md`: read them from map keys (`PLAN.md` has none yet) (code review F-05)
+- added: 2026-12-05
+
+### B-140 Keep tests from writing the real run records
+- kind: tooling
+- trigger: the next change that touches a script writing a run record, or the next retro, whichever comes first
+- estimate: small, $3-6, 20-40 min
+- origin: move-team-records, G2 amendment, 2026-12-05
+- why: during a devops run two tests of `scripts/suite_times.py` wrote their samples over the real `records/team/test-times.csv` and `qa-times.csv`, because an intermediate code version bypassed the helper the tests replace (`records.default_records`); the lane fingerprint caught it; a guard (for example a session fixture that fails a test which changes a file under `records/` or `docs/`, or `TEAM_RECORDS` set for every tooling test) would catch it at the test
 - added: 2026-12-05
 
 ### B-113 Rename the project folder to `tq` and publish the repository on GitHub
@@ -105,6 +105,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-04
 
 ## Done
+
+### B-45 Move the team records and the core team scripts apart from this project's files, with what a copy carries
+- kind: decision
+- trigger: the change move-team-records (wave 8, split from move-team-core at its PROPOSE, 2026-12-05), or the first copy of the team core to another project, or packaging it as a plugin, whichever comes first
+- estimate: large, $20-38, 50-110 min; move-team-records only, the scripts part (B-139) estimated apart; the user split it from separate-team-core at its PROPOSE interview (2026-12-05) and again at move-team-core's (2026-12-05)
+- origin: `/architect decide` for speed-up-change-turnaround (F-02), 2026-11-27
+- why: ADR-17 puts per-project records in the core (the cost ledger, the work records, `.retro`, the retro log) and says the core is copied unchanged, so a copy would bring this project's runs and retros along; the retro log already names the product, and the project-term check covers only agents, skills and (from ADR-20) the lessons record; decide which `docs/team` files are copied and which start empty, in a record that names the ADR-17 sentence it changes; merged from B-40 (One place to describe the repository's structure: merge the profile's paths with `STRUCTURE.md`): `docs/team/profile.md` (Paths, Scripts) and `STRUCTURE.md` both describe where things live, so every new file is described twice and they can drift (add-work-records had to add the work records and the cost script to both); the user likes the `STRUCTURE.md` format and wants one source; keep ADR-17's split: the reusable team core names no project facts and reads them through the profile, so the merged source must still give the agents named keys (source, tests, specs, user-visible text, guard and gate scripts, scripts by role) that `tests/records/unit/test_team_profile.py` and the maker guard can check; options include the profile pointing into `STRUCTURE.md` by named anchors, `STRUCTURE.md` carrying the named keys itself and the profile keeping only product, gates and safety, or one generated from the other; decide with `/architect decide` (it changes ADR-17's adapter), then fold the test of each into one; the one-map part of the B-40 merge moved to B-138 (ADR-37, separate-team-core); the user's decisions at separate-team-core's PROPOSE interview (2026-12-05): the records (cost ledger, work, time and defects records, suite times, retro log, `.retro`, `retro/`) move to `records/team/` at the root, the core team scripts to `scripts/team/`, and the profile stays at `docs/team/profile.md`; a copy carries the formats (roster, prices, KPI record) and also the lessons record and the estimates record with their entries, and starts the run records empty; QS-15's check then covers the core scripts and the record formats (ADR-37's deferred stricter form: no core file names a map key's value outside the core's folders), with the project-term set limited to the product's scripts; split at move-team-core's PROPOSE (2026-12-05): the scripts part moved to B-139
+- added: 2026-11-27
+- closed: change 2026-12-05-move-team-records
+- commits: 33a24d2f20239383aef3d7636f1a5f63046355ef
+- date: 2026-12-05
 
 ### B-138 One map: STRUCTURE.md carries the named keys the agents read
 - kind: decision

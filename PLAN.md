@@ -2,12 +2,12 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-05,
-at the CLOSE of separate-team-core.
+at the CLOSE of move-team-records.
 
 ## At a glance
 
-- **Next:** move-team-records (wave 8, in progress), then move-team-scripts and publish-on-github.
-- **To do:** 3 changes, $50-96 and 140-290 minutes from G1 to G2, PROPOSE not included.
+- **Next:** move-team-scripts (wave 8, next), then publish-on-github.
+- **To do:** 2 changes, $32-62 and 95-190 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 6 items (B-115, B-116, B-120, B-129, B-132, B-134), each until its own condition (see Parked).
 - **Watch:** the Lead's share has a target now, at most 50% (70% at R-08, B-128; 61% at delegate-lead-drafting, its first change with the drafter). The
@@ -94,8 +94,8 @@ repository is published after the core is separated, so the published tree shows
 | 23 | notebook-analytics | B-114 | done (2026-12-03, 7303a70) | large | 28-48 | 60-130 | The team's cost, work, estimate and time reports as executable Jupyter notebooks, the R-07 time analysis rebuilt as one; a decision first on dependencies and the gates |
 | 24 | add-team-kpis | B-117, B-124 | done (2026-12-03, 618092a) | large | 18-34 | 45-95 | A short set of KPIs for the team's work (turnaround, cost per change, escaped defects, QA pass time), grounded on the quality attribute scenarios and reported at R-08, in the notebooks; and the retro's review of the cost and time outliers the charts show, each retro placing one or two fixes (B-124, the user at notebook-analytics' G2) |
 | 35 | separate-team-core | B-121, B-133, B-138 | done (2026-12-05, 51cd43e) | large | 24-44 | 60-120 | The reusable team core as a quality driver (QS-15, B-121), `STRUCTURE.md` as the one map that carries the named keys the agents read, with one reader and the profile's Paths gone (B-138, ADR-37), and the spec-review report names with a suffix no change name can end in (B-133) |
-| 42 | move-team-records | B-45 | in progress (2026-12-05) | large | 20-38 | 50-110 | The run records to `records/team/`, their two homes named once in `records.py` and tied to the map; a `team core` key and QS-15's check over the core files with the stricter literal-path rule; ADR-38 on what a copy carries |
-| 43 | move-team-scripts | B-139 | planned | large | 22-40 | 60-120 | The clean-core scripts (team_lib, the notifier, agent_costs, agent_args, agent_kpis, run_notebooks, team_charts, review_notebook) to `scripts/team/`, imports and paths updated, and QS-15's check over them |
+| 42 | move-team-records | B-45 | done (2026-12-05, 33a24d2) | large | 20-38 | 50-110 | The run records to `records/team/`, both folders read from the map's keys (the user's choice at G2); a `team core` key and QS-15's check over the core files with the stricter literal-path rule; ADR-38 on what a copy carries |
+| 43 | move-team-scripts | B-139 | next | large | 24-44 | 65-130 | The clean-core scripts (team_lib, the notifier, agent_costs, agent_args, agent_kpis, run_notebooks, team_charts, review_notebook) to `scripts/team/`, imports and paths updated, and QS-15's check over them; carries B-139's three points from move-team-records |
 | 36 | publish-on-github | B-113 | planned | medium | 8-18 | 30-60 | A pre-publication check, the repository on GitHub (each outward step on the user's go-ahead), and the folder renamed to `tq` with the session folder moved |
 
 ## Parked
@@ -112,12 +112,14 @@ repository is published after the core is separated, so the published tree shows
 ## Not yet placed
 
 - B-137: two notebook-kernel tests fail under the full gate's load (small, $3-7, 15-30 min; added at split-test-sets' VERIFY).
+- B-140: keep tests from writing the real run records (small, $3-6, 20-40 min; added at move-team-records' G2 amendment).
 
 ## Changes to this plan
 
 The latest first. Earlier entries, from 2026-11-27 on, are in the versions of this file at
 commits d68597a, 76bd701 and 3a4335d (`git show 3a4335d:PLAN.md`).
 
+- 2026-12-05, CLOSE of move-team-records: done (33a24d2, $30.32, 81 min); at G2 the user chose that the scripts read the record folders from the map; B-139's estimate raised for three carried points; B-140 added, not yet placed; move-team-scripts next.
 - 2026-12-05, PROPOSE of move-team-core: split in two by the user (move-team-records,
   move-team-scripts); B-45 in move-team-records, B-139 (new) in move-team-scripts.
 

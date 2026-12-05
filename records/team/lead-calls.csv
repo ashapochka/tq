@@ -2444,6 +2444,7 @@ toolu_016QUpdEdeFmntmhMsYbVtLg,6a720a90-9a70-452e-861c-c8baff5cf600,2026-12-05,m
 toolu_016TLLDE9mqbSecw1oEfYj39,6a720a90-9a70-452e-861c-c8baff5cf600,2026-12-05,move-team-records,targeted tests,2026-12-05T16:50:01.865Z,0.8,foreground
 toolu_016Y8Ri9WrHbLSdrKDYB2XcX,6a720a90-9a70-452e-861c-c8baff5cf600,2026-12-05,move-team-records,red check,2026-12-05T16:58:36.107Z,1.8,foreground
 toolu_016aDGFCTqV4nHtR2NGhNFvg,ad48c9ce-bd4e-43e0-8454-88d9a4468a6a,2026-12-05,split-test-sets,qa pack,2026-12-05T07:29:51.260Z,118.2,foreground
+toolu_016jp5yd2Q9o6gKMUbbDVoh5,6a720a90-9a70-452e-861c-c8baff5cf600,2026-12-05,move-team-records,targeted tests,2026-12-05T17:58:23.821Z,6.5,foreground
 toolu_0171sysYsthErEsidQBJW5PJ,6a720a90-9a70-452e-861c-c8baff5cf600,2026-12-05,move-team-records,targeted tests,2026-12-05T17:25:07.529Z,0.5,foreground
 toolu_017M3MufTitcqXxYHEWGr8vw,6a720a90-9a70-452e-861c-c8baff5cf600,2026-12-05,move-team-records,openspec,2026-12-05T17:15:48.914Z,0.8,foreground
 toolu_0181FkW7Fy7BomPN5FLwQjSw,ad48c9ce-bd4e-43e0-8454-88d9a4468a6a,2026-12-05,split-test-sets,targeted tests,2026-12-05T07:03:18.599Z,0.3,foreground
@@ -2508,6 +2509,7 @@ toolu_01JqnKEnWf7HNR6fgfZ3eeGM,6a720a90-9a70-452e-861c-c8baff5cf600,2026-12-05,m
 toolu_01JvgyUW28hexrq2GnbfBhnq,6a720a90-9a70-452e-861c-c8baff5cf600,2026-12-05,move-team-records,gates,2026-12-05T17:44:13.834Z,43.0,foreground
 toolu_01Jw7E1CULULoNsjzRZuf2me,6a720a90-9a70-452e-861c-c8baff5cf600,2026-12-05,move-team-records,targeted tests,2026-12-05T16:46:34.954Z,9.0,foreground
 toolu_01Jw7FYMFKG1RaRVFEvBmSoR,6a720a90-9a70-452e-861c-c8baff5cf600,2026-12-05,move-team-records,targeted tests,2026-12-05T16:57:15.778Z,1.3,foreground
+toolu_01K72e9fXpP19Vg1L5uxLgAg,6a720a90-9a70-452e-861c-c8baff5cf600,2026-12-05,move-team-records,cost report,2026-12-05T17:58:48.244Z,,foreground
 toolu_01KCGVF3sGjXpLvhbNs6CFQz,6a720a90-9a70-452e-861c-c8baff5cf600,2026-12-05,move-team-records,openspec,2026-12-05T16:28:58.653Z,0.2,foreground
 toolu_01KD9PwgcT8P22jmNDNBiYkn,6a720a90-9a70-452e-861c-c8baff5cf600,2026-12-05,move-team-records,gates,2026-12-05T17:31:53.568Z,0.3,foreground
 toolu_01KG3Ss5X9CMQUaQg53fozEd,ff258322-50bd-4857-a264-694fa43f5ecf,2026-12-05,separate-team-core,review diff,2026-12-05T16:10:39.386Z,1.6,foreground
@@ -2541,6 +2543,7 @@ toolu_01PNjWNf1o76c8oddS1RPpiT,6a720a90-9a70-452e-861c-c8baff5cf600,2026-12-05,m
 toolu_01PPKG7dYmpQfZxhrhUmd9SD,ff258322-50bd-4857-a264-694fa43f5ecf,2026-12-05,separate-team-core,cost report,2026-12-05T15:59:26.636Z,14.6,foreground
 toolu_01PcF74fQYRmYnBvFGu2tbWL,ad48c9ce-bd4e-43e0-8454-88d9a4468a6a,2026-12-05,split-test-sets,review diff,2026-12-05T06:49:55.614Z,0.3,foreground
 toolu_01QNzdQTABsnBzbzJKnZZUVf,6a720a90-9a70-452e-861c-c8baff5cf600,2026-12-05,move-team-records,targeted tests,2026-12-05T17:36:11.792Z,4.0,foreground
+toolu_01QRvUvvtQVGfW7VXYqAVHHm,6a720a90-9a70-452e-861c-c8baff5cf600,2026-12-05,move-team-records,commit,2026-12-05T17:58:42.307Z,0.2,foreground
 toolu_01QUGRpRA8SHYDSP52g7BV2n,ff258322-50bd-4857-a264-694fa43f5ecf,2026-12-05,separate-team-core,targeted tests,2026-12-05T15:13:11.805Z,1.0,foreground
 toolu_01QctZ25v1372mQtoXMAjV55,6a720a90-9a70-452e-861c-c8baff5cf600,2026-12-05,move-team-records,targeted tests,2026-12-05T16:50:43.019Z,1.1,foreground
 toolu_01Qp5gCrphKXUkCkJay3G3US,ff258322-50bd-4857-a264-694fa43f5ecf,2026-12-05,separate-team-core,red check,2026-12-05T15:43:05.319Z,1.2,foreground
