@@ -60,8 +60,25 @@ Feature: Task capture
     When the user runs `tq add` with no title words
     Then the command prints on standard error one line starting `tq: ` that names the data location and tells the user to set `XDG_DATA_HOME` to a folder on the Linux filesystem
     And the command does not print the `Title:` prompt
-    And the command exits with a non-zero status
+    And exits with status 1
     And nothing is created at that location
+
+  Scenario: Data location that cannot be entered refused before the title prompt
+    Given the data location holds a task database
+    And the user has no permission at all on the data location: not to enter it, list it or write to it
+    When the user runs `tq add` with no title words
+    Then standard error is the line `tq: Cannot open the data location <folder>: permission denied. Check that you may open that folder and read and write the files in it.`, with the path of the data location for `<folder>`
+    And the command does not print the `Title:` prompt
+    And no task is created
+    And the command exits with status 1
+
+  Scenario: Database that is not a task database reported after the title prompt
+    Given the task database file holds text that is not a database
+    When the user runs `tq add` with no title words and types `call`
+    Then the command prints the `Title:` prompt
+    And then prints one line starting `tq: ` that names the file, says it is not a tq task database, and suggests moving it aside to start a new one
+    And the command exits with status 1
+    And the file's content is unchanged
 
   # Requirement: Reject an empty title
 
@@ -149,12 +166,19 @@ Feature: Task capture
   Scenario: Due words before the title without a separator
     When the user runs `tq add --due tomorrow 9am call dentist`
     Then no task is created
-    And the command prints an error mentioning the `--` separator and exits with status 1
+    And the command prints an error listing the accepted forms that ends with `Only 'tomorrow 9am' reads as a due time. If the rest is your title, put the title first, or write -- after the due time.`
+    And the command exits with status 1
 
   Scenario: Due option without a value refused by add
     When the user runs each of `tq add call --due`, `tq add call --due -p high` and `tq add --due -- call`
     Then each command prints a usage error and exits with status 2
     And `tq list` prints `No tasks.`
+
+  Scenario: Title words on both sides of the due expression
+    When the user runs `tq add call --due fri 5pm dentist`
+    Then no task is created
+    And the command prints an error listing the accepted forms that ends with `Only 'fri 5pm' reads as a due time. If the rest is your title, put the title first, or write -- after the due time.`
+    And the command exits with status 1
 
   # Requirement: Confirmation names the interpreted due time
 

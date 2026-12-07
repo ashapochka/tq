@@ -44,6 +44,16 @@ Feature: Show tasks by ID
     Then standard error is the line `tq: There is no task #7.`
     And the command exits with status 1
 
+  Scenario: Several unknown IDs refused by the ID form
+    When the user runs `tq 8 7 8`
+    Then standard error is the line `tq: There is no task #8. There is no task #7.`
+    And the command exits with status 1
+
+  Scenario: Several unknown IDs refused by the ID form with --due
+    When the user runs `tq 8 7 8 --due +1h`
+    Then standard error is the line `tq: There is no task #8. There is no task #7.`
+    And the command exits with status 1
+
   Scenario: A word that is not an ID refused by the ID form
     Given the user has added `tq add buy milk`
     When the user runs each of `tq 1 x` and `tq 1 -p high`
@@ -128,6 +138,12 @@ Feature: Show tasks by ID
     When the user runs `tq` with the 1000 IDs 1 to 1000
     Then the command prints 1000 lines
     And the command exits with status 0
+
+  Scenario: Repeated IDs count towards the limit for the ID form
+    Given the user has added `tq add call`
+    When the user runs `tq` with the ID 1 given 1001 times
+    Then the command prints `tq: At most 1000 task IDs can be given at once; 1001 were given.` on standard error
+    And the command exits with status 1
 
   # Requirement: Showing tasks does not wait for a writer
 

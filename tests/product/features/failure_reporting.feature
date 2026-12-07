@@ -1,32 +1,32 @@
 Feature: Failure reporting
-  When its surroundings let it down, tq ends with one clear line and a non-zero exit
-  status, never a traceback, and changes nothing; a closed output pipe ends silently.
+  When its surroundings let it down, tq ends with one clear line and exit status 1,
+  never a traceback, and changes nothing; a closed output pipe ends silently.
 
   Scenario: Data location cannot be written
     Given the data location exists and holds a task database, but the user may not write to it
     And the user may still enter the data location and read the files in it
     When the user runs `tq list`
     Then the command prints one line starting `tq: ` that names the data location, says the task data there cannot be written, and asks the user to check that they may write to it
-    And the command exits with a non-zero status
+    And the command exits with status 1
 
   Scenario: Data location cannot be created
     Given the data location does not exist and the folder that would contain it may not be written
     When the user runs `tq add first task`
     Then the command prints one line starting `tq: ` that names the data location, says it cannot be created, and suggests creating it or setting `XDG_DATA_HOME` to a folder the user owns
-    And the command exits with a non-zero status
+    And the command exits with status 1
 
   Scenario: File is not a task database
     Given the task database file holds text that is not a database
     When the user runs `tq list`
     Then the command prints one line starting `tq: ` that names the file, says it is not a tq task database, and suggests moving it aside to start a new one
-    And the command exits with a non-zero status
+    And the command exits with status 1
     And the file's content is unchanged
 
   Scenario: Database busy for too long
     Given another program holds a write lock on the task database and keeps it for longer than five seconds
     When the user runs `tq add call dentist`
     Then the command prints one line starting `tq: ` that names the file, says the task database is busy, and asks the user to try again
-    And the command exits with a non-zero status
+    And the command exits with status 1
     And after the lock is released, `tq list` shows no task "call dentist"
 
   Scenario: Reader of the list goes away
@@ -145,7 +145,7 @@ Feature: Failure reporting
     Given the data location is under `/mnt`
     When the user runs `tq add first task`
     Then the command prints on standard error one line starting `tq: ` that names the data location and tells the user to set `XDG_DATA_HOME` to a folder on the Linux filesystem
-    And the command exits with a non-zero status
+    And the command exits with status 1
     And no task is created
     And nothing is created at that location
 
@@ -153,14 +153,14 @@ Feature: Failure reporting
     Given the data location is under `/mnt`
     When the user runs `tq list`
     Then the command prints on standard error one line starting `tq: ` that names the data location and tells the user to set `XDG_DATA_HOME` to a folder on the Linux filesystem
-    And the command exits with a non-zero status
+    And the command exits with status 1
     And nothing is created at that location
 
   Scenario: Data location linked to a Windows mount refused
     Given the data location is a symbolic link to a folder under `/mnt`
     When the user runs `tq list`
     Then the command prints on standard error one line starting `tq: ` that names the data location and the folder under `/mnt` it leads to, and tells the user to set `XDG_DATA_HOME` to a folder on the Linux filesystem
-    And the command exits with a non-zero status
+    And the command exits with status 1
     And nothing is created at the folder the link points to
 
   Scenario: Empty title reported although the data location is on a Windows mount
@@ -174,14 +174,14 @@ Feature: Failure reporting
     Given the data location is under `/mnt`
     When the user runs `tq done 1`
     Then the command prints on standard error one line starting `tq: ` that names the data location and tells the user to set `XDG_DATA_HOME` to a folder on the Linux filesystem
-    And the command exits with a non-zero status
+    And the command exits with status 1
     And nothing is created at that location
 
   Scenario: Quick check on a Windows mount refused
     Given the data location is under `/mnt`
     When the user runs `tq watch --once`
     Then the command prints on standard error one line starting `tq: ` that names the data location and tells the user to set `XDG_DATA_HOME` to a folder on the Linux filesystem
-    And the command exits with a non-zero status
+    And the command exits with status 1
     And nothing is created at that location
 
   # Requirement: A damaged configuration file is reported in one line

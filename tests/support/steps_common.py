@@ -127,11 +127,6 @@ def _then_two_mistakes(each_command: list[CommandRun], line: str, word: str) -> 
     assert word in second.stderr, second.stderr
 
 
-@then(parsers.re(r"the command exits with a non-zero status$"))
-def _then_exit_nonzero(world: World) -> None:
-    assert world.exit_code not in (None, 0)
-
-
 @then(parsers.re(r"the command does not report an error$"))
 def _then_no_error(world: World) -> None:
     assert world.exit_code == 0

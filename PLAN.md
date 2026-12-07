@@ -5,7 +5,7 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## At a glance
 
-- **In progress:** none. **Next:** close-spec-review-findings-3 (wave 11).
+- **In progress:** close-spec-review-findings-3 (wave 11). **Next:** add-skill-authoring-skill (wave 12).
 - **To do:** 8 changes, $57-120 and 220-455 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 7 items (B-115, B-116, B-120, B-129, B-132, B-134, B-142), each until its own condition (see Parked).
@@ -44,7 +44,7 @@ The user placed it first after the whole-spec review of 2026-12-07 (product befo
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 55 | close-spec-review-findings-3 | B-154 | next | medium | 12-26 | 30-75 | The ten findings of the whole-spec review of 2026-12-07 closed: two contradictions settled, one rule made decidable, the missing scenarios added, one term made consistent |
+| 55 | close-spec-review-findings-3 | B-154 | in progress (2026-12-07) | medium | 12-26 | 30-75 | The ten findings of the whole-spec review of 2026-12-07 closed: two contradictions settled, one rule made decidable, the missing scenarios added, one term made consistent |
 
 ## Wave 12: the team's skills, from the research
 

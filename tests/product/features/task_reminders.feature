@@ -117,6 +117,17 @@ Feature: Task reminders
     And the command exits with status 0
     And `tq list` prints the line `#1  -  Tue 24 Nov 11:00  call mom`
 
+  Scenario: A task whose due time was removed is not reminded
+    Given the local date is Tuesday 24 November 2026
+    And the local time is now 08:00
+    And the user has added `tq add call mom --due 09:00`
+    And the local time is now 10:00
+    And the user has run `tq 1 --due none`
+    When the user runs `tq watch --once`
+    Then standard output is empty
+    And the command exits with status 0
+    And `tq list` prints the line `#1  -  -  call mom`
+
   # Requirement: Only active tasks with a due time are reminded
 
   Scenario: A task undone after its reminder is not reminded again

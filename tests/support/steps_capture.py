@@ -5,6 +5,7 @@ import re
 import shlex
 import threading
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 from pytest_bdd import given, parsers, then, when
@@ -12,6 +13,9 @@ from pytest_bdd import given, parsers, then, when
 from support import crash_writer
 from support.command_run import CommandRun
 from support.world import World
+
+if TYPE_CHECKING:  # steps_failures loads after this module, so it is not imported at run time
+    from support.steps_failures import Surroundings
 
 # --- Given: where the data location is ---------------------------------------
 
@@ -160,8 +164,35 @@ def _then_task_created(world: World, title: str) -> None:
     assert [row["title"] for row in world.tasks()] == [title]
 
 
+@when(parsers.re(r"the user runs `tq add` with no title words and types `(?P<text>[^`]+)`$"))
+def _when_no_title_words_and_types(world: World, text: str) -> None:
+    world.run(["add"], stdin_text=text + "\n")
+
+
+@then(parsers.re(r"the command prints the `Title:` prompt$"))
+def _then_prints_prompt(world: World) -> None:
+    assert world.stderr.startswith("Title: "), world.stderr
+
+
+@then(
+    parsers.re(
+        r"then prints one line starting `tq: ` that names the file, says it is not a "
+        r"tq task database, and suggests moving it aside to start a new one$"
+    )
+)
+def _then_prompt_then_not_a_database(world: World) -> None:
+    lines = [line for line in world.stderr.removeprefix("Title: ").splitlines() if line]
+    assert len(lines) == 1, world.stderr
+    assert lines[0].startswith("tq: "), lines[0]
+    assert str(world.db_path) in lines[0], lines[0]
+    assert re.search(r"not a tq task database", lines[0], re.IGNORECASE), lines[0]
+    assert re.search(r"move it aside", lines[0], re.IGNORECASE), lines[0]
+
+
 @then(parsers.re(r"no task is created$"))
-def _then_no_task(world: World) -> None:
+def _then_no_task(world: World, surroundings: "Surroundings") -> None:
+    """Restore the permissions first, then read the database: it cannot be read without them."""
+    surroundings.restore_permissions()
     assert world.tasks() == []
 
 

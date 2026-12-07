@@ -47,6 +47,12 @@ Feature: Program help
     And the command exits with status 0
     And `tq list` prints `No tasks.`
 
+  Scenario: Help words after the separator of add are a title
+    When the user runs `tq add -- -h`, and then `tq add -- --help`
+    Then standard output is the line `added #1  -h` for the first and the line `added #2  --help` for the second
+    And each command exits with status 0
+    And `tq list` shows the tasks `-h` and `--help`
+
   # Requirement: Prompts are written on standard error
 
   Scenario: Title prompt on standard error

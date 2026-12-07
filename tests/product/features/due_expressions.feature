@@ -39,6 +39,11 @@ Feature: Due expressions
     Then the task is created with a due time of tomorrow at 09:00
     And the command does not report an error
 
+  Scenario: Time of day equal to now
+    Given the local time is 09:00
+    When the user runs `tq add stand-up --due 09:00`
+    Then the task is created with a due time of tomorrow at 09:00
+
   # Requirement: A due time must be in the future
 
   Scenario: Explicit past date

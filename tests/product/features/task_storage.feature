@@ -85,3 +85,9 @@ Feature: Task storage
     When the user runs each of `tq add "   "` and `tq add report --pri high`
     Then the first prints `tq: A title is required.` and exits with status 1, and the second prints a usage error naming `--pri` and exits with status 2
     And the data location still does not exist
+
+  Scenario: Plain watch creates the task database
+    Given the data location does not exist yet
+    When the user runs `tq watch` for 1 minute and then presses Ctrl-C
+    Then the command exits with status 0
+    And the task database exists in the data location

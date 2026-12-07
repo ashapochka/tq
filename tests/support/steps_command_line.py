@@ -206,6 +206,11 @@ def _when_run_with_long_id(
 # --- Then: usage errors and prompts ------------------------------------------
 
 
+@then(parsers.re(r"the command prints `(?P<line>[^`]+)` on standard error$"))
+def _then_prints_on_stderr(world: World, line: str) -> None:
+    assert world.stderr == line + "\n", world.stderr
+
+
 @then(
     parsers.re(
         r"the command prints a usage error with the line `(?P<line>[^`]+)` and exits with "
@@ -431,3 +436,46 @@ def _then_stdout_starts_with(world: World, start: str) -> None:
 @then(parsers.re(r"the command does not print the task list$"))
 def _then_no_task_list(world: World) -> None:
     assert "buy milk" not in world.stdout, world.stdout
+
+
+# --- The help words of add after its separator ---------------------------------------
+
+
+@when(
+    parsers.re(
+        r"the user runs `(?P<first>tq add -- [^`]+)`, and then `(?P<second>tq add -- [^`]+)`$"
+    ),
+    target_fixture="each_command",
+)
+def _when_user_runs_two_adds(world: World, first: str, second: str) -> list[CommandRun]:
+    """Run the two quoted commands in turn; keep each one's words, exit code and both streams."""
+    runs: list[CommandRun] = []
+    for command in (first, second):
+        words = shlex.split(command)[1:]
+        code = world.run(words)
+        runs.append(CommandRun(words, code, world.stdout, world.stderr))
+    return runs
+
+
+@then(
+    parsers.re(
+        r"standard output is the line `(?P<first>[^`]+)` for the first and the line "
+        r"`(?P<second>[^`]+)` for the second$"
+    )
+)
+def _then_each_stdout_line(each_command: list[CommandRun], first: str, second: str) -> None:
+    assert [run.stdout for run in each_command] == [first + "\n", second + "\n"], each_command
+
+
+@then(parsers.re(r"each command exits with status (?P<code>\d+)$"))
+def _then_each_command_exits(each_command: list[CommandRun], code: str) -> None:
+    assert [run.code for run in each_command] == [int(code)] * len(each_command), each_command
+
+
+@then(parsers.re(r"`tq list` shows the tasks `(?P<first>[^`]+)` and `(?P<second>[^`]+)`$"))
+def _then_list_shows_two_tasks(world: World, first: str, second: str) -> None:
+    assert [row["title"] for row in world.tasks()] == [first, second]
+    assert world.run(["list"]) == 0, world.stderr
+    lines = world.stdout.splitlines()
+    assert any(line.endswith(first) for line in lines), world.stdout
+    assert any(line.endswith(second) for line in lines), world.stdout

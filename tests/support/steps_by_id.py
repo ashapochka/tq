@@ -57,6 +57,11 @@ def _when_run_with_many_ids(world: World, count: str, again: str | None) -> list
     return runs
 
 
+@when(parsers.re(r"the user runs `tq` with the ID (?P<number>\d+) given (?P<count>\d+) times$"))
+def _when_run_with_repeated_id(world: World, number: str, count: str) -> None:
+    world.run([number] * int(count))
+
+
 # --- Then --------------------------------------------------------------------
 
 

@@ -42,6 +42,11 @@ class Surroundings:
     file_before: bytes | None = None  # the database file as the scenario left it, for "unchanged"
     folder_files: dict[str, bytes] = field(default_factory=dict)  # a folder's files, same use
 
+    def restore_permissions(self) -> None:
+        """Give back permission to every folder a scenario made unreadable or read-only."""
+        for folder in self.read_only:
+            folder.chmod(stat.S_IRWXU)
+
 
 @pytest.fixture
 def surroundings() -> Iterator[Surroundings]:
@@ -52,8 +57,7 @@ def surroundings() -> Iterator[Surroundings]:
         state.timer.join()
     if state.lock is not None:
         state.lock.close()
-    for folder in state.read_only:
-        folder.chmod(stat.S_IRWXU)
+    state.restore_permissions()
 
 
 def _skip_if_root() -> None:
@@ -556,11 +560,6 @@ def _then_nothing_at_link_target(world: World) -> None:
     assert not Path(WINDOWS_MOUNT_LOCATION).exists()
 
 
-@then(parsers.re(r"the command prints `tq: A title is required\.` on standard error$"))
-def _then_title_required_line(world: World) -> None:
-    assert world.stderr == "tq: A title is required.\n"
-
-
 @then(parsers.re(r"the file's content is unchanged$"))
 def _then_file_unchanged(world: World, surroundings: Surroundings) -> None:
     assert surroundings.file_before is not None
@@ -615,8 +614,7 @@ def _then_stderr_line_with_folder(world: World, line: str) -> None:
     )
 )
 def _then_after_permissions_back(world: World, surroundings: Surroundings, line: str) -> None:
-    for folder in surroundings.read_only:
-        folder.chmod(stat.S_IRWXU)
+    surroundings.restore_permissions()
     assert world.run(["list"]) == 0, world.stderr
     assert line in world.stdout.splitlines()
 

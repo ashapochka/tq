@@ -67,7 +67,7 @@ $ tq watch
 [exit 1]
 
 ## QA-125 A quick check under /mnt gives one error line [watch, storage, errors]
-- origin: R-24, specs failure-reporting (a storage failure is one line starting `tq: `, exit non-zero; the busy check is the only exception)
+- origin: R-24, specs failure-reporting (a storage failure is one line starting `tq: `, exit status 1 since close-spec-review-findings-3; the busy check is the only exception)
 @data-under-mnt
 $ tq watch --once
 ! tq: <ANY>/mnt<ANY>
