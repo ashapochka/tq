@@ -58,6 +58,8 @@ rule 7), or "Reinstalls: none" (the user's choice, 2026-11-29, L-46).
   the user asks (L-02).
 - Edit files with the file tools, not shell heredocs: a guard may ask the user about a
   command it cannot read, and every question makes the team wait (L-20).
+- A project that has not adopted the team yet, or one that re-copies its core, starts with
+  `team-adoption`, not with a change.
 - Write or edit a skill, an agent or a command file with `skill-authoring`; a new or
   rewritten one is tested evals first, as that skill says, and its `evals.md` sits in the
   change's folder.
@@ -94,11 +96,12 @@ rule 7), or "Reinstalls: none" (the user's choice, 2026-11-29, L-46).
   make; any task that starts an agent, a gate run or a QA pass, or that you expect to take
   more than about 5 minutes), start the watchdog (profile: Scripts) as a background
   command before the first step, and end that work with a notice whether it finished,
-  waits at a gate or is blocked. A notifier that is not set up, or a notice that fails, is
-  reported in one line and the work goes on; list each failed notice in G2 under Findings
-  as a minor process finding, and add there one line: the watchdog ran for every
-  unattended stretch, or which stretches it missed (each missed one a minor process
-  finding).
+  waits at a gate or is blocked. A project whose profile gives `channel: none` under
+  Notices skips the watchdog and the notices, and G2 says so. A notifier that is not set
+  up, or a notice that fails, is reported in one line and the work goes on; list each
+  failed notice in G2 under Findings as a minor process finding, and add there one line:
+  the watchdog ran for every unattended stretch, or which stretches it missed (each missed
+  one a minor process finding).
 
 ## Starting agents
 

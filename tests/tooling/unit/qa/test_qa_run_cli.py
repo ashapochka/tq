@@ -12,7 +12,7 @@ import pytest
 
 import qa_run
 from qa_lib.selection import git_changed_paths
-from support.git_repo import git
+from team_support.git_repo import git
 
 REPO = Path(__file__).resolve().parents[4]
 SCRIPT = REPO / "scripts" / "qa_run.py"

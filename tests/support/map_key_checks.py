@@ -11,26 +11,12 @@ import re
 from pathlib import Path
 
 from support.team_files import frontmatter, frontmatter_block
-from team_lib.repo_map import map_keys
+from team_lib.repo_map import key_table, map_keys
 
 ENTRY = re.compile(r"^(?:  )?- `([^`]+)`")
 PARENTHESIS = re.compile(r"\(([^()]*)\)")
 MAP_GROUP = re.compile(r"map: ([^;]*?)(?=;|, map:|$)")
 PROFILE_PATHS_WORDING = re.compile(r"profile(?:: |'s )Paths|docs/team/profile\.md` \(Paths")
-
-
-def key_table(text: str) -> dict[str, str]:
-    """The ``## Keys`` table of the map: each key with its count cell (``one`` or ``many``)."""
-    table: dict[str, str] = {}
-    inside = False
-    for line in text.splitlines():
-        if line.startswith("## "):
-            inside = line.strip() == "## Keys"
-        elif inside and line.startswith("|"):
-            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-            if len(cells) >= 2 and cells[0] != "Key" and not set(cells[0]) <= set("-: "):
-                table[cells[0]] = cells[1]
-    return table
 
 
 def _entry_lines(text: str) -> list[str]:

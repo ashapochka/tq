@@ -19,7 +19,7 @@ from pathlib import Path
 import pytest
 
 import review_diff
-from support.git_repo import git
+from team_support.git_repo import git
 from team_support.notebook_samples import MARK, notebook
 
 PROJECT = Path(__file__).resolve().parents[3]

@@ -45,9 +45,11 @@ installed `tq` run as a subprocess). Shared steps and helpers are in
   end-to-end. The end-to-end helpers are in `tests/support/e2e_helpers.py`.
 - Shared test support, reuse it rather than writing a copy: `tests/support/cli_runner.py`
   (the `run` fixture for `cli.main`; for another clock, build a `run` on
-  `make_runner(capsys, now)`), `tests/support/git_repo.py` (`git()`, shut off from
-  the developer's git configuration; every test that writes to a git repository uses it,
-  checked by `tests/shared/unit/test_git_helper.py`), `tests/support/qa_fakes.py` (`scenario()`,
+  `make_runner(capsys, now)`), `tests/team/team_support/git_repo.py` (`git()`, imported as
+  `team_support.git_repo`, shut off from the developer's git configuration; every test that
+  writes to a git repository uses it, checked by `tests/shared/unit/test_git_helper.py`; it
+  lives with the core's helpers so the core's own tests can use it, so a records test that
+  needs it goes to `tests/shared/`), `tests/support/qa_fakes.py` (`scenario()`,
   `run_one()` for the QA runner) and `tests/support/hook_payloads.py` (`PROJECT`, `bash()`,
   `write()` for the guard hooks).
 - Every spec `#### Scenario:` (ADR-18) has a Gherkin `Scenario:` of the same name.

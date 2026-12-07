@@ -241,7 +241,7 @@ roles are agents listed in `docs/team/roster.md`.
 ## Team (agents and process)
 
 - `.claude/`: the Claude Code project setup.
-- `.claude/agents/` (key: team core): the agent definitions: code reviewer, spec reviewer, solution architect, stack evaluator, QA engineer, test engineer, software engineer, devops engineer, drafter, UX reviewer, prompt auditor, subject matter expert (the reusable core, ADR-17). The four makers write in their own lanes: the test engineer `tests/`, the software engineer `src/tq/`, the devops engineer `scripts/` except the guard scripts plus `pyproject.toml` and `uv.lock`, the drafter `openspec/changes/` except the archive, and the backlog, plan, estimates and retro-log files (ADR-19, ADR-31, ADR-34).
+- `.claude/agents/` (key: team core): the agent definitions: code reviewer, spec reviewer, solution architect, stack evaluator, QA engineer, test engineer, software engineer, devops engineer, drafter, UX reviewer, prompt auditor, subject matter expert (the reusable core, ADR-17). The four makers write in their own lanes: the test engineer the tests, the software engineer the source, the devops engineer the scripts except the guard scripts, and the build files, the drafter the draft files (ADR-19, ADR-31, ADR-34). The hooks of the makers and the QA engineer call the guard scripts, which are adapter (ADR-41).
 - `.claude/skills/` (key: team core): shared procedures, one folder each with a SKILL.md file, and any licence and notice files its sources need (`.claude/skills/skill-authoring/`); `.claude/skills/change-lifecycle/` is the team's process (ADR-15, ADR-19).
 - `.claude/commands/`: slash commands that start agents: /architect, /consult, /deliver, /qa, /spec-review and /stack.
 - `.claude/domain-skills/` (key: domain skills): this project's domain skills, the subject matter expert's sourced knowledge of the product's domain, one folder each with a SKILL.md file, and `README.md` with their form; the project's adapter, not the team core, so a copy of the core starts the folder with its README only (ADR-40).
@@ -295,6 +295,10 @@ roles are agents listed in `docs/team/roster.md`.
   - `scripts/team/team_lib/repo_map.py` (keys: check scripts, watched at G2): the reader of this map's keys (ADR-37); a check input, since it gives the G2 report its watched paths.
   - `scripts/team/run_notebooks.py` (key: watched at G2): runs the notebooks with nbclient, fails on a cell error or a stderr output, and writes them with their run metadata cleaned (ADR-33).
   - `scripts/team/team_charts.py`: the notebook's bar charts; the one module that imports matplotlib (ADR-33).
+  - `scripts/team/copy_core.py` (key: watched at G2): the core copy command: copies the `team core` files git tracks into another project, writes its profile and map skeletons, starts its run records and domain skills folder, and marks the carried estimates with a `copy boundary` row (ADR-41).
+  - `scripts/team/team_lib/core_copy.py` (key: watched at G2): the copy's file choice and plan, with the existing-paths refusal (ADR-41).
+  - `scripts/team/team_lib/core_target.py` (key: watched at G2): the copy's checks of the target and its writing (ADR-41).
+  - `scripts/team/team_lib/skeletons.py` (key: watched at G2): the profile and map skeletons and the empty run records of a copy (ADR-41).
   - `scripts/team/notify.py`: the team's notifier: a notice to the phone (Telegram) and the desktop (a toast) when the team waits for the user, the hook's notices, and the healthchecks.io watchdog that pings while the team works (ADR-27, ADR-29). Its secrets live outside the repository, in `~/.config/agent-team/notifier.toml`.
   - `scripts/team/notify_lib/`: its library (settings and the secret file's checks, web requests, Telegram, the toast, the heartbeat, the watchdog).
 - `scripts/suite_times.py`: times one serial run of the test suite and every QA scenario alone, into the suite-time records (at retros).

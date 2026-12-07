@@ -3,6 +3,7 @@
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from typing import TypeVar
 
@@ -17,6 +18,7 @@ DASHES = ("-", EN_DASH)  # a hyphen or an en dash means "not recorded"
 RANGE_DASH = f"[-{EN_DASH}]"
 INTEGER = r"\d+"
 DECIMAL = r"\d+(?:\.\d+)?"
+COPY_BOUNDARY = "copy boundary"  # a row with this Change cell drops every row above it
 DATE_PREFIX = re.compile(r"^\d{4}-\d{2}-\d{2}-")
 
 
@@ -79,7 +81,9 @@ def _cells(line: str) -> list[str]:
 
 
 def read_estimates(path: Path) -> list[Estimate]:
-    """Return the rows of the record's table, in order.
+    """Return the rows of the record's table after the last ``copy boundary`` row, in order.
+
+    Every row is returned when the table has no such row.
 
     Raises:
         OSError: the file cannot be read.
@@ -93,8 +97,31 @@ def read_estimates(path: Path) -> list[Estimate]:
         elif not line.startswith("|"):
             break
         elif not line.startswith("|--"):
+            cells = _cells(line)
+            if cells[0] == COPY_BOUNDARY:
+                estimates.clear()
+                continue
             try:
-                estimates.append(_estimate(_cells(line)))
+                estimates.append(_estimate(cells))
             except ValueError as error:
                 raise ValueError(f"{path}: line {number}: {error}") from None
     return estimates
+
+
+def append_boundary(text: str, day: date) -> str:
+    """Return ``text`` with a copy boundary row after the table's last row.
+
+    Raises:
+        ValueError: the text has no line equal to the table's header.
+    """
+    lines = text.splitlines()
+    starts = [n for n, line in enumerate(lines) if line.startswith("|") and _cells(line) == HEADER]
+    if not starts:
+        raise ValueError("no estimates table: the header line is missing")
+    end = starts[0] + 1
+    while end < len(lines) and lines[end].startswith("|"):
+        end += 1
+    dashes = " | ".join([EN_DASH] * (len(HEADER) - 2))
+    lines.insert(end, f"| {COPY_BOUNDARY} | {day.isoformat()} | {dashes} |")
+    newline = "\r\n" if "\r\n" in text else "\n"
+    return newline.join(lines) + newline

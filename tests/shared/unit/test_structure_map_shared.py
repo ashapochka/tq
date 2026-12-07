@@ -36,6 +36,7 @@ from support.structure_checks import named_paths, structure_problems, tracked_pa
 from support.team_files import ROOT
 from team_lib import records
 from team_lib.repo_map import map_keys
+from team_support.git_repo import git
 
 MAP = ROOT / "STRUCTURE.md"
 
@@ -107,6 +108,15 @@ def map_text() -> str:
 
 def test_the_repository_map_is_complete_and_true() -> None:
     assert structure_problems(map_text(), tracked_paths(ROOT), ROOT) == []
+
+
+def test_a_new_untracked_file_is_listed_and_an_ignored_one_is_not(tmp_path: Path) -> None:
+    git(tmp_path, "init", "-q")
+    (tmp_path / ".gitignore").write_text("skip.txt\n", encoding="utf-8")
+    (tmp_path / "probe_dir").mkdir()
+    (tmp_path / "probe_dir" / "x.txt").write_text("x", encoding="utf-8")
+    (tmp_path / "skip.txt").write_text("x", encoding="utf-8")
+    assert sorted(tracked_paths(tmp_path)) == [".gitignore", "probe_dir/x.txt"]
 
 
 # --- FT-1: the map's keys ---------------------------------------------------------

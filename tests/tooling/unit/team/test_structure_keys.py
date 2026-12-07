@@ -18,7 +18,6 @@ from support.map_key_checks import (
     domain_name_problems,
     entry_paths,
     key_problems,
-    key_table,
     names_run_records,
     path_checked,
 )
@@ -53,22 +52,6 @@ def sample_root(tmp_path: Path) -> Path:
 
 def problems_of(text: str, tmp_path: Path) -> list[str]:
     return key_problems(text, sample_root(tmp_path))
-
-
-# --- the key table ------------------------------------------------------------
-
-
-def test_the_key_table_gives_each_key_its_count() -> None:
-    assert key_table(SAMPLE_MAP) == {"source": "one", "tests": "one", "scripts": "many"}
-
-
-def test_a_text_without_a_keys_section_has_an_empty_table() -> None:
-    assert key_table("# Structure\n\n## Product\n- `src/`: code\n") == {}
-
-
-def test_a_table_outside_the_keys_section_is_not_the_key_table() -> None:
-    text = SAMPLE_MAP + "\n## Kinds\n\n| Record | Source |\n|---|---|\n| specs | `x` |\n"
-    assert key_table(text) == {"source": "one", "tests": "one", "scripts": "many"}
 
 
 # --- FT-1 ---------------------------------------------------------------------

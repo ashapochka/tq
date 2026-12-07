@@ -10,7 +10,9 @@ out a final group that holds only checks; files count the paths the change's com
 outside `openspec/changes/` and the team ledgers.
 A dash means not recorded. The rows before add-architecture-method-skills were filled in
 from their acceptance reports; no estimate was made for them. A fast-lane fix has no
-estimate either.
+estimate either. A row whose Change cell is `copy boundary` is not a change: a copy of the
+team core appends it, and the KPIs and the notebook count only the rows after the last one
+(ADR-41).
 
 | Change | Archived | Size | Groups | Files | Estimate USD | Actual USD | Estimate min | Actual min |
 |---|---|---|---|---|---|---|---|---|

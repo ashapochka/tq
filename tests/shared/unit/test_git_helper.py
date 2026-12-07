@@ -1,4 +1,4 @@
-"""Fitness test (D2): a test runs a writing git command only through ``support.git_repo``.
+"""Fitness test (D2): a test runs a writing git command only through ``team_support.git_repo``.
 
 A direct ``subprocess.run(["git", "commit", ...])`` picks up the developer's git
 configuration (signing, hooks, identity). The check reads every test file as a syntax tree.
@@ -9,10 +9,10 @@ from pathlib import Path
 
 import pytest
 
-from support.git_repo import git
+from team_support.git_repo import git
 
 TESTS = Path(__file__).resolve().parents[2]
-HELPER = TESTS / "support" / "git_repo.py"
+HELPER = TESTS / "team" / "team_support" / "git_repo.py"
 PROGRAM_CALLS = {"run", "check_call", "check_output", "call", "Popen", "system"}
 WRITING = {"init", "add", "commit", "mv", "rm", "checkout", "config"}
 

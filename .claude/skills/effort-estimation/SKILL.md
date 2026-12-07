@@ -40,6 +40,9 @@ introduction defines them:
    an overrun listed in that change's acceptance report inflated (L-40), and say so.
 4. With fewer than three comparable changes, say so and widen the range by half.
 
+A `copy boundary` row in the estimates record is not a change: the rows above it come from
+the project the team core was copied from, and they stay comparables (ADR-41).
+
 ## Record
 
 - In the design, `## Estimate`: the counts, the size, the range, and the comparable

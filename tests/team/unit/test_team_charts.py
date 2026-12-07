@@ -210,3 +210,22 @@ def test_ranges_has_a_legend_of_the_estimate_range_and_the_actual() -> None:
 def test_ranges_sizes_the_figure_to_the_number_of_labels() -> None:
     fig = make_ranges()
     assert tuple(fig.get_size_inches()) == pytest.approx((8, 1.2 + 0.35 * 2))
+
+
+# --- no rows (H1: a copy's estimates list is empty until its first archive) ----------
+
+
+def test_bars_of_no_rows_draw_an_empty_chart_with_its_title() -> None:
+    # Boundary guard: passes today, since the chart code loops over its rows.
+    fig = team_charts.bars("Cost", [], "USD")
+    (ax,) = fig.axes
+    assert ax.get_title() == "Cost"
+    assert widths(ax) == {}
+
+
+def test_ranges_of_no_rows_draw_an_empty_chart_with_its_title() -> None:
+    # Boundary guard: passes today, since the chart code loops over its rows.
+    fig = team_charts.ranges("Estimates", [], "USD")
+    (ax,) = fig.axes
+    assert ax.get_title() == "Estimates"
+    assert list(ax.get_yticklabels()) == []

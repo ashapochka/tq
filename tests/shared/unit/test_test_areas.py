@@ -311,7 +311,7 @@ def test_a_team_test_importing_tq_a_flat_module_or_support_is_found(tmp_path: Pa
         {
             "team/unit/test_a.py": "import tq\n",
             "team/unit/test_b.py": "from gate_sets import select\n",
-            "team/unit/test_c.py": "from support.git_repo import git\n",
+            "team/unit/test_c.py": "from support.cli_runner import make_runner\n",
             "team/team_support/h.py": "from qa_lib import runner\n",
         },
     )
@@ -321,7 +321,7 @@ def test_a_team_test_importing_tq_a_flat_module_or_support_is_found(tmp_path: Pa
         "team/unit/test_a.py: imports tq: a team test does not read src/tq, scripts/ or support",
         "team/unit/test_b.py: imports gate_sets.select: "
         "a team test does not read src/tq, scripts/ or support",
-        "team/unit/test_c.py: imports support.git_repo.git: "
+        "team/unit/test_c.py: imports support.cli_runner.make_runner: "
         "a team test does not read src/tq, scripts/ or support",
     ]
 

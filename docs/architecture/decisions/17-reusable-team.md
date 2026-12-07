@@ -84,3 +84,4 @@ minor; an open crash still blocks archive (ADR-12).
 - What a copy carries amended by ADR-38 (move-team-records): "the core is copied unchanged" reads "the `team core` entries are copied unchanged; the run records (`records/team/`) are not copied, and a copy starts them empty".
 - The core's scripts and tests amended by ADR-39 (move-team-scripts): the core includes `scripts/team/` and `tests/team/`, and the core imports nothing of the adapter.
 - The adapter amended by ADR-40 (add-subject-matter-expert): the adapter also includes the domain skills (map: domain skills), which a core agent reads through the map's key and never names; an edit to one gets the prompt audit, as an edit to a `skills:` list does.
+- Amended by ADR-41 (add-team-adoption-skill): "the `team core` entries are copied unchanged" reads "the `team core` entries are copied unchanged by the core command `scripts/team/copy_core.py`, which also writes the adapter's profile and map skeletons to fill in".

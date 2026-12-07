@@ -704,6 +704,12 @@ def test_starting_a_change_names_the_skill_authoring_skill() -> None:
     assert "skill-authoring" in section.split("\n## ", 1)[0]
 
 
+def test_starting_a_change_names_the_team_adoption_skill() -> None:
+    path = ROOT / ".claude" / "skills" / "change-lifecycle" / "SKILL.md"
+    section = path.read_text(encoding="utf-8").split("## Starting a change", 1)[1]
+    assert "team-adoption" in section.split("\n## ", 1)[0]
+
+
 def test_the_lifecycle_names_the_subject_matter_expert_in_propose_verify_and_groom() -> None:
     text = SKILL.read_text(encoding="utf-8")
     sections = {s.split("\n", 1)[0]: s for s in text.split("\n## ")[1:]}

@@ -5,13 +5,13 @@ that are not ignored) and, inside the container folders, each second-level entry
 counts as described when a line starts with ``- `<path>```; a trailing slash is ignored.
 Every backticked value anywhere in the map that looks like a path must exist.
 The checker is in ``tests/support/structure_checks.py``. This file tests it on samples that
-break it; ``tests/shared/unit/test_structure_map_shared.py`` runs it on the repository.
+break it; ``tests/shared/unit/test_structure_map_shared.py`` runs it on the repository
+and lists the files of a git repository.
 """
 
 from pathlib import Path
 
-from support.git_repo import git
-from support.structure_checks import structure_problems, tracked_paths
+from support.structure_checks import structure_problems
 
 # --- the checker can fail ------------------------------------------------------
 
@@ -127,15 +127,3 @@ def test_a_missing_top_level_file_with_a_dot_but_no_slash_is_found(tmp_path: Pat
 def test_a_value_with_a_wildcard_placeholder_or_space_is_not_a_path(tmp_path: Path) -> None:
     text = SAMPLE_MAP + "Use `<dir>/x.md`, `*.py`, `~/a.txt`, `two words.md` and `tq`.\n"
     assert structure_problems(text, SAMPLE_TRACKED, sample_root(tmp_path)) == []
-
-
-# --- the file listing ----------------------------------------------------------
-
-
-def test_a_new_untracked_file_is_listed_and_an_ignored_one_is_not(tmp_path: Path) -> None:
-    git(tmp_path, "init", "-q")
-    (tmp_path / ".gitignore").write_text("skip.txt\n", encoding="utf-8")
-    (tmp_path / "probe_dir").mkdir()
-    (tmp_path / "probe_dir" / "x.txt").write_text("x", encoding="utf-8")
-    (tmp_path / "skip.txt").write_text("x", encoding="utf-8")
-    assert sorted(tracked_paths(tmp_path)) == [".gitignore", "probe_dir/x.txt"]

@@ -21,7 +21,7 @@ import pytest
 from guard_makers import PROTECTED_SCRIPTS
 from lane_fingerprint import differences, guarded_paths, main, sums
 from lane_ops import CHECK_INPUTS
-from support.git_repo import git
+from team_support.git_repo import git
 
 SCRIPT = Path(__file__).resolve().parents[3] / "scripts" / "lane_fingerprint.py"
 OUTSIDE_TEST_LANE = {

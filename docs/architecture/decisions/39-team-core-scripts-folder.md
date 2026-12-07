@@ -210,3 +210,4 @@ and ADR-38 (rules 1, 5, 6, 7 and 8); it changes no other record's sentences.
   `tests/records/unit/test_qa_records.py`. Risks: RK-39 and RK-40. Non-risks: the notebook's
   allowed modules are core; `~/.claude/projects` and the notifier's XDG paths name no map key's
   value; coverage `source` needs no change; the guards' roots stay in code under the lanes test.
+- Amended by ADR-41 (add-team-adoption-skill): rule 10's last item (the copy script) is settled; its first (a copy's test harness) stays deferred (RK-46 when accepted; B-157).

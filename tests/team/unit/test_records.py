@@ -1,12 +1,13 @@
 """Tests of the records folder (D2) and of reading the estimates record."""
 
 import re
+from datetime import date
 from pathlib import Path
 
 import pytest
 
 from team_lib import records
-from team_lib.estimates import Estimate, read_estimates
+from team_lib.estimates import COPY_BOUNDARY, Estimate, append_boundary, read_estimates
 
 EN = chr(0x2013)  # the en dash the estimates record writes for "not recorded"
 
@@ -290,3 +291,77 @@ def test_a_cell_that_is_no_dash_number_or_range_is_named_by_file_and_line(
     path = estimates_file(tmp_path, row)
     with pytest.raises(ValueError, match=re.escape(f"{path}: line 4: ")):
         read_estimates(path)
+
+
+# --- the copy boundary (FT-J, ADR-41 rules 6 and 7) ---------------------------------
+
+BOUNDARY_ROW = f"| copy boundary | 2026-12-07 | {EN} | {EN} | {EN} | {EN} | {EN} | {EN} | {EN} |"
+OLD_ROW = "| 2026-11-26-old | 2026-11-26 | - | 1 | 1 | - | 1 | - | - |"
+NEW_ROW = "| 2026-12-08-new | 2026-12-08 | - | 1 | 1 | - | 1 | - | - |"
+NEWER_ROW = "| 2026-12-09-newer | 2026-12-09 | - | 1 | 1 | - | 1 | - | - |"
+
+
+def test_the_marker_name_is_copy_boundary() -> None:
+    assert COPY_BOUNDARY == "copy boundary"
+
+
+def test_rows_before_a_marker_are_dropped(tmp_path: Path) -> None:
+    path = estimates_file(tmp_path, OLD_ROW, BOUNDARY_ROW, NEW_ROW)
+    assert [e.change for e in read_estimates(path)] == ["new"]
+
+
+def test_two_markers_give_the_rows_after_the_last(tmp_path: Path) -> None:
+    path = estimates_file(tmp_path, OLD_ROW, BOUNDARY_ROW, NEW_ROW, BOUNDARY_ROW, NEWER_ROW)
+    assert [e.change for e in read_estimates(path)] == ["newer"]
+
+
+def test_a_marker_as_the_last_row_gives_no_estimates(tmp_path: Path) -> None:
+    path = estimates_file(tmp_path, OLD_ROW, BOUNDARY_ROW)
+    assert read_estimates(path) == []
+
+
+def test_a_marker_with_odd_cells_is_still_a_marker(tmp_path: Path) -> None:
+    odd = "| copy boundary | whenever | x | y | z | 1-2 | 3 | q | r |"
+    path = estimates_file(tmp_path, OLD_ROW, odd, NEW_ROW)
+    assert [e.change for e in read_estimates(path)] == ["new"]
+
+
+def test_append_boundary_puts_the_row_after_the_last_row_and_before_text_below(
+    tmp_path: Path,
+) -> None:
+    path = estimates_file(tmp_path, OLD_ROW, after="\nSome text below.")
+    text = append_boundary(path.read_text(encoding="utf-8"), date(2026, 12, 7))
+    lines = text.splitlines()
+    assert lines[lines.index(OLD_ROW) + 1] == BOUNDARY_ROW
+    assert lines[-1] == "Some text below."
+
+
+def test_append_boundary_output_reads_back_as_no_estimates(tmp_path: Path) -> None:
+    path = estimates_file(tmp_path, OLD_ROW)
+    text = append_boundary(path.read_text(encoding="utf-8"), date(2026, 12, 7))
+    path.write_text(text, encoding="utf-8")
+    assert read_estimates(path) == []
+
+
+def test_append_boundary_finds_a_header_with_other_spacing() -> None:
+    squeezed = HEADER.replace(" | ", "|").replace("| ", "|").replace(" |", "|")
+    text = f"# Estimates\n\n{squeezed}\n{SEPARATOR}\n{OLD_ROW}\n\nBelow.\n"
+
+    lines = append_boundary(text, date(2026, 12, 7)).splitlines()
+
+    assert lines[lines.index(OLD_ROW) + 1] == BOUNDARY_ROW
+    assert lines[-1] == "Below."
+
+
+def test_append_boundary_keeps_crlf_line_endings() -> None:
+    text = f"# Estimates\r\n\r\n{HEADER}\r\n{SEPARATOR}\r\n{OLD_ROW}\r\n\r\nBelow.\r\n"
+
+    result = append_boundary(text, date(2026, 12, 7))
+
+    assert f"{OLD_ROW}\r\n{BOUNDARY_ROW}\r\n" in result
+    assert "\n" not in result.replace("\r\n", "")
+
+
+def test_append_boundary_without_a_table_raises() -> None:
+    with pytest.raises(ValueError, match=r"\S"):  # the design fixes no wording: any message
+        append_boundary("# Estimates\n\nNothing yet.\n", date(2026, 12, 7))

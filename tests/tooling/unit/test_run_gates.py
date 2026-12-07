@@ -16,7 +16,7 @@ import pytest
 
 import run_gates
 from run_gates import GATES, Gate, Result, main, report, run_all, run_gate, summary
-from support.git_repo import git
+from team_support.git_repo import git
 
 WAIT = (
     "import os, sys, time\n"

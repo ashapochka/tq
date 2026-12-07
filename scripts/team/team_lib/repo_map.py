@@ -41,6 +41,20 @@ def map_keys(text: str) -> dict[str, tuple[str, ...]]:
     return keys
 
 
+def key_table(text: str) -> dict[str, str]:
+    """The ``## Keys`` table of the map: each key with its count cell (``one`` or ``many``)."""
+    table: dict[str, str] = {}
+    inside = False
+    for line in text.splitlines():
+        if line.startswith("## "):
+            inside = line.strip() == "## Keys"
+        elif inside and line.startswith("|"):
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            if len(cells) >= 2 and cells[0] != "Key" and not set(cells[0]) <= set("-: "):
+                table[cells[0]] = cells[1]
+    return table
+
+
 def read_keys(path: Path = MAP_PATH) -> dict[str, tuple[str, ...]]:
     """The keys of the map file with their paths; ``ValueError`` with the reason when the
     file cannot be read or a tag does not parse."""

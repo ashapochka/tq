@@ -13,8 +13,8 @@ import pytest
 
 import architecture_candidates as script
 from arch_lib import checks, decisions, source, triggers
-from support.git_repo import git
 from team_lib import records
+from team_support.git_repo import git
 
 ROOT = Path(__file__).resolve().parents[3]
 

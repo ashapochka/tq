@@ -6,7 +6,36 @@ from pathlib import Path
 import pytest
 
 from team_lib import repo_map
-from team_lib.repo_map import map_keys
+from team_lib.repo_map import key_table, map_keys
+
+KEY_MAP = """# Structure
+
+## Keys
+
+| Key | Count | What it is |
+|---|---|---|
+| source | one | the code |
+| tests | one | the tests |
+| scripts | many | the scripts |
+
+## Product
+
+- `src/` (key: source): the code
+"""
+KEYS = {"source": "one", "tests": "one", "scripts": "many"}
+
+
+def test_the_key_table_gives_each_key_its_count() -> None:
+    assert key_table(KEY_MAP) == KEYS
+
+
+def test_a_text_without_a_keys_section_has_an_empty_table() -> None:
+    assert key_table("# Structure\n\n## Product\n- `src/`: code\n") == {}
+
+
+def test_a_table_outside_the_keys_section_is_not_the_key_table() -> None:
+    text = KEY_MAP + "\n## Kinds\n\n| Record | Source |\n|---|---|\n| specs | `x` |\n"
+    assert key_table(text) == KEYS
 
 
 def test_the_map_is_structure_md() -> None:

@@ -51,3 +51,4 @@ This record amends ADR-17 (what the adapter is) and ADR-38 rule 4 (what a copy c
 - **For the next project that adopts the core:** the key table lists `domain skills`, so it is on the adapter checklist (ADR-37); the copy brings the SME and an empty folder with its README; until the project writes its own domain skills (evals first), the SME reports that it has none; the adoption skill (B-145) should name this step; nothing of this project's market research travels.
 - **Deferred:** a refresh rule for the sourced market facts. Trigger: the first SME answer found resting on an outdated source.
 - Judged against QS-15 and QS-10. The sensitivity point is the `domain skills` key's value, read by every agent that cites it. The trade-off is between QS-15 (a clean split) and native discovery, which no scenario asks for; the design favours QS-15.
+- Amended by ADR-41 (add-team-adoption-skill): rule 4: the copy writes the folder's README from the source's.

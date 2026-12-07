@@ -161,6 +161,22 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the agents and skills must improve in cycles from evidence of how they perform: their gaps, strong and weak sides. A new `performance-reviewer` agent reviews every agent, the Lead included, and every skill systematically, about every 10 changes per agent. Each review has two sides: the reviewer evaluates the agent and its skills from the records, and the agent evaluates its own performance and its skills; the two evaluations are then compared and judged. Both rest on objective evidence over the period: the run and cost records, the mistakes and escapes, the findings against its work, the gaps found. The result is proposed changes: to the agent's definition or its skills, a new skill, or the scripts it runs. It is tied to the team's KPIs (`docs/team/kpis.md`): an agent may own some KPIs, and its review weighs how those KPIs moved over its period (the user, restating the request the same day). Open at PROPOSE: which agent owns which KPI, and whether new per-agent KPIs are needed; how it relates to the retro (`team-retro` already reviews each agent's runs, findings and escapes every 8 archives) and to B-151 (skill costs at the retro); who judges the two evaluations (the Lead, or a third run); how the Lead, which is the main session, is reviewed and answers; the period per agent when agents run at different rates; the reviewer's tier
 - added: 2026-12-07
 
+### B-157 Decide which checks travel with the core
+- kind: tooling
+- trigger: the adopting project's first gate run, or a second project adopts the core, whichever comes first
+- estimate: small, $4-8, 20-40 min; decide which of the map, profile and project-term checks move into the core's tests and port them
+- origin: add-team-adoption-skill, PROPOSE, the architect's decision draft F-03 and ADR-41 "Deferred", 2026-12-07
+- why: the map, profile and project-term checks live in `tests/shared/` and `tests/support/`, which do not travel, so a copy runs without them (RK-46, ADR-39 rule 10's first item); the team-adoption skill gives defaults for the first copy, and this item makes them a decision
+- added: 2026-12-07
+
+### B-158 Prune target files an earlier copy left
+- kind: tooling
+- trigger: a re-copy leaves a removed core file behind in a target project
+- estimate: small, $2-5, 10-20 min; a listing or an option in the copy command, with its tests
+- origin: add-team-adoption-skill, PROPOSE, the architect's decision draft F-03 and ADR-41 "Deferred", 2026-12-07
+- why: the copy command never deletes a target file it does not write (ADR-41 rule 4), so a core file removed from the source stays in a project that copied it earlier
+- added: 2026-12-07
+
 ## Done
 
 ### B-155 Add a subject matter expert agent for the product's domain

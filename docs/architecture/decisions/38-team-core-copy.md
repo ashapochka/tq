@@ -166,3 +166,4 @@ no other record's sentences.
   no hit (a non-risk); RK-38 is the risk.
 - Amended by ADR-39 (move-team-scripts): rules 1 and 7's "the core scripts join" are done; rule 5's repository root comes from `repo_map.repository_root`; rule 6 applies to the core scripts in ADR-39 rule 9's form; rule 8's first and third items are settled.
 - Amended by ADR-40 (add-subject-matter-expert): rule 4: a copy also creates the `domain skills` folder (map: domain skills) with its README only, and leaves this project's domain skills behind.
+- Amended by ADR-41 (add-team-adoption-skill): rule 4: a copy is made by `scripts/team/copy_core.py`, which creates the run records from the source's tracked ones by kind of file and appends a `copy boundary` row to the estimates record; rule 8's second item (the copy script and the estimates boundary) is settled.

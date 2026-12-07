@@ -500,3 +500,25 @@ says `without a commit` in its mitigation and needs no commits line.
 - owner: solution architect
 - review: when a second agent cites `(map: domain skills)`, or when a domain-skill edit lands without an audit
 - links: QS-15, ADR-40, ADR-17, ADR-13, B-155
+
+## RK-45 A forced copy replaces an adopted project's own records
+- status: open
+- likelihood: low
+- impact: medium
+- since: 2026-12-07, add-team-adoption-skill
+- statement: If the Lead re-copies the core into a project that already has the team, with `--force`, then that project's own profile, map, lessons and estimates are replaced by the source's, against QS-15's reusable core for the user who keeps that project's history.
+- mitigation: reduce: the refusal names the conflicts; `--force` lists each replaced path; the `team-adoption` skill says to commit the target first and restore from git what it must keep (ADR-41)
+- owner: solution architect
+- review: at the first re-copy into an adopted project
+- links: QS-15, ADR-41, B-158
+
+## RK-46 A copied core runs without the map, profile and term checks
+- status: open
+- likelihood: medium
+- impact: low
+- since: 2026-12-07, add-team-adoption-skill
+- statement: If an adopting project does not port the checks that keep the core reusable (the map, profile and term checks are adapter tests), then a stale map key or a project fact in a core file goes unnoticed there, against QS-15 for the user who copies the core onward.
+- mitigation: reduce: the `team-adoption` skill's step 5 says to port them; B-157 decides which travel with the core
+- owner: solution architect
+- review: at the adopting project's first gate run, or a second adoption
+- links: QS-15, ADR-39, ADR-41, B-157

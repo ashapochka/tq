@@ -14,7 +14,7 @@ from gate_sets import (
     pytest_argv,
     select,
 )
-from support.git_repo import git
+from team_support.git_repo import git
 
 PLAIN = ("uv", "run", "pytest", "--cov", "--numprocesses=auto", "--dist=loadfile")
 EVERY = frozenset(AREAS)
@@ -71,7 +71,7 @@ def test_the_team_helpers_and_fixtures_select_team_and_tooling() -> None:
         ("tests/records/unit/test_x.py", {"records"}),
         ("tests/shared/unit/test_x.py", set(AREAS)),
         ("tests/conftest.py", set(AREAS)),
-        ("tests/support/git_repo.py", set(AREAS)),
+        ("tests/team/team_support/git_repo.py", {"team", "tooling"}),
         ("tests/fixtures/a.txt", set(AREAS)),
         ("pyproject.toml", set(AREAS)),
         ("uv.lock", set(AREAS)),

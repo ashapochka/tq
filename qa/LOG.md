@@ -618,3 +618,14 @@ One entry per QA run, oldest first. Heading shape:
 - not tried: the design, tasks and evals plan, the agent's and the command's text, the four domain skills and their sources, ADR-40, the roster and map entries, and the role groups. These are team tooling and documents, not `tq` behavior; QA may not read the source or the tests, and the brief asked for no exploration. No `qa/scratch` file was written.
 - by ID: none run (no scenario added or changed).
 
+## R-55 2026-12-07 | trigger: add-team-adoption-skill (a new team skill, `team-adoption`, and the team-core copy command `scripts/team/copy_core.py` with its helpers in `scripts/team/team_lib/` (`core_copy.py`, `core_target.py`, `skeletons.py`), ADR-41 (proposed) and the team-core tests; no delta specs (`skip_specs`); team tooling and documentation, `tq` and its specs unchanged; backlog item served: B-145) | commit: working-tree
+- scope: the brief names no gap, so only the intent was taken from the change: the scripted selection and the change's scope. The product was not run beyond the scripted pass. `git status --short -- qa` prints nothing: no QA file changed. `grep -c 'status: open' qa/DEFECTS.md` gives 0, so `--check-defects` has nothing to block.
+- scripted pass (qa-start, given by the brief): `3 scenarios: 3 passed, 0 known, 0 failed, 0 fixed? in 0 s`. Selection: 3 of 220 scenarios, smoke only (QA-001, QA-002, QA-003), because every changed path maps to no area in `qa/areas.json` (`scripts/team/`, `tests/team/`, `tests/tooling/`, `tests/records/`, `tests/shared/`, `.claude/`, `docs/`). The slow set was left out (QA-153, QA-127): no change selects real-clock.
+- gaps covered: none (the brief named none and asked for no open exploration). The change adds a team tooling command and a skill and does not change `tq` behavior, so there is no behavior for a scenario to pin down.
+- added: none. No scenario fits a team-core copy command and a skill that change no `tq` behavior, and the brief asked for none.
+- results: no FAIL or FIXED? to explain. No scenario was run by ID, and no runner option besides the scripted pass was used; the pack was not run.
+- defects: none new; no defect changed. `--check-defects` was not run in this pass.
+- observations: none in the QA lane.
+- not tried: the change's design, tasks and delta specs, the skill's text, ADR-41, the copy command's behavior on a target folder, and the team-core tests. These are team tooling and documents, not `tq` behavior; QA may not read the source or the tests, and the brief asked for no exploration. No `qa/scratch` file was written.
+- by ID: none run (no scenario added or changed).
+

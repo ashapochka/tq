@@ -305,6 +305,14 @@ def test_ranges_of_minutes_reads_the_minutes_fields() -> None:
     assert analysis.ranges(estimates, "minutes", 8) == [("a", 60.0, 130.0, 95.0)]
 
 
+def test_outcome_lines_of_nothing_count_zero_for_both_measures() -> None:
+    # Boundary guard (H1): passes today, an empty estimates list is just zero counts.
+    assert analysis.outcome_lines([]) == [
+        "cost: 0 below, 0 inside, 0 above",
+        "minutes: 0 below, 0 inside, 0 above",
+    ]
+
+
 def test_ranges_of_nothing_is_empty() -> None:
     assert analysis.ranges([], "cost", 8) == []
     assert analysis.ranges([est("a", cost_low=1, cost_high=2, cost=1)], "cost", 0) == []
