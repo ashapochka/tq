@@ -917,6 +917,7 @@ a481118b8d8800dd4,2026-12-07,add-subject-matter-expert,general-purpose,claude-so
 a48f1dc8d659fcb44,2026-12-07,print-retro-figures,test-engineer,claude-sonnet-5-5,low,11,22,34429,0,326888,8159,0,0.200395
 a4adf91709ee5c944,2026-12-07,print-retro-figures,devops-engineer,claude-sonnet-5-5,medium,16,32,36493,0,527002,10765,0,0.251647
 a4c0edfb06c481e6e,2026-12-07,publish-on-github,drafter,claude-sonnet-5-5,medium,9,18,33280,0,243318,6410,0,0.171668
+a4d109e44c8ce7983,2026-12-07,add-team-adoption-skill,drafter,claude-sonnet-5-5,medium,6,12,28725,0,109061,4015,0,0.122893
 a4ec2dd60be288429,2026-12-07,keep-tests-off-real-records,test-engineer,claude-sonnet-5-5,low,14,32,31506,0,326819,7419,0,0.185701
 a539303de4b0f3b62,2026-12-07,print-retro-figures,devops-engineer,claude-sonnet-5-5,medium,7,14,15921,0,131351,1860,0,0.071566
 a558db551c7db042c,2026-12-07,close-spec-review-findings-3,spec-reviewer,claude-opus-5-5,medium,14,28,66953,0,587043,14108,0,0.734446
@@ -932,6 +933,7 @@ a72adc356745b9a8f,2026-12-07,close-spec-review-findings-3,drafter,claude-sonnet-
 a7412be4720774189,2026-12-07,add-skill-authoring-skill,test-engineer,claude-sonnet-5-5,low,6,14,26161,0,108660,3432,0,0.110617
 a7985ea6a6854e6e3,2026-12-07,add-team-adoption-skill,test-engineer,claude-sonnet-5-5,low,6,12,24455,0,105177,2612,0,0.097799
 a7b5b5ab56a182823,2026-12-07,adhoc,drafter,claude-sonnet-5-5,medium,21,44,89289,0,967423,24514,0,0.565193
+a7bf76ef36cb731d8,2026-12-07,add-team-adoption-skill,prompt-auditor,claude-opus-5-5,high,9,22,45664,0,270364,8542,0,0.453321
 a804fe0cbaf6e41c5,2026-12-07,add-skill-authoring-skill,general-purpose,claude-sonnet-5-5,medium,8,16,33734,0,272634,4415,0,0.155780
 a80b66d67f38b5372,2026-12-07,print-retro-figures,test-engineer,claude-sonnet-5-5,low,8,18,24224,0,161845,3643,0,0.113211
 a80e6f14a57a3501b,2026-12-07,print-retro-figures,prompt-auditor,claude-opus-5-5,high,11,24,35855,0,281978,5956,0,0.354887
@@ -939,6 +941,7 @@ a827e26f926a1c01c,2026-12-07,research-team-skills,code-reviewer,claude-opus-5-5,
 a82c0c12129cdd764,2026-12-07,add-skill-authoring-skill,code-reviewer,claude-opus-5-5,high,7,16,41023,0,182159,6605,0,0.373711
 a88d7e0c8bfed47a9,2026-12-07,print-retro-figures,test-engineer,claude-sonnet-5-5,low,13,28,52276,0,433312,15282,0,0.326897
 a89063cfb919d913f,2026-12-07,add-skill-authoring-skill,code-reviewer,claude-opus-5-5,high,11,22,58782,0,404967,13563,0,0.646251
+a8acac5585f129ac1,2026-12-07,add-team-adoption-skill,drafter,claude-sonnet-5-5,medium,16,36,64922,0,628418,13949,0,0.364709
 a8bfca1bef9070feb,2026-12-07,publish-on-github,test-engineer,claude-sonnet-5-5,low,4,8,22558,0,57107,3215,0,0.094272
 a8ea00ae8b1405fd4,2026-12-07,add-team-adoption-skill,general-purpose,claude-sonnet-5-5,medium,6,12,54714,0,193933,7113,0,0.227332
 a91968af4470796df,2026-12-07,adhoc,drafter,claude-sonnet-5-5,medium,10,20,50793,0,327874,4281,0,0.202620
@@ -1010,6 +1013,6 @@ afa222a3399f6dd53,2026-12-07,add-team-adoption-skill,test-engineer,claude-sonnet
 afa60bee175f93441,2026-12-07,add-skill-authoring-skill,drafter,claude-sonnet-5-5,medium,8,18,44352,0,193635,5799,0,0.188270
 afa7e9e0c33d7d0a1,2026-12-07,close-spec-review-findings-3,test-engineer,claude-sonnet-5-5,low,10,22,36935,0,249233,4885,0,0.166155
 afa7eee0b564ea1cd,2026-12-07,add-skill-authoring-skill,general-purpose,claude-sonnet-5-5,medium,6,12,27181,0,180028,3713,0,0.123109
-ba78254b-aab9-4b6e-9464-64036e4c558e,2026-12-07,session,lead,claude-opus-5-5,high,191,456,0,481693,40492037,132021,0,14.594195
+ba78254b-aab9-4b6e-9464-64036e4c558e,2026-12-07,session,lead,claude-opus-5-5,high,233,552,0,536179,47895374,158558,0,17.041875
 d3d7617c-d033-451d-8f59-1d02ca0a4749,2026-12-07,session,lead,claude-opus-5-5,high,164,380,0,418814,39797232,116320,0,13.637878
 eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,session,lead,claude-opus-5-5,high,179,416,0,311542,38149119,107019,0,12.264204

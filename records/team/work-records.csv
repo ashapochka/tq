@@ -862,6 +862,7 @@ a481118b8d8800dd4,2026-12-07,add-subject-matter-expert,general-purpose,B-155,3.1
 a48f1dc8d659fcb44,2026-12-07,print-retro-figures,test-engineer,B-141,2,,tests/team/unit/test_agent_costs.py tests/team/unit/test_lead_measures.py tests/team/unit/test_lead_phases.py,yes
 a4adf91709ee5c944,2026-12-07,print-retro-figures,devops-engineer,B-141,,,scripts/team/agent_costs.py scripts/team/team_lib/lead_measures.py scripts/team/team_lib/lead_phases.py,yes
 a4c0edfb06c481e6e,2026-12-07,publish-on-github,drafter,B-113,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
+a4d109e44c8ce7983,2026-12-07,add-team-adoption-skill,drafter,B-145,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
 a4ec2dd60be288429,2026-12-07,keep-tests-off-real-records,test-engineer,B-140,,,tests/conftest.py tests/shared/unit/test_records_guard.py tests/support/records_guard.py,yes
 a539303de4b0f3b62,2026-12-07,print-retro-figures,devops-engineer,B-141,,,scripts/team/team_lib/lead_phases.py,yes
 a558db551c7db042c,2026-12-07,close-spec-review-findings-3,spec-reviewer,B-154,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,,yes
@@ -877,6 +878,7 @@ a72adc356745b9a8f,2026-12-07,close-spec-review-findings-3,drafter,B-154,,,BACKLO
 a7412be4720774189,2026-12-07,add-skill-authoring-skill,test-engineer,B-144,,,tests/records/unit/test_team_docs.py tests/records/unit/test_team_profile.py tests/support/team_files.py,yes
 a7985ea6a6854e6e3,2026-12-07,add-team-adoption-skill,test-engineer,B-145,2,,tests/team/unit/test_copy_core.py,yes
 a7b5b5ab56a182823,2026-12-07,adhoc,drafter,,,,,yes
+a7bf76ef36cb731d8,2026-12-07,add-team-adoption-skill,prompt-auditor,B-145,,F-01:major,,yes
 a804fe0cbaf6e41c5,2026-12-07,add-skill-authoring-skill,general-purpose,B-144,,,,yes
 a80b66d67f38b5372,2026-12-07,print-retro-figures,test-engineer,B-141,,,tests/team/unit/test_agent_costs.py tests/team/unit/test_lead_phases.py,yes
 a80e6f14a57a3501b,2026-12-07,print-retro-figures,prompt-auditor,B-141,,F-01:minor F-02:minor,,yes
@@ -884,6 +886,7 @@ a827e26f926a1c01c,2026-12-07,research-team-skills,code-reviewer,B-143,,F-01:majo
 a82c0c12129cdd764,2026-12-07,add-skill-authoring-skill,code-reviewer,B-144,,F-01:minor,,yes
 a88d7e0c8bfed47a9,2026-12-07,print-retro-figures,test-engineer,B-141,,,tests/team/unit/test_harvest_rules.py tests/team/unit/test_lead_phases.py tests/tooling/unit/team/test_suite_times.py,yes
 a89063cfb919d913f,2026-12-07,add-skill-authoring-skill,code-reviewer,B-144,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
+a8acac5585f129ac1,2026-12-07,add-team-adoption-skill,drafter,B-145,,,openspec/changes/add-team-adoption-skill/acceptance.md,yes
 a8bfca1bef9070feb,2026-12-07,publish-on-github,test-engineer,B-113,2.2,,,yes
 a8ea00ae8b1405fd4,2026-12-07,add-team-adoption-skill,general-purpose,B-145,3.3,,,yes
 a91968af4470796df,2026-12-07,adhoc,drafter,,,,BACKLOG.md PLAN.md,yes

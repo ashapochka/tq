@@ -71,3 +71,4 @@ team core appends it, and the KPIs and the notebook count only the rows after th
 | 2026-12-07-close-spec-review-findings-3 | 2026-12-07 | medium | 3 | 17 | 12-26 | 10.81 | 30-75 | 37 |
 | 2026-12-07-add-skill-authoring-skill | 2026-12-07 | medium | 2 | 15 | 10-21 | 12.51 | 40-80 | 20 |
 | 2026-12-07-add-subject-matter-expert | 2026-12-07 | large | 3 | 26 | 25-50 | 19.04 | 100-200 | 24 |
+| 2026-12-07-add-team-adoption-skill | 2026-12-07 | large | 4 | 55 | 25-50 | 28.61 | 110-220 | 45 |

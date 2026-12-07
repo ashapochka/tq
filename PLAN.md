@@ -1,12 +1,12 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-07, at add-subject-matter-expert's CLOSE.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-07, at add-team-adoption-skill's CLOSE.
 
 ## At a glance
 
-- **In progress:** add-team-adoption-skill (wave 12). **Next:** split-change-lifecycle (wave 12).
-- **To do:** 6 changes, $54-112 and 240-480 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** nothing. **Next:** split-change-lifecycle (wave 12).
+- **To do:** 5 changes, $29-62 and 130-260 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 6 items (B-115, B-116, B-120, B-129, B-132, B-142), each until its own condition (see Parked). **Not yet placed:** B-134, B-156, B-157, B-158.
 - **Watch:** the Lead's share has a target, at most 50% (64% at R-09, from 68% in the window before; B-141 measures it by phase for B-129's check at R-10). The
@@ -46,8 +46,8 @@ The user set this order at research-team-skills' G2: the two new skills first (w
 |---|---|---|---|---|---|---|---|
 | 48 | add-skill-authoring-skill | B-144 | done (2026-12-07, 95de742) | medium | 10-21 | 40-80 | A skill for writing skills, agents and commands to the standard, evals first |
 | 49 | add-subject-matter-expert | B-155 | done (2026-12-07, 4d25dad) | large | 25-50 | 100-200 | A reusable subject matter expert agent that consults on the product's features, with domain skills on scheduling, task management, notifications and the market, written evals first |
-| 50 | add-team-adoption-skill | B-145 | in progress (2026-12-07) | large | 25-50 | 110-220 | A skill that walks a new project through adopting the team core, and a core command that copies it (ADR-41) |
-| 51 | split-change-lifecycle | B-146, B-149 | planned | medium | 13-28 | 55-110 | change-lifecycle's core flow under 500 lines, the rarer phases in reference files, with a trial eval of old against new |
+| 50 | add-team-adoption-skill | B-145 | done (2026-12-07, 40853f7) | large | 25-50 | 110-220 | A skill that walks a new project through adopting the team core, and a core command that copies it (ADR-41) |
+| 51 | split-change-lifecycle | B-146, B-149 | next | medium | 13-28 | 55-110 | change-lifecycle's core flow under 500 lines, the rarer phases in reference files, with a trial eval of old against new |
 | 52 | check-skill-standard | B-147 | planned | small | 3-6 | 15-30 | The skill test checks the standard's size and description limits; mutation-spot-check's description says when |
 | 53 | calibrate-estimates | B-148 | planned | small | 4-8 | 20-40 | The retro counts estimate misses and corrects the ranges' bias |
 | 54 | tune-team-skills | B-150, B-151, B-152 | planned | small | 5-12 | 25-50 | Three small skill edits: no replacing internals in tests, skill costs at the retro, SFDPOT in QA |
@@ -74,6 +74,8 @@ The user set this order at research-team-skills' G2: the two new skills first (w
 ## Changes to this plan
 
 Older entries are in the git history of this file.
+
+- 2026-12-07, CLOSE of add-team-adoption-skill: done (40853f7, $28.61, 45 min, inside its cost estimate of $25-50 and under its 110-220 min); split-change-lifecycle next; no new backlog item; a grooming is due (4 items wait unplaced).
 
 - 2026-12-07, PROPOSE of add-team-adoption-skill: in progress; estimate raised to large, $25-50, 110-220 min (the user chose a copy command, skeletons and an estimates boundary at the interview, ADR-41); B-157 and B-158 added, not yet placed.
 

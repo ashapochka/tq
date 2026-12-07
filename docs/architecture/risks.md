@@ -425,15 +425,16 @@ says `without a commit` in its mitigation and needs no commits line.
 - links: ADR-37, ADR-17, ADR-31, QS-09, B-45
 
 ## RK-38 A copy's carried estimates rows count in the new project's first KPI windows
-- status: open
+- status: closed
 - likelihood: medium
 - impact: low
 - since: 2026-12-05, move-team-records
 - statement: If a copy carries the estimates record's rows and nothing marks where they end, then the new project's turnaround and cost KPIs and its PROPOSE estimates draw on another product's changes for its first windows, against QS-09 and QS-10 for the user who steers by them.
-- mitigation: reduce: ADR-38 rule 8 defers the boundary to the copy script, built at the first real copy; until then the adopting project's first retro reviews the carried rows with the lessons (ADR-20 point 6)
+- mitigation: reduce: ADR-38 rule 8 defers the boundary to the copy script, built at the first real copy; until then the adopting project's first retro reviews the carried rows with the lessons (ADR-20 point 6); closed by add-team-adoption-skill: the copy appends the `copy boundary` row and the one estimates reader counts only the rows after it (ADR-41 rules 6-7)
 - owner: solution architect
 - review: at the first real copy of the team core
-- links: QS-09, QS-10, QS-15, ADR-38, ADR-20, B-45
+- links: QS-09, QS-10, QS-15, ADR-38, ADR-20, ADR-41, B-45
+- commits: 40853f7462a6b884f527c84e55d56775520fa83c
 
 ## RK-39 Two flat import roots collide or shadow a standard-library module
 - status: mitigating

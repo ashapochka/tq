@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-145 Add a skill for adopting the team in a new project
-- kind: tooling
-- trigger: the change add-team-adoption-skill (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
-- estimate: medium, $8-16, 30-60 min; one new skill with its test and prompt audit, like B-144
-- origin: research-team-skills, G2, the user's choice, 2026-12-07
-- why: ADR-38 says what a copy of the team core carries and ADR-17 that another project rewrites the adapter (profile, commands), but no skill walks a new project through it: copy the core, write the profile and the map, start the records (which carried rows to keep, where the KPI windows start), run the first gates and the first retro. Found in the repository, not in the outside research. ADR-40 (add-subject-matter-expert) adds a step: a copy starts `.claude/domain-skills/` with its README only, and the new project writes its own domain skills, evals first, before the subject matter expert has any. The user's high priority; best after B-144 so it follows the same rules
-- added: 2026-12-07
-
 ### B-146 Split change-lifecycle under the standard's size
 - kind: tooling
 - trigger: the change split-change-lifecycle (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
@@ -178,6 +170,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-07
 
 ## Done
+
+### B-145 Add a skill for adopting the team in a new project
+- kind: tooling
+- trigger: the change add-team-adoption-skill (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
+- estimate: medium, $8-16, 30-60 min; one new skill with its test and prompt audit, like B-144
+- origin: research-team-skills, G2, the user's choice, 2026-12-07
+- why: ADR-38 says what a copy of the team core carries and ADR-17 that another project rewrites the adapter (profile, commands), but no skill walks a new project through it: copy the core, write the profile and the map, start the records (which carried rows to keep, where the KPI windows start), run the first gates and the first retro. Found in the repository, not in the outside research. ADR-40 (add-subject-matter-expert) adds a step: a copy starts `.claude/domain-skills/` with its README only, and the new project writes its own domain skills, evals first, before the subject matter expert has any. The user's high priority; best after B-144 so it follows the same rules
+- added: 2026-12-07
+- closed: change add-team-adoption-skill
+- commits: 40853f7462a6b884f527c84e55d56775520fa83c
+- date: 2026-12-07
 
 ### B-155 Add a subject matter expert agent for the product's domain
 - kind: tooling
