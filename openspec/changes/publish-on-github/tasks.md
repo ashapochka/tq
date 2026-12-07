@@ -50,7 +50,7 @@ rename, its checks and G2 in the next.
   - Design: D3.
   - Signatures: none.
   - Run: `git status` and `git log -1`.
-- [ ] 3.2 The Lead runs `gh repo create` with the first push, on the user's go-ahead at that
+- [x] 3.2 The Lead runs `gh repo create` with the first push, on the user's go-ahead at that
   time, then checks the repository with `gh repo view`.
   - Tests: none.
   - Reuse: none.
@@ -60,14 +60,14 @@ rename, its checks and G2 in the next.
 
 ## 4. The rename and the new session's checks (design D4, D5)
 
-- [ ] 4.1 The user runs the commands of D4 from a shell outside Claude Code and starts a new
+- [x] 4.1 The user runs the commands of D4 from a shell outside Claude Code and starts a new
   session in `~/prj/tq`.
   - Tests: none.
   - Reuse: none.
   - Design: D4.
   - Signatures: none.
   - Run: the commands listed in D4.
-- [ ] 4.2 The Lead runs the checks of D5 in the new session and records the results in
+- [x] 4.2 The Lead runs the checks of D5 in the new session and records the results in
   `acceptance.md`.
   - Tests: none (the gate command is the check).
   - Reuse: none.
