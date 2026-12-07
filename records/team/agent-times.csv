@@ -894,6 +894,7 @@ ab3a0182737e2084b,2026-12-07,publish-on-github,drafter,2026-12-07T09:08:54.244Z,
 ab45a0cb60912f23a,2026-12-07,publish-on-github,code-reviewer,2026-12-07T08:54:26.361Z,2026-12-07T08:55:52.716Z,1.44
 ab5def1fabe661726,2026-12-07,add-skill-authoring-skill,prompt-auditor,2026-12-07T14:04:13.991Z,2026-12-07T14:05:25.233Z,1.19
 ab9ff1ca40629286e,2026-12-07,print-retro-figures,code-reviewer,2026-12-07T10:24:19.560Z,2026-12-07T10:26:07.820Z,1.80
+abb26db947d87811e,2026-12-07,add-subject-matter-expert,drafter,2026-12-07T16:39:12.425Z,2026-12-07T16:39:39.320Z,0.45
 abe7fbeecf207bc9f,2026-12-07,add-subject-matter-expert,general-purpose,2026-12-07T15:44:21.152Z,2026-12-07T15:44:40.064Z,0.32
 abf071860ca1b1293,2026-12-07,keep-tests-off-real-records,code-reviewer,2026-12-07T09:46:35.003Z,2026-12-07T09:47:43.326Z,1.14
 ac0d624dffde9a67b,2026-12-07,add-subject-matter-expert,code-reviewer,2026-12-07T16:03:29.182Z,2026-12-07T16:04:20.600Z,0.86
@@ -917,6 +918,7 @@ aee50255323462142,2026-12-07,keep-tests-off-real-records,test-engineer,2026-12-0
 aeef700b4615d887a,2026-12-07,fix-kernel-test-timeouts,devops-engineer,2026-12-07T09:51:26.103Z,2026-12-07T09:58:02.725Z,6.61
 aeffbb0ec8d4fe26b,2026-12-07,research-team-skills,stack-evaluator,2026-12-07T11:21:05.017Z,2026-12-07T11:24:14.900Z,3.16
 af4338b3eaae1a2cb,2026-12-07,add-subject-matter-expert,prompt-auditor,2026-12-07T15:53:55.162Z,2026-12-07T15:57:31.454Z,3.60
+af54c041857058508,2026-12-07,add-subject-matter-expert,drafter,2026-12-07T16:06:43.753Z,2026-12-07T16:07:21.357Z,0.63
 af598a41d1cfef5df,2026-12-07,print-retro-figures,prompt-auditor,2026-12-07T10:24:19.580Z,2026-12-07T10:24:54.808Z,0.59
 af76c3c5817821493,2026-12-07,add-skill-authoring-skill,prompt-auditor,2026-12-07T14:23:36.785Z,2026-12-07T14:24:00.266Z,0.39
 af7e2ce2a8630bf61,2026-12-07,add-subject-matter-expert,general-purpose,2026-12-07T15:46:33.577Z,2026-12-07T15:47:37.328Z,1.06

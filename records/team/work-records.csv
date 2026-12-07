@@ -894,6 +894,7 @@ ab3a0182737e2084b,2026-12-07,publish-on-github,drafter,B-113,,,openspec/changes/
 ab45a0cb60912f23a,2026-12-07,publish-on-github,code-reviewer,B-113,,F-01:minor F-02:minor,,yes
 ab5def1fabe661726,2026-12-07,add-skill-authoring-skill,prompt-auditor,B-144,,F-01:major F-02:minor,,yes
 ab9ff1ca40629286e,2026-12-07,print-retro-figures,code-reviewer,B-141,,F-12:minor F-13:minor F-14:minor F-15:minor,,yes
+abb26db947d87811e,2026-12-07,add-subject-matter-expert,drafter,B-155,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
 abe7fbeecf207bc9f,2026-12-07,add-subject-matter-expert,general-purpose,B-155,3.2,,,yes
 abf071860ca1b1293,2026-12-07,keep-tests-off-real-records,code-reviewer,B-140,,F-01:major F-02:minor,,yes
 ac0d624dffde9a67b,2026-12-07,add-subject-matter-expert,code-reviewer,B-155,,F-06:minor,,yes
@@ -917,6 +918,7 @@ aee50255323462142,2026-12-07,keep-tests-off-real-records,test-engineer,B-140,,,t
 aeef700b4615d887a,2026-12-07,fix-kernel-test-timeouts,devops-engineer,B-137,,,scripts/team/run_notebooks.py,yes
 aeffbb0ec8d4fe26b,2026-12-07,research-team-skills,stack-evaluator,B-143,,,,yes
 af4338b3eaae1a2cb,2026-12-07,add-subject-matter-expert,prompt-auditor,B-155,,F-01:major F-02:major F-03:major F-04:major F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor,,yes
+af54c041857058508,2026-12-07,add-subject-matter-expert,drafter,B-155,,,openspec/changes/add-subject-matter-expert/acceptance.md,yes
 af598a41d1cfef5df,2026-12-07,print-retro-figures,prompt-auditor,B-141,,,,yes
 af76c3c5817821493,2026-12-07,add-skill-authoring-skill,prompt-auditor,B-144,,F-01:minor,,yes
 af7e2ce2a8630bf61,2026-12-07,add-subject-matter-expert,general-purpose,B-155,3.3,,,yes

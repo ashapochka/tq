@@ -25,20 +25,12 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-155 Add a subject matter expert agent for the product's domain
-- kind: tooling
-- trigger: the change add-subject-matter-expert (wave 12 of the plan of 2026-12-07, row 49, right after add-skill-authoring-skill; set by the user during add-skill-authoring-skill's PROPOSE)
-- estimate: large, $25-50, 100-200 min; raised at PROPOSE, 2026-12-07, from $18-36, 70-140 min (the user added a /consult command, a spec-review mode and a demo-feedback mode, and a fourth domain skill); one new agent, a command and 4 domain skills, each written evals first with the new skill-authoring skill, plus a sourced market survey; comparables settle-add-and-due-behavior ($33.92, large), move-team-scripts ($30.84), research-team-skills ($9.98, a sourced survey) and add-skill-authoring-skill ($12.51)
-- origin: add-skill-authoring-skill, PROPOSE, the user's request, 2026-12-07
-- why: a new agent, `subject-matter-expert` (SME), consults on the product's features, so the team can ask an expert before it proposes or reviews one. It is the first real test of skill-authoring: the agent and its skills are written evals first. Its skills cover scheduling, task management and task notifications, the approaches to them, and the applications and services on the market, from sourced research. The user's constraint: the agent is reusable (team core, no project facts, ADR-17), while its skills may be specific to one project in the future, so the agent reads its domain skills from the project (the profile or the map names them) rather than listing a fixed set. Open at PROPOSE: the agent's tier, which phases start it (PROPOSE, the spec review, a grooming), and whether the domain skills sit in the core or the adapter
-- added: 2026-12-07
-
 ### B-145 Add a skill for adopting the team in a new project
 - kind: tooling
 - trigger: the change add-team-adoption-skill (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
 - estimate: medium, $8-16, 30-60 min; one new skill with its test and prompt audit, like B-144
 - origin: research-team-skills, G2, the user's choice, 2026-12-07
-- why: ADR-38 says what a copy of the team core carries and ADR-17 that another project rewrites the adapter (profile, commands), but no skill walks a new project through it: copy the core, write the profile and the map, start the records (which carried rows to keep, where the KPI windows start), run the first gates and the first retro. Found in the repository, not in the outside research. The user's high priority; best after B-144 so it follows the same rules
+- why: ADR-38 says what a copy of the team core carries and ADR-17 that another project rewrites the adapter (profile, commands), but no skill walks a new project through it: copy the core, write the profile and the map, start the records (which carried rows to keep, where the KPI windows start), run the first gates and the first retro. Found in the repository, not in the outside research. ADR-40 (add-subject-matter-expert) adds a step: a copy starts `.claude/domain-skills/` with its README only, and the new project writes its own domain skills, evals first, before the subject matter expert has any. The user's high priority; best after B-144 so it follows the same rules
 - added: 2026-12-07
 
 ### B-146 Split change-lifecycle under the standard's size
@@ -170,6 +162,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-07
 
 ## Done
+
+### B-155 Add a subject matter expert agent for the product's domain
+- kind: tooling
+- trigger: the change add-subject-matter-expert (wave 12 of the plan of 2026-12-07, row 49, right after add-skill-authoring-skill; set by the user during add-skill-authoring-skill's PROPOSE)
+- estimate: large, $25-50, 100-200 min; raised at PROPOSE, 2026-12-07, from $18-36, 70-140 min (the user added a /consult command, a spec-review mode and a demo-feedback mode, and a fourth domain skill); one new agent, a command and 4 domain skills, each written evals first with the new skill-authoring skill, plus a sourced market survey; comparables settle-add-and-due-behavior ($33.92, large), move-team-scripts ($30.84), research-team-skills ($9.98, a sourced survey) and add-skill-authoring-skill ($12.51)
+- origin: add-skill-authoring-skill, PROPOSE, the user's request, 2026-12-07
+- why: a new agent, `subject-matter-expert` (SME), consults on the product's features, so the team can ask an expert before it proposes or reviews one. It is the first real test of skill-authoring: the agent and its skills are written evals first. Its skills cover scheduling, task management and task notifications, the approaches to them, and the applications and services on the market, from sourced research. The user's constraint: the agent is reusable (team core, no project facts, ADR-17), while its skills may be specific to one project in the future, so the agent reads its domain skills from the project (the profile or the map names them) rather than listing a fixed set. Open at PROPOSE: the agent's tier, which phases start it (PROPOSE, the spec review, a grooming), and whether the domain skills sit in the core or the adapter
+- added: 2026-12-07
+- closed: change add-subject-matter-expert
+- commits: 4d25dad5647e364bb67797a02652b26a26128a23
+- date: 2026-12-07
 
 ### B-144 Add a skill for writing skills, agents and commands
 - kind: tooling
