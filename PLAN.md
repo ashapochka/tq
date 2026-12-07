@@ -2,20 +2,23 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-07,
-at publish-on-github's CLOSE.
+at the grooming after light-lane wave 9.
 
 ## At a glance
 
-- **In progress:** keep-tests-off-real-records (wave 9, unattended under L-66). **Next:** fix-kernel-test-timeouts.
-- **To do:** 3 changes, $10-22 and 60-120 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** none. **Next:** research-team-skills (wave 10).
+- **To do:** 1 change, $10-20 and 45-90 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 6 items (B-115, B-116, B-120, B-129, B-132, B-134), each until its own condition (see Parked).
+- **Parked:** 7 items (B-115, B-116, B-120, B-129, B-132, B-134, B-142), each until its own condition (see Parked).
 - **Watch:** the Lead's share has a target, at most 50% (64% at R-09, from 68% in the window before; B-141 measures it by phase for B-129's check at R-10). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
-  split-test-sets added `run_gates.py --changed`: a narrowed run takes about 25 s for product
-  only, 30 s for tooling only and 5 s for records only, against about 46-50 s for the full
-  gate (ADR-36, which superseded ADR-26). The
+  The full gate's pytest took 49.6-56.2 s over seven plain runs on 2026-12-07 (B-140's guard
+  about +1.5-2 s; B-137's 10 s cell limit in the timeout test about +5 s, which the user
+  allowed under L-66), and one run of 68.3 s after print-retro-figures, to be rechecked at
+  R-10. The user accepted the kernel tests' growth of about 9 s from fix-kernel-test-timeouts
+  (the timeout test's 10 s cell limit), rechecked at R-10. A narrowed run (`run_gates.py --changed`, ADR-36) takes about 25 s for product only,
+  30 s for tooling only and 5 s for records only. The
   QA pack (`qa-end`, `fixes`) takes 126-130 s, inside QS-11's 150 s (ADR-32).
 
 ## How the plan is kept
@@ -104,9 +107,17 @@ Three small tooling fixes, each in the light lane (`change-lifecycle`): B-140's 
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 44 | keep-tests-off-real-records | B-140 | in progress (2026-12-07) | small | 3-6 | 20-40 | A guard that fails a test which changes a file under the run records, so no test writes the real records again |
-| 45 | fix-kernel-test-timeouts | B-137 | planned | small | 3-7 | 15-30 | The notebook-kernel tests no longer time out under the full gate's load; the kernel tests' time rechecked |
-| 46 | print-retro-figures | B-141 | planned | small | 4-9 | 25-50 | `suite_times.py tests` prints the sums by layer and the kernel tests' sum, and `measures` the Lead's calls and cost per phase per change |
+| 44 | keep-tests-off-real-records | B-140 | done (2026-12-07, fc5d6ae) | small | 3-6 | 20-40 | A guard that fails a test which changes a file under the run records, so no test writes the real records again |
+| 45 | fix-kernel-test-timeouts | B-137 | done (2026-12-07, b458765) | small | 3-7 | 15-30 | The notebook-kernel tests no longer time out under the full gate's load; the kernel tests' time rechecked |
+| 46 | print-retro-figures | B-141 | done (2026-12-07, ccb5a56) | small | 4-9 | 25-50 | `suite_times.py tests` prints the sums by layer and the kernel tests' sum, and `measures` the Lead's calls and cost per phase per change |
+
+## Wave 10: the team's skills
+
+B-143 is the only item whose trigger names a grooming; the backlog holds no product work (the user named none at this grooming).
+
+| # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|
+| 47 | research-team-skills | B-143 | next | medium | 10-20 | 45-90 | A sourced survey of skills that build, review and improve skills and of skills for the team's tasks, compared with the project's skills, commands and agents, ending in a proposal of which to add or change |
 
 ## Parked
 
@@ -118,16 +129,20 @@ Three small tooling fixes, each in the light lane (`change-lifecycle`): B-140's 
 | B-129 | Re-spike and adopt level 2 of the workflow engine (ADR-35) | a retro after R-09 shows the lead share above 50% with 6 or fewer BUILD calls per maker task group (ADR-35 rule 4 a); then it runs the re-spike |
 | B-132 | Move the pipe, time-zone and configuration-file rules out of failure-reporting | a change adds a requirement to the failure-reporting spec, or the user asks |
 | B-134 | The QA runner sets the clock to an exact instant | a change's scenarios turn on an exact local time (a default time, a reminder at its due instant, a day boundary), or a change edits `scripts/qa_lib/clock_shim.py` |
+| B-142 | Run the gates on GitHub Actions | the user asks, or the first outside pull request arrives |
 
 ## Not yet placed
 
-- B-142 Run the gates on GitHub Actions (small, $5-12, 20-40 min; added 2026-12-07 at publish-on-github's PROPOSE; trigger: the user's request or the first outside pull request)
-- B-143 Research best-of-breed skills and propose which to add or modify in the team (medium, $10-20, 45-90 min; added 2026-12-07 after publish-on-github's CLOSE; trigger: the next grooming, or the user's request)
+None.
 
 ## Changes to this plan
 
 The latest first. Earlier entries, from 2026-11-27 on, are in the versions of this file at
 commits d68597a, 76bd701 and 3a4335d (`git show 3a4335d:PLAN.md`).
+
+- 2026-12-07, grooming after light-lane wave 9 (the user approved): research-team-skills (B-143) placed as wave 10, next; B-142 parked until the user asks or the first outside pull request arrives; the user accepted the kernel tests' growth of about 9 s (fix-kernel-test-timeouts); the backlog holds no product work and the user named none; nothing dropped or merged.
+
+- 2026-12-07, close of light-lane wave 9 (unattended under L-66): keep-tests-off-real-records (fc5d6ae), fix-kernel-test-timeouts (b458765) and print-retro-figures (ccb5a56) done and pushed; the three cost $17.85 (agents $7.53: 1.44, 1.09 and 5.00; the Lead's session $10.32) against $10-22, and took about 81 minutes against 60-120; no backlog item added; the grooming is due because no planned change is left.
 
 - 2026-12-07, CLOSE of publish-on-github: done (24e7191, $8.51, 28 min, under its estimate of $10-20 and 40-90); the repository is public at https://github.com/ashapochka/tq and the project folder is now ~/prj/tq; keep-tests-off-real-records next; no placements, no revised estimates.
 

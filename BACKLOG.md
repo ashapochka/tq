@@ -24,14 +24,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-137 Two notebook-kernel tests fail under the full gate's load
-- kind: tooling
-- trigger: the change fix-kernel-test-timeouts (wave 9 of the grooming plan of 2026-12-07), or the next gate run that fails in `tests/team/unit/test_run_notebooks_kernel.py` with "Kernel didn't respond in 60 seconds", or the next change to `scripts/team/run_notebooks.py` or its tests, whichever comes first
-- estimate: small, $3-7, 15-30 min; find why the kernel start waits past nbclient's 60 s under the parallel suite (worker count, a startup timeout the test can set, or one kernel start shared by the module's tests), then fix it in the test or the runner by lane; a test that fails at random is fixed, never rerun (RK-17)
-- origin: split-test-sets, BUILD and VERIFY (the Lead's finding L-F01, minor), 2026-12-05
-- why: `test_a_font_cache_line_with_another_line_in_one_write_names_the_other_line` and `test_the_kernel_runs_the_interpreter_of_the_runner` failed once each in two of about eight gate runs on 2026-12-05 (one run took 102 s against about 47 s), with "Kernel didn't respond in 60 seconds"; they pass alone; the fix belongs to the notebook runner's tests, outside this change; on 2026-12-05 during move-team-scripts, `tests/team/unit/test_run_notebooks_stderr.py::test_a_stderr_output_is_named_with_its_first_line` failed once under the parallel `--changed` gate and passed alone and on rerun, and `tests/team/unit/test_run_notebooks_passing.py` did the same in the group 3 full gate
-- added: 2026-12-05
-
 ### B-134 The QA runner sets the clock to an exact instant
 - kind: tooling
 - trigger: the next change whose scenarios turn on an exact local time (a default time, a reminder at its due instant, a day boundary), or the next change to `scripts/qa_lib/clock_shim.py`, whichever comes first; parked at the grooming of 2026-12-04 after move-tests-into-areas (L-49)
@@ -40,25 +32,9 @@ items: which change each one goes to, in what order, and which are parked.
 - why: `@advance N` only moves forward from the real time, so the QA engineer could not pin `today` refused at exactly 09:00, `midnight` read at 08:00, or `watch --once` at exactly a due time on the installed command; those rules are covered by the behavior tests only
 - added: 2026-12-04
 
-### B-140 Keep tests from writing the real run records
-- kind: tooling
-- trigger: the change keep-tests-off-real-records (wave 9 of the grooming plan of 2026-12-07), or the next change that touches a script writing a run record, or the next retro, whichever comes first
-- estimate: small, $3-6, 20-40 min
-- origin: move-team-records, G2 amendment, 2026-12-05
-- why: during a devops run two tests of `scripts/suite_times.py` wrote their samples over the real `records/team/test-times.csv` and `qa-times.csv`, because an intermediate code version bypassed the helper the tests replace (`records.default_records`); the lane fingerprint caught it; a guard (for example a session fixture that fails a test which changes a file under `records/` or `docs/`, or `TEAM_RECORDS` set for every tooling test) would catch it at the test
-- added: 2026-12-05
-
-### B-141 Print the retro's figures from the scripts: the suite's sums and the Lead's cost per phase
-- kind: tooling
-- trigger: the change print-retro-figures (wave 9 of the grooming plan of 2026-12-07), or before retro R-10, or the next change to `scripts/suite_times.py` or the agent costs script's `measures`, whichever comes first
-- estimate: small, $4-9, 25-50 min
-- origin: retro R-09, outlier review (B-124), 2026-12-07
-- why: at R-09 the Lead's share was 64% (target at most 50%) and nothing shows which phase of a change (PROPOSE, BUILD, VERIFY, G2, CLOSE, rituals) holds the Lead's calls, so neither the retro nor B-129's comeback (ADR-35 rule 4 a, checked at R-10) can tell where to cut; and the gathering drafter could not sum the test times record by layer or the kernel tests (its lane runs no python or awk), so the Lead did; `suite_times.py tests` prints the sum by layer and the kernel tests' sum (map: kernel tests) after it writes the record, and `measures` gives the Lead's calls and cost per phase per change, from the lifecycle's notices or the gate times in the session
-- added: 2026-12-07
-
 ### B-142 Run the gates on GitHub Actions
 - kind: tooling
-- trigger: the user's request, or the first outside contribution (pull request) to the public repository, whichever comes first
+- trigger: the user's request, or the first outside contribution (pull request) to the public repository, whichever comes first; parked at the grooming of 2026-12-07 after light-lane wave 9 (L-49)
 - estimate: small, $5-12, 20-40 min; a workflow that installs uv and the openspec CLI (npm) and runs the gate command on push and pull request; the notebook kernel tests may need jupyter in CI
 - origin: the user, 2026-12-07, at publish-on-github's PROPOSE interview
 - why: the user chose "not now" for CI when the repository goes public; today the gates run only locally
@@ -66,7 +42,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-143 Research best-of-breed skills and propose which to add or modify in the team
 - kind: tooling
-- trigger: the next grooming places it, or the user's request, whichever comes first
+- trigger: the change research-team-skills (wave 10 of the grooming plan of 2026-12-07), or the user's request, whichever comes first
 - estimate: medium, $10-20, 45-90 min; two research areas for the `stack-evaluator` (opus / high), one run each and started together. The first covers skills that create, review, manage and improve skills. The second covers skills for the tasks the Lead and the agents do: specs, test-first, code and architecture review, QA, CLI UX, estimation, retros and drafting. Each run returns a sourced table of candidates, not an ADR. A `drafter` run compares the candidates with the project's 20 skills, 5 commands and 11 agents. The Lead then writes the summary and the proposal for the user. Comparables: choose-notification-channel ($4.68, one question) and decide-engine-level-2 ($7.87); this item has two areas and about 36 files to compare
 - origin: the user, 2026-12-07, after publish-on-github's CLOSE
 - why: the user wants the team skills' quality raised from outside evidence. The research finds best-of-breed skills: they follow the skill standard and its best practices, are useful and relevant to this team's work, and are well defined, preferably recommended by the leading practitioners and vendors (Anthropic first). The Lead compares them with what the project already has, summarizes the comparison for the user and proposes which skills to add or modify. The proposal is the user's to decide; any adoption is a later change. A skill edit gets the prompt audit as usual (ADR-30 rule 4)
@@ -113,6 +89,39 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-04
 
 ## Done
+
+### B-141 Print the retro's figures from the scripts: the suite's sums and the Lead's cost per phase
+- kind: tooling
+- trigger: the change print-retro-figures (wave 9 of the grooming plan of 2026-12-07), or before retro R-10, or the next change to `scripts/suite_times.py` or the agent costs script's `measures`, whichever comes first
+- estimate: small, $4-9, 25-50 min
+- origin: retro R-09, outlier review (B-124), 2026-12-07
+- why: at R-09 the Lead's share was 64% (target at most 50%) and nothing shows which phase of a change (PROPOSE, BUILD, VERIFY, G2, CLOSE, rituals) holds the Lead's calls, so neither the retro nor B-129's comeback (ADR-35 rule 4 a, checked at R-10) can tell where to cut; and the gathering drafter could not sum the test times record by layer or the kernel tests (its lane runs no python or awk), so the Lead did; `suite_times.py tests` prints the sum by layer and the kernel tests' sum (map: kernel tests) after it writes the record, and `measures` gives the Lead's calls and cost per phase per change, from the lifecycle's notices or the gate times in the session
+- added: 2026-12-07
+- closed: dropped: done in the light lane as print-retro-figures, not through an OpenSpec change; its fix is the commit below (`suite_times.py tests` prints the sums by layer and the kernel tests' sum; `measures` prints the Lead's calls and cost per phase per change)
+- commits: ccb5a56f37689d11de352d718d7d51cb2e93e825
+- date: 2026-12-07
+
+### B-137 Two notebook-kernel tests fail under the full gate's load
+- kind: tooling
+- trigger: the change fix-kernel-test-timeouts (wave 9 of the grooming plan of 2026-12-07), or the next gate run that fails in `tests/team/unit/test_run_notebooks_kernel.py` with "Kernel didn't respond in 60 seconds", or the next change to `scripts/team/run_notebooks.py` or its tests, whichever comes first
+- estimate: small, $3-7, 15-30 min; find why the kernel start waits past nbclient's 60 s under the parallel suite (worker count, a startup timeout the test can set, or one kernel start shared by the module's tests), then fix it in the test or the runner by lane; a test that fails at random is fixed, never rerun (RK-17)
+- origin: split-test-sets, BUILD and VERIFY (the Lead's finding L-F01, minor), 2026-12-05
+- why: `test_a_font_cache_line_with_another_line_in_one_write_names_the_other_line` and `test_the_kernel_runs_the_interpreter_of_the_runner` failed once each in two of about eight gate runs on 2026-12-05 (one run took 102 s against about 47 s), with "Kernel didn't respond in 60 seconds"; they pass alone; the fix belongs to the notebook runner's tests, outside this change; on 2026-12-05 during move-team-scripts, `tests/team/unit/test_run_notebooks_stderr.py::test_a_stderr_output_is_named_with_its_first_line` failed once under the parallel `--changed` gate and passed alone and on rerun, and `tests/team/unit/test_run_notebooks_passing.py` did the same in the group 3 full gate
+- added: 2026-12-05
+- closed: dropped: done in the light lane as fix-kernel-test-timeouts, not through an OpenSpec change; its fix is the commit below (the notebook runner waits up to 300 s for a kernel to start; five clean full gates)
+- commits: b458765725e7fa7635e8ed424d90bbcb06078816
+- date: 2026-12-07
+
+### B-140 Keep tests from writing the real run records
+- kind: tooling
+- trigger: the change keep-tests-off-real-records (wave 9 of the grooming plan of 2026-12-07), or the next change that touches a script writing a run record, or the next retro, whichever comes first
+- estimate: small, $3-6, 20-40 min
+- origin: move-team-records, G2 amendment, 2026-12-05
+- why: during a devops run two tests of `scripts/suite_times.py` wrote their samples over the real `records/team/test-times.csv` and `qa-times.csv`, because an intermediate code version bypassed the helper the tests replace (`records.default_records`); the lane fingerprint caught it; a guard (for example a session fixture that fails a test which changes a file under `records/` or `docs/`, or `TEAM_RECORDS` set for every tooling test) would catch it at the test
+- added: 2026-12-05
+- closed: dropped: done in the light lane as keep-tests-off-real-records, not through an OpenSpec change; its fix is the commit below (autouse guards fail a test that changes a file under records/ or docs/)
+- commits: fc5d6ae978bc001ad757f5f890ca4b518eb6ea9e
+- date: 2026-12-07
 
 ### B-113 Rename the project folder to `tq` and publish the repository on GitHub
 - kind: tooling
