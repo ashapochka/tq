@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+import guard_moves
 from claude_guard import decide
 from guard_makers import (
     _BASH,
@@ -21,7 +22,7 @@ from guard_makers import (
     REASONS,
     TEST_ROOTS,
 )
-from guard_moves import move_allowed, shadows_standard_library
+from guard_moves import move_allowed, shadows_a_script, shadows_standard_library
 from guard_ops import OPS_COMMANDS
 from guard_search import SEARCH_REASON
 from support.hook_payloads import PROJECT, bash, write
@@ -814,3 +815,74 @@ def test_a_stdlib_name_with_any_extension_in_scripts_is_refused(name: str) -> No
 def test_a_name_that_is_not_a_stdlib_stem_is_not_a_shadow(name: str) -> None:
     assert not shadows_standard_library(PROJECT / "scripts" / name, PROJECT)
     assert kind("ops-write", write(str(PROJECT / "scripts" / name))) == "allow", name
+
+
+# --- ADR-39 rule 2: the team core's folder is a second import root -------------------------
+
+
+def test_the_move_guard_knows_the_two_roots() -> None:
+    assert guard_moves.SCRIPTS_ROOT == "scripts"
+    assert guard_moves.CORE_ROOT == "scripts/team"
+
+
+@pytest.mark.parametrize(
+    "name", ["hashlib.py", "json", "json.pyc", "json.cpython-311-x86_64-linux-gnu.so"]
+)
+def test_a_stdlib_name_at_the_top_of_the_core_folder_is_refused(name: str) -> None:
+    target = PROJECT / "scripts" / "team" / name
+    assert shadows_standard_library(target, PROJECT)
+    assert kind("ops-write", write(str(target))) == "deny", name
+    assert kind("ops-bash", bash(f"rm scripts/team/{name}")) == "deny", name
+    assert kind("ops-bash", bash(f"git mv scripts/a.py scripts/team/{name}")) == "deny", name
+
+
+@pytest.mark.parametrize("name", ["team_lib/hashlib.py", "jsonx.py", "toolx.pyc"])
+def test_a_name_that_is_not_a_top_level_stdlib_stem_is_writable_in_the_core_folder(
+    name: str,
+) -> None:
+    target = PROJECT / "scripts" / "team" / name
+    assert not shadows_standard_library(target, PROJECT)
+    assert kind("ops-write", write(str(target))) == "allow", name
+
+
+@pytest.mark.parametrize(
+    ("name", "refused"),
+    [
+        ("agent.py", False),  # the existing core module itself
+        ("agent/x.py", True),  # a package would replace the core module agent.py
+        ("agent.pyc", True),
+        ("tool.py", True),  # the flat names collide with scripts/tool.py (rule 2)
+        ("tool/x.py", True),
+        ("tool.cpython-311-x86_64-linux-gnu.so", True),
+        ("fresh.py", False),
+        ("team_lib/agent.py", False),  # deeper than the first part
+    ],
+)
+def test_a_core_target_with_the_stem_of_a_module_of_either_root_is_refused(
+    tmp_path: Path, name: str, refused: bool
+) -> None:
+    (tmp_path / "scripts" / "team" / "team_lib").mkdir(parents=True)
+    (tmp_path / "scripts" / "team" / "agent.py").write_text("")
+    (tmp_path / "scripts" / "tool.py").write_text("")
+    target = tmp_path / "scripts" / "team" / name
+    assert shadows_a_script(target, tmp_path) is refused
+
+
+@pytest.mark.parametrize(
+    ("package", "name", "refused"),
+    [
+        ("scripts/team/team_lib", "scripts/team/team_lib.py", True),
+        ("scripts/qa_lib", "scripts/team/qa_lib/x.py", True),
+        ("scripts/qa_lib", "scripts/qa_lib.py", True),
+        ("scripts/team/team_lib", "scripts/team_lib/x.py", True),
+        ("scripts/team/team_lib", "scripts/team/team_lib/x.py", False),
+        ("scripts/qa_lib", "scripts/qa_lib/x.py", False),
+    ],
+)
+def test_a_target_with_the_stem_of_a_package_folder_of_either_root_is_refused(
+    tmp_path: Path, package: str, name: str, refused: bool
+) -> None:
+    """A package folder at the top of either root shadows a module or package of the same stem
+    (ADR-39 rule 2)."""
+    (tmp_path / package).mkdir(parents=True)
+    assert shadows_a_script(tmp_path / name, tmp_path) is refused

@@ -64,6 +64,7 @@ than the map describes, and may have no description. Each path has one entry.
 | retros covered | one | the archives the retros covered |
 | retro material | one | each retro's own material, such as R-07's charts |
 | team core | many | the files and folders a copy of the core carries (ADR-38) |
+| team scripts | one | the folder of the team core's scripts, the second flat import root (ADR-39) |
 | lessons record | one | what the team learned, and why (ADR-20) |
 | OpenSpec configuration | one | the OpenSpec schema, project context and per-artifact rules |
 | team docs test | one | the test that keeps the roster equal to the agent files and checks the team records' formats |
@@ -90,13 +91,13 @@ roles are agents listed in `docs/team/roster.md`.
 | Defects | `qa/DEFECTS.md` | the QA engineer; the Lead adds `deferred: B-nn` or `fixing: <change>` to every outstanding defect at triage (B-36), and `escaped` to every new one (B-117) |
 | QA scenarios | `qa/scenarios/*.md` | the QA engineer |
 | QA runs | `qa/LOG.md` | the QA engineer |
-| Agent runs and their cost | `records/team/agent-runs.csv` | `scripts/agent_costs.py harvest` |
-| What each agent run did, per backlog item | `records/team/work-records.csv` (from each run's work record and its tool calls) | `scripts/agent_costs.py harvest` |
-| How long each agent run and each Lead gate, QA and check command took | `records/team/agent-times.csv`, `records/team/lead-calls.csv` (from the session transcripts) | `scripts/agent_costs.py harvest` |
-| Which change each defect got past, for the KPIs | `records/team/defects.csv` (from `qa/DEFECTS.md`) | `scripts/agent_costs.py harvest` |
+| Agent runs and their cost | `records/team/agent-runs.csv` | `scripts/team/agent_costs.py harvest` |
+| What each agent run did, per backlog item | `records/team/work-records.csv` (from each run's work record and its tool calls) | `scripts/team/agent_costs.py harvest` |
+| How long each agent run and each Lead gate, QA and check command took | `records/team/agent-times.csv`, `records/team/lead-calls.csv` (from the session transcripts) | `scripts/team/agent_costs.py harvest` |
+| Which change each defect got past, for the KPIs | `records/team/defects.csv` (from `qa/DEFECTS.md`) | `scripts/team/agent_costs.py harvest` |
 | The team's KPIs, their targets and each role's time box | `docs/team/kpis.md` (B-117) | the Lead (targets and boxes at retros) |
 | How long each test and each QA scenario takes, run alone | `records/team/test-times.csv`, `records/team/qa-times.csv` | `scripts/suite_times.py`, at retros |
-| The team's analytics: charts of the records above | `notebooks/team-analytics.ipynb`, committed with its outputs (ADR-33) | `scripts/run_notebooks.py`, at retros |
+| The team's analytics: charts of the records above | `notebooks/team-analytics.ipynb`, committed with its outputs (ADR-33) | `scripts/team/run_notebooks.py`, at retros |
 | Retros and tier changes | `records/team/retro-log.md`, with `records/team/.retro` | the Lead |
 | Who does what, tiers | `docs/team/roster.md` | the Lead (retro rules) |
 | What the team learned, and why | `docs/team/lessons.md` | the Lead (retro, CLOSE; ADR-20) |
@@ -151,9 +152,22 @@ roles are agents listed in `docs/team/roster.md`.
 
 ## Quality
 
-- `tests/` (key: tests): the automated tests, in four areas and three layers (ADR-05, ADR-18, ADR-26).
+- `tests/` (key: tests): the automated tests, in five areas and three layers (ADR-05, ADR-18, ADR-36, ADR-39).
 - `tests/product/`: the tests of the `tq` package, in all three layers.
-- `tests/tooling/`: the unit tests of the scripts.
+- `tests/tooling/`: the unit tests of the project's own scripts.
+- `tests/team/` (key: team core): the unit tests of the team core's scripts, which travel with the core (ADR-39): `tests/team/unit/` the tests, `tests/team/team_support/` the helpers only they use (imported as `team_support`), `tests/team/fixtures/` the fixtures only they read.
+  - `tests/team/unit/test_run_notebooks.py` (key: kernel tests)
+  - `tests/team/unit/test_run_notebooks_dead_kernel.py` (key: kernel tests)
+  - `tests/team/unit/test_run_notebooks_kernel.py` (key: kernel tests)
+  - `tests/team/unit/test_run_notebooks_options.py` (key: kernel tests)
+  - `tests/team/unit/test_run_notebooks_passing.py` (key: kernel tests)
+  - `tests/team/unit/test_run_notebooks_stderr.py` (key: kernel tests)
+  - `tests/team/unit/test_run_notebooks_timeout.py` (key: kernel tests)
+  - `tests/team/unit/test_repo_map.py` (key: watched at G2): the map reader's samples (ADR-37).
+  - `tests/team/team_support/`: the helpers only the core's tests use; its fake PowerShell is a deliberate copy of the product's (`.claude/rules/testing.md`).
+  - `tests/team/fixtures/`: the fixtures only the core's tests read.
+  - `tests/team/fixtures/team-records/` (key: notebook test fixtures)
+  - `tests/team/fixtures/notebooks/` (key: notebook test fixtures)
 - `tests/records/`: the doc tests that keep the team files, the backlog, the plan and this map honest.
   - `tests/records/unit/test_team_docs.py` (keys: watched at G2, team docs test)
   - `tests/records/unit/test_team_profile.py` (key: watched at G2)
@@ -181,7 +195,7 @@ roles are agents listed in `docs/team/roster.md`.
   - `tests/shared/unit/test_team_docs_shared.py` (key: watched at G2): the lessons record's check, read through the map's `project instructions` key.
 - `tests/product/unit/`: unit tests of the `tq` package.
   - `tests/product/unit/test_clock_reads.py` (key: watched at G2)
-- `tests/tooling/unit/`: unit tests of the scripts: the guards, the workflow tasks, the QA runner, the team tools.
+- `tests/tooling/unit/`: unit tests of the project's scripts: the guards, the workflow tasks, the QA runner, the suite times.
   - `tests/tooling/unit/test_maker_lanes.py` (key: watched at G2)
   - `tests/tooling/unit/test_guard_makers.py` (key: watched at G2)
   - `tests/tooling/unit/test_guard_draft.py` (key: watched at G2)
@@ -198,16 +212,7 @@ roles are agents listed in `docs/team/roster.md`.
   - `tests/tooling/unit/qa/test_fake_clock.py` (key: watched at G2)
   - `tests/tooling/unit/test_gate_sets.py` (key: watched at G2)
   - `tests/tooling/unit/test_notebooks.py` (keys: kernel tests, watched at G2)
-  - `tests/tooling/unit/team/test_run_notebooks.py` (key: kernel tests)
-  - `tests/tooling/unit/team/test_run_notebooks_dead_kernel.py` (key: kernel tests)
-  - `tests/tooling/unit/team/test_run_notebooks_kernel.py` (key: kernel tests)
-  - `tests/tooling/unit/team/test_run_notebooks_options.py` (key: kernel tests)
-  - `tests/tooling/unit/team/test_run_notebooks_passing.py` (key: kernel tests)
-  - `tests/tooling/unit/team/test_run_notebooks_stderr.py` (key: kernel tests)
-  - `tests/tooling/unit/team/test_run_notebooks_timeout.py` (key: kernel tests)
-  - `tests/tooling/unit/team/test_repo_map.py` (key: watched at G2): the map reader's samples (ADR-37).
   - `tests/tooling/unit/team/test_structure_keys.py` (key: watched at G2): the samples of the map's key and citation checks (ADR-37).
-- `tests/tooling/unit/notify/`: the team notifier's tests, against a local fake server and a fake PowerShell (ADR-27, ADR-29).
 - `tests/product/features/`: behavior tests, one Gherkin feature per capability, run in-process through pytest-bdd with an injected clock.
 - `tests/product/e2e/`: end-to-end tests that run the installed `tq` as a subprocess.
 - `tests/support/`: shared steps, helpers and builders.
@@ -222,8 +227,6 @@ roles are agents listed in `docs/team/roster.md`.
   - `tests/support/map_key_checks.py` (key: watched at G2): the map's key and citation checks, which import the map reader (ADR-37).
   - `tests/support/lessons_checks.py` (key: watched at G2): the lessons record's checks.
 - `tests/fixtures/`: sample spec trees for the spec-review candidate tests and the spec-review calibration (`/spec-review calibrate`); the seeded tree's planted defects are listed in `docs/reviews/spec-review/calibration-key.md`, which a test checks against the fixture (every quoted phrase of the key is in it).
-  - `tests/fixtures/team-records/` (key: notebook test fixtures)
-  - `tests/fixtures/notebooks/` (key: notebook test fixtures)
 - `tests/conftest.py`: registers the shared steps and pins `TZ` and `XDG_DATA_HOME`.
 - `qa/` (key: QA folder): the QA engineer's black-box records.
 - `qa/README.md` (key: QA format): the QA formats: scenarios, defects, the run log.
@@ -279,16 +282,20 @@ roles are agents listed in `docs/team/roster.md`.
   (`scripts/qa_lib/clock_shim.py`) that the runner copies into its own install of `tq`
   (ADR-28).
 - `scripts/review_diff.py` (key: watched at G2): writes a change's diff for the reviewers, and later only the diff since that review; with `--with-changes`, also the change folders (the Lead's review of a drafter run, ADR-34).
-- `scripts/review_notebook.py` (key: watched at G2): a notebook's text for the review diff: its cells' sources, each output as one line and each image as a size, never the image itself (B-127).
-- `scripts/agent_costs.py` (key: watched at G2): harvests agent runs into the cost ledger, the work records and the time records, copies the defect log into the defects record, and reports costs, work per backlog item and one change's KPIs.
-- `scripts/agent_args.py` (key: watched at G2): the date and time arguments of `scripts/agent_costs.py`, and the default record paths of its hidden options.
-- `scripts/agent_kpis.py` (key: watched at G2): the `kpis` action of `scripts/agent_costs.py`, and the defect log read for the harvest.
-- `scripts/team_lib/` (key: watched at G2): the team tools' library, standard library only (ADR-33): transcripts (and the transcripts harvest does not read, for its warnings), prices, ledger, work records with their grammar and report cells, the harvest, the time records, the records folder, the estimates record, the notebook's chart data (analysis, time analysis), the KPIs (the KPI record's reader, the measures, the outliers and one change's lines; `scripts/team_lib/kpis.py` is the module callers import), the Lead's transcript measures (`scripts/team_lib/lead_measures.py` for the `measures` report, and `scripts/team_lib/lead_work.py` for one transcript line and the background work), and the shared CSV file helper.
-  - `scripts/team_lib/__init__.py` (keys: check scripts, watched at G2): the package's marker; a check input, since importing the map reader runs it.
-  - `scripts/team_lib/repo_map.py` (keys: check scripts, watched at G2): the reader of this map's keys (ADR-37); a check input, since it gives the G2 report its watched paths.
+- `scripts/core_path.py` (keys: check scripts, watched at G2): puts the team core's scripts folder on the Python import path for the project's scripts that import it (ADR-39 rule 3); a check input, since `scripts/flow.py` imports it at module level.
+- `scripts/team/` (keys: team core, team scripts): the team core's scripts, a second flat import root that imports nothing of the project's own scripts (ADR-39); run as `uv run python scripts/team/<name>.py`.
+  - `scripts/team/review_notebook.py` (key: watched at G2): a notebook's text for the review diff: its cells' sources, each output as one line and each image as a size, never the image itself (B-127).
+  - `scripts/team/agent_costs.py` (key: watched at G2): harvests agent runs into the cost ledger, the work records and the time records, copies the defect log into the defects record, and reports costs, work per backlog item and one change's KPIs.
+  - `scripts/team/agent_args.py` (key: watched at G2): the date and time arguments of `scripts/team/agent_costs.py`, and the default record paths of its hidden options.
+  - `scripts/team/agent_kpis.py` (key: watched at G2): the `kpis` action of `scripts/team/agent_costs.py`, and the defect log read for the harvest.
+  - `scripts/team/team_lib/` (key: watched at G2): the team tools' library, standard library only (ADR-33): transcripts (and the transcripts harvest does not read, for its warnings), prices, ledger, work records with their grammar and report cells, the harvest, the time records, the records folder, the estimates record, the notebook's chart data (analysis, time analysis), the KPIs (the KPI record's reader, the measures, the outliers and one change's lines; `scripts/team/team_lib/kpis.py` is the module callers import), the Lead's transcript measures (`scripts/team/team_lib/lead_measures.py` for the `measures` report, and `scripts/team/team_lib/lead_work.py` for one transcript line and the background work), and the shared CSV file helper.
+  - `scripts/team/team_lib/__init__.py` (keys: check scripts, watched at G2): the package's marker; a check input, since importing the map reader runs it.
+  - `scripts/team/team_lib/repo_map.py` (keys: check scripts, watched at G2): the reader of this map's keys (ADR-37); a check input, since it gives the G2 report its watched paths.
+  - `scripts/team/run_notebooks.py` (key: watched at G2): runs the notebooks with nbclient, fails on a cell error or a stderr output, and writes them with their run metadata cleaned (ADR-33).
+  - `scripts/team/team_charts.py`: the notebook's bar charts; the one module that imports matplotlib (ADR-33).
+  - `scripts/team/notify.py`: the team's notifier: a notice to the phone (Telegram) and the desktop (a toast) when the team waits for the user, the hook's notices, and the healthchecks.io watchdog that pings while the team works (ADR-27, ADR-29). Its secrets live outside the repository, in `~/.config/agent-team/notifier.toml`.
+  - `scripts/team/notify_lib/`: its library (settings and the secret file's checks, web requests, Telegram, the toast, the heartbeat, the watchdog).
 - `scripts/suite_times.py`: times one serial run of the test suite and every QA scenario alone, into the suite-time records (at retros).
-- `scripts/run_notebooks.py` (key: watched at G2): runs the notebooks with nbclient, fails on a cell error or a stderr output, and writes them with their run metadata cleaned (ADR-33).
-- `scripts/team_charts.py`: the notebook's bar charts; the one module that imports matplotlib (ADR-33).
 - `scripts/architecture_candidates.py` (key: watched at G2): what the architect should look at, and the structural trigger for a review.
 - `scripts/arch_lib/` (key: watched at G2): its library.
 - `scripts/spec_review_candidates.py` (key: watched at G2): what the spec reviewer should look at.
@@ -308,8 +315,6 @@ roles are agents listed in `docs/team/roster.md`.
 - `scripts/flow_steps.py` (keys: check scripts, watched at G2): running a task's steps in order, judging each result, and the one-line-per-step report.
 - `scripts/flow_red.py` (keys: check scripts, watched at G2): the red step: reads pytest's summary and expects each red test to fail (ADR-19).
 - `scripts/flow_qa.py` (keys: check scripts, watched at G2): the workflow tasks that run the QA pack: `fixes`, `qa-start` and `qa-end` (ADR-23, ADR-28).
-- `scripts/notify.py`: the team's notifier: a notice to the phone (Telegram) and the desktop (a toast) when the team waits for the user, the hook's notices, and the healthchecks.io watchdog that pings while the team works (ADR-27, ADR-29). Its secrets live outside the repository, in `~/.config/agent-team/notifier.toml`.
-- `scripts/notify_lib/`: its library (settings and the secret file's checks, web requests, Telegram, the toast, the heartbeat, the watchdog).
 
 ## Configuration
 

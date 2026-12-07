@@ -12,13 +12,15 @@ import subprocess
 from collections.abc import Iterable
 from pathlib import Path
 
-AREAS: tuple[str, ...] = ("product", "tooling", "records")
+AREAS: tuple[str, ...] = ("product", "tooling", "records", "team")
 GIT_TIMEOUT = 30
 PLAIN = ("uv", "run", "pytest", "--cov", "--numprocesses=auto", "--dist=loadfile")
 
 # Product tests import this tooling module.
 OLD_DATABASE = "scripts/qa_lib/old_database.py"
 PRODUCT_PREFIXES = ("src/tq/", "tests/product/")
+TEAM_PREFIXES = ("tests/team/",)  # matched before the tooling prefixes
+TEAM_SHARED_PREFIXES = ("tests/team/team_support/", "tests/team/fixtures/")
 TOOLING_PREFIXES = ("scripts/", "notebooks/", "tests/tooling/")
 RECORD_FILES = ("BACKLOG.md", "PLAN.md", "README.md", "CLAUDE.md")
 RECORD_PREFIXES = ("docs/", "openspec/", "qa/", ".claude/", "records/", "tests/records/")
@@ -32,6 +34,10 @@ def areas_for(path: str) -> frozenset[str]:
         return frozenset({"records", "tooling"})
     if path.startswith(PRODUCT_PREFIXES):
         return frozenset({"product"})
+    if path.startswith(TEAM_SHARED_PREFIXES):  # the adapters' tests import these too
+        return frozenset({"team", "tooling"})
+    if path.startswith(TEAM_PREFIXES):
+        return frozenset({"team"})
     if path.startswith(TOOLING_PREFIXES):
         return frozenset({"tooling"})
     if path in RECORD_FILES or path.startswith(RECORD_PREFIXES):
@@ -44,6 +50,8 @@ def select(paths: Iterable[str]) -> frozenset[str]:
     areas: set[str] = set()
     for path in paths:
         areas |= areas_for(path)
+    if "tooling" in areas:  # the adapter scripts import the core: tooling brings team (ADR-39)
+        areas.add("team")
     return frozenset(areas) if areas else frozenset(AREAS)
 
 
@@ -77,15 +85,17 @@ def changed_paths(root: Path) -> list[str] | None:
     return sorted(set(changed + untracked))
 
 
-def coverage_option(areas: frozenset[str]) -> str:
+def coverage_options(areas: frozenset[str]) -> tuple[str, ...]:
     """Measure the code the selected areas' tests cover; records alone measure nothing."""
     if {"product", "tooling"} <= areas:
-        return "--cov"
-    if "product" in areas:
-        return "--cov=tq"
+        return ("--cov",)
     if "tooling" in areas:
-        return "--cov=scripts"
-    return "--no-cov"
+        return ("--cov=scripts",)
+    options = (
+        *(("--cov=tq",) if "product" in areas else ()),
+        *(("--cov=scripts/team",) if "team" in areas else ()),
+    )
+    return options or ("--no-cov",)
 
 
 def pytest_argv(areas: frozenset[str]) -> tuple[str, ...]:
@@ -97,7 +107,7 @@ def pytest_argv(areas: frozenset[str]) -> tuple[str, ...]:
         "uv",
         "run",
         "pytest",
-        coverage_option(areas),
+        *coverage_options(areas),
         "--numprocesses=auto",
         "--dist=loadfile",
         *paths,

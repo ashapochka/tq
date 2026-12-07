@@ -6,14 +6,23 @@ paths:
 # Testing
 
 Tests lie at `tests/<area>/<layer>/`, by the area rule of ADR-36 decision 6: a test's area is
-the one whose files it reads, imports or runs: `product` (`src/tq`), `tooling` (`scripts/`,
-`notebooks/`), `records` (the team's and the project's documents) or `shared` (a test that
-reads, imports or runs two areas' files, or the whole repository; it runs with every test
-set). The one exception: a product test may import a script module that
-`scripts/gate_sets.py` also maps to product (today `qa_lib.old_database`). Fixtures under `tests/fixtures/` or `tmp_path` and the helpers in `tests/support/`
+the one whose files it reads, imports or runs: `product` (`src/tq`), `tooling` (`scripts/` outside
+`scripts/team/`, and `notebooks/`), `records` (the team's and the project's documents), `team` (the team core's
+scripts, `scripts/team/`; ADR-39) or `shared` (a test that reads, imports or runs two areas'
+files, or the whole repository; it runs with every test set). Two exceptions: a product test
+may import a script module that `scripts/gate_sets.py` also maps to product (today
+`qa_lib.old_database`); a tooling test may import a core module or a `team_support` helper
+and read the core's fixtures, since a tooling run always brings the team set and a change to those helpers or fixtures selects tooling (ADR-39 rules 7 and 8).
+A test in `tests/team/` travels with the core: it imports neither `tq`, nor a module directly
+under `scripts/`, nor `support`, and reads no file outside `tests/team/` and `tmp_path`; its
+helpers are in `tests/team/team_support/` (imported as `team_support`) and its fixtures in
+`tests/team/fixtures/`. A test of a core script against this project's real map, profile,
+records or settings goes to `tests/shared/unit/<stem>_shared.py` (ADR-39 rule 7). Fixtures under `tests/fixtures/` or `tmp_path` and the helpers in `tests/support/`
 belong to no area themselves; what a test reads, imports or runs through a helper counts
 toward the test's area (ADR-36 decision 8: review checks it, no test does). When only some tests of a file read two areas, they move to
-`tests/shared/unit/<stem>_shared.py`, with their helpers in `tests/support/`, never copied.
+`tests/shared/unit/<stem>_shared.py`, with their helpers in `tests/support/`, or left in `tests/team/team_support/` when a test in `tests/team/` still uses them (a shared test may import `team_support`); a helper is never copied, but for one: `fake_powershell.py`,
+in `tests/support/` for the product and in
+`tests/team/team_support/` for the notifier: the core travels without the product's helpers.
 `tests/shared/unit/test_test_layout.py` checks the layout and
 `tests/shared/unit/test_test_areas.py` the rule by imports; the gate command's `--changed`
 runs only the sets the changed files select (`scripts/gate_sets.py`), so a test in the

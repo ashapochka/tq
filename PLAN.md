@@ -6,8 +6,8 @@ at the CLOSE of move-team-records.
 
 ## At a glance
 
-- **Next:** move-team-scripts (wave 8, next), then publish-on-github.
-- **To do:** 2 changes, $32-62 and 95-190 minutes from G1 to G2, PROPOSE not included.
+- **Next:** move-team-scripts (wave 8, in progress), then publish-on-github.
+- **To do:** 2 changes, $42-78 and 120-240 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 6 items (B-115, B-116, B-120, B-129, B-132, B-134), each until its own condition (see Parked).
 - **Watch:** the Lead's share has a target now, at most 50% (70% at R-08, B-128; 61% at delegate-lead-drafting, its first change with the drafter). The
@@ -95,7 +95,7 @@ repository is published after the core is separated, so the published tree shows
 | 24 | add-team-kpis | B-117, B-124 | done (2026-12-03, 618092a) | large | 18-34 | 45-95 | A short set of KPIs for the team's work (turnaround, cost per change, escaped defects, QA pass time), grounded on the quality attribute scenarios and reported at R-08, in the notebooks; and the retro's review of the cost and time outliers the charts show, each retro placing one or two fixes (B-124, the user at notebook-analytics' G2) |
 | 35 | separate-team-core | B-121, B-133, B-138 | done (2026-12-05, 51cd43e) | large | 24-44 | 60-120 | The reusable team core as a quality driver (QS-15, B-121), `STRUCTURE.md` as the one map that carries the named keys the agents read, with one reader and the profile's Paths gone (B-138, ADR-37), and the spec-review report names with a suffix no change name can end in (B-133) |
 | 42 | move-team-records | B-45 | done (2026-12-05, 33a24d2) | large | 20-38 | 50-110 | The run records to `records/team/`, both folders read from the map's keys (the user's choice at G2); a `team core` key and QS-15's check over the core files with the stricter literal-path rule; ADR-38 on what a copy carries |
-| 43 | move-team-scripts | B-139 | next | large | 24-44 | 65-130 | The clean-core scripts (team_lib, the notifier, agent_costs, agent_args, agent_kpis, run_notebooks, team_charts, review_notebook) to `scripts/team/`, imports and paths updated, and QS-15's check over them; carries B-139's three points from move-team-records |
+| 43 | move-team-scripts | B-139 | in progress (2026-12-05) | large | 34-60 | 90-180 | The clean-core scripts and their tests to `scripts/team/` and `tests/team/` (both `team core`), a second import root with one bootstrap, the core cut from the adapter (defect parser, command kinds from the profile, locations from map keys), and QS-15's checks over the code (ADR-39); carries B-139's three points from move-team-records |
 | 36 | publish-on-github | B-113 | planned | medium | 8-18 | 30-60 | A pre-publication check, the repository on GitHub (each outward step on the user's go-ahead), and the folder renamed to `tq` with the session folder moved |
 
 ## Parked

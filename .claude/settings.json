@@ -12,7 +12,7 @@
           {
             "type": "command",
             "timeout": 90,
-            "command": "uv run --no-sync --quiet python \"$CLAUDE_PROJECT_DIR/scripts/notify.py\" hook"
+            "command": "uv run --no-sync --quiet python \"$CLAUDE_PROJECT_DIR/scripts/team/notify.py\" hook"
           }
         ]
       }

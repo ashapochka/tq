@@ -157,7 +157,7 @@ has not been confirmed says "assumed".
 - artifact: the change lifecycle: the Lead's session and every agent run charged to the change
 - environment: normal lifecycle operation; costs at list-price equivalents; a fast-lane fix is not counted
 - response: the change's cost is harvested into the cost ledger (`records/team/agent-runs.csv`) and its total goes into `docs/team/estimates.md`
-- measure: actual USD at or under the upper bound of the estimate for at least 90% of the changes in a retro window (assumed target); measured over the same 26 rows: 24 of 26 at or under (92%), the 2 over are settle-add-and-due-behavior 33.92 (16-27) and add-workflow-script 30.30 (15-25); the last 7 rows: 7 of 7; source: `docs/team/estimates.md`, columns Estimate USD and Actual USD, the agents' part from `uv run python scripts/agent_costs.py report --change NAME`, the Lead's part as its acceptance report apportions it; tracked as the KPI `cost` of the KPI record (`docs/team/kpis.md`), per window in the analytics notebook and per change at G2 (B-117)
+- measure: actual USD at or under the upper bound of the estimate for at least 90% of the changes in a retro window (assumed target); measured over the same 26 rows: 24 of 26 at or under (92%), the 2 over are settle-add-and-due-behavior 33.92 (16-27) and add-workflow-script 30.30 (15-25); the last 7 rows: 7 of 7; source: `docs/team/estimates.md`, columns Estimate USD and Actual USD, the agents' part from `uv run python scripts/team/agent_costs.py report --change NAME`, the Lead's part as its acceptance report apportions it; tracked as the KPI `cost` of the KPI record (`docs/team/kpis.md`), per window in the analytics notebook and per change at G2 (B-117)
 - rating: M/L
 - origin: speed-up-qa (the user's answer to the architect's F-01, B-117; accepted at its G2, 2026-12-02)
 
@@ -212,7 +212,7 @@ has not been confirmed says "assumed".
 - artifact: the core files: the agents, the skills, the team tools and the team record formats, known by the map's `team core` key (ADR-17, ADR-20, ADR-30, ADR-37, ADR-38)
 - environment: a new project whose adapter (the profile, the map, the commands, the rules, the hook scripts and the specs) is rewritten for it
 - response: the team runs a change there with the core files unchanged; every project fact a core file needs comes through the profile or a map key
-- measure: zero core files edited for the copy, checked on every gate run: no core file names a project term taken from the profile, and every core citation of a location names a key in the map (ADR-37, FT-2); the check covers the entries the map's `team core` key carries: the agents, the skills and the carried records today (ADR-38, with its literal-path rule), the core scripts from move-team-scripts (B-139); the first real copy is the field check (assumed until then)
+- measure: zero core files edited for the copy, checked on every gate run: no core file names a project term taken from the profile, and every core citation of a location names a key in the map (ADR-37, FT-2); the check covers the entries the map's `team core` key carries: the agents, the skills, the carried records, the core scripts and their tests (ADR-38, ADR-39; the literal-path rule over all but the records with entries and the tests); the first real copy is the field check (assumed until then)
 - rating: M/M
 - origin: separate-team-core (B-121, the user at lessons-into-skills' G1, 2026-12-02; the measure chosen at separate-team-core's PROPOSE interview, 2026-12-05)
 

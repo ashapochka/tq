@@ -21,6 +21,7 @@ import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 
+import core_path  # noqa: F401 -- puts the team core on sys.path (ADR-39)
 from flow_qa import (
     CHANGED_GATES,
     DEFECT_CHECK,
@@ -49,7 +50,7 @@ from flow_steps import (
 # The names moved to flow_qa stay importable from here (re-exports, not the whole API).
 __all__ = ["DEFECT_CHECK", "QA_RUN", "fixes_steps", "main", "qa_end_steps", "qa_start_steps"]
 FINGERPRINT = (*PY, "scripts/lane_fingerprint.py")
-COSTS = (*PY, "scripts/agent_costs.py")
+COSTS = (*PY, "scripts/team/agent_costs.py")
 UNTRACKED = ("git", "ls-files", "--others", "--exclude-standard")
 
 

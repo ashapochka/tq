@@ -8,10 +8,17 @@ path it names is a map entry (ADR-37). The checkers are in ``tests/support/struc
 ``tests/tooling/unit/team/test_structure_keys.py``.
 """
 
+import json
+import re
+import tomllib
 from pathlib import Path
 
+import agent_args
+import core_path
+import guard_moves
 from support.map_key_checks import (
     citation_problems,
+    code_path_problems,
     core_files,
     core_path_problems,
     entry_paths,
@@ -78,6 +85,7 @@ EXPECTED_KEYS = {
     "retros covered": "one",
     "retro material": "one",
     "team core": "many",
+    "team scripts": "one",
     "team docs test": "one",
     "lessons record": "one",
     "OpenSpec configuration": "one",
@@ -112,7 +120,7 @@ def test_the_kernel_tests_key_names_every_notebook_kernel_test() -> None:
     # STRUCTURE.md; the key then lacks that file and this test fails.
     expected = {"tests/tooling/unit/test_notebooks.py"} | {
         p.relative_to(ROOT).as_posix()
-        for p in (ROOT / "tests" / "tooling" / "unit" / "team").glob("test_run_notebooks*.py")
+        for p in (ROOT / "tests" / "team" / "unit").glob("test_run_notebooks*.py")
     }
     assert {p.rstrip("/") for p in map_keys(map_text())["kernel tests"]} == expected
 
@@ -174,16 +182,75 @@ def test_every_core_file_cites_only_keys_of_the_map_and_never_the_profiles_paths
 
 
 def test_the_core_names_no_path_the_map_has_a_key_for() -> None:
+    """Check the core's files for literal paths; files under tests/team/ are left out.
+
+    ADR-39 rule 9 excludes tests/team/ from this check only: its samples are data.
+    The term and map-citation checks still read those files.
+    """
     keys = map_keys(map_text())
     assert path_checked(keys, ROOT), "the map's team core key carries no file"
+    team_tests = ROOT / "tests" / "team"
     problems = [
         problem
         for path in path_checked(keys, ROOT)
+        if team_tests not in path.parents
         for problem in core_path_problems(
             path.read_text(encoding="utf-8"), path.relative_to(ROOT).as_posix(), keys
         )
     ]
     assert problems == []
+
+
+# --- FT-D: the core's scripts name no adapter location (ADR-39 rule 9) ----------------------
+
+
+def core_scripts() -> list[Path]:
+    return sorted(
+        p for p in (ROOT / "scripts" / "team").rglob("*.py") if "__pycache__" not in p.parts
+    )
+
+
+def test_no_core_script_names_a_path_the_map_has_a_key_for() -> None:
+    keys = map_keys(map_text())
+    assert core_scripts(), "scripts/team/ holds no script"
+    problems = [
+        problem
+        for path in core_scripts()
+        for problem in code_path_problems(
+            path.read_text(encoding="utf-8"), path.relative_to(ROOT).as_posix(), keys
+        )
+    ]
+    assert problems == []
+
+
+def test_no_core_script_finds_the_root_by_counting_parents_from_its_file() -> None:
+    found = [
+        path.relative_to(ROOT).as_posix()
+        for path in core_scripts()
+        if re.search(r"__file__[^;]{0,80}?parents\[", path.read_text(encoding="utf-8"), re.S)
+    ]
+    assert found == []
+
+
+RECORD_FILES = {
+    "ledger": "agent-runs.csv",
+    "records": "work-records.csv",
+    "agent-times": "agent-times.csv",
+    "lead-calls": "lead-calls.csv",
+    "defects": "defects.csv",
+    "prices": "prices.json",
+    "kpis": "kpis.md",
+}
+
+
+def test_each_record_file_the_core_names_is_an_entry_under_its_map_folder() -> None:
+    # Boundary guard: the names `hidden_paths()` joins already match the map's entries.
+    entries = entry_paths(map_text())
+    joined = agent_args.hidden_paths()
+    for option, name in RECORD_FILES.items():
+        path = joined[option]
+        assert path.name == name, option
+        assert path.relative_to(ROOT).as_posix() in entries, f"{option}: {path}"
 
 
 # --- FT-4: the run records apart (D6 c) ---------------------------------------------------
@@ -209,7 +276,7 @@ def test_every_run_record_lies_under_the_run_records_path() -> None:
 
 def test_the_team_core_records_lie_in_the_team_folder() -> None:
     keys = map_keys(map_text())
-    carried = records.map_folder(records.CARRIED_RECORDS_KEY, ROOT / "STRUCTURE.md")
+    carried = records.map_path(records.CARRIED_RECORDS_KEY, ROOT / "STRUCTURE.md")
     # The profile has its own fixed place (ADR-38 rule 6), so it is left out.
     files = [
         Path(p)
@@ -272,8 +339,8 @@ def test_the_map_lists_the_paths_watched_at_g2() -> None:
         "tests/records/unit/test_team_profile.py",
         "tests/tooling/unit/test_review_diff.py",
         "scripts/review_diff.py",
-        "scripts/agent_costs.py",
-        "scripts/team_lib/",
+        "scripts/team/agent_costs.py",
+        "scripts/team/team_lib/",
     } <= set(paths)
     assert [p for p in paths if not (ROOT / p).exists()] == []
 
@@ -282,6 +349,79 @@ def test_the_map_has_the_risk_register_and_the_estimates_record() -> None:
     keys = map_keys(map_text())
     assert keys.get("risk register") == ("docs/architecture/risks.md",)
     assert keys.get("estimates record") == ("docs/team/estimates.md",)
+
+
+# --- the team core's scripts folder (ADR-39; design D3, D4) ----------------------------------
+
+
+def test_the_map_has_the_team_scripts_folder_and_the_team_tests_folder() -> None:
+    keys = map_keys(map_text())
+    assert keys.get("team scripts") == ("scripts/team/",)
+    assert {"scripts/team/", "tests/team/"} <= set(keys.get("team core", ()))
+    assert {"scripts/team", "tests/team"} <= entry_paths(map_text())
+
+
+def notebook_folder() -> str:
+    """The folder the notebook's first code cell inserts into ``sys.path``."""
+    notebook = json.loads((ROOT / "notebooks" / "team-analytics.ipynb").read_text("utf-8"))
+    cell = next(c for c in notebook["cells"] if c["cell_type"] == "code")
+    found = re.search(
+        r'sys\.path\.insert\(0, str\(Path\.cwd\(\)\.parent / "([^"]+)"\)\)', "".join(cell["source"])
+    )
+    assert found, "the first cell inserts no folder"
+    return found.group(1)
+
+
+def folder_problems(
+    mapped: str,
+    pythonpath: list[str],
+    mypy_path: str,
+    ruff_src: list[str],
+    core_root: str,
+    notebook: str,
+    guard_root: str,
+) -> list[str]:
+    """FT-C: every place that names the core's folder names the map's value."""
+    problems = []
+    if mapped not in pythonpath:
+        problems.append("pytest pythonpath")
+    if mypy_path != mapped:
+        problems.append("mypy_path")
+    if mapped not in ruff_src:
+        problems.append("ruff src")
+    for name, value in (("core_path", core_root), ("notebook", notebook), ("guard", guard_root)):
+        if value != mapped:
+            problems.append(name)
+    return problems
+
+
+def test_a_folder_that_differs_from_the_maps_value_is_found() -> None:
+    good = ("scripts/team", ["tests", "scripts/team"], "scripts/team", ["src", "scripts/team"])
+    assert folder_problems(*good, "scripts/team", "scripts/team", "scripts/team") == []
+    assert folder_problems(*good, "scripts/core", "scripts", "scripts/team") == [
+        "core_path",
+        "notebook",
+    ]
+    assert folder_problems(
+        "scripts/team", ["scripts"], "scripts", ["src"], "scripts/team", "scripts/team", "x"
+    ) == ["pytest pythonpath", "mypy_path", "ruff src", "guard"]
+
+
+def test_the_team_scripts_folder_is_the_same_everywhere_it_is_named() -> None:
+    mapped = map_keys(map_text())["team scripts"][0].rstrip("/")
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))
+    assert (
+        folder_problems(
+            mapped,
+            project["tool"]["pytest"]["ini_options"]["pythonpath"],
+            project["tool"]["mypy"]["mypy_path"],
+            project["tool"]["ruff"]["src"],
+            core_path.CORE_ROOT,
+            notebook_folder(),
+            guard_moves.CORE_ROOT,
+        )
+        == []
+    )
 
 
 # --- the run records live apart in records/team/ (D1, D2) ----------------------------------

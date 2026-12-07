@@ -457,11 +457,12 @@ def run_changed(
         ),
         (
             ("scripts/b.py",),
-            "Test sets: tooling, shared (selected by 1 changed file; coverage of scripts only)",
+            "Test sets: tooling, team, shared "
+            "(selected by 1 changed file; coverage of scripts only)",
         ),
         (
             ("src/tq/a.py", "scripts/b.py"),
-            "Test sets: product, tooling, shared (selected by 2 changed files)",
+            "Test sets: product, tooling, team, shared (selected by 2 changed files)",
         ),
         (
             ("src/tq/a.py", "scripts/b.py", "docs/c.md", "docs/d.md"),
@@ -469,12 +470,21 @@ def run_changed(
         ),
         (
             ("scripts/b.py", "docs/c.md"),
-            "Test sets: tooling, records, shared "
+            "Test sets: tooling, records, team, shared "
             "(selected by 2 changed files; coverage of scripts only)",
         ),
         (
             ("PLAN.md", "BACKLOG.md"),
             "Test sets: records, shared (selected by 2 changed files; no coverage)",
+        ),
+        (
+            ("tests/team/unit/test_x.py",),
+            "Test sets: team, shared (selected by 1 changed file; coverage of scripts/team only)",
+        ),
+        (
+            ("src/tq/a.py", "tests/team/unit/test_x.py"),
+            "Test sets: product, team, shared "
+            "(selected by 2 changed files; coverage of tq and scripts/team only)",
         ),
         (("pyproject.toml",), "Test sets: all (selected by 1 changed file)"),
         (("src/tq/a.py", "uv.lock"), "Test sets: all (selected by 2 changed files)"),

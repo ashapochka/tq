@@ -15,7 +15,7 @@ Usage (the project is the current directory):
 to ``<snapshot>``. ``since`` writes only what changed after that tree to ``<out>``; it
 does not update the snapshot. With paths, the diff and its counts cover only those paths;
 the snapshot always holds the whole tree. Each changed ``.ipynb`` is written as a diff of
-its cells' text with each output summarized on one line (scripts/review_notebook.py); a
+its cells' text with each output summarized on one line (scripts/team/review_notebook.py); a
 notebook whose text is unchanged is left out and not counted. Prints
 ``wrote <out>: <n> files, +<a> -<d>``.
 
@@ -34,6 +34,7 @@ import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 
+import core_path  # noqa: F401 -- puts the team core on sys.path (ADR-39)
 from review_notebook import strip_notebook
 
 TREE_ID = re.compile(r"[0-9a-f]{40,64}")

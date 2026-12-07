@@ -1,7 +1,7 @@
 """The lessons record against the repository, with the project instructions read from the map.
 
 Shared: it reads the team's records (area records) and imports the map reader from
-``scripts/team_lib/`` (area tooling), ADR-36 decision 6. The checker is in
+``scripts/team/team_lib/`` (area team), ADR-36 decision 6. The checker is in
 ``tests/support/lessons_checks.py``; its samples are in
 ``tests/records/unit/test_team_docs.py``.
 """

@@ -22,6 +22,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import core_path  # noqa: F401 -- puts the team core on sys.path (ADR-39)
 from arch_lib import checks, decisions, source, triggers
 
 Changes = list[tuple[str, str]]

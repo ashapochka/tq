@@ -1,7 +1,7 @@
 """Samples for the map's key checks (FT-1) and the core citation check (FT-2), ADR-37.
 
 The checks are in ``tests/support/map_key_checks.py`` and call the reader
-``scripts/team_lib/repo_map.py``, which makes these tests tooling tests (ADR-36 decision 6).
+``scripts/team/team_lib/repo_map.py``, which makes these tests tooling tests (ADR-36 decision 6).
 ``tests/shared/unit/test_structure_map_shared.py`` runs the checks on the repository.
 """
 
@@ -9,6 +9,7 @@ from pathlib import Path
 
 from support.map_key_checks import (
     citation_problems,
+    code_path_problems,
     core_files,
     core_path_problems,
     entry_paths,
@@ -17,6 +18,7 @@ from support.map_key_checks import (
     names_run_records,
     path_checked,
 )
+from support.profile_checks import project_terms
 
 SAMPLE_MAP = """# Structure
 
@@ -276,6 +278,111 @@ def test_core_files_are_the_entries_files_and_the_folders_md_and_json_sorted(
         tmp_path / "docs/team/lessons.md",
         tmp_path / "docs/team/roster.md",
     ]
+
+
+def test_core_files_take_py_files_at_any_depth_and_skip_pycache(tmp_path: Path) -> None:
+    for name in ("scripts/team/a.py", "scripts/team/sub/b.py", "scripts/team/__pycache__/c.py"):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text("x", encoding="utf-8")
+    (tmp_path / "scripts/team/notes.txt").write_text("x", encoding="utf-8")
+    keys = {"team core": ("scripts/team/",)}
+    assert core_files(keys, tmp_path) == [
+        tmp_path / "scripts/team/a.py",
+        tmp_path / "scripts/team/sub/b.py",
+    ]
+
+
+# --- code_path_problems (ADR-39 rule 9 ii) ---------------------------------------------
+
+CODE_KEYS = {
+    "defect log": ("qa/DEFECTS.md",),
+    "work plan": ("PLAN.md",),
+    "QA folder": ("qa/",),
+    "run records": ("records/team/",),
+    "map": ("STRUCTURE.md",),
+    "profile": ("docs/team/profile.md",),
+    "team core": ("scripts/team/", "docs/team/prices.json"),
+}
+
+
+def test_a_string_constant_equal_to_a_keys_path_is_found() -> None:
+    source = 'PLAN = "PLAN.md"\n'
+    assert code_path_problems(source, "core.py", CODE_KEYS) == [
+        'core.py: names PLAN.md, the map\'s "work plan"; cite the key'
+    ]
+
+
+def test_a_string_constant_under_a_folder_keys_path_is_found() -> None:
+    source = 'x = "records/team/agent-runs.csv"\n'
+    assert code_path_problems(source, "core.py", CODE_KEYS) == [
+        'core.py: names records/team/agent-runs.csv, the map\'s "run records"; cite the key'
+    ]
+
+
+def test_a_slash_chain_of_constants_is_found() -> None:
+    source = 'from pathlib import Path\n\nx = Path(base) / "qa" / "DEFECTS.md"\n'
+    assert code_path_problems(source, "core.py", CODE_KEYS) == [
+        'core.py: names qa/DEFECTS.md, the map\'s "defect log"; cite the key'
+    ]
+
+
+def test_a_chain_naming_a_folder_without_its_slash_is_found() -> None:
+    source = 'x = base / "records" / "team"\n'
+    assert code_path_problems(source, "core.py", CODE_KEYS) == [
+        'core.py: names records/team, the map\'s "run records"; cite the key'
+    ]
+
+
+def test_a_lone_constant_operand_of_a_slash_is_compared_as_the_folder_key_path() -> None:
+    keys = {**CODE_KEYS, "notebooks": ("notebooks/",)}
+    assert code_path_problems('x = base / "notebooks"\n', "core.py", keys) == [
+        'core.py: names notebooks, the map\'s "notebooks"; cite the key'
+    ]
+
+
+def test_a_constant_folder_followed_by_a_computed_name_is_compared() -> None:
+    keys = {**CODE_KEYS, "notebooks": ("notebooks/",)}
+    assert code_path_problems('x = base / "notebooks" / name\n', "core.py", keys) == [
+        'core.py: names notebooks, the map\'s "notebooks"; cite the key'
+    ]
+
+
+def test_a_constant_chain_followed_by_a_computed_name_is_compared() -> None:
+    source = 'x = base / "records" / "team" / name\n'
+    assert code_path_problems(source, "core.py", CODE_KEYS) == [
+        'core.py: names records/team, the map\'s "run records"; cite the key'
+    ]
+
+
+def test_a_bare_constant_outside_a_slash_is_not_a_folder_name() -> None:
+    # Boundary guard: a word that is no path stays free.
+    keys = {**CODE_KEYS, "notebooks": ("notebooks/",)}
+    assert code_path_problems('x = "notebooks"\n', "core.py", keys) == []
+
+
+def test_the_map_the_profile_and_the_core_paths_are_exempt() -> None:
+    source = (
+        'a = "STRUCTURE.md"\nb = "docs/team/profile.md"\nc = "scripts/team/x.py"\n'
+        'd = root / "docs" / "team" / "prices.json"\ne = "docs/team/prices.json"\n'
+    )
+    assert code_path_problems(source, "core.py", CODE_KEYS) == []
+
+
+def test_a_constant_that_is_no_key_path_gives_no_problem() -> None:
+    # Boundary guard: a sound script gives nothing, so the scan is not too eager.
+    source = 'x = "qa"\ny = base / "work" / "other.csv"\nz = "records/elsewhere/x.csv"\n'
+    assert code_path_problems(source, "core.py", CODE_KEYS) == []
+
+
+def test_project_terms_leave_out_a_script_under_a_team_core_entry() -> None:
+    profile = (
+        "## Product\n\n- name: `tq`\n\n## Scripts\n\n"
+        "- gate command: `uv run python scripts/run_gates.py`\n"
+        "- costs: `uv run python scripts/team/agent_costs.py`\n"
+    )
+    keys = {"team core": ("scripts/team/",)}
+    assert project_terms(profile, keys) == {"tq", "run_gates.py"}
+    assert project_terms(profile) == {"tq", "run_gates.py", "agent_costs.py"}
 
 
 def test_path_checked_leaves_out_the_records_with_entries(tmp_path: Path) -> None:

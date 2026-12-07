@@ -140,3 +140,4 @@ instructions" path); it changes no other record's sentences.
   left to review. RK-37 keeps the risk of a tag the reader cannot parse.
 - Judged against QS-15 (the reusable team core), QS-09 and QS-10.
 - Rule 9's first item (where the team records live) is settled by ADR-38 (move-team-records), and its second for every core file but the scripts (ADR-38 rule 6).
+- Amended by ADR-39 (move-team-scripts): rule 6's "moves with the core scripts later" is done (`scripts/team/team_lib/repo_map.py`); FT-2 reads the `.py` core files too.

@@ -82,3 +82,4 @@ minor; an open crash still blocks archive (ADR-12).
 - Paths amended by ADR-37 (separate-team-core): where things live is the map, `STRUCTURE.md`, read by named keys; the profile keeps seven sections and no Paths.
 - Judged against QS-15 (the reusable team core, separate-team-core).
 - What a copy carries amended by ADR-38 (move-team-records): "the core is copied unchanged" reads "the `team core` entries are copied unchanged; the run records (`records/team/`) are not copied, and a copy starts them empty".
+- The core's scripts and tests amended by ADR-39 (move-team-scripts): the core includes `scripts/team/` and `tests/team/`, and the core imports nothing of the adapter.

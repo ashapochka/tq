@@ -21,6 +21,7 @@ import time
 from collections import defaultdict
 from pathlib import Path
 
+import core_path  # noqa: F401 -- puts the team core on sys.path (ADR-39)
 from qa_lib.files import install_tq, load_scenarios
 from qa_lib.locations import SandboxError
 from qa_lib.model import ScenarioError
@@ -139,7 +140,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Time the test suite or the QA pack.")
     parser.add_argument("what", choices=["tests", "qa"])
     try:
-        home = records.map_folder(records.RUN_RECORDS_KEY)
+        home = records.map_path(records.RUN_RECORDS_KEY)
     except ValueError as error:
         parser.error(str(error))
     parser.add_argument(

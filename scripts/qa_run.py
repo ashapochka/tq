@@ -22,6 +22,7 @@ import tempfile
 import time
 from pathlib import Path
 
+import core_path  # noqa: F401 -- puts the team core on sys.path (ADR-39)
 from qa_lib.defects import blocking, parse_defects
 from qa_lib.explore import explore
 from qa_lib.files import install_tq, load_scenarios

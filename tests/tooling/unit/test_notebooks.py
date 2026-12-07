@@ -12,12 +12,12 @@ from typing import Any
 import pytest
 
 import run_notebooks
-from support.notebook_runs import markdown_outputs
+from team_support.notebook_runs import markdown_outputs
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 NOTEBOOKS = REPO_ROOT / "notebooks"
 NOTEBOOK = NOTEBOOKS / "team-analytics.ipynb"
-SNAPSHOT = REPO_ROOT / "tests" / "fixtures" / "team-records"
+SNAPSHOT = REPO_ROOT / "tests" / "team" / "fixtures" / "team-records"
 CHARTS = 16
 
 
@@ -78,7 +78,7 @@ def test_the_helper_finds_a_module_outside_the_standard_library() -> None:
 
 def test_team_lib_imports_only_the_standard_library() -> None:
     """ADR-33 rule 1. Passes today: boundary guard."""
-    for path in sorted((REPO_ROOT / "scripts" / "team_lib").glob("*.py")):
+    for path in sorted((REPO_ROOT / "scripts" / "team" / "team_lib").glob("*.py")):
         source = path.read_text(encoding="utf-8")
         assert outside_the_standard_library(source) == [], path.name
 

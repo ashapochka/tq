@@ -164,3 +164,4 @@ no other record's sentences.
   trade-off is one override variable for both homes, favouring simple tests (QS-09) over
   keeping the homes apart in tests; the term check over the carried records passes today with
   no hit (a non-risk); RK-38 is the risk.
+- Amended by ADR-39 (move-team-scripts): rules 1 and 7's "the core scripts join" are done; rule 5's repository root comes from `repo_map.repository_root`; rule 6 applies to the core scripts in ADR-39 rule 9's form; rule 8's first and third items are settled.

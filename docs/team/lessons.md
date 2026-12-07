@@ -603,7 +603,7 @@ Format, checked by `tests/records/unit/test_team_docs.py`:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (PROPOSE step 1: a wider question)
   - core: `.claude/skills/team-retro/SKILL.md` (step 1: the gathering goes to one agent)
   - core: `.claude/agents/drafter.md` (the drafter, an agent that drafts in place in its lane; ADR-34)
-  - core: `scripts/team_lib/lead_measures.py` (the agent costs script's `measures`: the Lead's transcript measures for R-09)
+  - core: `scripts/team/team_lib/lead_measures.py` (the agent costs script's `measures`: the Lead's transcript measures for R-09)
 
 ## L-62 Run the rest of wave 7 unattended, with a due grooming up to its plan brief
 - kind: user-correction

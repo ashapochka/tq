@@ -58,8 +58,13 @@ def profile_text() -> str:
     return PROFILE.read_text(encoding="utf-8")
 
 
-def project_terms(text: str) -> set[str]:
-    """The words no core file may use: product name, command, and product script names."""
+def project_terms(text: str, keys: dict[str, tuple[str, ...]] | None = None) -> set[str]:
+    """The words no core file may use: product name, command, and product script names.
+
+    With the map's ``keys``, a profile script that lies under a ``team core`` entry is the
+    core's own and is not a term (ADR-39 rule 9).
+    """
+    core_paths = keys.get("team core", ()) if keys else ()
     parts = sections(text)
     terms: set[str] = set()
     for line in parts.get("Product", []):
@@ -67,7 +72,13 @@ def project_terms(text: str) -> set[str]:
         if key.strip() in ("name", "command"):
             terms.update(BACKTICKED.findall(value))
     for line in parts.get("Scripts", []):
-        terms.update(Path(script).name for script in SCRIPT.findall(line))
+        terms.update(
+            Path(script).name
+            for script in SCRIPT.findall(line)
+            if not any(
+                script == p or (p.endswith("/") and script.startswith(p)) for p in core_paths
+            )
+        )
     return terms
 
 

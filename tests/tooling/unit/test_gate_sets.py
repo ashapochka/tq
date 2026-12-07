@@ -5,7 +5,15 @@ from pathlib import Path
 
 import pytest
 
-from gate_sets import AREAS, areas_for, changed_paths, pytest_argv, select
+from gate_sets import (
+    AREAS,
+    TEAM_PREFIXES,
+    areas_for,
+    changed_paths,
+    coverage_options,
+    pytest_argv,
+    select,
+)
 from support.git_repo import git
 
 PLAIN = ("uv", "run", "pytest", "--cov", "--numprocesses=auto", "--dist=loadfile")
@@ -13,7 +21,26 @@ EVERY = frozenset(AREAS)
 
 
 def test_the_areas_in_order() -> None:
-    assert AREAS == ("product", "tooling", "records")
+    assert AREAS == ("product", "tooling", "records", "team")
+
+
+def test_the_team_prefixes() -> None:
+    assert TEAM_PREFIXES == ("tests/team/",)
+
+
+def test_a_team_test_selects_team_alone_and_a_team_script_selects_tooling() -> None:
+    assert areas_for("tests/team/unit/test_x.py") == frozenset({"team"})
+    assert areas_for("tests/team/team_support/notify_env.py") == frozenset({"team", "tooling"})
+    assert areas_for("scripts/team/team_lib/records.py") == frozenset({"tooling"})
+    assert select(["tests/team/unit/test_x.py"]) == frozenset({"team"})
+    assert select(["scripts/team/agent_costs.py"]) == frozenset({"tooling", "team"})
+
+
+def test_the_team_helpers_and_fixtures_select_team_and_tooling() -> None:
+    both = frozenset({"team", "tooling"})
+    assert select(["tests/team/team_support/notebook_runs.py"]) == both
+    assert select(["tests/team/fixtures/team-records/kpis.md"]) == both
+    assert select(["tests/team/unit/test_kinds.py"]) == frozenset({"team"})
 
 
 # --- areas_for ---------------------------------------------------------------------
@@ -83,7 +110,12 @@ def test_one_unclaimed_path_selects_every_area() -> None:
 
 
 def test_select_accepts_any_iterable() -> None:
-    assert select(path for path in ["scripts/flow.py"]) == frozenset({"tooling"})
+    assert select(path for path in ["scripts/flow.py"]) == frozenset({"tooling", "team"})
+
+
+def test_when_tooling_is_selected_team_is_too() -> None:
+    assert select(["scripts/flow.py", "BACKLOG.md"]) == frozenset({"tooling", "team", "records"})
+    assert select(["tests/tooling/unit/test_x.py"]) == frozenset({"tooling", "team"})
 
 
 # --- changed_paths -----------------------------------------------------------------
@@ -167,24 +199,52 @@ def test_every_area_gives_the_plain_gate_argv() -> None:
 @pytest.mark.parametrize(
     ("areas", "cov", "paths"),
     [
-        ({"product"}, "--cov=tq", ["tests/product"]),
-        ({"tooling"}, "--cov=scripts", ["tests/tooling"]),
-        ({"records"}, "--no-cov", ["tests/records"]),
-        ({"product", "tooling"}, "--cov", ["tests/product", "tests/tooling"]),
-        ({"product", "records"}, "--cov=tq", ["tests/product", "tests/records"]),
-        ({"tooling", "records"}, "--cov=scripts", ["tests/tooling", "tests/records"]),
+        ({"product"}, ("--cov=tq",), ["tests/product"]),
+        ({"tooling", "team"}, ("--cov=scripts",), ["tests/tooling", "tests/team"]),
+        ({"records"}, ("--no-cov",), ["tests/records"]),
+        ({"team"}, ("--cov=scripts/team",), ["tests/team"]),
+        (
+            {"product", "team"},
+            ("--cov=tq", "--cov=scripts/team"),
+            ["tests/product", "tests/team"],
+        ),
+        (
+            {"product", "tooling", "team"},
+            ("--cov",),
+            ["tests/product", "tests/tooling", "tests/team"],
+        ),
+        ({"product", "records"}, ("--cov=tq",), ["tests/product", "tests/records"]),
+        (
+            {"tooling", "team", "records"},
+            ("--cov=scripts",),
+            ["tests/tooling", "tests/records", "tests/team"],
+        ),
     ],
 )
-def test_a_part_of_the_areas_gives_its_paths_and_coverage_option(
-    areas: set[str], cov: str, paths: list[str]
+def test_a_part_of_the_areas_gives_its_paths_and_coverage_options(
+    areas: set[str], cov: tuple[str, ...], paths: list[str]
 ) -> None:
     assert pytest_argv(frozenset(areas)) == (
         "uv",
         "run",
         "pytest",
-        cov,
+        *cov,
         "--numprocesses=auto",
         "--dist=loadfile",
         *paths,
         "tests/shared",
     )
+
+
+@pytest.mark.parametrize(
+    ("areas", "options"),
+    [
+        ({"team"}, ("--cov=scripts/team",)),
+        ({"team", "product"}, ("--cov=tq", "--cov=scripts/team")),
+        ({"tooling", "team", "product"}, ("--cov",)),
+        ({"tooling", "team"}, ("--cov=scripts",)),
+        ({"records"}, ("--no-cov",)),
+    ],
+)
+def test_coverage_options_for_each_set_of_areas(areas: set[str], options: tuple[str, ...]) -> None:
+    assert coverage_options(frozenset(areas)) == options

@@ -1,7 +1,7 @@
 ---
 description: Build, verify and report a proposed change up to the acceptance report (G2), following the change-lifecycle skill
 argument-hint: <change-name>
-allowed-tools: Bash(uv sync) Bash(uv run ruff *) Bash(uv run mypy) Bash(uv run pytest *) Bash(uv run python scripts/check_traceability.py) Bash(uv run python scripts/architecture_candidates.py *) Bash(uv run python scripts/spec_review_candidates.py *) Bash(uv run python scripts/qa_run.py *) Bash(uv run python scripts/agent_costs.py *) Bash(uv run python scripts/run_gates.py) Bash(uv run python scripts/run_gates.py *) Bash(uv run python scripts/lane_fingerprint.py *) Bash(uv run python scripts/review_diff.py *) Bash(openspec instructions *) Bash(openspec validate *) Bash(openspec status *) Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git ls-files *) Bash(find src scripts tests -name __pycache__ -type d -prune -exec rm -rf {} +) Read Grep Glob Edit Write
+allowed-tools: Bash(uv sync) Bash(uv run ruff *) Bash(uv run mypy) Bash(uv run pytest *) Bash(uv run python scripts/check_traceability.py) Bash(uv run python scripts/architecture_candidates.py *) Bash(uv run python scripts/spec_review_candidates.py *) Bash(uv run python scripts/qa_run.py *) Bash(uv run python scripts/team/agent_costs.py *) Bash(uv run python scripts/run_gates.py) Bash(uv run python scripts/run_gates.py *) Bash(uv run python scripts/lane_fingerprint.py *) Bash(uv run python scripts/review_diff.py *) Bash(openspec instructions *) Bash(openspec validate *) Bash(openspec status *) Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git ls-files *) Bash(find src scripts tests -name __pycache__ -type d -prune -exec rm -rf {} +) Read Grep Glob Edit Write
 ---
 
 Deliver the change `$ARGUMENTS`. Load the `change-lifecycle` skill and follow its phases
@@ -22,8 +22,8 @@ escalation as the skill defines it.
    trigger check and `/architect review` if it fires, `/qa $ARGUMENTS`, and the proposed
    mutations. Name every agent run `[<change-name>] <role>`, with the change name filled
    in. Triage every finding by the findings policy and fix the auto-fix ones.
-3. Run `uv run python scripts/agent_costs.py harvest`,
-   `uv run python scripts/agent_costs.py report --change $ARGUMENTS` and
-   `uv run python scripts/agent_costs.py work --change $ARGUMENTS`.
+3. Run `uv run python scripts/team/agent_costs.py harvest`,
+   `uv run python scripts/team/agent_costs.py report --change $ARGUMENTS` and
+   `uv run python scripts/team/agent_costs.py work --change $ARGUMENTS`.
 4. Write `openspec/changes/$ARGUMENTS/acceptance.md` from the skill's template, show it,
    and stop. Do not commit or archive until the user says "accept".

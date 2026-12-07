@@ -415,7 +415,7 @@ def test_a_broken_map_ends_in_a_parser_error_not_a_traceback(
         raise ValueError(message)
 
     write_tree(tmp_path, {"docs/architecture/decisions/01-a.md": _adr("accepted")})
-    monkeypatch.setattr(records, "map_folder", broken)
+    monkeypatch.setattr(records, "map_path", broken)
     monkeypatch.setattr("sys.argv", ["scripts/architecture_candidates.py"])
     with pytest.raises(SystemExit) as exited:
         script.main(["--root", str(tmp_path), "--no-git"])

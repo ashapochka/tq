@@ -60,14 +60,14 @@ failed on a fresh checkout. Report test results with exact counts.
   lifecycle go-ahead, "start next", a fix to make, any task that starts an agent, a gate
   run or a QA pass, or takes more than about 5 minutes; the full list is in
   `change-lifecycle`, Starting a change), start the watchdog first
-  (`uv run python scripts/notify.py watch` in the background); end that work with
-  `uv run python scripts/notify.py send --title '<what>: <change-name, or adhoc outside a change>' --text '<at most 5 lines:
+  (`uv run python scripts/team/notify.py watch` in the background); end that work with
+  `uv run python scripts/team/notify.py send --title '<what>: <change-name, or adhoc outside a change>' --text '<at most 5 lines:
   the outcome, or what you need and your recommendation>'` whether it finished, waits at
   a gate or is blocked.
 - "Show me the notebook" means a link to it running (L-59): refresh it, serve it in the
   background with the command `notebooks/README.md` (Open it) gives, check that the page
   answers and that the server's environment runs the notebook (`uv run --with jupyterlab
-  python scripts/run_notebooks.py --out <a scratchpad folder>`, which leaves the committed
+  python scripts/team/run_notebooks.py --out <a scratchpad folder>`, which leaves the committed
   file alone), and give the link the server prints (or `jupyter server list`), with `/lab`
   replaced by `/lab/tree/<name>.ipynb`.
 - Do not change settings, hooks or permissions unless asked. Temporary files go in the scratchpad.

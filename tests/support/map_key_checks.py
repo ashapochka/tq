@@ -1,10 +1,11 @@
 """The map's key checks: the key table, FT-1 (key soundness) and FT-2 (core citations), ADR-37.
 
-They call the reader ``scripts/team_lib/repo_map.py``, so a test that uses them reads the
+They call the reader ``scripts/team/team_lib/repo_map.py``, so a test that uses them reads the
 tooling area: ``tests/tooling/unit/team/test_structure_keys.py`` runs them on samples and
 ``tests/shared/unit/test_structure_map_shared.py`` on the repository.
 """
 
+import ast
 import re
 from pathlib import Path
 
@@ -98,13 +99,19 @@ RECORDS_WITH_ENTRIES = ("lessons record", "estimates record")
 
 
 def core_files(keys: dict[str, tuple[str, ...]], root: Path) -> list[Path]:
-    """The files under the ``team core`` key's paths (ADR-38): a file entry itself, a folder
-    entry's ``*.md`` and ``*.json`` files at any depth, sorted."""
+    """The files under the ``team core`` key's paths (ADR-38, ADR-39): a file entry itself, a
+    folder entry's ``*.md``, ``*.json`` and ``*.py`` files at any depth (never under
+    ``__pycache__``), sorted."""
     found: set[Path] = set()
     for path in keys.get("team core", ()):
         entry = root / path
         if entry.is_dir():
-            found.update(p for pattern in ("*.md", "*.json") for p in entry.rglob(pattern))
+            found.update(
+                p
+                for pattern in ("*.md", "*.json", "*.py")
+                for p in entry.rglob(pattern)
+                if "__pycache__" not in p.parts
+            )
         else:
             found.add(entry)
     return sorted(found)
@@ -138,6 +145,71 @@ def core_path_problems(text: str, name: str, keys: dict[str, tuple[str, ...]]) -
         for key, paths in keys.items():
             if any(_matches(token, p) for p in paths):
                 problems.append(f'{name}: names {token}, the map\'s "{key}"; cite the key')
+                break
+    return problems
+
+
+def _runs(tree: ast.AST) -> list[list[str]]:
+    """Every maximal run of consecutive string constants in each outermost ``/`` chain
+    (``base / "qa" / "DEFECTS.md"`` gives ``["qa", "DEFECTS.md"]``; a non-constant splits runs)."""
+    inner: set[int] = set()
+    found: list[list[str]] = []
+    for node in ast.walk(tree):
+        if not (isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div)) or id(node) in inner:
+            continue
+        operands: list[ast.expr] = []
+        current: ast.expr = node
+        while isinstance(current, ast.BinOp) and isinstance(current.op, ast.Div):
+            inner.add(id(current))
+            operands.insert(0, current.right)
+            current = current.left
+        operands.insert(0, current)
+        run: list[str] = []
+        for operand in operands:
+            if isinstance(operand, ast.Constant) and isinstance(operand.value, str):
+                run.append(operand.value)
+                continue
+            if run:
+                found.append(run)
+            run = []
+        if run:
+            found.append(run)
+    return found
+
+
+def _chains(tree: ast.AST) -> list[str]:
+    """The joined text of each ``/`` chain whose last two or more operands are string constants
+    (``base / "qa" / "DEFECTS.md"`` gives ``qa/DEFECTS.md``); only the outermost chain counts."""
+    return ["/".join(run) for run in _runs(tree) if len(run) >= 2]
+
+
+def _lone_operands(tree: ast.AST) -> list[str]:
+    """The string constant that ends a ``/`` chain alone (``base / "notebooks"``)."""
+    return [run[0] for run in _runs(tree) if len(run) == 1]
+
+
+def code_path_problems(source: str, name: str, keys: dict[str, tuple[str, ...]]) -> list[str]:
+    """ADR-39 rule 9 (ii) for one core script: a string constant, or a ``/`` chain of constants,
+    that equals a map key's path or lies under a folder one names must be cited by key."""
+    tree = ast.parse(source)
+    core_paths = keys.get("team core", ())
+    texts = [
+        n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)
+    ]
+    texts += _chains(tree)
+    lone = _lone_operands(tree)
+    problems: list[str] = []
+    for text in texts:
+        if text in ALWAYS_NAMEABLE or any(_matches(text, p) for p in core_paths):
+            continue
+        for key, paths in keys.items():
+            if any(
+                _matches(text, p) or (("/" in text or text in lone) and text == p.rstrip("/"))
+                for p in paths
+            ):
+                message = f'{name}: names {text}, the map\'s "{key}"; cite the key'
+                if message not in problems:
+                    problems.append(message)
                 break
     return problems
 

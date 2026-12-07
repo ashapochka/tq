@@ -2,6 +2,7 @@
 
 import json
 import os
+import shlex
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -24,9 +25,40 @@ def commands(event: str) -> list[str]:
     return [hook["command"] for group in groups for hook in group["hooks"]]
 
 
+def script_words(command: str) -> list[str]:
+    """The words of a hook command that name a Python script, ``$CLAUDE_PROJECT_DIR`` kept."""
+    return [w for w in shlex.split(command) if w.endswith(".py")]
+
+
+def missing_scripts(command: str, repository: Path) -> list[str]:
+    """The scripts a hook command names that are not files (FT-G, the variable is the repo)."""
+    named = [w.replace("$CLAUDE_PROJECT_DIR", str(repository)) for w in script_words(command)]
+    return [w for w in named if not (repository / w).is_file()]
+
+
+def all_commands() -> list[str]:
+    return [c for event in settings().get("hooks", {}) for c in commands(event)]
+
+
+def test_every_script_a_hook_command_names_exists() -> None:
+    # FT-G: a missed path would stop the notices without an error.
+    named = [w for c in all_commands() for w in script_words(c)]
+    assert named, "no hook command names a script"
+    assert [c for c in all_commands() if missing_scripts(c, ROOT)] == []
+
+
+def test_a_sample_hook_naming_a_missing_script_is_found(tmp_path: Path) -> None:
+    (tmp_path / "scripts" / "team").mkdir(parents=True)
+    (tmp_path / "scripts" / "team" / "notify.py").write_text("")
+    good = 'uv run python "$CLAUDE_PROJECT_DIR/scripts/team/notify.py" hook'
+    old = 'uv run python "$CLAUDE_PROJECT_DIR/scripts/notify.py" hook'
+    assert missing_scripts(good, tmp_path) == []
+    assert missing_scripts(old, tmp_path) == [f"{tmp_path}/scripts/notify.py"]
+
+
 def test_the_notification_hook_runs_the_notifier_hook_command() -> None:
     (command,) = commands("Notification")
-    assert "scripts/notify.py" in command
+    assert "$CLAUDE_PROJECT_DIR/scripts/team/notify.py" in command
     assert command.endswith(" hook")
 
 

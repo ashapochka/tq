@@ -4,7 +4,7 @@ from pathlib import Path
 
 TESTS = Path(__file__).resolve().parents[2]
 
-AREAS = ("product", "tooling", "records", "shared")
+AREAS = ("product", "tooling", "records", "team", "shared")
 LAYERS = ("unit", "features", "e2e")
 EXEMPT = ("support", "fixtures")
 KNOWN_CONFTESTS = ("conftest.py", "product/e2e/conftest.py")
@@ -116,6 +116,26 @@ def test_sample_tree_walkers_find_strays(tmp_path: Path) -> None:
         "unit/conftest.py",
         "records/unit/sub/conftest.py",
     }
+
+
+def test_area_team_is_known_and_its_helper_folders_hold_no_test_file(tmp_path: Path) -> None:
+    _touch(
+        tmp_path,
+        "team/unit/test_ok.py",
+        "team/unit/sub/test_deep.py",
+        "team/team_support/test_helper.py",
+        "team/fixtures/test_sample.py",
+        "team/fixtures/notes/a.feature",
+        "team/team_support/notify_env.py",
+        "team/features/ok.feature",
+    )
+    assert {p.relative_to(tmp_path).as_posix() for p in stray_tests(tmp_path)} == {
+        "team/team_support/test_helper.py",
+        "team/fixtures/test_sample.py",
+        "team/fixtures/notes/a.feature",
+        "team/features/ok.feature",
+    }
+    assert "team" in AREAS
 
 
 def test_sample_tree_of_the_right_layout_has_no_strays(tmp_path: Path) -> None:

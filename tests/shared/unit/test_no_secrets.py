@@ -3,9 +3,9 @@
 import re
 from pathlib import Path
 
-from support.notifier_files import fake_token
 from support.repo_files import tracked_files
 from support.team_files import ROOT
+from team_support.notifier_files import fake_token
 
 # ADR-27's shape. A digest such as ``sha256:<hex>`` in uv.lock has it too, so the digits
 # must not follow ``sha`` or another digit.

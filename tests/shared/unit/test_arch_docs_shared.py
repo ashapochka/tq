@@ -29,7 +29,7 @@ def _reference_files() -> dict[str, str]:
     paths += sorted((ROOT / ".claude").rglob("*.md"))
     paths += sorted(DOCS.rglob("*.md"))
     for key in (records.CARRIED_RECORDS_KEY, records.RUN_RECORDS_KEY):
-        home = records.map_folder(key, ROOT / "STRUCTURE.md")
+        home = records.map_path(key, ROOT / "STRUCTURE.md")
         paths += sorted((ROOT / home).rglob("*.md"))
     for folder in ("src", "tests", "scripts"):
         paths += [p for p in sorted((ROOT / folder).rglob("*.py")) if p.name not in SKIPPED_FILES]

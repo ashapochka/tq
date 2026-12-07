@@ -23,7 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-from gate_sets import AREAS, changed_paths, coverage_option, pytest_argv, select
+from gate_sets import AREAS, changed_paths, coverage_options, pytest_argv, select
 
 TAIL = 30
 PYTEST = "pytest --cov"
@@ -134,10 +134,12 @@ def _line(result: Result, width: int) -> str:
     return f"{line}  {summary(result)}".rstrip()
 
 
-COVERAGE_NOTES = {
-    "--cov=tq": "; coverage of tq only",
-    "--cov=scripts": "; coverage of scripts only",
-    "--no-cov": "; no coverage",
+COVERAGE_NOTES: dict[tuple[str, ...], str] = {
+    ("--cov=tq",): "; coverage of tq only",
+    ("--cov=scripts",): "; coverage of scripts only",
+    ("--cov=scripts/team",): "; coverage of scripts/team only",
+    ("--cov=tq", "--cov=scripts/team"): "; coverage of tq and scripts/team only",
+    ("--no-cov",): "; no coverage",
 }
 
 
@@ -152,7 +154,7 @@ def sets_line(areas: frozenset[str], paths: Sequence[str] | None) -> str:
     if not paths:
         return f"Test sets: {names} (no changed files)"
     noun = "file" if len(paths) == 1 else "files"
-    note = COVERAGE_NOTES.get(coverage_option(areas), "")
+    note = COVERAGE_NOTES.get(coverage_options(areas), "")
     return f"Test sets: {names} (selected by {len(paths)} changed {noun}{note})"
 
 

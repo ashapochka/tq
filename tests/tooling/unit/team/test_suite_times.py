@@ -123,7 +123,7 @@ def test_a_broken_map_ends_in_a_parser_error_not_a_traceback(
     def broken(*args: object, **kwargs: object) -> Path:
         raise ValueError(message)
 
-    monkeypatch.setattr(records, "map_folder", broken)
+    monkeypatch.setattr(records, "map_path", broken)
     monkeypatch.setattr("sys.argv", ["scripts/suite_times.py"])
     with pytest.raises(SystemExit) as exited:
         suite_times.main(["tests"])
@@ -135,14 +135,14 @@ def test_a_broken_map_ends_in_a_parser_error_not_a_traceback(
 
 def test_main_with_out_reads_the_map_once(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     fake_pytest(monkeypatch, DURATIONS)
-    real = records.map_folder
+    real = records.map_path
     calls: list[str] = []
 
     def counted(key: str, *args: Any, **kwargs: Any) -> Path:
         calls.append(key)
         return real(key, *args, **kwargs)
 
-    monkeypatch.setattr(records, "map_folder", counted)
+    monkeypatch.setattr(records, "map_path", counted)
     assert suite_times.main(["tests", "--out", str(tmp_path / "t.csv")]) == 0
     assert len(calls) == 1
 

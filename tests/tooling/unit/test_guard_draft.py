@@ -19,7 +19,7 @@ from guard_draft import (
 from guard_search import SEARCH_REASON
 from support.hook_payloads import PROJECT
 
-AGENT_COSTS = "uv run python scripts/agent_costs.py"
+AGENT_COSTS = "uv run python scripts/team/agent_costs.py"
 
 
 def path_ok(relative: str, project: Path = PROJECT) -> bool:
@@ -43,7 +43,7 @@ def test_the_constants() -> None:
 
 def test_the_reasons_word_for_word() -> None:
     assert DRAFT_COMMANDS == (
-        "uv run python scripts/agent_costs.py with report, work, kpis or measures "
+        "uv run python scripts/team/agent_costs.py with report, work, kpis or measures "
         "(never harvest), or openspec list, openspec show or openspec validate"
     )
     assert DRAFT_REASONS["draft-write"] == (
@@ -52,7 +52,7 @@ def test_the_reasons_word_for_word() -> None:
         "records/team/retro-log.md."
     )
     assert DRAFT_REASONS["draft-bash"] == (
-        "The drafter may only run read-only git, uv run python scripts/agent_costs.py with "
+        "The drafter may only run read-only git, uv run python scripts/team/agent_costs.py with "
         "report, work, kpis or measures (never harvest), or openspec list, openspec show or "
         "openspec validate, each with only its allowed options, as one plain command without "
         f"shell operators; or {SEARCH_REASON}."

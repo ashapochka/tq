@@ -158,3 +158,4 @@
 - **Deferred.** The three sets are re-measured after the RK-35 moves, and at each retro beside
   the suite times. Revisit when a set's median passes 30 s, or when a VERIFY gate fails in a
   test whose set the change did not select.
+- Amended by ADR-39 (move-team-scripts): decision 5 gains the `tests/team/` row and "tooling brings team"; decision 3 the `team` coverage options; decision 6 the `tests/team` rule and the exception that a tooling test may import a core module; FT-4, FT-5 and FT-8 extended to the fifth area and the second import root.

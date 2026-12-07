@@ -20,7 +20,7 @@ DRAFT_ROOTS = ("openspec/changes",)
 DRAFT_EXCLUDED = ("openspec/changes/archive",)
 DRAFT_FILES = ("BACKLOG.md", "PLAN.md", "docs/team/estimates.md", "records/team/retro-log.md")
 DRAFT_COMMANDS = (
-    "uv run python scripts/agent_costs.py with report, work, kpis or measures "
+    "uv run python scripts/team/agent_costs.py with report, work, kpis or measures "
     "(never harvest), or openspec list, openspec show or openspec validate"
 )
 DRAFT_REASONS = {
@@ -35,7 +35,7 @@ DRAFT_REASONS = {
     ),
 }
 
-_AGENT_COSTS = ("uv", "run", "python", "scripts/agent_costs.py")
+_AGENT_COSTS = ("uv", "run", "python", "scripts/team/agent_costs.py")
 _AGENT_COSTS_OPTIONS = frozenset(
     {"--change", "--run", "--since", "--item", "--g1", "--g2", "--session"}
 )

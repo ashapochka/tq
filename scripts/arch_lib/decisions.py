@@ -24,7 +24,7 @@ def _mention_files(root: Path) -> list[Path]:
     paths += sorted((root / ".claude").rglob("*.md"))
     paths += sorted((root / DOCS).rglob("*.md"))
     for key in (records.CARRIED_RECORDS_KEY, records.RUN_RECORDS_KEY):
-        paths += sorted((root / records.map_folder(key, root / "STRUCTURE.md")).rglob("*.md"))
+        paths += sorted((root / records.map_path(key, root / "STRUCTURE.md")).rglob("*.md"))
     paths += sorted((root / "src").rglob("*.py"))
     return [p for p in paths if p.is_file()]
 

@@ -36,7 +36,7 @@ packages = ["src/tq"]
 
 [tool.ruff]
 line-length = 100
-src = ["src", "tests", "scripts"]
+src = ["src", "tests", "tests/team", "scripts", "scripts/team"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "C4", "PT", "N", "RUF", "C901", "D"]
@@ -58,10 +58,11 @@ strict = true
 untyped_calls_exclude = ["nbformat"]  # nbformat's functions have no annotations (ADR-33)
 python_version = "3.11"  # check against the floor in requires-python (ADR-22)
 files = ["src", "scripts"]
+mypy_path = "scripts/team"  # the team core is the second flat import root (ADR-39)
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["tests", "scripts"]
+pythonpath = ["tests", "tests/team", "scripts", "scripts/team"]
 markers = [
     "unit: fast tests of one piece in isolation (tests/<area>/unit)",
     "behavior: Gherkin scenarios run in-process (tests/product/features)",

@@ -440,7 +440,7 @@ def test_main_qa_end_and_fixes_default_the_pack_to_head(tmp_path: Path) -> None:
 
 def test_report_steps_harvest_then_show_the_costs_and_the_watched_paths() -> None:
     steps = report_steps("chg", "base", "sess", ("a.py", "b/"))
-    costs = (*PY, "scripts/agent_costs.py")
+    costs = (*PY, "scripts/team/agent_costs.py")
     assert shape(steps) == [
         ("harvest", (*costs, "harvest")),
         ("change cost", (*costs, "report", "--change", "chg")),
@@ -458,7 +458,7 @@ def test_report_steps_harvest_then_show_the_costs_and_the_watched_paths() -> Non
 
 def test_report_steps_pass_the_g1_time_to_the_kpis_step() -> None:
     steps = report_steps("chg", "base", "sess", ("a.py",), "2026-12-03T10:16Z")
-    costs = (*PY, "scripts/agent_costs.py")
+    costs = (*PY, "scripts/team/agent_costs.py")
     kpis = next(each for each in steps if each.name == "change KPIs")
     assert kpis.argv == (
         *costs,
@@ -736,7 +736,7 @@ def test_main_report_with_a_session_runs_the_cost_and_watched_steps(
     text = "- `a.py` (key: watched at G2): a.\n- `b/` (keys: x, watched at G2): b.\n"
     status, runner = report_in(tmp_path, monkeypatch, text)
     assert status == 0
-    costs = (*PY, "scripts/agent_costs.py")
+    costs = (*PY, "scripts/team/agent_costs.py")
     assert (*costs, "report", "--run", "abc") in runner.argvs
     assert (*costs, "work", "--change", "chg") in runner.argvs
     assert ("git", "diff", "--stat", "base", "--", "a.py", "b/") in runner.argvs
@@ -786,7 +786,7 @@ def test_main_report_passes_g1_to_the_kpis_step(
 ) -> None:
     status, runner = report_in(tmp_path, monkeypatch, SAMPLE_MAP, "--g1", "2026-12-03T10:16Z")
     assert status == 0
-    costs = (*PY, "scripts/agent_costs.py")
+    costs = (*PY, "scripts/team/agent_costs.py")
     kpis = (*costs, "kpis", "--change", "chg", "--run", "abc")
     assert (*kpis, "--g1", "2026-12-03T10:16Z") in runner.argvs
     assert kpis not in runner.argvs
@@ -797,7 +797,7 @@ def test_main_report_without_g1_gives_the_kpis_step_no_g1(
 ) -> None:
     status, runner = report_in(tmp_path, monkeypatch, SAMPLE_MAP)
     assert status == 0
-    costs = (*PY, "scripts/agent_costs.py")
+    costs = (*PY, "scripts/team/agent_costs.py")
     assert (*costs, "kpis", "--change", "chg", "--run", "abc") in runner.argvs
 
 
@@ -811,7 +811,7 @@ def test_main_report_uses_the_newest_transcript_of_the_project(
     (folder / "lead-session.jsonl").write_text("{}", encoding="utf-8")
     status, runner = report_in(tmp_path, monkeypatch, SAMPLE_MAP, session=None)
     assert status == 0
-    assert (*PY, "scripts/agent_costs.py", "report", "--run", "lead-session") in runner.argvs
+    assert (*PY, "scripts/team/agent_costs.py", "report", "--run", "lead-session") in runner.argvs
 
 
 def test_main_report_without_a_session_transcript_is_a_usage_error(

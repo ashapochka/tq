@@ -434,3 +434,25 @@ says `without a commit` in its mitigation and needs no commits line.
 - owner: solution architect
 - review: at the first real copy of the team core
 - links: QS-09, QS-10, QS-15, ADR-38, ADR-20, B-45
+
+## RK-39 Two flat import roots collide or shadow a standard-library module
+- status: mitigating
+- likelihood: low
+- impact: medium
+- since: 2026-12-05, move-team-scripts
+- statement: If a module or package directly under `scripts/team/` takes the name of one under `scripts/` or of a standard-library module, then whichever root comes first on `sys.path` wins and a script imports the wrong code, a silent wrong result or a confusing import error against QS-03 for the user who reads the scripts.
+- mitigation: reduce: FT-B fails on any shared top-level name of the two roots, and the move guard refuses a maker's move or delete that would shadow a module or package of either root or the standard library (ADR-39 rule 2)
+- owner: devops engineer
+- review: when a third import root is proposed, or when FT-B or the move guard refuses a name
+- links: QS-03, QS-15, ADR-39, ADR-31, B-139
+
+## RK-40 A renamed profile Scripts label silently drops a command kind from the Lead-call measures
+- status: mitigating
+- likelihood: low
+- impact: medium
+- since: 2026-12-05, move-team-scripts
+- statement: If a project profile's Scripts label is renamed or its line stops naming a script, then the harvest classifies none of that script's calls and the Lead-call measures and KPIs undercount them, against QS-09 for the user who steers by them.
+- mitigation: reduce: the harvest prints one warning per missing label on standard error and goes on (ADR-39 rule 4); FT-F checks that every label the kinds read is a Scripts label of the real profile naming an existing script
+- owner: Lead
+- review: at each retro's harvest, and when a profile's Scripts section changes
+- links: QS-09, QS-15, ADR-39, B-139

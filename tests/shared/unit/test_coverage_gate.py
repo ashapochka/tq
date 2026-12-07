@@ -318,15 +318,18 @@ def test_each_narrowing_word_in_the_gate_argv_is_found() -> None:
 # --- the --changed argv (ADR-36, D6) ---------------------------------------------
 
 
-def expected_cov(areas: frozenset[str]) -> str:
-    """The coverage option the table of D2 gives a selection short of every area."""
+def expected_cov(areas: frozenset[str]) -> list[str]:
+    """The coverage options the table of D2 and ADR-39 rule 8 give a selection short of all."""
     if "product" in areas and "tooling" in areas:
-        return "--cov"
+        return ["--cov"]
+    if "tooling" in areas:  # tooling brings team: scripts holds scripts/team
+        return ["--cov=scripts"]
+    options = []
     if "product" in areas:
-        return "--cov=tq"
-    if "tooling" in areas:
-        return "--cov=scripts"
-    return "--no-cov"
+        options.append("--cov=tq")
+    if "team" in areas:
+        options.append("--cov=scripts/team")
+    return options or ["--no-cov"]
 
 
 def changed_argv_problems(argv: Sequence[str], areas: frozenset[str]) -> list[str]:
@@ -349,7 +352,7 @@ def changed_argv_problems(argv: Sequence[str], areas: frozenset[str]) -> list[st
     if paths[:-1] != wanted:
         problems.append(f"the paths are {paths[:-1]}, not {wanted}")
     cov = [word for word in words if word.startswith(("--cov", "--no-cov"))]
-    if cov != [expected_cov(areas)]:
+    if cov != expected_cov(areas):
         problems.append(f"the coverage option is {cov}, not {expected_cov(areas)}")
     return problems
 
