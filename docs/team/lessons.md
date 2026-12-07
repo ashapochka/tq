@@ -653,3 +653,13 @@ Format, checked by `tests/records/unit/test_team_docs.py`:
 - outside skills: authority: the user's standing authorization for this one unattended run, which the roster records
 - applied in:
   - core: `docs/team/roster.md` (Standing authorizations, the entry for wave 9)
+
+## L-67 Keep the plan and the backlog readable: finished waves leave, history is trimmed, open items follow the plan
+- kind: user-correction
+- status: applied
+- since: 2026-12-07, after research-team-skills' CLOSE and the whole-spec review
+- evidence: the user: "explain me why plan MD and backlog MD look outdated ... I can see old items not moved to done and old waves present"; the files held every new item, but six finished waves (41 done rows) stood above the open waves, the plan's Done table had not grown since 2026-12-04, "Changes to this plan" ran to about 118 lines against L-48, and parked items stood between planned ones in the backlog's open list; no step said when a finished wave leaves the plan. The user chose to tidy both files now and to add the step to CLOSE; to reproduce on a new project: at every CLOSE, move a finished wave's rows to the plan's Done table, trim the plan's history to the latest day, and keep open items in the plan's order; measure at R-10: a CLOSE that leaves a finished wave in the plan, or the plan's history longer than one day's entries
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (CLOSE step 5 and the light lane: a finished wave moves to the Done table, "Changes to this plan" is trimmed and the open items follow the plan's order; GROOM step 6 the same)
+  - adapter: `PLAN.md` ("How the plan is kept": a finished wave's rows move to the Done table; the history keeps the latest day's entries); on a new project: the work plan's own rules say the same
+  - adapter: `BACKLOG.md` (header: open items stand in the plan's order); on a new project: the backlog's header says the same

@@ -21,6 +21,7 @@ items: which change each one goes to, in what order, and which are parked.
   `tests/records/unit/test_backlog.py`.
 - Code comments that defer work are written `TODO(B-nn)` and name an open item.
 - `tests/records/unit/test_backlog.py` checks this format.
+- Open items stand in the plan's order: the planned items wave by wave and row by row, then the parked ones, then those not yet placed.
 
 ## Open
 
@@ -30,22 +31,6 @@ items: which change each one goes to, in what order, and which are parked.
 - estimate: medium, $12-26, 30-75 min; ten minor findings across eight specs, about nine new scenarios and their tests; comparables close-spec-review-findings ($13.62) and close-spec-review-findings-2 ($12.69)
 - origin: spec-review 2026-12-07 (`docs/reviews/spec-review/2026-12-07-all.md`), F-01 to F-10, all accepted by the user
 - why: the review found two contradictions between specs (help after `add`'s `--`; `watch`'s exit status on a refused data location), one ambiguous rule (a due expression that swallows the title), six missing scenarios (several unknown IDs and repeated IDs in the show form, the data location refused before the title prompt, a removed due time not reminded, plain `watch` creating the database, a time of day equal to now) and one terminology drift ("due-time expression"); F-01, F-02 and F-08 each need a wording choice at the change's PROPOSE interview
-- added: 2026-12-07
-
-### B-134 The QA runner sets the clock to an exact instant
-- kind: tooling
-- trigger: the next change whose scenarios turn on an exact local time (a default time, a reminder at its due instant, a day boundary), or the next change to `scripts/qa_lib/clock_shim.py`, whichever comes first; parked at the grooming of 2026-12-04 after move-tests-into-areas (L-49)
-- estimate: small, $4-8, 20-40 min; an absolute clock directive (for example `@clock 2026-11-24 09:00`) beside `@advance N` in the fake-clock shim and `qa/README.md`, with its runner tests; a devops-engineer fix like speed-up-qa's shim (ADR-28)
-- origin: close-spec-review-findings-2, VERIFY (QA run R-46, observation 1, medium), 2026-12-04
-- why: `@advance N` only moves forward from the real time, so the QA engineer could not pin `today` refused at exactly 09:00, `midnight` read at 08:00, or `watch --once` at exactly a due time on the installed command; those rules are covered by the behavior tests only
-- added: 2026-12-04
-
-### B-142 Run the gates on GitHub Actions
-- kind: tooling
-- trigger: the user's request, or the first outside contribution (pull request) to the public repository, whichever comes first; parked at the grooming of 2026-12-07 after light-lane wave 9 (L-49)
-- estimate: small, $5-12, 20-40 min; a workflow that installs uv and the openspec CLI (npm) and runs the gate command on push and pull request; the notebook kernel tests may need jupyter in CI
-- origin: the user, 2026-12-07, at publish-on-github's PROPOSE interview
-- why: the user chose "not now" for CI when the repository goes public; today the gates run only locally
 - added: 2026-12-07
 
 ### B-144 Add a skill for writing skills, agents and commands
@@ -72,6 +57,14 @@ items: which change each one goes to, in what order, and which are parked.
 - why: research rank 1 (research.md, Proposal): the skill is 619 lines and about 11,000 tokens, twice the standard's body (agentskills.io); after compaction Claude Code keeps only its first 5,000 tokens, which end in INTAKE, so a long Lead session loses BUILD to CLOSE. Keep the core flow under 500 lines and move the G2 report template, CLOSE, LEARN, GROOM and the findings policy's detail to reference files one level deep
 - added: 2026-12-07
 
+### B-149 Trial evals first for a rewritten skill, on B-146's split
+- kind: tooling
+- trigger: the change split-change-lifecycle (with B-146; wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
+- estimate: small, $3-8, 15-30 min; added on top of B-146's estimate, as a trial inside split-change-lifecycle
+- origin: research-team-skills, G2, the user's choice, 2026-12-07
+- why: research rank 4 (research.md, Proposal): all the skill-authoring sources agree that skills are tested against a baseline; for B-146, run 3 realistic Lead prompts against the old and the new skill, keeping only assertions that tell them apart; keep it as a rule for skill rewrites only if it catches something
+- added: 2026-12-07
+
 ### B-147 Extend the skill test with the standard's size and description limits
 - kind: tooling
 - trigger: the change check-skill-standard (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2); must land after B-146
@@ -86,14 +79,6 @@ items: which change each one goes to, in what order, and which are parked.
 - estimate: small, $4-8, 20-40 min; edits to `effort-estimation` and `team-retro`
 - origin: research-team-skills, G2, the user's choice, 2026-12-07
 - why: research rank 3 (research.md, Proposal): of 42 estimated changes, cost fell below its range 21 times, inside 19 and above 2; time fell below 20 times, inside 16 and above 6, so the ranges run high; at each retro count the misses and the median ratio of actual to the range's middle, and shift the next ranges when the bias holds (idea from progressive-estimation, MIT)
-- added: 2026-12-07
-
-### B-149 Trial evals first for a rewritten skill, on B-146's split
-- kind: tooling
-- trigger: the change split-change-lifecycle (with B-146; wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
-- estimate: small, $3-8, 15-30 min; added on top of B-146's estimate, as a trial inside split-change-lifecycle
-- origin: research-team-skills, G2, the user's choice, 2026-12-07
-- why: research rank 4 (research.md, Proposal): all the skill-authoring sources agree that skills are tested against a baseline; for B-146, run 3 realistic Lead prompts against the old and the new skill, keeping only assertions that tell them apart; keep it as a rule for skill rewrites only if it catches something
 - added: 2026-12-07
 
 ### B-150 tdd-red-green: a test never replaces the code's own internals
@@ -167,6 +152,22 @@ items: which change each one goes to, in what order, and which are parked.
 - origin: spec-review 2026-12-04 (`docs/reviews/spec-review/2026-12-04-all.md`), F-13 (minor, cohesion) deferred by the user
 - why: failure-reporting holds the closed-pipe rule, the unknown time zone and the damaged configuration file besides storage failures; move "A closed output pipe ends quietly" and "A damaged configuration file is reported in one line" to program-help and "An unknown time zone is reported" to due-expressions
 - added: 2026-12-04
+
+### B-134 The QA runner sets the clock to an exact instant
+- kind: tooling
+- trigger: the next change whose scenarios turn on an exact local time (a default time, a reminder at its due instant, a day boundary), or the next change to `scripts/qa_lib/clock_shim.py`, whichever comes first; parked at the grooming of 2026-12-04 after move-tests-into-areas (L-49)
+- estimate: small, $4-8, 20-40 min; an absolute clock directive (for example `@clock 2026-11-24 09:00`) beside `@advance N` in the fake-clock shim and `qa/README.md`, with its runner tests; a devops-engineer fix like speed-up-qa's shim (ADR-28)
+- origin: close-spec-review-findings-2, VERIFY (QA run R-46, observation 1, medium), 2026-12-04
+- why: `@advance N` only moves forward from the real time, so the QA engineer could not pin `today` refused at exactly 09:00, `midnight` read at 08:00, or `watch --once` at exactly a due time on the installed command; those rules are covered by the behavior tests only
+- added: 2026-12-04
+
+### B-142 Run the gates on GitHub Actions
+- kind: tooling
+- trigger: the user's request, or the first outside contribution (pull request) to the public repository, whichever comes first; parked at the grooming of 2026-12-07 after light-lane wave 9 (L-49)
+- estimate: small, $5-12, 20-40 min; a workflow that installs uv and the openspec CLI (npm) and runs the gate command on push and pull request; the notebook kernel tests may need jupyter in CI
+- origin: the user, 2026-12-07, at publish-on-github's PROPOSE interview
+- why: the user chose "not now" for CI when the repository goes public; today the gates run only locally
+- added: 2026-12-07
 
 ## Done
 

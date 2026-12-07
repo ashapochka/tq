@@ -44,7 +44,8 @@ engineer, `--lane ops` and the `checks.sums` check of step 3), the gate command 
 no options (the full gate, ADR-36; step 3's `--changed` run does not count), one
 `code-reviewer` run reviews the diff, its findings are fixed by the findings policy, and the
 Lead commits it, moves its backlog item to Done with the commit and marks the plan row
-done. It needs no acceptance report; the commit message lists the fix, the gates, the
+done; when that row was the last of its wave not done, the Lead also tidies the plan and
+the backlog as CLOSE step 5's last sentence says (L-67). It needs no acceptance report; the commit message lists the fix, the gates, the
 review's findings and each reinstall of the product command with its reason (ADR-31
 rule 7), or "Reinstalls: none" (the user's choice, 2026-11-29, L-46).
 
@@ -555,7 +556,12 @@ a further request:
    mark the following one `next`, and place every backlog item the change added in the
    row it belongs to, or under "Not yet placed"; a row that gains an item gets its
    estimate revised (L-39); carry in what this session's waits found about later rows
-   (Starting agents, L-54).
+   (Starting agents, L-54). The same run keeps both files readable at a glance (L-48,
+   L-67): when this change's row was the last of its wave not done, it moves the wave's
+   rows to the plan's Done table and deletes the wave's section; it trims "Changes to
+   this plan" to the latest day's entries (git keeps the older ones); and it keeps the
+   backlog's open items in the plan's order, the planned ones wave by wave and row by
+   row, then the parked ones, then those not yet placed.
 6. Commit the archive, the ledger, the work records, the estimates record, the lessons
    record with any skill step 4 edited, the work plan and the `commits` lines of step 2 (backlog, defect log, risk
    register) together.
@@ -610,10 +616,12 @@ Questions: <each with "I recommend ... because ...", or "None">
 Reply "approve", or say what to change.
 ```
 
-6. On "approve": rewrite the work plan (waves, rows with their status and estimate, Parked, an empty
+6. On "approve": rewrite the work plan (the open waves, rows with their status and
+   estimate, every finished wave's rows in the Done table, Parked, an empty
    "Not yet placed", "Last updated", and a "Changes to this plan" line with each reason
    the user gave), point every defect deferred to a merged item at the item that absorbed
-   it, run the gate command (profile: Scripts) and read its own exit status, never one
+   it, put the backlog's open items in the new plan's order (as CLOSE step 5 says), run
+   the gate command (profile: Scripts) and read its own exit status, never one
    hidden behind a pipe, then commit the backlog, the work plan and the defect log
    together, and push as Starting a change says (L-64). Keep the plan readable in a minute: a short summary first, the open work in
-   order, and only the latest changes to the plan (L-48).
+   order, and only the latest day's entries under "Changes to this plan" (L-48, L-67).
