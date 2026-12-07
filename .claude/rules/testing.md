@@ -56,7 +56,9 @@ installed `tq` run as a subprocess). Shared steps and helpers are in
   THEN is only a negative passes before the code exists: add a positive line.
 - Never edit a scenario or feature to make a test pass.
 - Tests are hermetic: fixtures pin `TZ` and `XDG_DATA_HOME`. Never touch the
-  real database. The suite must pass in any time zone.
+  real database. The suite must pass in any time zone. Nor may a test change a file under
+  `records/` or `docs/`: the autouse guards in `tests/conftest.py`
+  (`tests/support/records_guard.py`) fail it; write to `tmp_path` or set `TEAM_RECORDS` (B-140).
 - Derive expected table padding from column widths; do not count spaces by hand.
 - Assertions must be able to fail: no `or True`, `* 0` or similar.
 - Any warning fails the run (`filterwarnings = ["error"]`); close what you open.

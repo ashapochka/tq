@@ -6,6 +6,8 @@ from pathlib import Path
 
 import pytest
 
+from support.records_guard import records_kept
+
 # Gherkin step definitions shared by every feature file live in tests/support/.
 pytest_plugins = [
     "support.steps_common",
@@ -61,6 +63,26 @@ def utc_time_zone(
     yield
     monkeypatch.undo()
     time.tzset()
+
+
+@pytest.fixture(autouse=True)
+def real_records_unchanged() -> Iterator[tuple[Path, Path]]:
+    """Fail a test that changes, adds or removes a file under records/ or docs/.
+
+    The session twin below catches writes made in higher-scoped fixtures.
+    """
+    with records_kept(TESTS.parent) as folders:
+        yield folders
+
+
+@pytest.fixture(autouse=True, scope="session")
+def real_records_unchanged_in_session() -> Iterator[tuple[Path, Path]]:
+    """Fail the session when a file under records/ or docs/ changed during it.
+
+    A file a test left changed is reported again here, at the end of the session.
+    """
+    with records_kept(TESTS.parent, during="the test session") as folders:
+        yield folders
 
 
 @pytest.fixture(autouse=True)

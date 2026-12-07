@@ -199,3 +199,19 @@ Approved by the user on 2026-12-07 (L-64):
   commits it asked for to the remote.
 - After adding or changing a backlog item or the work plan at the user's request, commit
   those files and push (L-65). Any other push stays on request only.
+
+Approved by the user on 2026-12-07, for light-lane wave 9 (L-66): keep-tests-off-real-records,
+fix-kernel-test-timeouts and print-retro-figures:
+
+- The Lead makes, commits and closes each fix in plan order, as the light lane says
+  (`change-lifecycle`); each commit message names L-66 and ends with a `Decisions made for
+  you:` list, `none` when empty. No spending cap.
+- Each commit is pushed to the remote as it lands, the closing records commit included.
+- B-137's fix may add to the full gate's time whatever makes the kernel tests reliable;
+  the Lead reports the growth (median of 3 runs) at the end.
+- After the third commit the Lead runs one `harvest`, then the grooming that falls due up
+  to its plan brief, which reports the three fixes' cost and time against their estimates
+  (`work --item` for B-140, B-137 and B-141), and stops: the plan brief is the user's.
+- A question that arises later takes the Lead's recommendation when it is reversible and
+  inside these three fixes, and is listed under `Decisions made for you`; any other stops
+  the run as an escalation does.

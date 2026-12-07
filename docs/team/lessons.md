@@ -644,3 +644,12 @@ Format, checked by `tests/records/unit/test_team_docs.py`:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting a change: a backlog or plan edit the user asks for is committed and pushed)
   - core: `docs/team/roster.md` (Standing authorizations: commit and push a requested backlog or plan edit)
   - adapter: `CLAUDE.md` (Workflow, Backlog: a requested edit is committed and pushed); on a new project: the project instructions' backlog rule says a requested backlog or plan edit is committed and pushed in the same turn
+
+## L-66 Run light-lane wave 9 unattended, pushing each commit, up to a grooming's plan brief
+- kind: user-correction
+- status: applied
+- since: 2026-12-07, the INTAKE of keep-tests-off-real-records
+- evidence: the user: "run wave 9 by yourself"; in one interview before the first fix the user chose: the Lead makes and commits the three light-lane fixes keep-tests-off-real-records (B-140), fix-kernel-test-timeouts (B-137) and print-retro-figures (B-141) in plan order, with no spending cap, then runs the grooming that falls due (no planned change left) up to its plan brief, which stays the user's; each commit is pushed as it lands, although a light-lane commit is not an acceptance (L-64); B-137's fix may cost the full gate any time that makes the kernel tests reliable, reported at the end; the three are estimated at $10-22 and 60-120 min; to reproduce on a new project: as L-62, and settle in the first interview whether the run pushes and how much gate time a fix may cost; measure at R-10: cost and time against the estimates, questions that arose later and were decided by the Lead, the gate time B-137 added, and decisions the user reverses
+- outside skills: authority: the user's standing authorization for this one unattended run, which the roster records
+- applied in:
+  - core: `docs/team/roster.md` (Standing authorizations, the entry for wave 9)

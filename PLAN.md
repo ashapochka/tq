@@ -6,7 +6,7 @@ at publish-on-github's CLOSE.
 
 ## At a glance
 
-- **In progress:** none. **Next:** keep-tests-off-real-records (wave 9).
+- **In progress:** keep-tests-off-real-records (wave 9, unattended under L-66). **Next:** fix-kernel-test-timeouts.
 - **To do:** 3 changes, $10-22 and 60-120 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 6 items (B-115, B-116, B-120, B-129, B-132, B-134), each until its own condition (see Parked).
@@ -104,7 +104,7 @@ Three small tooling fixes, each in the light lane (`change-lifecycle`): B-140's 
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 44 | keep-tests-off-real-records | B-140 | next | small | 3-6 | 20-40 | A guard that fails a test which changes a file under the run records, so no test writes the real records again |
+| 44 | keep-tests-off-real-records | B-140 | in progress (2026-12-07) | small | 3-6 | 20-40 | A guard that fails a test which changes a file under the run records, so no test writes the real records again |
 | 45 | fix-kernel-test-timeouts | B-137 | planned | small | 3-7 | 15-30 | The notebook-kernel tests no longer time out under the full gate's load; the kernel tests' time rechecked |
 | 46 | print-retro-figures | B-141 | planned | small | 4-9 | 25-50 | `suite_times.py tests` prints the sums by layer and the kernel tests' sum, and `measures` the Lead's calls and cost per phase per change |
 
