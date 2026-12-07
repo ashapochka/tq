@@ -2,15 +2,15 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-07,
-at the CLOSE of move-team-scripts.
+at the grooming after retro R-09.
 
 ## At a glance
 
-- **Next:** publish-on-github (wave 8); retro R-09 is due first (8 archives not covered) and ends with a grooming.
-- **To do:** 1 change, $8-18 and 30-60 minutes from G1 to G2, PROPOSE not included.
+- **Next:** publish-on-github (wave 8).
+- **To do:** 4 changes, $18-40 and 90-180 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 6 items (B-115, B-116, B-120, B-129, B-132, B-134), each until its own condition (see Parked).
-- **Watch:** the Lead's share has a target now, at most 50% (70% at R-08, B-128; 61% at delegate-lead-drafting, its first change with the drafter). The
+- **Watch:** the Lead's share has a target, at most 50% (64% at R-09, from 68% in the window before; B-141 measures it by phase for B-129's check at R-10). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
   split-test-sets added `run_gates.py --changed`: a narrowed run takes about 25 s for product
@@ -98,6 +98,16 @@ repository is published after the core is separated, so the published tree shows
 | 43 | move-team-scripts | B-139 | done (2026-12-07, 080cfce) | large | 34-60 | 90-180 | The clean-core scripts and their tests to `scripts/team/` and `tests/team/` (both `team core`), a second import root with one bootstrap, the core cut from the adapter (defect parser, command kinds from the profile, locations from map keys), and QS-15's checks over the code (ADR-39); carries B-139's three points from move-team-records |
 | 36 | publish-on-github | B-113 | next | medium | 8-18 | 30-60 | A pre-publication check, the repository on GitHub (each outward step on the user's go-ahead), and the folder renamed to `tq` with the session folder moved |
 
+## Wave 9: light lane
+
+Three small tooling fixes, each in the light lane (`change-lifecycle`): B-140's and B-137's triggers fired during move-team-scripts, and B-141 must be done before retro R-10. They follow publish-on-github, which the user asked for first.
+
+| # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|
+| 44 | keep-tests-off-real-records | B-140 | planned | small | 3-6 | 20-40 | A guard that fails a test which changes a file under the run records, so no test writes the real records again |
+| 45 | fix-kernel-test-timeouts | B-137 | planned | small | 3-7 | 15-30 | The notebook-kernel tests no longer time out under the full gate's load; the kernel tests' time rechecked |
+| 46 | print-retro-figures | B-141 | planned | small | 4-9 | 25-50 | `suite_times.py tests` prints the sums by layer and the kernel tests' sum, and `measures` the Lead's calls and cost per phase per change |
+
 ## Parked
 
 | Item | What it is | Comes back when |
@@ -111,14 +121,14 @@ repository is published after the core is separated, so the published tree shows
 
 ## Not yet placed
 
-- B-137: two notebook-kernel tests fail under the full gate's load (small, $3-7, 15-30 min; added at split-test-sets' VERIFY).
-- B-140: keep tests from writing the real run records (small, $3-6, 20-40 min; added at move-team-records' G2 amendment).
-- B-141: print the retro's figures from the scripts, the suite's sums and the Lead's cost per phase (small, $4-9, 25-50 min; added at retro R-09).
+None.
 
 ## Changes to this plan
 
 The latest first. Earlier entries, from 2026-11-27 on, are in the versions of this file at
 commits d68597a, 76bd701 and 3a4335d (`git show 3a4335d:PLAN.md`).
+
+- 2026-12-07, grooming after retro R-09 (the user approved): B-140, B-137 and B-141 placed as light-lane wave 9 (rows 44 to 46) after publish-on-github, which stays next; the user accepted the kernel tests' growth of about 5 s (14.8 s at R-08, about 20 s on rerun; ADR-33, RK-29), rechecked at R-10; the UX reviewer stays on opus / medium (the user: the down step would put it below opus); nothing dropped, merged or parked.
 
 - 2026-12-07, CLOSE of move-team-scripts: done (080cfce, $30.84, 67 min, under its estimate of $34-60 and 90-180); publish-on-github next; no backlog item added; B-140's trigger fired (the change touched scripts that write run records: agent_costs.py, suite_times.py), so it goes to the grooming after retro R-09, which is due (8 archives).
 

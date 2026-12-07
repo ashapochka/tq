@@ -26,7 +26,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-137 Two notebook-kernel tests fail under the full gate's load
 - kind: tooling
-- trigger: the next gate run that fails in `tests/team/unit/test_run_notebooks_kernel.py` with "Kernel didn't respond in 60 seconds", or the next change to `scripts/team/run_notebooks.py` or its tests, whichever comes first
+- trigger: the change fix-kernel-test-timeouts (wave 9 of the grooming plan of 2026-12-07), or the next gate run that fails in `tests/team/unit/test_run_notebooks_kernel.py` with "Kernel didn't respond in 60 seconds", or the next change to `scripts/team/run_notebooks.py` or its tests, whichever comes first
 - estimate: small, $3-7, 15-30 min; find why the kernel start waits past nbclient's 60 s under the parallel suite (worker count, a startup timeout the test can set, or one kernel start shared by the module's tests), then fix it in the test or the runner by lane; a test that fails at random is fixed, never rerun (RK-17)
 - origin: split-test-sets, BUILD and VERIFY (the Lead's finding L-F01, minor), 2026-12-05
 - why: `test_a_font_cache_line_with_another_line_in_one_write_names_the_other_line` and `test_the_kernel_runs_the_interpreter_of_the_runner` failed once each in two of about eight gate runs on 2026-12-05 (one run took 102 s against about 47 s), with "Kernel didn't respond in 60 seconds"; they pass alone; the fix belongs to the notebook runner's tests, outside this change; on 2026-12-05 during move-team-scripts, `tests/team/unit/test_run_notebooks_stderr.py::test_a_stderr_output_is_named_with_its_first_line` failed once under the parallel `--changed` gate and passed alone and on rerun, and `tests/team/unit/test_run_notebooks_passing.py` did the same in the group 3 full gate
@@ -42,7 +42,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-140 Keep tests from writing the real run records
 - kind: tooling
-- trigger: the next change that touches a script writing a run record, or the next retro, whichever comes first
+- trigger: the change keep-tests-off-real-records (wave 9 of the grooming plan of 2026-12-07), or the next change that touches a script writing a run record, or the next retro, whichever comes first
 - estimate: small, $3-6, 20-40 min
 - origin: move-team-records, G2 amendment, 2026-12-05
 - why: during a devops run two tests of `scripts/suite_times.py` wrote their samples over the real `records/team/test-times.csv` and `qa-times.csv`, because an intermediate code version bypassed the helper the tests replace (`records.default_records`); the lane fingerprint caught it; a guard (for example a session fixture that fails a test which changes a file under `records/` or `docs/`, or `TEAM_RECORDS` set for every tooling test) would catch it at the test
@@ -50,7 +50,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-141 Print the retro's figures from the scripts: the suite's sums and the Lead's cost per phase
 - kind: tooling
-- trigger: before retro R-10, or the next change to `scripts/suite_times.py` or the agent costs script's `measures`, whichever comes first
+- trigger: the change print-retro-figures (wave 9 of the grooming plan of 2026-12-07), or before retro R-10, or the next change to `scripts/suite_times.py` or the agent costs script's `measures`, whichever comes first
 - estimate: small, $4-9, 25-50 min
 - origin: retro R-09, outlier review (B-124), 2026-12-07
 - why: at R-09 the Lead's share was 64% (target at most 50%) and nothing shows which phase of a change (PROPOSE, BUILD, VERIFY, G2, CLOSE, rituals) holds the Lead's calls, so neither the retro nor B-129's comeback (ADR-35 rule 4 a, checked at R-10) can tell where to cut; and the gathering drafter could not sum the test times record by layer or the kernel tests (its lane runs no python or awk), so the Lead did; `suite_times.py tests` prints the sum by layer and the kernel tests' sum (map: kernel tests) after it writes the record, and `measures` gives the Lead's calls and cost per phase per change, from the lifecycle's notices or the gate times in the session
