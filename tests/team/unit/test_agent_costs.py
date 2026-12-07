@@ -693,17 +693,54 @@ def test_measures_prints_the_table_for_the_home_s_transcripts(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     lead_session(tmp_path)
-    assert script.main(["measures", "--repo", str(REPO), "--home", str(tmp_path)]) == 0
+    base = ["measures", "--repo", str(REPO), "--home", str(tmp_path), *profile_option(tmp_path)]
+    assert script.main([*base, "--prices", str(prices_file(tmp_path))]) == 0
     out = capsys.readouterr().out
     assert "| abcdef12 | 2026-12-01 10:00 | 2 | 50 | 0 | 0.0 | 0.0 | 0 | 0.0 | 0 |" in out
     assert "Total: 1 sessions, 2 calls, 50% read or search" in out
+
+
+def test_measures_prints_the_phase_table_after_the_sessions_table(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    lead_session(tmp_path)
+    base = ["measures", "--repo", str(REPO), "--home", str(tmp_path), *profile_option(tmp_path)]
+    assert script.main([*base, "--prices", str(prices_file(tmp_path))]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    total = next(i for i, line in enumerate(lines) if line.startswith("Total: 1 sessions"))
+    assert lines[total + 1] == ""
+    assert lines[total + 2].startswith("Lead calls and cost per phase")
+    assert "| adhoc | rituals | 2 |" in "\n".join(lines[total + 2 :])
+
+
+def test_measures_carries_one_phase_state_across_the_sessions(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def bash_line(call_id: str, at: str, command: str) -> dict[str, object]:
+        block = {"type": "tool_use", "id": call_id, "name": "Bash", "input": {"command": command}}
+        return {
+            "type": "assistant",
+            "timestamp": stamp("2026-12-01", at),
+            "message": {"content": [block]},
+        }
+
+    notice = "uv run python scripts/team/anything.py send --title 'G2: alpha' --text y"
+    add_session(tmp_path, "aaaaaa111111", [bash_line("c1", "10:00:00", notice)])
+    after = bash_line("c3", "11:00:01", "ls")
+    add_session(tmp_path, "bbbbbb222222", [bash_line("c2", "11:00:00", "git commit -m x"), after])
+    base = ["measures", "--repo", str(REPO), "--home", str(tmp_path), *profile_option(tmp_path)]
+    assert script.main([*base, "--prices", str(prices_file(tmp_path))]) == 0
+    assert "| alpha | CLOSE | 1 |" in capsys.readouterr().out
 
 
 def test_measures_session_and_since_narrow_the_table(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     lead_session(tmp_path)
-    base = ["measures", "--repo", str(REPO), "--home", str(tmp_path)]
+    base = [
+        "measures", "--repo", str(REPO), "--home", str(tmp_path),
+        "--prices", str(prices_file(tmp_path)), *profile_option(tmp_path),
+    ]  # fmt: skip
     assert script.main([*base, "--session", "other"]) == 0
     assert capsys.readouterr().out.strip() == "No Lead session in the window."
     assert script.main([*base, "--since", "2026-12-02"]) == 0
@@ -713,8 +750,26 @@ def test_measures_session_and_since_narrow_the_table(
 def test_measures_without_a_transcript_folder_says_so_and_exits_0(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    assert script.main(["measures", "--repo", str(REPO), "--home", str(tmp_path)]) == 0
+    base = ["measures", "--repo", str(REPO), "--home", str(tmp_path), *profile_option(tmp_path)]
+    assert script.main([*base, "--prices", str(prices_file(tmp_path))]) == 0
     assert capsys.readouterr().out.strip() == "No Lead session in the window."
+
+
+def test_measures_with_a_missing_prices_file_exits_3(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    base = ["measures", "--repo", str(REPO), "--home", str(tmp_path), *profile_option(tmp_path)]
+    assert script.main([*base, "--prices", str(tmp_path / "none.json")]) == 3
+    assert capsys.readouterr().out.startswith("cannot read the prices: ")
+
+
+def test_measures_with_a_missing_profile_exits_3(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    base = ["measures", "--repo", str(REPO), "--home", str(tmp_path)]
+    base += ["--prices", str(prices_file(tmp_path)), "--profile", str(tmp_path / "none.md")]
+    assert script.main(base) == 3
+    assert capsys.readouterr().out.startswith("cannot read the profile: ")
 
 
 def test_bad_arguments_exit_with_2() -> None:

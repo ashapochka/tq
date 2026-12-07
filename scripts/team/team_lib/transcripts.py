@@ -64,7 +64,8 @@ def change_of(description: str) -> str:
     return match.group(1) if match else "adhoc"
 
 
-def _usage(record: dict[str, Any]) -> MessageUsage:
+def message_usage(record: dict[str, Any]) -> MessageUsage:
+    """Return the usage of an assistant record; raise KeyError or TypeError if it has none."""
     usage = record["message"]["usage"]
     split = usage.get("cache_creation")
     if split is None:  # older records give only the total, at the default 5-minute TTL
@@ -140,7 +141,7 @@ def read_run(path: Path, run_id: str, agent: str, change: str, repo: Path) -> Ru
             record = json.loads(line)
             if record.get("type") != "assistant" or record["message"]["model"].startswith("<"):
                 continue
-            usage = _usage(record)
+            usage = message_usage(record)
         except (ValueError, KeyError, TypeError, AttributeError):
             skipped += 1
             continue

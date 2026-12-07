@@ -89,6 +89,14 @@ def test_a_labelled_line_naming_no_script_warns_like_a_missing_one(
     )
 
 
+def test_the_caller_names_the_warning(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    path = profile_without(tmp_path, "review diff")
+    harvest.read_rules(path, caller="measures")
+    err = capsys.readouterr().err
+    assert err.startswith(f"measures: warning: {path} has no Scripts line labelled")
+    assert "harvest: warning" not in err
+
+
 def test_an_unreadable_profile_ends_the_harvest_with_the_read_failure(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

@@ -5,7 +5,8 @@ Read by ``agent_costs.py measures`` from the session transcripts of Claude Code
 lines). The transcript format is internal to Claude Code: a line that is not a JSON
 object or has no readable ISO timestamp is skipped, and an unreadable file has no lines.
 The definitions are those of the design of ``delegate-lead-drafting`` (D6); reading one
-line and following background work are in ``lead_work``.
+line and following background work are in ``lead_work``. The phase table's markers come
+from the profile's command kinds (``kinds``), passed in as rules; see ``lead_phases``.
 """
 
 import json
@@ -13,6 +14,8 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
+from team_lib.kinds import Rules
+from team_lib.lead_phases import PhaseState, format_phase_table, merge, phase_rows
 from team_lib.lead_work import (
     Background,
     Line,
@@ -28,6 +31,7 @@ from team_lib.lead_work import (
     run_end,
     tool_calls,
 )
+from team_lib.pricing import ModelPrice
 
 WAIT_SECONDS = 120
 SILENT_SECONDS = 300
@@ -103,8 +107,10 @@ def measure_session(session_id: str, lines: list[Line]) -> SessionMeasures | Non
     )
 
 
-def select_sessions(project: Path, since: str | None, session: str | None) -> list[SessionMeasures]:
-    """Measure the Lead sessions of a transcript folder, oldest first, in the window."""
+def _read_window(
+    project: Path, since: str | None, session: str | None
+) -> list[tuple[SessionMeasures, list[Line]]]:
+    """Read the Lead sessions of a transcript folder in the window, oldest first, with lines."""
     rows = []
     for path in sorted(project.glob("*.jsonl")):
         if session is not None and path.stem != session:
@@ -117,8 +123,13 @@ def select_sessions(project: Path, since: str | None, session: str | None) -> li
             continue
         measures = measure_session(path.stem, lines)
         if measures is not None:
-            rows.append(measures)
-    return sorted(rows, key=lambda row: row.start)
+            rows.append((measures, lines))
+    return sorted(rows, key=lambda row: row[0].start)
+
+
+def select_sessions(project: Path, since: str | None, session: str | None) -> list[SessionMeasures]:
+    """Measure the Lead sessions of a transcript folder, oldest first, in the window."""
+    return [measures for measures, _ in _read_window(project, since, session)]
 
 
 def share(reads: int, calls: int) -> int:
@@ -159,8 +170,21 @@ def format_table(rows: list[SessionMeasures]) -> str:
     return "\n".join(out)
 
 
-def print_report(project: Path, since: str | None, session: str | None) -> int:
-    """Print the table for the window, or say there is no session; always return 0."""
-    rows = select_sessions(project, since, session)
-    print(format_table(rows) if rows else NONE_FOUND)
+def print_report(
+    project: Path,
+    since: str | None,
+    session: str | None,
+    prices: dict[str, ModelPrice],
+    rules: Rules,
+) -> int:
+    """Print the tables for the window, or say there is no session; always return 0."""
+    found = _read_window(project, since, session)
+    if not found:
+        print(NONE_FOUND)
+        return 0
+    print(format_table([measures for measures, _ in found]))
+    state = PhaseState()  # one state for all sessions, oldest first
+    phases = [row for _, lines in found for row in phase_rows(lines, prices, rules, state)]
+    print()
+    print(format_phase_table(merge(phases)))
     return 0

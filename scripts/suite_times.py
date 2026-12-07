@@ -5,7 +5,8 @@ Usage: ``uv run python scripts/suite_times.py {tests,qa} [--out FILE]``
 ``tests`` runs the whole test suite once, serially, and writes ``test-times.csv``
 (one row per test, the slowest first). ``qa`` installs ``tq`` into a throwaway place, runs
 each QA scenario alone and writes ``qa-times.csv`` (one row per scenario). Both files go
-to the run records folder, unless ``--out`` names another.
+to the run records folder, unless ``--out`` names another. After writing, ``tests`` prints the
+seconds by layer and the sum of the kernel tests (the files of STRUCTURE.md's ``kernel tests`` key).
 
 Exit status: 0 the times were written; 1 the test run failed (nothing is written);
 2 a usage error; 3 a file could not be read or written.
@@ -26,12 +27,13 @@ from qa_lib.files import install_tq, load_scenarios
 from qa_lib.locations import SandboxError
 from qa_lib.model import ScenarioError
 from qa_lib.runner import run_scenarios
-from team_lib import records
+from team_lib import records, repo_map
 from team_lib.csvfile import Row, write_rows
 
 REPO = Path(__file__).resolve().parents[1]
 TEST_HEADER = ["test", "layer", "area", "seconds"]
 QA_HEADER = ["id", "title", "areas", "seconds", "outcome"]
+KERNEL_TESTS_KEY = "kernel tests"  # the key of STRUCTURE.md that lists the kernel's test files
 PYTEST_TIMEOUT_SECONDS = 1800
 QA_SCENARIO_TIMEOUT_SECONDS = 60
 DURATION_LINE = re.compile(r"^(\d+(?:\.\d+)?)s (?:setup|call|teardown)\s+(\S.*?)\s*$", re.MULTILINE)
@@ -70,7 +72,32 @@ def test_rows(durations: dict[str, float]) -> list[Row]:
     ]
 
 
-def _time_tests(out: Path) -> int:
+def layer_sums(rows: list[Row]) -> dict[str, float]:
+    """Return the seconds of the rows added up per layer, the layers in name order."""
+    sums: dict[str, float] = defaultdict(float)
+    for row in rows:
+        sums[row["layer"]] += float(row["seconds"])
+    return dict(sorted(sums.items()))
+
+
+def kernel_sum(rows: list[Row], files: tuple[str, ...]) -> float:
+    """Return the seconds of the tests that are in one of the named test files."""
+    return sum(float(row["seconds"]) for row in rows if row["test"].split("::")[0] in files)
+
+
+def _print_sums(rows: list[Row], kernel_files: tuple[str, ...]) -> None:
+    layers = ", ".join(f"{layer} {seconds:.1f} s" for layer, seconds in layer_sums(rows).items())
+    print(f"by layer: {layers}")
+    if not kernel_files:
+        print(f'{KERNEL_TESTS_KEY}: the map key "{KERNEL_TESTS_KEY}" names no file')
+        return
+    with_rows = {row["test"].split("::")[0] for row in rows}
+    counted = sum(1 for name in kernel_files if name in with_rows)
+    noun = "file" if counted == 1 else "files"
+    print(f"{KERNEL_TESTS_KEY}: {kernel_sum(rows, kernel_files):.1f} s in {counted} {noun}")
+
+
+def _time_tests(out: Path, kernel_files: tuple[str, ...]) -> int:
     command = [
         sys.executable, "-m", "pytest", "--durations=0", "--durations-min=0", "-n", "0",
         "--no-cov", "-q", "-p", "no:cacheprovider",
@@ -91,7 +118,10 @@ def _time_tests(out: Path) -> int:
         print("the test run gave no durations; nothing was written")
         return 1
     rows = test_rows(durations)
-    return _write(out, TEST_HEADER, rows, time.monotonic() - started)
+    status = _write(out, TEST_HEADER, rows, time.monotonic() - started)
+    if status == 0:
+        _print_sums(rows, kernel_files)
+    return status
 
 
 def _time_qa(out: Path) -> int:
@@ -141,6 +171,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("what", choices=["tests", "qa"])
     try:
         home = records.map_path(records.RUN_RECORDS_KEY)
+        keys = repo_map.read_keys(records.repository() / "STRUCTURE.md")
     except ValueError as error:
         parser.error(str(error))
     parser.add_argument(
@@ -150,7 +181,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     if args.what == "tests":
-        return _time_tests(args.out or records.default_records() / "test-times.csv")
+        kernel_files = tuple(keys.get(KERNEL_TESTS_KEY, ()))
+        return _time_tests(args.out or records.default_records() / "test-times.csv", kernel_files)
     return _time_qa(args.out or records.default_records() / "qa-times.csv")
 
 

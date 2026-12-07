@@ -26,14 +26,16 @@ Rituals), or when the user asks.
    possible escape, quoted, from the `acceptance.md` of each change since the last retro
    (step 2), the KPI and
    outlier tables, the kernel tests' sum (below), the skill line counts (step 5), and each
-   due trial's measure from the session transcripts (step 4) and the `measures` table. You read the notebook's charts
+   due trial's measure from the session transcripts (step 4) and both tables of `measures` (the sessions, and the Lead's calls and cost per phase). You read the notebook's charts
    and judge the figures. The commands: `report --since <date of last retro>` and `work --since <same date>` of the
    agent costs script (profile: Scripts). Then `measures --since <date of last retro>`
    for the trials' transcript measures: the Lead's waits, silent stretches and stale
-   timers, and its calls and read share.
+   timers, and its calls and read share; its second table, the Lead's calls and cost per
+   phase of each change, shows where the Lead's share goes.
    Ledger dates are UTC days; a run is dated by its last response. The agent reads the records your refresh wrote (ADR-33). You read the notebook's charts for the steps below; step 6
-   commits what this step wrote. The agent sums the kernel tests' rows in the test times record (map: kernel tests, suite times): a
-   growth of more than 5 s over the sum in the last retro-log entry goes to the user
+   commits what this step wrote. The suite times script's `tests` prints the seconds by layer and the kernel tests' sum (map: kernel tests) after it writes its record; give the agent those lines; it returns them with the kernel tests' sum of the last
+   retro-log entry (map: retro log) and the growth between the two. A growth of more than
+   5 s goes to the user
    (ADR-33, RK-29); without an earlier sum, the baseline is RK-29's (27.0 s at
    notebook-analytics).
 2. From step 1's figures, per agent: runs, cost, cost per run, findings accepted,

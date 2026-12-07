@@ -7,71 +7,26 @@ string or carrying a ``tool_result`` list, and task notifications that contain
 """
 
 import json
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
 
 from team_lib import lead_measures
 from team_lib.lead_measures import SessionMeasures
-
-START = datetime(2026, 12, 1, 10, 0, 0, tzinfo=UTC)
-
-Line = dict[str, object]
-
-
-def ts(sec: float, base: datetime = START) -> str:
-    return (base + timedelta(seconds=sec)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
-
-
-def use(call_id: str, name: str, **tool_input: object) -> dict[str, object]:
-    return {"type": "tool_use", "id": call_id, "name": name, "input": tool_input}
-
-
-def asst(sec: float, *blocks: dict[str, object], base: datetime = START) -> Line:
-    return {
-        "type": "assistant",
-        "timestamp": ts(sec, base),
-        "message": {"role": "assistant", "content": list(blocks)},
-    }
-
-
-def said(sec: float) -> Line:
-    return asst(sec, {"type": "text", "text": "words"})
-
-
-def typed(sec: float) -> Line:
-    return {
-        "type": "user",
-        "timestamp": ts(sec),
-        "message": {"role": "user", "content": "a message from the user"},
-    }
-
-
-def result(sec: float, call_id: str, text: str) -> Line:
-    block = {"type": "tool_result", "tool_use_id": call_id, "content": text}
-    return {
-        "type": "user",
-        "timestamp": ts(sec),
-        "message": {"role": "user", "content": [block]},
-    }
-
-
-def notified(sec: float, call_id: str) -> Line:
-    return {
-        "type": "queue-operation",
-        "timestamp": ts(sec),
-        "content": f"<task-notification><tool-use-id>{call_id}</tool-use-id></task-notification>",
-    }
-
-
-def agent_start(sec: float, call_id: str = "A1") -> list[Line]:
-    return [asst(sec, use(call_id, "Agent", prompt="x")), result(sec + 1, call_id, "agentId: ag1")]
-
-
-def bash_start(sec: float, command: str, call_id: str = "B1", task: str = "bt1") -> list[Line]:
-    call = use(call_id, "Bash", command=command, run_in_background=True)
-    return [asst(sec, call), result(sec + 1, call_id, f"started with ID: {task}")]
+from team_support.lead_lines import (
+    START,
+    Line,
+    agent_start,
+    asst,
+    bash_start,
+    notified,
+    result,
+    said,
+    ts,
+    typed,
+    use,
+)
 
 
 def measure(*lines: Line) -> SessionMeasures:
@@ -454,7 +409,7 @@ def test_a_report_prints_the_table_and_returns_0(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     write(tmp_path, "abcdef123456", [asst(0, use("c1", "Read"), use("c2", "Edit"))])
-    assert lead_measures.print_report(tmp_path, None, None) == 0
+    assert lead_measures.print_report(tmp_path, None, None, {}, ()) == 0
     out = capsys.readouterr().out
     assert out.splitlines()[0] == HEADER
     assert "| abcdef12 | 2026-12-01 10:00 | 2 | 50 | 0 | 0.0 | 0.0 | 0 | 0.0 | 0 |" in out
@@ -473,5 +428,5 @@ def test_a_report_with_no_session_says_so_and_returns_0(
         session = "nope"
     else:
         folder = tmp_path / "none"
-    assert lead_measures.print_report(folder, since, session) == 0
+    assert lead_measures.print_report(folder, since, session, {}, ()) == 0
     assert capsys.readouterr().out.strip() == "No Lead session in the window."

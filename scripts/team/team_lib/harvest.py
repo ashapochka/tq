@@ -35,11 +35,11 @@ class HarvestFiles:
 DEFECTS_HEADER = ["id", "severity", "status", "escaped"]
 
 
-def read_rules(profile: Path) -> kinds.Rules:
+def read_rules(profile: Path, caller: str = "harvest") -> kinds.Rules:
     """Build the command-kind rules from the profile's Scripts section.
 
-    A label the profile lacks is warned about once on standard error and leaves the kinds it
-    serves unmatched; the harvest goes on.
+    A label the profile lacks is warned about once on standard error, as ``caller``,
+    and leaves the kinds it serves unmatched; the harvest goes on.
 
     Raises:
         OSError: the profile cannot be read.
@@ -49,7 +49,7 @@ def read_rules(profile: Path) -> kinds.Rules:
     for label in kinds.missing_labels(names):
         served = ", ".join(kinds.SCRIPT_LABELS[label])
         print(
-            f"harvest: warning: {profile} has no Scripts line labelled '{label}' "
+            f"{caller}: warning: {profile} has no Scripts line labelled '{label}' "
             f"that names a script; its calls ({served}) get no kind",
             file=sys.stderr,
         )

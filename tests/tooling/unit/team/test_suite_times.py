@@ -17,7 +17,7 @@ from qa_lib.locations import SandboxError
 from qa_lib.model import ScenarioError
 from qa_lib.runner import Result
 from support.qa_fakes import scenario
-from team_lib import records
+from team_lib import records, repo_map
 
 DURATIONS = """\
 ============================= slowest durations =============================
@@ -160,13 +160,155 @@ def test_main_tests_writes_the_times_and_reports_them(
         "tests/tooling/unit/team/test_b.py::test_param[1-2]",
     ]
     assert re.fullmatch(
-        rf"wrote 3 rows to {re.escape(str(out))} \(\d+(\.\d+)? s in all\)\n",
+        rf"wrote 3 rows to {re.escape(str(out))} \(\d+(\.\d+)? s in all\)\n"
+        r"by layer: (\w+ \d+\.\d s(, )?)+\n"
+        r"kernel tests: \d+\.\d s in \d+ files?\n",
         capsys.readouterr().out,
     )
     (command,) = commands
     assert command[1:3] == ["-m", "pytest"]
     for option in ("--durations=0", "--durations-min=0", "--no-cov", "-q"):
         assert option in command
+
+
+def sample(test: str, layer: str, seconds: str) -> dict[str, str]:
+    return {"test": test, "layer": layer, "area": "x", "seconds": seconds}
+
+
+KERNEL_ROWS = [
+    sample("tests/a/unit/test_k.py::test_x", "unit", "1.250"),
+    sample("tests/a/unit/test_k.py::test_p[1-2]", "unit", "0.500"),
+    sample("tests/a/unit/test_o.py::test_y", "unit", "9.000"),
+    sample("tests/a/e2e/test_k2.py::test_z", "e2e", "2.000"),
+    sample("tests/a/features/test_f.py::test_f", "features", "3.000"),
+]
+
+
+def test_layer_sums_adds_the_seconds_per_layer_with_sorted_keys() -> None:
+    sums = suite_times.layer_sums(KERNEL_ROWS)
+    assert list(sums) == ["e2e", "features", "unit"]
+    assert sums == {
+        "e2e": pytest.approx(2.0),
+        "features": pytest.approx(3.0),
+        "unit": pytest.approx(10.75),
+    }
+
+
+def test_kernel_sum_adds_only_the_rows_of_the_named_files() -> None:
+    files = ("tests/a/unit/test_k.py", "tests/a/e2e/test_k2.py")
+    assert suite_times.kernel_sum(KERNEL_ROWS, files) == pytest.approx(3.75)
+    assert suite_times.kernel_sum(KERNEL_ROWS, ()) == 0
+
+
+def test_the_kernel_tests_key_is_the_map_key() -> None:
+    assert suite_times.KERNEL_TESTS_KEY == "kernel tests"
+
+
+def fake_kernel(monkeypatch: pytest.MonkeyPatch, files: list[str]) -> None:
+    real = repo_map.read_keys
+
+    def read_keys(*args: Any, **kwargs: Any) -> dict[str, tuple[str, ...]]:
+        return {**real(*args, **kwargs), "kernel tests": tuple(files)}
+
+    monkeypatch.setattr(repo_map, "read_keys", read_keys)
+
+
+def test_main_tests_prints_the_layer_sums_and_the_kernel_sum_after_the_wrote_line(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fake_pytest(monkeypatch, DURATIONS)
+    fake_kernel(monkeypatch, ["tests/shared/unit/test_a.py", "tests/tooling/unit/team/test_b.py"])
+    out = tmp_path / "t.csv"
+    assert suite_times.main(["tests", "--out", str(out)]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0].startswith("wrote 3 rows to ")
+    assert lines[1:] == ["by layer: e2e 2.5 s, unit 0.6 s", "kernel tests: 0.6 s in 2 files"]
+
+
+def test_one_kernel_file_is_named_in_the_singular(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fake_pytest(monkeypatch, DURATIONS)
+    fake_kernel(monkeypatch, ["tests/product/e2e/test_cli.py"])
+    assert suite_times.main(["tests", "--out", str(tmp_path / "t.csv")]) == 0
+    assert capsys.readouterr().out.splitlines()[-1] == "kernel tests: 2.5 s in 1 file"
+
+
+def test_a_write_failure_prints_no_sums(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fake_pytest(monkeypatch, DURATIONS)
+    fake_kernel(monkeypatch, ["tests/product/e2e/test_cli.py"])
+    assert suite_times.main(["tests", "--out", str(tmp_path)]) == 3
+    captured = capsys.readouterr()
+    assert "by layer" not in captured.out + captured.err
+    assert "kernel tests" not in captured.out + captured.err
+
+
+def test_a_failing_run_prints_no_sums(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fake_pytest(monkeypatch, DURATIONS, code=2)
+    fake_kernel(monkeypatch, ["tests/product/e2e/test_cli.py"])
+    assert suite_times.main(["tests", "--out", str(tmp_path / "t.csv")]) == 1
+    captured = capsys.readouterr()
+    assert "by layer" not in captured.out + captured.err
+
+
+def test_a_broken_map_while_reading_the_kernel_key_ends_in_a_parser_error(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def broken(*args: object, **kwargs: object) -> dict[str, list[str]]:
+        raise ValueError("STRUCTURE.md: broken key")
+
+    monkeypatch.setattr(repo_map, "read_keys", broken)
+    monkeypatch.setattr("sys.argv", ["scripts/suite_times.py"])
+    with pytest.raises(SystemExit) as exited:
+        suite_times.main(["tests"])
+    assert exited.value.code == 2
+    err = capsys.readouterr().err
+    assert err.splitlines()[-1] == "suite_times.py: error: STRUCTURE.md: broken key"
+    assert "Traceback" not in err
+
+
+def test_a_broken_map_on_the_second_read_still_ends_in_a_parser_error(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    real = repo_map.read_keys
+    calls: list[int] = []
+
+    def second_fails(*args: Any, **kwargs: Any) -> dict[str, tuple[str, ...]]:
+        calls.append(1)
+        if len(calls) == 2:
+            raise ValueError("STRUCTURE.md: broken kernel key")
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(repo_map, "read_keys", second_fails)
+    monkeypatch.setattr("sys.argv", ["scripts/suite_times.py"])
+    with pytest.raises(SystemExit) as exited:
+        suite_times.main(["tests"])
+    assert exited.value.code == 2
+    assert "Traceback" not in capsys.readouterr().err
+
+
+def test_an_empty_kernel_key_says_it_names_no_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fake_pytest(monkeypatch, DURATIONS)
+    fake_kernel(monkeypatch, [])
+    assert suite_times.main(["tests", "--out", str(tmp_path / "t.csv")]) == 0
+    assert capsys.readouterr().out.splitlines()[-1] == (
+        'kernel tests: the map key "kernel tests" names no file'
+    )
+
+
+def test_a_named_file_without_rows_is_not_counted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fake_pytest(monkeypatch, DURATIONS)
+    fake_kernel(monkeypatch, ["tests/product/e2e/test_cli.py", "tests/none/test_missing.py"])
+    assert suite_times.main(["tests", "--out", str(tmp_path / "t.csv")]) == 0
+    assert capsys.readouterr().out.splitlines()[-1] == "kernel tests: 2.5 s in 1 file"
 
 
 def test_main_tests_runs_the_suite_serially(

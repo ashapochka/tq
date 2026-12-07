@@ -1,31 +1,28 @@
 """Track what the agent team costs, from the usage Claude Code records.
 
-``harvest`` reads this repository's run transcripts (``~/.claude/projects/...``),
-prices every API response with ``prices.json`` and merges one row per
-run and model into the cost ledger ``agent-runs.csv``. Harvest at every acceptance
-report: Claude Code deletes old transcripts, the ledger keeps them.
+``harvest`` reads this repository's run transcripts (``~/.claude/projects/...``), prices every
+API response with ``prices.json`` and merges one row per run and model into the cost ledger
+``agent-runs.csv``. Harvest at every acceptance report: Claude Code deletes old transcripts,
+the ledger keeps them.
 
-``report`` sums the ledger per agent, model and effort, for one change
-(``--change``, from the ``[name]`` prefix of the run description) and/or from a
-UTC date on (``--since YYYY-MM-DD``; a run is dated by its last response).
-Figures are API list-price equivalents, not a bill.
+``report`` sums the ledger per agent, model and effort, for one change (``--change``, from the
+``[name]`` prefix of the run description) and/or from a UTC date on (``--since YYYY-MM-DD``; a
+run is dated by its last response). Figures are API list-price equivalents, not a bill.
 
-``harvest`` also merges one row per subagent run into ``work-records.csv``:
-the work record the agent ended its report with, and the files it wrote.
-``work`` sums the runs per backlog item and agent (``--item B-nn`` keeps the runs
-naming that item): cost, tasks, findings and files.
+``harvest`` also merges one row per subagent run into ``work-records.csv``: the work record the
+agent ended its report with, and the files it wrote. ``work`` sums the runs per backlog item
+and agent (``--item B-nn`` keeps the runs naming that item): cost, tasks, findings and files.
 
-``harvest`` also writes the time records ``agent-times.csv`` (one row per
-agent run: first to last transcript timestamp) and ``lead-calls.csv`` (one
-row per Lead Bash call of a known kind), for the analytics notebook, and rewrites
-``defects.csv`` whole from the defect log (map: defect log; id, severity,
-status and the change each defect escaped). The map's ``run records`` and ``team folder``
-keys name the two record folders (read by ``team_lib/records.py``). It reads the profile
-too: its Scripts lines name the scripts whose Lead calls get a kind.
+``harvest`` also writes the time records ``agent-times.csv`` (one row per agent run: first to
+last transcript timestamp) and ``lead-calls.csv`` (one row per Lead Bash call of a known kind),
+for the analytics notebook, and rewrites ``defects.csv`` whole from the defect log
+(map: defect log; id, severity, status and the change each defect escaped). The map's
+``run records`` and ``team folder`` keys name the two record folders (``team_lib/records.py``).
+It reads the profile too: its Scripts lines name the scripts whose Lead calls get a kind.
 
-``kpis`` prints the KPI lines of one change for the acceptance report (targets in
-``kpis.md``, estimate in the work plan, map: work plan). G1 and G2 are ISO 8601 times with a zone;
-G1 defaults to the change's first test engineer start, G2 to now.
+``kpis`` prints the KPI lines of one change for the acceptance report (targets in ``kpis.md``,
+estimate in the work plan, map: work plan). G1 and G2 are ISO 8601 times with a zone; G1
+defaults to the change's first test engineer start, G2 to now.
 
 Usage (after ``uv run python scripts/team/agent_costs.py``):
     harvest
@@ -45,9 +42,9 @@ from pathlib import Path
 
 from agent_args import hidden_paths, iso_date, read_g1_g2
 from agent_kpis import kpis_action, read_defect_rows
-from team_lib import lead_measures, ledger, transcripts, work
+from team_lib import lead_measures, ledger, pricing, transcripts, work
 from team_lib import records as team_records
-from team_lib.harvest import HarvestFiles, harvest
+from team_lib.harvest import HarvestFiles, harvest, read_rules
 
 
 def parse(argv: list[str]) -> argparse.Namespace:
@@ -115,9 +112,8 @@ def report(args: argparse.Namespace) -> int:
             money(g.cost / g.runs, g),
         )
         print("| " + " | ".join(str(c) for c in cells) + " |")
-    total = (
-        f"\nTotal {sum(g.cost for g in groups):.2f} over {len({r['run_id'] for r in rows})} runs"
-    )
+    runs = len({r["run_id"] for r in rows})
+    total = f"\nTotal {sum(g.cost for g in groups):.2f} over {runs} runs"
     unpriced = sum(g.unpriced for g in groups)
     if unpriced:
         total += f"; {unpriced} rows without a price"
@@ -125,11 +121,10 @@ def report(args: argparse.Namespace) -> int:
     if args.run:
         project = transcripts.project_dir(args.repo, args.home)
         tokens = transcripts.first_call_tokens(transcript_of(project, args.run))
-        print(
-            "First call: unknown (transcript not found)."
-            if tokens is None
-            else f"First call: {tokens:,} tokens of context."
-        )
+        if tokens is None:
+            print("First call: unknown (transcript not found).")
+        else:
+            print(f"First call: {tokens:,} tokens of context.")
     return 0
 
 
@@ -175,8 +170,18 @@ def harvest_action(args: argparse.Namespace) -> int:
 
 
 def measures_action(args: argparse.Namespace) -> int:
+    try:
+        prices = pricing.load_prices(args.prices)
+    except (OSError, ValueError) as error:
+        print(f"cannot read the prices: {error}")
+        return 3
+    try:
+        rules = read_rules(args.profile, caller="measures")
+    except (OSError, ValueError) as error:
+        print(f"cannot read the profile: {error}")
+        return 3
     project = transcripts.project_dir(args.repo, args.home)
-    return lead_measures.print_report(project, args.since, args.session)
+    return lead_measures.print_report(project, args.since, args.session, prices, rules)
 
 
 def main(argv: list[str]) -> int:
