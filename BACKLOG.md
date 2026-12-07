@@ -48,6 +48,14 @@ items: which change each one goes to, in what order, and which are parked.
 - why: during a devops run two tests of `scripts/suite_times.py` wrote their samples over the real `records/team/test-times.csv` and `qa-times.csv`, because an intermediate code version bypassed the helper the tests replace (`records.default_records`); the lane fingerprint caught it; a guard (for example a session fixture that fails a test which changes a file under `records/` or `docs/`, or `TEAM_RECORDS` set for every tooling test) would catch it at the test
 - added: 2026-12-05
 
+### B-141 Print the retro's figures from the scripts: the suite's sums and the Lead's cost per phase
+- kind: tooling
+- trigger: before retro R-10, or the next change to `scripts/suite_times.py` or the agent costs script's `measures`, whichever comes first
+- estimate: small, $4-9, 25-50 min
+- origin: retro R-09, outlier review (B-124), 2026-12-07
+- why: at R-09 the Lead's share was 64% (target at most 50%) and nothing shows which phase of a change (PROPOSE, BUILD, VERIFY, G2, CLOSE, rituals) holds the Lead's calls, so neither the retro nor B-129's comeback (ADR-35 rule 4 a, checked at R-10) can tell where to cut; and the gathering drafter could not sum the test times record by layer or the kernel tests (its lane runs no python or awk), so the Lead did; `suite_times.py tests` prints the sum by layer and the kernel tests' sum (map: kernel tests) after it writes the record, and `measures` gives the Lead's calls and cost per phase per change, from the lifecycle's notices or the gate times in the session
+- added: 2026-12-07
+
 ### B-113 Rename the project folder to `tq` and publish the repository on GitHub
 - kind: tooling
 - trigger: the change publish-on-github (wave 8 of the grooming plan of 2026-12-03), or the user's request to publish, whichever comes first

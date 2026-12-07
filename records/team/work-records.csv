@@ -810,4 +810,6 @@ af71ed3cde44cbe30,2026-12-05,separate-team-core,general-purpose,B-138,,,,yes
 af81a03932fba0c86,2026-12-05,move-team-records,devops-engineer,B-45,4,,scripts/arch_lib/decisions.py scripts/architecture_candidates.py scripts/gate_sets.py,yes
 afceaf95d266be888,2026-12-05,move-team-scripts,test-engineer,B-139,3 4,,tests/shared/unit/test_arch_docs_shared.py tests/shared/unit/test_maker_lanes_shared.py tests/shared/unit/test_structure_map_shared.py tests/team/unit/test_agent_costs.py tests/team/unit/test_defect_log.py tests/team/unit/test_kinds.py tests/team/unit/test_notify_heartbeat.py tests/team/unit/test_notify_hook.py tests/team/unit/test_team_times.py tests/tooling/unit/team/test_suite_times.py tests/tooling/unit/test_architecture_candidates.py,yes
 affaccfcd63eb6429,2026-12-05,separate-team-core,qa-engineer,B-121 B-133 B-138,,,qa/LOG.md,yes
+a7b5b5ab56a182823,2026-12-07,adhoc,drafter,,,,,yes
 ab23b8d380738426a,2026-12-07,move-team-scripts,drafter,B-139,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
+ad649271d612da79f,2026-12-07,adhoc,drafter,,,,BACKLOG.md records/team/retro-log.md,yes

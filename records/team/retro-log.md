@@ -589,3 +589,111 @@ tools (L-20); no question to the user resulted.
 **To the grooming:** B-127 (this retro's); B-115, B-116 and B-120, parked until this retro;
 B-125, unplaced until the Lead's share has two windows (it has six now, flat at 69% to
 73%); and the QA engineer's tier question.
+
+## R-09 2026-12-07 | changes: delegate-lead-drafting, decide-engine-level-2, close-spec-review-findings-2, move-tests-into-areas, split-test-sets, separate-team-core, move-team-records, move-team-scripts | rows: 277
+
+Eight changes since R-08, plus the five light-lane fixes of wave 7 (show-red-import-error,
+trim-review-diff, warn-unread-transcripts, fix-racy-review-diff-test,
+narrow-architecture-trigger). The ledger rows are 277: the window's 264 agent runs and 13
+Lead sessions. Costs are list-price equivalents.
+
+| Agent | Runs | Cost | Per run | Accepted | Dismissed | Escaped | Accepted rated major or blocker |
+|---|---|---|---|---|---|---|---|
+| code-reviewer (opus / high) | 32 | 27.39 | 0.86 | 105 over the eight changes | 1 (a seen-in-passing note) | 0 | yes (14 majors) |
+| test-engineer (sonnet / low) | 87 | 22.91 | 0.26 | 6 spec-doubts, all minor | 0 | 0 | – |
+| prompt-auditor (opus / high) | 24 | 13.54 | 0.56 | 39, and 3 seen in passing | 0 | 0 | yes (8 majors) |
+| devops-engineer (sonnet / medium) | 49 | 12.06 | 0.25 | 10 test disputes and gaps, all acted on | 0 | 0 | yes (9 majors) |
+| drafter (sonnet / medium) | 33 | 10.65 | 0.32 | – (drafts and gatherings) | – | 0 | – |
+| solution-architect (decide, review) | 10 | 10.61 | 1.06 | 19 | 1 (a seen-in-passing note) | 0 | yes (9 majors) |
+| general-purpose (stand-ins, scratchpad explorers) | 9 | 4.90 | 0.54 | – | – | – | – |
+| ux-reviewer (opus / medium) | 8 | 2.72 | 0.34 | 14 | 0 | 0 | no (all minor) |
+| spec-reviewer (opus / medium) | 2 | 1.97 | 0.99 | 21 (the whole-spec review of 2026-12-04 and close-spec-review-findings-2) | 0 | 0 | yes (3 majors) |
+| stack-evaluator (opus / high) | 1 | 1.42 | 1.42 | one spike comparison (decide-engine-level-2) | – | 0 | – |
+| qa-engineer (haiku / high) | 9 | 0.31 | 0.03 | 0 defects; 1 observation to B-134 | 2 observations | 0 | – |
+| Lead (13 sessions) | 13 | 200.73 | 15.44 | – | – | – | – |
+
+The eight changes cost 173.40 by the estimates record (26.40, 7.87, 12.69, 17.51, 25.76,
+22.01, 30.32, 30.84), every one inside or under its estimate in cost and time. All runs of
+the window: 309.21, the Lead 200.73 (65%).
+
+KPIs, as the notebook shows them:
+
+| KPI | Target | 1-2 | 3-10 | 11-18 | 19-26 | 27-34 | 35-42 | 43-50 (newest) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Turnaround | ≥ 80% | - | 100% ✓ | **75% ✗** | **75% ✗** | **75% ✗** | 100% ✓ | 100% ✓ |
+| Cost per change | ≥ 90% | - | 100% ✓ | **75% ✗** | 100% ✓ | 100% ✓ | 100% ✓ | 100% ✓ |
+| Escaped defects | 0 defects | - | - | - | - | - | - | - |
+| QA pack time | ≤ 150 s | - | - | 29 s ✓ | 120 s ✓ | **543 s ✗** | **174 s ✗** | 106 s ✓ |
+| QA engineer time | ≤ 20 min | 4.6 min ✓ | 3.0 min ✓ | 11.9 min ✓ | **23.8 min ✗** | **109.2 min ✗** | 3.6 min ✓ | 3.5 min ✓ |
+| Lead's share of cost | ≤ 50% | 0% ✓ | **73% ✗** | **72% ✗** | **70% ✗** | **69% ✗** | **68% ✗** | **64% ✗** |
+| Time-box overruns | ≤ 10% | 0% ✓ | 0% ✓ | 7% ✓ | 3% ✓ | 2% ✓ | 0% ✓ | 0% ✓ |
+
+**Lead's share, read against the reports (RK-31):** 64% in the newest window, down from 68%,
+the target of at most 50% not met. The reports put the Lead at 54% in move-team-scripts; the
+window's Lead sessions also carry R-08's grooming and the light-lane fixes, which have no
+agent share to offset them. The Lead's calls: 3,411 over 13 sessions, 21% reading or
+searching (about 21% in add-team-kpis' session at R-08). B-129's comeback (ADR-35 rule 4 a)
+is checked at R-10; B-141 adds the Lead's cost per phase so that check has its evidence.
+
+**Escapes: none.** No defect was found after a change's G2 in the window (the defect log
+still ends at D-13). The findings later review rounds made on earlier fixes, and the test
+disputes the devops engineer raised, were found during VERIFY or BUILD: the designed checks,
+not escapes (L-07).
+
+**Outliers (B-124), from the notebook's tables and charts:**
+- The Lead, 64% of the cost (above). Placed: **B-141** (below).
+- Agent runs at 3× the 1.3-minute median or more: the devops engineer at 7.6 minutes in
+  move-team-scripts (6×) and 5.5 in move-team-records, the solution architect at 6.8 (5×),
+  the test engineer and the drafter at 5.7; all inside their boxes; the devops runs ran the
+  gate more than once. No new item.
+- Tests: the kernel tests (below) and the two end-to-end lock tests (5.22 and 4.11 s); the
+  QA scenarios QA-127 and QA-153 (slow set, ADR-28) and QA-135 and QA-134 (lock waits,
+  ADR-32). No new item: B-137 covers the kernel tests.
+
+**Suite times:** one serial run of the suite: 88.8 s of test time over 5,522 tests (unit
+66.5, end-to-end 18.0, behavior 4.3; 64.7 s at R-08 by the same sum), 101 s of wall time;
+every QA scenario alone takes 272.2 s over 213 scenarios (246.8 s over 207 at R-08).
+**Kernel tests' sum: 24.7 s** (49 tests) in the record, against 14.8 s (41 tests) at R-08;
+two serial reruns of those files alone took 20.0 and 19.7 s, so about 5 s of real growth, at
+ADR-33's threshold, and the rest is where the cold kernel start falls (the passing tests
+rose from 0.52 to 4.02 s while the options test fell from 3.56 to 1.29 s). Goes to the user
+at the grooming (ADR-33, RK-29).
+
+**Time boxes (L-40).** No run passed its time box (0 of 264). Medians and longest runs, in
+minutes: test engineer 0.9 (5.7), devops engineer 1.6 (8.2), drafter 0.7 (5.7), code
+reviewer 2.2 (5.0), prompt auditor 1.5 (3.7), UX reviewer 0.6 (2.4), solution architect 3.2
+(6.8), QA engineer 0.7 (3.6). The boxes stay at 10 minutes and `other` at 20, for R-08's
+reason: twice a median of 1 to 2 minutes would cut off the makers' normal long runs (6 to 8
+minutes).
+
+**Tier changes: none.** Every checker with findings had an accepted major but the UX
+reviewer: it ran in four changes of the window (14 accepted findings, all minor, nothing
+escaped) and meets the down-one-step rule, but one step below opus / medium is sonnet /
+high, below the guardrail that keeps every checker but the QA engineer on opus: it goes to
+the grooming as a question, with the recommendation to keep opus / medium. The QA engineer
+meets the rule again; it stays on haiku / high, as the user chose at the grooming after
+R-08. The makers' disputes are the designed checks (L-07); the drafter has no findings, so
+no evidence.
+
+**Skill sizes (step 5):** change-lifecycle 548 to 609, team-retro 78 to 91,
+architecture-decisions 46 to 50; the other seventeen unchanged (architecture-evaluation 70,
+findings-format 61, build-and-environment 60, spec-writing 48, exploratory-testing 57,
+tdd-red-green 44, diff-first-reading 38, review-checklist 53, effort-estimation 85,
+risk-assessment 64, prompt-audit 61, architecture-views 50, cli-ux-heuristics 45,
+architecture-design 44, mutation-spot-check 42, work-record 36, docs-sync 26).
+change-lifecycle's 61 more lines are about 1,000 tokens on each Lead call, as at R-08: no
+split.
+
+**Lessons.** L-61 was due: applied, with its R-09 evidence (the drafter ran 33 times in the
+window and took the gatherings and drafts; the Lead's share fell from 68% to 64%, its read
+share stayed at 21%). Its `applied in` place, change-lifecycle's Starting agents, still
+states its rule. No new lesson.
+
+**Process findings:** the gathering drafter could not sum the test times record by layer
+(its lane runs no python or awk), so the Lead summed them; B-141 makes the suite times
+script print those sums. Both B-137's and B-140's triggers fired during move-team-scripts
+(it moved `run_notebooks.py`, its tests and the scripts that write run records) and the
+change did not take them; the grooming places them.
+
+**To the grooming:** B-141 (this retro's); B-137 and B-140, whose triggers fired; the
+kernel tests' growth; the UX reviewer's tier question.

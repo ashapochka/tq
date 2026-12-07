@@ -113,6 +113,7 @@ repository is published after the core is separated, so the published tree shows
 
 - B-137: two notebook-kernel tests fail under the full gate's load (small, $3-7, 15-30 min; added at split-test-sets' VERIFY).
 - B-140: keep tests from writing the real run records (small, $3-6, 20-40 min; added at move-team-records' G2 amendment).
+- B-141: print the retro's figures from the scripts, the suite's sums and the Lead's cost per phase (small, $4-9, 25-50 min; added at retro R-09).
 
 ## Changes to this plan
 

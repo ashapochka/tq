@@ -859,5 +859,7 @@ af81a03932fba0c86,2026-12-05,move-team-records,devops-engineer,claude-sonnet-5-5
 afceaf95d266be888,2026-12-05,move-team-scripts,test-engineer,claude-sonnet-5-5,low,38,78,61007,0,1661364,16684,0,0.485650
 affaccfcd63eb6429,2026-12-05,separate-team-core,qa-engineer,claude-haiku-5-5,high,16,32,51401,0,489484,10069,0,0.016358
 ff258322-50bd-4857-a264-694fa43f5ecf,2026-12-05,session,lead,claude-opus-5-5,high,184,438,0,437067,41102125,116307,0,14.044853
-96e00bb7-e5ba-4bab-8c4a-b3ae619f56d7,2026-12-07,session,lead,claude-opus-5-5,high,266,608,0,662502,52239711,177466,0,19.299710
+96e00bb7-e5ba-4bab-8c4a-b3ae619f56d7,2026-12-07,session,lead,claude-opus-5-5,high,293,672,0,709063,55717920,199608,0,20.810936
+a7b5b5ab56a182823,2026-12-07,adhoc,drafter,claude-sonnet-5-5,medium,21,44,89289,0,967423,24514,0,0.565193
 ab23b8d380738426a,2026-12-07,move-team-scripts,drafter,claude-sonnet-5-5,medium,6,12,33442,0,131361,4214,0,0.138905
+ad649271d612da79f,2026-12-07,adhoc,drafter,claude-sonnet-5-5,medium,8,16,28956,0,146060,5399,0,0.141018
