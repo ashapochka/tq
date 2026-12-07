@@ -33,6 +33,9 @@ from team_lib.notebook_rules import clean, problems
 
 RECORDS_VARIABLE = "TEAM_RECORDS"
 CELL_TIMEOUT_SECONDS = 120
+# How long to wait for a new kernel to answer; nbclient's 60 s default ran out under the
+# gate's parallel load (B-137).
+STARTUP_TIMEOUT_SECONDS = 300
 FONT_CACHE_LINE = "Matplotlib is building the font cache"
 __all__ = ["clean", "main", "problems"]  # clean and problems live in team_lib.notebook_rules
 
@@ -91,6 +94,7 @@ def _execute(path: Path, records: Path | None, timeout: int) -> tuple[Any, str |
     client = NotebookClient(
         notebook,
         timeout=timeout,
+        startup_timeout=STARTUP_TIMEOUT_SECONDS,
         kernel_name="python3",
         allow_errors=True,
         resources={"metadata": {"path": str(path.parent)}},

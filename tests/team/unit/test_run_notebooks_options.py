@@ -53,9 +53,11 @@ class FakeClient:
     """Stands for the kernel client: keeps the environment ``execute`` gets."""
 
     environments: ClassVar[list[dict[str, str]]] = []
+    built_with: ClassVar[list[dict[str, Any]]] = []
 
     def __init__(self, notebook: Any, **options: Any) -> None:
         self.notebook = notebook
+        FakeClient.built_with.append(options)
 
     def execute(self, env: dict[str, str]) -> None:
         FakeClient.environments.append(env)
@@ -68,8 +70,18 @@ def run_with_fake_kernel(
     folder.mkdir()
     (folder / "one.ipynb").write_text(nbformat.writes(nbformat.v4.new_notebook()), encoding="utf-8")
     FakeClient.environments = []
+    FakeClient.built_with = []
     monkeypatch.setattr(run_notebooks, "NotebookClient", FakeClient)
     return run_main(["--notebooks", str(folder), "--out", str(folder), *options])
+
+
+def test_the_kernel_client_waits_300_seconds_for_the_kernel_to_start(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    code, text = run_with_fake_kernel(tmp_path, monkeypatch)
+    assert code == 0, text
+    assert len(FakeClient.built_with) == 1
+    assert FakeClient.built_with[0].get("startup_timeout") == 300
 
 
 def test_without_records_the_kernel_environment_has_no_team_records(
