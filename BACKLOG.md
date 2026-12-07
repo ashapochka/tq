@@ -24,6 +24,14 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
+### B-154 Close the findings of the whole-spec review of 2026-12-07
+- kind: spec
+- trigger: the change close-spec-review-findings-3 (wave 11 of the plan of 2026-12-07, placed first by the user after the whole-spec review)
+- estimate: medium, $12-26, 30-75 min; ten minor findings across eight specs, about nine new scenarios and their tests; comparables close-spec-review-findings ($13.62) and close-spec-review-findings-2 ($12.69)
+- origin: spec-review 2026-12-07 (`docs/reviews/spec-review/2026-12-07-all.md`), F-01 to F-10, all accepted by the user
+- why: the review found two contradictions between specs (help after `add`'s `--`; `watch`'s exit status on a refused data location), one ambiguous rule (a due expression that swallows the title), six missing scenarios (several unknown IDs and repeated IDs in the show form, the data location refused before the title prompt, a removed due time not reminded, plain `watch` creating the database, a time of day equal to now) and one terminology drift ("due-time expression"); F-01, F-02 and F-08 each need a wording choice at the change's PROPOSE interview
+- added: 2026-12-07
+
 ### B-134 The QA runner sets the clock to an exact instant
 - kind: tooling
 - trigger: the next change whose scenarios turn on an exact local time (a default time, a reminder at its due instant, a day boundary), or the next change to `scripts/qa_lib/clock_shim.py`, whichever comes first; parked at the grooming of 2026-12-04 after move-tests-into-areas (L-49)
@@ -42,7 +50,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-144 Add a skill for writing skills, agents and commands
 - kind: tooling
-- trigger: the change add-skill-authoring-skill (wave 11 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
+- trigger: the change add-skill-authoring-skill (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
 - estimate: medium, $8-16, 30-60 min; one new skill with its test and prompt audit, comparable to add-architecture-method-skills ($15.49) and lessons-into-skills ($13.87) at the low end
 - origin: research-team-skills, G2, the user's choice, 2026-12-07
 - why: the team improves itself by editing skills and agents (ADR-30) but no skill tells the writer how; `prompt-audit` only checks an edit afterwards. The skill holds the standard's rules (name, a description saying what and when, under 500 lines, references one level deep), the evals-first method (old against new on a few real prompts) and the same rules for agent and command files; adapted from Anthropic's skill-creator (Apache-2.0) and plugin-dev (MIT); it travels with the team core. The user's top priority
@@ -50,7 +58,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-145 Add a skill for adopting the team in a new project
 - kind: tooling
-- trigger: the change add-team-adoption-skill (wave 11 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
+- trigger: the change add-team-adoption-skill (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
 - estimate: medium, $8-16, 30-60 min; one new skill with its test and prompt audit, like B-144
 - origin: research-team-skills, G2, the user's choice, 2026-12-07
 - why: ADR-38 says what a copy of the team core carries and ADR-17 that another project rewrites the adapter (profile, commands), but no skill walks a new project through it: copy the core, write the profile and the map, start the records (which carried rows to keep, where the KPI windows start), run the first gates and the first retro. Found in the repository, not in the outside research. The user's high priority; best after B-144 so it follows the same rules
@@ -58,7 +66,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-146 Split change-lifecycle under the standard's size
 - kind: tooling
-- trigger: the change split-change-lifecycle (wave 11 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
+- trigger: the change split-change-lifecycle (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
 - estimate: medium, $10-20, 40-80 min; comparables lessons-into-skills ($13.87), add-architecture-method-skills ($15.49); two tests read its sections
 - origin: research-team-skills, G2, the user's choice, 2026-12-07
 - why: research rank 1 (research.md, Proposal): the skill is 619 lines and about 11,000 tokens, twice the standard's body (agentskills.io); after compaction Claude Code keeps only its first 5,000 tokens, which end in INTAKE, so a long Lead session loses BUILD to CLOSE. Keep the core flow under 500 lines and move the G2 report template, CLOSE, LEARN, GROOM and the findings policy's detail to reference files one level deep
@@ -66,7 +74,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-147 Extend the skill test with the standard's size and description limits
 - kind: tooling
-- trigger: the change check-skill-standard (wave 11 of the plan of 2026-12-07, set by the user at research-team-skills' G2); must land after B-146
+- trigger: the change check-skill-standard (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2); must land after B-146
 - estimate: small, $3-6, 15-30 min; one test extended and `prompt-audit` and `mutation-spot-check` edited
 - origin: research-team-skills, G2, the user's choice, 2026-12-07
 - why: research rank 2 (research.md, Proposal): the existing check misses the standard's size and description points (description at most 1,024 characters, no XML tags, body at most 500 lines, references one level deep); it would have caught rank 1's size; `mutation-spot-check`'s description says what but not when. Lands after B-146 or the check fails on `change-lifecycle`
@@ -74,7 +82,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-148 Calibrate the estimates against their bias at each retro
 - kind: tooling
-- trigger: the change calibrate-estimates (wave 11 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
+- trigger: the change calibrate-estimates (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
 - estimate: small, $4-8, 20-40 min; edits to `effort-estimation` and `team-retro`
 - origin: research-team-skills, G2, the user's choice, 2026-12-07
 - why: research rank 3 (research.md, Proposal): of 42 estimated changes, cost fell below its range 21 times, inside 19 and above 2; time fell below 20 times, inside 16 and above 6, so the ranges run high; at each retro count the misses and the median ratio of actual to the range's middle, and shift the next ranges when the bias holds (idea from progressive-estimation, MIT)
@@ -82,7 +90,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-149 Trial evals first for a rewritten skill, on B-146's split
 - kind: tooling
-- trigger: the change split-change-lifecycle (with B-146; wave 11 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
+- trigger: the change split-change-lifecycle (with B-146; wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
 - estimate: small, $3-8, 15-30 min; added on top of B-146's estimate, as a trial inside split-change-lifecycle
 - origin: research-team-skills, G2, the user's choice, 2026-12-07
 - why: research rank 4 (research.md, Proposal): all the skill-authoring sources agree that skills are tested against a baseline; for B-146, run 3 realistic Lead prompts against the old and the new skill, keeping only assertions that tell them apart; keep it as a rule for skill rewrites only if it catches something
@@ -90,7 +98,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-150 tdd-red-green: a test never replaces the code's own internals
 - kind: tooling
-- trigger: the change tune-team-skills (wave 11 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
+- trigger: the change tune-team-skills (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
 - estimate: small, $3-6, 15-30 min; one skill edit with its prompt audit
 - origin: research-team-skills, G2, the user's choice, 2026-12-07
 - why: research rank 5 (research.md, Proposal): the project's rules say which outside inputs a test pins but not that a test goes through the public interface and never replaces the code's own internals; Matt Pocock's tdd skill (MIT) makes it a rule
@@ -98,7 +106,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-151 team-retro step 5: record each skill's context cost and the skills never used
 - kind: tooling
-- trigger: the change tune-team-skills (wave 11 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
+- trigger: the change tune-team-skills (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
 - estimate: small, $2-4, 10-20 min; one skill edit with its prompt audit
 - origin: research-team-skills, G2, the user's choice, 2026-12-07
 - why: research rank 6 (research.md, Proposal): every listed skill costs context on every turn (Claude Code skills docs); step 5 counts lines, but no record shows which skills go unused; the user runs `/skill-doctor` and the retro records each skill's context cost and the skills never invoked, as evidence for pruning
@@ -106,7 +114,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-152 exploratory-testing: add the SFDPOT heuristic
 - kind: tooling
-- trigger: the change tune-team-skills (wave 11 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
+- trigger: the change tune-team-skills (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
 - estimate: small, $2-4, 10-20 min; one skill edit with its prompt audit
 - origin: research-team-skills, G2, the user's choice, 2026-12-07
 - why: research rank 7 (research.md, Proposal): testland's exploratory-testing (MIT) gives a heuristic the project skill lacks (structure, function, data, platform, operations, time); add it to "Heuristics for corner cases" and keep the haiku QA engineer's named-gaps limit (L-52)
@@ -114,7 +122,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-153 Research a debugging skill for finding a defect's root cause
 - kind: tooling
-- trigger: the change research-debugging-skill (wave 11 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
+- trigger: the change research-debugging-skill (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
 - estimate: small, $4-8, 15-30 min; one research area, compared with research-team-skills ($9.98 for two)
 - origin: research-team-skills, G2, the user's choice, 2026-12-07
 - why: the fast lane fixes defects and `build-and-environment` covers environment trouble, but nothing covers finding a code defect's root cause (reproduce, narrow, hypothesis, confirm); superpowers publishes a systematic-debugging skill (MIT); research-team-skills did not survey this task, so research it before adopting anything

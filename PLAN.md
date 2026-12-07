@@ -2,12 +2,12 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-07,
-at research-team-skills' CLOSE.
+after the whole-spec review of that day.
 
 ## At a glance
 
-- **In progress:** none. **Next:** add-skill-authoring-skill (wave 11).
-- **To do:** 7 changes, $45-94 and 190-380 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** none. **Next:** close-spec-review-findings-3 (wave 11).
+- **To do:** 8 changes, $57-120 and 220-455 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 7 items (B-115, B-116, B-120, B-129, B-132, B-134, B-142), each until its own condition (see Parked).
 - **Watch:** the Lead's share has a target, at most 50% (64% at R-09, from 68% in the window before; B-141 measures it by phase for B-129's check at R-10). The
@@ -119,13 +119,21 @@ B-143 is the only item whose trigger names a grooming; the backlog holds no prod
 |---|---|---|---|---|---|---|---|
 | 47 | research-team-skills | B-143 | done (2026-12-07, 7bc0630) | medium | 10-20 | 45-90 | A sourced survey of skills that build, review and improve skills and of skills for the team's tasks, compared with the project's skills, commands and agents, ending in a proposal of which to add or change |
 
-## Wave 11: the team's skills, from the research
+## Wave 11: the specs' review findings
+
+The user placed it first after the whole-spec review of 2026-12-07 (product before harness, L-46).
+
+| # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|
+| 55 | close-spec-review-findings-3 | B-154 | next | medium | 12-26 | 30-75 | The ten findings of the whole-spec review of 2026-12-07 closed: two contradictions settled, one rule made decidable, the missing scenarios added, one term made consistent |
+
+## Wave 12: the team's skills, from the research
 
 The user set this order at research-team-skills' G2: the two new skills first, then the research's seven proposals in rank order, then the debugging research.
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 48 | add-skill-authoring-skill | B-144 | next | medium | 8-16 | 30-60 | A skill for writing skills, agents and commands to the standard, evals first |
+| 48 | add-skill-authoring-skill | B-144 | planned | medium | 8-16 | 30-60 | A skill for writing skills, agents and commands to the standard, evals first |
 | 49 | add-team-adoption-skill | B-145 | planned | medium | 8-16 | 30-60 | A skill that walks a new project through adopting the team core |
 | 50 | split-change-lifecycle | B-146, B-149 | planned | medium | 13-28 | 55-110 | change-lifecycle's core flow under 500 lines, the rarer phases in reference files, with a trial eval of old against new |
 | 51 | check-skill-standard | B-147 | planned | small | 3-6 | 15-30 | The skill test checks the standard's size and description limits; mutation-spot-check's description says when |
@@ -154,7 +162,9 @@ None.
 The latest first. Earlier entries, from 2026-11-27 on, are in the versions of this file at
 commits d68597a, 76bd701 and 3a4335d (`git show 3a4335d:PLAN.md`).
 
-- 2026-12-07, research-team-skills' CLOSE (the user, at G2): research-team-skills done (7bc0630); wave 11 added from the research's seven proposals (B-146 to B-152) and three skills the Lead named when asked what is still missing (B-144, B-145, B-153), in the user's order: the skill-authoring skill first (top priority), the adoption skill second (high), then the proposals in rank order, then the debugging research; none parked.
+- 2026-12-07, after the whole-spec review (the user): close-spec-review-findings-3 (B-154, F-01 to F-10 of docs/reviews/spec-review/2026-12-07-all.md) placed first as wave 11; the research's skills wave renumbered 12, its order unchanged.
+
+- 2026-12-07, research-team-skills' CLOSE (the user, at G2): research-team-skills done (7bc0630); wave 11 added (renumbered 12 after the whole-spec review) from the research's seven proposals (B-146 to B-152) and three skills the Lead named when asked what is still missing (B-144, B-145, B-153), in the user's order: the skill-authoring skill first (top priority), the adoption skill second (high), then the proposals in rank order, then the debugging research; none parked.
 
 - 2026-12-07, grooming after light-lane wave 9 (the user approved): research-team-skills (B-143) placed as wave 10, next; B-142 parked until the user asks or the first outside pull request arrives; the user accepted the kernel tests' growth of about 9 s (fix-kernel-test-timeouts); the backlog holds no product work and the user named none; nothing dropped or merged.
 
