@@ -6,7 +6,7 @@ at the grooming after light-lane wave 9.
 
 ## At a glance
 
-- **In progress:** none. **Next:** research-team-skills (wave 10).
+- **In progress:** research-team-skills (wave 10). **Next:** none.
 - **To do:** 1 change, $10-20 and 45-90 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 7 items (B-115, B-116, B-120, B-129, B-132, B-134, B-142), each until its own condition (see Parked).
@@ -117,7 +117,7 @@ B-143 is the only item whose trigger names a grooming; the backlog holds no prod
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 47 | research-team-skills | B-143 | next | medium | 10-20 | 45-90 | A sourced survey of skills that build, review and improve skills and of skills for the team's tasks, compared with the project's skills, commands and agents, ending in a proposal of which to add or change |
+| 47 | research-team-skills | B-143 | in progress (2026-12-07) | medium | 10-20 | 45-90 | A sourced survey of skills that build, review and improve skills and of skills for the team's tasks, compared with the project's skills, commands and agents, ending in a proposal of which to add or change |
 
 ## Parked
 

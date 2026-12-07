@@ -563,3 +563,14 @@ One entry per QA run, oldest first. Heading shape:
 - not tried: the design and tasks, the moved files' contents, the new team-tooling module, ADR-38 and the citations in the skills, agents and docs. These are team tooling and records, not `tq` behavior; QA may not read the source or the tests, and the brief asked for no exploration. No `qa/scratch` file was written.
 - by ID: none run (no scenario added or changed).
 
+## R-51 2026-12-07 | trigger: research-team-skills (a research change: two stack-evaluator research runs on team skills, a comparison with the project's skills, commands and agents, and the report `research.md` in the change folder; no skill, agent, command, code, test or spec file changes; `tq` and its specs unchanged; backlog item served: B-143) | commit: working-tree
+- scope: (HEAD 71af161; the change is not yet committed, its folder `openspec/changes/research-team-skills/` is untracked) the proposal was read (Why, What Changes, Capabilities: none added or modified, Impact). The design, tasks and research report were not read, as the brief named no gap in them. `git status --short -- qa` prints nothing: no QA file changed. `qa/DEFECTS.md` has no `status: open` line. The product was not run beyond the scripted pass.
+- scripted pass (qa-start, given by the brief): 3 of 213 scenarios selected (QA-001, QA-002, QA-003, smoke only), 3 passed, 0 known, 0 failed, 0 fixed?. Selection: every changed path maps to no area in `qa/areas.json` (`PLAN.md` and the four files of the change folder). The slow set was left out (QA-153, QA-127): no change selects real-clock. The runner's last line: "3 scenarios: 3 passed, 0 known, 0 failed, 0 fixed? in 0 s" (the pass's wall time, 1.3 s, as its outer line gives it).
+- gaps covered: none (the brief named none and asked for no open exploration). The proposal says `tq` and its specs do not change, so there is no `tq` behavior for a scenario to pin down.
+- added: none. No scenario fits a research change that changes no `tq` behavior, and the brief asked for none.
+- results: no FAIL or FIXED? to explain. No scenario was run by ID, and no runner option besides the scripted pass was used; the pack was not run.
+- defects: none new; no defect changed. `--check-defects` was not run in this pass.
+- observations: none in the QA lane.
+- not tried: the two candidate tables, the comparison and the ranked proposal in `research.md`, and the design and tasks. These are team documents, not `tq` behavior; the brief asked for no exploration. No `qa/scratch` file was written.
+- by ID: none run (no scenario added or changed).
+

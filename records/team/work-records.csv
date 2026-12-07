@@ -813,13 +813,17 @@ affaccfcd63eb6429,2026-12-05,separate-team-core,qa-engineer,B-121 B-133 B-138,,,
 a0120b4776f311e59,2026-12-07,publish-on-github,code-reviewer,B-113,,F-01:minor F-02:minor F-03:minor,,yes
 a05378ba03a658a66,2026-12-07,adhoc,prompt-auditor,,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
 a07543f88a69c4ead,2026-12-07,print-retro-figures,code-reviewer,B-141,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor,,yes
+a10461a16cc94c278,2026-12-07,adhoc,drafter,B-140 B-137 B-141,,,BACKLOG.md PLAN.md,yes
 a17463c439470f28c,2026-12-07,print-retro-figures,devops-engineer,B-141,,,scripts/suite_times.py scripts/team/agent_costs.py scripts/team/team_lib/harvest.py scripts/team/team_lib/lead_measures.py scripts/team/team_lib/lead_phases.py,yes
 a1a4d7c035e11726a,2026-12-07,print-retro-figures,general-purpose,,,,,missing
+a20af291d666060d2,2026-12-07,research-team-skills,drafter,B-143,,,openspec/changes/research-team-skills/design.md openspec/changes/research-team-skills/proposal.md openspec/changes/research-team-skills/tasks.md,yes
 a2317caec6f4db552,2026-12-07,publish-on-github,test-engineer,B-113,2.2,,,yes
 a283038c40430978a,2026-12-07,keep-tests-off-real-records,code-reviewer,B-140,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 a2db7ec4889e49a88,2026-12-07,adhoc,drafter,,,,,yes
 a3623beb062c0c83c,2026-12-07,fix-kernel-test-timeouts,general-purpose,,,,,missing
 a39ab3770326fa86a,2026-12-07,fix-kernel-test-timeouts,code-reviewer,B-137,,,,yes
+a45349167dca359de,2026-12-07,research-team-skills,drafter,B-143,,,openspec/changes/research-team-skills/research.md,yes
+a4575c6299aeec1fe,2026-12-07,research-team-skills,code-reviewer,B-143,,F-01:major F-02:minor F-03:minor,,yes
 a48f1dc8d659fcb44,2026-12-07,print-retro-figures,test-engineer,B-141,2,,tests/team/unit/test_agent_costs.py tests/team/unit/test_lead_measures.py tests/team/unit/test_lead_phases.py,yes
 a4adf91709ee5c944,2026-12-07,print-retro-figures,devops-engineer,B-141,,,scripts/team/agent_costs.py scripts/team/team_lib/lead_measures.py scripts/team/team_lib/lead_phases.py,yes
 a4c0edfb06c481e6e,2026-12-07,publish-on-github,drafter,B-113,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
@@ -828,8 +832,10 @@ a539303de4b0f3b62,2026-12-07,print-retro-figures,devops-engineer,B-141,,,scripts
 a7b5b5ab56a182823,2026-12-07,adhoc,drafter,,,,,yes
 a80b66d67f38b5372,2026-12-07,print-retro-figures,test-engineer,B-141,,,tests/team/unit/test_agent_costs.py tests/team/unit/test_lead_phases.py,yes
 a80e6f14a57a3501b,2026-12-07,print-retro-figures,prompt-auditor,B-141,,F-01:minor F-02:minor,,yes
+a827e26f926a1c01c,2026-12-07,research-team-skills,code-reviewer,B-143,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 a88d7e0c8bfed47a9,2026-12-07,print-retro-figures,test-engineer,B-141,,,tests/team/unit/test_harvest_rules.py tests/team/unit/test_lead_phases.py tests/tooling/unit/team/test_suite_times.py,yes
 a8bfca1bef9070feb,2026-12-07,publish-on-github,test-engineer,B-113,2.2,,,yes
+a91968af4470796df,2026-12-07,adhoc,drafter,,,,BACKLOG.md PLAN.md,yes
 a92cfaaf9ba136ab5,2026-12-07,print-retro-figures,test-engineer,B-141,1 2,,tests/team/team_support/lead_lines.py tests/team/unit/test_agent_costs.py tests/team/unit/test_lead_measures.py tests/team/unit/test_lead_phases.py tests/tooling/unit/team/test_suite_times.py,yes
 a9a275e143b9350a8,2026-12-07,print-retro-figures,devops-engineer,B-141,,F-01:minor F-02:minor F-03:minor,scripts/suite_times.py scripts/team/agent_costs.py scripts/team/team_lib/lead_measures.py scripts/team/team_lib/lead_phases.py scripts/team/team_lib/transcripts.py,yes
 aa0a8f05aaf95c732,2026-12-07,publish-on-github,drafter,B-113,,,,yes
@@ -841,9 +847,13 @@ ab45a0cb60912f23a,2026-12-07,publish-on-github,code-reviewer,B-113,,F-01:minor F
 ab9ff1ca40629286e,2026-12-07,print-retro-figures,code-reviewer,B-141,,F-12:minor F-13:minor F-14:minor F-15:minor,,yes
 abf071860ca1b1293,2026-12-07,keep-tests-off-real-records,code-reviewer,B-140,,F-01:major F-02:minor,,yes
 ac86b87e01063eca0,2026-12-07,publish-on-github,ux-reviewer,B-113,,F-01:minor F-02:minor,,yes
+acca7bb335bf2f33a,2026-12-07,research-team-skills,web-fetch,B-143,,,,yes
 ad649271d612da79f,2026-12-07,adhoc,drafter,,,,,yes
 ad739c140b8e3e5db,2026-12-07,fix-kernel-test-timeouts,test-engineer,B-137,,,tests/team/unit/test_run_notebooks_options.py tests/team/unit/test_run_notebooks_timeout.py,yes
 ae22f8e0e9a7af7c2,2026-12-07,keep-tests-off-real-records,test-engineer,B-140,,,tests/conftest.py tests/shared/unit/test_records_guard.py tests/support/records_guard.py,yes
+ae533a78d2ac9957d,2026-12-07,research-team-skills,qa-engineer,B-143,,,qa/LOG.md,yes
 aee50255323462142,2026-12-07,keep-tests-off-real-records,test-engineer,B-140,,,tests/conftest.py tests/shared/unit/test_records_guard.py tests/support/records_guard.py,yes
 aeef700b4615d887a,2026-12-07,fix-kernel-test-timeouts,devops-engineer,B-137,,,scripts/team/run_notebooks.py,yes
+aeffbb0ec8d4fe26b,2026-12-07,research-team-skills,stack-evaluator,B-143,,,,yes
 af598a41d1cfef5df,2026-12-07,print-retro-figures,prompt-auditor,B-141,,,,yes
+af9a78d2a80bc897a,2026-12-07,research-team-skills,stack-evaluator,B-143,,,,yes
