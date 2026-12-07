@@ -66,3 +66,4 @@ estimate either.
 | 2026-12-07-move-team-scripts | 2026-12-07 | large | 4 | 171 | 34-60 | 30.84 | 90-180 | 67 |
 | 2026-12-07-publish-on-github | 2026-12-07 | medium | 4 | 8 | 10-20 | 8.51 | 40-90 | 28 |
 | 2026-12-07-research-team-skills | 2026-12-07 | medium | 3 | 4 | 10-20 | 9.98 | 45-90 | 18 |
+| 2026-12-07-close-spec-review-findings-3 | 2026-12-07 | medium | 3 | 17 | 12-26 | 10.81 | 30-75 | 37 |

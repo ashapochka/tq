@@ -861,7 +861,7 @@ affaccfcd63eb6429,2026-12-05,separate-team-core,qa-engineer,claude-haiku-5-5,hig
 ff258322-50bd-4857-a264-694fa43f5ecf,2026-12-05,session,lead,claude-opus-5-5,high,184,438,0,437067,41102125,116307,0,14.044853
 195c35ff-3f03-441b-b8f6-dcf0ea7da231,2026-12-07,session,lead,claude-opus-5-5,high,179,394,0,288026,36725383,114311,0,11.937081
 25efd267-99c6-4af3-9d86-413c0be12cff,2026-12-07,session,lead,claude-opus-5-5,high,96,220,0,160368,12180224,53842,0,4.796709
-67388f63-df41-4de0-a9bd-d3bf4ec7b4ed,2026-12-07,session,lead,claude-opus-5-5,high,91,220,0,184750,13959893,54904,0,5.368939
+67388f63-df41-4de0-a9bd-d3bf4ec7b4ed,2026-12-07,session,lead,claude-opus-5-5,high,110,264,0,214883,18343664,66798,0,6.724813
 72254d18-2eaa-43c1-b7d2-1568ade3a747,2026-12-07,session,lead,claude-opus-5-5,high,84,182,0,141225,9545058,44406,0,3.927660
 96e00bb7-e5ba-4bab-8c4a-b3ae619f56d7,2026-12-07,session,lead,claude-opus-5-5,high,309,708,0,730751,58436307,208216,0,21.700421
 a0120b4776f311e59,2026-12-07,publish-on-github,code-reviewer,claude-opus-5-5,high,12,28,45053,0,383401,10855,0,0.519157
@@ -890,7 +890,9 @@ a4ec2dd60be288429,2026-12-07,keep-tests-off-real-records,test-engineer,claude-so
 a539303de4b0f3b62,2026-12-07,print-retro-figures,devops-engineer,claude-sonnet-5-5,medium,7,14,15921,0,131351,1860,0,0.071566
 a558db551c7db042c,2026-12-07,close-spec-review-findings-3,spec-reviewer,claude-opus-5-5,medium,14,28,66953,0,587043,14108,0,0.734446
 a57855e8dd837c412,2026-12-07,close-spec-review-findings-3,code-reviewer,claude-opus-5-5,high,15,32,77859,0,842507,19139,0,0.940704
+a60f551132b01f4ba,2026-12-07,close-spec-review-findings-3,drafter,claude-sonnet-5-5,medium,5,10,30434,0,102758,5644,0,0.142821
 a6db887e9a6b224b1,2026-12-07,adhoc,prompt-auditor,claude-opus-5-5,high,17,36,57578,0,668390,9627,0,0.614252
+a72adc356745b9a8f,2026-12-07,close-spec-review-findings-3,drafter,claude-sonnet-5-5,medium,9,20,55655,0,351254,7877,0,0.253073
 a7b5b5ab56a182823,2026-12-07,adhoc,drafter,claude-sonnet-5-5,medium,21,44,89289,0,967423,24514,0,0.565193
 a80b66d67f38b5372,2026-12-07,print-retro-figures,test-engineer,claude-sonnet-5-5,low,8,18,24224,0,161845,3643,0,0.113211
 a80e6f14a57a3501b,2026-12-07,print-retro-figures,prompt-auditor,claude-opus-5-5,high,11,24,35855,0,281978,5956,0,0.354887

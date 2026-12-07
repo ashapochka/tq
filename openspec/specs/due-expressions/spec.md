@@ -42,6 +42,11 @@ The system SHALL accept `--due HH:MM` (24-hour, local time) and SHALL resolve it
 - **THEN** the task is created with a due time of tomorrow at 09:00
 - **AND** the command does not report an error
 
+#### Scenario: Time of day equal to now
+- **GIVEN** the local time is 09:00
+- **WHEN** the user runs `tq add stand-up --due 09:00`
+- **THEN** the task is created with a due time of tomorrow at 09:00
+
 ### Requirement: A due time must be in the future
 The system SHALL refuse a due expression whose time is not in the future, `today` followed by a time of day that has passed and an offset of zero included, but not today's date without a time of day, which "Default time for date-only input" covers, with the error `tq: The due time <YYYY-MM-DD HH:MM> is in the past or now. It must be in the future.`, the time written in local time, and exit status 1, and SHALL NOT change the task database in that case.
 

@@ -297,6 +297,17 @@ The system SHALL treat a task given a new due time with `--due` (task-rescheduli
 - **AND** the command exits with status 0
 - **AND** `tq list` prints the line `#1  -  Tue 24 Nov 11:00  call mom`
 
+#### Scenario: A task whose due time was removed is not reminded
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 08:00
+- **AND** the user has added `tq add call mom --due 09:00`
+- **AND** the local time is now 10:00
+- **AND** the user has run `tq 1 --due none`
+- **WHEN** the user runs `tq watch --once`
+- **THEN** standard output is empty
+- **AND** the command exits with status 0
+- **AND** `tq list` prints the line `#1  -  -  call mom`
+
 ### Requirement: A watch cut off by a closed pipe has counted its reminders
 When the program reading the output of `watch` goes away, the system SHALL count every task of the check it was printing as reminded; the command ends as failure-reporting's "A closed output pipe ends quietly" says, with nothing written to standard error and exit status 141.
 

@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-154 Close the findings of the whole-spec review of 2026-12-07
-- kind: spec
-- trigger: the change close-spec-review-findings-3 (wave 11 of the plan of 2026-12-07, placed first by the user after the whole-spec review)
-- estimate: medium, $12-26, 30-75 min; ten minor findings across eight specs, about nine new scenarios and their tests; comparables close-spec-review-findings ($13.62) and close-spec-review-findings-2 ($12.69)
-- origin: spec-review 2026-12-07 (`docs/reviews/spec-review/2026-12-07-all.md`), F-01 to F-10, all accepted by the user
-- why: the review found two contradictions between specs (help after `add`'s `--`; `watch`'s exit status on a refused data location), one ambiguous rule (a due expression that swallows the title), six missing scenarios (several unknown IDs and repeated IDs in the show form, the data location refused before the title prompt, a removed due time not reminded, plain `watch` creating the database, a time of day equal to now) and one terminology drift ("due-time expression"); F-01, F-02 and F-08 each need a wording choice at the change's PROPOSE interview
-- added: 2026-12-07
-
 ### B-144 Add a skill for writing skills, agents and commands
 - kind: tooling
 - trigger: the change add-skill-authoring-skill (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
@@ -153,14 +145,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: failure-reporting holds the closed-pipe rule, the unknown time zone and the damaged configuration file besides storage failures; move "A closed output pipe ends quietly" and "A damaged configuration file is reported in one line" to program-help and "An unknown time zone is reported" to due-expressions
 - added: 2026-12-04
 
-### B-134 The QA runner sets the clock to an exact instant
-- kind: tooling
-- trigger: the next change whose scenarios turn on an exact local time (a default time, a reminder at its due instant, a day boundary), or the next change to `scripts/qa_lib/clock_shim.py`, whichever comes first; parked at the grooming of 2026-12-04 after move-tests-into-areas (L-49)
-- estimate: small, $4-8, 20-40 min; an absolute clock directive (for example `@clock 2026-11-24 09:00`) beside `@advance N` in the fake-clock shim and `qa/README.md`, with its runner tests; a devops-engineer fix like speed-up-qa's shim (ADR-28)
-- origin: close-spec-review-findings-2, VERIFY (QA run R-46, observation 1, medium), 2026-12-04
-- why: `@advance N` only moves forward from the real time, so the QA engineer could not pin `today` refused at exactly 09:00, `midnight` read at 08:00, or `watch --once` at exactly a due time on the installed command; those rules are covered by the behavior tests only
-- added: 2026-12-04
-
 ### B-142 Run the gates on GitHub Actions
 - kind: tooling
 - trigger: the user's request, or the first outside contribution (pull request) to the public repository, whichever comes first; parked at the grooming of 2026-12-07 after light-lane wave 9 (L-49)
@@ -169,7 +153,26 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the user chose "not now" for CI when the repository goes public; today the gates run only locally
 - added: 2026-12-07
 
+### B-134 The QA runner sets the clock to an exact instant
+- kind: tooling
+- trigger: the next grooming; its comes-back condition fired in close-spec-review-findings-3 (the scenario "Time of day equal to now" turns on an exact local time, and QA run R-52 could not pin it because the runner cannot set the clock to an exact instant); parked at the grooming of 2026-12-04 after move-tests-into-areas (L-49)
+- estimate: small, $4-8, 20-40 min; an absolute clock directive (for example `@clock 2026-11-24 09:00`) beside `@advance N` in the fake-clock shim and `qa/README.md`, with its runner tests; a devops-engineer fix like speed-up-qa's shim (ADR-28)
+- origin: close-spec-review-findings-2, VERIFY (QA run R-46, observation 1, medium), 2026-12-04
+- why: `@advance N` only moves forward from the real time, so the QA engineer could not pin `today` refused at exactly 09:00, `midnight` read at 08:00, or `watch --once` at exactly a due time on the installed command; those rules are covered by the behavior tests only
+- added: 2026-12-04
+
 ## Done
+
+### B-154 Close the findings of the whole-spec review of 2026-12-07
+- kind: spec
+- trigger: the change close-spec-review-findings-3 (wave 11 of the plan of 2026-12-07, placed first by the user after the whole-spec review)
+- estimate: medium, $12-26, 30-75 min; ten minor findings across eight specs, about nine new scenarios and their tests; comparables close-spec-review-findings ($13.62) and close-spec-review-findings-2 ($12.69)
+- origin: spec-review 2026-12-07 (`docs/reviews/spec-review/2026-12-07-all.md`), F-01 to F-10, all accepted by the user
+- why: the review found two contradictions between specs (help after `add`'s `--`; `watch`'s exit status on a refused data location), one ambiguous rule (a due expression that swallows the title), six missing scenarios (several unknown IDs and repeated IDs in the show form, the data location refused before the title prompt, a removed due time not reminded, plain `watch` creating the database, a time of day equal to now) and one terminology drift ("due-time expression"); F-01, F-02 and F-08 each need a wording choice at the change's PROPOSE interview
+- added: 2026-12-07
+- closed: change close-spec-review-findings-3
+- commits: 7d21c0a89f639022c1d0bd0ecb5f4b335da31f7f
+- date: 2026-12-07
 
 ### B-143 Research best-of-breed skills and propose which to add or modify in the team
 - kind: tooling

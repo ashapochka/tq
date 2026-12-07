@@ -33,7 +33,7 @@ The system SHALL print one line, `tq` followed by a space and the version that t
 - **AND** each exits with status 2
 
 ### Requirement: Help is printed on standard output
-The system SHALL print its help, which lists every command, the task ID form and the option `--version`, on standard output and exit with status 0 when it is run as `tq --help` or `tq -h`. Every command, the task ID form included, SHALL accept `--help` or `-h`, whatever its own requirements say about its other options: it SHALL print that command's help on standard output, change nothing, and exit with status 0.
+The system SHALL print its help, which lists every command, the task ID form and the option `--version`, on standard output and exit with status 0 when it is run as `tq --help` or `tq -h`. Every command, the task ID form included, SHALL accept `--help` or `-h`, whatever its own requirements say about its other options, except after `add`'s `--` separator, where they are title words (task-capture): it SHALL print that command's help on standard output, change nothing, and exit with status 0.
 
 #### Scenario: Program help on standard output
 - **WHEN** the user runs each of `tq --help` and `tq -h`
@@ -53,6 +53,12 @@ The system SHALL print its help, which lists every command, the task ID form and
 - **THEN** standard output starts with `usage: tq add`
 - **AND** the command exits with status 0
 - **AND** `tq list` prints `No tasks.`
+
+#### Scenario: Help words after the separator of add are a title
+- **WHEN** the user runs `tq add -- -h`, and then `tq add -- --help`
+- **THEN** standard output is the line `added #1  -h` for the first and the line `added #2  --help` for the second
+- **AND** each command exits with status 0
+- **AND** `tq list` shows the tasks `-h` and `--help`
 
 ### Requirement: An unknown command or option is refused
 The system SHALL refuse a first word that is neither a command nor a task ID (task-show, "Show tasks by ID"), change nothing, and exit with status 2, with one line on standard error: `tq: unknown command '<word>'. Try 'tq --help'.` for a word that does not start with a dash, and `tq: unknown option '<word>'. Try 'tq --help'.` for one that does, other than `--help`, `-h` and `--version`.

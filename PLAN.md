@@ -1,14 +1,14 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-07, at the tidy-up after the whole-spec review.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-07, at close-spec-review-findings-3's CLOSE.
 
 ## At a glance
 
-- **In progress:** close-spec-review-findings-3 (wave 11). **Next:** add-skill-authoring-skill (wave 12).
-- **To do:** 8 changes, $57-120 and 220-455 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** none. **Next:** add-skill-authoring-skill (wave 12).
+- **To do:** 7 changes, $45-94 and 190-380 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 7 items (B-115, B-116, B-120, B-129, B-132, B-134, B-142), each until its own condition (see Parked).
+- **Parked:** 6 items (B-115, B-116, B-120, B-129, B-132, B-142), each until its own condition (see Parked). **Not yet placed:** B-134.
 - **Watch:** the Lead's share has a target, at most 50% (64% at R-09, from 68% in the window before; B-141 measures it by phase for B-129's check at R-10). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
@@ -38,21 +38,13 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - The plan stays readable at a glance (L-48): the summary above, and only the latest
   changes to the plan below.
 
-## Wave 11: the specs' review findings
-
-The user placed it first after the whole-spec review of 2026-12-07 (product before harness, L-46).
-
-| # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
-|---|---|---|---|---|---|---|---|
-| 55 | close-spec-review-findings-3 | B-154 | in progress (2026-12-07) | medium | 12-26 | 30-75 | The ten findings of the whole-spec review of 2026-12-07 closed: two contradictions settled, one rule made decidable, the missing scenarios added, one term made consistent |
-
 ## Wave 12: the team's skills, from the research
 
 The user set this order at research-team-skills' G2: the two new skills first, then the research's seven proposals in rank order, then the debugging research.
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 48 | add-skill-authoring-skill | B-144 | planned | medium | 8-16 | 30-60 | A skill for writing skills, agents and commands to the standard, evals first |
+| 48 | add-skill-authoring-skill | B-144 | next | medium | 8-16 | 30-60 | A skill for writing skills, agents and commands to the standard, evals first |
 | 49 | add-team-adoption-skill | B-145 | planned | medium | 8-16 | 30-60 | A skill that walks a new project through adopting the team core |
 | 50 | split-change-lifecycle | B-146, B-149 | planned | medium | 13-28 | 55-110 | change-lifecycle's core flow under 500 lines, the rarer phases in reference files, with a trial eval of old against new |
 | 51 | check-skill-standard | B-147 | planned | small | 3-6 | 15-30 | The skill test checks the standard's size and description limits; mutation-spot-check's description says when |
@@ -69,16 +61,17 @@ The user set this order at research-team-skills' G2: the two new skills first, t
 | B-120 | One watchdog per session: the notifier acts only on its own session's watchdog | before the user runs two team sessions at once (no sessions overlapped in R-08's window) |
 | B-129 | Re-spike and adopt level 2 of the workflow engine (ADR-35) | a retro after R-09 shows the lead share above 50% with 6 or fewer BUILD calls per maker task group (ADR-35 rule 4 a); then it runs the re-spike |
 | B-132 | Move the pipe, time-zone and configuration-file rules out of failure-reporting | a change adds a requirement to the failure-reporting spec, or the user asks |
-| B-134 | The QA runner sets the clock to an exact instant | a change's scenarios turn on an exact local time (a default time, a reminder at its due instant, a day boundary), or a change edits `scripts/qa_lib/clock_shim.py` |
 | B-142 | Run the gates on GitHub Actions | the user asks, or the first outside pull request arrives |
 
 ## Not yet placed
 
-None.
+- B-134 The QA runner sets the clock to an exact instant: unparked at close-spec-review-findings-3's CLOSE, its condition fired (QA could not pin "Time of day equal to now"); waits for the next grooming.
 
 ## Changes to this plan
 
 Older entries are in the git history of this file.
+
+- 2026-12-07, CLOSE of close-spec-review-findings-3: done (7d21c0a, $10.81, 37 min, under its estimate of $12-26 and inside 30-75); wave 11 done; add-skill-authoring-skill next; B-134 unparked to Not yet placed (its condition fired: QA could not pin 'Time of day equal to now'); no new backlog item.
 
 - 2026-12-07, after the whole-spec review (the user): close-spec-review-findings-3 (B-154, F-01 to F-10 of docs/reviews/spec-review/2026-12-07-all.md) placed first as wave 11; the research's skills wave renumbered 12, its order unchanged.
 
@@ -153,3 +146,4 @@ Older entries are in the git history of this file.
 | fix-kernel-test-timeouts | 2026-12-07 | b458765 | B-137 |
 | print-retro-figures | 2026-12-07 | ccb5a56 | B-141 |
 | research-team-skills | 2026-12-07 | 7bc0630 | B-143 |
+| close-spec-review-findings-3 | 2026-12-07 | 7d21c0a | B-154 |

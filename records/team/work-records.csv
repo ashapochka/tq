@@ -836,7 +836,9 @@ a4ec2dd60be288429,2026-12-07,keep-tests-off-real-records,test-engineer,B-140,,,t
 a539303de4b0f3b62,2026-12-07,print-retro-figures,devops-engineer,B-141,,,scripts/team/team_lib/lead_phases.py,yes
 a558db551c7db042c,2026-12-07,close-spec-review-findings-3,spec-reviewer,B-154,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,,yes
 a57855e8dd837c412,2026-12-07,close-spec-review-findings-3,code-reviewer,B-154,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
+a60f551132b01f4ba,2026-12-07,close-spec-review-findings-3,drafter,B-154,,,openspec/changes/close-spec-review-findings-3/acceptance.md,yes
 a6db887e9a6b224b1,2026-12-07,adhoc,prompt-auditor,,,F-01:major F-02:minor F-03:minor,,yes
+a72adc356745b9a8f,2026-12-07,close-spec-review-findings-3,drafter,B-154,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
 a7b5b5ab56a182823,2026-12-07,adhoc,drafter,,,,,yes
 a80b66d67f38b5372,2026-12-07,print-retro-figures,test-engineer,B-141,,,tests/team/unit/test_agent_costs.py tests/team/unit/test_lead_phases.py,yes
 a80e6f14a57a3501b,2026-12-07,print-retro-figures,prompt-auditor,B-141,,F-01:minor F-02:minor,,yes

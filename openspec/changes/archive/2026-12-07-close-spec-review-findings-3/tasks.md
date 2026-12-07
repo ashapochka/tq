@@ -96,7 +96,7 @@ makes them at archive.
 ## 4. Archive edits, mutations and gates (Lead)
 
 - [x] 4.1 The D3 mutations, each restored; list the result of each.
-- [ ] 4.2 At CLOSE, right after the archive and before its commit: the Lead sets due-preview's
+- [x] 4.2 At CLOSE, right after the archive and before its commit: the Lead sets due-preview's
   Purpose ("a due expression", F-10) and failure-reporting's Purpose ("exit status 1" in
   place of "a non-zero exit status", F-02); then the gate command passes,
   `check_traceability.py` included.

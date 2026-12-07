@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Lets a user check how a due-time expression will be read before using it, so that forgiving input can be trusted without creating or cleaning up test tasks.
+Lets a user check how a due expression will be read before using it, so that forgiving input can be trusted without creating or cleaning up test tasks.
 
 ## Requirements
 

@@ -65,7 +65,7 @@ The system SHALL assign each task an integer ID that is greater than every ID pr
 - **THEN** the first is assigned an ID and the second is assigned a strictly larger ID
 
 ### Requirement: Due expression spanning several words
-The system SHALL read all words after `--due`, up to the next option or a `--` separator, as one due expression, so that a due expression needs no quotes. `--due` with no due words SHALL be a usage error, exit status 2. A due expression that swallows the title words SHALL be rejected with an error that mentions the `--` separator.
+The system SHALL read all words after `--due`, up to the next option or a `--` separator, as one due expression, so that a due expression needs no quotes. `--due` with no due words SHALL be a usage error, exit status 2. A due expression in no accepted form whose leading words read as a due time SHALL get due-expressions' error, ending with a sentence naming the longest such run of words and saying to put the title first or write `--` after it, with or without title words before `--due`.
 
 #### Scenario: Due words after the title
 - **GIVEN** the local time is 08:00 on a Tuesday
@@ -80,12 +80,19 @@ The system SHALL read all words after `--due`, up to the next option or a `--` s
 #### Scenario: Due words before the title without a separator
 - **WHEN** the user runs `tq add --due tomorrow 9am call dentist`
 - **THEN** no task is created
-- **AND** the command prints an error mentioning the `--` separator and exits with status 1
+- **AND** the command prints an error listing the accepted forms that ends with `Only 'tomorrow 9am' reads as a due time. If the rest is your title, put the title first, or write -- after the due time.`
+- **AND** the command exits with status 1
 
 #### Scenario: Due option without a value refused by add
 - **WHEN** the user runs each of `tq add call --due`, `tq add call --due -p high` and `tq add --due -- call`
 - **THEN** each command prints a usage error and exits with status 2
 - **AND** `tq list` prints `No tasks.`
+
+#### Scenario: Title words on both sides of the due expression
+- **WHEN** the user runs `tq add call --due fri 5pm dentist`
+- **THEN** no task is created
+- **AND** the command prints an error listing the accepted forms that ends with `Only 'fri 5pm' reads as a due time. If the rest is your title, put the title first, or write -- after the due time.`
+- **AND** the command exits with status 1
 
 ### Requirement: Confirmation names the interpreted due time
 The system SHALL name the interpreted due time in the confirmation line, written as due-expressions writes a due time ("How a due time is written").
@@ -198,8 +205,25 @@ Before `add` asks for a title, the system SHALL check the due expression and the
 - **WHEN** the user runs `tq add` with no title words
 - **THEN** the command prints on standard error one line starting `tq: ` that names the data location and tells the user to set `XDG_DATA_HOME` to a folder on the Linux filesystem
 - **AND** the command does not print the `Title:` prompt
-- **AND** exits with a non-zero status
+- **AND** exits with status 1
 - **AND** nothing is created at that location
+
+#### Scenario: Data location that cannot be entered refused before the title prompt
+- **GIVEN** the data location holds a task database
+- **AND** the user has no permission at all on the data location: not to enter it, list it or write to it
+- **WHEN** the user runs `tq add` with no title words
+- **THEN** standard error is the line `tq: Cannot open the data location <folder>: permission denied. Check that you may open that folder and read and write the files in it.`, with the path of the data location for `<folder>`
+- **AND** the command does not print the `Title:` prompt
+- **AND** no task is created
+- **AND** the command exits with status 1
+
+#### Scenario: Database that is not a task database reported after the title prompt
+- **GIVEN** the task database file holds text that is not a database
+- **WHEN** the user runs `tq add` with no title words and types `call`
+- **THEN** the command prints the `Title:` prompt
+- **AND** then prints one line starting `tq: ` that names the file, says it is not a tq task database, and suggests moving it aside to start a new one
+- **AND** the command exits with status 1
+- **AND** the file's content is unchanged
 
 ### Requirement: The example of a time is a whole add command
 When `add` refuses a due expression that names today without a time because the default time has passed, the error SHALL end with `Give a time, for example: <command>.`, where `<command>` is `tq add`, the title words given on the command line, `--due`, the words of the due expression and `17:00`, each word written so that a shell reads it back as the same word (in single quotes where a shell needs them). When a title word starts with a dash, the title words come last instead, after `--`.

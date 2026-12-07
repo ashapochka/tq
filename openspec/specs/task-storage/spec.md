@@ -83,6 +83,12 @@ Unless failure-reporting refuses it first, a command that reads or changes the t
 - **THEN** the first prints `tq: A title is required.` and exits with status 1, and the second prints a usage error naming `--pri` and exits with status 2
 - **AND** the data location still does not exist
 
+#### Scenario: Plain watch creates the task database
+- **GIVEN** the data location does not exist yet
+- **WHEN** the user runs `tq watch` for 1 minute and then presses Ctrl-C
+- **THEN** the command exits with status 0
+- **AND** the task database exists in the data location
+
 ### Requirement: A changing command waits up to five seconds for a writer
 The system SHALL make a command that changes tasks wait up to five seconds for another program's write lock on the task database, and then do its work. Past five seconds, failure-reporting's scenario "Database busy for too long" applies. A `watch` check does not wait: it is skipped as task-reminders says.
 
