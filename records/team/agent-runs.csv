@@ -859,7 +859,7 @@ af81a03932fba0c86,2026-12-05,move-team-records,devops-engineer,claude-sonnet-5-5
 afceaf95d266be888,2026-12-05,move-team-scripts,test-engineer,claude-sonnet-5-5,low,38,78,61007,0,1661364,16684,0,0.485650
 affaccfcd63eb6429,2026-12-05,separate-team-core,qa-engineer,claude-haiku-5-5,high,16,32,51401,0,489484,10069,0,0.016358
 ff258322-50bd-4857-a264-694fa43f5ecf,2026-12-05,session,lead,claude-opus-5-5,high,184,438,0,437067,41102125,116307,0,14.044853
-195c35ff-3f03-441b-b8f6-dcf0ea7da231,2026-12-07,session,lead,claude-opus-5-5,high,84,188,0,171847,11475342,57309,0,4.816776
+195c35ff-3f03-441b-b8f6-dcf0ea7da231,2026-12-07,session,lead,claude-opus-5-5,high,106,234,0,196024,16241571,73663,0,6.290702
 25efd267-99c6-4af3-9d86-413c0be12cff,2026-12-07,session,lead,claude-opus-5-5,high,96,220,0,160368,12180224,53842,0,4.796709
 72254d18-2eaa-43c1-b7d2-1568ade3a747,2026-12-07,session,lead,claude-opus-5-5,high,84,182,0,141225,9545058,44406,0,3.927660
 96e00bb7-e5ba-4bab-8c4a-b3ae619f56d7,2026-12-07,session,lead,claude-opus-5-5,high,309,708,0,730751,58436307,208216,0,21.700421
@@ -890,6 +890,7 @@ a88d7e0c8bfed47a9,2026-12-07,print-retro-figures,test-engineer,claude-sonnet-5-5
 a8bfca1bef9070feb,2026-12-07,publish-on-github,test-engineer,claude-sonnet-5-5,low,4,8,22558,0,57107,3215,0,0.094272
 a91968af4470796df,2026-12-07,adhoc,drafter,claude-sonnet-5-5,medium,10,20,50793,0,327874,4281,0,0.202620
 a92cfaaf9ba136ab5,2026-12-07,print-retro-figures,test-engineer,claude-sonnet-5-5,low,22,46,65079,0,1168728,20445,0,0.484112
+a9801d9983dd47c36,2026-12-07,research-team-skills,drafter,claude-sonnet-5-5,medium,3,6,29250,0,37840,4771,0,0.124631
 a9a275e143b9350a8,2026-12-07,print-retro-figures,devops-engineer,claude-sonnet-5-5,medium,26,54,75302,0,1584651,18983,0,0.536658
 aa0a8f05aaf95c732,2026-12-07,publish-on-github,drafter,claude-sonnet-5-5,medium,5,10,58939,0,159218,8928,0,0.252569
 aaae4dbb13750fd82,2026-12-07,fix-kernel-test-timeouts,code-reviewer,claude-opus-5-5,high,14,28,35935,0,368992,9913,0,0.451845
