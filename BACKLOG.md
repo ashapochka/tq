@@ -33,6 +33,14 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the team improves itself by editing skills and agents (ADR-30) but no skill tells the writer how; `prompt-audit` only checks an edit afterwards. The skill holds the standard's rules (name, a description saying what and when, under 500 lines, references one level deep), the evals-first method (old against new on a few real prompts) and the same rules for agent and command files; adapted from Anthropic's skill-creator (Apache-2.0) and plugin-dev (MIT); it travels with the team core. The user's top priority
 - added: 2026-12-07
 
+### B-155 Add a subject matter expert agent for the product's domain
+- kind: tooling
+- trigger: the change add-subject-matter-expert (wave 12 of the plan of 2026-12-07, row 49, right after add-skill-authoring-skill; set by the user during add-skill-authoring-skill's PROPOSE)
+- estimate: large, $18-36, 70-140 min; one new agent and about 3 domain skills, each written evals first with the new skill-authoring skill, plus a sourced market survey; comparables research-team-skills ($9.98, a sourced survey) and add-architecture-method-skills ($15.49, five skills), raised for the evals of a new agent and new skills
+- origin: add-skill-authoring-skill, PROPOSE, the user's request, 2026-12-07
+- why: a new agent, `subject-matter-expert` (SME), consults on the product's features, so the team can ask an expert before it proposes or reviews one. It is the first real test of skill-authoring: the agent and its skills are written evals first. Its skills cover scheduling, task management and task notifications, the approaches to them, and the applications and services on the market, from sourced research. The user's constraint: the agent is reusable (team core, no project facts, ADR-17), while its skills may be specific to one project in the future, so the agent reads its domain skills from the project (the profile or the map names them) rather than listing a fixed set. Open at PROPOSE: the agent's tier, which phases start it (PROPOSE, the spec review, a grooming), and whether the domain skills sit in the core or the adapter
+- added: 2026-12-07
+
 ### B-145 Add a skill for adopting the team in a new project
 - kind: tooling
 - trigger: the change add-team-adoption-skill (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)

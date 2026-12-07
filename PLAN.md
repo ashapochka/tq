@@ -5,8 +5,8 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## At a glance
 
-- **In progress:** none. **Next:** add-skill-authoring-skill (wave 12).
-- **To do:** 7 changes, $45-94 and 190-380 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** add-skill-authoring-skill (wave 12). **Next:** add-subject-matter-expert.
+- **To do:** 8 changes, $65-135 and 270-540 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 6 items (B-115, B-116, B-120, B-129, B-132, B-142), each until its own condition (see Parked). **Not yet placed:** B-134.
 - **Watch:** the Lead's share has a target, at most 50% (64% at R-09, from 68% in the window before; B-141 measures it by phase for B-129's check at R-10). The
@@ -40,17 +40,18 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## Wave 12: the team's skills, from the research
 
-The user set this order at research-team-skills' G2: the two new skills first, then the research's seven proposals in rank order, then the debugging research.
+The user set this order at research-team-skills' G2: the two new skills first (with the subject matter expert, added by the user on 2026-12-07, right after the first), then the research's seven proposals in rank order, then the debugging research.
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 48 | add-skill-authoring-skill | B-144 | next | medium | 8-16 | 30-60 | A skill for writing skills, agents and commands to the standard, evals first |
-| 49 | add-team-adoption-skill | B-145 | planned | medium | 8-16 | 30-60 | A skill that walks a new project through adopting the team core |
-| 50 | split-change-lifecycle | B-146, B-149 | planned | medium | 13-28 | 55-110 | change-lifecycle's core flow under 500 lines, the rarer phases in reference files, with a trial eval of old against new |
-| 51 | check-skill-standard | B-147 | planned | small | 3-6 | 15-30 | The skill test checks the standard's size and description limits; mutation-spot-check's description says when |
-| 52 | calibrate-estimates | B-148 | planned | small | 4-8 | 20-40 | The retro counts estimate misses and corrects the ranges' bias |
-| 53 | tune-team-skills | B-150, B-151, B-152 | planned | small | 5-12 | 25-50 | Three small skill edits: no replacing internals in tests, skill costs at the retro, SFDPOT in QA |
-| 54 | research-debugging-skill | B-153 | planned | small | 4-8 | 15-30 | A sourced look at debugging skills, ending in a proposal |
+| 48 | add-skill-authoring-skill | B-144 | in progress (2026-12-07) | medium | 10-21 | 40-80 | A skill for writing skills, agents and commands to the standard, evals first |
+| 49 | add-subject-matter-expert | B-155 | planned | large | 18-36 | 70-140 | A reusable subject matter expert agent that consults on the product's features, with domain skills on scheduling, task management, notifications and the market, written evals first |
+| 50 | add-team-adoption-skill | B-145 | planned | medium | 8-16 | 30-60 | A skill that walks a new project through adopting the team core |
+| 51 | split-change-lifecycle | B-146, B-149 | planned | medium | 13-28 | 55-110 | change-lifecycle's core flow under 500 lines, the rarer phases in reference files, with a trial eval of old against new |
+| 52 | check-skill-standard | B-147 | planned | small | 3-6 | 15-30 | The skill test checks the standard's size and description limits; mutation-spot-check's description says when |
+| 53 | calibrate-estimates | B-148 | planned | small | 4-8 | 20-40 | The retro counts estimate misses and corrects the ranges' bias |
+| 54 | tune-team-skills | B-150, B-151, B-152 | planned | small | 5-12 | 25-50 | Three small skill edits: no replacing internals in tests, skill costs at the retro, SFDPOT in QA |
+| 55 | research-debugging-skill | B-153 | planned | small | 4-8 | 15-30 | A sourced look at debugging skills, ending in a proposal |
 
 ## Parked
 
@@ -70,6 +71,8 @@ The user set this order at research-team-skills' G2: the two new skills first, t
 ## Changes to this plan
 
 Older entries are in the git history of this file.
+
+- 2026-12-07, add-skill-authoring-skill's PROPOSE (the user): add-skill-authoring-skill in progress, estimate raised to $10-21, 40-80 min (the self-eval); B-155 (a reusable subject matter expert agent with domain skills) added as add-subject-matter-expert, right after it, to test the new skill on a new agent.
 
 - 2026-12-07, CLOSE of close-spec-review-findings-3: done (7d21c0a, $10.81, 37 min, under its estimate of $12-26 and inside 30-75); wave 11 done; add-skill-authoring-skill next; B-134 unparked to Not yet placed (its condition fired: QA could not pin 'Time of day equal to now'); no new backlog item.
 
