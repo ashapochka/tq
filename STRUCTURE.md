@@ -64,6 +64,7 @@ than the map describes, and may have no description. Each path has one entry.
 | retros covered | one | the archives the retros covered |
 | retro material | one | each retro's own material, such as R-07's charts |
 | team core | many | the files and folders a copy of the core carries (ADR-38) |
+| domain skills | one | a project's domain skills, adapter, read by the core agents that cite the key (ADR-40) |
 | team scripts | one | the folder of the team core's scripts, the second flat import root (ADR-39) |
 | lessons record | one | what the team learned, and why (ADR-20) |
 | OpenSpec configuration | one | the OpenSpec schema, project context and per-artifact rules |
@@ -240,9 +241,10 @@ roles are agents listed in `docs/team/roster.md`.
 ## Team (agents and process)
 
 - `.claude/`: the Claude Code project setup.
-- `.claude/agents/` (key: team core): the agent definitions: code reviewer, spec reviewer, solution architect, stack evaluator, QA engineer, test engineer, software engineer, devops engineer, drafter, UX reviewer, prompt auditor (the reusable core, ADR-17). The four makers write in their own lanes: the test engineer `tests/`, the software engineer `src/tq/`, the devops engineer `scripts/` except the guard scripts plus `pyproject.toml` and `uv.lock`, the drafter `openspec/changes/` except the archive, and the backlog, plan, estimates and retro-log files (ADR-19, ADR-31, ADR-34).
+- `.claude/agents/` (key: team core): the agent definitions: code reviewer, spec reviewer, solution architect, stack evaluator, QA engineer, test engineer, software engineer, devops engineer, drafter, UX reviewer, prompt auditor, subject matter expert (the reusable core, ADR-17). The four makers write in their own lanes: the test engineer `tests/`, the software engineer `src/tq/`, the devops engineer `scripts/` except the guard scripts plus `pyproject.toml` and `uv.lock`, the drafter `openspec/changes/` except the archive, and the backlog, plan, estimates and retro-log files (ADR-19, ADR-31, ADR-34).
 - `.claude/skills/` (key: team core): shared procedures, one folder each with a SKILL.md file, and any licence and notice files its sources need (`.claude/skills/skill-authoring/`); `.claude/skills/change-lifecycle/` is the team's process (ADR-15, ADR-19).
-- `.claude/commands/`: slash commands that start agents: /architect, /deliver, /qa, /spec-review and /stack.
+- `.claude/commands/`: slash commands that start agents: /architect, /consult, /deliver, /qa, /spec-review and /stack.
+- `.claude/domain-skills/` (key: domain skills): this project's domain skills, the subject matter expert's sourced knowledge of the product's domain, one folder each with a SKILL.md file, and `README.md` with their form; the project's adapter, not the team core, so a copy of the core starts the folder with its README only (ADR-40).
 - `.claude/rules/` (key: conventions): conventions that load when matching files are touched.
   - `.claude/rules/testing.md` (key: testing conventions)
   - `.claude/rules/openspec.md` (key: spec-authoring rules)

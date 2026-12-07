@@ -28,6 +28,7 @@ def test_the_role_groups_are_in_order() -> None:
             "solution-architect",
             "ux-reviewer",
             "prompt-auditor",
+            "subject-matter-expert",
         ),
         "QA engineer": ("qa-engineer",),
     }

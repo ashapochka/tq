@@ -218,7 +218,16 @@ rule 7), or "Reinstalls: none" (the user's choice, 2026-11-29, L-46).
    Read in full only the files the change will edit. For a wider question (where a name
    is used, how a module works), delegate the reading (Starting agents, L-61) and keep the
    agent's conclusion, not the files: what you read stays in your context for every later call (L-18).
-2. **Interview the user** when the intent, the scope or a trade-off really needs
+2. **Consult the expert, then interview the user.** A product change is one that changes
+   what the product does: a feature or a defect fix; a refactoring or a tooling change skips
+   the expert. A fast-lane fix is a product change too, but it skips PROPOSE, so it meets the
+   expert only at VERIFY's Demo. For a product change, start the `subject-matter-expert` in mode
+   `consult` with the intent and each backlog item's ID, title and why, whether or not an
+   interview follows, and read its answer before you decide whether to interview: how other
+   products solve it and its pitfalls shape the questions and the proposal, and may show
+   that a question is needed. Offer its recommendation to the user as an option with its
+   reason; it decides nothing.
+   Interview the user when the intent, the scope or a trade-off really needs
    clarifying: what the user wants is not in the code, the docs or the lessons record, and
    a wrong guess would change the proposal. Ask in short rounds (the question tool, two to
    four questions a round, each with your recommendation first), and let each round's
@@ -256,7 +265,10 @@ rule 7), or "Reinstalls: none" (the user's choice, 2026-11-29, L-46).
    `risk-assessment`: put both in the design (`## Estimate`, `## Risks`), write the
    estimate into the change's row of the work plan (L-39), and add each risk that
    outlives the change to the risk register (map: risk register).
-5. Run `/spec-review <change-name>` if there are delta specs; fix what is in scope.
+5. Run `/spec-review <change-name>` if there are delta specs; for a product change
+   (step 2), start the `subject-matter-expert` in mode `spec` with the delta specs' paths beside it. Triage
+   both reports by the findings policy and fix what is in scope; a new feature the expert
+   proposes goes to the backlog.
 6. If the change makes a decision that outlives it, run `/architect decide <question>`.
 7. End with the **G1 brief**, and stop:
 
@@ -387,6 +399,14 @@ Run these, in parallel where they do not depend on each other:
   L-14).
 - **Architecture.** If the `verify` task listed a TRIGGER, run `/architect review
   <change-name>`.
+- **Demo.** For a product change (section 1, step 2): once the `verify` task passes,
+  record the demo that G2's Demo section shows, on a throwaway data directory (profile:
+  Running safely), as a transcript in the session scratchpad: each command with its output
+  and exit status, and the date and time it ran. Start the `subject-matter-expert` in mode
+  `demo` with the transcript's path. Its findings are triaged with the others; a new
+  feature it proposes is classed backlog. When a later fix changes what the transcript
+  shows, record it again before G2; the expert reruns only when its own finding changed
+  code.
 - **QA.** `/qa <change-name>`.
 - **UX.** When the diff touches the user-visible text paths (map: user-visible text), start the
   `ux-reviewer` with the change name, the diff file written for the code review, and the
@@ -483,7 +503,8 @@ check the rest against the saved outputs:
 <what the user can now do, plain words>
 
 ## Demo
-<a short transcript, run against a throwaway data directory, never the real one>
+<a short transcript, run against a throwaway data directory, never the real one; for a
+product change, VERIFY's Demo transcript, recorded again after any fix that changed it>
 
 ## Gates
 <the gate command's lines, with exact counts>
@@ -611,8 +632,12 @@ answers. Read the records named below, not the code.
    Estimate every open item and every planned change (`effort-estimation`, L-39): set or
    revise each item's `estimate` line.
 5. **Order** the changes in waves. Put the product's changes before the harness's, and keep
-   harness work within a budget; prefer deleting a harness part to adding one (L-46). Stop
-   with the plan brief:
+   harness work within a budget; prefer deleting a harness part to adding one (L-46). When
+   the plan places items for product changes (section 1, step 2), start the
+   `subject-matter-expert` in mode `consult` with each item's ID, title and why, as the
+   backlog states them, before the brief: carry what
+   it finds about an item's value or scope into the item's estimate or the brief's
+   Questions. Stop with the plan brief:
 
 ```
 ## Grooming: <date>

@@ -23,6 +23,7 @@ team has learned, with its evidence, is in `lessons.md` (ADR-20).
 | Drafter | Reading, gathering figures, first drafts of the change's planning files, acceptance-report sections and the bookkeeping records, in the draft lane only | `drafter` agent (maker) |
 | UX reviewer | Wording, help, errors, prompts, exit codes | `ux-reviewer` agent |
 | Prompt auditor | Contradictions, unfollowable steps, core leaks and format drift in the team's instructions | `prompt-auditor` agent |
+| Subject matter expert | How other products in the market solve a feature, the approaches and their pitfalls; findings on a product change's delta specs and demo | `subject-matter-expert` agent |
 | Tech writer | Docs in sync with the code | Definition-of-done item |
 | Process coach | Retro on cost, value and escaped defects | The retro procedure in the skill |
 
@@ -47,32 +48,33 @@ report with a `work-record`, which the agent costs script's `harvest` collects (
 | `stack-evaluator` | `architecture-decisions`, `work-record` |
 | `qa-engineer` | `findings-format`, `exploratory-testing`, `work-record` |
 | `prompt-auditor` | `findings-format`, `prompt-audit`, `diff-first-reading`, `skill-authoring`, `work-record` |
+| `subject-matter-expert` | `findings-format`, `work-record`; every domain skill (map: domain skills), read through the key, never named (ADR-40) |
 
 ## RASI
 
 R does it, A is accountable (one per row), S supports, I is informed.
 
-| Activity | User | Lead | SpecRev | Arch | CodeRev | QA | TestEng | SwEng | DevOps | Drafter | UX | PromptAud |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Intent, priority, scope | A | R | – | S | – | – | – | – | – | – | – | – |
-| Backlog hygiene | I | A | – | S | – | S | – | – | – | R | – | – |
-| Backlog grooming and the work plan's order | A | R | – | – | – | – | – | – | – | S | – | – |
-| Proposal and spec delta | I | A | – | S | – | – | – | – | – | R | – | – |
-| Spec quality review | I | A | R | – | – | – | – | – | – | – | – | – |
-| Technology or ADR decision | A | S | – | R | – | – | – | – | – | – | – | – |
-| Approve the proposal (G1) | A/R | S | I | I | – | – | – | – | – | – | – | – |
-| Red tests (scenarios, coverage gaps, review fixes) | I | A | – | – | – | – | R | I | – | – | – | – |
-| Code to green | I | A | – | S | – | – | S | R | – | – | – | – |
-| Scripts, build and environment to green | I | A | – | S | – | – | S | – | R | – | – | – |
-| Code review | I | A | – | – | R | – | – | – | – | – | – | – |
-| Wording and CLI review | I | A | – | – | – | – | – | – | – | – | R | – |
-| Prompt audit of instruction edits | I | A | – | – | – | – | – | – | – | – | – | R |
-| Structural check | I | A | – | R | – | – | – | – | – | – | – | – |
-| Exploratory QA and defects | I | A | – | – | – | R | – | – | – | – | – | – |
-| Triage of findings | S | A/R | S | S | S | S | S | S | S | – | S | S |
-| Accept the result (G2) | A/R | S | – | – | – | S | – | – | – | S | – | – |
-| Commit and archive | A | R | – | I | – | I | – | – | – | S | – | – |
-| Retro and tier changes | I | A/R | S | S | S | S | S | S | S | S | S | S |
+| Activity | User | Lead | SpecRev | Arch | CodeRev | QA | TestEng | SwEng | DevOps | Drafter | UX | PromptAud | SME |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Intent, priority, scope | A | R | – | S | – | – | – | – | – | – | – | – | S |
+| Backlog hygiene | I | A | – | S | – | S | – | – | – | R | – | – | – |
+| Backlog grooming and the work plan's order | A | R | – | – | – | – | – | – | – | S | – | – | S |
+| Proposal and spec delta | I | A | – | S | – | – | – | – | – | R | – | – | S |
+| Spec quality review | I | A | R | – | – | – | – | – | – | – | – | – | S |
+| Technology or ADR decision | A | S | – | R | – | – | – | – | – | – | – | – | – |
+| Approve the proposal (G1) | A/R | S | I | I | – | – | – | – | – | – | – | – | – |
+| Red tests (scenarios, coverage gaps, review fixes) | I | A | – | – | – | – | R | I | – | – | – | – | – |
+| Code to green | I | A | – | S | – | – | S | R | – | – | – | – | – |
+| Scripts, build and environment to green | I | A | – | S | – | – | S | – | R | – | – | – | – |
+| Code review | I | A | – | – | R | – | – | – | – | – | – | – | – |
+| Wording and CLI review | I | A | – | – | – | – | – | – | – | – | R | – | – |
+| Prompt audit of instruction edits | I | A | – | – | – | – | – | – | – | – | – | R | – |
+| Structural check | I | A | – | R | – | – | – | – | – | – | – | – | – |
+| Exploratory QA and defects | I | A | – | – | – | R | – | – | – | – | – | – | – |
+| Triage of findings | S | A/R | S | S | S | S | S | S | S | – | S | S | S |
+| Accept the result (G2) | A/R | S | – | – | – | S | – | – | – | S | – | – | S |
+| Commit and archive | A | R | – | I | – | I | – | – | – | S | – | – | – |
+| Retro and tier changes | I | A/R | S | S | S | S | S | S | S | S | S | S | S |
 
 ## Tiers
 
@@ -92,6 +94,7 @@ produces it. The Lead (main session) is set by the user; today opus / high.
 | `drafter` | maker | sonnet | medium | high for a long brief or after a rework; never above sonnet (the user's decision at delegate-lead-drafting's G2, 2026-12-04; ADR-34 rule 7) |
 | `ux-reviewer` | checker | opus | medium | – |
 | `prompt-auditor` | checker | opus | high | – |
+| `subject-matter-expert` | checker | opus | medium | – |
 
 ## Guardrails
 

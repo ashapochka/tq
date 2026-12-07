@@ -21,6 +21,10 @@ from support.map_key_checks import (
     code_path_problems,
     core_files,
     core_path_problems,
+    domain_apart_problems,
+    domain_form_problems,
+    domain_loader_problems,
+    domain_name_problems,
     entry_paths,
     key_problems,
     key_table,
@@ -85,6 +89,7 @@ EXPECTED_KEYS = {
     "retros covered": "one",
     "retro material": "one",
     "team core": "many",
+    "domain skills": "one",
     "team scripts": "one",
     "team docs test": "one",
     "lessons record": "one",
@@ -296,6 +301,41 @@ def test_no_agent_or_skill_names_the_run_records_folder() -> None:
         and names_run_records(text, run_records)
     ]
     assert literal == []
+
+
+# --- the domain skills, ADR-40 (FT-6 to FT-9) ----------------------------------------------
+
+
+def test_the_domain_skills_key_is_one_folder_that_holds_a_readme_and_the_four_skills() -> None:
+    paths = map_keys(map_text()).get("domain skills", ())
+    assert paths == (".claude/domain-skills/",)
+    folder = ROOT / paths[0]
+    assert (folder / "README.md").is_file()
+    assert {p.parent.name for p in folder.glob("*/SKILL.md")} == {
+        "task-scheduling",
+        "task-management-methods",
+        "task-notifications",
+        "task-tracker-market",
+    }
+
+
+def test_every_domain_skill_has_its_folder_as_name_a_description_and_no_other_field() -> None:
+    assert domain_form_problems(map_keys(map_text()), ROOT) == []
+
+
+def test_the_domain_skills_lie_apart_from_the_team_core() -> None:
+    assert domain_apart_problems(map_keys(map_text())) == []
+
+
+def test_an_agent_cites_the_domain_skills_key_when_the_folder_holds_a_skill() -> None:
+    texts = [
+        p.read_text(encoding="utf-8") for p in sorted((ROOT / ".claude" / "agents").glob("*.md"))
+    ]
+    assert domain_loader_problems(map_keys(map_text()), ROOT, texts) == []
+
+
+def test_no_core_file_names_a_domain_skill() -> None:
+    assert domain_name_problems(map_keys(map_text()), ROOT, core_texts()) == []
 
 
 # --- the profile ----------------------------------------------------------------------

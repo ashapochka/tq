@@ -75,3 +75,4 @@ rewritten.
 | [ADR-37](decisions/37-one-repository-map.md) | The repository map is the one place that says where things live; agents read it by named keys | accepted | 2026-12-05 |
 | [ADR-38](decisions/38-team-core-copy.md) | A copy of the team core carries its formats, its lessons and its estimates; the run records live apart in `records/team/` and a copy starts them empty | accepted | 2026-12-05 |
 | [ADR-39](decisions/39-team-core-scripts-folder.md) | The team core's scripts live in `scripts/team/` as a second flat import root that imports nothing of the adapter; its tests live in a fifth test area, `tests/team/`; both carry `team core` | accepted | 2026-12-05 |
+| [ADR-40](decisions/40-domain-skills-adapter.md) | A project's domain skills are adapter: they live in their own folder, named by the map's `domain skills` key, and a core agent finds them through it | accepted | 2026-12-07 |

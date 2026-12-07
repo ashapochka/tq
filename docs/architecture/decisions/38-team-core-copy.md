@@ -165,3 +165,4 @@ no other record's sentences.
   keeping the homes apart in tests; the term check over the carried records passes today with
   no hit (a non-risk); RK-38 is the risk.
 - Amended by ADR-39 (move-team-scripts): rules 1 and 7's "the core scripts join" are done; rule 5's repository root comes from `repo_map.repository_root`; rule 6 applies to the core scripts in ADR-39 rule 9's form; rule 8's first and third items are settled.
+- Amended by ADR-40 (add-subject-matter-expert): rule 4: a copy also creates the `domain skills` folder (map: domain skills) with its README only, and leaves this project's domain skills behind.

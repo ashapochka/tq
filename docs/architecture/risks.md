@@ -467,3 +467,36 @@ says `without a commit` in its mitigation and needs no commits line.
 - owner: Lead
 - review: when a change adds a configuration, credential or data file, or the notifier's secret home changes
 - links: ADR-27, B-113
+
+## RK-42 The subject matter expert's runs raise each product change's cost
+- status: open
+- likelihood: high
+- impact: low
+- since: 2026-12-07, add-subject-matter-expert
+- statement: If every product change starts the subject matter expert at PROPOSE, at the spec review and on the demo, then each product change costs up to three more opus / medium runs, against QS-10's cost per change for the user.
+- mitigation: reduce: the lifecycle starts it for product changes only (their delta specs or code touch the product's specs or source), never for tooling changes; the retro reads its runs in the cost ledger beside the cost-per-change KPI
+- owner: Lead
+- review: at each retro, and when a product change's cost rises above its estimate with the expert's runs as a cause
+- links: QS-10, B-155
+
+## RK-43 The domain skills' market facts go stale
+- status: open
+- likelihood: medium
+- impact: medium
+- since: 2026-12-07, add-subject-matter-expert
+- statement: If the domain skills' sourced facts about other task trackers age while products change, then the subject matter expert advises from outdated facts and a proposal copies a feature or a pitfall that no longer holds, for the user who decides on that advice.
+- mitigation: reduce: each domain skill carries its research date and sources with their fetch dates; the expert says how old its facts are and checks a market claim on the web before it relies on it; a refresh rule is deferred by ADR-40 until the first answer found resting on an outdated source
+- owner: Lead
+- review: at a retro when a domain skill's research is over 6 months old, or when an expert answer is found resting on an outdated source
+- links: ADR-40, B-155
+
+## RK-44 A file in the domain-skills folder becomes an agent's instructions unreviewed
+- status: open
+- likelihood: low
+- impact: medium
+- since: 2026-12-07, add-subject-matter-expert
+- statement: If a file is added to or edited in the map's `domain skills` folder outside a change's prompt audit, then every agent that reads the key follows it as a skill, and its advice to the team rests on unreviewed or injected text, against QS-15's reusable, audited core for the user who acts on that advice.
+- mitigation: reduce: ADR-40 rule 6 (evals first and a prompt audit per edit); FT-6 (form, no tools); only the Lead writes the folder
+- owner: solution architect
+- review: when a second agent cites `(map: domain skills)`, or when a domain-skill edit lands without an audit
+- links: QS-15, ADR-40, ADR-17, ADR-13, B-155

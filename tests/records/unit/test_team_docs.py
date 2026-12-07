@@ -704,6 +704,27 @@ def test_starting_a_change_names_the_skill_authoring_skill() -> None:
     assert "skill-authoring" in section.split("\n## ", 1)[0]
 
 
+def test_the_lifecycle_names_the_subject_matter_expert_in_propose_verify_and_groom() -> None:
+    text = SKILL.read_text(encoding="utf-8")
+    sections = {s.split("\n", 1)[0]: s for s in text.split("\n## ")[1:]}
+    starts = (
+        ("1. INTAKE and PROPOSE", "`subject-matter-expert` in mode `consult`"),
+        ("1. INTAKE and PROPOSE", "`subject-matter-expert` in mode `spec`"),
+        ("3. VERIFY", "`subject-matter-expert` in mode `demo`"),
+        ("7. GROOM", "`subject-matter-expert` in mode `consult`"),
+    )
+    for start, phrase in starts:
+        section = next((b for h, b in sections.items() if h.startswith(start)), "")
+        assert section, f"no section {start}"
+        assert phrase in " ".join(section.split()), f"{start}: {phrase}"
+
+
+def test_the_consult_command_starts_the_subject_matter_expert() -> None:
+    text = (COMMANDS / "consult.md").read_text(encoding="utf-8")
+    assert "[adhoc] subject-matter-expert" in text
+    assert "[<change-name>] subject-matter-expert" in text
+
+
 def test_the_skill_authoring_folder_holds_the_license_and_the_notice() -> None:
     license_text = (AUTHORING / "LICENSE.txt").read_text(encoding="utf-8").lstrip()
     assert license_text.startswith("Apache License")

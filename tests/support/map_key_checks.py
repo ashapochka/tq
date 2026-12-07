@@ -1,4 +1,5 @@
-"""The map's key checks: the key table, FT-1 (key soundness) and FT-2 (core citations), ADR-37.
+"""The map's key checks: the key table, FT-1 (key soundness) and FT-2 (core citations), ADR-37,
+and the domain-skills checks FT-6 to FT-9, ADR-40.
 
 They call the reader ``scripts/team/team_lib/repo_map.py``, so a test that uses them reads the
 tooling area: ``tests/tooling/unit/team/test_structure_keys.py`` runs them on samples and
@@ -9,6 +10,7 @@ import ast
 import re
 from pathlib import Path
 
+from support.team_files import frontmatter, frontmatter_block
 from team_lib.repo_map import map_keys
 
 ENTRY = re.compile(r"^(?:  )?- `([^`]+)`")
@@ -218,6 +220,97 @@ def names_run_records(text: str, run_records: str) -> bool:
     """FT-4: whether a text names the run records folder literally (the map's ``run records``
     path) instead of citing its key."""
     return run_records in text
+
+
+DOMAIN_KEY = "domain skills"
+NO_DOMAIN_KEY = f"the map has no '{DOMAIN_KEY}' key"
+
+
+def _domain_skill_files(keys: dict[str, tuple[str, ...]], root: Path) -> list[Path]:
+    """Every ``*/SKILL.md`` directly under the paths of the ``domain skills`` key, sorted."""
+    return sorted(
+        p for folder in keys.get(DOMAIN_KEY, ()) for p in (root / folder).glob("*/SKILL.md")
+    )
+
+
+FIELD_NAME = re.compile(r"^([A-Za-z][A-Za-z0-9_-]*):", re.MULTILINE)
+
+
+def _field_names(text: str) -> list[str]:
+    """Every top-level frontmatter key, hyphenated ones too (``frontmatter()`` skips them)."""
+    return FIELD_NAME.findall(frontmatter_block(text))
+
+
+def domain_form_problems(keys: dict[str, tuple[str, ...]], root: Path) -> list[str]:
+    """FT-6 (ADR-40): each domain skill has ``name`` equal to its folder, a description, and no
+    other frontmatter field."""
+    if DOMAIN_KEY not in keys:
+        return [NO_DOMAIN_KEY]
+    problems: list[str] = []
+    for path in _domain_skill_files(keys, root):
+        text = path.read_text(encoding="utf-8")
+        fields = frontmatter(text)
+        folder = path.parent.name
+        if fields.get("name") != folder:
+            problems.append(f"{folder}: name must equal the folder")
+        if not fields.get("description"):
+            problems.append(f"{folder}: no description")
+        problems += [
+            f"{folder}: field '{field}' is not allowed"
+            for field in _field_names(text)
+            if field not in ("name", "description")
+        ]
+    return problems
+
+
+def _slashed(path: str) -> str:
+    return path.rstrip("/") + "/"
+
+
+def domain_apart_problems(keys: dict[str, tuple[str, ...]]) -> list[str]:
+    """FT-7 (ADR-40): no ``domain skills`` path lies under a ``team core`` path, or the reverse."""
+    if DOMAIN_KEY not in keys:
+        return [NO_DOMAIN_KEY]
+    return [
+        f"domain skills path {domain} and team core path {core} overlap"
+        for domain in keys[DOMAIN_KEY]
+        for core in keys.get("team core", ())
+        if _slashed(domain).startswith(_slashed(core))
+        or _slashed(core).startswith(_slashed(domain))
+    ]
+
+
+def domain_loader_problems(
+    keys: dict[str, tuple[str, ...]], root: Path, agent_texts: list[str]
+) -> list[str]:
+    """FT-8 (ADR-40): when the folder holds a skill, an agent cites ``(map: domain skills)``."""
+    if DOMAIN_KEY not in keys:
+        return [NO_DOMAIN_KEY]
+    if not _domain_skill_files(keys, root):
+        return []
+    cited = [
+        group
+        for text in agent_texts
+        for inside in PARENTHESIS.findall(text)
+        for group in MAP_GROUP.findall(inside)
+        if DOMAIN_KEY in group.split(", ")
+    ]
+    return [] if cited else ["domain skills are held but no agent cites (map: domain skills)"]
+
+
+def domain_name_problems(
+    keys: dict[str, tuple[str, ...]], root: Path, core_texts: dict[str, str]
+) -> list[str]:
+    """FT-9 (ADR-40): no core file holds a domain skill's folder name as a backticked token."""
+    if DOMAIN_KEY not in keys:
+        return [NO_DOMAIN_KEY]
+    names = {p.parent.name for p in _domain_skill_files(keys, root)}
+    return [
+        f"{file}: names the domain skill `{token}`"
+        for file, text in sorted(core_texts.items())
+        for token in BACKTICKED_TOKEN.findall(text)
+        if token in names
+    ]
 
 
 def entry_paths(text: str) -> set[str]:

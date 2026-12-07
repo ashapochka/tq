@@ -27,7 +27,9 @@ REVIEWERS = (
     "solution-architect",
     "qa-engineer",
     "prompt-auditor",
+    "subject-matter-expert",
 )
+DOMAIN_SKILLS = ROOT / ".claude" / "domain-skills"
 FINDINGS_WORDS = (
     "blocker", "major", "minor", "auto-fix", "backlog", "escalate", "crash", "wrong", "rough",
 )  # fmt: skip
@@ -266,6 +268,24 @@ def test_the_lifecycle_names_the_estimate_and_risk_skills_and_labels() -> None:
     assert "`risk-assessment`" in lifecycle
     assert re.search(r"^Size: .*\bEstimate: ", lifecycle, re.MULTILINE)
     assert re.search(r"^Risks: ", lifecycle, re.MULTILINE)
+
+
+def test_the_subject_matter_expert_has_the_read_only_and_web_tools_and_two_skills() -> None:
+    keys = frontmatter((AGENTS / "subject-matter-expert.md").read_text(encoding="utf-8"))
+    tools = {t.strip() for t in keys.get("tools", "").strip("[]").replace(",", " ").split()}
+    assert tools == {"Read", "Grep", "Glob", "WebSearch", "WebFetch"}
+    assert keys.get("model") == "opus"
+    assert keys.get("effort") == "medium"
+    text = (AGENTS / "subject-matter-expert.md").read_text(encoding="utf-8")
+    assert skills_of(text) == ["findings-format", "work-record"]
+
+
+def test_the_subject_matter_expert_cites_the_domain_skills_key_and_names_no_skill() -> None:
+    text = (AGENTS / "subject-matter-expert.md").read_text(encoding="utf-8")
+    names = sorted(p.parent.name for p in DOMAIN_SKILLS.glob("*/SKILL.md"))
+    assert names, "the domain-skills folder holds no skill"
+    assert "(map: domain skills)" in text
+    assert [n for n in names if n in text] == []
 
 
 def test_every_reviewer_reports_in_the_findings_format() -> None:

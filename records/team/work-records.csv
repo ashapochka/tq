@@ -815,28 +815,39 @@ a015b235783336423,2026-12-07,add-skill-authoring-skill,qa-engineer,B-144,,,qa/LO
 a05378ba03a658a66,2026-12-07,adhoc,prompt-auditor,,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
 a07543f88a69c4ead,2026-12-07,print-retro-figures,code-reviewer,B-141,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor,,yes
 a094a3a09f5abe2ae,2026-12-07,close-spec-review-findings-3,qa-engineer,B-154,,,qa/LOG.md qa/scenarios/72-close-spec-review-findings-3.md qa/scratch/r52-explore-a.md qa/scratch/r52-explore-b.md qa/scratch/r52-explore-c.md qa/scratch/r52-explore-d.md qa/scratch/r52-explore-e.md qa/scratch/r52-explore-f.md,yes
+a0e1afca62018d85f,2026-12-07,add-subject-matter-expert,general-purpose,B-155,3.1,,,yes
 a10461a16cc94c278,2026-12-07,adhoc,drafter,B-140 B-137 B-141,,,BACKLOG.md PLAN.md,yes
 a110443f0aa6b4269,2026-12-07,close-spec-review-findings-3,test-engineer,B-154,1.1,,tests/product/features/program_help.feature tests/product/features/task_capture.feature tests/support/steps_capture.py tests/support/steps_command_line.py,yes
+a117a6ff9712b982f,2026-12-07,add-subject-matter-expert,test-engineer,B-155,,,tests/records/unit/test_team_docs.py,yes
 a11be73628e7d1d02,2026-12-07,close-spec-review-findings-3,drafter,B-154,,,openspec/changes/close-spec-review-findings-3/design.md openspec/changes/close-spec-review-findings-3/proposal.md openspec/changes/close-spec-review-findings-3/specs/due-expressions/spec.md openspec/changes/close-spec-review-findings-3/specs/failure-reporting/spec.md openspec/changes/close-spec-review-findings-3/specs/program-help/spec.md openspec/changes/close-spec-review-findings-3/specs/task-capture/spec.md openspec/changes/close-spec-review-findings-3/specs/task-reminders/spec.md openspec/changes/close-spec-review-findings-3/specs/task-show/spec.md openspec/changes/close-spec-review-findings-3/specs/task-storage/spec.md openspec/changes/close-spec-review-findings-3/tasks.md,yes
+a127e517bcac38084,2026-12-07,add-subject-matter-expert,prompt-auditor,B-155,,F-01:minor F-02:minor,,yes
 a1584291d800e6f54,2026-12-07,add-skill-authoring-skill,general-purpose,B-144,,,,yes
 a17463c439470f28c,2026-12-07,print-retro-figures,devops-engineer,B-141,,,scripts/suite_times.py scripts/team/agent_costs.py scripts/team/team_lib/harvest.py scripts/team/team_lib/lead_measures.py scripts/team/team_lib/lead_phases.py,yes
+a17b728930ec63e3c,2026-12-07,add-subject-matter-expert,qa-engineer,B-155,,,qa/LOG.md,yes
 a1a4d7c035e11726a,2026-12-07,print-retro-figures,general-purpose,,,,,missing
+a1d3e39990c60f850,2026-12-07,add-skill-authoring-skill,drafter,B-144,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
+a1fa8fc3cf35254ba,2026-12-07,add-subject-matter-expert,general-purpose,B-155,3.3,,,yes
 a20af291d666060d2,2026-12-07,research-team-skills,drafter,B-143,,,openspec/changes/research-team-skills/design.md openspec/changes/research-team-skills/proposal.md openspec/changes/research-team-skills/tasks.md,yes
 a20cbb3e4ca2a507e,2026-12-07,add-skill-authoring-skill,general-purpose,B-144,,,,yes
 a2317caec6f4db552,2026-12-07,publish-on-github,test-engineer,B-113,2.2,,,yes
 a25cce0728188b4e8,2026-12-07,add-skill-authoring-skill,general-purpose,B-144,,,,yes
 a283038c40430978a,2026-12-07,keep-tests-off-real-records,code-reviewer,B-140,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 a2db7ec4889e49a88,2026-12-07,adhoc,drafter,,,,,yes
+a2f869451d93ca3f2,2026-12-07,add-subject-matter-expert,general-purpose,,,,,missing
 a33b63aedfc96da73,2026-12-07,adhoc,spec-reviewer,,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor,,yes
+a33d747fa190f3460,2026-12-07,add-subject-matter-expert,general-purpose,,,,,missing
 a3623beb062c0c83c,2026-12-07,fix-kernel-test-timeouts,general-purpose,,,,,missing
 a36ed202c7d096792,2026-12-07,add-skill-authoring-skill,prompt-auditor,B-144,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
 a39ab3770326fa86a,2026-12-07,fix-kernel-test-timeouts,code-reviewer,B-137,,,,yes
 a39bc6e5083898434,2026-12-07,add-skill-authoring-skill,general-purpose,B-144,,,,yes
 a3abaf27e9874b077,2026-12-07,add-skill-authoring-skill,general-purpose,B-144,,,,yes
 a3b82ac40fb198fda,2026-12-07,add-skill-authoring-skill,drafter,B-144,,,openspec/changes/add-skill-authoring-skill/design.md openspec/changes/add-skill-authoring-skill/proposal.md openspec/changes/add-skill-authoring-skill/tasks.md,yes
+a3cc816e9068ad672,2026-12-07,add-subject-matter-expert,code-reviewer,B-155,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
 a42981d47a7a3d0f5,2026-12-07,adhoc,drafter,,,,BACKLOG.md PLAN.md,yes
 a45349167dca359de,2026-12-07,research-team-skills,drafter,B-143,,,openspec/changes/research-team-skills/research.md,yes
 a4575c6299aeec1fe,2026-12-07,research-team-skills,code-reviewer,B-143,,F-01:major F-02:minor F-03:minor,,yes
+a459cca2e74617cd8,2026-12-07,add-subject-matter-expert,general-purpose,B-155,3.1,,,yes
+a481118b8d8800dd4,2026-12-07,add-subject-matter-expert,general-purpose,B-155,3.1,,,yes
 a48f1dc8d659fcb44,2026-12-07,print-retro-figures,test-engineer,B-141,2,,tests/team/unit/test_agent_costs.py tests/team/unit/test_lead_measures.py tests/team/unit/test_lead_phases.py,yes
 a4adf91709ee5c944,2026-12-07,print-retro-figures,devops-engineer,B-141,,,scripts/team/agent_costs.py scripts/team/team_lib/lead_measures.py scripts/team/team_lib/lead_phases.py,yes
 a4c0edfb06c481e6e,2026-12-07,publish-on-github,drafter,B-113,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
@@ -844,6 +855,7 @@ a4ec2dd60be288429,2026-12-07,keep-tests-off-real-records,test-engineer,B-140,,,t
 a539303de4b0f3b62,2026-12-07,print-retro-figures,devops-engineer,B-141,,,scripts/team/team_lib/lead_phases.py,yes
 a558db551c7db042c,2026-12-07,close-spec-review-findings-3,spec-reviewer,B-154,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,,yes
 a57855e8dd837c412,2026-12-07,close-spec-review-findings-3,code-reviewer,B-154,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
+a5b50d1922cc48986,2026-12-07,add-subject-matter-expert,drafter,B-155,,,BACKLOG.md PLAN.md openspec/changes/add-subject-matter-expert/design.md openspec/changes/add-subject-matter-expert/proposal.md openspec/changes/add-subject-matter-expert/tasks.md,yes
 a5ecd44ac5fee7ec5,2026-12-07,add-skill-authoring-skill,drafter,B-144,,,openspec/changes/add-skill-authoring-skill/acceptance.md,yes
 a60f551132b01f4ba,2026-12-07,close-spec-review-findings-3,drafter,B-154,,,openspec/changes/close-spec-review-findings-3/acceptance.md,yes
 a6db887e9a6b224b1,2026-12-07,adhoc,prompt-auditor,,,F-01:major F-02:minor F-03:minor,,yes
@@ -859,26 +871,38 @@ a88d7e0c8bfed47a9,2026-12-07,print-retro-figures,test-engineer,B-141,,,tests/tea
 a89063cfb919d913f,2026-12-07,add-skill-authoring-skill,code-reviewer,B-144,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 a8bfca1bef9070feb,2026-12-07,publish-on-github,test-engineer,B-113,2.2,,,yes
 a91968af4470796df,2026-12-07,adhoc,drafter,,,,BACKLOG.md PLAN.md,yes
+a924b9b2963d0aed8,2026-12-07,add-subject-matter-expert,test-engineer,B-155,,,tests/records/unit/test_team_docs.py tests/records/unit/test_team_profile.py tests/support/map_key_checks.py tests/tooling/unit/team/test_structure_keys.py,yes
 a92cfaaf9ba136ab5,2026-12-07,print-retro-figures,test-engineer,B-141,1 2,,tests/team/team_support/lead_lines.py tests/team/unit/test_agent_costs.py tests/team/unit/test_lead_measures.py tests/team/unit/test_lead_phases.py tests/tooling/unit/team/test_suite_times.py,yes
+a93ff1243afd5e3df,2026-12-07,add-subject-matter-expert,test-engineer,B-155,1.1,,tests/records/unit/test_team_docs.py tests/records/unit/test_team_profile.py tests/shared/unit/test_structure_map_shared.py tests/support/map_key_checks.py tests/team/unit/test_time_analysis.py tests/tooling/unit/team/test_structure_keys.py,yes
 a9801d9983dd47c36,2026-12-07,research-team-skills,drafter,B-143,,,openspec/changes/research-team-skills/acceptance.md,yes
 a980aa39281f9ff9f,2026-12-07,close-spec-review-findings-3,test-engineer,B-154,3.1,,tests/product/features/failure_reporting.feature tests/product/features/task_reminders.feature tests/product/features/task_storage.feature,yes
 a9a275e143b9350a8,2026-12-07,print-retro-figures,devops-engineer,B-141,,F-01:minor F-02:minor F-03:minor,scripts/suite_times.py scripts/team/agent_costs.py scripts/team/team_lib/lead_measures.py scripts/team/team_lib/lead_phases.py scripts/team/team_lib/transcripts.py,yes
+a9f33a8187e502dfd,2026-12-07,add-subject-matter-expert,devops-engineer,B-155,2.1,,scripts/team/team_lib/time_analysis.py,yes
 aa0a8f05aaf95c732,2026-12-07,publish-on-github,drafter,B-113,,,,yes
+aa188f8d5157830a8,2026-12-07,add-subject-matter-expert,general-purpose,B-155,3.1,,,yes
+aa30edd39c7420a30,2026-12-07,add-subject-matter-expert,general-purpose,B-155,3.3,,,yes
 aa3121333a8540cc6,2026-12-07,add-skill-authoring-skill,general-purpose,B-144,,,,yes
 aaae4dbb13750fd82,2026-12-07,fix-kernel-test-timeouts,code-reviewer,B-137,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 aab5ec64d28acf3e5,2026-12-07,adhoc,prompt-auditor,,,F-01:minor F-02:minor,,yes
 aae68f1adda5c3d6a,2026-12-07,close-spec-review-findings-3,test-engineer,B-154,,,tests/product/features/failure_reporting.feature tests/support/steps_by_id.py tests/support/steps_capture.py tests/support/steps_command_line.py tests/support/steps_common.py tests/support/steps_failures.py,yes
 aae933be5f41f3bf6,2026-12-07,publish-on-github,prompt-auditor,B-113,,F-01:major F-02:major F-03:minor F-04:minor,,yes
 aaecad1b74b319dc6,2026-12-07,research-team-skills,drafter,B-143,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
+aafeec2884708155a,2026-12-07,add-subject-matter-expert,general-purpose,B-155,3.2,,,yes
 ab23b8d380738426a,2026-12-07,move-team-scripts,drafter,B-139,,,,yes
+ab2fab905637b402d,2026-12-07,add-subject-matter-expert,general-purpose,,,,,missing
 ab3a0182737e2084b,2026-12-07,publish-on-github,drafter,B-113,,,openspec/changes/publish-on-github/acceptance.md,yes
 ab45a0cb60912f23a,2026-12-07,publish-on-github,code-reviewer,B-113,,F-01:minor F-02:minor,,yes
 ab5def1fabe661726,2026-12-07,add-skill-authoring-skill,prompt-auditor,B-144,,F-01:major F-02:minor,,yes
 ab9ff1ca40629286e,2026-12-07,print-retro-figures,code-reviewer,B-141,,F-12:minor F-13:minor F-14:minor F-15:minor,,yes
+abe7fbeecf207bc9f,2026-12-07,add-subject-matter-expert,general-purpose,B-155,3.2,,,yes
 abf071860ca1b1293,2026-12-07,keep-tests-off-real-records,code-reviewer,B-140,,F-01:major F-02:minor,,yes
+ac0d624dffde9a67b,2026-12-07,add-subject-matter-expert,code-reviewer,B-155,,F-06:minor,,yes
 ac86b87e01063eca0,2026-12-07,publish-on-github,ux-reviewer,B-113,,F-01:minor F-02:minor,,yes
 ac8e58880f98a8827,2026-12-07,close-spec-review-findings-3,code-reviewer,B-154,,F-01:minor F-02:minor,,yes
+ac96927f4331b1d57,2026-12-07,add-subject-matter-expert,solution-architect,B-155,,F-01:minor F-02:minor,,yes
 acca7bb335bf2f33a,2026-12-07,research-team-skills,web-fetch,B-143,,,,yes
+aceceeb00aa7fcf7c,2026-12-07,add-subject-matter-expert,general-purpose,B-155,3.2,,,yes
+ad094720f5dd2e5ef,2026-12-07,add-subject-matter-expert,general-purpose,B-155,3.3,,,yes
 ad2f01430e6f763cd,2026-12-07,add-skill-authoring-skill,test-engineer,B-144,1.1,,tests/records/unit/test_team_docs.py,yes
 ad649271d612da79f,2026-12-07,adhoc,drafter,,,,,yes
 ad739c140b8e3e5db,2026-12-07,fix-kernel-test-timeouts,test-engineer,B-137,,,tests/team/unit/test_run_notebooks_options.py tests/team/unit/test_run_notebooks_timeout.py,yes
@@ -888,11 +912,14 @@ ae2b637c887402334,2026-12-07,add-skill-authoring-skill,prompt-auditor,B-144,,F-0
 ae38229d9c6ab1bf2,2026-12-07,add-skill-authoring-skill,general-purpose,B-144,,,,yes
 ae533a78d2ac9957d,2026-12-07,research-team-skills,qa-engineer,B-143,,,qa/LOG.md,yes
 ae9246b5673b8d00c,2026-12-07,add-skill-authoring-skill,general-purpose,B-144,,,,yes
+aea0ffda84b2b8c75,2026-12-07,add-subject-matter-expert,general-purpose,,,,,missing
 aee50255323462142,2026-12-07,keep-tests-off-real-records,test-engineer,B-140,,,tests/conftest.py tests/shared/unit/test_records_guard.py tests/support/records_guard.py,yes
 aeef700b4615d887a,2026-12-07,fix-kernel-test-timeouts,devops-engineer,B-137,,,scripts/team/run_notebooks.py,yes
 aeffbb0ec8d4fe26b,2026-12-07,research-team-skills,stack-evaluator,B-143,,,,yes
+af4338b3eaae1a2cb,2026-12-07,add-subject-matter-expert,prompt-auditor,B-155,,F-01:major F-02:major F-03:major F-04:major F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor,,yes
 af598a41d1cfef5df,2026-12-07,print-retro-figures,prompt-auditor,B-141,,,,yes
 af76c3c5817821493,2026-12-07,add-skill-authoring-skill,prompt-auditor,B-144,,F-01:minor,,yes
+af7e2ce2a8630bf61,2026-12-07,add-subject-matter-expert,general-purpose,B-155,3.3,,,yes
 af9a78d2a80bc897a,2026-12-07,research-team-skills,stack-evaluator,B-143,,,,yes
 afa0a0bb23f2fcba0,2026-12-07,adhoc,drafter,,,,BACKLOG.md PLAN.md,yes
 afa60bee175f93441,2026-12-07,add-skill-authoring-skill,drafter,B-144,,,,yes

@@ -5,8 +5,8 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## At a glance
 
-- **In progress:** none. **Next:** add-subject-matter-expert (wave 12).
-- **To do:** 7 changes, $55-114 and 230-460 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** add-subject-matter-expert (wave 12). **Next:** add-team-adoption-skill (wave 12).
+- **To do:** 6 changes, $37-78 and 160-320 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 6 items (B-115, B-116, B-120, B-129, B-132, B-142), each until its own condition (see Parked). **Not yet placed:** B-134, B-156.
 - **Watch:** the Lead's share has a target, at most 50% (64% at R-09, from 68% in the window before; B-141 measures it by phase for B-129's check at R-10). The
@@ -45,7 +45,7 @@ The user set this order at research-team-skills' G2: the two new skills first (w
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
 | 48 | add-skill-authoring-skill | B-144 | done (2026-12-07, 95de742) | medium | 10-21 | 40-80 | A skill for writing skills, agents and commands to the standard, evals first |
-| 49 | add-subject-matter-expert | B-155 | next | large | 18-36 | 70-140 | A reusable subject matter expert agent that consults on the product's features, with domain skills on scheduling, task management, notifications and the market, written evals first |
+| 49 | add-subject-matter-expert | B-155 | in progress (2026-12-07) | large | 25-50 | 100-200 | A reusable subject matter expert agent that consults on the product's features, with domain skills on scheduling, task management, notifications and the market, written evals first |
 | 50 | add-team-adoption-skill | B-145 | planned | medium | 8-16 | 30-60 | A skill that walks a new project through adopting the team core |
 | 51 | split-change-lifecycle | B-146, B-149 | planned | medium | 13-28 | 55-110 | change-lifecycle's core flow under 500 lines, the rarer phases in reference files, with a trial eval of old against new |
 | 52 | check-skill-standard | B-147 | planned | small | 3-6 | 15-30 | The skill test checks the standard's size and description limits; mutation-spot-check's description says when |
@@ -72,6 +72,8 @@ The user set this order at research-team-skills' G2: the two new skills first (w
 ## Changes to this plan
 
 Older entries are in the git history of this file.
+
+- 2026-12-07, PROPOSE of add-subject-matter-expert: in progress; estimate raised to $25-50, 100-200 min (the user added the /consult command, the spec review and the demo feedback at the interview).
 
 - 2026-12-07, CLOSE of add-skill-authoring-skill: done (95de742, $12.51, 20 min, inside its estimate of $10-21 and under 40-80); add-subject-matter-expert next; no new backlog item from the change; B-155 and B-156 were added at the user's requests during it.
 

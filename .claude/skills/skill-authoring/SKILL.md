@@ -51,7 +51,10 @@ the prompt audit reads it, and it skips the evals.
 - **A loader, in the same change.** A skill nobody loads changes nothing. A new skill is
   listed in an agent's `skills:` or read by path in its body (either way also in that
   agent's roster row, the by-path form as the roster shows it), or named by the process
-  skill (`change-lifecycle`) at the step that uses it. Write the loader with the skill; when you only draft
+  skill (`change-lifecycle`) at the step that uses it. A project's domain skill is the
+  exception: it lives in the domain skills folder (map: domain skills), and an agent that
+  cites that key finds it there, so no core file names it (ADR-40); it is written evals
+  first like any other skill. Write the loader with the skill; when you only draft
   the file, name the loader it needs and where, next to the draft, and leave the evals to
   whoever starts the agents.
 - **No project facts in a core skill.** The product's name, its command, its scripts and

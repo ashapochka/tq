@@ -12,6 +12,10 @@ from support.map_key_checks import (
     code_path_problems,
     core_files,
     core_path_problems,
+    domain_apart_problems,
+    domain_form_problems,
+    domain_loader_problems,
+    domain_name_problems,
     entry_paths,
     key_problems,
     key_table,
@@ -391,4 +395,96 @@ def test_path_checked_leaves_out_the_records_with_entries(tmp_path: Path) -> Non
         tmp_path / ".claude/agents/a.md",
         tmp_path / ".claude/agents/sub/b.json",
         tmp_path / "docs/team/roster.md",
+    ]
+
+
+# --- the domain skills, ADR-40 (FT-6 to FT-9) -----------------------------------------------
+
+DOMAIN_KEYS = {"domain skills": (".claude/domain-skills/",), "team core": (".claude/skills/",)}
+GOOD_SKILL = "---\nname: alpha\ndescription: A skill.\n---\nBody\n"
+NO_KEY = "the map has no 'domain skills' key"
+
+
+def make_domain(tmp_path: Path, text: str = GOOD_SKILL, folder: str = "alpha") -> Path:
+    skill = tmp_path / ".claude" / "domain-skills" / folder / "SKILL.md"
+    skill.parent.mkdir(parents=True)
+    skill.write_text(text, encoding="utf-8")
+    return tmp_path
+
+
+def test_a_sound_domain_skill_has_no_form_problem(tmp_path: Path) -> None:
+    # Boundary guard: a sound skill gives no problem, so the checks below are not too eager.
+    assert domain_form_problems(DOMAIN_KEYS, make_domain(tmp_path)) == []
+
+
+def test_a_domain_skill_whose_name_differs_from_its_folder_is_found(tmp_path: Path) -> None:
+    root = make_domain(tmp_path, GOOD_SKILL.replace("name: alpha", "name: beta"))
+    assert domain_form_problems(DOMAIN_KEYS, root) == ["alpha: name must equal the folder"]
+
+
+def test_a_domain_skill_without_a_description_is_found(tmp_path: Path) -> None:
+    root = make_domain(tmp_path, "---\nname: alpha\n---\nBody\n")
+    assert domain_form_problems(DOMAIN_KEYS, root) == ["alpha: no description"]
+
+
+def test_a_domain_skill_with_another_field_is_found(tmp_path: Path) -> None:
+    root = make_domain(tmp_path, GOOD_SKILL.replace("---\nBody", "tools: Read\n---\nBody"))
+    assert domain_form_problems(DOMAIN_KEYS, root) == ["alpha: field 'tools' is not allowed"]
+
+
+def test_a_domain_skill_with_a_hyphenated_field_is_found(tmp_path: Path) -> None:
+    root = make_domain(tmp_path, GOOD_SKILL.replace("---\nBody", "allowed-tools: Bash\n---\nBody"))
+    assert domain_form_problems(DOMAIN_KEYS, root) == [
+        "alpha: field 'allowed-tools' is not allowed"
+    ]
+
+
+def test_a_domain_path_sharing_only_a_prefix_with_a_core_path_is_no_overlap() -> None:
+    keys = {"domain skills": (".claude/skills-domain/",), "team core": (".claude/skills",)}
+    assert domain_apart_problems(keys) == []
+
+
+def test_a_map_without_the_domain_skills_key_fails_every_domain_check(tmp_path: Path) -> None:
+    assert domain_form_problems({}, tmp_path) == [NO_KEY]
+    assert domain_apart_problems({}) == [NO_KEY]
+    assert domain_loader_problems({}, tmp_path, []) == [NO_KEY]
+    assert domain_name_problems({}, tmp_path, {}) == [NO_KEY]
+
+
+def test_domain_skills_apart_from_the_team_core_have_no_problem() -> None:
+    assert domain_apart_problems(DOMAIN_KEYS) == []
+
+
+def test_a_domain_path_under_a_core_path_is_found() -> None:
+    keys = {"domain skills": (".claude/skills/domain/",), "team core": (".claude/skills/",)}
+    assert len(domain_apart_problems(keys)) == 1
+
+
+def test_a_core_path_under_the_domain_path_is_found() -> None:
+    keys = {
+        "domain skills": (".claude/domain-skills/",),
+        "team core": (".claude/domain-skills/x/",),
+    }
+    assert len(domain_apart_problems(keys)) == 1
+
+
+def test_a_folder_that_holds_a_domain_skill_needs_an_agent_that_cites_the_key(
+    tmp_path: Path,
+) -> None:
+    root = make_domain(tmp_path)
+    assert domain_loader_problems(DOMAIN_KEYS, root, ["Read it (map: domain skills)."]) == []
+    assert domain_loader_problems(DOMAIN_KEYS, root, ["Read (map: specs, domain skills)"]) == []
+    assert len(domain_loader_problems(DOMAIN_KEYS, root, ["no citation", "(map: specs)"])) == 1
+
+
+def test_an_empty_domain_folder_needs_no_loader(tmp_path: Path) -> None:
+    (tmp_path / ".claude" / "domain-skills").mkdir(parents=True)
+    assert domain_loader_problems(DOMAIN_KEYS, tmp_path, []) == []
+
+
+def test_a_core_file_that_names_a_domain_skill_is_found(tmp_path: Path) -> None:
+    root = make_domain(tmp_path)
+    texts = {"a.md": "Use `alpha` now.", "b.md": "Plain alpha, `other`."}
+    assert domain_name_problems(DOMAIN_KEYS, root, texts) == [
+        "a.md: names the domain skill `alpha`"
     ]

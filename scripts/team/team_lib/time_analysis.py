@@ -17,6 +17,7 @@ ROLE_GROUPS: dict[str, tuple[str, ...]] = {
         "solution-architect",
         "ux-reviewer",
         "prompt-auditor",
+        "subject-matter-expert",
     ),
     "QA engineer": ("qa-engineer",),
 }
