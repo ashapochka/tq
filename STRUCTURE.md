@@ -241,7 +241,7 @@ roles are agents listed in `docs/team/roster.md`.
 
 - `.claude/`: the Claude Code project setup.
 - `.claude/agents/` (key: team core): the agent definitions: code reviewer, spec reviewer, solution architect, stack evaluator, QA engineer, test engineer, software engineer, devops engineer, drafter, UX reviewer, prompt auditor (the reusable core, ADR-17). The four makers write in their own lanes: the test engineer `tests/`, the software engineer `src/tq/`, the devops engineer `scripts/` except the guard scripts plus `pyproject.toml` and `uv.lock`, the drafter `openspec/changes/` except the archive, and the backlog, plan, estimates and retro-log files (ADR-19, ADR-31, ADR-34).
-- `.claude/skills/` (key: team core): shared procedures, one folder with a SKILL.md file each; `.claude/skills/change-lifecycle/` is the team's process (ADR-15, ADR-19).
+- `.claude/skills/` (key: team core): shared procedures, one folder each with a SKILL.md file, and any licence and notice files its sources need (`.claude/skills/skill-authoring/`); `.claude/skills/change-lifecycle/` is the team's process (ADR-15, ADR-19).
 - `.claude/commands/`: slash commands that start agents: /architect, /deliver, /qa, /spec-review and /stack.
 - `.claude/rules/` (key: conventions): conventions that load when matching files are touched.
   - `.claude/rules/testing.md` (key: testing conventions)

@@ -596,3 +596,14 @@ One entry per QA run, oldest first. Heading shape:
 - not tried: gap 9 (above); the design, tasks and the rest of the change's delta; `--check-defects`; no exploration beyond the ten gaps, per the brief.
 - by ID: QA-219 to QA-225 (7 passed, see above).
 
+## R-53 2026-12-07 | trigger: add-skill-authoring-skill (a new team skill, `skill-authoring`, with its LICENSE.txt and NOTICE.md; the drafter and prompt-auditor agents, the change-lifecycle skill, `STRUCTURE.md`, the roster and one records unit test change; team tooling and documentation, `tq` and its specs unchanged; backlog item served: B-144) | commit: working-tree
+- scope: (HEAD 5968f68; the change is not yet committed) the change's folder `openspec/changes/add-skill-authoring-skill/` is untracked, as are `.claude/skills/skill-authoring/`; the brief names no gap, so only the intent was taken from its proposal. `git status --short -- qa` prints nothing: no QA file changed. The scripted selection lists every changed path (the agent and skill files, `STRUCTURE.md`, the roster, the change folder and `tests/records/unit/test_team_docs.py`), and none is under `src/`, `tests/product/`, `tests/e2e/` or `qa/`. The product was not run beyond the scripted pass.
+- scripted pass (qa-start, given by the brief): `ok    qa scripted pass     3 scenarios: 3 passed, 0 known, 0 failed, 0 fixed? in 0 s`. Selection: 3 of 220 scenarios, smoke only (QA-001, QA-002, QA-003), because every changed path maps to no area in `qa/areas.json`. The slow set was left out (QA-153, QA-127): no change selects real-clock. The baseline line (`ok qa baseline saved 8 lines`) was given with it.
+- gaps covered: none (the brief named none and asked for no exploration). The change adds no `tq` behavior, so there is no behavior for a scenario to pin down.
+- added: none. No scenario fits a team skill, agent and document change that changes no `tq` behavior, and the brief asked for none.
+- results: no FAIL or FIXED? to explain. No scenario was run by ID, and no runner option besides the scripted pass was used; the pack was not run.
+- defects: none new; no defect changed. `grep -c 'status: open' qa/DEFECTS.md` gives 0, so `--check-defects` has nothing to block. Not run in this pass.
+- observations: none in the QA lane.
+- not tried: the change's design, tasks and delta specs, the new skill's text, its licence and notice files, and the drafter and prompt-auditor agent files. These are team tooling and documents, not `tq` behavior; QA may not read the source or the tests, and the brief asked for no exploration. No `qa/scratch` file was written.
+- by ID: none run (no scenario added or changed).
+

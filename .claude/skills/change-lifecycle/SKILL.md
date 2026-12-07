@@ -58,6 +58,9 @@ rule 7), or "Reinstalls: none" (the user's choice, 2026-11-29, L-46).
   the user asks (L-02).
 - Edit files with the file tools, not shell heredocs: a guard may ask the user about a
   command it cannot read, and every question makes the team wait (L-20).
+- Write or edit a skill, an agent or a command file with `skill-authoring`; a new or
+  rewritten one is tested evals first, as that skill says, and its `evals.md` sits in the
+  change's folder.
 - When the user corrects how the team works, at a gate or anywhere, record it in the
   lessons record (`docs/team/lessons.md`) in the same turn, or, while a run guards the
   file (a maker run; a QA pass between `qa-start` and `qa-end`), right after that run's
@@ -402,8 +405,9 @@ Run these, in parallel where they do not depend on each other:
   instructions, conventions and workflow configuration (map: project instructions, conventions):
   start the `prompt-auditor` with the change name, the diff of those files (written with
   the review-diff command's `full`, those paths after `--`, and a snapshot file of its own
-  in the scratchpad), their paths, the path of the change's design, and the tests that
-  check the formats those files describe.
+  in the scratchpad), their paths, the path of the change's design, the path of the
+  change's `evals.md` when it has one, and the tests that check the formats those files
+  describe.
 - **Calibration.** When the change edits the spec reviewer's agent file, a skill it names,
   or the spec-review command, run `/spec-review calibrate` after the prompt audit's fixes
   are made (L-35). When the agent file was edited during this session, its two runs are
@@ -566,7 +570,11 @@ a further request:
    record with any skill step 4 edited, the work plan and the `commits` lines of step 2 (backlog, defect log, risk
    register) together.
 
-Then push, as Starting a change says (L-64), and check which rituals are due (Rituals)
+Then push, as Starting a change says (L-64). Report the CLOSE to the user, and end that
+report with a KPI update (L-68): run the notebook runner (profile: Scripts) with `--out` a
+scratchpad folder, and give the KPI section's newest-window line, each KPI not met with
+one line of cause, and any KPI whose newest window is on the other side of its target
+from the window before it in the same table. Then check which rituals are due (Rituals)
 and run them.
 
 ## 6. LEARN: the retro

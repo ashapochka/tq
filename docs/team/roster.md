@@ -39,14 +39,14 @@ report with a `work-record`, which the agent costs script's `harvest` collects (
 | `test-engineer` | `tdd-red-green`, `findings-format`, `work-record` |
 | `software-engineer` | `tdd-red-green`, `review-checklist`, `findings-format`, `work-record` |
 | `devops-engineer` | `tdd-red-green`, `review-checklist`, `findings-format`, `build-and-environment`, `work-record` |
-| `drafter` | `spec-writing`, `work-record` |
+| `drafter` | `spec-writing`, `work-record`; read by path when drafting a skill, agent or command file: `skill-authoring` |
 | `ux-reviewer` | `findings-format`, `cli-ux-heuristics`, `diff-first-reading`, `work-record` |
 | `code-reviewer` | `findings-format`, `review-checklist`, `mutation-spot-check`, `docs-sync`, `diff-first-reading`, `work-record` |
 | `spec-reviewer` | `findings-format`, `spec-writing`, `diff-first-reading`, `work-record` |
 | `solution-architect` | `findings-format`, `architecture-decisions`, `diff-first-reading`, `work-record`; by mode (read by path, ADR-21): `architecture-evaluation`, `risk-assessment` (review); `architecture-evaluation`, `architecture-views`, `risk-assessment` (audit); `architecture-design`, `architecture-evaluation` (decide) |
 | `stack-evaluator` | `architecture-decisions`, `work-record` |
 | `qa-engineer` | `findings-format`, `exploratory-testing`, `work-record` |
-| `prompt-auditor` | `findings-format`, `prompt-audit`, `diff-first-reading`, `work-record` |
+| `prompt-auditor` | `findings-format`, `prompt-audit`, `diff-first-reading`, `skill-authoring`, `work-record` |
 
 ## RASI
 

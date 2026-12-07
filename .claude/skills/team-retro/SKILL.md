@@ -63,8 +63,10 @@ Rituals), or when the user asks.
 5. Note the Lead's share of the total cost (the newest column of the KPI table's Lead's share row); if it dominates, look at
    the Lead's context use (long sessions, re-reads) before tuning agents. List each skill's line count beside the
    last retro's (none at the first) and record the counts in the retro-log entry; a skill
-   whose growth raised its loaders' cost per run is split by kind of work, and the split's
-   diff is prompt-audited like step 4's (RK-25).
+   whose growth raised its loaders' cost per run is split by kind of work, moving its text
+   unchanged, and the split's diff is prompt-audited like step 4's (RK-25); a split that
+   also changes the text is a rewrite (`skill-authoring`, Which files this covers, and when
+   evals are required).
 6. Have the `drafter` append `## R-nn YYYY-MM-DD | changes: <names> | rows: <n>` to
    the retro log (map: retro log)
    with the table, the KPI table as the notebook shows it (the output's Markdown), the outliers reviewed with the

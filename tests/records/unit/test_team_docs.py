@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 from support.lessons_checks import FIELDS_MESSAGE, last_retro_number, lessons_problems
-from support.team_files import AGENTS, ROOT, frontmatter
+from support.team_files import AGENTS, ROOT, frontmatter, skills_read_by_path
 
 COMMANDS = ROOT / ".claude" / "commands"
 SKILL = ROOT / ".claude" / "skills" / "change-lifecycle" / "SKILL.md"
@@ -674,6 +674,46 @@ def test_only_the_reviewers_list_the_diff_first_skill() -> None:
     assert [n for n, skills in others.items() if "diff-first-reading" in skills] == []
 
 
+# --- the skill-authoring skill ------------------------------------------------------
+
+AUTHORING = ROOT / ".claude" / "skills" / "skill-authoring"
+SOURCE_URLS = (
+    "https://github.com/anthropics/skills/tree/main/skills/skill-creator",
+    "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/plugin-dev",
+)
+
+
+def test_the_prompt_auditor_lists_the_skill_authoring_skill() -> None:
+    assert "skill-authoring" in listed_skills(agent_files()["prompt-auditor"])
+    rows = roster_skill_rows((TEAM / "roster.md").read_text(encoding="utf-8"))
+    assert "skill-authoring" in rows["prompt-auditor"]
+
+
+def test_the_drafter_reads_the_skill_authoring_skill_by_path() -> None:
+    text = agent_files()["drafter"]
+    body = text.split("\n---\n", 1)[-1]
+    assert "skill-authoring" in skills_read_by_path(body)
+    assert "skill-authoring" not in listed_skills(text)
+    rows = roster_skill_rows((TEAM / "roster.md").read_text(encoding="utf-8"))
+    assert "skill-authoring" in rows["drafter"]
+
+
+def test_starting_a_change_names_the_skill_authoring_skill() -> None:
+    path = ROOT / ".claude" / "skills" / "change-lifecycle" / "SKILL.md"
+    section = path.read_text(encoding="utf-8").split("## Starting a change", 1)[1]
+    assert "skill-authoring" in section.split("\n## ", 1)[0]
+
+
+def test_the_skill_authoring_folder_holds_the_license_and_the_notice() -> None:
+    license_text = (AUTHORING / "LICENSE.txt").read_text(encoding="utf-8").lstrip()
+    assert license_text.startswith("Apache License")
+    assert "Version 2.0" in license_text.splitlines()[1]
+    assert "Copyright 2026 Anthropic, PBC." in license_text
+    assert "END OF TERMS AND CONDITIONS" in license_text
+    notice = (AUTHORING / "NOTICE.md").read_text(encoding="utf-8")
+    assert [url for url in SOURCE_URLS if url not in notice] == []
+
+
 # --- the reviewers guardrail (G1 answer 1) ------------------------------------------
 
 STRONG = ("opus", "fable")
@@ -996,7 +1036,9 @@ def test_the_roles_table_has_a_drafter_row_naming_the_agent() -> None:
 
 def test_the_drafters_skills_row_equals_its_agent_file() -> None:
     rows = roster_skill_rows((TEAM / "roster.md").read_text(encoding="utf-8"))
-    assert rows["drafter"] == listed_skills(agent_files()["drafter"])
+    # the skill it reads by path (skill-authoring) is a note in the row, not in the frontmatter
+    listed_in_row = [name for name in rows["drafter"] if name != "skill-authoring"]
+    assert listed_in_row == listed_skills(agent_files()["drafter"])
 
 
 def test_the_rasi_table_has_a_drafter_column_with_r_s_and_dashes() -> None:

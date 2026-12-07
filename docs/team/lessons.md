@@ -663,3 +663,11 @@ Format, checked by `tests/records/unit/test_team_docs.py`:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (CLOSE step 5 and the light lane: a finished wave moves to the Done table, "Changes to this plan" is trimmed and the open items follow the plan's order; GROOM step 6 the same)
   - adapter: `PLAN.md` ("How the plan is kept": a finished wave's rows move to the Done table; the history keeps the latest day's entries); on a new project: the work plan's own rules say the same
   - adapter: `BACKLOG.md` (header: open items stand in the plan's order); on a new project: the backlog's header says the same
+
+## L-68 Update the user on the team's KPIs now and then
+- kind: user-correction
+- status: applied
+- since: 2026-12-07, add-skill-authoring-skill's VERIFY
+- evidence: the user, while asking for a performance review of every agent tied to the KPIs (B-156): "By the way, do not forget to update me on our KPIs now and then"; the KPIs were shown per change at G2 and per window only at retros (the analytics notebook), so a stretch of changes between retros passed with no window figures; to reproduce on a new project: end every CLOSE's message with the newest window's KPI line, each KPI not met with its cause, and any KPI that crossed its target since the window before; measure at R-10: a CLOSE whose message has no KPI update
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (CLOSE: end the message to the user with a KPI update)

@@ -18,7 +18,7 @@ from support.profile_checks import (
     project_terms,
     term_problems,
 )
-from support.team_files import AGENTS, ROOT, frontmatter, frontmatter_block
+from support.team_files import AGENTS, ROOT, frontmatter, frontmatter_block, skills_read_by_path
 
 SKILLS = ROOT / ".claude" / "skills"
 REVIEWERS = (
@@ -38,22 +38,12 @@ def skills_of(text: str) -> list[str]:
     return [s.strip() for s in value.split(",") if s.strip()]
 
 
-SKILL_PATH = re.compile(r"\.claude/skills/([a-z0-9-]+)/SKILL\.md")
 ARCHITECT_PATH_SKILLS = (
     "architecture-evaluation",
     "architecture-views",
     "architecture-design",
     "risk-assessment",
 )
-
-
-def skills_read_by_path(text: str) -> list[str]:
-    """The names ``<n>`` of every ``.claude/skills/<n>/SKILL.md`` in a body, first seen first."""
-    names: list[str] = []
-    for name in SKILL_PATH.findall(text):
-        if name not in names:
-            names.append(name)
-    return names
 
 
 def skills_used(text: str) -> list[str]:
@@ -228,6 +218,11 @@ def test_every_skill_has_a_name_and_description_and_no_tools() -> None:
         assert keys.get("name") == name, name
         assert keys.get("description"), name
         assert skill_tool_problems(name, text) == []
+
+
+def test_no_skill_holds_the_literal_arguments_placeholder() -> None:
+    """Claude Code replaces the text `$ARGUMENTS` in a skill body when it loads the skill."""
+    assert [name for name, text in skill_files().items() if "$ARGUMENTS" in text] == []
 
 
 def test_agents_name_only_existing_skills_and_every_skill_is_used() -> None:

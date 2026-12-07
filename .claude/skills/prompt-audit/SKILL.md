@@ -42,6 +42,9 @@ Each name below is a finding category.
   moved, was renamed or no longer says what the pointer claims.
 - `duplicate-drift`: one rule stated in two places that now differ. Name the one that
   should hold the rule and propose that the other point to it.
+- `authoring-standard`: a new or rewritten skill, agent or command file that misses the
+  standard in `skill-authoring` (frontmatter, size, loader, tools, evals record) where no
+  category above fits.
 
 ## Not findings
 

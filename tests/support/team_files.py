@@ -6,6 +6,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 AGENTS = ROOT / ".claude" / "agents"
 TOP_KEY = re.compile(r"^([A-Za-z][A-Za-z0-9_]*):(.*)$")
+SKILL_PATH = re.compile(r"\.claude/skills/([a-z0-9-]+)/SKILL\.md")
+
+
+def skills_read_by_path(text: str) -> list[str]:
+    """The names ``<n>`` of every ``.claude/skills/<n>/SKILL.md`` in a body, first seen first."""
+    names: list[str] = []
+    for name in SKILL_PATH.findall(text):
+        if name not in names:
+            names.append(name)
+    return names
 
 
 def frontmatter_block(text: str) -> str:
