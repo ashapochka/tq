@@ -169,6 +169,14 @@ items: which change each one goes to, in what order, and which are parked.
 - why: `@advance N` only moves forward from the real time, so the QA engineer could not pin `today` refused at exactly 09:00, `midnight` read at 08:00, or `watch --once` at exactly a due time on the installed command; those rules are covered by the behavior tests only
 - added: 2026-12-04
 
+### B-156 Add a performance review of every agent and skill, with a performance reviewer agent
+- kind: tooling
+- trigger: the next grooming (the user asked for it during add-skill-authoring-skill's VERIFY, 2026-12-07, without a place in the plan)
+- estimate: large, $25-50, 90-180 min; a new checker agent (`performance-reviewer`) and its skill, a self-evaluation brief every agent answers, the review record and its test, the cycle in the process skill, each written evals first with skill-authoring; comparables add-team-kpis and lessons-into-skills, raised for a new agent and a new ritual. Each review cycle then costs its own runs (one reviewer and one self-evaluation per agent and for the Lead), to be measured at the first cycle
+- origin: add-skill-authoring-skill, VERIFY, the user's request, 2026-12-07
+- why: the agents and skills must improve in cycles from evidence of how they perform: their gaps, strong and weak sides. A new `performance-reviewer` agent reviews every agent, the Lead included, and every skill systematically, about every 10 changes per agent. Each review has two sides: the reviewer evaluates the agent and its skills from the records, and the agent evaluates its own performance and its skills; the two evaluations are then compared and judged. Both rest on objective evidence over the period: the run and cost records, the mistakes and escapes, the findings against its work, the gaps found. The result is proposed changes: to the agent's definition or its skills, a new skill, or the scripts it runs. Open at PROPOSE: how it relates to the retro (`team-retro` already reviews each agent's runs, findings and escapes every 8 archives) and to B-151 (skill costs at the retro); who judges the two evaluations (the Lead, or a third run); how the Lead, which is the main session, is reviewed and answers; the period per agent when agents run at different rates; the reviewer's tier
+- added: 2026-12-07
+
 ## Done
 
 ### B-154 Close the findings of the whole-spec review of 2026-12-07

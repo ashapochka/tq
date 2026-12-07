@@ -8,7 +8,7 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - **In progress:** add-skill-authoring-skill (wave 12). **Next:** add-subject-matter-expert.
 - **To do:** 8 changes, $65-135 and 270-540 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 6 items (B-115, B-116, B-120, B-129, B-132, B-142), each until its own condition (see Parked). **Not yet placed:** B-134.
+- **Parked:** 6 items (B-115, B-116, B-120, B-129, B-132, B-142), each until its own condition (see Parked). **Not yet placed:** B-134, B-156.
 - **Watch:** the Lead's share has a target, at most 50% (64% at R-09, from 68% in the window before; B-141 measures it by phase for B-129's check at R-10). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
@@ -67,10 +67,13 @@ The user set this order at research-team-skills' G2: the two new skills first (w
 ## Not yet placed
 
 - B-134 The QA runner sets the clock to an exact instant: unparked at close-spec-review-findings-3's CLOSE, its condition fired (QA could not pin "Time of day equal to now"); waits for the next grooming.
+- B-156 A performance review of every agent and skill, with a performance reviewer agent: added by the user during add-skill-authoring-skill's VERIFY, without a place; waits for the next grooming.
 
 ## Changes to this plan
 
 Older entries are in the git history of this file.
+
+- 2026-12-07, add-skill-authoring-skill's VERIFY (the user): B-156 (a performance review of every agent and skill, with a performance reviewer agent) added, not yet placed.
 
 - 2026-12-07, add-skill-authoring-skill's PROPOSE (the user): add-skill-authoring-skill in progress, estimate raised to $10-21, 40-80 min (the self-eval); B-155 (a reusable subject matter expert agent with domain skills) added as add-subject-matter-expert, right after it, to test the new skill on a new agent.
 
