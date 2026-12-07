@@ -54,8 +54,8 @@ word is the name of an in-progress change).
    After the user accepts the review as done, `uv run python scripts/spec_review_candidates.py --mark`
    records the current archives as reviewed.
    When the user accepts the decisions (a review of either scope), commit the report, its
-   decisions and the entries they made, without asking again: the user's acceptance is
-   the request to commit (L-57).
+   decisions and the entries they made, and push, without asking again: the user's
+   acceptance is the request to commit and push (L-57, L-64).
 6. **Calibrate** (scope `calibrate`): check the agent against the planted defects of the
    calibration key, `docs/reviews/spec-review/calibration-key.md`, which states the bar.
    Never give the key to the agent. Start the `spec-reviewer` twice, as in step 3, once

@@ -66,9 +66,11 @@ rule 7), or "Reinstalls: none" (the user's choice, 2026-11-29, L-46).
   prompt audit is in that audit's paths; one edited later (at G2's answer, at CLOSE, at a
   grooming or the retro) has its diff checked by the `prompt-auditor` before the commit,
   and what it finds is fixed (ADR-30 rule 4).
-- An acceptance is the request to commit (L-57): when the user accepts what they were asked
-  to decide (G2's "accept", a grooming plan, a review's decisions), commit it in the same
-  turn; G1's "apply" starts the build and commits nothing; push waits for its own request.
+- An acceptance is the request to commit and push (L-57, L-64): when the user accepts what
+  they were asked to decide (G2's "accept", a grooming plan, a review's decisions), commit
+  it in the same turn, then push the branch to its remote (`git push`; a repository with
+  no remote skips the push); G1's "apply" starts the build and commits and pushes nothing.
+  Any other push waits for its own request.
 - Notices (ADR-29, L-58): tell the user when the team needs them, and watch the work they
   leave to it. Before you stop for the user (the PROPOSE interview's first question, the
   G1 brief, the G2 report, a grooming's plan brief, an escalation, a request to start the
@@ -551,7 +553,8 @@ a further request:
    record with any skill step 4 edited, the work plan and the `commits` lines of step 2 (backlog, defect log, risk
    register) together.
 
-Push only when asked. Then check which rituals are due (Rituals) and run them.
+Then push, as Starting a change says (L-64), and check which rituals are due (Rituals)
+and run them.
 
 ## 6. LEARN: the retro
 
@@ -605,5 +608,5 @@ Reply "approve", or say what to change.
    the user gave), point every defect deferred to a merged item at the item that absorbed
    it, run the gate command (profile: Scripts) and read its own exit status, never one
    hidden behind a pipe, then commit the backlog, the work plan and the defect log
-   together. Keep the plan readable in a minute: a short summary first, the open work in
+   together, and push as Starting a change says (L-64). Keep the plan readable in a minute: a short summary first, the open work in
    order, and only the latest changes to the plan (L-48).

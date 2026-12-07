@@ -64,14 +64,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the user chose "not now" for CI when the repository goes public; today the gates run only locally
 - added: 2026-12-07
 
-### B-113 Rename the project folder to `tq` and publish the repository on GitHub
-- kind: tooling
-- trigger: the change publish-on-github (wave 8 of the grooming plan of 2026-12-03), or the user's request to publish, whichever comes first
-- estimate: medium, $8-18, 30-60 min; a pre-publication check (no secret, no real task data, no personal path or address in the files or the history; the user's email in commits is the user's call), the license and the visibility (public or private) decided with the user, `gh repo create` and the first push on the user's go-ahead, then the folder rename and what it moves (the Claude project folder and its memory and transcripts, which the agent-costs script finds by the repository's path)
-- origin: the user, 2026-12-02, after the grooming after R-07
-- why: the user asked to "rename project dir to tq and publish it on github"; the folder is still named after the OpenSpec trial (`openspectest`) and the repository has no remote; publishing is outward-facing and cannot be taken back once pushed, so every step that sends something out waits for the user's confirmation at the time; `scripts/team/team_lib/transcripts.py` derives the session folder from the repository's path (`~/.claude/projects/-home-asher-prj-openspectest`), so a rename must move or link that folder or the cost ledger loses its history
-- added: 2026-12-02
-
 ### B-115 Answer the team from the phone: replies to a notice reach the Lead
 - kind: tooling
 - trigger: parked at the grooming plan of 2026-12-03: the user's request
@@ -113,6 +105,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-04
 
 ## Done
+
+### B-113 Rename the project folder to `tq` and publish the repository on GitHub
+- kind: tooling
+- trigger: the change publish-on-github (wave 8 of the grooming plan of 2026-12-03), or the user's request to publish, whichever comes first
+- estimate: medium, $8-18, 30-60 min; a pre-publication check (no secret, no real task data, no personal path or address in the files or the history; the user's email in commits is the user's call), the license and the visibility (public or private) decided with the user, `gh repo create` and the first push on the user's go-ahead, then the folder rename and what it moves (the Claude project folder and its memory and transcripts, which the agent-costs script finds by the repository's path)
+- origin: the user, 2026-12-02, after the grooming after R-07
+- why: the user asked to "rename project dir to tq and publish it on github"; the folder is still named after the OpenSpec trial (`openspectest`) and the repository has no remote; publishing is outward-facing and cannot be taken back once pushed, so every step that sends something out waits for the user's confirmation at the time; `scripts/team/team_lib/transcripts.py` derives the session folder from the repository's path (`~/.claude/projects/-home-asher-prj-openspectest`), so a rename must move or link that folder or the cost ledger loses its history
+- added: 2026-12-02
+- closed: change publish-on-github
+- commits: 24e71916b656f65199a5539c0181b4c411d915c5, ab3aca09abe6a69a3fb5fcc75bde2eb1346567e3
+- date: 2026-12-07
 
 ### B-139 Move the clean-core team scripts to scripts/team/
 - kind: tooling

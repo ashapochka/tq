@@ -6,8 +6,8 @@ a406d0b310aae0c11,2026-11-24,adhoc,spec-reviewer,,,,,missing
 a74a4c2ad8979b7ee,2026-11-24,adhoc,general-purpose,,,,,missing
 a8505fc9be0a52ff2,2026-11-24,adhoc,general-purpose,,,,,missing
 ac20da012685e7165,2026-11-24,adhoc,claude-code-guide,,,,,missing
-a5c8fa5a5d0973f6c,2026-11-25,adhoc,general-purpose,,,,qa/DEFECTS.md qa/LOG.md qa/scenarios/10-sessions.md qa/scenarios/20-errors.md qa/scenarios/30-storage.md qa/scratch/abbrev.md qa/scratch/due.md qa/scratch/due2.md qa/scratch/ids.md qa/scratch/misc.md qa/scratch/state.md qa/scratch/storage.md qa/scratch/titles.md qa/scratch/ws.md,missing
-a60dfe5ceca9dc6d0,2026-11-25,adhoc,qa-engineer,,,,qa/scratch/probe.md,missing
+a5c8fa5a5d0973f6c,2026-11-25,adhoc,general-purpose,,,,,missing
+a60dfe5ceca9dc6d0,2026-11-25,adhoc,qa-engineer,,,,,missing
 a6d21b8eaf603f7e9,2026-11-25,adhoc,claude-code-guide,,,,,missing
 ae6efe79318aa7af8,2026-11-25,adhoc,spec-reviewer,,,,,missing
 a0b728ea2b57202c6,2026-11-26,add-team-lifecycle,general-purpose,,,,,missing
@@ -16,623 +16,623 @@ a5c8f261fc8b9433e,2026-11-26,fix-database-errors,solution-architect,,,,,missing
 a64214e005e94d07d,2026-11-26,fix-database-errors,solution-architect,,,,,missing
 a72287c892b3dd8cb,2026-11-26,add-team-profile,code-reviewer,,,,,missing
 a80c948430512edba,2026-11-26,add-team-profile,general-purpose,,,,,missing
-a8341661b86035021,2026-11-26,fix-database-errors,qa-engineer,,,,qa/DEFECTS.md qa/LOG.md qa/scenarios/20-errors.md qa/scenarios/30-storage.md qa/scenarios/40-limits.md qa/scratch/try1.md qa/scratch/try2.md qa/scratch/try3.md qa/scratch/try4.md,missing
+a8341661b86035021,2026-11-26,fix-database-errors,qa-engineer,,,,,missing
 a9e69bc8997468188,2026-11-26,add-team-lifecycle,code-reviewer,,,,,missing
 aa60b163e0740f879,2026-11-26,fix-database-errors,spec-reviewer,,,,,missing
 aa761e59d48bcc33b,2026-11-26,add-team-profile,solution-architect,,,,,missing
 abfef9c7c45c61559,2026-11-26,fix-database-errors,code-reviewer,,,,,missing
 ac52a6e8164879959,2026-11-26,adhoc,general-purpose,,,,,missing
-accccf9876c2e174b,2026-11-26,add-team-profile,qa-engineer,,,,qa/LOG.md qa/scenarios/30-storage.md qa/scratch/r04-storage.md,missing
+accccf9876c2e174b,2026-11-26,add-team-profile,qa-engineer,,,,,missing
 ad76ca960c4402a71,2026-11-26,adhoc,claude-code-guide,,,,,missing
 ad986f71105ea5bc7,2026-11-26,adhoc,stack-evaluator,,,,,missing
 aeca2318ca6843678,2026-11-26,add-team-lifecycle,solution-architect,,,,,missing
-a01a99c82db776423,2026-11-27,add-work-records,software-engineer,B-30,,F-01:major,scripts/agent_costs.py scripts/team_lib/csvfile.py scripts/team_lib/transcripts.py scripts/team_lib/work.py scripts/team_lib/work_parse.py scripts/team_lib/work_report.py,yes
-a0217ae22c7aed011,2026-11-27,settle-add-and-due-behavior,test-engineer,,,,tests/unit/test_arch_docs.py tests/unit/test_backlog.py,yes
-a02b9ccbeddded92b,2026-11-27,use-sqlite-error-codes,software-engineer,B-65,,,src/tq/storage/failures.py,yes
+a01a99c82db776423,2026-11-27,add-work-records,software-engineer,B-30,,F-01:major,,yes
+a0217ae22c7aed011,2026-11-27,settle-add-and-due-behavior,test-engineer,,,,,yes
+a02b9ccbeddded92b,2026-11-27,use-sqlite-error-codes,software-engineer,B-65,,,,yes
 a038d029d0d80f635,2026-11-27,settle-add-and-due-behavior,ux-reviewer,B-21 B-19 B-31 B-03,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
 a09bcb4ef0179720e,2026-11-27,route-external-reads-through-storage,solution-architect,B-64,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
-a0afb33ce883380bf,2026-11-27,fix-lead-commands,test-engineer,B-46,2.1,,tests/unit/test_guard_embedded.py tests/unit/test_guard_makers.py tests/unit/test_lane_fingerprint.py tests/unit/test_maker_lanes.py tests/unit/test_run_gates.py,yes
+a0afb33ce883380bf,2026-11-27,fix-lead-commands,test-engineer,B-46,2.1,,,yes
 a0bc932821f9f5af2,2026-11-27,add-work-records,code-reviewer,B-30,,F-11:minor F-12:minor F-13:minor,,yes
 a0c2212e9e8865812,2026-11-27,split-cli-service-store,solution-architect,B-23 B-17,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 a0fd3168c07d0ddee,2026-11-27,route-external-reads-through-storage,spec-reviewer,B-64,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,,yes
-a10cff11ba68a312c,2026-11-27,add-work-records,test-engineer,B-30,,,tests/unit/test_agent_costs.py tests/unit/test_work_records.py,yes
-a10ee1d9f5f218336,2026-11-27,settle-add-and-due-behavior,software-engineer,B-21 B-19,,,src/tq/cli/__init__.py src/tq/cli/capture.py src/tq/cli/parsers.py src/tq/domain/due/__init__.py src/tq/domain/due/resolve.py src/tq/render.py,yes
-a11a4e5701a3c80fd,2026-11-27,add-architecture-method-skills,qa-engineer,B-29,,,qa/LOG.md,yes
-a1496953b217a703d,2026-11-27,settle-add-and-due-behavior,software-engineer,B-21,1.2,F-01:major,src/tq/cli/capture.py src/tq/cli/changes.py src/tq/domain/due/resolve.py src/tq/domain/errors.py src/tq/render.py src/tq/service/due_text.py,yes
-a15760f4abea080f5,2026-11-27,add-builder-agents,software-engineer,,,,scripts/smoke_plural.py tests/unit/test_smoke_plural.py,missing
+a10cff11ba68a312c,2026-11-27,add-work-records,test-engineer,B-30,,,,yes
+a10ee1d9f5f218336,2026-11-27,settle-add-and-due-behavior,software-engineer,B-21 B-19,,,,yes
+a11a4e5701a3c80fd,2026-11-27,add-architecture-method-skills,qa-engineer,B-29,,,,yes
+a1496953b217a703d,2026-11-27,settle-add-and-due-behavior,software-engineer,B-21,1.2,F-01:major,,yes
+a15760f4abea080f5,2026-11-27,add-builder-agents,software-engineer,,,,,missing
 a17775c5ac5d81f96,2026-11-27,speed-up-change-turnaround,code-reviewer,B-37 B-38 B-39 B-41 B-43,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 a1d42613e4c19f0b8,2026-11-27,settle-add-and-due-behavior,spec-reviewer,B-21 B-19 B-31 B-03,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor F-13:minor F-14:minor,,yes
 a1d7570ea0216cfb4,2026-11-27,route-external-reads-through-storage,general-purpose,B-64,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
-a1da430941205eba6,2026-11-27,route-external-reads-through-storage,software-engineer,B-64,2.2,,src/tq/cli/__init__.py src/tq/config.toml src/tq/domain/due/__init__.py src/tq/domain/ordering.py src/tq/domain/settings.py src/tq/service/settings.py src/tq/service/time_zone.py src/tq/storage/configuration.py src/tq/storage/environment.py src/tq/storage/epoch.py src/tq/storage/zone_database.py,yes
+a1da430941205eba6,2026-11-27,route-external-reads-through-storage,software-engineer,B-64,2.2,,,yes
 a1f41ce05d8e606ed,2026-11-27,settle-add-and-due-behavior,code-reviewer,B-21 B-19 B-31 B-03,,F-01:major F-02:major F-03:major F-04:major F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor,,yes
-a216ecdbecf59a1d1,2026-11-27,route-external-reads-through-storage,test-engineer,B-64,6.1,,tests/support/steps_failures.py tests/support/world.py tests/unit/service/test_load_settings.py tests/unit/storage/test_configuration_file.py tests/unit/storage/test_environment.py tests/unit/storage/test_failures.py tests/unit/storage/test_paths.py tests/unit/storage/test_zone_database.py tests/unit/test_architecture_rules.py tests/unit/test_cli.py tests/unit/test_configuration_copies.py tests/unit/test_render.py,yes
+a216ecdbecf59a1d1,2026-11-27,route-external-reads-through-storage,test-engineer,B-64,6.1,,,yes
 a226c035c732a20f2,2026-11-27,add-builder-agents,code-reviewer,,,,,missing
 a23861805e2df252a,2026-11-27,add-repository-map,code-reviewer,,,,,missing
-a239b79f3b0603881,2026-11-27,use-sqlite-error-codes,qa-engineer,B-65,,,qa/LOG.md qa/scenarios/30-storage.md qa/scratch/r14-a.md qa/scratch/r14-b.md,yes
-a265e1194b2679e1e,2026-11-27,add-builder-agents,test-engineer,,,,scripts/smoke_probe.txt tests/unit/test_smoke_plural.py,missing
+a239b79f3b0603881,2026-11-27,use-sqlite-error-codes,qa-engineer,B-65,,,,yes
+a265e1194b2679e1e,2026-11-27,add-builder-agents,test-engineer,,,,,missing
 a282f60345a386e31,2026-11-27,add-architecture-method-skills,general-purpose,B-29,,F-01:major F-02:major F-03:major F-04:major F-05:major F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor F-13:minor F-14:minor,,yes
-a283d4db67ed498fa,2026-11-27,add-work-records,software-engineer,B-30,,,scripts/team_lib/work.py,yes
-a2ace40afd5afb885,2026-11-27,speed-up-change-turnaround,software-engineer,,,,scripts/review_diff.py,malformed
+a283d4db67ed498fa,2026-11-27,add-work-records,software-engineer,B-30,,,,yes
+a2ace40afd5afb885,2026-11-27,speed-up-change-turnaround,software-engineer,,,,,malformed
 a2bca24ccf0d81dcb,2026-11-27,split-cli-service-store,code-reviewer,B-23 B-17,,F-01:minor F-02:minor F-03:minor,,yes
 a2ccb6c615694234a,2026-11-27,route-external-reads-through-storage,solution-architect,B-64,,F-01:minor F-02:minor,,yes
 a2e3e765b7cb651c5,2026-11-27,route-external-reads-through-storage,solution-architect,B-64,,F-01:minor F-02:minor F-03:minor,,yes
-a2f81f990f9735741,2026-11-27,route-external-reads-through-storage,qa-engineer,B-64,,,qa/LOG.md qa/scenarios/10-sessions.md qa/scenarios/20-errors.md qa/scenarios/70-settle.md qa/scratch/r13-a.md qa/scratch/r13-b.md,yes
-a3299784acbdf7c1f,2026-11-27,route-external-reads-through-storage,test-engineer,B-64,3.1,,tests/e2e/test_command_line_e2e.py tests/e2e/test_failures_e2e.py tests/e2e/test_list_e2e.py tests/features/failure_reporting.feature tests/features/program_help.feature tests/support/configuration.py tests/support/crash_writer.py tests/support/steps_command_line.py tests/support/steps_common.py tests/support/steps_failures.py tests/support/world.py tests/unit/cli/test_exits.py tests/unit/domain/due/test_parse_due.py tests/unit/domain/due/test_resolve.py tests/unit/domain/test_due.py tests/unit/domain/test_task_ids.py tests/unit/storage/test_failures.py tests/unit/storage/test_paths.py tests/unit/storage/test_rows_ids.py tests/unit/storage/test_task_store.py tests/unit/storage/test_task_store_concurrency.py tests/unit/storage/test_task_store_lifecycle.py tests/unit/storage/test_task_store_migration.py tests/unit/storage/test_task_store_retry.py tests/unit/test_architecture_rules.py tests/unit/test_cli.py tests/unit/test_cli_command_line_rules.py tests/unit/test_cli_dash_words.py tests/unit/test_cli_failures.py tests/unit/test_cli_hints.py tests/unit/test_cli_lifecycle.py tests/unit/test_new_task.py tests/unit/test_package.py tests/unit/test_render.py tests/unit/test_render_messages.py tests/unit/test_render_version.py tests/unit/test_service.py,yes
+a2f81f990f9735741,2026-11-27,route-external-reads-through-storage,qa-engineer,B-64,,,,yes
+a3299784acbdf7c1f,2026-11-27,route-external-reads-through-storage,test-engineer,B-64,3.1,,,yes
 a334c1778b06be3e5,2026-11-27,settle-add-and-due-behavior,solution-architect,B-21 B-19 B-31 B-03,,F-01:minor,,yes
-a3353b61a8818c707,2026-11-27,add-repository-map,test-engineer,,,,tests/unit/test_structure_map.py,missing
+a3353b61a8818c707,2026-11-27,add-repository-map,test-engineer,,,,,missing
 a335780c9af7a7d74,2026-11-27,add-builder-agents,code-reviewer,,,,,missing
-a36a7d057e111a565,2026-11-27,split-cli-service-store,software-engineer,B-23 B-17,1.3,,src/tq/cli/__init__.py src/tq/cli/capture.py src/tq/cli/changes.py src/tq/cli/exits.py src/tq/cli/listing.py src/tq/service/__init__.py src/tq/service/due_text.py src/tq/service/opening.py src/tq/service/tasks.py src/tq/storage/task_changes.py src/tq/storage/task_store.py,yes
-a374a9c973eb9477a,2026-11-27,settle-add-and-due-behavior,software-engineer,B-19 B-21,2.2 3.2,F-01:major F-02:major,src/tq/cli/__init__.py src/tq/cli/capture.py src/tq/cli/parsers.py src/tq/domain/digits.py src/tq/domain/due/__init__.py src/tq/domain/errors.py src/tq/domain/task.py src/tq/domain/task_ids.py src/tq/render.py,yes
+a36a7d057e111a565,2026-11-27,split-cli-service-store,software-engineer,B-23 B-17,1.3,,,yes
+a374a9c973eb9477a,2026-11-27,settle-add-and-due-behavior,software-engineer,B-19 B-21,2.2 3.2,F-01:major F-02:major,,yes
 a3b9abfc8b27922b7,2026-11-27,add-architecture-method-skills,solution-architect,B-29,,F-01:major F-02:minor,,yes
-a3c18f724b35d4aca,2026-11-27,add-work-records,software-engineer,,,,scripts/agent_costs.py scripts/team_lib/work.py,missing
-a3cfced72be691c52,2026-11-27,add-work-records,software-engineer,,,,scripts/agent_costs.py scripts/team_lib/csvfile.py scripts/team_lib/ledger.py scripts/team_lib/work.py,missing
-a3d8c1f66762b1d7c,2026-11-27,add-work-records,test-engineer,,,,tests/unit/test_work_records.py,missing
-a419ffdb1b76fb999,2026-11-27,gate-script-coverage,qa-engineer,,,,qa/LOG.md qa/scenarios/50-runner.md qa/scratch/r05-a.md qa/scratch/r05-b.md qa/scratch/r05-c.md qa/scratch/r05-d.md qa/scratch/r05-e.md qa/scratch/r05-runner.md,missing
-a4a958055e2c683df,2026-11-27,add-repository-map,test-engineer,,,,tests/unit/test_structure_map.py,missing
+a3c18f724b35d4aca,2026-11-27,add-work-records,software-engineer,,,,,missing
+a3cfced72be691c52,2026-11-27,add-work-records,software-engineer,,,,,missing
+a3d8c1f66762b1d7c,2026-11-27,add-work-records,test-engineer,,,,,missing
+a419ffdb1b76fb999,2026-11-27,gate-script-coverage,qa-engineer,,,,,missing
+a4a958055e2c683df,2026-11-27,add-repository-map,test-engineer,,,,,missing
 a4b500e44975944d5,2026-11-27,use-sqlite-error-codes,general-purpose,B-65,,,,yes
-a4c0a3d883cec7c86,2026-11-27,split-cli-service-store,test-engineer,B-23 B-17,,,tests/unit/test_architecture_rules.py,yes
-a505a7f76a0bdd50f,2026-11-27,route-external-reads-through-storage,software-engineer,B-64,4.2,,scripts/qa_lib/matching.py,yes
+a4c0a3d883cec7c86,2026-11-27,split-cli-service-store,test-engineer,B-23 B-17,,,,yes
+a505a7f76a0bdd50f,2026-11-27,route-external-reads-through-storage,software-engineer,B-64,4.2,,,yes
 a50bcb42b03b43bc0,2026-11-27,settle-add-and-due-behavior,ux-reviewer,B-21 B-19 B-31 B-03,,F-01:minor F-02:minor,,yes
 a521291f9351f6577,2026-11-27,add-builder-agents,solution-architect,,,,,missing
-a526041a96a90ec59,2026-11-27,settle-add-and-due-behavior,test-engineer,B-21 B-19,,,tests/support/commit_hashes.py tests/unit/domain/due/test_parse_due.py tests/unit/domain/test_digits.py tests/unit/domain/test_title_control_characters.py tests/unit/test_arch_docs.py tests/unit/test_architecture_rules.py tests/unit/test_backlog.py tests/unit/test_cli_command_line_rules.py tests/unit/test_cli_dash_words.py tests/unit/test_qa_files.py tests/unit/test_render_version.py,yes
-a5525e90f5dbecf9b,2026-11-27,route-external-reads-through-storage,software-engineer,B-64,3.2,F-01:minor,src/tq/__init__.py src/tq/cli/__init__.py src/tq/cli/capture.py src/tq/cli/changes.py src/tq/cli/exits.py src/tq/cli/listing.py src/tq/cli/parsers.py src/tq/domain/due/__init__.py src/tq/domain/due/resolve.py src/tq/domain/task_ids.py src/tq/render.py src/tq/service/due_text.py src/tq/service/opening.py src/tq/service/tasks.py src/tq/storage/connection.py src/tq/storage/failures.py src/tq/storage/paths.py src/tq/storage/schema.py src/tq/storage/task_changes.py src/tq/storage/task_store.py,yes
-a555ec722841fd0cd,2026-11-27,settle-add-and-due-behavior,software-engineer,B-19 B-21,2.2,,src/tq/cli/parsers.py src/tq/domain/due/__init__.py src/tq/domain/due/normalize.py src/tq/domain/due/resolve.py,yes
-a5a4b6f9080dcb8f1,2026-11-27,settle-add-and-due-behavior,test-engineer,,5.2,,tests/unit/test_arch_docs.py tests/unit/test_backlog.py tests/unit/test_qa_files.py,yes
-a5b961835b984055f,2026-11-27,fix-lead-commands,qa-engineer,B-46 B-36,,,qa/LOG.md qa/scratch/r15-min.md qa/scratch/r15-min2.md qa/scratch/r15-smoke.md qa/scratch/smoke-min.md,yes
-a5bec98eee41b9838,2026-11-27,split-cli-service-store,software-engineer,B-23 B-17,,,src/tq/cli/capture.py src/tq/cli/changes.py src/tq/cli/listing.py,yes
-a5da8553af1cdb930,2026-11-27,settle-add-and-due-behavior,test-engineer,B-21,3.1,,tests/support/steps_command_line.py tests/unit/domain/test_task.py,yes
+a526041a96a90ec59,2026-11-27,settle-add-and-due-behavior,test-engineer,B-21 B-19,,,,yes
+a5525e90f5dbecf9b,2026-11-27,route-external-reads-through-storage,software-engineer,B-64,3.2,F-01:minor,,yes
+a555ec722841fd0cd,2026-11-27,settle-add-and-due-behavior,software-engineer,B-19 B-21,2.2,,,yes
+a5a4b6f9080dcb8f1,2026-11-27,settle-add-and-due-behavior,test-engineer,,5.2,,,yes
+a5b961835b984055f,2026-11-27,fix-lead-commands,qa-engineer,B-46 B-36,,,,yes
+a5bec98eee41b9838,2026-11-27,split-cli-service-store,software-engineer,B-23 B-17,,,,yes
+a5da8553af1cdb930,2026-11-27,settle-add-and-due-behavior,test-engineer,B-21,3.1,,,yes
 a5e055d7bb471778d,2026-11-27,add-repository-map,code-reviewer,,,,,missing
 a5e624d318430e4f4,2026-11-27,settle-add-and-due-behavior,solution-architect,B-21 B-19 B-31 B-03,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
-a5ecc222301ba7a8a,2026-11-27,add-repository-map,qa-engineer,,,,qa/LOG.md,missing
+a5ecc222301ba7a8a,2026-11-27,add-repository-map,qa-engineer,,,,,missing
 a61c2bf4fff9d3506,2026-11-27,adhoc,general-purpose,,,,,yes
-a653d043767fa4e19,2026-11-27,add-work-records,test-engineer,B-30,,,tests/unit/test_work_records.py,yes
-a6551a32325a05b39,2026-11-27,add-builder-agents,qa-engineer,,,,qa/LOG.md,missing
+a653d043767fa4e19,2026-11-27,add-work-records,test-engineer,B-30,,,,yes
+a6551a32325a05b39,2026-11-27,add-builder-agents,qa-engineer,,,,,missing
 a68a5a1cf9db17234,2026-11-27,add-architecture-method-skills,general-purpose,B-29,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
 a6a46e0d10f6b5ce8,2026-11-27,route-external-reads-through-storage,general-purpose,B-64,,F-01:minor F-02:minor,,yes
 a6cf8a9e8b6fe2dea,2026-11-27,route-external-reads-through-storage,ux-reviewer,B-64,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,,yes
-a6d439a8b157c1373,2026-11-27,settle-add-and-due-behavior,test-engineer,B-21 B-19 B-03,1.1 2.1,F-01:minor F-02:minor,tests/features/due_preview.feature tests/features/task_capture.feature tests/features/task_capture_flexible_due.feature tests/support/expectations.py tests/support/steps_due.py tests/unit/domain/due/test_normalize.py tests/unit/domain/due/test_parse_due.py tests/unit/domain/due/test_resolve.py tests/unit/domain/test_errors_due.py tests/unit/domain/test_errors_lifecycle.py tests/unit/test_architecture_rules.py tests/unit/test_cli_dash_words.py tests/unit/test_cli_hints.py tests/unit/test_render.py tests/unit/test_service.py,yes
-a6ed745d36fe907d8,2026-11-27,add-architecture-method-skills,test-engineer,B-29,1.1 2.1,,tests/unit/test_arch_docs.py tests/unit/test_team_docs.py tests/unit/test_team_profile.py,yes
-a714749f189d2ce39,2026-11-27,split-cli-service-store,test-engineer,B-23 B-17,1.2,,tests/unit/storage/test_task_store_lifecycle.py tests/unit/test_architecture_rules.py tests/unit/test_service.py,yes
-a71bce916341e3fb8,2026-11-27,adhoc,test-engineer,,,,tests/unit/test_team_docs.py,yes
-a724478efe75223b6,2026-11-27,use-sqlite-error-codes,test-engineer,B-65,1.1,,tests/unit/storage/test_failures.py,yes
+a6d439a8b157c1373,2026-11-27,settle-add-and-due-behavior,test-engineer,B-21 B-19 B-03,1.1 2.1,F-01:minor F-02:minor,,yes
+a6ed745d36fe907d8,2026-11-27,add-architecture-method-skills,test-engineer,B-29,1.1 2.1,,,yes
+a714749f189d2ce39,2026-11-27,split-cli-service-store,test-engineer,B-23 B-17,1.2,,,yes
+a71bce916341e3fb8,2026-11-27,adhoc,test-engineer,,,,,yes
+a724478efe75223b6,2026-11-27,use-sqlite-error-codes,test-engineer,B-65,1.1,,,yes
 a72f231727e14e239,2026-11-27,split-cli-service-store,solution-architect,B-23 B-17,,F-01:minor F-02:minor,,yes
-a756d27e9222784b0,2026-11-27,split-cli-service-store,test-engineer,B-23 B-17,1,,tests/unit/storage/test_failures.py tests/unit/test_architecture_rules.py,yes
-a75edf4ec4e645ed4,2026-11-27,speed-up-change-turnaround,test-engineer,,,,tests/unit/test_agent_costs.py tests/unit/test_claude_guard.py tests/unit/test_review_diff.py tests/unit/test_team_docs.py tests/unit/test_team_profile.py,malformed
+a756d27e9222784b0,2026-11-27,split-cli-service-store,test-engineer,B-23 B-17,1,,,yes
+a75edf4ec4e645ed4,2026-11-27,speed-up-change-turnaround,test-engineer,,,,,malformed
 a76bdb1566bd5d885,2026-11-27,speed-up-change-turnaround,code-reviewer,B-37 B-38 B-39 B-41 B-43,,F-01:major F-02:major F-03:major F-04:major F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor,,yes
-a77e4b2632a5e6e56,2026-11-27,route-external-reads-through-storage,software-engineer,B-64,6.2,,src/tq/cli/__init__.py src/tq/cli/capture.py src/tq/cli/parsers.py src/tq/domain/due/__init__.py src/tq/render.py src/tq/storage/configuration.py src/tq/storage/environment.py src/tq/storage/failures.py src/tq/storage/paths.py src/tq/storage/schema.py src/tq/storage/zone_database.py,yes
-a77ef5de4cea7bbf0,2026-11-27,speed-up-change-turnaround,software-engineer,B-37 B-38 B-39 B-41 B-43,2.2,F-01:minor,scripts/agent_costs.py scripts/review_diff.py scripts/team_lib/transcripts.py,yes
-a7a9a826722661e10,2026-11-27,add-repository-map,test-engineer,,,,tests/unit/test_structure_map.py,missing
-a7e3c1406245aa6b3,2026-11-27,speed-up-change-turnaround,test-engineer,B-37 B-38 B-39 B-41 B-43,1.1,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,tests/unit/test_claude_guard.py tests/unit/test_guard_makers.py tests/unit/test_lane_fingerprint.py tests/unit/test_maker_lanes.py tests/unit/test_run_gates.py,yes
+a77e4b2632a5e6e56,2026-11-27,route-external-reads-through-storage,software-engineer,B-64,6.2,,,yes
+a77ef5de4cea7bbf0,2026-11-27,speed-up-change-turnaround,software-engineer,B-37 B-38 B-39 B-41 B-43,2.2,F-01:minor,,yes
+a7a9a826722661e10,2026-11-27,add-repository-map,test-engineer,,,,,missing
+a7e3c1406245aa6b3,2026-11-27,speed-up-change-turnaround,test-engineer,B-37 B-38 B-39 B-41 B-43,1.1,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,,yes
 a80c3084578902bdd,2026-11-27,use-sqlite-error-codes,general-purpose,B-65,,F-01:minor F-02:minor F-03:minor,,yes
 a82449b4f5b873950,2026-11-27,split-cli-service-store,code-reviewer,B-23 B-17,,F-01:minor F-02:minor F-03:minor,,yes
 a897f5c3afa8f8fb1,2026-11-27,fix-lead-commands,general-purpose,B-46 B-36,,F-06:minor F-07:minor,,yes
 a8bac4e8acdf03ea4,2026-11-27,speed-up-change-turnaround,general-purpose,B-37 B-38 B-39 B-41 B-43,3.3,PA-01:major PA-02:major PA-03:major PA-04:major PA-05:major PA-06:minor PA-07:minor PA-08:minor PA-09:minor PA-10:minor PA-11:minor PA-12:minor PA-13:minor PA-14:minor PA-15:minor PA-16:minor,,yes
 a8e93f90cfd315c49,2026-11-27,settle-add-and-due-behavior,code-reviewer,B-21 B-19 B-31 B-03,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
-a92edd0bf9f6d0795,2026-11-27,add-work-records,software-engineer,,,,scripts/agent_costs.py scripts/team_lib/transcripts.py,missing
-a931d5b648b4279ff,2026-11-27,settle-add-and-due-behavior,software-engineer,B-21 B-31,4.2,,src/tq/cli/__init__.py src/tq/cli/capture.py src/tq/cli/time_zone.py src/tq/service/tasks.py,yes
+a92edd0bf9f6d0795,2026-11-27,add-work-records,software-engineer,,,,,missing
+a931d5b648b4279ff,2026-11-27,settle-add-and-due-behavior,software-engineer,B-21 B-31,4.2,,,yes
 a982d5f698a9f661f,2026-11-27,settle-add-and-due-behavior,general-purpose,,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor,,yes
-a9ba73186f7d1d3bc,2026-11-27,use-sqlite-error-codes,test-engineer,B-65,1.1,,tests/support/sqlite_errors.py tests/unit/storage/test_failures.py tests/unit/storage/test_task_store_retry.py,yes
-a9f29450a579ea255,2026-11-27,split-cli-service-store,software-engineer,B-23 B-17,,,src/tq/cli/capture.py src/tq/cli/changes.py src/tq/cli/exits.py src/tq/cli/listing.py,yes
+a9ba73186f7d1d3bc,2026-11-27,use-sqlite-error-codes,test-engineer,B-65,1.1,,,yes
+a9f29450a579ea255,2026-11-27,split-cli-service-store,software-engineer,B-23 B-17,,,,yes
 aa0ccfcdd23f11737,2026-11-27,add-work-records,general-purpose,B-30,4.4,F-01:major F-02:major F-03:major F-04:major F-05:minor F-06:minor F-07:minor,,yes
 aa190b5600836ca4b,2026-11-27,add-builder-agents,general-purpose,,,,,missing
 aa26c38b9039c52bc,2026-11-27,speed-up-change-turnaround,solution-architect,B-37 B-38 B-39 B-41 B-43,,F-01:major F-02:minor F-03:minor,,yes
-aa65b5216959464d4,2026-11-27,add-architecture-method-skills,test-engineer,B-29,1.1 2.1,F-01:minor,tests/unit/test_arch_docs.py tests/unit/test_team_docs.py tests/unit/test_team_profile.py,yes
+aa65b5216959464d4,2026-11-27,add-architecture-method-skills,test-engineer,B-29,1.1 2.1,F-01:minor,,yes
 aa762f46c025022a0,2026-11-27,split-cli-service-store,ux-reviewer,B-23 B-17,,F-01:minor,,yes
 aa88cc0f2b4042727,2026-11-27,add-architecture-method-skills,code-reviewer,B-29,,F-01:blocker F-02:major F-03:major F-04:minor F-05:minor F-06:minor,,yes
 aab6fad5cd29f6a0f,2026-11-27,add-work-records,code-reviewer,B-30,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor,,yes
-aacfc6b3ca0ea0b59,2026-11-27,add-work-records,test-engineer,,,,tests/unit/test_agent_costs.py,missing
+aacfc6b3ca0ea0b59,2026-11-27,add-work-records,test-engineer,,,,,missing
 aaf4c7d477f7136c2,2026-11-27,route-external-reads-through-storage,ux-reviewer,B-64,,F-01:minor F-02:minor,,yes
-ab05b0c1695d70650,2026-11-27,settle-add-and-due-behavior,test-engineer,,5.2,,tests/support/commit_hashes.py tests/unit/test_arch_docs.py tests/unit/test_backlog.py tests/unit/test_qa_files.py,yes
-ab41cd8fe7fa961bc,2026-11-27,use-sqlite-error-codes,software-engineer,B-65,1.2,,src/tq/domain/digits.py src/tq/storage/connection.py src/tq/storage/failures.py,yes
+ab05b0c1695d70650,2026-11-27,settle-add-and-due-behavior,test-engineer,,5.2,,,yes
+ab41cd8fe7fa961bc,2026-11-27,use-sqlite-error-codes,software-engineer,B-65,1.2,,,yes
 ab484c9d665a0d4f8,2026-11-27,add-repository-map,ux-reviewer,,,,,missing
-aba019b553b98bd8f,2026-11-27,add-work-records,test-engineer,B-30,,,tests/unit/test_agent_costs.py tests/unit/test_work_records.py,yes
+aba019b553b98bd8f,2026-11-27,add-work-records,test-engineer,B-30,,,,yes
 abb75db7fd115bd08,2026-11-27,use-sqlite-error-codes,ux-reviewer,B-65,,F-01:major,,yes
 abb908804da1f2ceb,2026-11-27,fix-lead-commands,code-reviewer,B-46 B-36,,F-10:major F-11:major F-12:minor,,yes
-abcdd065a6c635bb7,2026-11-27,use-sqlite-error-codes,software-engineer,B-65,,,src/tq/storage/failures.py,yes
+abcdd065a6c635bb7,2026-11-27,use-sqlite-error-codes,software-engineer,B-65,,,,yes
 abe656301cbab18bd,2026-11-27,route-external-reads-through-storage,code-reviewer,B-64,,F-01:major F-02:major F-03:minor,,yes
 ac259c37a099ddf7d,2026-11-27,use-sqlite-error-codes,code-reviewer,B-65,,F-01:major F-02:minor F-03:minor,,yes
 ac27127a2f4cffe98,2026-11-27,gate-script-coverage,code-reviewer,,,,,missing
 ac43d74bf0268c254,2026-11-27,add-work-records,test-engineer,,,,,missing
 ac4f66f23e96272c1,2026-11-27,add-architecture-method-skills,Explore,,,,,missing
-ac56e3d02bd77523c,2026-11-27,settle-add-and-due-behavior,qa-engineer,B-21 B-19 B-31 B-03,,,qa/DEFECTS.md qa/LOG.md qa/scenarios/00-seed.md qa/scenarios/20-errors.md qa/scenarios/60-handlers.md qa/scenarios/70-settle.md qa/scratch/r10a.md qa/scratch/r10b.md qa/scratch/r10c.md qa/scratch/r10d.md qa/scratch/r10e.md,yes
+ac56e3d02bd77523c,2026-11-27,settle-add-and-due-behavior,qa-engineer,B-21 B-19 B-31 B-03,,,,yes
 ac66fb436b5f02929,2026-11-27,use-sqlite-error-codes,code-reviewer,B-65,,F-04:minor F-05:minor,,yes
 ac6aeee6ed113e818,2026-11-27,speed-up-change-turnaround,general-purpose,,,,,malformed
-ac9ecf8b0776e5590,2026-11-27,split-cli-service-store,qa-engineer,B-23 B-17,2.3,,qa/LOG.md qa/scenarios/60-handlers.md qa/scratch/r09-more.md qa/scratch/r09-refactor.md,yes
-acacecb354cba8b1c,2026-11-27,add-work-records,qa-engineer,B-30,,,qa/LOG.md,yes
-acb021086e39c57d5,2026-11-27,settle-add-and-due-behavior,test-engineer,B-19 B-21 B-31,3.1 4.1,F-01:major F-02:minor,tests/conftest.py tests/e2e/test_command_line_e2e.py tests/features/failure_reporting.feature tests/features/program_help.feature tests/features/task_capture.feature tests/features/task_completion.feature tests/features/task_list.feature tests/features/task_priority.feature tests/features/task_removal.feature tests/features/test_program_help.py tests/support/steps_command_line.py tests/support/steps_failures.py tests/support/world.py tests/unit/domain/test_title_control_characters.py tests/unit/test_cli.py tests/unit/test_cli_command_line_rules.py tests/unit/test_cli_failures.py tests/unit/test_installed_version.py tests/unit/test_new_task.py tests/unit/test_render_messages.py tests/unit/test_time_zone.py,yes
-acb1edbe3fab9f94f,2026-11-27,fix-lead-commands,test-engineer,B-46,,,tests/unit/test_claude_guard.py tests/unit/test_guard_embedded.py tests/unit/test_guard_makers.py tests/unit/test_qa_files.py,yes
-acc43673e2c381e9f,2026-11-27,fix-lead-commands,software-engineer,B-46,1.2,,scripts/agent_costs.py scripts/review_diff.py,yes
+ac9ecf8b0776e5590,2026-11-27,split-cli-service-store,qa-engineer,B-23 B-17,2.3,,,yes
+acacecb354cba8b1c,2026-11-27,add-work-records,qa-engineer,B-30,,,,yes
+acb021086e39c57d5,2026-11-27,settle-add-and-due-behavior,test-engineer,B-19 B-21 B-31,3.1 4.1,F-01:major F-02:minor,,yes
+acb1edbe3fab9f94f,2026-11-27,fix-lead-commands,test-engineer,B-46,,,,yes
+acc43673e2c381e9f,2026-11-27,fix-lead-commands,software-engineer,B-46,1.2,,,yes
 acd638a9c38885104,2026-11-27,add-architecture-method-skills,solution-architect,B-29,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
 ad0542e52af8c1e18,2026-11-27,gate-script-coverage,solution-architect,,,,,missing
 ad1b5b0a46274cb63,2026-11-27,add-architecture-method-skills,code-reviewer,B-29,,F-01:minor F-02:minor,,yes
-ad7f053c1532095e5,2026-11-27,route-external-reads-through-storage,test-engineer,B-64,4.1 5.1,,tests/unit/qa/test_version_placeholder.py tests/unit/test_architecture_rules.py tests/unit/test_configuration_copies.py tests/unit/test_render_version.py,yes
-ae619a465fec0f57f,2026-11-27,add-work-records,test-engineer,,,,tests/unit/test_agent_costs.py,missing
-ae754a146cd0b5307,2026-11-27,fix-lead-commands,test-engineer,B-46,3.1,,tests/unit/test_agent_costs.py tests/unit/test_plan.py tests/unit/test_qa_files.py tests/unit/test_review_diff.py tests/unit/test_team_docs.py,yes
-aeac28f5a6e730c2a,2026-11-27,speed-up-change-turnaround,qa-engineer,B-37 B-38 B-39 B-41 B-43,,,qa/LOG.md,yes
+ad7f053c1532095e5,2026-11-27,route-external-reads-through-storage,test-engineer,B-64,4.1 5.1,,,yes
+ae619a465fec0f57f,2026-11-27,add-work-records,test-engineer,,,,,missing
+ae754a146cd0b5307,2026-11-27,fix-lead-commands,test-engineer,B-46,3.1,,,yes
+aeac28f5a6e730c2a,2026-11-27,speed-up-change-turnaround,qa-engineer,B-37 B-38 B-39 B-41 B-43,,,,yes
 aedb8ef5f34c979ed,2026-11-27,gate-script-coverage,general-purpose,,,,,missing
 aee33f9be30120afb,2026-11-27,settle-add-and-due-behavior,general-purpose,,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
 af5797744397c322e,2026-11-27,adhoc,spec-reviewer,,,F-01:major F-02:major F-03:major F-04:major F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor F-13:minor F-14:minor F-15:minor,,yes
-af88c761b371bf656,2026-11-27,speed-up-change-turnaround,test-engineer,,,,tests/unit/test_claude_guard.py tests/unit/test_guard_makers.py tests/unit/test_lane_fingerprint.py tests/unit/test_review_diff.py tests/unit/test_run_gates.py,malformed
-af8e75c350298f14b,2026-11-27,add-builder-agents,general-purpose,,,,tests/unit/test_smoke_plural.py,missing
+af88c761b371bf656,2026-11-27,speed-up-change-turnaround,test-engineer,,,,,malformed
+af8e75c350298f14b,2026-11-27,add-builder-agents,general-purpose,,,,,missing
 af9f46a20e2d5c5f1,2026-11-27,route-external-reads-through-storage,code-reviewer,B-64,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor,,yes
-afad77bb9e0613147,2026-11-27,route-external-reads-through-storage,test-engineer,B-64,2.1,,tests/e2e/test_add_e2e.py tests/e2e/test_flexible_due_e2e.py tests/e2e/test_list_e2e.py tests/support/crash_writer.py tests/support/steps_failures.py tests/unit/domain/due/test_offsets.py tests/unit/domain/due/test_parse_due.py tests/unit/domain/due/test_resolve.py tests/unit/domain/test_due.py tests/unit/domain/test_ordering.py tests/unit/domain/test_settings_value.py tests/unit/domain/test_task.py tests/unit/domain/test_task_state.py tests/unit/domain/test_views.py tests/unit/service/test_judge_time_zone.py tests/unit/service/test_load_settings.py tests/unit/storage/test_configuration_file.py tests/unit/storage/test_environment.py tests/unit/storage/test_failures.py tests/unit/storage/test_task_store.py tests/unit/storage/test_task_store_concurrency.py tests/unit/storage/test_task_store_lifecycle.py tests/unit/storage/test_task_store_migration.py tests/unit/storage/test_task_store_retry.py tests/unit/storage/test_zone_database.py tests/unit/test_architecture_rules.py tests/unit/test_cli.py tests/unit/test_cli_command_line_rules.py tests/unit/test_cli_dash_words.py tests/unit/test_cli_failures.py tests/unit/test_cli_hints.py tests/unit/test_cli_lifecycle.py tests/unit/test_coverage_gate.py tests/unit/test_new_task.py tests/unit/test_render.py tests/unit/test_service.py,yes
+afad77bb9e0613147,2026-11-27,route-external-reads-through-storage,test-engineer,B-64,2.1,,,yes
 afd3d34d3fcd4b9d9,2026-11-27,gate-script-coverage,code-reviewer,,,,,missing
 a0012a06a3649e346,2026-11-28,improve-review-tooling,general-purpose,B-11 B-60,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
-a027e6dcd4288579e,2026-11-28,add-workflow-script,test-engineer,B-72,7.1,,tests/unit/test_claude_guard.py tests/unit/test_guard_embedded.py tests/unit/test_guard_makers.py tests/unit/test_guard_python.py,yes
+a027e6dcd4288579e,2026-11-28,add-workflow-script,test-engineer,B-72,7.1,,,yes
 a028d5bceaf668e7c,2026-11-28,close-qa-runner-gaps,prompt-auditor,B-20,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 a03396eaf43bfa5e6,2026-11-28,review-test-suite,code-reviewer,B-67,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor,,yes
 a07bd7498b9c2de2b,2026-11-28,improve-review-tooling,code-reviewer,B-11 B-60,,F-10:minor F-11:minor F-12:minor F-13:minor F-14:minor F-15:minor,,yes
-a113dad125c18888c,2026-11-28,close-qa-runner-gaps,software-engineer,B-20,4.2,,scripts/qa_lib/explore.py scripts/qa_lib/locations.py scripts/qa_lib/process.py scripts/qa_lib/runner.py scripts/qa_lib/sandbox.py,yes
+a113dad125c18888c,2026-11-28,close-qa-runner-gaps,software-engineer,B-20,4.2,,,yes
 a18559cf41062dc79,2026-11-28,improve-review-tooling,general-purpose,B-11,,F-01:major F-02:major F-03:major F-04:major F-05:major F-06:major F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor,,yes
-a18ae3896c077cef6,2026-11-28,improve-review-tooling,test-engineer,B-11 B-60,1.1 2.1 3.1,,tests/unit/test_spec_review_candidates.py tests/unit/test_spec_review_records.py tests/unit/test_team_docs.py tests/unit/test_team_profile.py,yes
-a1b58e3796bde998c,2026-11-28,improve-review-tooling,qa-engineer,B-11 B-60,,,qa/LOG.md qa/scratch/r16-long.md qa/scratch/r16-smoke.md,yes
+a18ae3896c077cef6,2026-11-28,improve-review-tooling,test-engineer,B-11 B-60,1.1 2.1 3.1,,,yes
+a1b58e3796bde998c,2026-11-28,improve-review-tooling,qa-engineer,B-11 B-60,,,,yes
 a25854bbf30d6a791,2026-11-28,add-workflow-script,code-reviewer,B-72,,R-01:major R-02:minor,,yes
 a2844d605f2af810d,2026-11-28,improve-review-tooling,general-purpose,B-11,,,,yes
 a329906f2a6f76175,2026-11-28,review-test-suite,code-reviewer,B-67,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor F-13:minor F-14:minor,,yes
-a34c3bdde6cc884fb,2026-11-28,add-workflow-script,test-engineer,B-72,5.1,,tests/unit/test_claude_guard.py tests/unit/test_guard_makers.py tests/unit/test_guard_search.py,yes
-a363693638f129d57,2026-11-28,close-qa-runner-gaps,software-engineer,B-20,3 4,,scripts/qa_lib/directives.py scripts/qa_lib/expand.py scripts/qa_lib/explore.py scripts/qa_lib/files.py scripts/qa_lib/process.py scripts/qa_lib/runner.py scripts/qa_lib/sandbox.py scripts/qa_lib/selection.py scripts/qa_lib/transcript.py scripts/qa_run.py,yes
-a36a62799ffd6fc35,2026-11-28,close-qa-runner-gaps,test-engineer,B-20,1.1 2.1 3.1 5.1,F-01:minor F-02:minor,tests/e2e/test_done_rm_e2e.py tests/e2e/test_failures_e2e.py tests/e2e/test_priority_e2e.py tests/features/failure_reporting.feature tests/features/task_capture.feature tests/support/old_database.py tests/support/steps_common.py tests/support/steps_failures.py tests/support/steps_lifecycle.py tests/support/steps_priority.py tests/unit/qa/test_qa_run_cli.py tests/unit/qa/test_transcript.py tests/unit/storage/test_old_database.py tests/unit/storage/test_task_store.py tests/unit/storage/test_task_store_lifecycle.py tests/unit/storage/test_task_store_migration.py tests/unit/test_qa_files.py,yes
+a34c3bdde6cc884fb,2026-11-28,add-workflow-script,test-engineer,B-72,5.1,,,yes
+a363693638f129d57,2026-11-28,close-qa-runner-gaps,software-engineer,B-20,3 4,,,yes
+a36a62799ffd6fc35,2026-11-28,close-qa-runner-gaps,test-engineer,B-20,1.1 2.1 3.1 5.1,F-01:minor F-02:minor,,yes
 a3d73b96c5fc55226,2026-11-28,improve-review-tooling,spec-reviewer,B-11,,F-01:major F-02:major F-03:major F-04:major F-05:major F-06:major F-07:major F-08:minor F-09:minor F-10:minor F-11:minor,,yes
-a3fefc128671c86ba,2026-11-28,add-workflow-script,qa-engineer,B-72,,,qa/LOG.md qa/scratch/r19-smoke.md,yes
+a3fefc128671c86ba,2026-11-28,add-workflow-script,qa-engineer,B-72,,,,yes
 a44328a2c4e3cca1e,2026-11-28,choose-workflow-engine,stack-evaluator,B-66,,,,yes
-a536fa331b26d7bc8,2026-11-28,close-qa-runner-gaps,test-engineer,B-20,4.1,,tests/unit/qa/test_run_directives.py tests/unit/qa/test_sandbox.py tests/unit/qa/test_transcript.py,yes
+a536fa331b26d7bc8,2026-11-28,close-qa-runner-gaps,test-engineer,B-20,4.1,,,yes
 a560a18539bedb2a7,2026-11-28,improve-review-tooling,general-purpose,B-11,,F-01:major F-02:major F-03:major F-04:major F-05:major F-06:major F-07:major F-08:minor F-09:minor,,yes
 a58b2b30d3bae84bf,2026-11-28,review-test-suite,code-reviewer,B-67,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:major F-06:minor F-07:minor F-08:minor F-09:minor,,yes
-a58d98ee8df46c45d,2026-11-28,review-test-suite,qa-engineer,B-67,,,qa/LOG.md qa/scratch/r20-smoke.md,yes
-a5c62c18c3322afcd,2026-11-28,choose-workflow-engine,qa-engineer,B-66,2.3,,qa/LOG.md qa/scratch/r18-explore.md qa/scratch/r18-repeat.md,yes
+a58d98ee8df46c45d,2026-11-28,review-test-suite,qa-engineer,B-67,,,,yes
+a5c62c18c3322afcd,2026-11-28,choose-workflow-engine,qa-engineer,B-66,2.3,,,yes
 a64461874ab351c9f,2026-11-28,improve-review-tooling,general-purpose,B-11 B-60,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,,yes
 a6c8d19c60500e243,2026-11-28,choose-workflow-engine,code-reviewer,B-66,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
 a6ff0727cb11ad63d,2026-11-28,close-qa-runner-gaps,code-reviewer,B-20,,F-01:minor F-02:minor,,yes
 a74ba173116193e31,2026-11-28,improve-review-tooling,spec-reviewer,B-11,,F-01:minor,,yes
 a7779a2efd416f0c4,2026-11-28,add-workflow-script,prompt-auditor,B-72,,F-01:minor,,yes
-a7aca0f3c325c42a9,2026-11-28,close-qa-runner-gaps,test-engineer,B-20,3 4,,tests/unit/qa/test_qa_run_cli.py tests/unit/qa/test_run_directives.py tests/unit/qa/test_runner.py tests/unit/qa/test_sandbox.py tests/unit/qa/test_selection.py tests/unit/qa/test_transcript.py tests/unit/test_qa_files.py,yes
+a7aca0f3c325c42a9,2026-11-28,close-qa-runner-gaps,test-engineer,B-20,3 4,,,yes
 a7bc1725ecf2855c2,2026-11-28,add-workflow-script,code-reviewer,B-72,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 a7e49170de6460982,2026-11-28,close-qa-runner-gaps,code-reviewer,B-20,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor,,yes
 a7fcc45a9ba2b2e63,2026-11-28,review-test-suite,solution-architect,B-67,,F-01:major F-02:minor F-03:minor F-04:minor F-05:major F-06:minor F-07:minor,,yes
 a80a66f07c16521f3,2026-11-28,adhoc,general-purpose,,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor F-13:minor F-14:minor,,yes
-a81877439ab70d5f0,2026-11-28,add-workflow-script,software-engineer,B-72,1.2,,scripts/flow.py scripts/flow_red.py scripts/flow_steps.py,yes
+a81877439ab70d5f0,2026-11-28,add-workflow-script,software-engineer,B-72,1.2,,,yes
 a861fd095403a5e2a,2026-11-28,close-qa-runner-gaps,spec-reviewer,B-20,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
 a8ada422be58b7325,2026-11-28,improve-review-tooling,general-purpose,B-11 B-60,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
-a9c8966a7c9ac7163,2026-11-28,close-qa-runner-gaps,software-engineer,B-20,2.2 3.2,,scripts/qa_lib/directives.py scripts/qa_lib/model.py scripts/qa_lib/old_database.py scripts/qa_lib/sandbox.py scripts/qa_lib/transcript.py scripts/qa_run.py,yes
-a9ec0d84859b13b10,2026-11-28,review-test-suite,test-engineer,B-67,4.1 4.2,,tests/unit/domain/due/test_parse_due.py tests/unit/qa/test_sandbox.py,yes
-a9f02a9bbd9c6be14,2026-11-28,add-workflow-script,test-engineer,B-72,1.1 2.1,,tests/unit/test_flow.py tests/unit/test_flow_red.py tests/unit/test_guard_makers.py,yes
-aaa6ffe60dbc4a14b,2026-11-28,improve-review-tooling,test-engineer,B-11,,,tests/fixtures/spec_review/seeded/openspec/specs/demo/spec.md tests/unit/test_spec_review_candidates.py tests/unit/test_spec_review_records.py,yes
-aad7da4b2d8151398,2026-11-28,improve-review-tooling,test-engineer,B-11,,,tests/unit/test_spec_review_records.py,yes
+a9c8966a7c9ac7163,2026-11-28,close-qa-runner-gaps,software-engineer,B-20,2.2 3.2,,,yes
+a9ec0d84859b13b10,2026-11-28,review-test-suite,test-engineer,B-67,4.1 4.2,,,yes
+a9f02a9bbd9c6be14,2026-11-28,add-workflow-script,test-engineer,B-72,1.1 2.1,,,yes
+aaa6ffe60dbc4a14b,2026-11-28,improve-review-tooling,test-engineer,B-11,,,,yes
+aad7da4b2d8151398,2026-11-28,improve-review-tooling,test-engineer,B-11,,,,yes
 aae125926ec17862d,2026-11-28,close-qa-runner-gaps,ux-reviewer,B-20,,F-01:minor F-02:minor,,yes
 ab19098a997ecf55a,2026-11-28,add-workflow-script,prompt-auditor,B-72,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
-ab4153f60fe56a270,2026-11-28,add-workflow-script,test-engineer,B-72,7.1,,tests/unit/test_claude_guard.py tests/unit/test_guard_embedded.py,yes
+ab4153f60fe56a270,2026-11-28,add-workflow-script,test-engineer,B-72,7.1,,,yes
 ab452872a1916da4e,2026-11-28,close-qa-runner-gaps,prompt-auditor,B-20,,,,yes
-ab497dfd1233439c3,2026-11-28,adhoc,test-engineer,,,,tests/unit/test_backlog.py tests/unit/test_plan.py,yes
-abeaebebecfc060d6,2026-11-28,improve-review-tooling,software-engineer,B-11,1.2,,scripts/spec_review_candidates.py,yes
-ac08ec5b560e43743,2026-11-28,close-qa-runner-gaps,qa-engineer,B-20,6.1,D-11:minor,qa/DEFECTS.md qa/LOG.md qa/scenarios/10-sessions.md qa/scenarios/30-storage.md qa/scenarios/50-runner.md qa/scratch/r17-a-lock.md qa/scratch/r17-b-lock.md qa/scratch/r17-c-lock.md qa/scratch/r17-d-lock.md qa/scratch/r17-e-lock-time.md qa/scratch/r17-f-lock-signal.md qa/scratch/r17-g-lock-signal.md qa/scratch/r17-h-lock-signal.md qa/scratch/r17-i-lock-after.md qa/scratch/r17-j-db-kinds.md qa/scratch/r17-k-mnt.md qa/scratch/r17-l-travel-signal.md qa/scratch/r17-m-signals.md qa/scratch/r17-n-directives.md qa/scratch/r17-o1.md qa/scratch/r17-o2.md qa/scratch/r17-o3.md qa/scratch/r17-o4.md qa/scratch/r17-o5.md qa/scratch/r17-p-noheading.md qa/scratch/r17-q-headingnoid.md qa/scratch/r17-r-plan.md qa/scratch/r17-s1.md qa/scratch/r17-s2.md qa/scratch/r17-s3.md qa/scratch/r17-s4.md qa/scratch/r17-t-read-under-lock.md qa/scratch/r17-u-read-busy.md,yes
+ab497dfd1233439c3,2026-11-28,adhoc,test-engineer,,,,,yes
+abeaebebecfc060d6,2026-11-28,improve-review-tooling,software-engineer,B-11,1.2,,,yes
+ac08ec5b560e43743,2026-11-28,close-qa-runner-gaps,qa-engineer,B-20,6.1,D-11:minor,,yes
 ad07264968f09a438,2026-11-28,adhoc,spec-reviewer,,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
-adb3581991a221b4b,2026-11-28,add-workflow-script,test-engineer,B-72,6.1,,tests/unit/test_claude_guard.py,yes
+adb3581991a221b4b,2026-11-28,add-workflow-script,test-engineer,B-72,6.1,,,yes
 adf93994b617e99fa,2026-11-28,review-test-suite,code-reviewer,B-67,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor,,yes
 ae9496b7f53bd95ec,2026-11-28,add-workflow-script,code-reviewer,B-72,,F-01:major F-02:blocker F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor,,yes
 af34fe322682f6a77,2026-11-28,review-test-suite,code-reviewer,B-67,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:major F-10:minor F-11:minor F-12:minor,,yes
 af7d7d5eab7b3eb4b,2026-11-28,improve-review-tooling,code-reviewer,B-11 B-60,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor,,yes
 af80c5fa41e076275,2026-11-28,review-test-suite,general-purpose,B-67,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor,,yes
-afe87dce6d27ca23f,2026-11-28,add-workflow-script,test-engineer,B-72,,,tests/unit/test_flow.py tests/unit/test_flow_red.py tests/unit/test_guard_search.py,yes
-a1454e42fe5954b71,2026-11-29,fix-red-ids-and-qa-commands,test-engineer,B-89,3.4,,tests/unit/test_claude_guard.py,yes
+afe87dce6d27ca23f,2026-11-28,add-workflow-script,test-engineer,B-72,,,,yes
+a1454e42fe5954b71,2026-11-29,fix-red-ids-and-qa-commands,test-engineer,B-89,3.4,,,yes
 a1743b1666c64b4d6,2026-11-29,reopen-and-purge,solution-architect,B-16 B-15 B-49 B-62,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
-a1e3a73f030bd5ef3,2026-11-29,reopen-and-purge,software-engineer,B-16,3.3,F-01:major,src/tq/cli/__init__.py src/tq/cli/changes.py src/tq/cli/parsers.py src/tq/render.py,yes
-a2220f5a884793e63,2026-11-29,reopen-and-purge,software-engineer,B-49 B-16 B-15,2.3,,src/tq/domain/errors.py src/tq/domain/state_rules.py src/tq/service/tasks.py src/tq/storage/erasure.py src/tq/storage/task_changes.py src/tq/storage/transitions.py,yes
-a22f04a17363c5825,2026-11-29,tune-test-engineer-briefs,test-engineer,B-74,1.1,,tests/unit/test_maker_commands.py,yes
+a1e3a73f030bd5ef3,2026-11-29,reopen-and-purge,software-engineer,B-16,3.3,F-01:major,,yes
+a2220f5a884793e63,2026-11-29,reopen-and-purge,software-engineer,B-49 B-16 B-15,2.3,,,yes
+a22f04a17363c5825,2026-11-29,tune-test-engineer-briefs,test-engineer,B-74,1.1,,,yes
 a2737d576a5df392f,2026-11-29,reopen-and-purge,ux-reviewer,B-16 B-15 B-49 B-62 B-52,,F-01:minor F-02:minor F-03:minor,,yes
 a2858184f914adf1f,2026-11-29,reopen-and-purge,spec-reviewer,B-16 B-15 B-49 B-62,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor,,yes
 a29420aca0ab9aeb7,2026-11-29,add-task-notifications,prompt-auditor,B-70 B-07,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
-a318ee8235497e87c,2026-11-29,fix-red-ids-and-qa-commands,test-engineer,B-89,3.4,,tests/unit/test_claude_guard.py,yes
+a318ee8235497e87c,2026-11-29,fix-red-ids-and-qa-commands,test-engineer,B-89,3.4,,,yes
 a319f477f6b5bef2e,2026-11-29,add-task-notifications,solution-architect,B-70 B-07,,F-01:major F-02:major F-03:minor,,yes
-a343d64c1eb0295fa,2026-11-29,fix-red-ids-and-qa-commands,test-engineer,B-87 B-88 B-89,1.1 2.1 3.1,,tests/unit/test_claude_guard.py tests/unit/test_flow_red.py tests/unit/test_maker_commands.py,yes
-a359088fe804ab78d,2026-11-29,reopen-and-purge,test-engineer,B-15,,,tests/unit/test_cli_purge.py,yes
-a369a37597568c47a,2026-11-29,reopen-and-purge,qa-engineer,B-16 B-15 B-49 B-62 B-52,,,qa/LOG.md qa/areas.json qa/scenarios/00-seed.md qa/scenarios/20-errors.md qa/scenarios/80-undo-purge.md qa/scratch/r23-a-help-undo.md qa/scratch/r23-b-purge.md qa/scratch/r23-c-states.md qa/scratch/r23-d-limits.md qa/scratch/r23-e-attached.md qa/scratch/r23-f-attached.md qa/scratch/r23-g-order.md qa/scratch/r23-h-sessions.md qa/scratch/r23-i-forms.md qa/scratch/r23-j-digits.md qa/scratch/r23-k-storage.md qa/scratch/r23-l-thousand.md,yes
+a343d64c1eb0295fa,2026-11-29,fix-red-ids-and-qa-commands,test-engineer,B-87 B-88 B-89,1.1 2.1 3.1,,,yes
+a359088fe804ab78d,2026-11-29,reopen-and-purge,test-engineer,B-15,,,,yes
+a369a37597568c47a,2026-11-29,reopen-and-purge,qa-engineer,B-16 B-15 B-49 B-62 B-52,,,,yes
 a373bd049a76853b3,2026-11-29,tune-test-engineer-briefs,prompt-auditor,B-74 B-76,,F-01:major F-02:major F-03:major F-04:minor F-05:minor,,yes
 a3d4c9bbbc5253bcc,2026-11-29,add-task-notifications,ux-reviewer,B-70 B-07,,F-01:minor F-02:minor,,yes
 a427df0e7dedb5a84,2026-11-29,add-task-notifications,spec-reviewer,B-70 B-07,,F-01:major F-02:major F-03:major F-04:major F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor,,yes
 a4692478158a2356c,2026-11-29,reopen-and-purge,code-reviewer,B-16 B-15 B-49 B-62 B-52,,F-01:minor F-02:minor F-03:minor,,yes
-a46efa48869f80d57,2026-11-29,fix-red-ids-and-qa-commands,test-engineer,B-88 B-89,3.3,,tests/unit/test_guard_makers.py tests/unit/test_maker_commands.py,yes
-a489dab354360096b,2026-11-29,add-task-notifications,test-engineer,B-70 B-07,1 2,,tests/support/steps_reminders.py tests/unit/cli/test_watch.py tests/unit/service/test_reminder_service.py tests/unit/test_architecture_rules.py,yes
+a46efa48869f80d57,2026-11-29,fix-red-ids-and-qa-commands,test-engineer,B-88 B-89,3.3,,,yes
+a489dab354360096b,2026-11-29,add-task-notifications,test-engineer,B-70 B-07,1 2,,,yes
 a48cf85c8d4b4cdae,2026-11-29,add-task-notifications,solution-architect,B-70 B-07,,F-01:major F-02:major F-03:minor F-04:minor,,yes
 a4cbc38b14211c03a,2026-11-29,reopen-and-purge,spec-reviewer,B-16 B-15 B-49 B-62 B-52,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
 a4f85b60bbd87b522,2026-11-29,reopen-and-purge,solution-architect,B-16 B-15 B-49 B-62 B-52,,,,yes
-a500dbe2171015f74,2026-11-29,reopen-and-purge,test-engineer,B-16,3.2,,tests/e2e/test_done_rm_e2e.py tests/features/program_help.feature tests/features/task_completion.feature tests/support/steps_command_line.py tests/support/steps_failures.py tests/support/steps_lifecycle.py tests/unit/test_cli_lifecycle.py tests/unit/test_render.py,yes
-a50e8e4d80650333a,2026-11-29,add-task-notifications,qa-engineer,B-70 B-07,,D-12:major,qa/DEFECTS.md qa/LOG.md qa/areas.json qa/scenarios/00-seed.md qa/scenarios/20-errors.md qa/scenarios/90-watch.md qa/scratch/r24-a-basics.md qa/scratch/r24-b-loop.md qa/scratch/r24-c-int.md qa/scratch/r24-d-once.md qa/scratch/r24-e-pipe-storage.md qa/scratch/r24-f-args.md qa/scratch/r24-g-toast-once.md qa/scratch/r24-h-help-extra.md,yes
-a5f16727f8d2b9562,2026-11-29,reopen-and-purge,test-engineer,B-15,4.2,,tests/conftest.py tests/e2e/test_purge_e2e.py tests/features/task_purge.feature tests/features/test_task_purge.py tests/support/steps_command_line.py tests/support/steps_failures.py tests/support/steps_lifecycle.py tests/support/steps_purge.py tests/support/world.py tests/unit/test_architecture_rules.py tests/unit/test_cli_purge.py,yes
+a500dbe2171015f74,2026-11-29,reopen-and-purge,test-engineer,B-16,3.2,,,yes
+a50e8e4d80650333a,2026-11-29,add-task-notifications,qa-engineer,B-70 B-07,,D-12:major,,yes
+a5f16727f8d2b9562,2026-11-29,reopen-and-purge,test-engineer,B-15,4.2,,,yes
 a646c77089f2c2b5c,2026-11-29,fix-red-ids-and-qa-commands,code-reviewer,B-87 B-88 B-89,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
-a680610c932bf4510,2026-11-29,add-task-notifications,software-engineer,B-70 B-07,2.3,F-01:minor F-02:minor,src/tq/cli/__init__.py src/tq/cli/parsers.py src/tq/cli/watch.py,yes
+a680610c932bf4510,2026-11-29,add-task-notifications,software-engineer,B-70 B-07,2.3,F-01:minor F-02:minor,,yes
 a68950d88bd3c9001,2026-11-29,tune-test-engineer-briefs,code-reviewer,B-74 B-76,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
-a69e88bf01fea2bb8,2026-11-29,add-task-notifications,software-engineer,B-70 B-07,,,src/tq/service/reminders.py src/tq/storage/reminders.py,yes
-a69f2affcc5c3a9c6,2026-11-29,reopen-and-purge,test-engineer,B-62,1.2,,tests/unit/test_new_task.py tests/unit/test_service.py,yes
-a6b2db04ef1b637a1,2026-11-29,add-task-notifications,software-engineer,B-70 B-07,1.3,F-01:major,src/tq/storage/connection.py,yes
-a8409ca40dfeca23f,2026-11-29,add-task-notifications,software-engineer,B-70 B-07,1.3 2.3,,src/tq/cli/watch.py src/tq/service/reminders.py,yes
+a69e88bf01fea2bb8,2026-11-29,add-task-notifications,software-engineer,B-70 B-07,,,,yes
+a69f2affcc5c3a9c6,2026-11-29,reopen-and-purge,test-engineer,B-62,1.2,,,yes
+a6b2db04ef1b637a1,2026-11-29,add-task-notifications,software-engineer,B-70 B-07,1.3,F-01:major,,yes
+a8409ca40dfeca23f,2026-11-29,add-task-notifications,software-engineer,B-70 B-07,1.3 2.3,,,yes
 a864d3d4c8d01a2ca,2026-11-29,add-task-notifications,ux-reviewer,B-70 B-07,,F-01:minor F-02:minor F-03:minor,,yes
 a877e2c135a604423,2026-11-29,tune-test-engineer-briefs,prompt-auditor,B-74 B-76,,F-01:minor,,yes
 a8bf63f08036cbff0,2026-11-29,reopen-and-purge,code-reviewer,B-16 B-15 B-49 B-62 B-52,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
-a977a6a4cc44573b8,2026-11-29,reopen-and-purge,test-engineer,B-15,4.2,,tests/support/steps_command_line.py tests/unit/test_cli_purge.py,yes
-a9ff3a74b0d116d2b,2026-11-29,reopen-and-purge,software-engineer,B-15 B-16,,,src/tq/cli/__init__.py src/tq/render.py,yes
-a9ffd87c31bd27209,2026-11-29,tune-test-engineer-briefs,qa-engineer,B-74 B-76,,,qa/LOG.md qa/scratch/r21-smoke.md,yes
-aa6da974d8e101d5a,2026-11-29,add-task-notifications,test-engineer,B-70 B-07,2.2,,tests/conftest.py tests/e2e/test_watch_e2e.py tests/features/failure_reporting.feature tests/features/program_help.feature tests/features/task_reminders.feature tests/features/test_task_reminders.py tests/support/steps_reminders.py tests/unit/cli/test_watch.py tests/unit/test_architecture_rules.py,yes
-aa9dd4bd4b3544456,2026-11-29,reopen-and-purge,software-engineer,B-15,4.3,F-01:major F-02:major F-03:minor,src/tq/cli/__init__.py src/tq/cli/purge.py,yes
-aaab4612cdf08a765,2026-11-29,add-task-notifications,test-engineer,B-70 B-07,1.2,,tests/support/fake_powershell.py tests/unit/service/test_reminders.py tests/unit/storage/test_configuration_file.py tests/unit/storage/test_desktop.py tests/unit/storage/test_environment.py tests/unit/storage/test_paths.py tests/unit/storage/test_reminders.py,yes
-ab49ee2a2cfe094d7,2026-11-29,add-task-notifications,test-engineer,B-70 B-07,1.2,,tests/unit/service/test_reminder_service.py tests/unit/storage/test_reminders.py,yes
-ab6c36c41641dfe38,2026-11-29,add-task-notifications,software-engineer,B-70 B-07,1.3,F-01:blocker F-02:major,src/tq/config.toml src/tq/domain/settings.py src/tq/service/reminders.py src/tq/storage/configuration.py src/tq/storage/connection.py src/tq/storage/desktop.py src/tq/storage/environment.py src/tq/storage/paths.py src/tq/storage/reminders.py src/tq/storage/schema.py,yes
+a977a6a4cc44573b8,2026-11-29,reopen-and-purge,test-engineer,B-15,4.2,,,yes
+a9ff3a74b0d116d2b,2026-11-29,reopen-and-purge,software-engineer,B-15 B-16,,,,yes
+a9ffd87c31bd27209,2026-11-29,tune-test-engineer-briefs,qa-engineer,B-74 B-76,,,,yes
+aa6da974d8e101d5a,2026-11-29,add-task-notifications,test-engineer,B-70 B-07,2.2,,,yes
+aa9dd4bd4b3544456,2026-11-29,reopen-and-purge,software-engineer,B-15,4.3,F-01:major F-02:major F-03:minor,,yes
+aaab4612cdf08a765,2026-11-29,add-task-notifications,test-engineer,B-70 B-07,1.2,,,yes
+ab49ee2a2cfe094d7,2026-11-29,add-task-notifications,test-engineer,B-70 B-07,1.2,,,yes
+ab6c36c41641dfe38,2026-11-29,add-task-notifications,software-engineer,B-70 B-07,1.3,F-01:blocker F-02:major,,yes
 ab6dbf3dd970edf5a,2026-11-29,fix-red-ids-and-qa-commands,prompt-auditor,B-88 B-89,,F-01:minor,,yes
-ab73b8105c500e3c8,2026-11-29,add-task-notifications,software-engineer,B-70 B-07,,,src/tq/cli/watch.py src/tq/storage/desktop.py src/tq/storage/reminders.py src/tq/storage/schema.py,yes
-ab75ea578b3ecfec5,2026-11-29,reopen-and-purge,test-engineer,B-15 B-16,,,tests/e2e/test_add_e2e.py tests/e2e/test_purge_e2e.py tests/unit/storage/test_task_store_lifecycle.py tests/unit/test_architecture_rules.py tests/unit/test_service.py,yes
+ab73b8105c500e3c8,2026-11-29,add-task-notifications,software-engineer,B-70 B-07,,,,yes
+ab75ea578b3ecfec5,2026-11-29,reopen-and-purge,test-engineer,B-15 B-16,,,,yes
 abd0e3889edf88b10,2026-11-29,reopen-and-purge,prompt-auditor,B-15,,,,yes
 abe78d4cff5fcca70,2026-11-29,adhoc,claude-code-guide,,,,,missing
 ac2184cc6cd24e187,2026-11-29,tune-test-engineer-briefs,code-reviewer,B-74 B-76,,F-01:minor F-02:minor F-03:minor,,yes
-ac6c4fd4fa6783843,2026-11-29,add-task-notifications,test-engineer,B-70 B-07,,,tests/unit/cli/test_watch.py tests/unit/storage/test_desktop.py tests/unit/storage/test_reminders.py tests/unit/test_architecture_rules.py,yes
-acd4a3abc08da75c3,2026-11-29,fix-red-ids-and-qa-commands,qa-engineer,B-88 B-89,,F-01:minor,qa/LOG.md qa/scratch/r22-cleanup.md qa/scratch/r22-smoke.md,yes
-ace71ef2ca5835001,2026-11-29,reopen-and-purge,software-engineer,B-62,1.3,,src/tq/cli/capture.py src/tq/service/new_task.py src/tq/service/tasks.py,yes
-ad092613aa079a90b,2026-11-29,reopen-and-purge,test-engineer,B-15 B-16,,,tests/e2e/test_add_e2e.py tests/unit/test_cli_purge.py,yes
-adabb2b460242ab1d,2026-11-29,reopen-and-purge,test-engineer,,,,tests/unit/domain/test_errors_lifecycle.py tests/unit/domain/test_state_rules.py tests/unit/storage/test_task_store_lifecycle.py tests/unit/storage/test_task_store_purge.py tests/unit/test_architecture_rules.py tests/unit/test_service.py,missing
+ac6c4fd4fa6783843,2026-11-29,add-task-notifications,test-engineer,B-70 B-07,,,,yes
+acd4a3abc08da75c3,2026-11-29,fix-red-ids-and-qa-commands,qa-engineer,B-88 B-89,,F-01:minor,,yes
+ace71ef2ca5835001,2026-11-29,reopen-and-purge,software-engineer,B-62,1.3,,,yes
+ad092613aa079a90b,2026-11-29,reopen-and-purge,test-engineer,B-15 B-16,,,,yes
+adabb2b460242ab1d,2026-11-29,reopen-and-purge,test-engineer,,,,,missing
 adb9a9e8a1d40b49b,2026-11-29,add-task-notifications,code-reviewer,B-70 B-07,,F-01:minor,,yes
 adf4282ff9f457a3f,2026-11-29,fix-red-ids-and-qa-commands,code-reviewer,B-89,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 aeb74aea2909fafcd,2026-11-29,fix-red-ids-and-qa-commands,prompt-auditor,B-88 B-89,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
-aed948da0d3acf584,2026-11-29,fix-red-ids-and-qa-commands,test-engineer,B-89,3.4,,tests/unit/test_claude_guard.py,yes
+aed948da0d3acf584,2026-11-29,fix-red-ids-and-qa-commands,test-engineer,B-89,3.4,,,yes
 aeeffe6740d83c92a,2026-11-29,reopen-and-purge,solution-architect,B-16 B-15 B-49 B-62 B-52,,F-01:major F-02:minor F-03:minor,,yes
-af1670e2bdac01b94,2026-11-29,add-task-notifications,test-engineer,B-70 B-07,1.2,,tests/unit/domain/test_settings_value.py tests/unit/service/test_load_settings.py,yes
-af731289fb835a557,2026-11-29,reopen-and-purge,test-engineer,B-62,1.2,,tests/unit/test_architecture_rules.py,yes
-afa1268ab68fba62c,2026-11-29,add-task-notifications,test-engineer,B-70 B-07,,,tests/unit/test_architecture_rules.py,yes
-afa2fafd8ff9515e0,2026-11-29,reopen-and-purge,test-engineer,B-52,5.1,,tests/features/failure_reporting.feature tests/features/task_capture.feature tests/features/task_completion.feature tests/features/task_removal.feature tests/support/steps_capture.py tests/support/steps_failures.py tests/support/steps_lifecycle.py,yes
+af1670e2bdac01b94,2026-11-29,add-task-notifications,test-engineer,B-70 B-07,1.2,,,yes
+af731289fb835a557,2026-11-29,reopen-and-purge,test-engineer,B-62,1.2,,,yes
+afa1268ab68fba62c,2026-11-29,add-task-notifications,test-engineer,B-70 B-07,,,,yes
+afa2fafd8ff9515e0,2026-11-29,reopen-and-purge,test-engineer,B-52,5.1,,,yes
 afb497f5130038547,2026-11-29,add-task-notifications,solution-architect,B-70 B-07,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 afcfa83aebd3bd74a,2026-11-29,add-task-notifications,code-reviewer,B-70 B-07,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor,,yes
-a0331e4138821b190,2026-11-30,slim-test-layers,test-engineer,B-75,,,tests/e2e/conftest.py tests/e2e/test_add_e2e.py tests/e2e/test_command_line_e2e.py tests/e2e/test_done_rm_e2e.py tests/e2e/test_failures_e2e.py tests/e2e/test_list_e2e.py tests/e2e/test_priority_e2e.py tests/support/e2e_helpers.py tests/support/steps_failures.py,yes
-a0b179bbefdc03dcd,2026-11-30,improve-qa-runner,software-engineer,B-92,,,scripts/qa_lib/directives.py scripts/qa_lib/fake_powershell.py scripts/qa_lib/sandbox.py scripts/qa_lib/seeding.py scripts/qa_lib/spawn.py scripts/qa_lib/transcript.py,yes
+a0331e4138821b190,2026-11-30,slim-test-layers,test-engineer,B-75,,,,yes
+a0b179bbefdc03dcd,2026-11-30,improve-qa-runner,software-engineer,B-92,,,,yes
 a14653c599c4b38f9,2026-11-30,polish-cli-wording,spec-reviewer,B-93 B-61 B-63 B-86 B-99,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor F-13:minor,,yes
 a1826381c2d38040f,2026-11-30,slim-test-layers,prompt-auditor,B-75,,,,yes
-a1924bc64420ab3df,2026-11-30,speed-up-test-suite,qa-engineer,B-97,,,qa/DEFECTS.md qa/LOG.md qa/scenarios/30-storage.md qa/scratch/r26-everyday.md qa/scratch/r26-newer-lock.md,yes
+a1924bc64420ab3df,2026-11-30,speed-up-test-suite,qa-engineer,B-97,,,,yes
 a1afeec163c8129ce,2026-11-30,delete-real-data-guard,code-reviewer,B-91,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
-a1ea2070defe3291a,2026-11-30,speed-up-test-suite,test-engineer,B-78,,,tests/e2e/test_failures_e2e.py,yes
-a1ea25b91b2d1ae28,2026-11-30,speed-up-test-suite,test-engineer,B-78 B-79 B-80,,,tests/unit/qa/test_run_directives.py tests/unit/qa/test_runner.py tests/unit/qa/test_sandbox.py tests/unit/test_coverage_gate.py tests/unit/test_guard_makers.py tests/unit/test_lane_fingerprint.py tests/unit/test_review_diff.py,yes
-a20403dcda29e8da0,2026-11-30,settle-database-failures,test-engineer,B-68 B-71 B-85,2.1,,tests/e2e/test_list_e2e.py tests/features/task_list.feature tests/support/steps_list.py tests/unit/storage/test_task_store_concurrency.py,yes
-a2693c90ae2c72114,2026-11-30,slim-test-layers,test-engineer,B-75,2.1,,tests/e2e/test_done_rm_e2e.py tests/e2e/test_failures_e2e.py tests/e2e/test_list_e2e.py tests/support/steps_failures.py,yes
-a29f88a89da387282,2026-11-30,settle-database-failures,qa-engineer,B-68 B-71 B-85,,D-13:major,qa/DEFECTS.md qa/LOG.md qa/scenarios/10-sessions.md qa/scenarios/30-storage.md qa/scenarios/80-undo-purge.md qa/scenarios/90-watch.md qa/scratch/r25-a-storage.md qa/scratch/r25-b-v2-lock.md qa/scratch/r25-c-loops.md qa/scratch/r25-d-lock-kinds.md qa/scratch/r25-e-newer-lock.md,yes
-a2b925bab203c5010,2026-11-30,settle-database-failures,test-engineer,B-68 B-71 B-85,6.2,,tests/unit/storage/test_failures.py,yes
-a33fc172d0e2bed04,2026-11-30,improve-qa-runner,qa-engineer,,,,qa/scratch/r30-limits-a.md qa/scratch/r30-tty-a.md qa/scratch/r30-tty-b.md qa/scratch/r30-tty-c.md,missing
-a356786201e87c2b6,2026-11-30,slim-test-layers,qa-engineer,B-75,,,qa/LOG.md qa/scenarios/55-listing.md qa/scratch/r27-fatfinger.md qa/scratch/r27-forms.md qa/scratch/r27-ids.md qa/scratch/r27-long.md qa/scratch/r27-overdue.md qa/scratch/r27-priority-add.md qa/scratch/r27-titles.md qa/scratch/r27-zones.md,yes
+a1ea2070defe3291a,2026-11-30,speed-up-test-suite,test-engineer,B-78,,,,yes
+a1ea25b91b2d1ae28,2026-11-30,speed-up-test-suite,test-engineer,B-78 B-79 B-80,,,,yes
+a20403dcda29e8da0,2026-11-30,settle-database-failures,test-engineer,B-68 B-71 B-85,2.1,,,yes
+a2693c90ae2c72114,2026-11-30,slim-test-layers,test-engineer,B-75,2.1,,,yes
+a29f88a89da387282,2026-11-30,settle-database-failures,qa-engineer,B-68 B-71 B-85,,D-13:major,,yes
+a2b925bab203c5010,2026-11-30,settle-database-failures,test-engineer,B-68 B-71 B-85,6.2,,,yes
+a33fc172d0e2bed04,2026-11-30,improve-qa-runner,qa-engineer,,,,,missing
+a356786201e87c2b6,2026-11-30,slim-test-layers,qa-engineer,B-75,,,,yes
 a39140297f976b337,2026-11-30,slim-test-layers,code-reviewer,B-75 B-82 B-83,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
-a39f79b5a4be3753f,2026-11-30,improve-qa-runner,test-engineer,B-92,1.1,,tests/unit/qa/test_more_directives.py,yes
-a3d259b2a276b15ce,2026-11-30,tidy-test-support,test-engineer,B-77,,,tests/support/git_repo.py tests/unit/test_git_helper.py,yes
-a423aa3a904be0a8b,2026-11-30,speed-up-test-suite,test-engineer,B-78,,,tests/unit/test_coverage_gate.py,yes
+a39f79b5a4be3753f,2026-11-30,improve-qa-runner,test-engineer,B-92,1.1,,,yes
+a3d259b2a276b15ce,2026-11-30,tidy-test-support,test-engineer,B-77,,,,yes
+a423aa3a904be0a8b,2026-11-30,speed-up-test-suite,test-engineer,B-78,,,,yes
 a45b93d808d5f3a18,2026-11-30,settle-database-failures,prompt-auditor,B-68 B-71 B-85,,F-01:minor,,yes
 a4669493f203558b0,2026-11-30,slim-test-layers,prompt-auditor,B-75,,F-01:minor F-02:minor,,yes
 a4b7c01236016d092,2026-11-30,speed-up-test-suite,prompt-auditor,B-78 B-80,,F-01:minor,,yes
-a5025f9a62144c503,2026-11-30,speed-up-test-suite,test-engineer,B-80 B-81,3.1,,tests/unit/test_claude_guard.py tests/unit/test_lane_fingerprint.py tests/unit/test_review_diff.py,yes
-a50cd034e31c94a33,2026-11-30,improve-qa-runner,software-engineer,B-92,,,scripts/qa_lib/sandbox.py,yes
-a5f091b444697e52e,2026-11-30,tidy-test-support,test-engineer,B-48,3.1,,tests/unit/test_architecture.py,yes
+a5025f9a62144c503,2026-11-30,speed-up-test-suite,test-engineer,B-80 B-81,3.1,,,yes
+a50cd034e31c94a33,2026-11-30,improve-qa-runner,software-engineer,B-92,,,,yes
+a5f091b444697e52e,2026-11-30,tidy-test-support,test-engineer,B-48,3.1,,,yes
 a6511c9df215baa3c,2026-11-30,speed-up-test-suite,ux-reviewer,B-78,,F-01:minor F-02:minor,,yes
-a673874b3ede0a459,2026-11-30,improve-qa-runner,test-engineer,B-92,,,tests/unit/qa/test_more_directives.py tests/unit/qa/test_transcript.py,yes
+a673874b3ede0a459,2026-11-30,improve-qa-runner,test-engineer,B-92,,,,yes
 a6a1340e9465df43f,2026-11-30,settle-database-failures,code-reviewer,B-68 B-71 B-85,,F-01:minor F-02:minor F-03:minor,,yes
-a6c206f2b1c353f47,2026-11-30,speed-up-test-suite,test-engineer,B-78 B-79,1.1,,tests/unit/test_coverage_gate.py tests/unit/test_guard_makers.py tests/unit/test_run_gates.py,yes
-a6e2e6a4b70477865,2026-11-30,settle-database-failures,software-engineer,B-68 B-71 B-85,6.3,,src/tq/storage/failures.py src/tq/storage/paths.py,yes
-a6f6975d629f542fe,2026-11-30,tidy-test-support,test-engineer,B-96,1.1,,tests/features/failure_reporting.feature tests/support/steps_common.py tests/support/steps_failures.py,yes
+a6c206f2b1c353f47,2026-11-30,speed-up-test-suite,test-engineer,B-78 B-79,1.1,,,yes
+a6e2e6a4b70477865,2026-11-30,settle-database-failures,software-engineer,B-68 B-71 B-85,6.3,,,yes
+a6f6975d629f542fe,2026-11-30,tidy-test-support,test-engineer,B-96,1.1,,,yes
 a71256bc3d69d9964,2026-11-30,improve-qa-runner,prompt-auditor,B-92,,F-01:major F-02:major F-03:major F-04:minor F-05:minor,,yes
-a7150b5dd20cc10f9,2026-11-30,improve-qa-runner,qa-engineer,B-92,,,qa/LOG.md qa/scenarios/30-storage.md qa/scenarios/80-undo-purge.md qa/scenarios/90-watch.md qa/scratch/r30-limits-undo-purge.md qa/scratch/r30-purge-tty.md qa/scratch/r30-ref-1.md qa/scratch/r30-ref-2.md qa/scratch/r30-ref-3.md qa/scratch/r30-ref-4.md qa/scratch/r30-ref-5.md qa/scratch/r30-ref-6.md qa/scratch/r30-ref-7.md qa/scratch/r30-ref-8.md qa/scratch/r30-runner-refusals.md qa/scratch/r30-storage-new.md qa/scratch/r30-toast.md qa/scratch/r30-tty-edges.md qa/scratch/r30-tty-refusals.md qa/scratch/r30-tty-rules.md qa/scratch/r30-watch-damaged.md,yes
-a721a01cb1800f781,2026-11-30,settle-database-failures,software-engineer,B-68 B-71 B-85,1.3,,src/tq/service/opening.py src/tq/storage/failures.py src/tq/storage/paths.py src/tq/storage/reminders.py src/tq/storage/schema.py src/tq/storage/task_store.py,yes
-a75ecfe36b1420bb0,2026-11-30,improve-qa-runner,test-engineer,B-92,,,tests/unit/qa/test_more_directives.py,yes
+a7150b5dd20cc10f9,2026-11-30,improve-qa-runner,qa-engineer,B-92,,,,yes
+a721a01cb1800f781,2026-11-30,settle-database-failures,software-engineer,B-68 B-71 B-85,1.3,,,yes
+a75ecfe36b1420bb0,2026-11-30,improve-qa-runner,test-engineer,B-92,,,,yes
 a7856de01ee0754c6,2026-11-30,improve-qa-runner,code-reviewer,B-92,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor F-13:minor F-14:minor,,yes
-a7cb9c03a6f21c0f2,2026-11-30,tidy-test-support,test-engineer,B-100,4,,tests/e2e/test_watch_e2e.py,yes
+a7cb9c03a6f21c0f2,2026-11-30,tidy-test-support,test-engineer,B-100,4,,,yes
 a8450caaac6b48e30,2026-11-30,tidy-test-support,code-reviewer,B-77 B-48 B-96 B-100,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
-a8aa9678a08ebb155,2026-11-30,tidy-test-support,test-engineer,B-77 B-48 B-100,,,tests/e2e/test_watch_e2e.py tests/support/git_repo.py tests/unit/qa/test_runner.py tests/unit/test_architecture.py tests/unit/test_git_helper.py,yes
+a8aa9678a08ebb155,2026-11-30,tidy-test-support,test-engineer,B-77 B-48 B-100,,,,yes
 a8b23b9c5347414a9,2026-11-30,improve-qa-runner,prompt-auditor,B-92,,F-01:major F-02:minor,,yes
-a90ecb13755846e66,2026-11-30,delete-real-data-guard,test-engineer,B-91,,,tests/unit/test_claude_guard.py,yes
-a91c20d529067621c,2026-11-30,settle-database-failures,test-engineer,B-68 B-71 B-85,1.2,,tests/e2e/test_failures_e2e.py tests/features/failure_reporting.feature tests/support/steps_failures.py tests/unit/storage/test_failures.py tests/unit/storage/test_paths.py tests/unit/storage/test_reminders.py tests/unit/storage/test_rows_ids.py tests/unit/storage/test_task_store_migration.py,yes
-a949ce77bc1a629fa,2026-11-30,improve-qa-runner,software-engineer,B-92,,,scripts/qa_lib/seeding.py,yes
-a953790ff97a12ddd,2026-11-30,slim-test-layers,test-engineer,B-75,3.1,,tests/unit/test_cli.py,yes
+a90ecb13755846e66,2026-11-30,delete-real-data-guard,test-engineer,B-91,,,,yes
+a91c20d529067621c,2026-11-30,settle-database-failures,test-engineer,B-68 B-71 B-85,1.2,,,yes
+a949ce77bc1a629fa,2026-11-30,improve-qa-runner,software-engineer,B-92,,,,yes
+a953790ff97a12ddd,2026-11-30,slim-test-layers,test-engineer,B-75,3.1,,,yes
 a95f38b577dd03966,2026-11-30,speed-up-test-suite,prompt-auditor,B-78 B-80,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 a9c16ed68d4d29b15,2026-11-30,settle-database-failures,code-reviewer,B-68 B-71 B-85,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
-a9ddea6832f2978c0,2026-11-30,settle-database-failures,software-engineer,B-68 B-71 B-85,5.3,,src/tq/storage/connection.py src/tq/storage/failures.py src/tq/storage/paths.py src/tq/storage/reminders.py src/tq/storage/task_store.py,yes
-aacc2f7536536f349,2026-11-30,slim-test-layers,test-engineer,B-82 B-83,4.1,,tests/unit/qa/test_sandbox.py tests/unit/test_claude_guard.py tests/unit/test_guard_makers.py tests/unit/test_guard_search.py,yes
-aaf90f2c900393a07,2026-11-30,improve-qa-runner,test-engineer,B-92,,,tests/support/qa_fakes.py tests/unit/qa/test_more_directives.py tests/unit/qa/test_run_directives.py tests/unit/qa/test_runner.py,yes
+a9ddea6832f2978c0,2026-11-30,settle-database-failures,software-engineer,B-68 B-71 B-85,5.3,,,yes
+aacc2f7536536f349,2026-11-30,slim-test-layers,test-engineer,B-82 B-83,4.1,,,yes
+aaf90f2c900393a07,2026-11-30,improve-qa-runner,test-engineer,B-92,,,,yes
 ab0af3749cf611541,2026-11-30,speed-up-test-suite,code-reviewer,B-78 B-79 B-80 B-81,,F-08:minor F-09:minor F-10:minor F-11:minor,,yes
 ab0c1cae0b12691be,2026-11-30,improve-qa-runner,code-reviewer,B-92,,F-15:minor F-16:minor F-17:minor,,yes
-ab55b26e4345417fd,2026-11-30,slim-test-layers,test-engineer,B-75,,,tests/e2e/test_watch_e2e.py,yes
+ab55b26e4345417fd,2026-11-30,slim-test-layers,test-engineer,B-75,,,,yes
 ab72abdc2ab601722,2026-11-30,speed-up-test-suite,solution-architect,B-78,,F-01:major F-02:minor F-03:minor,,yes
-ab7a849b5284d21ab,2026-11-30,improve-qa-runner,software-engineer,B-92,1.2,F-01:major F-02:minor,scripts/qa_lib/directives.py scripts/qa_lib/expand.py scripts/qa_lib/explore.py scripts/qa_lib/model.py scripts/qa_lib/process.py scripts/qa_lib/runner.py scripts/qa_lib/sandbox.py scripts/qa_lib/seeding.py scripts/qa_lib/spawn.py scripts/qa_lib/transcript.py,yes
-ab7cb70f3f742f4ea,2026-11-30,slim-test-layers,qa-engineer,B-75,,,qa/LOG.md qa/scenarios/55-listing.md qa/scratch/r28-probe.md qa/scratch/r28-tqa/scenarios/tokens.md,yes
-abc5ecf7298956940,2026-11-30,settle-database-failures,software-engineer,B-68 B-71 B-85,2.2,,src/tq/storage/schema.py,yes
-ac8ae7e6168c82c34,2026-11-30,speed-up-test-suite,test-engineer,B-79 B-81,2.1,,tests/e2e/test_failures_e2e.py tests/unit/qa/test_qa_run_cli.py tests/unit/qa/test_run_directives.py tests/unit/qa/test_runner.py tests/unit/qa/test_sandbox.py tests/unit/qa/test_selection.py,yes
+ab7a849b5284d21ab,2026-11-30,improve-qa-runner,software-engineer,B-92,1.2,F-01:major F-02:minor,,yes
+ab7cb70f3f742f4ea,2026-11-30,slim-test-layers,qa-engineer,B-75,,,,yes
+abc5ecf7298956940,2026-11-30,settle-database-failures,software-engineer,B-68 B-71 B-85,2.2,,,yes
+ac8ae7e6168c82c34,2026-11-30,speed-up-test-suite,test-engineer,B-79 B-81,2.1,,,yes
 acdff5d34ff859891,2026-11-30,improve-qa-runner,code-reviewer,,,,,missing
-acfb997dc965a4337,2026-11-30,delete-real-data-guard,test-engineer,B-91,,,tests/unit/test_claude_guard.py tests/unit/test_guard_makers.py tests/unit/test_maker_lanes.py,yes
+acfb997dc965a4337,2026-11-30,delete-real-data-guard,test-engineer,B-91,,,,yes
 ad3c8d4011879c8b0,2026-11-30,tidy-test-support,spec-reviewer,B-96,,F-01:minor,,yes
 ad5eb6db38fdc89a4,2026-11-30,speed-up-test-suite,code-reviewer,B-78 B-79 B-80 B-81,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
 ad6b91dd3f2645592,2026-11-30,slim-test-layers,code-reviewer,B-75 B-82 B-83,,F-09:major F-10:minor F-11:minor,,yes
-adc3bc727b4be47c3,2026-11-30,slim-test-layers,test-engineer,B-75,1.1,,tests/e2e/conftest.py tests/e2e/test_add_e2e.py tests/e2e/test_command_line_e2e.py tests/e2e/test_priority_e2e.py,yes
-ae0f9ef1bf105462a,2026-11-30,tidy-test-support,qa-engineer,B-96,,,qa/LOG.md qa/scenarios/30-storage.md qa/scratch/r30-mnt-a.md qa/scratch/r30-mnt-b.md qa/scratch/r30-mnt-c.md,yes
-ae13aace416d805df,2026-11-30,settle-database-failures,test-engineer,B-68 B-71 B-85,3.1,,tests/e2e/test_add_e2e.py tests/features/failure_reporting.feature tests/features/task_capture.feature tests/support/steps_capture.py tests/support/steps_failures.py,yes
+adc3bc727b4be47c3,2026-11-30,slim-test-layers,test-engineer,B-75,1.1,,,yes
+ae0f9ef1bf105462a,2026-11-30,tidy-test-support,qa-engineer,B-96,,,,yes
+ae13aace416d805df,2026-11-30,settle-database-failures,test-engineer,B-68 B-71 B-85,3.1,,,yes
 ae49d683d45ff91f9,2026-11-30,tidy-test-support,code-reviewer,B-77 B-48 B-96 B-100,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 ae54e9a5c1d2bed77,2026-11-30,tidy-test-support,prompt-auditor,B-77,,F-01:minor,,yes
 ae84ea583099b65ba,2026-11-30,settle-database-failures,prompt-auditor,B-68 B-71 B-85,,,,yes
 aebd8e8432aa11fd0,2026-11-30,settle-database-failures,ux-reviewer,B-68 B-71 B-85,,F-01:minor F-02:minor,,yes
 aecef6a4ed7da27be,2026-11-30,settle-database-failures,ux-reviewer,B-68 B-71 B-85,,F-01:major F-02:minor,,yes
 aef68c681acd58e04,2026-11-30,settle-database-failures,spec-reviewer,B-68 B-71 B-85,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor,,yes
-af38f3018739484ab,2026-11-30,settle-database-failures,test-engineer,B-68 B-71 B-85,5.2,,tests/e2e/test_failures_e2e.py tests/support/steps_failures.py tests/support/steps_list.py tests/support/write_lock.py tests/unit/storage/test_failures.py tests/unit/storage/test_paths.py tests/unit/storage/test_task_store_migration.py tests/unit/storage/test_task_store_retry.py,yes
-af4ad3b7599598482,2026-11-30,tidy-test-support,test-engineer,B-77,2.1,,tests/conftest.py tests/support/cli_runner.py tests/support/git_repo.py tests/support/hook_payloads.py tests/support/qa_fakes.py tests/unit/qa/test_qa_run_cli.py tests/unit/qa/test_run_directives.py tests/unit/qa/test_runner.py tests/unit/qa/test_sandbox.py tests/unit/test_architecture_candidates.py tests/unit/test_claude_guard.py tests/unit/test_cli.py tests/unit/test_cli_command_line_rules.py tests/unit/test_cli_dash_words.py tests/unit/test_cli_failures.py tests/unit/test_cli_hints.py tests/unit/test_cli_lifecycle.py tests/unit/test_cli_purge.py tests/unit/test_git_helper.py tests/unit/test_guard_makers.py tests/unit/test_lane_fingerprint.py tests/unit/test_review_diff.py tests/unit/test_structure_map.py,yes
+af38f3018739484ab,2026-11-30,settle-database-failures,test-engineer,B-68 B-71 B-85,5.2,,,yes
+af4ad3b7599598482,2026-11-30,tidy-test-support,test-engineer,B-77,2.1,,,yes
 af6d6d5c6829ede2a,2026-11-30,tidy-test-support,prompt-auditor,B-77,,,,yes
 afd63d88ad7c49396,2026-11-30,adhoc,spec-reviewer,,,F-01:major F-02:major F-03:major F-04:major F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor F-13:minor,,yes
-a073f98a3d79240c6,2026-12-01,polish-cli-wording,test-engineer,B-93,,,tests/unit/test_architecture.py tests/unit/test_architecture_rules.py,yes
+a073f98a3d79240c6,2026-12-01,polish-cli-wording,test-engineer,B-93,,,,yes
 a0a7a352bf634b6e7,2026-12-01,reschedule-and-duplicate,spec-reviewer,B-95,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor,,yes
-a0b62ac97cd0c8933,2026-12-01,reschedule-and-duplicate,test-engineer,B-95,1.2,,tests/unit/service/test_due_or_none.py tests/unit/storage/test_task_store_reschedule.py,yes
-a0be65247a4d124d6,2026-12-01,polish-cli-wording,software-engineer,B-61 B-99,3.3,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor,src/tq/cli/capture.py src/tq/cli/prompts.py src/tq/cli/purge.py src/tq/cli/watch.py src/tq/service/opening.py,yes
-a0df5fa01da1b88da,2026-12-01,polish-cli-wording,test-engineer,B-61 B-99,3.1 3.2,F-01:major F-02:major F-03:minor,tests/e2e/test_command_line_e2e.py tests/support/steps_due.py tests/support/steps_failures.py tests/support/steps_reminders.py tests/unit/test_architecture_rules.py tests/unit/test_cli.py tests/unit/test_cli_failures.py,yes
+a0b62ac97cd0c8933,2026-12-01,reschedule-and-duplicate,test-engineer,B-95,1.2,,,yes
+a0be65247a4d124d6,2026-12-01,polish-cli-wording,software-engineer,B-61 B-99,3.3,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor,,yes
+a0df5fa01da1b88da,2026-12-01,polish-cli-wording,test-engineer,B-61 B-99,3.1 3.2,F-01:major F-02:major F-03:minor,,yes
 a1b021f1ac89ab30a,2026-12-01,polish-cli-wording,prompt-auditor,B-93,,,,yes
-a1de68bfc5abfbb32,2026-12-01,reschedule-and-duplicate,test-engineer,B-95,,,tests/unit/test_architecture_rules.py tests/unit/test_cli.py,yes
+a1de68bfc5abfbb32,2026-12-01,reschedule-and-duplicate,test-engineer,B-95,,,,yes
 a26b7f26409df7d92,2026-12-01,reschedule-and-duplicate,solution-architect,B-95,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
-a2cffb8c619c1966f,2026-12-01,reschedule-and-duplicate,software-engineer,B-95,,,src/tq/cli/parsers.py src/tq/service/state_changes.py,yes
-a2efd8c1cdc3d9ffb,2026-12-01,reschedule-and-duplicate,software-engineer,B-95,3.2,F-01:minor,src/tq/cli/__init__.py src/tq/cli/parsers.py src/tq/cli/schedule.py,yes
-a336a31486e8b8dfb,2026-12-01,reschedule-and-duplicate,test-engineer,B-95,,,tests/unit/storage/test_task_store_reschedule.py tests/unit/test_architecture_rules.py tests/unit/test_cli.py tests/unit/test_cli_dash_words.py tests/unit/test_service.py,yes
+a2cffb8c619c1966f,2026-12-01,reschedule-and-duplicate,software-engineer,B-95,,,,yes
+a2efd8c1cdc3d9ffb,2026-12-01,reschedule-and-duplicate,software-engineer,B-95,3.2,F-01:minor,,yes
+a336a31486e8b8dfb,2026-12-01,reschedule-and-duplicate,test-engineer,B-95,,,,yes
 a33dac983a23eda74,2026-12-01,polish-cli-wording,solution-architect,B-93 B-61 B-63 B-86 B-99,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
-a353afd25cbf9c614,2026-12-01,polish-cli-wording,test-engineer,B-61 B-99,3.2,,tests/e2e/test_add_e2e.py tests/unit/cli/test_prompts.py tests/unit/service/test_opening.py tests/unit/test_cli.py tests/unit/test_cli_purge.py,yes
-a41c92e60b3a5665b,2026-12-01,polish-cli-wording,test-engineer,B-61 B-99,3.1,,tests/features/program_help.feature tests/features/task_capture.feature tests/features/task_purge.feature tests/features/task_reminders.feature tests/support/steps_command_line.py tests/support/steps_lifecycle.py tests/support/steps_list.py tests/support/steps_purge.py tests/support/steps_reminders.py tests/support/world.py,yes
-a4858050176a5a60e,2026-12-01,polish-cli-wording,test-engineer,B-93 B-61 B-63 B-86 B-99,,F-01:minor,tests/features/task_capture_flexible_due.feature tests/unit/cli/test_capture_parsers.py tests/unit/domain/test_priority.py tests/unit/service/test_opening.py tests/unit/test_architecture_rules.py tests/unit/test_cli.py tests/unit/test_configuration_copies.py tests/unit/test_render_messages.py,yes
-a4aefefe53fd0cfb5,2026-12-01,reschedule-and-duplicate,test-engineer,B-95,1,,tests/unit/test_architecture_rules.py,yes
+a353afd25cbf9c614,2026-12-01,polish-cli-wording,test-engineer,B-61 B-99,3.2,,,yes
+a41c92e60b3a5665b,2026-12-01,polish-cli-wording,test-engineer,B-61 B-99,3.1,,,yes
+a4858050176a5a60e,2026-12-01,polish-cli-wording,test-engineer,B-93 B-61 B-63 B-86 B-99,,F-01:minor,,yes
+a4aefefe53fd0cfb5,2026-12-01,reschedule-and-duplicate,test-engineer,B-95,1,,,yes
 a4fdc7faaabb0deaa,2026-12-01,reschedule-and-duplicate,code-reviewer,B-95,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
-a5cbe0c06603edd12,2026-12-01,reschedule-and-duplicate,qa-engineer,B-95,,,qa/LOG.md qa/scenarios/00-seed.md qa/scenarios/20-errors.md qa/scenarios/65-wording.md qa/scenarios/66-schedule.md qa/scratch/r32-a-show.md qa/scratch/r32-b-resched.md qa/scratch/r32-c-watch.md qa/scratch/r32-d-dup.md qa/scratch/r32-e-compare.md qa/scratch/r32-help.md,yes
-a5f90e4b4bb4cc12c,2026-12-01,polish-cli-wording,software-engineer,B-93,1.3,F-01:major,src/tq/cli/__init__.py src/tq/cli/capture.py src/tq/cli/capture_parsers.py src/tq/cli/changes.py src/tq/cli/listing.py src/tq/cli/parsers.py src/tq/cli/purge.py src/tq/cli/watch.py src/tq/render/__init__.py src/tq/render/hints.py src/tq/render/results.py src/tq/render/table.py,yes
-a60e9d5cd73b5a933,2026-12-01,polish-cli-wording,test-engineer,B-93,1.2,,tests/unit/test_architecture.py,yes
-a639e544d92fed7de,2026-12-01,polish-cli-wording,software-engineer,B-61 B-63 B-99,4.3,F-01:major F-02:major,src/tq/cli/capture.py src/tq/cli/capture_parsers.py src/tq/cli/purge.py src/tq/domain/priority.py src/tq/render/hints.py,yes
-a65deb5c6f1f127e3,2026-12-01,polish-cli-wording,software-engineer,B-86 B-61 B-99,2.2,,src/tq/cli/__init__.py src/tq/cli/capture_parsers.py src/tq/render/hints.py,yes
+a5cbe0c06603edd12,2026-12-01,reschedule-and-duplicate,qa-engineer,B-95,,,,yes
+a5f90e4b4bb4cc12c,2026-12-01,polish-cli-wording,software-engineer,B-93,1.3,F-01:major,,yes
+a60e9d5cd73b5a933,2026-12-01,polish-cli-wording,test-engineer,B-93,1.2,,,yes
+a639e544d92fed7de,2026-12-01,polish-cli-wording,software-engineer,B-61 B-63 B-99,4.3,F-01:major F-02:major,,yes
+a65deb5c6f1f127e3,2026-12-01,polish-cli-wording,software-engineer,B-86 B-61 B-99,2.2,,,yes
 a6d5774547ec7fc89,2026-12-01,polish-cli-wording,ux-reviewer,B-93 B-61 B-63 B-86 B-99,,F-01:major,,yes
 a7415e33287517c06,2026-12-01,polish-cli-wording,ux-reviewer,B-93 B-61 B-63 B-86 B-99,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,,yes
-a8814561432b19bf1,2026-12-01,polish-cli-wording,test-engineer,B-61 B-63,5.1,,tests/unit/qa/test_more_directives.py,yes
-a8bdc5414d295cca5,2026-12-01,reschedule-and-duplicate,test-engineer,B-95,1.2,,tests/unit/domain/test_errors_lifecycle.py tests/unit/domain/test_state_rules.py tests/unit/domain/test_task_ids.py tests/unit/service/test_due_or_none.py tests/unit/storage/test_task_store_reschedule.py tests/unit/test_render.py tests/unit/test_render_messages.py tests/unit/test_service.py,yes
-a91395242c45cf754,2026-12-01,polish-cli-wording,test-engineer,B-61 B-63 B-99,4.1,,tests/features/task_capture.feature tests/features/task_capture_flexible_due.feature tests/features/task_completion.feature tests/features/task_priority.feature tests/features/task_purge.feature tests/support/command_run.py tests/support/steps_capture.py tests/support/steps_command_line.py tests/support/steps_due.py tests/support/steps_list.py tests/support/steps_priority.py,yes
-a97e44618b63e31c3,2026-12-01,reschedule-and-duplicate,software-engineer,B-95,2.3,F-01:minor,src/tq/cli/__init__.py src/tq/cli/parsers.py src/tq/cli/schedule.py,yes
+a8814561432b19bf1,2026-12-01,polish-cli-wording,test-engineer,B-61 B-63,5.1,,,yes
+a8bdc5414d295cca5,2026-12-01,reschedule-and-duplicate,test-engineer,B-95,1.2,,,yes
+a91395242c45cf754,2026-12-01,polish-cli-wording,test-engineer,B-61 B-63 B-99,4.1,,,yes
+a97e44618b63e31c3,2026-12-01,reschedule-and-duplicate,software-engineer,B-95,2.3,F-01:minor,,yes
 aa283174ae7e6a1d2,2026-12-01,reschedule-and-duplicate,prompt-auditor,B-95,,F-01:major F-02:minor,,yes
-aa29c2cbca17beaea,2026-12-01,reschedule-and-duplicate,test-engineer,B-95,3.1,,tests/features/task_duplication.feature tests/features/test_task_duplication.py tests/support/steps_by_id.py,yes
-aae33de43d721f676,2026-12-01,polish-cli-wording,test-engineer,B-61 B-63 B-99,4.2,,tests/unit/cli/test_capture_parsers.py tests/unit/domain/test_priority.py tests/unit/test_cli_hints.py tests/unit/test_cli_purge.py tests/unit/test_render.py,yes
-ab2e1cacf17a29766,2026-12-01,reschedule-and-duplicate,test-engineer,B-95,,,tests/unit/test_architecture_rules.py,yes
-ab3d18eb2f06d41f2,2026-12-01,reschedule-and-duplicate,software-engineer,B-95,3,,src/tq/cli/parsers.py,yes
+aa29c2cbca17beaea,2026-12-01,reschedule-and-duplicate,test-engineer,B-95,3.1,,,yes
+aae33de43d721f676,2026-12-01,polish-cli-wording,test-engineer,B-61 B-63 B-99,4.2,,,yes
+ab2e1cacf17a29766,2026-12-01,reschedule-and-duplicate,test-engineer,B-95,,,,yes
+ab3d18eb2f06d41f2,2026-12-01,reschedule-and-duplicate,software-engineer,B-95,3,,,yes
 ab4ffd36fd53a8f99,2026-12-01,polish-cli-wording,code-reviewer,B-93 B-61 B-63 B-86 B-99,,F-01:minor F-02:minor,,yes
-abb46cc2af85211d4,2026-12-01,polish-cli-wording,software-engineer,B-93 B-61 B-63 B-86 B-99,,,src/tq/cli/capture_parsers.py src/tq/cli/parsers.py src/tq/cli/purge.py src/tq/domain/priority.py src/tq/render/hints.py,yes
-abd1d887c5e6d5d42,2026-12-01,reschedule-and-duplicate,test-engineer,B-95,3,,tests/unit/test_architecture_rules.py tests/unit/test_cli.py,yes
-abe3c053c6d1c16cc,2026-12-01,polish-cli-wording,qa-engineer,B-93 B-61 B-63 B-86 B-99,,,qa/LOG.md qa/scenarios/10-sessions.md qa/scenarios/20-errors.md qa/scenarios/30-storage.md qa/scenarios/50-runner.md qa/scenarios/60-handlers.md qa/scenarios/65-wording.md qa/scenarios/70-settle.md qa/scenarios/80-undo-purge.md qa/scenarios/90-watch.md qa/scratch/r31-a-gap2.md qa/scratch/r31-b-gap2.md qa/scratch/r31-c-tty.md qa/scratch/r31-d-eof.md,yes
-ac3cefcfac8488586,2026-12-01,reschedule-and-duplicate,software-engineer,B-95,1.3,F-01:major F-02:major F-03:minor,src/tq/domain/errors.py src/tq/domain/state_rules.py src/tq/domain/task_ids.py src/tq/render/hints.py src/tq/render/results.py src/tq/render/table.py src/tq/service/due_text.py src/tq/service/tasks.py src/tq/storage/rescheduling.py src/tq/storage/task_changes.py src/tq/storage/task_store.py,yes
-ac5111956f500d22f,2026-12-01,polish-cli-wording,test-engineer,B-61 B-99,3.1,,tests/e2e/test_command_line_e2e.py tests/features/failure_reporting.feature tests/support/steps_failures.py,yes
+abb46cc2af85211d4,2026-12-01,polish-cli-wording,software-engineer,B-93 B-61 B-63 B-86 B-99,,,,yes
+abd1d887c5e6d5d42,2026-12-01,reschedule-and-duplicate,test-engineer,B-95,3,,,yes
+abe3c053c6d1c16cc,2026-12-01,polish-cli-wording,qa-engineer,B-93 B-61 B-63 B-86 B-99,,,,yes
+ac3cefcfac8488586,2026-12-01,reschedule-and-duplicate,software-engineer,B-95,1.3,F-01:major F-02:major F-03:minor,,yes
+ac5111956f500d22f,2026-12-01,polish-cli-wording,test-engineer,B-61 B-99,3.1,,,yes
 ac73ce758d2e6c054,2026-12-01,reschedule-and-duplicate,ux-reviewer,B-95,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
 acc3ae5b6803c7e44,2026-12-01,polish-cli-wording,solution-architect,B-93 B-61 B-63 B-86 B-99,,F-01:minor,,yes
-accb40d9b07069102,2026-12-01,polish-cli-wording,software-engineer,B-61 B-63,5.2,F-01:minor,src/tq/domain/due/__init__.py src/tq/domain/due/resolve.py src/tq/storage/failures.py src/tq/storage/paths.py,yes
-accfb241ca7031057,2026-12-01,reschedule-and-duplicate,software-engineer,B-95,,F-01:major,src/tq/cli/capture_parsers.py src/tq/cli/changes.py src/tq/cli/parsers.py src/tq/cli/schedule.py src/tq/service/state_changes.py src/tq/service/tasks.py src/tq/storage/reminders.py,yes
+accb40d9b07069102,2026-12-01,polish-cli-wording,software-engineer,B-61 B-63,5.2,F-01:minor,,yes
+accfb241ca7031057,2026-12-01,reschedule-and-duplicate,software-engineer,B-95,,F-01:major,,yes
 ad46418826befcf0d,2026-12-01,reschedule-and-duplicate,ux-reviewer,B-95,,,,yes
 add1a40415d040181,2026-12-01,reschedule-and-duplicate,solution-architect,B-95,,F-01:major F-02:minor,,yes
 ae2e8472f46f9ec07,2026-12-01,reschedule-and-duplicate,code-reviewer,B-95,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
-ae62cad6ca22f1c51,2026-12-01,polish-cli-wording,test-engineer,B-61 B-63 B-99,4.2,,tests/unit/test_cli_dash_words.py tests/unit/test_cli_hints.py,yes
+ae62cad6ca22f1c51,2026-12-01,polish-cli-wording,test-engineer,B-61 B-63 B-99,4.2,,,yes
 af0c647c8fd583a74,2026-12-01,reschedule-and-duplicate,prompt-auditor,B-95,,,,yes
-af7867fd0f3cff99e,2026-12-01,polish-cli-wording,test-engineer,B-93 B-63,1.2 6.1,,tests/unit/test_architecture_rules.py tests/unit/test_cli.py tests/unit/test_qa_files.py tests/unit/test_render.py tests/unit/test_render_messages.py tests/unit/test_render_version.py,yes
+af7867fd0f3cff99e,2026-12-01,polish-cli-wording,test-engineer,B-93 B-63,1.2 6.1,,,yes
 af85c57b646e4e580,2026-12-01,polish-cli-wording,code-reviewer,B-93 B-61 B-63 B-86 B-99,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
 afadc58094c8796a6,2026-12-01,polish-cli-wording,prompt-auditor,B-93,,,,yes
-afd7bf62883b74703,2026-12-01,reschedule-and-duplicate,test-engineer,B-95,2.2,,tests/conftest.py tests/features/program_help.feature tests/features/task_reminders.feature tests/features/task_rescheduling.feature tests/features/task_show.feature tests/features/test_task_rescheduling.py tests/features/test_task_show.py tests/support/steps_by_id.py tests/support/steps_command_line.py tests/support/steps_reminders.py,yes
-afe806c1d85b2db49,2026-12-01,polish-cli-wording,test-engineer,B-86 B-61 B-99,2.1,,tests/features/due_preview.feature tests/features/program_help.feature tests/support/steps_command_line.py tests/support/steps_due.py tests/unit/test_render_messages.py,yes
-afee2ce71e1898441,2026-12-01,reschedule-and-duplicate,software-engineer,B-95,1.3,F-01:major,src/tq/service/state_changes.py src/tq/service/tasks.py src/tq/storage/reminders.py src/tq/storage/rescheduling.py,yes
-afffb602a1dd11be0,2026-12-01,polish-cli-wording,test-engineer,B-61 B-63,5.1,,tests/e2e/test_failures_e2e.py tests/features/failure_reporting.feature tests/features/task_capture.feature tests/support/steps_due.py tests/support/steps_failures.py tests/unit/domain/due/test_parse_due.py tests/unit/domain/due/test_resolve.py tests/unit/storage/test_failures.py tests/unit/storage/test_paths.py,yes
-a05c30b1b5263788c,2026-12-02,split-due-expressions,test-engineer,B-01,,,tests/features/due_expressions.feature tests/features/task_capture.feature tests/features/task_storage.feature tests/support/steps_capture.py tests/support/steps_due.py,yes
+afd7bf62883b74703,2026-12-01,reschedule-and-duplicate,test-engineer,B-95,2.2,,,yes
+afe806c1d85b2db49,2026-12-01,polish-cli-wording,test-engineer,B-86 B-61 B-99,2.1,,,yes
+afee2ce71e1898441,2026-12-01,reschedule-and-duplicate,software-engineer,B-95,1.3,F-01:major,,yes
+afffb602a1dd11be0,2026-12-01,polish-cli-wording,test-engineer,B-61 B-63,5.1,,,yes
+a05c30b1b5263788c,2026-12-02,split-due-expressions,test-engineer,B-01,,,,yes
 a066f7a8cd93d8963,2026-12-02,add-devops-engineer,prompt-auditor,B-106 B-90,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
-a099ad42edf8d8bb4,2026-12-02,add-devops-engineer,test-engineer,B-106,2.1 3.1,,tests/unit/test_flow.py tests/unit/test_lane_fingerprint.py tests/unit/test_lane_ops.py tests/unit/test_team_docs.py,yes
+a099ad42edf8d8bb4,2026-12-02,add-devops-engineer,test-engineer,B-106,2.1 3.1,,,yes
 a0a1b0304afe028c7,2026-12-02,add-devops-engineer,solution-architect,B-106,,F-01:major F-02:major F-03:major F-04:major F-05:minor F-06:minor F-07:minor,,yes
 a0b83b1ab4d41da78,2026-12-02,adhoc,spec-reviewer,,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
 a0c9c964bdbd00971,2026-12-02,close-spec-gaps,ux-reviewer,B-69 B-102,,F-01:major,,yes
-a0ced55519695b81d,2026-12-02,polish-task-id-form,test-engineer,B-108 B-105,1.2 2.2,,tests/features/program_help.feature tests/features/task_show.feature tests/support/steps_by_id.py tests/support/steps_command_line.py tests/unit/cli/test_command_parser.py tests/unit/domain/test_quoting.py tests/unit/test_architecture_rules.py tests/unit/test_render_messages.py,yes
-a1037b4c70d63285e,2026-12-02,speed-up-qa,test-engineer,B-110 B-111,,,tests/unit/qa/test_qa_run_cli.py tests/unit/qa/test_transcript.py,yes
-a1296755cfca2bcc1,2026-12-02,close-spec-gaps,software-engineer,B-69 B-102,1.5,,src/tq/cli/prompts.py src/tq/domain/due/__init__.py src/tq/domain/due/dates.py src/tq/domain/priority.py src/tq/domain/quoting.py src/tq/domain/task_ids.py src/tq/service/due_text.py,yes
+a0ced55519695b81d,2026-12-02,polish-task-id-form,test-engineer,B-108 B-105,1.2 2.2,,,yes
+a1037b4c70d63285e,2026-12-02,speed-up-qa,test-engineer,B-110 B-111,,,,yes
+a1296755cfca2bcc1,2026-12-02,close-spec-gaps,software-engineer,B-69 B-102,1.5,,,yes
 a1518cec2476d9aeb,2026-12-02,close-spec-gaps,solution-architect,B-69 B-102,,F-01:major F-02:minor,,yes
-a152683822a1b648b,2026-12-02,shorten-lock-waits,test-engineer,B-118,,,tests/unit/qa/test_fake_clock.py,yes
+a152683822a1b648b,2026-12-02,shorten-lock-waits,test-engineer,B-118,,,,yes
 a162076a5a1fd1beb,2026-12-02,close-spec-gaps,spec-reviewer,B-69 B-102,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
-a187de4c73931c025,2026-12-02,fix-red-and-guard-commands,test-engineer,B-94,,,tests/unit/test_flow.py tests/unit/test_flow_red.py,yes
-a19d541a668a2845b,2026-12-02,build-notifier,software-engineer,B-112,2.2,F-01:minor,scripts/notify_lib/commands.py,yes
-a1bd64cd7417e05c8,2026-12-02,polish-task-id-form,software-engineer,B-105 B-104,,,src/tq/cli/schedule.py src/tq/storage/connection.py src/tq/storage/task_store.py,yes
+a187de4c73931c025,2026-12-02,fix-red-and-guard-commands,test-engineer,B-94,,,,yes
+a19d541a668a2845b,2026-12-02,build-notifier,software-engineer,B-112,2.2,F-01:minor,,yes
+a1bd64cd7417e05c8,2026-12-02,polish-task-id-form,software-engineer,B-105 B-104,,,,yes
 a1db90612971e35cc,2026-12-02,polish-task-id-form,code-reviewer,B-105 B-104 B-108,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
 a1fde5f5272db4c62,2026-12-02,close-spec-gaps,prompt-auditor,,,F-01:minor F-02:minor,,yes
-a203ad32bd31b6019,2026-12-02,speed-up-qa,test-engineer,B-110,2.1 3.1,,tests/unit/qa/test_more_directives.py tests/unit/qa/test_qa_run_cli.py tests/unit/qa/test_runner.py tests/unit/qa/test_toast_lines.py tests/unit/qa/test_transcript.py tests/unit/test_flow.py,yes
+a203ad32bd31b6019,2026-12-02,speed-up-qa,test-engineer,B-110,2.1 3.1,,,yes
 a206902a8c5e4dbff,2026-12-02,close-spec-review-findings,code-reviewer,B-119,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
-a2107f4d392dc99d8,2026-12-02,build-notifier,test-engineer,B-112,2.1,,tests/unit/notify/test_notify_hook.py tests/unit/notify/test_notify_watchdog.py,yes
+a2107f4d392dc99d8,2026-12-02,build-notifier,test-engineer,B-112,2.1,,,yes
 a2123fe6f3e61ac6d,2026-12-02,fix-red-and-guard-commands,code-reviewer,B-94 B-84,,F-05:minor,,yes
 a23e94a9f500071ca,2026-12-02,split-due-expressions,spec-reviewer,B-01,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
-a24d0bfd38fa7c24b,2026-12-02,close-spec-gaps,test-engineer,B-69,2.1,,tests/features/task_completion.feature tests/features/task_list.feature tests/features/task_purge.feature tests/features/task_reminders.feature tests/features/task_removal.feature tests/support/steps_reminders.py,yes
-a256a4095352a20eb,2026-12-02,speed-up-qa,software-engineer,B-110 B-111,,F-01:major,scripts/qa_lib/command_run.py scripts/qa_lib/selection.py scripts/qa_lib/transcript.py scripts/qa_run.py,yes
+a24d0bfd38fa7c24b,2026-12-02,close-spec-gaps,test-engineer,B-69,2.1,,,yes
+a256a4095352a20eb,2026-12-02,speed-up-qa,software-engineer,B-110 B-111,,F-01:major,,yes
 a25e097a7e32f0568,2026-12-02,close-spec-review-findings,code-reviewer,B-119,,F-01:minor,,yes
 a265d6d1116387b11,2026-12-02,lessons-into-skills,solution-architect,B-107,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
 a27533aab0f4cabf9,2026-12-02,adhoc,general-purpose,,,,,missing
 a2a1cb1d54dc6e081,2026-12-02,choose-notification-channel,stack-evaluator,B-109,,,,yes
-a2d57040edb199d68,2026-12-02,speed-up-qa,qa-engineer,B-110 B-111,,,qa/LOG.md,yes
-a2e34863abc89f4fa,2026-12-02,build-notifier,test-engineer,B-112,1.1 3.1,F-01:minor F-02:minor,tests/support/fake_http.py tests/support/notifier_files.py tests/support/repo_files.py tests/unit/notify/test_notify_heartbeat.py tests/unit/notify/test_notify_settings.py tests/unit/notify/test_notify_telegram.py tests/unit/notify/test_notify_toast.py tests/unit/test_claude_settings.py tests/unit/test_no_secrets.py tests/unit/test_qa_files.py,yes
-a2f41a4dc3e071c98,2026-12-02,polish-task-id-form,test-engineer,B-105 B-104 B-108,,,tests/support/steps_list.py tests/support/steps_purge.py tests/unit/cli/test_command_first_hint.py tests/unit/test_architecture_rules.py,yes
-a302342981e79a0a5,2026-12-02,close-spec-gaps,test-engineer,B-69 B-102,1.2,,tests/e2e/test_command_line_e2e.py tests/features/program_help.feature tests/features/task_capture.feature tests/features/task_priority.feature tests/support/steps_command_line.py tests/unit/cli/test_prompts.py tests/unit/domain/test_priority.py,yes
+a2d57040edb199d68,2026-12-02,speed-up-qa,qa-engineer,B-110 B-111,,,,yes
+a2e34863abc89f4fa,2026-12-02,build-notifier,test-engineer,B-112,1.1 3.1,F-01:minor F-02:minor,,yes
+a2f41a4dc3e071c98,2026-12-02,polish-task-id-form,test-engineer,B-105 B-104 B-108,,,,yes
+a302342981e79a0a5,2026-12-02,close-spec-gaps,test-engineer,B-69 B-102,1.2,,,yes
 a3219ab72662d7813,2026-12-02,build-notifier,prompt-auditor,B-112,,F-01:minor F-02:minor,,yes
-a321fae5b1ff739fb,2026-12-02,add-devops-engineer,qa-engineer,B-106,,,qa/LOG.md,yes
-a3250b64f54573da5,2026-12-02,build-notifier,software-engineer,B-112,1.2,,scripts/notify_lib/__init__.py scripts/notify_lib/heartbeat.py scripts/notify_lib/settings.py scripts/notify_lib/telegram.py scripts/notify_lib/toast.py scripts/notify_lib/web.py,yes
+a321fae5b1ff739fb,2026-12-02,add-devops-engineer,qa-engineer,B-106,,,,yes
+a3250b64f54573da5,2026-12-02,build-notifier,software-engineer,B-112,1.2,,,yes
 a34c5af51f9c1411b,2026-12-02,speed-up-qa,code-reviewer,,,,,missing
 a375afa7f649fdcfb,2026-12-02,build-notifier,code-reviewer,B-112,,F-01:major F-02:major F-03:minor F-04:minor,,yes
-a37a47cd77e32faf9,2026-12-02,fix-red-and-guard-commands,test-engineer,B-94,,,tests/unit/test_flow_red.py,yes
-a37f4980c77d0b941,2026-12-02,lessons-into-skills,test-engineer,B-107,,,tests/unit/test_team_docs.py,yes
+a37a47cd77e32faf9,2026-12-02,fix-red-and-guard-commands,test-engineer,B-94,,,,yes
+a37f4980c77d0b941,2026-12-02,lessons-into-skills,test-engineer,B-107,,,,yes
 a39f532dea7967d4b,2026-12-02,close-spec-gaps,prompt-auditor,,,F-01:major F-02:major F-03:minor,,yes
 a3b28272161843305,2026-12-02,speed-up-qa,prompt-auditor,B-110,,,,yes
-a3c821867a8d259af,2026-12-02,build-notifier,test-engineer,B-112,2.1 1.1,F-01:minor F-02:minor F-03:minor,tests/support/notify_env.py tests/unit/notify/test_notify_cli.py tests/unit/notify/test_notify_hook.py tests/unit/notify/test_notify_settings.py tests/unit/notify/test_notify_watch.py tests/unit/notify/test_notify_watchdog.py,yes
-a3f8e11363e2e1327,2026-12-02,speed-up-qa,software-engineer,B-110 B-111,,,scripts/qa_lib/selection.py scripts/qa_lib/slow_set.py scripts/qa_lib/transcript.py scripts/qa_run.py,yes
+a3c821867a8d259af,2026-12-02,build-notifier,test-engineer,B-112,2.1 1.1,F-01:minor F-02:minor F-03:minor,,yes
+a3f8e11363e2e1327,2026-12-02,speed-up-qa,software-engineer,B-110 B-111,,,,yes
 a422a5538e2013de1,2026-12-02,add-devops-engineer,Explore,B-90,,,,yes
-a4442663de975b542,2026-12-02,build-notifier,software-engineer,B-112,2.2,F-01:major,scripts/notify.py scripts/notify_lib/commands.py scripts/notify_lib/notice.py scripts/notify_lib/settings.py scripts/notify_lib/telegram.py scripts/notify_lib/watchdog.py,yes
-a4472457debf83080,2026-12-02,add-devops-engineer,test-engineer,B-106,1.1 2.1,,tests/unit/test_guard_ops.py tests/unit/test_lane_fingerprint.py tests/unit/test_maker_commands.py tests/unit/test_maker_lanes.py,yes
+a4442663de975b542,2026-12-02,build-notifier,software-engineer,B-112,2.2,F-01:major,,yes
+a4472457debf83080,2026-12-02,add-devops-engineer,test-engineer,B-106,1.1 2.1,,,yes
 a45020a2b9d170ddf,2026-12-02,speed-up-qa,prompt-auditor,B-110,,,,yes
 a454b8eb07c3c7ccf,2026-12-02,build-notifier,prompt-auditor,B-112,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
-a4ff90b293aa81838,2026-12-02,add-devops-engineer,test-engineer,B-106,1.1,,tests/unit/test_guard_makers.py,yes
+a4ff90b293aa81838,2026-12-02,add-devops-engineer,test-engineer,B-106,1.1,,,yes
 a50fe9b8bd88eada8,2026-12-02,speed-up-qa,code-reviewer,B-110 B-111,,F-01:minor F-02:minor F-03:minor,,yes
 a524779e6a4d01d0c,2026-12-02,add-devops-engineer,general-purpose,B-106 B-90,,F-01:major F-02:major F-03:major F-04:major F-05:major F-06:major F-07:major F-08:minor F-09:minor F-10:minor,,yes
 a52c76777c362338a,2026-12-02,close-spec-gaps,solution-architect,B-69 B-102,,F-01:minor,,yes
-a546ba14829ea9bb5,2026-12-02,build-notifier,test-engineer,B-112,2.1,,tests/support/fake_http.py tests/support/notify_env.py tests/unit/notify/test_notify_cli.py tests/unit/notify/test_notify_hook.py,yes
-a55ef57b0ee6a220b,2026-12-02,split-due-expressions,test-engineer,B-01,,,tests/support/steps_common.py,yes
-a5b9eeaaff00d89c5,2026-12-02,close-spec-gaps,test-engineer,B-102,1.4,F-01:minor,tests/features/program_help.feature tests/support/steps_command_line.py tests/unit/domain/due/test_parse_due.py tests/unit/domain/test_quoting.py tests/unit/domain/test_task_ids.py tests/unit/test_service.py,yes
+a546ba14829ea9bb5,2026-12-02,build-notifier,test-engineer,B-112,2.1,,,yes
+a55ef57b0ee6a220b,2026-12-02,split-due-expressions,test-engineer,B-01,,,,yes
+a5b9eeaaff00d89c5,2026-12-02,close-spec-gaps,test-engineer,B-102,1.4,F-01:minor,,yes
 a5e3e3a84399686a6,2026-12-02,check-hook-startup,code-reviewer,B-103,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 a5f36d5ae79b676b9,2026-12-02,build-notifier,code-reviewer,B-112,,F-01:major F-02:major F-03:major F-04:major F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor F-13:minor F-14:minor F-15:minor F-16:minor F-17:minor,,yes
 a61f4f5d98ed38110,2026-12-02,speed-up-qa,solution-architect,B-110,,F-01:major F-02:minor F-03:minor,,yes
-a63f17d8a73b31d59,2026-12-02,polish-task-id-form,software-engineer,B-105 B-104 B-108,4.1,F-01:major F-02:major F-03:minor F-04:minor,src/tq/cli/capture_parsers.py src/tq/cli/command_parser.py src/tq/cli/parsers.py src/tq/cli/purge.py src/tq/cli/schedule.py src/tq/cli/watch.py src/tq/domain/quoting.py src/tq/render/hints.py src/tq/storage/connection.py src/tq/storage/erasure.py src/tq/storage/task_store.py,yes
-a65a84cf665ddf5b9,2026-12-02,polish-task-id-form,qa-engineer,B-105 B-104 B-108,,,qa/LOG.md qa/scenarios/30-storage.md qa/scenarios/67-task-id-form.md qa/scratch/r33-a-hint.md qa/scratch/r33-b-lock.md,yes
-a6c2a06901dc2b33a,2026-12-02,close-spec-gaps,software-engineer,B-102,4.3,,src/tq/render/hints.py,yes
+a63f17d8a73b31d59,2026-12-02,polish-task-id-form,software-engineer,B-105 B-104 B-108,4.1,F-01:major F-02:major F-03:minor F-04:minor,,yes
+a65a84cf665ddf5b9,2026-12-02,polish-task-id-form,qa-engineer,B-105 B-104 B-108,,,,yes
+a6c2a06901dc2b33a,2026-12-02,close-spec-gaps,software-engineer,B-102,4.3,,,yes
 a6c96147ed5db8b72,2026-12-02,add-devops-engineer,general-purpose,B-106 B-90,,F-01:major F-02:major F-03:major F-04:major F-05:major F-06:major F-07:major F-08:major F-09:major F-10:major F-11:minor F-12:minor,,yes
-a6d0a6323c91817ef,2026-12-02,polish-task-id-form,test-engineer,B-104,3.1,,tests/features/task_purge.feature tests/features/task_show.feature tests/support/steps_by_id.py tests/support/steps_purge.py tests/unit/storage/test_read_transaction.py,yes
+a6d0a6323c91817ef,2026-12-02,polish-task-id-form,test-engineer,B-104,3.1,,,yes
 a6dbd75fc76cf2db2,2026-12-02,lessons-into-skills,prompt-auditor,B-107,,F-01:minor F-02:minor,,yes
-a72b01e97f908ba7e,2026-12-02,speed-up-qa,test-engineer,B-110 B-111,1 2,,tests/unit/qa/test_qa_run_cli.py tests/unit/qa/test_selection.py tests/unit/test_qa_files.py,yes
+a72b01e97f908ba7e,2026-12-02,speed-up-qa,test-engineer,B-110 B-111,1 2,,,yes
 a749f7ed663f0c245,2026-12-02,polish-task-id-form,prompt-auditor,,,F-01:minor F-02:minor F-03:minor,,yes
-a78e52d14f6dd95ef,2026-12-02,build-notifier,test-engineer,B-112,2.1,,tests/unit/notify/test_notify_hook.py,yes
-a7aa2c3a8fd556d15,2026-12-02,close-spec-gaps,test-engineer,B-102,1,,tests/features/failure_reporting.feature,yes
-a7b570f3cefc04a12,2026-12-02,build-notifier,test-engineer,B-112,1.1 2.1 3.1,,tests/support/fake_http.py tests/support/notify_env.py tests/unit/notify/test_notify_cli.py tests/unit/notify/test_notify_hook.py tests/unit/notify/test_notify_settings.py tests/unit/notify/test_notify_telegram.py tests/unit/notify/test_notify_watch.py tests/unit/notify/test_notify_watchdog.py tests/unit/notify/test_notify_web.py tests/unit/test_claude_settings.py,yes
-a7c3a797c0077cfa5,2026-12-02,fix-red-and-guard-commands,devops-engineer,B-94,,,scripts/flow.py scripts/flow_red.py,yes
-a7d78bf2fd3b37c69,2026-12-02,fix-red-and-guard-commands,devops-engineer,B-94,1,,scripts/flow.py scripts/flow_red.py,yes
-a7ffa2a800e72845b,2026-12-02,speed-up-qa,software-engineer,B-110 B-111,,,scripts/qa_lib/selection.py scripts/qa_lib/slow_set.py scripts/qa_lib/transcript.py scripts/qa_run.py,yes
-a82dcd3c0482d99f9,2026-12-02,shorten-lock-waits,devops-engineer,B-118,,F-01:major,scripts/qa_lib/files.py,yes
+a78e52d14f6dd95ef,2026-12-02,build-notifier,test-engineer,B-112,2.1,,,yes
+a7aa2c3a8fd556d15,2026-12-02,close-spec-gaps,test-engineer,B-102,1,,,yes
+a7b570f3cefc04a12,2026-12-02,build-notifier,test-engineer,B-112,1.1 2.1 3.1,,,yes
+a7c3a797c0077cfa5,2026-12-02,fix-red-and-guard-commands,devops-engineer,B-94,,,,yes
+a7d78bf2fd3b37c69,2026-12-02,fix-red-and-guard-commands,devops-engineer,B-94,1,,,yes
+a7ffa2a800e72845b,2026-12-02,speed-up-qa,software-engineer,B-110 B-111,,,,yes
+a82dcd3c0482d99f9,2026-12-02,shorten-lock-waits,devops-engineer,B-118,,F-01:major,,yes
 a83ae501eb44b56f6,2026-12-02,lessons-into-skills,code-reviewer,B-107,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
-a868883306e322a37,2026-12-02,close-spec-gaps,test-engineer,B-102,1,F-01:major,tests/support/steps_common.py tests/support/steps_priority.py tests/unit/cli/test_prompts.py tests/unit/test_cli.py tests/unit/test_cli_failures.py,yes
+a868883306e322a37,2026-12-02,close-spec-gaps,test-engineer,B-102,1,F-01:major,,yes
 a8d56d037a006f439,2026-12-02,add-devops-engineer,test-engineer,B-106,1.1 2.1,,,yes
 a8dc34336e4d6bab7,2026-12-02,speed-up-qa,test-engineer,B-110 B-111,1.1,,,yes
 a941c20d96b898c20,2026-12-02,add-devops-engineer,general-purpose,B-106 B-90,,F-01:major F-02:major F-03:major F-04:major F-05:major F-06:major F-07:major F-08:major F-09:major F-10:minor F-11:minor F-12:minor,,yes
-a94ab34e52b70117f,2026-12-02,build-notifier,software-engineer,B-112,1.2 2.2,,scripts/notify_lib/__init__.py scripts/notify_lib/commands.py scripts/notify_lib/notice.py scripts/notify_lib/settings.py scripts/notify_lib/telegram.py scripts/notify_lib/watchdog.py scripts/notify_lib/web.py,yes
-a9506935da300b0a2,2026-12-02,speed-up-qa,software-engineer,B-110 B-111,1.2 2.1,F-01:minor F-02:minor F-03:minor,scripts/qa_lib/clock_shim.py scripts/qa_lib/command_run.py scripts/qa_lib/directives.py scripts/qa_lib/expand.py scripts/qa_lib/explore.py scripts/qa_lib/fake_powershell.py scripts/qa_lib/files.py scripts/qa_lib/matching.py scripts/qa_lib/model.py scripts/qa_lib/runner.py scripts/qa_lib/sandbox.py scripts/qa_lib/selection.py scripts/qa_lib/transcript.py scripts/qa_run.py,yes
+a94ab34e52b70117f,2026-12-02,build-notifier,software-engineer,B-112,1.2 2.2,,,yes
+a9506935da300b0a2,2026-12-02,speed-up-qa,software-engineer,B-110 B-111,1.2 2.1,F-01:minor F-02:minor F-03:minor,,yes
 a9873169a15cee80c,2026-12-02,speed-up-qa,code-reviewer,B-110 B-111,,,,yes
 a9b3b8edd797bd381,2026-12-02,build-notifier,solution-architect,B-112,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 a9c94b0886ad73183,2026-12-02,speed-up-qa,code-reviewer,B-110 B-111,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
-a9d4335bbc26a8c13,2026-12-02,speed-up-qa,test-engineer,B-110 B-111,,,tests/unit/qa/test_transcript.py,yes
-a9e36dfbb4fbc248b,2026-12-02,close-spec-gaps,test-engineer,B-102,,,tests/unit/test_architecture_rules.py,yes
+a9d4335bbc26a8c13,2026-12-02,speed-up-qa,test-engineer,B-110 B-111,,,,yes
+a9e36dfbb4fbc248b,2026-12-02,close-spec-gaps,test-engineer,B-102,,,,yes
 a9f8412b3fa471a79,2026-12-02,polish-task-id-form,solution-architect,B-105 B-104 B-108,,F-01:minor F-02:minor F-03:minor,,yes
 aa2680bf14bec7db5,2026-12-02,polish-task-id-form,prompt-auditor,,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
 aa2b74470dc042099,2026-12-02,add-devops-engineer,general-purpose,B-106 B-90,,,,yes
-aa5d9fa0882b9cbfa,2026-12-02,close-spec-review-findings,qa-engineer,B-119,,,qa/LOG.md qa/scenarios/69-spec-review-gaps.md qa/scratch/r38-probe-bin-unknown.md qa/scratch/r38-probe-due-ids.md qa/scratch/r38-probe-first-run.md,yes
-aa7621e9c446bd366,2026-12-02,close-spec-gaps,qa-engineer,B-69 B-102,,,qa/LOG.md qa/areas.json qa/scenarios/20-errors.md qa/scenarios/50-runner.md qa/scenarios/60-handlers.md qa/scenarios/65-wording.md qa/scratch/close-spec-gaps.md,yes
-aab7a7f2676b69f96,2026-12-02,split-due-expressions,test-engineer,B-01,1.1,,tests/features/due_expressions.feature tests/features/due_preview.feature tests/features/failure_reporting.feature tests/features/task_capture.feature tests/features/task_duplication.feature tests/features/task_list.feature tests/features/task_rescheduling.feature tests/features/task_storage.feature tests/features/test_due_expressions.py tests/features/test_task_storage.py tests/support/steps_common.py tests/support/steps_due.py tests/support/steps_failures.py,yes
+aa5d9fa0882b9cbfa,2026-12-02,close-spec-review-findings,qa-engineer,B-119,,,,yes
+aa7621e9c446bd366,2026-12-02,close-spec-gaps,qa-engineer,B-69 B-102,,,,yes
+aab7a7f2676b69f96,2026-12-02,split-due-expressions,test-engineer,B-01,1.1,,,yes
 aab963ef1e7634175,2026-12-02,polish-task-id-form,spec-reviewer,B-105 B-104 B-108,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor,,yes
 aac2c86540b7950b7,2026-12-02,add-devops-engineer,prompt-auditor,B-106 B-90,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor,,yes
-aad69e480e2e50aee,2026-12-02,lessons-into-skills,test-engineer,B-107,1,,tests/unit/test_team_docs.py,yes
-aadd766ec3360cf58,2026-12-02,add-devops-engineer,test-engineer,B-106,1.1,,tests/unit/test_architecture_rules.py tests/unit/test_claude_guard.py tests/unit/test_guard_makers.py tests/unit/test_guard_ops.py tests/unit/test_maker_lanes.py,yes
+aad69e480e2e50aee,2026-12-02,lessons-into-skills,test-engineer,B-107,1,,,yes
+aadd766ec3360cf58,2026-12-02,add-devops-engineer,test-engineer,B-106,1.1,,,yes
 ab0913532a6f65a21,2026-12-02,polish-task-id-form,code-reviewer,B-105 B-104 B-108,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
-ab1284218c72c78a2,2026-12-02,fix-red-and-guard-commands,test-engineer,B-94 B-84,,,tests/unit/test_claude_guard.py tests/unit/test_flow.py tests/unit/test_flow_red.py tests/unit/test_guard_makers.py tests/unit/test_maker_commands.py,yes
-ab27163e203653b35,2026-12-02,speed-up-qa,test-engineer,B-110 B-111,1.1,F-01:minor F-02:minor,tests/support/clock_reads.py tests/unit/qa/test_fake_clock.py tests/unit/qa/test_qa_run_cli.py tests/unit/qa/test_selection.py tests/unit/test_architecture_rules.py tests/unit/test_qa_files.py,yes
+ab1284218c72c78a2,2026-12-02,fix-red-and-guard-commands,test-engineer,B-94 B-84,,,,yes
+ab27163e203653b35,2026-12-02,speed-up-qa,test-engineer,B-110 B-111,1.1,F-01:minor F-02:minor,,yes
 ab84abec605e3a031,2026-12-02,speed-up-qa,code-reviewer,B-110 B-111,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor,,yes
-ab8658148022799e6,2026-12-02,polish-task-id-form,test-engineer,B-108,1,,tests/unit/cli/test_command_parser.py tests/unit/test_architecture_rules.py,yes
-abcd05c1ea5ea7c47,2026-12-02,close-spec-gaps,test-engineer,B-102,4.2,,tests/features/program_help.feature tests/support/steps_command_line.py tests/support/steps_reminders.py tests/support/world.py tests/unit/cli/test_prompts.py tests/unit/domain/due/test_dates.py tests/unit/domain/due/test_parse_due.py tests/unit/domain/test_task_ids.py tests/unit/test_architecture_rules.py tests/unit/test_render_messages.py,yes
-abcd0b1cb8396f11b,2026-12-02,close-spec-review-findings,test-engineer,B-119,3.1,,tests/support/steps_failures.py,yes
-abcf49676a283bac6,2026-12-02,split-due-expressions,qa-engineer,B-01,,,qa/LOG.md qa/scenarios/68-daylight.md qa/scratch/r35-dst-2099.md qa/scratch/r35-dst-overlap.md,yes
-abf191e06e82b2df5,2026-12-02,speed-up-qa,test-engineer,B-110 B-111,,,tests/unit/qa/test_fake_clock.py tests/unit/qa/test_qa_run_cli.py tests/unit/qa/test_selection.py tests/unit/qa/test_toast_lines.py tests/unit/qa/test_transcript.py tests/unit/test_qa_files.py,yes
+ab8658148022799e6,2026-12-02,polish-task-id-form,test-engineer,B-108,1,,,yes
+abcd05c1ea5ea7c47,2026-12-02,close-spec-gaps,test-engineer,B-102,4.2,,,yes
+abcd0b1cb8396f11b,2026-12-02,close-spec-review-findings,test-engineer,B-119,3.1,,,yes
+abcf49676a283bac6,2026-12-02,split-due-expressions,qa-engineer,B-01,,,,yes
+abf191e06e82b2df5,2026-12-02,speed-up-qa,test-engineer,B-110 B-111,,,,yes
 abf3295902ebafe25,2026-12-02,fix-red-and-guard-commands,code-reviewer,B-94 B-84,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
-ac008aae0bc006858,2026-12-02,add-devops-engineer,test-engineer,B-106,1.1,,tests/unit/test_guard_makers.py,yes
-ac10152ce0fe17903,2026-12-02,choose-notification-channel,qa-engineer,B-109,,,qa/LOG.md,yes
-ac179f93a3d62bf17,2026-12-02,shorten-lock-waits,test-engineer,B-118,,,tests/unit/test_qa_files.py,yes
-ac1878d3fe43dfc6d,2026-12-02,close-spec-review-findings,test-engineer,B-119,5.2,,tests/features/due_expressions.feature tests/features/task_completion.feature tests/support/steps_command_line.py tests/support/steps_lifecycle.py,yes
+ac008aae0bc006858,2026-12-02,add-devops-engineer,test-engineer,B-106,1.1,,,yes
+ac10152ce0fe17903,2026-12-02,choose-notification-channel,qa-engineer,B-109,,,,yes
+ac179f93a3d62bf17,2026-12-02,shorten-lock-waits,test-engineer,B-118,,,,yes
+ac1878d3fe43dfc6d,2026-12-02,close-spec-review-findings,test-engineer,B-119,5.2,,,yes
 ac3e9b98101115a11,2026-12-02,close-spec-gaps,ux-reviewer,B-69 B-102,,,,yes
 ac527087ef40506a3,2026-12-02,speed-up-qa,prompt-auditor,B-110,,F-01:minor F-02:minor,,yes
-ac557bb57581e3bd9,2026-12-02,build-notifier,software-engineer,B-112,1.2,,scripts/notify_lib/web.py,yes
-ac8949e4aaf384d98,2026-12-02,close-spec-review-findings,test-engineer,B-119,,,tests/support/steps_by_id.py,yes
+ac557bb57581e3bd9,2026-12-02,build-notifier,software-engineer,B-112,1.2,,,yes
+ac8949e4aaf384d98,2026-12-02,close-spec-review-findings,test-engineer,B-119,,,,yes
 acd515d39ceede348,2026-12-02,add-devops-engineer,code-reviewer,B-106 B-90,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,,yes
-ad0f869bb807120d1,2026-12-02,build-notifier,qa-engineer,B-112,,,qa/LOG.md,yes
+ad0f869bb807120d1,2026-12-02,build-notifier,qa-engineer,B-112,,,,yes
 ad4c3f8bd26d8fb98,2026-12-02,choose-notification-channel,code-reviewer,B-109,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor,,yes
 ad9335e0837613c75,2026-12-02,add-devops-engineer,general-purpose,B-106 B-90,,F-01:minor,,yes
 ad953313019e5b748,2026-12-02,lessons-into-skills,code-reviewer,B-107,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 ad9ba90225ab6ef14,2026-12-02,add-devops-engineer,code-reviewer,B-106 B-90,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
 adb19c494a003fbc0,2026-12-02,shorten-lock-waits,code-reviewer,B-118,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor,,yes
-addbfaf5110e63b34,2026-12-02,lessons-into-skills,qa-engineer,B-107,,,qa/LOG.md,yes
-adf2395bb4d641059,2026-12-02,build-notifier,test-engineer,B-112,1.1,,tests/unit/notify/test_notify_telegram.py tests/unit/notify/test_notify_web.py,yes
+addbfaf5110e63b34,2026-12-02,lessons-into-skills,qa-engineer,B-107,,,,yes
+adf2395bb4d641059,2026-12-02,build-notifier,test-engineer,B-112,1.1,,,yes
 ae09dafd023d37f24,2026-12-02,polish-task-id-form,solution-architect,B-105 B-104 B-108,,F-01:minor F-02:minor F-03:minor,,yes
-ae0d7049d6b399e83,2026-12-02,close-spec-review-findings,test-engineer,B-119,2.1,,tests/features/task_completion.feature tests/features/task_purge.feature tests/features/task_removal.feature tests/support/steps_lifecycle.py tests/support/steps_purge.py,yes
+ae0d7049d6b399e83,2026-12-02,close-spec-review-findings,test-engineer,B-119,2.1,,,yes
 ae0e33e98a678201b,2026-12-02,close-spec-review-findings,spec-reviewer,B-119,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
 ae1cc5bf600f927a9,2026-12-02,close-spec-gaps,code-reviewer,B-69 B-102,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
-ae59eef9e059c5aad,2026-12-02,close-spec-review-findings,test-engineer,B-119,3.1,,tests/features/failure_reporting.feature tests/features/task_reminders.feature tests/features/task_storage.feature tests/support/steps_common.py,yes
-ae7180fb6d4421d7f,2026-12-02,add-devops-engineer,test-engineer,B-106,1.1 2.1,,tests/fixtures/spec_review/clean/openspec/specs/tidy/spec.md tests/unit/test_guard_ops.py tests/unit/test_lane_fingerprint.py tests/unit/test_maker_lanes.py,yes
+ae59eef9e059c5aad,2026-12-02,close-spec-review-findings,test-engineer,B-119,3.1,,,yes
+ae7180fb6d4421d7f,2026-12-02,add-devops-engineer,test-engineer,B-106,1.1 2.1,,,yes
 ae8fd877f79467bb4,2026-12-02,speed-up-qa,prompt-auditor,B-110,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 aeb5d919a148d701d,2026-12-02,polish-task-id-form,ux-reviewer,B-105 B-104 B-108,,F-01:minor F-02:minor,,yes
 af15d7fc4da733361,2026-12-02,split-due-expressions,prompt-auditor,,,F-01:major F-02:major F-03:major,,yes
 af184dcaad48d4a6d,2026-12-02,lessons-into-skills,prompt-auditor,B-107,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
 af2e50a2b2faacecf,2026-12-02,close-spec-gaps,code-reviewer,B-69 B-102,,F-01:major F-02:minor F-03:minor,,yes
-af4fd2b9271206bb5,2026-12-02,split-due-expressions,test-engineer,B-01,,,tests/unit/test_configuration_copies.py,yes
-af58f183864d81d86,2026-12-02,polish-task-id-form,test-engineer,B-105 B-104 B-108,,,tests/unit/test_architecture_rules.py,yes
+af4fd2b9271206bb5,2026-12-02,split-due-expressions,test-engineer,B-01,,,,yes
+af58f183864d81d86,2026-12-02,polish-task-id-form,test-engineer,B-105 B-104 B-108,,,,yes
 af8af0466682cc7b9,2026-12-02,speed-up-qa,solution-architect,B-110,,F-01:minor F-02:minor F-03:major,,yes
-af919385a6f4d5baa,2026-12-02,add-devops-engineer,test-engineer,B-106,2.1,,tests/unit/test_lane_fingerprint.py,yes
+af919385a6f4d5baa,2026-12-02,add-devops-engineer,test-engineer,B-106,2.1,,,yes
 af9daad068d1ddc38,2026-12-02,split-due-expressions,code-reviewer,B-01,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
-afd8342febb91b79d,2026-12-02,close-spec-review-findings,test-engineer,B-119,1.1,,tests/features/due_expressions.feature tests/features/due_preview.feature tests/features/task_capture.feature tests/features/task_list.feature tests/support/steps_command_line.py tests/support/steps_due.py tests/support/steps_list.py,yes
-afe04e7fa5166173c,2026-12-02,lessons-into-skills,test-engineer,B-107,1.1,,tests/unit/test_team_docs.py,yes
+afd8342febb91b79d,2026-12-02,close-spec-review-findings,test-engineer,B-119,1.1,,,yes
+afe04e7fa5166173c,2026-12-02,lessons-into-skills,test-engineer,B-107,1.1,,,yes
 a01da7ef290ee446a,2026-12-03,notebook-analytics,prompt-auditor,B-114,,F-04:major F-05:minor,,yes
-a04444db7d1f65669,2026-12-03,notebook-analytics,test-engineer,B-114,1.1 2.1,,tests/unit/team/test_analysis.py tests/unit/team/test_team_times.py,yes
+a04444db7d1f65669,2026-12-03,notebook-analytics,test-engineer,B-114,1.1 2.1,,,yes
 a075b1e176cd295c2,2026-12-03,notebook-analytics,solution-architect,B-114,,F-01:major F-02:minor,,yes
-a0e512a2ea7ba9da6,2026-12-03,notebook-analytics,test-engineer,B-114,3.1,,tests/fixtures/notebooks/broken.ipynb tests/fixtures/notebooks/slow.ipynb tests/unit/team/test_run_notebooks.py tests/unit/team/test_suite_times.py,yes
+a0e512a2ea7ba9da6,2026-12-03,notebook-analytics,test-engineer,B-114,3.1,,,yes
 a10726a9f8d669f13,2026-12-03,adhoc,prompt-auditor,,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor,,yes
-a153764caf9036a71,2026-12-03,shorten-lock-waits,test-engineer,B-118,,,tests/unit/qa/test_fake_clock.py tests/unit/test_qa_files.py,yes
-a18197e0d233b9d39,2026-12-03,add-team-kpis,devops-engineer,B-117,,,scripts/team_lib/kinds.py,yes
+a153764caf9036a71,2026-12-03,shorten-lock-waits,test-engineer,B-118,,,,yes
+a18197e0d233b9d39,2026-12-03,add-team-kpis,devops-engineer,B-117,,,,yes
 a1f55ca3612b650bd,2026-12-03,delegate-lead-drafting,code-reviewer,B-128,,F-09:major F-10:minor,,yes
-a26f21e99d4d57147,2026-12-03,notebook-analytics,test-engineer,B-114,3.1 4.1,,tests/fixtures/notebooks/broken.ipynb tests/fixtures/notebooks/dies.ipynb tests/fixtures/notebooks/font-cache-mixed.ipynb tests/fixtures/notebooks/interpreter.ipynb tests/fixtures/notebooks/slow.ipynb tests/support/notebook_runs.py tests/unit/team/test_run_notebooks.py tests/unit/team/test_run_notebooks_dead_kernel.py tests/unit/team/test_run_notebooks_kernel.py tests/unit/team/test_run_notebooks_options.py tests/unit/team/test_run_notebooks_passing.py tests/unit/team/test_run_notebooks_stderr.py tests/unit/team/test_run_notebooks_timeout.py tests/unit/test_notebooks.py,yes
+a26f21e99d4d57147,2026-12-03,notebook-analytics,test-engineer,B-114,3.1 4.1,,,yes
 a2a66898d6efa9d0a,2026-12-03,add-team-kpis,prompt-auditor,B-117 B-124,,F-01:minor,,yes
 a2a9d00e9acdc497c,2026-12-03,adhoc,prompt-auditor,,,F-01:major F-02:major,,yes
-a2da7a7df03ea98d7,2026-12-03,notebook-analytics,devops-engineer,B-114,3.2,,scripts/team_charts.py,yes
+a2da7a7df03ea98d7,2026-12-03,notebook-analytics,devops-engineer,B-114,3.2,,,yes
 a2f0248b3e55e94bf,2026-12-03,add-team-kpis,ux-reviewer,B-117 B-124,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor,,yes
-a3269620121d5c453,2026-12-03,add-team-kpis,devops-engineer,B-117 B-124,3,,scripts/team_lib/kpi_outliers.py,yes
-a34cc2ca417c837f6,2026-12-03,notebook-analytics,devops-engineer,B-114,3.2,,scripts/run_notebooks.py scripts/team_lib/notebook_rules.py,yes
-a3f134aa142db0f4e,2026-12-03,delegate-lead-drafting,devops-engineer,B-128,2.5 2.6 2.7,,scripts/agent_costs.py scripts/review_diff.py scripts/team_lib/lead_measures.py scripts/team_lib/lead_work.py,yes
-a45e3aa804f0b2392,2026-12-03,notebook-analytics,test-engineer,B-114,1.1 2.1,,tests/support/transcript_files.py tests/unit/team/test_records.py tests/unit/team/test_times.py,yes
-a48eb8b90e4767898,2026-12-03,add-team-kpis,devops-engineer,B-124,,,scripts/team_lib/kpi_outliers.py,yes
+a3269620121d5c453,2026-12-03,add-team-kpis,devops-engineer,B-117 B-124,3,,,yes
+a34cc2ca417c837f6,2026-12-03,notebook-analytics,devops-engineer,B-114,3.2,,,yes
+a3f134aa142db0f4e,2026-12-03,delegate-lead-drafting,devops-engineer,B-128,2.5 2.6 2.7,,,yes
+a45e3aa804f0b2392,2026-12-03,notebook-analytics,test-engineer,B-114,1.1 2.1,,,yes
+a48eb8b90e4767898,2026-12-03,add-team-kpis,devops-engineer,B-124,,,,yes
 a4e54ca285f6289c1,2026-12-03,delegate-lead-drafting,prompt-auditor,B-128,,F-01:major F-02:minor,,yes
-a4f39faf6546a0677,2026-12-03,delegate-lead-drafting,devops-engineer,B-128,2.6,,scripts/team_lib/lead_work.py,yes
+a4f39faf6546a0677,2026-12-03,delegate-lead-drafting,devops-engineer,B-128,2.6,,,yes
 a592b013faec2d4da,2026-12-03,delegate-lead-drafting,solution-architect,B-128,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor,,yes
 a5b9cdd99ab4f3119,2026-12-03,add-team-kpis,code-reviewer,B-117 B-124,,F-01:minor F-02:minor,,yes
-a5f89bb287d44b1b6,2026-12-03,notebook-analytics,devops-engineer,B-114,1.2 2.2 3.2,F-01:minor,scripts/agent_costs.py scripts/run_notebooks.py scripts/suite_times.py scripts/team_lib/analysis.py scripts/team_lib/harvest.py scripts/team_lib/kinds.py scripts/team_lib/notebook_rules.py scripts/team_lib/times.py,yes
+a5f89bb287d44b1b6,2026-12-03,notebook-analytics,devops-engineer,B-114,1.2 2.2 3.2,F-01:minor,,yes
 a62e9dd93691e2347,2026-12-03,delegate-lead-drafting,general-purpose,B-128,,,,yes
 a6599da97369f0208,2026-12-03,add-team-kpis,prompt-auditor,B-117 B-124,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
-a6a1422812dd109d3,2026-12-03,notebook-analytics,qa-engineer,B-114,,,qa/LOG.md,yes
+a6a1422812dd109d3,2026-12-03,notebook-analytics,qa-engineer,B-114,,,,yes
 a6a1ee13cfb54459d,2026-12-03,adhoc,general-purpose,B-128,,,,yes
 a6a54420bce6be8e0,2026-12-03,notebook-analytics,stack-evaluator,B-114,,,,yes
 a6ad4e208d55ec3c2,2026-12-03,delegate-lead-drafting,general-purpose,,,,,missing
-a6b384b3784310c5a,2026-12-03,delegate-lead-drafting,test-engineer,B-128,1.1 1.2,,tests/unit/test_claude_guard.py tests/unit/test_guard_draft.py tests/unit/test_guard_makers.py tests/unit/test_maker_lanes.py tests/unit/test_team_docs.py,yes
+a6b384b3784310c5a,2026-12-03,delegate-lead-drafting,test-engineer,B-128,1.1 1.2,,,yes
 a6b88559d2bf22b7b,2026-12-03,shorten-lock-waits,code-reviewer,B-118,,F-08:minor,,yes
-a6c2196da0e525d9f,2026-12-03,notebook-analytics,test-engineer,B-114,1.1,,tests/unit/team/test_team_times.py,yes
-a7033f5470e99c87c,2026-12-03,add-team-kpis,test-engineer,B-117 B-124,3,,tests/unit/team/test_kpis.py,yes
-a7325dc94f6b09c6d,2026-12-03,delegate-lead-drafting,test-engineer,B-128,,,tests/unit/team/test_lead_measures.py,yes
-a7383e44728bbb043,2026-12-03,add-team-kpis,devops-engineer,B-117,1.2,F-01:major,scripts/agent_args.py scripts/agent_costs.py scripts/agent_kpis.py scripts/flow.py scripts/team_lib/harvest.py scripts/team_lib/kinds.py scripts/team_lib/kpi_lines.py scripts/team_lib/kpi_measure.py scripts/team_lib/kpi_outliers.py scripts/team_lib/kpi_records.py scripts/team_lib/kpis.py scripts/team_lib/time_analysis.py,yes
+a6c2196da0e525d9f,2026-12-03,notebook-analytics,test-engineer,B-114,1.1,,,yes
+a7033f5470e99c87c,2026-12-03,add-team-kpis,test-engineer,B-117 B-124,3,,,yes
+a7325dc94f6b09c6d,2026-12-03,delegate-lead-drafting,test-engineer,B-128,,,,yes
+a7383e44728bbb043,2026-12-03,add-team-kpis,devops-engineer,B-117,1.2,F-01:major,,yes
 a751403654c391e88,2026-12-03,add-team-kpis,ux-reviewer,B-117 B-124,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
-a75e81d191737a5ce,2026-12-03,delegate-lead-drafting,qa-engineer,B-128,,,qa/LOG.md,yes
+a75e81d191737a5ce,2026-12-03,delegate-lead-drafting,qa-engineer,B-128,,,,yes
 a7a20caec6cb2d725,2026-12-03,notebook-analytics,prompt-auditor,B-114,,F-01:minor,,yes
-a7c1462bc8b91b383,2026-12-03,notebook-analytics,test-engineer,B-114,3.1 4.1,,tests/fixtures/team-records/test-times.csv tests/unit/team/test_team_charts.py,yes
-a8539c3e5a9c8d785,2026-12-03,delegate-lead-drafting,devops-engineer,B-128,2,,scripts/team_lib/lead_measures.py scripts/team_lib/lead_work.py,yes
-a872447c590cc7952,2026-12-03,add-team-kpis,test-engineer,B-117 B-124,2.1,,tests/fixtures/team-records/defects.csv tests/fixtures/team-records/kpis.md tests/unit/team/test_kpis.py tests/unit/test_notebooks.py tests/unit/test_qa_files.py,yes
-a8fee7dc245cdceb8,2026-12-03,add-team-kpis,test-engineer,B-124,,,tests/unit/team/test_kpis.py tests/unit/test_kpis_placeholder,yes
+a7c1462bc8b91b383,2026-12-03,notebook-analytics,test-engineer,B-114,3.1 4.1,,,yes
+a8539c3e5a9c8d785,2026-12-03,delegate-lead-drafting,devops-engineer,B-128,2,,,yes
+a872447c590cc7952,2026-12-03,add-team-kpis,test-engineer,B-117 B-124,2.1,,,yes
+a8fee7dc245cdceb8,2026-12-03,add-team-kpis,test-engineer,B-124,,,,yes
 a97fb57bb96fd3226,2026-12-03,delegate-lead-drafting,general-purpose,B-128,,,,yes
-a99ef06aae913c46f,2026-12-03,notebook-analytics,test-engineer,B-114,1.1 2.1,F-01:minor F-02:minor,tests/support/transcript_files.py tests/unit/team/test_analysis.py tests/unit/team/test_records.py tests/unit/team/test_time_analysis.py tests/unit/team/test_times.py tests/unit/test_agent_costs.py,yes
-a9c2c2c1352945cdf,2026-12-03,notebook-analytics,test-engineer,B-114,3.1 4.1,,tests/fixtures/notebooks/broken.ipynb tests/fixtures/notebooks/fails.ipynb tests/fixtures/notebooks/font-cache.ipynb tests/fixtures/notebooks/ok.ipynb tests/fixtures/notebooks/stderr.ipynb tests/fixtures/team-records/agent-runs.csv tests/fixtures/team-records/agent-times.csv tests/fixtures/team-records/estimates.md tests/fixtures/team-records/lead-calls.csv tests/fixtures/team-records/qa-times.csv tests/fixtures/team-records/test-times.csv tests/fixtures/team-records/work-records.csv tests/unit/team/test_run_notebooks.py tests/unit/team/test_suite_times.py tests/unit/team/test_team_charts.py tests/unit/test_notebooks.py,yes
-a9da6af9a877e21a6,2026-12-03,add-team-kpis,test-engineer,B-117 B-124,3.1,,tests/support/notebook_runs.py tests/unit/team/test_kpis.py tests/unit/team/test_markdown.py tests/unit/test_agent_costs.py tests/unit/test_notebooks.py,yes
-a9dab7b7aadc5a7ed,2026-12-03,shorten-lock-waits,devops-engineer,B-118,,,scripts/qa_lib/files.py,yes
-a9f2598bd96f078f8,2026-12-03,add-team-kpis,devops-engineer,B-117 B-124,1.1,,scripts/agent_args.py scripts/agent_costs.py scripts/agent_kpis.py scripts/team_lib/kpi_lines.py scripts/team_lib/kpi_measure.py scripts/team_lib/kpi_outliers.py scripts/team_lib/kpis.py,yes
-aa41061893340f467,2026-12-03,notebook-analytics,test-engineer,B-114,1.1 2.1 3.1,,tests/fixtures/team-records/test-times.csv tests/support/transcript_files.py tests/unit/team/test_analysis.py tests/unit/team/test_suite_times.py tests/unit/team/test_team_times.py tests/unit/test_architecture.py,yes
-aa4a58492497820d8,2026-12-03,add-team-kpis,test-engineer,B-117,1.1,F-01:minor F-02:minor,tests/unit/team/test_kpi_records.py tests/unit/team/test_kpis.py tests/unit/team/test_team_times.py tests/unit/team/test_time_analysis.py tests/unit/test_agent_costs.py tests/unit/test_flow.py,yes
-aad500863c8856502,2026-12-03,notebook-analytics,devops-engineer,B-114,1.2 2.2,,scripts/team_lib/times.py,yes
-ab79f0566317d1540,2026-12-03,notebook-analytics,devops-engineer,B-114,1.2 2.2,F-01:major F-02:blocker F-03:minor,scripts/agent_costs.py scripts/team_lib/analysis.py scripts/team_lib/estimates.py scripts/team_lib/harvest.py scripts/team_lib/records.py scripts/team_lib/time_analysis.py scripts/team_lib/times.py scripts/team_lib/transcripts.py,yes
-abbcccb24046abcd4,2026-12-03,add-team-kpis,test-engineer,B-117,,,tests/unit/team/test_team_times.py tests/unit/test_agent_costs.py,yes
+a99ef06aae913c46f,2026-12-03,notebook-analytics,test-engineer,B-114,1.1 2.1,F-01:minor F-02:minor,,yes
+a9c2c2c1352945cdf,2026-12-03,notebook-analytics,test-engineer,B-114,3.1 4.1,,,yes
+a9da6af9a877e21a6,2026-12-03,add-team-kpis,test-engineer,B-117 B-124,3.1,,,yes
+a9dab7b7aadc5a7ed,2026-12-03,shorten-lock-waits,devops-engineer,B-118,,,,yes
+a9f2598bd96f078f8,2026-12-03,add-team-kpis,devops-engineer,B-117 B-124,1.1,,,yes
+aa41061893340f467,2026-12-03,notebook-analytics,test-engineer,B-114,1.1 2.1 3.1,,,yes
+aa4a58492497820d8,2026-12-03,add-team-kpis,test-engineer,B-117,1.1,F-01:minor F-02:minor,,yes
+aad500863c8856502,2026-12-03,notebook-analytics,devops-engineer,B-114,1.2 2.2,,,yes
+ab79f0566317d1540,2026-12-03,notebook-analytics,devops-engineer,B-114,1.2 2.2,F-01:major F-02:blocker F-03:minor,,yes
+abbcccb24046abcd4,2026-12-03,add-team-kpis,test-engineer,B-117,,,,yes
 ac22c234ab7c4caf1,2026-12-03,add-team-kpis,code-reviewer,B-117 B-124,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor,,yes
 ac7f32152e4045670,2026-12-03,notebook-analytics,code-reviewer,B-114,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor F-13:minor,,yes
 ac8356f6d2885984a,2026-12-03,notebook-analytics,prompt-auditor,B-114,,F-01:major F-02:minor F-03:minor,,yes
-ac9fcb17462b5ea12,2026-12-03,delegate-lead-drafting,test-engineer,B-128,2.2 2.3,,tests/unit/team/test_lead_measures.py,yes
+ac9fcb17462b5ea12,2026-12-03,delegate-lead-drafting,test-engineer,B-128,2.2 2.3,,,yes
 acb15a3e839f7e4c1,2026-12-03,notebook-analytics,code-reviewer,B-114,,F-14:major F-15:minor F-16:minor F-17:minor,,yes
 acb3e979582e5c549,2026-12-03,add-team-kpis,prompt-auditor,B-117 B-124,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,,yes
 acb62bc2a49e8f23b,2026-12-03,delegate-lead-drafting,prompt-auditor,B-128,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
-acd175aaacbbb0770,2026-12-03,add-team-kpis,test-engineer,B-117,,,tests/unit/team/test_team_times.py,yes
-acd1b02630b4278d1,2026-12-03,notebook-analytics,devops-engineer,B-114,3.2,,scripts/run_notebooks.py scripts/suite_times.py scripts/team_charts.py,yes
-acf241e759372fe45,2026-12-03,notebook-analytics,devops-engineer,B-114,3.2,,pyproject.toml scripts/run_notebooks.py scripts/suite_times.py scripts/team_charts.py,yes
+acd175aaacbbb0770,2026-12-03,add-team-kpis,test-engineer,B-117,,,,yes
+acd1b02630b4278d1,2026-12-03,notebook-analytics,devops-engineer,B-114,3.2,,,yes
+acf241e759372fe45,2026-12-03,notebook-analytics,devops-engineer,B-114,3.2,,,yes
 acf69880796e15691,2026-12-03,notebook-analytics,solution-architect,B-114,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
-adac281be75273ee8,2026-12-03,notebook-analytics,test-engineer,B-114,3.1 4.1,,tests/fixtures/notebooks/broken.ipynb tests/unit/team/test_run_notebooks.py tests/unit/team/test_run_notebooks_dead_kernel.py,yes
-ae631f1e673df3aa5,2026-12-03,add-team-kpis,devops-engineer,B-117 B-124,3.2,,scripts/team_lib/kpi_measure.py scripts/team_lib/kpi_outliers.py scripts/team_lib/kpis.py scripts/team_lib/markdown.py,yes
-ae897caa8e81fe313,2026-12-03,notebook-analytics,devops-engineer,B-114,1.2,,scripts/team_lib/times.py,yes
-aec651cc434b4a583,2026-12-03,add-team-kpis,test-engineer,B-117 B-124,1.1,,tests/unit/team/test_kpi_records.py tests/unit/team/test_kpis.py tests/unit/test_agent_costs.py,yes
-af0c2b6b00c270d2f,2026-12-03,delegate-lead-drafting,test-engineer,B-128,2.1 2.2 2.3 2.4,,tests/unit/team/test_lead_measures.py tests/unit/test_agent_costs.py tests/unit/test_review_diff.py,yes
-af7ddfdaa047717b1,2026-12-03,delegate-lead-drafting,drafter,B-128,,,openspec/changes/delegate-lead-drafting/acceptance.md,yes
-af7e9711b18b8f519,2026-12-03,delegate-lead-drafting,test-engineer,B-128,2.3,,tests/unit/team/test_lead_measures.py,yes
-af82630d80719e83e,2026-12-03,notebook-analytics,test-engineer,B-114,3.1,,tests/unit/team/test_run_notebooks.py,yes
-afe13ae3fdfaa18da,2026-12-03,add-team-kpis,qa-engineer,B-117 B-124,,,qa/LOG.md,yes
+adac281be75273ee8,2026-12-03,notebook-analytics,test-engineer,B-114,3.1 4.1,,,yes
+ae631f1e673df3aa5,2026-12-03,add-team-kpis,devops-engineer,B-117 B-124,3.2,,,yes
+ae897caa8e81fe313,2026-12-03,notebook-analytics,devops-engineer,B-114,1.2,,,yes
+aec651cc434b4a583,2026-12-03,add-team-kpis,test-engineer,B-117 B-124,1.1,,,yes
+af0c2b6b00c270d2f,2026-12-03,delegate-lead-drafting,test-engineer,B-128,2.1 2.2 2.3 2.4,,,yes
+af7ddfdaa047717b1,2026-12-03,delegate-lead-drafting,drafter,B-128,,,,yes
+af7e9711b18b8f519,2026-12-03,delegate-lead-drafting,test-engineer,B-128,2.3,,,yes
+af82630d80719e83e,2026-12-03,notebook-analytics,test-engineer,B-114,3.1,,,yes
+afe13ae3fdfaa18da,2026-12-03,add-team-kpis,qa-engineer,B-117 B-124,,,,yes
 afefac4df3a92a0cf,2026-12-03,delegate-lead-drafting,code-reviewer,B-128,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
-aff04f35463db7c32,2026-12-03,add-team-kpis,devops-engineer,B-117,,,scripts/agent_kpis.py scripts/team_lib/kinds.py,yes
-a01c8f2fed5af4c76,2026-12-04,move-tests-into-areas,test-engineer,,1.1,,tests/shared/unit/test_test_layout.py,yes
+aff04f35463db7c32,2026-12-03,add-team-kpis,devops-engineer,B-117,,,,yes
+a01c8f2fed5af4c76,2026-12-04,move-tests-into-areas,test-engineer,,1.1,,,yes
 a04126d6aa87072e3,2026-12-04,move-tests-into-areas,test-engineer,,1.2,,,yes
-a0529da58c8b31c3e,2026-12-04,move-tests-into-areas,test-engineer,,1.3,,tests/product/e2e/conftest.py tests/product/features/test_failure_reporting.py tests/product/features/test_program_help.py tests/product/features/test_task_capture.py tests/product/features/test_task_completion.py tests/product/features/test_task_duplication.py tests/product/features/test_task_list.py tests/product/features/test_task_priority.py tests/product/features/test_task_purge.py tests/product/features/test_task_reminders.py tests/product/features/test_task_removal.py tests/product/features/test_task_rescheduling.py tests/product/features/test_task_show.py tests/product/features/test_task_storage.py,yes
-a0d4ff208ae962438,2026-12-04,close-spec-review-findings-2,test-engineer,B-131,,,tests/e2e/test_failures_e2e.py tests/support/crash_writer.py tests/support/steps_by_id.py tests/support/steps_capture.py tests/support/steps_command_line.py tests/support/steps_failures.py tests/support/write_lock.py,yes
-a0ea268dc9a040e54,2026-12-04,trim-review-diff,devops-engineer,B-127,,,scripts/review_diff.py scripts/review_notebook.py,yes
-a0f910cd41525a951,2026-12-04,move-tests-into-areas,test-engineer,B-123 B-126,4.1,,tests/support/notebook_runs.py tests/tooling/unit/team/test_run_notebooks_kernel.py tests/tooling/unit/team/test_run_notebooks_options.py tests/tooling/unit/team/test_run_notebooks_passing.py,yes
-a1047f71100ae65c7,2026-12-04,show-red-import-error,devops-engineer,B-122 B-130,,,scripts/flow_red.py scripts/team_lib/unread.py,yes
-a14d7ff2f670c88c1,2026-12-04,move-tests-into-areas,test-engineer,,1.5,,tests/tooling/unit/notify/test_notify_watchdog.py tests/tooling/unit/qa/test_fake_clock.py tests/tooling/unit/qa/test_qa_run_cli.py tests/tooling/unit/qa/test_version_placeholder.py tests/tooling/unit/team/test_kpi_records.py tests/tooling/unit/team/test_records.py tests/tooling/unit/team/test_suite_times.py,yes
-a15aea63cc6ae0fea,2026-12-04,decide-engine-level-2,qa-engineer,B-73,,,qa/LOG.md,yes
-a15fd13f6d46f841f,2026-12-04,warn-unread-transcripts,test-engineer,B-130,,,tests/support/transcript_files.py tests/unit/test_agent_costs.py,yes
-a218e0869e6ce4fe2,2026-12-04,close-spec-review-findings-2,drafter,B-131,,,openspec/changes/close-spec-review-findings-2/design.md openspec/changes/close-spec-review-findings-2/proposal.md openspec/changes/close-spec-review-findings-2/specs/due-expressions/spec.md openspec/changes/close-spec-review-findings-2/specs/due-preview/spec.md openspec/changes/close-spec-review-findings-2/specs/failure-reporting/spec.md openspec/changes/close-spec-review-findings-2/specs/program-help/spec.md openspec/changes/close-spec-review-findings-2/specs/task-capture/spec.md openspec/changes/close-spec-review-findings-2/specs/task-duplication/spec.md openspec/changes/close-spec-review-findings-2/specs/task-list/spec.md openspec/changes/close-spec-review-findings-2/specs/task-purge/spec.md openspec/changes/close-spec-review-findings-2/specs/task-reminders/spec.md openspec/changes/close-spec-review-findings-2/specs/task-rescheduling/spec.md openspec/changes/close-spec-review-findings-2/specs/task-show/spec.md openspec/changes/close-spec-review-findings-2/specs/task-storage/spec.md openspec/changes/close-spec-review-findings-2/tasks.md,yes
+a0529da58c8b31c3e,2026-12-04,move-tests-into-areas,test-engineer,,1.3,,,yes
+a0d4ff208ae962438,2026-12-04,close-spec-review-findings-2,test-engineer,B-131,,,,yes
+a0ea268dc9a040e54,2026-12-04,trim-review-diff,devops-engineer,B-127,,,,yes
+a0f910cd41525a951,2026-12-04,move-tests-into-areas,test-engineer,B-123 B-126,4.1,,,yes
+a1047f71100ae65c7,2026-12-04,show-red-import-error,devops-engineer,B-122 B-130,,,,yes
+a14d7ff2f670c88c1,2026-12-04,move-tests-into-areas,test-engineer,,1.5,,,yes
+a15aea63cc6ae0fea,2026-12-04,decide-engine-level-2,qa-engineer,B-73,,,,yes
+a15fd13f6d46f841f,2026-12-04,warn-unread-transcripts,test-engineer,B-130,,,,yes
+a218e0869e6ce4fe2,2026-12-04,close-spec-review-findings-2,drafter,B-131,,,,yes
 a2397ca8dec33a6d7,2026-12-04,show-red-import-error,code-reviewer,B-122,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
 a254a93ec05a345a2,2026-12-04,trim-review-diff,code-reviewer,B-127,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor,,yes
 a2b63564b8ec299e0,2026-12-04,close-spec-review-findings-2,code-reviewer,B-131,,F-01:minor,,yes
@@ -642,174 +642,184 @@ a3cbe75284e025930,2026-12-04,move-tests-into-areas,ux-reviewer,B-123 B-126,,F-01
 a44aef2443920631b,2026-12-04,decide-engine-level-2,solution-architect,B-73,,F-01:minor,,yes
 a45e2ad3ee4f9c020,2026-12-04,decide-engine-level-2,general-purpose,B-73,,,,yes
 a49c3c7945a057065,2026-12-04,move-tests-into-areas,prompt-auditor,B-123 B-126,,F-01:minor F-02:minor,,yes
-a4bcadff22f4ad538,2026-12-04,delegate-lead-drafting,drafter,B-128,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
+a4bcadff22f4ad538,2026-12-04,delegate-lead-drafting,drafter,B-128,,,,yes
 a4dd49b6ef060f0e0,2026-12-04,adhoc,general-purpose,,,,,yes
 a4f7d658978b5d432,2026-12-04,warn-unread-transcripts,code-reviewer,B-130,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
-a517899eff6e1660e,2026-12-04,move-tests-into-areas,devops-engineer,,2.1,F-01:minor,pyproject.toml scripts/arch_lib/checks.py scripts/check_traceability.py scripts/suite_times.py scripts/team_lib/kpi_outliers.py,yes
-a51f40eb4fd59516a,2026-12-04,warn-unread-transcripts,test-engineer,B-130,,,tests/unit/test_agent_costs.py,yes
+a517899eff6e1660e,2026-12-04,move-tests-into-areas,devops-engineer,,2.1,F-01:minor,,yes
+a51f40eb4fd59516a,2026-12-04,warn-unread-transcripts,test-engineer,B-130,,,,yes
 a54a2661403411616,2026-12-04,close-spec-review-findings-2,spec-reviewer,B-131,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
 a58f162a8a8c4fdaf,2026-12-04,adhoc,code-reviewer,B-135,,,,yes
 a5f7d5c9a9ed0fc09,2026-12-04,decide-engine-level-2,code-reviewer,B-73,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
-a6389657ae9fabc1d,2026-12-04,move-tests-into-areas,qa-engineer,B-123 B-126,,,qa/LOG.md,yes
-a66ccc347a40a6dc0,2026-12-04,show-red-import-error,devops-engineer,B-122,,,scripts/flow_red.py,yes
+a6389657ae9fabc1d,2026-12-04,move-tests-into-areas,qa-engineer,B-123 B-126,,,,yes
+a66ccc347a40a6dc0,2026-12-04,show-red-import-error,devops-engineer,B-122,,,,yes
 a6790827e5b2bfbf3,2026-12-04,adhoc,spec-reviewer,,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor F-13:minor,,yes
-a6852f60eb88c1acc,2026-12-04,delegate-lead-drafting,test-engineer,B-128,,,tests/unit/team/test_lead_measures.py,yes
+a6852f60eb88c1acc,2026-12-04,delegate-lead-drafting,test-engineer,B-128,,,,yes
 a69faca8c83b632f8,2026-12-04,decide-engine-level-2,code-reviewer,B-73,,F-01:major F-02:minor F-03:minor,,yes
 a6ec771857bf9dd1c,2026-12-04,close-spec-review-findings-2,prompt-auditor,B-131,,,,yes
-a6fdc4f32ffa23167,2026-12-04,move-tests-into-areas,drafter,B-123 B-126,1.1 1.2 1.3 1.4 1.5 2.1 3.1 3.2 4.1 4.2,,BACKLOG.md PLAN.md openspec/changes/move-tests-into-areas/design.md openspec/changes/move-tests-into-areas/proposal.md openspec/changes/move-tests-into-areas/tasks.md,yes
+a6fdc4f32ffa23167,2026-12-04,move-tests-into-areas,drafter,B-123 B-126,1.1 1.2 1.3 1.4 1.5 2.1 3.1 3.2 4.1 4.2,,,yes
 a706823d9ad30069a,2026-12-04,warn-unread-transcripts,code-reviewer,B-130,,F-01:minor,,yes
-a712faf9cce3e3679,2026-12-04,adhoc,test-engineer,B-136 B-135,,,tests/tooling/unit/test_architecture_candidates.py tests/tooling/unit/test_review_diff.py,yes
-a72b05f9caf40a40c,2026-12-04,move-tests-into-areas,devops-engineer,B-123 B-126,,,scripts/check_traceability.py,yes
-a73044a300ac0d6d1,2026-12-04,warn-unread-transcripts,devops-engineer,B-130,,,scripts/team_lib/harvest.py scripts/team_lib/transcripts.py scripts/team_lib/unread.py,yes
-a7517bad1b3ec993f,2026-12-04,show-red-import-error,devops-engineer,B-122,,,scripts/flow_red.py,yes
-a79c04979be6ee5a6,2026-12-04,show-red-import-error,test-engineer,B-122,,,tests/unit/test_flow_red.py,yes
-a7aaa4581cbb4f80a,2026-12-04,adhoc,drafter,,,,BACKLOG.md PLAN.md,yes
-a7f202e145655d52b,2026-12-04,trim-review-diff,test-engineer,B-127,,,tests/unit/test_review_diff.py,yes
-a80189940e402b763,2026-12-04,warn-unread-transcripts,test-engineer,B-130,,,tests/unit/test_agent_costs.py,yes
+a712faf9cce3e3679,2026-12-04,adhoc,test-engineer,B-136 B-135,,,,yes
+a72b05f9caf40a40c,2026-12-04,move-tests-into-areas,devops-engineer,B-123 B-126,,,,yes
+a73044a300ac0d6d1,2026-12-04,warn-unread-transcripts,devops-engineer,B-130,,,,yes
+a7517bad1b3ec993f,2026-12-04,show-red-import-error,devops-engineer,B-122,,,,yes
+a79c04979be6ee5a6,2026-12-04,show-red-import-error,test-engineer,B-122,,,,yes
+a7aaa4581cbb4f80a,2026-12-04,adhoc,drafter,,,,,yes
+a7f202e145655d52b,2026-12-04,trim-review-diff,test-engineer,B-127,,,,yes
+a80189940e402b763,2026-12-04,warn-unread-transcripts,test-engineer,B-130,,,,yes
 a846ca66bf149f91b,2026-12-04,close-spec-review-findings-2,prompt-auditor,B-131,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 a85b1f00acb502580,2026-12-04,adhoc,code-reviewer,B-136 B-135,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 a86e88dc24ad06385,2026-12-04,move-tests-into-areas,code-reviewer,B-123 B-126,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
-a8998417151f33dbd,2026-12-04,move-tests-into-areas,test-engineer,B-123 B-126,,,tests/conftest.py tests/shared/unit/test_test_layout.py tests/tooling/unit/team/test_run_notebooks_kernel.py tests/tooling/unit/team/test_run_notebooks_options.py tests/tooling/unit/test_traceability.py,yes
-a8c64245661105eac,2026-12-04,close-spec-review-findings-2,drafter,B-131,,,openspec/changes/close-spec-review-findings-2/acceptance.md,yes
+a8998417151f33dbd,2026-12-04,move-tests-into-areas,test-engineer,B-123 B-126,,,,yes
+a8c64245661105eac,2026-12-04,close-spec-review-findings-2,drafter,B-131,,,,yes
 a8f2cc72c3d7f10f0,2026-12-04,close-spec-review-findings-2,code-reviewer,B-131,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
-a9321fe93cb452d95,2026-12-04,trim-review-diff,test-engineer,B-127,,,tests/unit/test_review_diff.py,yes
-a932f72d62dace3ce,2026-12-04,adhoc,drafter,,,,BACKLOG.md PLAN.md,yes
-a9ba565b4df373f0c,2026-12-04,adhoc,devops-engineer,B-135,,,scripts/arch_lib/triggers.py scripts/architecture_candidates.py,yes
-aa4d4f3deb6846f1b,2026-12-04,decide-engine-level-2,drafter,B-73,,,openspec/changes/decide-engine-level-2/acceptance.md,yes
-aa5b2898d994d9f6a,2026-12-04,close-spec-review-findings-2,test-engineer,B-131,1.1,,tests/features/due_expressions.feature tests/features/task_capture.feature tests/support/steps_command_line.py,yes
-aa5d8bd36c8f80d8b,2026-12-04,close-spec-review-findings-2,test-engineer,B-131,,,tests/support/steps_by_id.py,yes
-aaaf03f2dbb590455,2026-12-04,decide-engine-level-2,drafter,B-73,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
+a9321fe93cb452d95,2026-12-04,trim-review-diff,test-engineer,B-127,,,,yes
+a932f72d62dace3ce,2026-12-04,adhoc,drafter,,,,,yes
+a9ba565b4df373f0c,2026-12-04,adhoc,devops-engineer,B-135,,,,yes
+aa4d4f3deb6846f1b,2026-12-04,decide-engine-level-2,drafter,B-73,,,,yes
+aa5b2898d994d9f6a,2026-12-04,close-spec-review-findings-2,test-engineer,B-131,1.1,,,yes
+aa5d8bd36c8f80d8b,2026-12-04,close-spec-review-findings-2,test-engineer,B-131,,,,yes
+aaaf03f2dbb590455,2026-12-04,decide-engine-level-2,drafter,B-73,,,,yes
 aac666b7592a0d234,2026-12-04,trim-review-diff,code-reviewer,B-127,,F-01:minor F-02:minor,,yes
-aae1783ce97a9d91f,2026-12-04,close-spec-review-findings-2,qa-engineer,B-131,,,qa/LOG.md qa/scenarios/71-close-spec-review-findings-2.md qa/scratch/probe-gaps-1.md qa/scratch/probe-gaps-2.md,yes
+aae1783ce97a9d91f,2026-12-04,close-spec-review-findings-2,qa-engineer,B-131,,,,yes
 ab5e0f7e4b81d2997,2026-12-04,show-red-import-error,code-reviewer,B-122,,F-01:minor F-02:minor F-03:minor,,yes
-ab8d30da693365cf9,2026-12-04,adhoc,devops-engineer,B-135,,,scripts/arch_lib/triggers.py scripts/architecture_candidates.py,yes
-abe8162f69c76b7cb,2026-12-04,adhoc,test-engineer,B-135,,,tests/tooling/unit/test_architecture_candidates.py,yes
-ac147f32ee62075c8,2026-12-04,adhoc,drafter,,,,BACKLOG.md PLAN.md,yes
-acf0f85f1bb34814b,2026-12-04,close-spec-review-findings-2,test-engineer,B-131,4.3,,tests/features/due_preview.feature tests/features/failure_reporting.feature tests/features/program_help.feature tests/features/task_capture.feature,yes
+ab8d30da693365cf9,2026-12-04,adhoc,devops-engineer,B-135,,,,yes
+abe8162f69c76b7cb,2026-12-04,adhoc,test-engineer,B-135,,,,yes
+ac147f32ee62075c8,2026-12-04,adhoc,drafter,,,,,yes
+acf0f85f1bb34814b,2026-12-04,close-spec-review-findings-2,test-engineer,B-131,4.3,,,yes
 acf1ebae18b38249c,2026-12-04,delegate-lead-drafting,prompt-auditor,B-128,,F-01:minor,,yes
-ad2105d6615576770,2026-12-04,warn-unread-transcripts,devops-engineer,B-130,,,scripts/team_lib/transcripts.py,yes
+ad2105d6615576770,2026-12-04,warn-unread-transcripts,devops-engineer,B-130,,,,yes
 ad46dbc5fa310d73b,2026-12-04,move-tests-into-areas,solution-architect,B-123 B-126,,F-01:major F-02:minor F-03:minor,,yes
-ad6e0eef596724f84,2026-12-04,move-tests-into-areas,test-engineer,B-123 B-126,,,tests/product/features/test_layer_marker_behavior.py tests/tooling/unit/team/test_layer_marker.py,yes
-ae51046566607be1b,2026-12-04,warn-unread-transcripts,test-engineer,B-130,,,tests/unit/test_agent_costs.py,yes
-ae5ca2d1da0275ef7,2026-12-04,show-red-import-error,test-engineer,B-122,,,tests/unit/test_flow_red.py,yes
-ae7307d17054f89b1,2026-12-04,show-red-import-error,test-engineer,B-122 B-127,,,tests/unit/test_flow_red.py tests/unit/test_review_diff.py,yes
+ad6e0eef596724f84,2026-12-04,move-tests-into-areas,test-engineer,B-123 B-126,,,,yes
+ae51046566607be1b,2026-12-04,warn-unread-transcripts,test-engineer,B-130,,,,yes
+ae5ca2d1da0275ef7,2026-12-04,show-red-import-error,test-engineer,B-122,,,,yes
+ae7307d17054f89b1,2026-12-04,show-red-import-error,test-engineer,B-122 B-127,,,,yes
 ae7f3bb5ac99c4342,2026-12-04,move-tests-into-areas,code-reviewer,B-123 B-126,,F-07:minor F-08:minor,,yes
-ae8b7d32a831e1842,2026-12-04,close-spec-review-findings-2,drafter,B-131,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
-ae8d9aab838acdb9c,2026-12-04,move-tests-into-areas,test-engineer,,1.4,,tests/tooling/unit/test_agent_costs.py tests/tooling/unit/test_architecture_candidates.py tests/tooling/unit/test_flow.py tests/tooling/unit/test_lane_fingerprint.py tests/tooling/unit/test_notebooks.py tests/tooling/unit/test_qa_files.py tests/tooling/unit/test_review_diff.py tests/tooling/unit/test_spec_review_candidates.py tests/tooling/unit/test_traceability.py,yes
-aea7b8d4f5c6b0fc5,2026-12-04,warn-unread-transcripts,devops-engineer,B-130,,,scripts/team_lib/harvest.py scripts/team_lib/transcripts.py scripts/team_lib/unread.py,yes
+ae8b7d32a831e1842,2026-12-04,close-spec-review-findings-2,drafter,B-131,,,,yes
+ae8d9aab838acdb9c,2026-12-04,move-tests-into-areas,test-engineer,,1.4,,,yes
+aea7b8d4f5c6b0fc5,2026-12-04,warn-unread-transcripts,devops-engineer,B-130,,,,yes
 aeaaa527937256be8,2026-12-04,move-tests-into-areas,solution-architect,B-123 B-126,,,,yes
-aeadee7fe027f4d6c,2026-12-04,move-tests-into-areas,drafter,B-123 B-126,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
-aeee79c4924b9051f,2026-12-04,close-spec-review-findings-2,test-engineer,B-131,3.1,,tests/features/task_reminders.feature tests/features/task_rescheduling.feature tests/features/task_show.feature,yes
-af0744363fb9a3c03,2026-12-04,decide-engine-level-2,drafter,B-73,2.2,,BACKLOG.md PLAN.md openspec/changes/decide-engine-level-2/design.md openspec/changes/decide-engine-level-2/proposal.md openspec/changes/decide-engine-level-2/tasks.md,yes
+aeadee7fe027f4d6c,2026-12-04,move-tests-into-areas,drafter,B-123 B-126,,,,yes
+aeee79c4924b9051f,2026-12-04,close-spec-review-findings-2,test-engineer,B-131,3.1,,,yes
+af0744363fb9a3c03,2026-12-04,decide-engine-level-2,drafter,B-73,2.2,,,yes
 af1920f03496aa743,2026-12-04,split-test-sets,drafter,B-98 B-123 B-126,,,,yes
-af2f830f36306b087,2026-12-04,move-tests-into-areas,test-engineer,,1.6,,tests/shared/unit/test_configuration_copies.py,yes
-af3a78410a11e2d78,2026-12-04,trim-review-diff,devops-engineer,B-127,,,scripts/review_diff.py,yes
-af43bdf8fbd9531af,2026-12-04,trim-review-diff,devops-engineer,B-127,,,scripts/review_diff.py scripts/review_notebook.py,yes
-af4c536e63e57cd97,2026-12-04,move-tests-into-areas,drafter,B-123 B-126,,,openspec/changes/move-tests-into-areas/acceptance.md,yes
-af59a71003811e18a,2026-12-04,decide-engine-level-2,drafter,B-73,,,BACKLOG.md PLAN.md,yes
-af77548ffe35459a7,2026-12-04,decide-engine-level-2,drafter,B-73,,,openspec/changes/decide-engine-level-2/design.md openspec/changes/decide-engine-level-2/proposal.md openspec/changes/decide-engine-level-2/tasks.md,yes
-afe4d3a00d60bc2e2,2026-12-04,close-spec-review-findings-2,test-engineer,B-131,2.1,,tests/e2e/test_failures_e2e.py tests/features/failure_reporting.feature tests/features/task_storage.feature tests/support/crash_writer.py tests/support/steps_capture.py tests/support/steps_failures.py,yes
-afec78362d1a8c300,2026-12-04,trim-review-diff,test-engineer,B-127,,,tests/unit/test_review_diff.py,yes
-aff2f33d019b4d90e,2026-12-04,move-tests-into-areas,test-engineer,,1.6,,tests/conftest.py tests/records/unit/test_arch_docs.py tests/records/unit/test_backlog.py tests/records/unit/test_plan.py tests/records/unit/test_readme_tree.py tests/records/unit/test_spec_review_records.py tests/records/unit/test_team_profile.py tests/shared/unit/test_architecture.py tests/shared/unit/test_architecture_rules.py tests/shared/unit/test_configuration_copies.py tests/shared/unit/test_coverage_gate.py tests/shared/unit/test_git_helper.py,yes
+af2f830f36306b087,2026-12-04,move-tests-into-areas,test-engineer,,1.6,,,yes
+af3a78410a11e2d78,2026-12-04,trim-review-diff,devops-engineer,B-127,,,,yes
+af43bdf8fbd9531af,2026-12-04,trim-review-diff,devops-engineer,B-127,,,,yes
+af4c536e63e57cd97,2026-12-04,move-tests-into-areas,drafter,B-123 B-126,,,,yes
+af59a71003811e18a,2026-12-04,decide-engine-level-2,drafter,B-73,,,,yes
+af77548ffe35459a7,2026-12-04,decide-engine-level-2,drafter,B-73,,,,yes
+afe4d3a00d60bc2e2,2026-12-04,close-spec-review-findings-2,test-engineer,B-131,2.1,,,yes
+afec78362d1a8c300,2026-12-04,trim-review-diff,test-engineer,B-127,,,,yes
+aff2f33d019b4d90e,2026-12-04,move-tests-into-areas,test-engineer,,1.6,,,yes
 a0648d4d6364fdf20,2026-12-05,separate-team-core,solution-architect,B-45,,F-01:minor F-02:minor F-03:minor,,yes
 a06ae7c2f2484892f,2026-12-05,separate-team-core,general-purpose,B-138,,F-01:major F-02:major F-03:major F-04:major F-05:major F-06:major F-07:major F-08:major F-09:minor F-10:minor F-11:minor F-12:minor F-13:minor F-14:minor,,yes
-a073694ad975a2904,2026-12-05,separate-team-core,test-engineer,B-133 B-138,2.2 3.1,,tests/records/unit/test_spec_review_records.py tests/shared/unit/test_flow_shared.py tests/shared/unit/test_lane_ops_shared.py tests/shared/unit/test_maker_lanes_shared.py tests/support/maker_checks.py tests/tooling/unit/test_maker_lanes.py,yes
-a0a76a2a5fc73923d,2026-12-05,split-test-sets,drafter,B-98,,,openspec/changes/split-test-sets/design.md openspec/changes/split-test-sets/proposal.md openspec/changes/split-test-sets/tasks.md,yes
+a073694ad975a2904,2026-12-05,separate-team-core,test-engineer,B-133 B-138,2.2 3.1,,,yes
+a0a76a2a5fc73923d,2026-12-05,split-test-sets,drafter,B-98,,,,yes
 a0b214662533183bb,2026-12-05,split-test-sets,code-reviewer,B-98,,F-01:major F-02:minor F-03:minor,,yes
 a0b8f8c065c13dee4,2026-12-05,move-team-scripts,prompt-auditor,B-139,,,,yes
-a0ebd39fe47c2d669,2026-12-05,split-test-sets,test-engineer,B-98,2.1 3.1,F-01:minor,tests/shared/unit/test_coverage_gate.py tests/tooling/unit/test_flow.py tests/tooling/unit/test_gate_sets.py tests/tooling/unit/test_guard_makers.py tests/tooling/unit/test_run_gates.py,yes
-a10eee3a8ea2b5b81,2026-12-05,move-team-records,test-engineer,B-45,,,tests/shared/unit/test_arch_docs_shared.py tests/shared/unit/test_structure_map_shared.py tests/support/map_key_checks.py tests/tooling/unit/team/test_run_notebooks_options.py tests/tooling/unit/team/test_structure_keys.py tests/tooling/unit/team/test_suite_times.py tests/tooling/unit/test_work_records.py,yes
-a15eae30bdb551720,2026-12-05,separate-team-core,test-engineer,B-121 B-138,2.1,F-01:minor,tests/records/unit/test_team_docs.py tests/records/unit/test_team_profile.py tests/shared/unit/test_structure_map_shared.py tests/shared/unit/test_team_docs_shared.py tests/support/lessons_checks.py tests/support/profile_checks.py tests/support/structure_checks.py tests/tooling/unit/team/test_structure_keys.py,yes
-a19960f43eb054065,2026-12-05,move-team-scripts,test-engineer,B-139,,F-01:minor,tests/shared/unit/test_lane_ops_shared.py tests/shared/unit/test_team_docs_shared.py tests/support/map_key_checks.py tests/team/team_support/notebook_samples.py tests/team/unit/test_harvest_rules.py tests/team/unit/test_notebook_rules.py tests/team/unit/test_notify_heartbeat.py tests/team/unit/test_records.py tests/team/unit/test_review_notebook.py tests/team/unit/test_run_notebooks_options.py tests/tooling/unit/team/test_structure_keys.py tests/tooling/unit/test_gate_sets.py tests/tooling/unit/test_guard_makers.py tests/tooling/unit/test_review_diff.py tests/tooling/unit/test_run_gates.py,yes
-a1b5ddf0c0efe037d,2026-12-05,split-test-sets,test-engineer,B-98,1.2,,tests/records/unit/test_arch_docs.py tests/records/unit/test_backlog.py tests/records/unit/test_readme_tree.py tests/records/unit/test_structure_map.py tests/records/unit/test_team_profile.py tests/shared/unit/test_arch_docs_shared.py tests/shared/unit/test_architecture_candidates_shared.py tests/shared/unit/test_backlog_shared.py tests/shared/unit/test_fake_clock_shared.py tests/shared/unit/test_qa_files_shared.py tests/shared/unit/test_readme_tree_shared.py tests/shared/unit/test_structure_map_shared.py tests/shared/unit/test_team_profile_shared.py tests/shared/unit/test_test_areas.py tests/shared/unit/test_traceability_shared.py tests/shared/unit/test_version_placeholder.py tests/tooling/unit/qa/test_fake_clock.py tests/tooling/unit/test_architecture_candidates.py tests/tooling/unit/test_qa_files.py tests/tooling/unit/test_traceability.py,yes
-a1ba4fbd8754f1810,2026-12-05,move-team-records,test-engineer,B-45,,,tests/support/map_key_checks.py tests/tooling/unit/team/test_run_notebooks_options.py tests/tooling/unit/team/test_structure_keys.py tests/tooling/unit/team/test_suite_times.py,yes
+a0ebd39fe47c2d669,2026-12-05,split-test-sets,test-engineer,B-98,2.1 3.1,F-01:minor,,yes
+a10eee3a8ea2b5b81,2026-12-05,move-team-records,test-engineer,B-45,,,,yes
+a15eae30bdb551720,2026-12-05,separate-team-core,test-engineer,B-121 B-138,2.1,F-01:minor,,yes
+a19960f43eb054065,2026-12-05,move-team-scripts,test-engineer,B-139,,F-01:minor,,yes
+a1b5ddf0c0efe037d,2026-12-05,split-test-sets,test-engineer,B-98,1.2,,,yes
+a1ba4fbd8754f1810,2026-12-05,move-team-records,test-engineer,B-45,,,,yes
 a1c7693736ae030e0,2026-12-05,split-test-sets,prompt-auditor,B-98,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
-a1d46df791ce22ea7,2026-12-05,separate-team-core,test-engineer,B-138,1.1,,tests/tooling/unit/team/test_repo_map.py tests/tooling/unit/test_flow.py,yes
-a1dbe639eb2b75adf,2026-12-05,move-team-scripts,test-engineer,B-139,4.1,,tests/shared/unit/test_structure_map_shared.py tests/shared/unit/test_team_profile_shared.py tests/support/map_key_checks.py tests/support/profile_checks.py tests/team/unit/test_agent_costs.py tests/team/unit/test_team_times.py tests/tooling/unit/team/test_structure_keys.py,yes
+a1d46df791ce22ea7,2026-12-05,separate-team-core,test-engineer,B-138,1.1,,,yes
+a1dbe639eb2b75adf,2026-12-05,move-team-scripts,test-engineer,B-139,4.1,,,yes
 a1f19db0345f60a57,2026-12-05,move-team-records,code-reviewer,B-45,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
-a1fed63d4b6d62b7b,2026-12-05,move-team-scripts,devops-engineer,B-139,3.2 4.1,F-01:major F-02:major F-03:major F-04:major,scripts/arch_lib/decisions.py scripts/qa_lib/defects.py scripts/qa_run.py scripts/suite_times.py scripts/team/agent_args.py scripts/team/agent_costs.py scripts/team/agent_kpis.py scripts/team/review_notebook.py scripts/team/run_notebooks.py scripts/team/team_lib/defect_log.py scripts/team/team_lib/harvest.py scripts/team/team_lib/kinds.py scripts/team/team_lib/kpi_outliers.py scripts/team/team_lib/kpi_records.py scripts/team/team_lib/records.py scripts/team/team_lib/repo_map.py scripts/team/team_lib/times.py,yes
+a1fed63d4b6d62b7b,2026-12-05,move-team-scripts,devops-engineer,B-139,3.2 4.1,F-01:major F-02:major F-03:major F-04:major,,yes
 a25caf18d91652ebc,2026-12-05,separate-team-core,code-reviewer,B-121 B-133 B-138,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor,,yes
 a26d2143d3f272d6e,2026-12-05,move-team-scripts,code-reviewer,B-139,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 a286c85ff8fdc2620,2026-12-05,move-team-records,code-reviewer,B-45,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
-a28d4d82decf5dfcc,2026-12-05,move-team-records,test-engineer,B-45,4,,tests/shared/unit/test_structure_map_shared.py tests/tooling/unit/team/test_suite_times.py tests/tooling/unit/test_agent_costs.py tests/tooling/unit/test_architecture_candidates.py tests/tooling/unit/test_gate_sets.py,yes
-a2961f0b6f20cd300,2026-12-05,move-team-scripts,test-engineer,B-139,,,tests/support/map_key_checks.py tests/team/unit/test_harvest_rules.py tests/team/unit/test_kinds.py tests/tooling/unit/team/test_structure_keys.py,yes
+a28d4d82decf5dfcc,2026-12-05,move-team-records,test-engineer,B-45,4,,,yes
+a2961f0b6f20cd300,2026-12-05,move-team-scripts,test-engineer,B-139,,,,yes
 a2dafe7a0f1903092,2026-12-05,move-team-scripts,prompt-auditor,B-139,,F-01:major F-02:minor F-03:minor,,yes
-a2dc1327ac07d9763,2026-12-05,split-test-sets,devops-engineer,B-98,2.1,,scripts/flow.py scripts/flow_qa.py scripts/gate_sets.py scripts/run_gates.py,yes
+a2dc1327ac07d9763,2026-12-05,split-test-sets,devops-engineer,B-98,2.1,,,yes
 a3352ead747027ce0,2026-12-05,move-team-scripts,ux-reviewer,B-139,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
-a34829d89d11b8f47,2026-12-05,move-team-scripts,devops-engineer,B-139,,,pyproject.toml scripts/gate_sets.py scripts/review_diff.py scripts/run_gates.py scripts/team/run_notebooks.py scripts/team/team_lib/harvest.py scripts/team/team_lib/kinds.py scripts/team/team_lib/records.py,yes
-a3d7ff6227b64f3c4,2026-12-05,move-team-records,devops-engineer,B-45,,,scripts/agent_args.py scripts/agent_costs.py scripts/agent_kpis.py scripts/run_notebooks.py scripts/suite_times.py scripts/team_lib/records.py,yes
-a40e0e1c4d528228f,2026-12-05,move-team-scripts,test-engineer,B-139,1.2,,tests/shared/unit/test_lane_ops_shared.py tests/shared/unit/test_maker_lanes_shared.py tests/shared/unit/test_test_areas.py tests/shared/unit/test_test_layout.py tests/tooling/unit/test_core_path.py tests/tooling/unit/test_flow.py tests/tooling/unit/test_gate_sets.py,yes
-a45095131656c49e2,2026-12-05,split-test-sets,devops-engineer,B-98,3.2,F-01:major F-02:major,scripts/lane_ops.py,yes
-a476f839df3874d83,2026-12-05,move-team-scripts,drafter,B-139,,,BACKLOG.md openspec/changes/move-team-scripts/acceptance.md,yes
-a4c6335ecf180610d,2026-12-05,split-test-sets,test-engineer,B-98,,,tests/records/unit/test_arch_docs.py tests/records/unit/test_readme_tree.py tests/records/unit/test_structure_map.py tests/records/unit/test_team_profile.py tests/shared/unit/test_arch_docs_shared.py tests/shared/unit/test_readme_tree_shared.py tests/shared/unit/test_structure_map_shared.py tests/shared/unit/test_team_profile_shared.py tests/support/adr_checks.py tests/support/profile_checks.py tests/support/readme_tree.py tests/support/structure_checks.py tests/tooling/unit/qa/test_fake_clock.py tests/tooling/unit/test_qa_files.py,yes
-a4cd4db5b11202143,2026-12-05,split-test-sets,test-engineer,B-98,,,tests/shared/unit/test_maker_commands_shared.py tests/shared/unit/test_maker_lanes_shared.py tests/support/command_tables.py tests/support/maker_checks.py tests/tooling/unit/test_maker_commands.py tests/tooling/unit/test_maker_lanes.py,yes
-a4f1d5acb1aac8c82,2026-12-05,split-test-sets,qa-engineer,B-98,,,qa/LOG.md,yes
-a51427041f28f30d0,2026-12-05,move-team-scripts,test-engineer,B-139,3.1,,tests/team/unit/test_agent_args.py tests/team/unit/test_defect_log.py tests/team/unit/test_harvest_rules.py tests/team/unit/test_kinds.py tests/team/unit/test_kpi_outliers.py tests/team/unit/test_records.py tests/team/unit/test_repo_map.py tests/team/unit/test_run_notebooks_options.py,yes
-a533d8e8fbf742a47,2026-12-05,move-team-records,devops-engineer,B-45,2.1,,scripts/agent_costs.py scripts/arch_lib/decisions.py scripts/gate_sets.py scripts/run_notebooks.py scripts/suite_times.py scripts/team_lib/ledger.py scripts/team_lib/records.py scripts/team_lib/work.py,yes
-a54da5c0523317a75,2026-12-05,move-team-records,qa-engineer,B-45,,,qa/LOG.md,yes
-a5b204321c2fd3460,2026-12-05,move-team-records,test-engineer,B-45,1.1,,tests/records/unit/test_structure_map.py tests/records/unit/test_team_docs.py tests/shared/unit/test_configuration_copies.py tests/shared/unit/test_structure_map_shared.py tests/shared/unit/test_team_docs_shared.py tests/support/structure_checks.py tests/tooling/unit/test_guard_draft.py,yes
+a34829d89d11b8f47,2026-12-05,move-team-scripts,devops-engineer,B-139,,,,yes
+a3d7ff6227b64f3c4,2026-12-05,move-team-records,devops-engineer,B-45,,,,yes
+a40e0e1c4d528228f,2026-12-05,move-team-scripts,test-engineer,B-139,1.2,,,yes
+a45095131656c49e2,2026-12-05,split-test-sets,devops-engineer,B-98,3.2,F-01:major F-02:major,,yes
+a476f839df3874d83,2026-12-05,move-team-scripts,drafter,B-139,,,,yes
+a4c6335ecf180610d,2026-12-05,split-test-sets,test-engineer,B-98,,,,yes
+a4cd4db5b11202143,2026-12-05,split-test-sets,test-engineer,B-98,,,,yes
+a4f1d5acb1aac8c82,2026-12-05,split-test-sets,qa-engineer,B-98,,,,yes
+a51427041f28f30d0,2026-12-05,move-team-scripts,test-engineer,B-139,3.1,,,yes
+a533d8e8fbf742a47,2026-12-05,move-team-records,devops-engineer,B-45,2.1,,,yes
+a54da5c0523317a75,2026-12-05,move-team-records,qa-engineer,B-45,,,,yes
+a5b204321c2fd3460,2026-12-05,move-team-records,test-engineer,B-45,1.1,,,yes
 a5bc7374dc85e78bc,2026-12-05,separate-team-core,general-purpose,B-138,,,,yes
-a5cd85823da2c9f6c,2026-12-05,split-test-sets,test-engineer,B-98,3.2,,tests/shared/unit/test_maker_lanes_shared.py,yes
-a5d846e044fd6d44c,2026-12-05,move-team-records,devops-engineer,B-45,,,scripts/run_notebooks.py scripts/suite_times.py,yes
-a637307b1709d5dbd,2026-12-05,move-team-scripts,test-engineer,B-139,2,,tests/shared/unit/test_lane_ops_shared.py tests/shared/unit/test_structure_map_shared.py tests/tooling/unit/test_guard_makers.py,yes
-a64ea8cee81acc704,2026-12-05,split-test-sets,drafter,B-98,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
-a651dea1da63372ab,2026-12-05,move-team-records,test-engineer,B-45,,,tests/shared/unit/test_structure_map_shared.py tests/tooling/unit/team/test_records.py tests/tooling/unit/team/test_run_notebooks_options.py tests/tooling/unit/team/test_suite_times.py tests/tooling/unit/test_agent_costs.py,yes
-a65f2bde4b422f81d,2026-12-05,split-test-sets,test-engineer,B-98,2.1,,tests/tooling/unit/test_run_gates.py,yes
-a6660f1c0706aabf6,2026-12-05,split-test-sets,test-engineer,B-98,,,scripts/gate_sets.py tests/tooling/unit/test_gate_sets.py tests/tooling/unit/test_run_gates.py,yes
+a5cd85823da2c9f6c,2026-12-05,split-test-sets,test-engineer,B-98,3.2,,,yes
+a5d846e044fd6d44c,2026-12-05,move-team-records,devops-engineer,B-45,,,,yes
+a637307b1709d5dbd,2026-12-05,move-team-scripts,test-engineer,B-139,2,,,yes
+a64ea8cee81acc704,2026-12-05,split-test-sets,drafter,B-98,,,,yes
+a651dea1da63372ab,2026-12-05,move-team-records,test-engineer,B-45,,,,yes
+a65f2bde4b422f81d,2026-12-05,split-test-sets,test-engineer,B-98,2.1,,,yes
+a6660f1c0706aabf6,2026-12-05,split-test-sets,test-engineer,B-98,,,,yes
 a67bce73532a531d6,2026-12-05,move-team-records,code-reviewer,B-45,,F-08:minor F-09:minor F-10:minor F-11:minor,,yes
 a681d364e09d53296,2026-12-05,split-test-sets,code-reviewer,B-98,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor,,yes
-a684ed1aa70f36402,2026-12-05,separate-team-core,devops-engineer,B-138,,,scripts/flow_steps.py scripts/lane_ops.py scripts/team_lib/__init__.py scripts/team_lib/repo_map.py,yes
+a684ed1aa70f36402,2026-12-05,separate-team-core,devops-engineer,B-138,,,,yes
 a6c73f4f6d6249482,2026-12-05,split-test-sets,ux-reviewer,B-98,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 a761cd0328bf09ac4,2026-12-05,move-team-records,prompt-auditor,B-45,,F-01:minor F-02:minor,,yes
 a76b80305fbe33c49,2026-12-05,move-team-records,code-reviewer,B-45,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
-a78601ae75cb7ca94,2026-12-05,move-team-scripts,devops-engineer,B-139,,,scripts/lane_ops.py,yes
+a78601ae75cb7ca94,2026-12-05,move-team-scripts,devops-engineer,B-139,,,,yes
 a78b1fc038a9836fd,2026-12-05,separate-team-core,drafter,B-45 B-121 B-133,,,,yes
 a795bad4a44f12449,2026-12-05,split-test-sets,prompt-auditor,B-98,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
-a7b0e4909f35a0c4a,2026-12-05,separate-team-core,test-engineer,B-121 B-138,,,tests/records/unit/test_structure_map.py tests/shared/unit/test_lane_ops_shared.py tests/shared/unit/test_maker_lanes_shared.py tests/shared/unit/test_structure_map_shared.py tests/support/maker_checks.py tests/support/map_key_checks.py tests/support/structure_checks.py tests/tooling/unit/team/test_structure_keys.py tests/tooling/unit/test_flow.py,yes
+a7b0e4909f35a0c4a,2026-12-05,separate-team-core,test-engineer,B-121 B-138,,,,yes
 a7d5d0f48dd137c93,2026-12-05,separate-team-core,code-reviewer,B-121 B-133 B-138,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,,yes
-a7dbc669479777f43,2026-12-05,move-team-records,devops-engineer,B-45,4.1,,scripts/arch_lib/decisions.py scripts/run_notebooks.py scripts/suite_times.py scripts/team_lib/records.py scripts/team_lib/repo_map.py,yes
+a7dbc669479777f43,2026-12-05,move-team-records,devops-engineer,B-45,4.1,,,yes
 a857dcb426b88e6d3,2026-12-05,move-team-scripts,solution-architect,B-139,,F-01:major F-02:major F-03:major,,yes
 a8c0ee7fc3370b785,2026-12-05,move-team-records,ux-reviewer,B-45,,,,yes
-a8f42a33bff016075,2026-12-05,split-test-sets,devops-engineer,B-98,,,scripts/gate_sets.py scripts/run_gates.py,yes
-a90639e1e7d5724ec,2026-12-05,move-team-records,test-engineer,B-45,2.1,,tests/tooling/unit/team/test_records.py tests/tooling/unit/team/test_run_notebooks_options.py tests/tooling/unit/team/test_suite_times.py tests/tooling/unit/test_agent_costs.py tests/tooling/unit/test_architecture_candidates.py tests/tooling/unit/test_gate_sets.py,yes
-a950fb099d7ab9828,2026-12-05,move-team-records,drafter,B-45,,,BACKLOG.md PLAN.md openspec/changes/move-team-records/design.md openspec/changes/move-team-records/proposal.md openspec/changes/move-team-records/tasks.md,yes
+a8f42a33bff016075,2026-12-05,split-test-sets,devops-engineer,B-98,,,,yes
+a90639e1e7d5724ec,2026-12-05,move-team-records,test-engineer,B-45,2.1,,,yes
+a950fb099d7ab9828,2026-12-05,move-team-records,drafter,B-45,,,,yes
 a985fea263c48ec84,2026-12-05,split-test-sets,solution-architect,B-98,,,,yes
 a9937eedefbadbfe5,2026-12-05,move-team-scripts,code-reviewer,B-139,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor,,yes
 a9cdde9b4fe693b4e,2026-12-05,move-team-records,ux-reviewer,B-45,,F-01:minor F-02:minor F-03:minor,,yes
-aa0ea78a4c75aa655,2026-12-05,move-team-scripts,devops-engineer,B-139,,,scripts/team/team_lib/kinds.py,yes
-aa205c3bc9e9169bb,2026-12-05,separate-team-core,drafter,B-121 B-133 B-138,,,BACKLOG.md PLAN.md openspec/changes/separate-team-core/design.md openspec/changes/separate-team-core/proposal.md openspec/changes/separate-team-core/tasks.md,yes
+aa0ea78a4c75aa655,2026-12-05,move-team-scripts,devops-engineer,B-139,,,,yes
+aa205c3bc9e9169bb,2026-12-05,separate-team-core,drafter,B-121 B-133 B-138,,,,yes
 aa3c30b28813dbde3,2026-12-05,move-team-scripts,drafter,B-139,,,,yes
-aaba96f0b75fcf9c2,2026-12-05,separate-team-core,devops-engineer,B-138,,,scripts/flow_steps.py scripts/lane_ops.py,yes
-aac02abf0e6482370,2026-12-05,move-team-scripts,drafter,B-139,,,PLAN.md openspec/changes/move-team-scripts/design.md openspec/changes/move-team-scripts/proposal.md openspec/changes/move-team-scripts/tasks.md,yes
-ab1408972efa89240,2026-12-05,move-team-records,test-engineer,B-45,4.1,,tests/shared/unit/test_arch_docs_shared.py tests/shared/unit/test_structure_map_shared.py tests/tooling/unit/team/test_records.py tests/tooling/unit/team/test_repo_map.py,yes
-ab5b70aaf0bff3530,2026-12-05,split-test-sets,test-engineer,B-98,3.2,,tests/shared/unit/test_lane_ops_shared.py tests/tooling/unit/test_lane_fingerprint.py,yes
-ab8d5649fc82254e5,2026-12-05,move-team-scripts,test-engineer,B-139,1.1,,tests/shared/unit/test_agent_costs_shared.py tests/shared/unit/test_no_secrets.py tests/shared/unit/test_notify_sources_shared.py tests/shared/unit/test_records_shared.py tests/shared/unit/test_run_notebooks_shared.py tests/team/fixtures/.keep tests/team/team_support/fake_powershell.py tests/team/team_support/notify_env.py tests/team/unit/.keep tests/team/unit/test_agent_costs.py tests/team/unit/test_notify_cli.py tests/team/unit/test_notify_heartbeat.py tests/team/unit/test_notify_hook.py tests/team/unit/test_notify_settings.py tests/team/unit/test_notify_telegram.py tests/team/unit/test_notify_toast.py tests/team/unit/test_notify_watch.py tests/team/unit/test_notify_watchdog.py tests/team/unit/test_records.py tests/team/unit/test_run_notebooks.py tests/team/unit/test_run_notebooks_dead_kernel.py tests/team/unit/test_run_notebooks_kernel.py tests/team/unit/test_run_notebooks_options.py tests/team/unit/test_run_notebooks_passing.py tests/team/unit/test_run_notebooks_stderr.py tests/team/unit/test_run_notebooks_timeout.py tests/team/unit/test_team_times.py tests/tooling/unit/test_notebooks.py,yes
-aba4866955d00dacf,2026-12-05,move-team-records,devops-engineer,B-45,,,scripts/run_notebooks.py scripts/suite_times.py,yes
+aaba96f0b75fcf9c2,2026-12-05,separate-team-core,devops-engineer,B-138,,,,yes
+aac02abf0e6482370,2026-12-05,move-team-scripts,drafter,B-139,,,,yes
+ab1408972efa89240,2026-12-05,move-team-records,test-engineer,B-45,4.1,,,yes
+ab5b70aaf0bff3530,2026-12-05,split-test-sets,test-engineer,B-98,3.2,,,yes
+ab8d5649fc82254e5,2026-12-05,move-team-scripts,test-engineer,B-139,1.1,,,yes
+aba4866955d00dacf,2026-12-05,move-team-records,devops-engineer,B-45,,,,yes
 abc13316a00d16d08,2026-12-05,move-team-scripts,test-engineer,B-139,,,,yes
 abe3388844e27d98a,2026-12-05,move-team-core,drafter,B-45,,,,yes
 abe4621d5ee90340a,2026-12-05,split-test-sets,drafter,B-98,,,,yes
-ac2ca30fa4a3e09cd,2026-12-05,move-team-records,test-engineer,B-45,3.1,,tests/records/unit/test_team_profile.py tests/shared/unit/test_structure_map_shared.py tests/shared/unit/test_team_profile_shared.py tests/support/map_key_checks.py tests/support/profile_checks.py tests/tooling/unit/team/test_run_notebooks_options.py tests/tooling/unit/team/test_structure_keys.py tests/tooling/unit/test_agent_costs.py,yes
-ac56bc16c7f2d8981,2026-12-05,separate-team-core,drafter,B-121 B-133 B-138,,,openspec/changes/separate-team-core/acceptance.md,yes
+ac2ca30fa4a3e09cd,2026-12-05,move-team-records,test-engineer,B-45,3.1,,,yes
+ac56bc16c7f2d8981,2026-12-05,separate-team-core,drafter,B-121 B-133 B-138,,,,yes
 ac5b6abb2ab884e3b,2026-12-05,move-team-records,prompt-auditor,B-45,,F-01:minor F-02:minor F-03:minor,,yes
-ac669393d7523acd9,2026-12-05,move-team-records,drafter,B-45,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
-ac727edd7a078b18b,2026-12-05,separate-team-core,drafter,B-121 B-133 B-138,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
-ac7694cafa3ba0056,2026-12-05,move-team-scripts,test-engineer,B-139,2.1,F-01:minor,tests/shared/unit/test_claude_settings.py tests/shared/unit/test_coverage_gate.py tests/shared/unit/test_maker_lanes_shared.py tests/shared/unit/test_structure_map_shared.py tests/tooling/unit/test_guard_draft.py tests/tooling/unit/test_guard_makers.py tests/tooling/unit/test_run_gates.py,yes
-ac81fdc43bb6e3a33,2026-12-05,separate-team-core,devops-engineer,B-138,1.1,,scripts/flow.py scripts/flow_steps.py scripts/team_lib/repo_map.py,yes
+ac669393d7523acd9,2026-12-05,move-team-records,drafter,B-45,,,,yes
+ac727edd7a078b18b,2026-12-05,separate-team-core,drafter,B-121 B-133 B-138,,,,yes
+ac7694cafa3ba0056,2026-12-05,move-team-scripts,test-engineer,B-139,2.1,F-01:minor,,yes
+ac81fdc43bb6e3a33,2026-12-05,separate-team-core,devops-engineer,B-138,1.1,,,yes
 ac9e853c5a1829cdf,2026-12-05,move-team-records,solution-architect,B-45,,F-01:major F-02:major F-03:minor,,yes
-acb26a2f8886501a1,2026-12-05,split-test-sets,test-engineer,B-98,1.1,F-01:minor,tests/shared/unit/test_agent_costs_shared.py tests/shared/unit/test_flow_shared.py tests/shared/unit/test_kpi_records_shared.py tests/shared/unit/test_lane_ops_shared.py tests/shared/unit/test_maker_commands_shared.py tests/shared/unit/test_maker_lanes_shared.py tests/shared/unit/test_run_gates_shared.py tests/tooling/unit/team/test_kpi_records.py tests/tooling/unit/test_agent_costs.py tests/tooling/unit/test_flow.py tests/tooling/unit/test_lane_ops.py tests/tooling/unit/test_maker_commands.py tests/tooling/unit/test_maker_lanes.py tests/tooling/unit/test_run_gates.py,yes
+acb26a2f8886501a1,2026-12-05,split-test-sets,test-engineer,B-98,1.1,F-01:minor,,yes
 acbfb5cc8f78e8fbb,2026-12-05,split-test-sets,ux-reviewer,B-98,,,,yes
 ad352125bc48d7397,2026-12-05,separate-team-core,prompt-auditor,B-138 B-133,,F-01:major F-02:major F-03:minor F-04:minor,,yes
-adb7d583269935555,2026-12-05,split-test-sets,drafter,B-98,,,openspec/changes/split-test-sets/acceptance.md,yes
-ae41a4880756bc9cf,2026-12-05,move-team-records,drafter,B-45,,,openspec/changes/move-team-records/acceptance.md,yes
-ae62e898543c20f95,2026-12-05,separate-team-core,test-engineer,B-138,,,tests/shared/unit/test_lane_ops_shared.py tests/shared/unit/test_maker_lanes_shared.py tests/shared/unit/test_structure_map_shared.py tests/tooling/unit/team/test_repo_map.py,yes
-aeddefe98e0ecf0e6,2026-12-05,move-team-scripts,devops-engineer,B-139,1.3,F-01:major F-02:major F-03:major,pyproject.toml scripts/architecture_candidates.py scripts/core_path.py scripts/flow.py scripts/gate_sets.py scripts/lane_ops.py scripts/review_diff.py scripts/run_gates.py scripts/suite_times.py scripts/team/.keep scripts/team/agent_costs.py scripts/team/run_notebooks.py scripts/team/team_lib/records.py,yes
+adb7d583269935555,2026-12-05,split-test-sets,drafter,B-98,,,,yes
+ae41a4880756bc9cf,2026-12-05,move-team-records,drafter,B-45,,,,yes
+ae62e898543c20f95,2026-12-05,separate-team-core,test-engineer,B-138,,,,yes
+aeddefe98e0ecf0e6,2026-12-05,move-team-scripts,devops-engineer,B-139,1.3,F-01:major F-02:major F-03:major,,yes
 af0ad52677a2b9481,2026-12-05,move-team-records,prompt-auditor,B-45,,,,yes
-af2696dc398de0bba,2026-12-05,split-test-sets,test-engineer,B-98,,,tests/product/unit/test_clock_reads.py tests/records/unit/test_backlog.py tests/records/unit/test_qa_records.py tests/shared/unit/test_backlog_shared.py tests/shared/unit/test_fake_clock_shared.py tests/shared/unit/test_qa_files_shared.py tests/support/backlog_checks.py tests/support/qa_checks.py tests/tooling/unit/qa/test_fake_clock.py tests/tooling/unit/test_qa_files.py,yes
+af2696dc398de0bba,2026-12-05,split-test-sets,test-engineer,B-98,,,,yes
 af4cf06126337d698,2026-12-05,separate-team-core,prompt-auditor,B-138 B-133,,F-01:minor,,yes
 af71ed3cde44cbe30,2026-12-05,separate-team-core,general-purpose,B-138,,,,yes
-af81a03932fba0c86,2026-12-05,move-team-records,devops-engineer,B-45,4,,scripts/arch_lib/decisions.py scripts/architecture_candidates.py scripts/gate_sets.py,yes
-afceaf95d266be888,2026-12-05,move-team-scripts,test-engineer,B-139,3 4,,tests/shared/unit/test_arch_docs_shared.py tests/shared/unit/test_maker_lanes_shared.py tests/shared/unit/test_structure_map_shared.py tests/team/unit/test_agent_costs.py tests/team/unit/test_defect_log.py tests/team/unit/test_kinds.py tests/team/unit/test_notify_heartbeat.py tests/team/unit/test_notify_hook.py tests/team/unit/test_team_times.py tests/tooling/unit/team/test_suite_times.py tests/tooling/unit/test_architecture_candidates.py,yes
-affaccfcd63eb6429,2026-12-05,separate-team-core,qa-engineer,B-121 B-133 B-138,,,qa/LOG.md,yes
+af81a03932fba0c86,2026-12-05,move-team-records,devops-engineer,B-45,4,,,yes
+afceaf95d266be888,2026-12-05,move-team-scripts,test-engineer,B-139,3 4,,,yes
+affaccfcd63eb6429,2026-12-05,separate-team-core,qa-engineer,B-121 B-133 B-138,,,,yes
+a0120b4776f311e59,2026-12-07,publish-on-github,code-reviewer,B-113,,F-01:minor F-02:minor F-03:minor,,yes
+a2317caec6f4db552,2026-12-07,publish-on-github,test-engineer,B-113,2.2,,,yes
+a2db7ec4889e49a88,2026-12-07,adhoc,drafter,,,,,yes
+a4c0edfb06c481e6e,2026-12-07,publish-on-github,drafter,B-113,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
 a7b5b5ab56a182823,2026-12-07,adhoc,drafter,,,,,yes
-ab23b8d380738426a,2026-12-07,move-team-scripts,drafter,B-139,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
-ad649271d612da79f,2026-12-07,adhoc,drafter,,,,BACKLOG.md records/team/retro-log.md,yes
+a8bfca1bef9070feb,2026-12-07,publish-on-github,test-engineer,B-113,2.2,,,yes
+aa0a8f05aaf95c732,2026-12-07,publish-on-github,drafter,B-113,,,,yes
+aae933be5f41f3bf6,2026-12-07,publish-on-github,prompt-auditor,B-113,,F-01:major F-02:major F-03:minor F-04:minor,,yes
+ab23b8d380738426a,2026-12-07,move-team-scripts,drafter,B-139,,,,yes
+ab3a0182737e2084b,2026-12-07,publish-on-github,drafter,B-113,,,openspec/changes/publish-on-github/acceptance.md,yes
+ab45a0cb60912f23a,2026-12-07,publish-on-github,code-reviewer,B-113,,F-01:minor F-02:minor,,yes
+ac86b87e01063eca0,2026-12-07,publish-on-github,ux-reviewer,B-113,,F-01:minor F-02:minor,,yes
+ad649271d612da79f,2026-12-07,adhoc,drafter,,,,,yes

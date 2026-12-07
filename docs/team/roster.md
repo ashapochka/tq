@@ -193,4 +193,7 @@ warn-unread-transcripts:
   goes into close-spec-review-findings-2's design under "Interview". A question that arises
   later is handled as for the rest of wave 3 above.
 
-Push stays on request only.
+Approved by the user on 2026-12-07 (L-64):
+
+- After an acceptance (G2's "accept", a grooming plan, a review's decisions), push the
+  commits it asked for to the remote. Any other push stays on request only.

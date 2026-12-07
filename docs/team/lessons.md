@@ -560,7 +560,7 @@ Format, checked by `tests/records/unit/test_team_docs.py`:
 - kind: user-correction
 - status: applied
 - since: 2026-12-02, the whole-spec review after speed-up-qa
-- evidence: the user accepted the review's 8 findings as proposed, and the Lead recorded the decisions and B-119 but left them uncommitted and asked whether to commit, since the project instructions say to commit only on request outside the lifecycle's "accept"; the user said: "commit then groom (for the future, typically, my acceptance means also you should commit)"; to reproduce on a new project: when the user accepts a result the Lead asked them to decide (review decisions, a grooming's plan, a record), commit what that acceptance settles in the same turn; pushing still waits for the user; measure at R-08: questions of the form "should I commit?" after an acceptance (from the transcripts)
+- evidence: the user accepted the review's 8 findings as proposed, and the Lead recorded the decisions and B-119 but left them uncommitted and asked whether to commit, since the project instructions say to commit only on request outside the lifecycle's "accept"; the user said: "commit then groom (for the future, typically, my acceptance means also you should commit)"; to reproduce on a new project: when the user accepts a result the Lead asked them to decide (review decisions, a grooming's plan, a record), commit what that acceptance settles in the same turn; pushing waited for the user until L-64; measure at R-08: questions of the form "should I commit?" after an acceptance (from the transcripts)
 - applied in:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting a change: an acceptance is the request to commit)
   - core: `.claude/commands/spec-review.md` (step 5: commit when the user accepts the decisions)
@@ -622,3 +622,15 @@ Format, checked by `tests/records/unit/test_team_docs.py`:
 - applied in:
   - core: `.claude/skills/architecture-decisions/SKILL.md` (The record: a location a copy may lay out differently is read from its map key)
   - adapter: `docs/architecture/decisions/38-team-core-copy.md` (rule 5: the map's `run records` and `team folder` keys name the folders); on a new project: the decision that places the team's records names their map keys
+
+## L-64 The user's acceptance is also the request to push
+- kind: user-correction
+- status: applied
+- since: 2026-12-07, G2 of publish-on-github
+- evidence: the project went public on GitHub in publish-on-github (24e7191, the first push), and its G2 report asked whether to push the CLOSE commits, since L-57 made an acceptance the request to commit but left push for its own request; the user answered: "accept and push. in the future push by default when accepted"; to reproduce on a new project: once the repository has a remote, push after the commits an acceptance asks for; measure at R-10: an acceptance whose commits stayed unpushed at the end of its turn
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting a change: an acceptance is the request to commit and push)
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (CLOSE: push after step 6)
+  - adapter: `.claude/commands/spec-review.md` (step 5: commit and push when the user accepts the decisions); on a new project: the review command commits and pushes the decisions the user accepts
+  - adapter: `CLAUDE.md` (Workflow: after an acceptance, commit and push); on a new project: the project instructions say that an acceptance is also the request to push, once the repository has a remote
+  - core: `docs/team/roster.md` (Standing authorizations: push after an acceptance)
