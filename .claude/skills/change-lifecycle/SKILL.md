@@ -70,7 +70,14 @@ rule 7), or "Reinstalls: none" (the user's choice, 2026-11-29, L-46).
   they were asked to decide (G2's "accept", a grooming plan, a review's decisions), commit
   it in the same turn, then push the branch to its remote (`git push`; a repository with
   no remote skips the push); G1's "apply" starts the build and commits and pushes nothing.
-  Any other push waits for its own request.
+- A backlog or plan edit the user asks for is the request to commit and push it (L-65): when
+  you add or change a backlog item or the work plan (map: backlog, work plan) at the user's
+  request, a postponed point included (not a grooming's edits: its step 6 commits them on
+  "approve"), run the tests the map names as checking them (their `Checked by` tests), then
+  commit the backlog and the work plan alone in the same turn and push as above. While a
+  run guards them (a maker run; a QA pass between `qa-start` and `qa-end`), make the edit
+  and its commit right after that run's check (its fingerprint check, or `qa-end`), since
+  an edit would void it. Any other push waits for its own request.
 - Notices (ADR-29, L-58): tell the user when the team needs them, and watch the work they
   leave to it. Before you stop for the user (the PROPOSE interview's first question, the
   G1 brief, the G2 report, a grooming's plan brief, an escalation, a request to start the

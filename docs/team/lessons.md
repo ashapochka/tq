@@ -634,3 +634,13 @@ Format, checked by `tests/records/unit/test_team_docs.py`:
   - adapter: `.claude/commands/spec-review.md` (step 5: commit and push when the user accepts the decisions); on a new project: the review command commits and pushes the decisions the user accepts
   - adapter: `CLAUDE.md` (Workflow: after an acceptance, commit and push); on a new project: the project instructions say that an acceptance is also the request to push, once the repository has a remote
   - core: `docs/team/roster.md` (Standing authorizations: push after an acceptance)
+
+## L-65 A backlog or plan edit the user asks for is committed and pushed
+- kind: user-correction
+- status: applied
+- since: 2026-12-07, after publish-on-github's CLOSE
+- evidence: the user asked for a new backlog item (B-143, research best-of-breed skills). The Lead added it to the backlog and the plan, left both uncommitted because an added item is not an acceptance (L-64), and asked whether to commit and push. The user answered: "when you add or modify an item in the backlog and/or plan on my request, by default commit and push it". To reproduce on a new project: commit and push a requested backlog or plan edit in the same turn, those files alone. Measure at R-10: a requested backlog or plan edit left uncommitted at the end of its turn
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting a change: a backlog or plan edit the user asks for is committed and pushed)
+  - core: `docs/team/roster.md` (Standing authorizations: commit and push a requested backlog or plan edit)
+  - adapter: `CLAUDE.md` (Workflow, Backlog: a requested edit is committed and pushed); on a new project: the project instructions' backlog rule says a requested backlog or plan edit is committed and pushed in the same turn

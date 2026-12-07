@@ -196,4 +196,6 @@ warn-unread-transcripts:
 Approved by the user on 2026-12-07 (L-64):
 
 - After an acceptance (G2's "accept", a grooming plan, a review's decisions), push the
-  commits it asked for to the remote. Any other push stays on request only.
+  commits it asked for to the remote.
+- After adding or changing a backlog item or the work plan at the user's request, commit
+  those files and push (L-65). Any other push stays on request only.

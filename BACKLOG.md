@@ -64,6 +64,14 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the user chose "not now" for CI when the repository goes public; today the gates run only locally
 - added: 2026-12-07
 
+### B-143 Research best-of-breed skills and propose which to add or modify in the team
+- kind: tooling
+- trigger: the next grooming places it, or the user's request, whichever comes first
+- estimate: medium, $10-20, 45-90 min; two research areas for the `stack-evaluator` (opus / high), one run each and started together. The first covers skills that create, review, manage and improve skills. The second covers skills for the tasks the Lead and the agents do: specs, test-first, code and architecture review, QA, CLI UX, estimation, retros and drafting. Each run returns a sourced table of candidates, not an ADR. A `drafter` run compares the candidates with the project's 20 skills, 5 commands and 11 agents. The Lead then writes the summary and the proposal for the user. Comparables: choose-notification-channel ($4.68, one question) and decide-engine-level-2 ($7.87); this item has two areas and about 36 files to compare
+- origin: the user, 2026-12-07, after publish-on-github's CLOSE
+- why: the user wants the team skills' quality raised from outside evidence. The research finds best-of-breed skills: they follow the skill standard and its best practices, are useful and relevant to this team's work, and are well defined, preferably recommended by the leading practitioners and vendors (Anthropic first). The Lead compares them with what the project already has, summarizes the comparison for the user and proposes which skills to add or modify. The proposal is the user's to decide; any adoption is a later change. A skill edit gets the prompt audit as usual (ADR-30 rule 4)
+- added: 2026-12-07
+
 ### B-115 Answer the team from the phone: replies to a notice reach the Lead
 - kind: tooling
 - trigger: parked at the grooming plan of 2026-12-03: the user's request

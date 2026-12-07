@@ -122,6 +122,7 @@ Three small tooling fixes, each in the light lane (`change-lifecycle`): B-140's 
 ## Not yet placed
 
 - B-142 Run the gates on GitHub Actions (small, $5-12, 20-40 min; added 2026-12-07 at publish-on-github's PROPOSE; trigger: the user's request or the first outside pull request)
+- B-143 Research best-of-breed skills and propose which to add or modify in the team (medium, $10-20, 45-90 min; added 2026-12-07 after publish-on-github's CLOSE; trigger: the next grooming, or the user's request)
 
 ## Changes to this plan
 

@@ -50,7 +50,8 @@ failed on a fresh checkout. Report test results with exact counts.
   changes, when 3 items wait unplaced, or on request; it ends with a plan the user approves.
 - Backlog: when the user postpones something ("later", "not now"), add it to
   `BACKLOG.md` with a trigger and an estimate (size, cost, time; L-39) before the turn
-  ends and report its ID. Every planned change in `PLAN.md` carries an estimate too. Check it when
+  ends and report its ID. A backlog or plan edit made at the user's request is committed
+  and pushed (L-65; `change-lifecycle`, Starting a change). Every planned change in `PLAN.md` carries an estimate too. Check it when
   proposing a change.
 - QA: run `/qa` after each feature, defect fix or refactoring and before archive. Fix open
   crash defects (`qa/DEFECTS.md`) first: failing automated test, then the fix, then QA verifies.
