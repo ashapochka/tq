@@ -40,14 +40,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: `@advance N` only moves forward from the real time, so the QA engineer could not pin `today` refused at exactly 09:00, `midnight` read at 08:00, or `watch --once` at exactly a due time on the installed command; those rules are covered by the behavior tests only
 - added: 2026-12-04
 
-### B-139 Move the clean-core team scripts to scripts/team/
-- kind: tooling
-- trigger: the change move-team-scripts (wave 8, split from move-team-core at its PROPOSE, 2026-12-05)
-- estimate: large, $24-44, 65-130 min; raised at move-team-records' CLOSE for the three carried points
-- origin: move-team-core, PROPOSE interview, 2026-12-05
-- why: the user's choice of the clean core (team_lib, the notifier with notify_lib, agent_costs, agent_args, agent_kpis, run_notebooks, team_charts, review_notebook) and the split; the inventory's figures (4,674 lines of clean core; imports by flat module name through `pythonpath = ["tests", "scripts"]`, so a moved script loses its imports unless the path changes); the mixed scripts (guards, lane fingerprint, flow tasks, run_gates, review_diff, suite_times) stay in `scripts/` until a later change makes them read the map; carried from move-team-records: `scripts/arch_lib/decisions.py` now imports `team_lib`, so the move takes that import along; the guard scripts still write their roots (ADR-38 rule 5, kept equal to the map by a test): decide whether they read the map; `agent_args.hidden_paths()` still writes `qa/DEFECTS.md` and `PLAN.md`: read them from map keys (`PLAN.md` has none yet) (code review F-05)
-- added: 2026-12-05
-
 ### B-140 Keep tests from writing the real run records
 - kind: tooling
 - trigger: the next change that touches a script writing a run record, or the next retro, whichever comes first
@@ -105,6 +97,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-04
 
 ## Done
+
+### B-139 Move the clean-core team scripts to scripts/team/
+- kind: tooling
+- trigger: the change move-team-scripts (wave 8, split from move-team-core at its PROPOSE, 2026-12-05)
+- estimate: large, $24-44, 65-130 min; raised at move-team-records' CLOSE for the three carried points
+- origin: move-team-core, PROPOSE interview, 2026-12-05
+- why: the user's choice of the clean core (team_lib, the notifier with notify_lib, agent_costs, agent_args, agent_kpis, run_notebooks, team_charts, review_notebook) and the split; the inventory's figures (4,674 lines of clean core; imports by flat module name through `pythonpath = ["tests", "scripts"]`, so a moved script loses its imports unless the path changes); the mixed scripts (guards, lane fingerprint, flow tasks, run_gates, review_diff, suite_times) stay in `scripts/` until a later change makes them read the map; carried from move-team-records: `scripts/arch_lib/decisions.py` now imports `team_lib`, so the move takes that import along; the guard scripts still write their roots (ADR-38 rule 5, kept equal to the map by a test): decide whether they read the map; `agent_args.hidden_paths()` still writes `qa/DEFECTS.md` and `PLAN.md`: read them from map keys (`PLAN.md` has none yet) (code review F-05)
+- added: 2026-12-05
+- closed: change 2026-12-07-move-team-scripts
+- commits: 080cfcef976500a1916d2b0fbb7b3762cb71b647
+- date: 2026-12-07
 
 ### B-45 Move the team records and the core team scripts apart from this project's files, with what a copy carries
 - kind: decision
