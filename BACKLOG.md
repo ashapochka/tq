@@ -89,6 +89,22 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the fast lane fixes defects and `build-and-environment` covers environment trouble, but nothing covers finding a code defect's root cause (reproduce, narrow, hypothesis, confirm); superpowers publishes a systematic-debugging skill (MIT); research-team-skills did not survey this task, so research it before adopting anything
 - added: 2026-12-07
 
+### B-134 The QA runner sets the clock to an exact instant
+- kind: tooling
+- trigger: the change qa-exact-clock (wave 13 of the grooming plan of 2026-12-07)
+- estimate: small, $4-8, 20-40 min; an absolute clock directive (for example `@clock 2026-11-24 09:00`) beside `@advance N` in the fake-clock shim and `qa/README.md`, with its runner tests; a devops-engineer fix like speed-up-qa's shim (ADR-28)
+- origin: close-spec-review-findings-2, VERIFY (QA run R-46, observation 1, medium), 2026-12-04
+- why: `@advance N` only moves forward from the real time, so the QA engineer could not pin `today` refused at exactly 09:00, `midnight` read at 08:00, or `watch --once` at exactly a due time on the installed command; those rules are covered by the behavior tests only
+- added: 2026-12-04
+
+### B-156 Add a performance review of every agent and skill, with a performance reviewer agent
+- kind: tooling
+- trigger: the change add-performance-review (wave 13 of the grooming plan of 2026-12-07)
+- estimate: large, $25-50, 90-180 min; a new checker agent (`performance-reviewer`) and its skill, a self-evaluation brief every agent answers, the review record and its test, the cycle in the process skill, each written evals first with skill-authoring; comparables add-team-kpis and lessons-into-skills, raised for a new agent and a new ritual. Each review cycle then costs its own runs (one reviewer and one self-evaluation per agent and for the Lead), to be measured at the first cycle
+- origin: add-skill-authoring-skill, VERIFY, the user's request, 2026-12-07
+- why: the agents and skills must improve in cycles from evidence of how they perform: their gaps, strong and weak sides. A new `performance-reviewer` agent reviews every agent, the Lead included, and every skill systematically, about every 10 changes per agent. Each review has two sides: the reviewer evaluates the agent and its skills from the records, and the agent evaluates its own performance and its skills; the two evaluations are then compared and judged. Both rest on objective evidence over the period: the run and cost records, the mistakes and escapes, the findings against its work, the gaps found. The result is proposed changes: to the agent's definition or its skills, a new skill, or the scripts it runs. It is tied to the team's KPIs (`docs/team/kpis.md`): an agent may own some KPIs, and its review weighs how those KPIs moved over its period (the user, restating the request the same day). Open at PROPOSE: which agent owns which KPI, and whether new per-agent KPIs are needed; how it relates to the retro (`team-retro` already reviews each agent's runs, findings and escapes every 8 archives) and to B-151 (skill costs at the retro); who judges the two evaluations (the Lead, or a third run); how the Lead, which is the main session, is reviewed and answers; the period per agent when agents run at different rates; the reviewer's tier
+- added: 2026-12-07
+
 ### B-115 Answer the team from the phone: replies to a notice reach the Lead
 - kind: tooling
 - trigger: parked at the grooming plan of 2026-12-03: the user's request
@@ -137,25 +153,9 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the user chose "not now" for CI when the repository goes public; today the gates run only locally
 - added: 2026-12-07
 
-### B-134 The QA runner sets the clock to an exact instant
-- kind: tooling
-- trigger: the next grooming; its comes-back condition fired in close-spec-review-findings-3 (the scenario "Time of day equal to now" turns on an exact local time, and QA run R-52 could not pin it because the runner cannot set the clock to an exact instant); parked at the grooming of 2026-12-04 after move-tests-into-areas (L-49)
-- estimate: small, $4-8, 20-40 min; an absolute clock directive (for example `@clock 2026-11-24 09:00`) beside `@advance N` in the fake-clock shim and `qa/README.md`, with its runner tests; a devops-engineer fix like speed-up-qa's shim (ADR-28)
-- origin: close-spec-review-findings-2, VERIFY (QA run R-46, observation 1, medium), 2026-12-04
-- why: `@advance N` only moves forward from the real time, so the QA engineer could not pin `today` refused at exactly 09:00, `midnight` read at 08:00, or `watch --once` at exactly a due time on the installed command; those rules are covered by the behavior tests only
-- added: 2026-12-04
-
-### B-156 Add a performance review of every agent and skill, with a performance reviewer agent
-- kind: tooling
-- trigger: the next grooming (the user asked for it during add-skill-authoring-skill's VERIFY, 2026-12-07, without a place in the plan)
-- estimate: large, $25-50, 90-180 min; a new checker agent (`performance-reviewer`) and its skill, a self-evaluation brief every agent answers, the review record and its test, the cycle in the process skill, each written evals first with skill-authoring; comparables add-team-kpis and lessons-into-skills, raised for a new agent and a new ritual. Each review cycle then costs its own runs (one reviewer and one self-evaluation per agent and for the Lead), to be measured at the first cycle
-- origin: add-skill-authoring-skill, VERIFY, the user's request, 2026-12-07
-- why: the agents and skills must improve in cycles from evidence of how they perform: their gaps, strong and weak sides. A new `performance-reviewer` agent reviews every agent, the Lead included, and every skill systematically, about every 10 changes per agent. Each review has two sides: the reviewer evaluates the agent and its skills from the records, and the agent evaluates its own performance and its skills; the two evaluations are then compared and judged. Both rest on objective evidence over the period: the run and cost records, the mistakes and escapes, the findings against its work, the gaps found. The result is proposed changes: to the agent's definition or its skills, a new skill, or the scripts it runs. It is tied to the team's KPIs (`docs/team/kpis.md`): an agent may own some KPIs, and its review weighs how those KPIs moved over its period (the user, restating the request the same day). Open at PROPOSE: which agent owns which KPI, and whether new per-agent KPIs are needed; how it relates to the retro (`team-retro` already reviews each agent's runs, findings and escapes every 8 archives) and to B-151 (skill costs at the retro); who judges the two evaluations (the Lead, or a third run); how the Lead, which is the main session, is reviewed and answers; the period per agent when agents run at different rates; the reviewer's tier
-- added: 2026-12-07
-
 ### B-157 Decide which checks travel with the core
 - kind: tooling
-- trigger: the adopting project's first gate run, or a second project adopts the core, whichever comes first
+- trigger: the adopting project's first gate run, or a second project adopts the core, whichever comes first; parked at the grooming of 2026-12-07 (L-49)
 - estimate: small, $4-8, 20-40 min; decide which of the map, profile and project-term checks move into the core's tests and port them
 - origin: add-team-adoption-skill, PROPOSE, the architect's decision draft F-03 and ADR-41 "Deferred", 2026-12-07
 - why: the map, profile and project-term checks live in `tests/shared/` and `tests/support/`, which do not travel, so a copy runs without them (RK-46, ADR-39 rule 10's first item); the team-adoption skill gives defaults for the first copy, and this item makes them a decision
@@ -163,7 +163,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-158 Prune target files an earlier copy left
 - kind: tooling
-- trigger: a re-copy leaves a removed core file behind in a target project
+- trigger: a re-copy leaves a removed core file behind in a target project; parked at the grooming of 2026-12-07 (L-49)
 - estimate: small, $2-5, 10-20 min; a listing or an option in the copy command, with its tests
 - origin: add-team-adoption-skill, PROPOSE, the architect's decision draft F-03 and ADR-41 "Deferred", 2026-12-07
 - why: the copy command never deletes a target file it does not write (ADR-41 rule 4), so a core file removed from the source stays in a project that copied it earlier

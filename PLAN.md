@@ -1,14 +1,14 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-07, at add-team-adoption-skill's CLOSE.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-07, at the grooming after add-team-adoption-skill's CLOSE.
 
 ## At a glance
 
 - **In progress:** nothing. **Next:** split-change-lifecycle (wave 12).
-- **To do:** 5 changes, $29-62 and 130-260 minutes from G1 to G2, PROPOSE not included.
+- **To do:** 7 changes, $58-120 and 240-480 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 6 items (B-115, B-116, B-120, B-129, B-132, B-142), each until its own condition (see Parked). **Not yet placed:** B-134, B-156, B-157, B-158.
+- **Parked:** 8 items (B-115, B-116, B-120, B-129, B-132, B-142, B-157, B-158), each until its own condition (see Parked). **Not yet placed:** none.
 - **Watch:** the Lead's share has a target, at most 50% (64% at R-09, from 68% in the window before; B-141 measures it by phase for B-129's check at R-10). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
@@ -53,6 +53,15 @@ The user set this order at research-team-skills' G2: the two new skills first (w
 | 54 | tune-team-skills | B-150, B-151, B-152 | planned | small | 5-12 | 25-50 | Three small skill edits: no replacing internals in tests, skill costs at the retro, SFDPOT in QA |
 | 55 | research-debugging-skill | B-153 | planned | small | 4-8 | 15-30 | A sourced look at debugging skills, ending in a proposal |
 
+## Wave 13: the QA clock and the performance review
+
+Placed at the grooming of 2026-12-07: the QA clock first (product time rules), then the performance review, which reads the evidence wave 12's calibrate-estimates and tune-team-skills add.
+
+| # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|
+| 56 | qa-exact-clock | B-134 | planned | small | 4-8 | 20-40 | The QA runner sets the clock to an exact instant, so QA can pin the product's time-of-day rules |
+| 57 | add-performance-review | B-156 | planned | large | 25-50 | 90-180 | A performance reviewer agent reviews every agent, the Lead and every skill about every 10 changes, with each agent's self-evaluation, tied to the KPIs |
+
 ## Parked
 
 | Item | What it is | Comes back when |
@@ -63,17 +72,18 @@ The user set this order at research-team-skills' G2: the two new skills first (w
 | B-129 | Re-spike and adopt level 2 of the workflow engine (ADR-35) | a retro after R-09 shows the lead share above 50% with 6 or fewer BUILD calls per maker task group (ADR-35 rule 4 a); then it runs the re-spike |
 | B-132 | Move the pipe, time-zone and configuration-file rules out of failure-reporting | a change adds a requirement to the failure-reporting spec, or the user asks |
 | B-142 | Run the gates on GitHub Actions | the user asks, or the first outside pull request arrives |
+| B-157 | Decide which checks travel with the core | an adopting project's first gate run, or a second project adopts the core |
+| B-158 | Prune target files an earlier copy left | a re-copy leaves a removed core file behind in a target project |
 
 ## Not yet placed
 
-- B-134 The QA runner sets the clock to an exact instant: unparked at close-spec-review-findings-3's CLOSE, its condition fired (QA could not pin "Time of day equal to now"); waits for the next grooming.
-- B-156 A performance review of every agent and skill, with a performance reviewer agent, tied to the KPIs: added by the user during add-skill-authoring-skill's VERIFY, without a place; waits for the next grooming.
-- B-157 Decide which checks travel with the core (the map, profile and project-term checks a copy lacks, RK-46): added at add-team-adoption-skill's PROPOSE; waits for the next grooming.
-- B-158 Prune target files an earlier copy left: added at add-team-adoption-skill's PROPOSE; waits for the next grooming.
+None.
 
 ## Changes to this plan
 
 Older entries are in the git history of this file.
+
+- 2026-12-07, grooming after add-team-adoption-skill: wave 13 added (qa-exact-clock, B-134; add-performance-review, B-156); B-157 and B-158 parked until their own triggers; nothing dropped or merged; the user approved the Lead's order (B-156 after wave 12, B-134 before it).
 
 - 2026-12-07, CLOSE of add-team-adoption-skill: done (40853f7, $28.61, 45 min, inside its cost estimate of $25-50 and under its 110-220 min); split-change-lifecycle next; no new backlog item; a grooming is due (4 items wait unplaced).
 
