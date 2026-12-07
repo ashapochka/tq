@@ -2,12 +2,12 @@
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
 detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-07,
-at the grooming after retro R-09.
+at publish-on-github's PROPOSE.
 
 ## At a glance
 
-- **Next:** publish-on-github (wave 8).
-- **To do:** 4 changes, $18-40 and 90-180 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** publish-on-github (wave 8).
+- **To do:** 4 changes, $20-42 and 100-210 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 6 items (B-115, B-116, B-120, B-129, B-132, B-134), each until its own condition (see Parked).
 - **Watch:** the Lead's share has a target, at most 50% (64% at R-09, from 68% in the window before; B-141 measures it by phase for B-129's check at R-10). The
@@ -96,7 +96,7 @@ repository is published after the core is separated, so the published tree shows
 | 35 | separate-team-core | B-121, B-133, B-138 | done (2026-12-05, 51cd43e) | large | 24-44 | 60-120 | The reusable team core as a quality driver (QS-15, B-121), `STRUCTURE.md` as the one map that carries the named keys the agents read, with one reader and the profile's Paths gone (B-138, ADR-37), and the spec-review report names with a suffix no change name can end in (B-133) |
 | 42 | move-team-records | B-45 | done (2026-12-05, 33a24d2) | large | 20-38 | 50-110 | The run records to `records/team/`, both folders read from the map's keys (the user's choice at G2); a `team core` key and QS-15's check over the core files with the stricter literal-path rule; ADR-38 on what a copy carries |
 | 43 | move-team-scripts | B-139 | done (2026-12-07, 080cfce) | large | 34-60 | 90-180 | The clean-core scripts and their tests to `scripts/team/` and `tests/team/` (both `team core`), a second import root with one bootstrap, the core cut from the adapter (defect parser, command kinds from the profile, locations from map keys), and QS-15's checks over the code (ADR-39); carries B-139's three points from move-team-records |
-| 36 | publish-on-github | B-113 | next | medium | 8-18 | 30-60 | A pre-publication check, the repository on GitHub (each outward step on the user's go-ahead), and the folder renamed to `tq` with the session folder moved |
+| 36 | publish-on-github | B-113 | in progress (2026-12-07) | medium | 10-20 | 40-90 | A pre-publication check, the repository on GitHub (each outward step on the user's go-ahead), and the folder renamed to `tq` with the session folder moved |
 
 ## Wave 9: light lane
 
@@ -121,12 +121,14 @@ Three small tooling fixes, each in the light lane (`change-lifecycle`): B-140's 
 
 ## Not yet placed
 
-None.
+- B-142 Run the gates on GitHub Actions (small, $5-12, 20-40 min; added 2026-12-07 at publish-on-github's PROPOSE; trigger: the user's request or the first outside pull request)
 
 ## Changes to this plan
 
 The latest first. Earlier entries, from 2026-11-27 on, are in the versions of this file at
 commits d68597a, 76bd701 and 3a4335d (`git show 3a4335d:PLAN.md`).
+
+- 2026-12-07, PROPOSE of publish-on-github: in progress; estimate raised to $10-20, 40-90 min (two sessions, the clean-clone gate run, the user's rename in between); B-142 (CI on GitHub Actions, the user's "not now") added, not yet placed.
 
 - 2026-12-07, grooming after retro R-09 (the user approved): B-140, B-137 and B-141 placed as light-lane wave 9 (rows 44 to 46) after publish-on-github, which stays next; the user accepted the kernel tests' growth of about 5 s (14.8 s at R-08, about 20 s on rerun; ADR-33, RK-29), rechecked at R-10; the UX reviewer stays on opus / medium (the user: the down step would put it below opus); nothing dropped, merged or parked.
 

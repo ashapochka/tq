@@ -56,6 +56,14 @@ items: which change each one goes to, in what order, and which are parked.
 - why: at R-09 the Lead's share was 64% (target at most 50%) and nothing shows which phase of a change (PROPOSE, BUILD, VERIFY, G2, CLOSE, rituals) holds the Lead's calls, so neither the retro nor B-129's comeback (ADR-35 rule 4 a, checked at R-10) can tell where to cut; and the gathering drafter could not sum the test times record by layer or the kernel tests (its lane runs no python or awk), so the Lead did; `suite_times.py tests` prints the sum by layer and the kernel tests' sum (map: kernel tests) after it writes the record, and `measures` gives the Lead's calls and cost per phase per change, from the lifecycle's notices or the gate times in the session
 - added: 2026-12-07
 
+### B-142 Run the gates on GitHub Actions
+- kind: tooling
+- trigger: the user's request, or the first outside contribution (pull request) to the public repository, whichever comes first
+- estimate: small, $5-12, 20-40 min; a workflow that installs uv and the openspec CLI (npm) and runs the gate command on push and pull request; the notebook kernel tests may need jupyter in CI
+- origin: the user, 2026-12-07, at publish-on-github's PROPOSE interview
+- why: the user chose "not now" for CI when the repository goes public; today the gates run only locally
+- added: 2026-12-07
+
 ### B-113 Rename the project folder to `tq` and publish the repository on GitHub
 - kind: tooling
 - trigger: the change publish-on-github (wave 8 of the grooming plan of 2026-12-03), or the user's request to publish, whichever comes first

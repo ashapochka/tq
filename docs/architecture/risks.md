@@ -456,3 +456,14 @@ says `without a commit` in its mitigation and needs no commits line.
 - owner: Lead
 - review: at each retro's harvest, and when a profile's Scripts section changes
 - links: QS-09, QS-15, ADR-39, B-139
+
+## RK-41 A later commit publishes a secret or real task data
+- status: open
+- likelihood: low
+- impact: high
+- since: 2026-12-07, publish-on-github
+- statement: If a commit adds a secret or real task data while the repository is public on GitHub, then the next push publishes it beyond recall for the user.
+- mitigation: reduce: `.gitignore` covers the data files (`*.db`), `.env` and the local settings; the notifier secret lives outside the repository (ADR-27, RK-21); `tests/shared/unit/test_no_secrets.py` fails on a tracked file holding a Telegram bot token, a GitHub token, an Anthropic or OpenAI-style key, an AWS access key, a private key or a healthchecks.io ping URL (publish-on-github's D1 patterns); the code reviewer's security check reads each change's and each light-lane fix's diff, while the Lead's direct commits (rituals, records) rely on that test; every push waits for the user's request
+- owner: Lead
+- review: when a change adds a configuration, credential or data file, or the notifier's secret home changes
+- links: ADR-27, B-113

@@ -7,6 +7,15 @@ Keep that location on the Linux filesystem, not under `/mnt` (where WSL mounts W
 drives, such as `/mnt/c`), directly or through a symbolic link: the Windows mounts have
 weaker file locking and `tq` refuses to use them. `tq` needs Python 3.11 or newer.
 
+Install with [uv](https://docs.astral.sh/uv/), from GitHub:
+
+```
+uv tool install git+https://github.com/ashapochka/tq
+```
+
+or from a checkout with `uv tool install .`. `tq --version` then prints the installed
+version; run the same install command with `--reinstall` to update.
+
 The version, the names and a few tuning values (the default due time, the wait for a
 busy database, the most task IDs one command takes, how often `tq watch` checks, the
 shorter wait of its check for a busy database, and how long `--toast` waits for a
@@ -273,8 +282,14 @@ right, check the folders above it (such as `~/.local/share`).
 
 **Configuration file.** If the configuration file installed with `tq` is missing or
 damaged, every command stops with one line such as `tq: cannot use the configuration file
-…/config.toml: it does not exist. Reinstall tq.` and exit status 1. From a checkout,
-reinstall with `uv tool install --reinstall .`.
+…/config.toml: it does not exist. Reinstall tq.` and exit status 1. Reinstall with the
+command you installed with, plus `--reinstall`: from GitHub,
+
+```
+uv tool install --reinstall git+https://github.com/ashapochka/tq
+```
+
+or `uv tool install --reinstall .` from a checkout.
 
 ## Development
 
@@ -422,3 +437,7 @@ plain functions (`parse_due`, `validate_title`).
 
 Design guardrails (no premature abstraction, size limits, docstring format) are
 in `.claude/rules/architecture.md`.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

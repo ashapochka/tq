@@ -319,6 +319,7 @@ roles are agents listed in `docs/team/roster.md`.
 ## Configuration
 
 - `.gitignore`: what git ignores.
+- `LICENSE`: the MIT license text.
 
 Not tracked and not described: .venv (the uv environment), the caches (.mypy_cache, .pytest_cache,
 .ruff_cache, `__pycache__`), .coverage, .codegraph (a local code-index tool's folder, ignored
