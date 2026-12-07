@@ -67,7 +67,7 @@ The user set this order at research-team-skills' G2: the two new skills first (w
 ## Not yet placed
 
 - B-134 The QA runner sets the clock to an exact instant: unparked at close-spec-review-findings-3's CLOSE, its condition fired (QA could not pin "Time of day equal to now"); waits for the next grooming.
-- B-156 A performance review of every agent and skill, with a performance reviewer agent: added by the user during add-skill-authoring-skill's VERIFY, without a place; waits for the next grooming.
+- B-156 A performance review of every agent and skill, with a performance reviewer agent, tied to the KPIs: added by the user during add-skill-authoring-skill's VERIFY, without a place; waits for the next grooming.
 
 ## Changes to this plan
 
