@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-144 Add a skill for writing skills, agents and commands
-- kind: tooling
-- trigger: the change add-skill-authoring-skill (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
-- estimate: medium, $8-16, 30-60 min; one new skill with its test and prompt audit, comparable to add-architecture-method-skills ($15.49) and lessons-into-skills ($13.87) at the low end
-- origin: research-team-skills, G2, the user's choice, 2026-12-07
-- why: the team improves itself by editing skills and agents (ADR-30) but no skill tells the writer how; `prompt-audit` only checks an edit afterwards. The skill holds the standard's rules (name, a description saying what and when, under 500 lines, references one level deep), the evals-first method (old against new on a few real prompts) and the same rules for agent and command files; adapted from Anthropic's skill-creator (Apache-2.0) and plugin-dev (MIT); it travels with the team core. The user's top priority
-- added: 2026-12-07
-
 ### B-155 Add a subject matter expert agent for the product's domain
 - kind: tooling
 - trigger: the change add-subject-matter-expert (wave 12 of the plan of 2026-12-07, row 49, right after add-skill-authoring-skill; set by the user during add-skill-authoring-skill's PROPOSE)
@@ -178,6 +170,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-07
 
 ## Done
+
+### B-144 Add a skill for writing skills, agents and commands
+- kind: tooling
+- trigger: the change add-skill-authoring-skill (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
+- estimate: medium, $8-16, 30-60 min; one new skill with its test and prompt audit, comparable to add-architecture-method-skills ($15.49) and lessons-into-skills ($13.87) at the low end
+- origin: research-team-skills, G2, the user's choice, 2026-12-07
+- why: the team improves itself by editing skills and agents (ADR-30) but no skill tells the writer how; `prompt-audit` only checks an edit afterwards. The skill holds the standard's rules (name, a description saying what and when, under 500 lines, references one level deep), the evals-first method (old against new on a few real prompts) and the same rules for agent and command files; adapted from Anthropic's skill-creator (Apache-2.0) and plugin-dev (MIT); it travels with the team core. The user's top priority
+- added: 2026-12-07
+- closed: change add-skill-authoring-skill
+- commits: 95de7420ebdc32022e29abe22b708733a67153d2
+- date: 2026-12-07
 
 ### B-154 Close the findings of the whole-spec review of 2026-12-07
 - kind: spec

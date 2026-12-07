@@ -811,21 +811,29 @@ af81a03932fba0c86,2026-12-05,move-team-records,devops-engineer,B-45,4,,,yes
 afceaf95d266be888,2026-12-05,move-team-scripts,test-engineer,B-139,3 4,,,yes
 affaccfcd63eb6429,2026-12-05,separate-team-core,qa-engineer,B-121 B-133 B-138,,,,yes
 a0120b4776f311e59,2026-12-07,publish-on-github,code-reviewer,B-113,,F-01:minor F-02:minor F-03:minor,,yes
+a015b235783336423,2026-12-07,add-skill-authoring-skill,qa-engineer,B-144,,,qa/LOG.md,yes
 a05378ba03a658a66,2026-12-07,adhoc,prompt-auditor,,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
 a07543f88a69c4ead,2026-12-07,print-retro-figures,code-reviewer,B-141,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor,,yes
 a094a3a09f5abe2ae,2026-12-07,close-spec-review-findings-3,qa-engineer,B-154,,,qa/LOG.md qa/scenarios/72-close-spec-review-findings-3.md qa/scratch/r52-explore-a.md qa/scratch/r52-explore-b.md qa/scratch/r52-explore-c.md qa/scratch/r52-explore-d.md qa/scratch/r52-explore-e.md qa/scratch/r52-explore-f.md,yes
 a10461a16cc94c278,2026-12-07,adhoc,drafter,B-140 B-137 B-141,,,BACKLOG.md PLAN.md,yes
 a110443f0aa6b4269,2026-12-07,close-spec-review-findings-3,test-engineer,B-154,1.1,,tests/product/features/program_help.feature tests/product/features/task_capture.feature tests/support/steps_capture.py tests/support/steps_command_line.py,yes
 a11be73628e7d1d02,2026-12-07,close-spec-review-findings-3,drafter,B-154,,,openspec/changes/close-spec-review-findings-3/design.md openspec/changes/close-spec-review-findings-3/proposal.md openspec/changes/close-spec-review-findings-3/specs/due-expressions/spec.md openspec/changes/close-spec-review-findings-3/specs/failure-reporting/spec.md openspec/changes/close-spec-review-findings-3/specs/program-help/spec.md openspec/changes/close-spec-review-findings-3/specs/task-capture/spec.md openspec/changes/close-spec-review-findings-3/specs/task-reminders/spec.md openspec/changes/close-spec-review-findings-3/specs/task-show/spec.md openspec/changes/close-spec-review-findings-3/specs/task-storage/spec.md openspec/changes/close-spec-review-findings-3/tasks.md,yes
+a1584291d800e6f54,2026-12-07,add-skill-authoring-skill,general-purpose,B-144,,,,yes
 a17463c439470f28c,2026-12-07,print-retro-figures,devops-engineer,B-141,,,scripts/suite_times.py scripts/team/agent_costs.py scripts/team/team_lib/harvest.py scripts/team/team_lib/lead_measures.py scripts/team/team_lib/lead_phases.py,yes
 a1a4d7c035e11726a,2026-12-07,print-retro-figures,general-purpose,,,,,missing
 a20af291d666060d2,2026-12-07,research-team-skills,drafter,B-143,,,openspec/changes/research-team-skills/design.md openspec/changes/research-team-skills/proposal.md openspec/changes/research-team-skills/tasks.md,yes
+a20cbb3e4ca2a507e,2026-12-07,add-skill-authoring-skill,general-purpose,B-144,,,,yes
 a2317caec6f4db552,2026-12-07,publish-on-github,test-engineer,B-113,2.2,,,yes
+a25cce0728188b4e8,2026-12-07,add-skill-authoring-skill,general-purpose,B-144,,,,yes
 a283038c40430978a,2026-12-07,keep-tests-off-real-records,code-reviewer,B-140,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 a2db7ec4889e49a88,2026-12-07,adhoc,drafter,,,,,yes
 a33b63aedfc96da73,2026-12-07,adhoc,spec-reviewer,,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor,,yes
 a3623beb062c0c83c,2026-12-07,fix-kernel-test-timeouts,general-purpose,,,,,missing
+a36ed202c7d096792,2026-12-07,add-skill-authoring-skill,prompt-auditor,B-144,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
 a39ab3770326fa86a,2026-12-07,fix-kernel-test-timeouts,code-reviewer,B-137,,,,yes
+a39bc6e5083898434,2026-12-07,add-skill-authoring-skill,general-purpose,B-144,,,,yes
+a3abaf27e9874b077,2026-12-07,add-skill-authoring-skill,general-purpose,B-144,,,,yes
+a3b82ac40fb198fda,2026-12-07,add-skill-authoring-skill,drafter,B-144,,,openspec/changes/add-skill-authoring-skill/design.md openspec/changes/add-skill-authoring-skill/proposal.md openspec/changes/add-skill-authoring-skill/tasks.md,yes
 a42981d47a7a3d0f5,2026-12-07,adhoc,drafter,,,,BACKLOG.md PLAN.md,yes
 a45349167dca359de,2026-12-07,research-team-skills,drafter,B-143,,,openspec/changes/research-team-skills/research.md,yes
 a4575c6299aeec1fe,2026-12-07,research-team-skills,code-reviewer,B-143,,F-01:major F-02:minor F-03:minor,,yes
@@ -836,14 +844,19 @@ a4ec2dd60be288429,2026-12-07,keep-tests-off-real-records,test-engineer,B-140,,,t
 a539303de4b0f3b62,2026-12-07,print-retro-figures,devops-engineer,B-141,,,scripts/team/team_lib/lead_phases.py,yes
 a558db551c7db042c,2026-12-07,close-spec-review-findings-3,spec-reviewer,B-154,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,,yes
 a57855e8dd837c412,2026-12-07,close-spec-review-findings-3,code-reviewer,B-154,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
+a5ecd44ac5fee7ec5,2026-12-07,add-skill-authoring-skill,drafter,B-144,,,openspec/changes/add-skill-authoring-skill/acceptance.md,yes
 a60f551132b01f4ba,2026-12-07,close-spec-review-findings-3,drafter,B-154,,,openspec/changes/close-spec-review-findings-3/acceptance.md,yes
 a6db887e9a6b224b1,2026-12-07,adhoc,prompt-auditor,,,F-01:major F-02:minor F-03:minor,,yes
 a72adc356745b9a8f,2026-12-07,close-spec-review-findings-3,drafter,B-154,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
+a7412be4720774189,2026-12-07,add-skill-authoring-skill,test-engineer,B-144,,,tests/records/unit/test_team_docs.py tests/records/unit/test_team_profile.py tests/support/team_files.py,yes
 a7b5b5ab56a182823,2026-12-07,adhoc,drafter,,,,,yes
+a804fe0cbaf6e41c5,2026-12-07,add-skill-authoring-skill,general-purpose,B-144,,,,yes
 a80b66d67f38b5372,2026-12-07,print-retro-figures,test-engineer,B-141,,,tests/team/unit/test_agent_costs.py tests/team/unit/test_lead_phases.py,yes
 a80e6f14a57a3501b,2026-12-07,print-retro-figures,prompt-auditor,B-141,,F-01:minor F-02:minor,,yes
 a827e26f926a1c01c,2026-12-07,research-team-skills,code-reviewer,B-143,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor,,yes
+a82c0c12129cdd764,2026-12-07,add-skill-authoring-skill,code-reviewer,B-144,,F-01:minor,,yes
 a88d7e0c8bfed47a9,2026-12-07,print-retro-figures,test-engineer,B-141,,,tests/team/unit/test_harvest_rules.py tests/team/unit/test_lead_phases.py tests/tooling/unit/team/test_suite_times.py,yes
+a89063cfb919d913f,2026-12-07,add-skill-authoring-skill,code-reviewer,B-144,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 a8bfca1bef9070feb,2026-12-07,publish-on-github,test-engineer,B-113,2.2,,,yes
 a91968af4470796df,2026-12-07,adhoc,drafter,,,,BACKLOG.md PLAN.md,yes
 a92cfaaf9ba136ab5,2026-12-07,print-retro-figures,test-engineer,B-141,1 2,,tests/team/team_support/lead_lines.py tests/team/unit/test_agent_costs.py tests/team/unit/test_lead_measures.py tests/team/unit/test_lead_phases.py tests/tooling/unit/team/test_suite_times.py,yes
@@ -851,6 +864,7 @@ a9801d9983dd47c36,2026-12-07,research-team-skills,drafter,B-143,,,openspec/chang
 a980aa39281f9ff9f,2026-12-07,close-spec-review-findings-3,test-engineer,B-154,3.1,,tests/product/features/failure_reporting.feature tests/product/features/task_reminders.feature tests/product/features/task_storage.feature,yes
 a9a275e143b9350a8,2026-12-07,print-retro-figures,devops-engineer,B-141,,F-01:minor F-02:minor F-03:minor,scripts/suite_times.py scripts/team/agent_costs.py scripts/team/team_lib/lead_measures.py scripts/team/team_lib/lead_phases.py scripts/team/team_lib/transcripts.py,yes
 aa0a8f05aaf95c732,2026-12-07,publish-on-github,drafter,B-113,,,,yes
+aa3121333a8540cc6,2026-12-07,add-skill-authoring-skill,general-purpose,B-144,,,,yes
 aaae4dbb13750fd82,2026-12-07,fix-kernel-test-timeouts,code-reviewer,B-137,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 aab5ec64d28acf3e5,2026-12-07,adhoc,prompt-auditor,,,F-01:minor F-02:minor,,yes
 aae68f1adda5c3d6a,2026-12-07,close-spec-review-findings-3,test-engineer,B-154,,,tests/product/features/failure_reporting.feature tests/support/steps_by_id.py tests/support/steps_capture.py tests/support/steps_command_line.py tests/support/steps_common.py tests/support/steps_failures.py,yes
@@ -859,20 +873,28 @@ aaecad1b74b319dc6,2026-12-07,research-team-skills,drafter,B-143,,,BACKLOG.md PLA
 ab23b8d380738426a,2026-12-07,move-team-scripts,drafter,B-139,,,,yes
 ab3a0182737e2084b,2026-12-07,publish-on-github,drafter,B-113,,,openspec/changes/publish-on-github/acceptance.md,yes
 ab45a0cb60912f23a,2026-12-07,publish-on-github,code-reviewer,B-113,,F-01:minor F-02:minor,,yes
+ab5def1fabe661726,2026-12-07,add-skill-authoring-skill,prompt-auditor,B-144,,F-01:major F-02:minor,,yes
 ab9ff1ca40629286e,2026-12-07,print-retro-figures,code-reviewer,B-141,,F-12:minor F-13:minor F-14:minor F-15:minor,,yes
 abf071860ca1b1293,2026-12-07,keep-tests-off-real-records,code-reviewer,B-140,,F-01:major F-02:minor,,yes
 ac86b87e01063eca0,2026-12-07,publish-on-github,ux-reviewer,B-113,,F-01:minor F-02:minor,,yes
 ac8e58880f98a8827,2026-12-07,close-spec-review-findings-3,code-reviewer,B-154,,F-01:minor F-02:minor,,yes
 acca7bb335bf2f33a,2026-12-07,research-team-skills,web-fetch,B-143,,,,yes
+ad2f01430e6f763cd,2026-12-07,add-skill-authoring-skill,test-engineer,B-144,1.1,,tests/records/unit/test_team_docs.py,yes
 ad649271d612da79f,2026-12-07,adhoc,drafter,,,,,yes
 ad739c140b8e3e5db,2026-12-07,fix-kernel-test-timeouts,test-engineer,B-137,,,tests/team/unit/test_run_notebooks_options.py tests/team/unit/test_run_notebooks_timeout.py,yes
 aded47d00d771d0db,2026-12-07,close-spec-review-findings-3,test-engineer,B-154,,,tests/product/features/failure_reporting.feature tests/support/steps_capture.py tests/support/steps_failures.py,yes
 ae22f8e0e9a7af7c2,2026-12-07,keep-tests-off-real-records,test-engineer,B-140,,,tests/conftest.py tests/shared/unit/test_records_guard.py tests/support/records_guard.py,yes
+ae2b637c887402334,2026-12-07,add-skill-authoring-skill,prompt-auditor,B-144,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
+ae38229d9c6ab1bf2,2026-12-07,add-skill-authoring-skill,general-purpose,B-144,,,,yes
 ae533a78d2ac9957d,2026-12-07,research-team-skills,qa-engineer,B-143,,,qa/LOG.md,yes
+ae9246b5673b8d00c,2026-12-07,add-skill-authoring-skill,general-purpose,B-144,,,,yes
 aee50255323462142,2026-12-07,keep-tests-off-real-records,test-engineer,B-140,,,tests/conftest.py tests/shared/unit/test_records_guard.py tests/support/records_guard.py,yes
 aeef700b4615d887a,2026-12-07,fix-kernel-test-timeouts,devops-engineer,B-137,,,scripts/team/run_notebooks.py,yes
 aeffbb0ec8d4fe26b,2026-12-07,research-team-skills,stack-evaluator,B-143,,,,yes
 af598a41d1cfef5df,2026-12-07,print-retro-figures,prompt-auditor,B-141,,,,yes
+af76c3c5817821493,2026-12-07,add-skill-authoring-skill,prompt-auditor,B-144,,F-01:minor,,yes
 af9a78d2a80bc897a,2026-12-07,research-team-skills,stack-evaluator,B-143,,,,yes
 afa0a0bb23f2fcba0,2026-12-07,adhoc,drafter,,,,BACKLOG.md PLAN.md,yes
+afa60bee175f93441,2026-12-07,add-skill-authoring-skill,drafter,B-144,,,,yes
 afa7e9e0c33d7d0a1,2026-12-07,close-spec-review-findings-3,test-engineer,B-154,2.1,,tests/product/features/due_expressions.feature tests/product/features/task_show.feature tests/support/steps_by_id.py,yes
+afa7eee0b564ea1cd,2026-12-07,add-skill-authoring-skill,general-purpose,B-144,,,,yes

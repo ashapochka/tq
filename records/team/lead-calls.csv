@@ -2646,13 +2646,15 @@ toolu_014XTxnr4654S7GnnCi4fdi6,96e00bb7-e5ba-4bab-8c4a-b3ae619f56d7,2026-12-07,m
 toolu_014YasFiwiaQZCkFjSNtFf33,67388f63-df41-4de0-a9bd-d3bf4ec7b4ed,2026-12-07,close-spec-review-findings-3,openspec,2026-12-07T13:30:25.247Z,1.0,foreground
 toolu_014mpyWWeVfhGbtwMVTxhvwZ,195c35ff-3f03-441b-b8f6-dcf0ea7da231,2026-12-07,research-team-skills,review diff,2026-12-07T11:35:45.184Z,0.3,foreground
 toolu_014phGMM89adEWaaoAuKt5Xc,96e00bb7-e5ba-4bab-8c4a-b3ae619f56d7,2026-12-07,move-team-scripts,review diff,2026-12-07T07:16:35.770Z,0.3,foreground
-toolu_014sx82cccsPnCPUfXNCfw9j,67388f63-df41-4de0-a9bd-d3bf4ec7b4ed,2026-12-07,close-spec-review-findings-3,gates,2026-12-07T13:33:08.583Z,,foreground
+toolu_014sx82cccsPnCPUfXNCfw9j,67388f63-df41-4de0-a9bd-d3bf4ec7b4ed,2026-12-07,close-spec-review-findings-3,gates,2026-12-07T13:33:08.583Z,68.0,foreground
 toolu_0153W9EJZPDR4wDgcu24A3T5,67388f63-df41-4de0-a9bd-d3bf4ec7b4ed,2026-12-07,close-spec-review-findings-3,review diff,2026-12-07T12:52:20.274Z,63.2,foreground
 toolu_0158wz7cbm2GFELs1njKrtS4,25efd267-99c6-4af3-9d86-413c0be12cff,2026-12-07,publish-on-github,install,2026-12-07T08:59:53.440Z,8.7,foreground
+toolu_015EPTWTcPL3BAdKF6FyMtHn,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,qa pass,2026-12-07T14:25:21.097Z,,foreground
 toolu_015HH8AV958tha3SEi4PLFeN,195c35ff-3f03-441b-b8f6-dcf0ea7da231,2026-12-07,research-team-skills,commit,2026-12-07T12:30:35.497Z,2.5,foreground
 toolu_015SMW5dt224imesn56Xtx58,67388f63-df41-4de0-a9bd-d3bf4ec7b4ed,2026-12-07,close-spec-review-findings-3,openspec,2026-12-07T12:39:44.759Z,0.8,foreground
 toolu_015kGq4MvTGKbNj7JqA4JWQj,72254d18-2eaa-43c1-b7d2-1568ade3a747,2026-12-07,adhoc,cost report,2026-12-07T09:04:53.427Z,0.4,foreground
 toolu_015s5uRF493m4TzavyD8oHkt,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,print-retro-figures,commit,2026-12-07T10:33:11.870Z,3.0,foreground
+toolu_0164J3ud3EvX9HumdhJzXu2y,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,review diff,2026-12-07T13:53:19.328Z,0.2,foreground
 toolu_0165bdbrR7xk4Rq4R6hDZJHA,25efd267-99c6-4af3-9d86-413c0be12cff,2026-12-07,adhoc,review diff,2026-12-07T08:33:14.666Z,0.3,foreground
 toolu_0166wYFx4qHzuFnm9x5kGewt,195c35ff-3f03-441b-b8f6-dcf0ea7da231,2026-12-07,adhoc,review diff,2026-12-07T11:17:54.604Z,0.4,foreground
 toolu_016GndaTfyygbU8JPEXyY7nW,96e00bb7-e5ba-4bab-8c4a-b3ae619f56d7,2026-12-07,move-team-scripts,cost report,2026-12-07T07:16:39.646Z,16.3,foreground
@@ -2666,14 +2668,19 @@ toolu_017cTSyiKNe4ypKXyZvam38f,96e00bb7-e5ba-4bab-8c4a-b3ae619f56d7,2026-12-07,m
 toolu_017k8Qu6xVkN9EYkUF34VYoZ,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,print-retro-figures,cost report,2026-12-07T10:14:55.905Z,0.3,foreground
 toolu_017zFFJCWnTkpmsGoFUhZfKE,195c35ff-3f03-441b-b8f6-dcf0ea7da231,2026-12-07,research-team-skills,gates,2026-12-07T12:11:02.373Z,55.8,foreground
 toolu_018Fh94XFENa8Q8uBB8FGHey,96e00bb7-e5ba-4bab-8c4a-b3ae619f56d7,2026-12-07,move-team-scripts,commit,2026-12-07T07:39:44.839Z,0.3,foreground
+toolu_018RSsA5AQdFuKP8MDDgSkuC,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,gates,2026-12-07T14:24:09.363Z,58.2,foreground
 toolu_018aa8KfEbMCQNC8VNYERJFG,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,print-retro-figures,targeted tests,2026-12-07T10:29:54.666Z,2.6,foreground
+toolu_018jmw4mJh41aKuhqDrj82Pt,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,qa pass,2026-12-07T13:53:32.914Z,1.1,foreground
 toolu_018qtaVNwwiXANh2z5RTNmUJ,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,print-retro-figures,gates,2026-12-07T10:12:36.663Z,43.0,foreground
 toolu_019CwJvjNJGquSED6v2CyXEy,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,print-retro-figures,review diff,2026-12-07T10:13:34.217Z,63.2,foreground
 toolu_019GQH3ogwbRpzpFk1ZQFss1,25efd267-99c6-4af3-9d86-413c0be12cff,2026-12-07,publish-on-github,targeted tests,2026-12-07T08:46:53.838Z,1.4,foreground
+toolu_019LR6Mv4JDF66q5t3wxTF3V,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,openspec,2026-12-07T14:07:32.449Z,2.2,foreground
 toolu_019f49AcswWdFjgN12CMML17,195c35ff-3f03-441b-b8f6-dcf0ea7da231,2026-12-07,research-team-skills,cost report,2026-12-07T12:08:44.629Z,14.6,foreground
 toolu_01A5v2Zxi7SEMLdWeQ8bX3WS,25efd267-99c6-4af3-9d86-413c0be12cff,2026-12-07,publish-on-github,gates,2026-12-07T08:44:41.333Z,62.0,background
 toolu_01AEZbDd6ngn3hTdTn9nweo7,67388f63-df41-4de0-a9bd-d3bf4ec7b4ed,2026-12-07,close-spec-review-findings-3,commit,2026-12-07T13:30:21.432Z,0.3,foreground
 toolu_01AXqywGKNMtrrcsrWRwrCvF,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,print-retro-figures,red check,2026-12-07T10:09:04.594Z,2.7,foreground
+toolu_01AqnxELovFS7kjgivPopZg1,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,cost report,2026-12-07T14:05:18.791Z,18.7,foreground
+toolu_01AumojPtd2z4jR3gYvJ6wa3,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,review diff,2026-12-07T14:06:33.315Z,0.3,foreground
 toolu_01AwUtA5eNVWiEmuBDfuzm6x,72254d18-2eaa-43c1-b7d2-1568ade3a747,2026-12-07,adhoc,targeted tests,2026-12-07T09:06:17.726Z,1.1,foreground
 toolu_01B76M98Gfep77e66poNz7ES,67388f63-df41-4de0-a9bd-d3bf4ec7b4ed,2026-12-07,close-spec-review-findings-3,fixes,2026-12-07T13:17:47.954Z,59.3,foreground
 toolu_01BFHDbBoAKX5GEaruSFASKq,72254d18-2eaa-43c1-b7d2-1568ade3a747,2026-12-07,adhoc,gates,2026-12-07T09:05:19.032Z,53.3,background
@@ -2682,6 +2689,7 @@ toolu_01BTNAHDL7bJi6qo63JUrc4B,195c35ff-3f03-441b-b8f6-dcf0ea7da231,2026-12-07,r
 toolu_01BZHySini1kc4VaVRfVpYuJ,195c35ff-3f03-441b-b8f6-dcf0ea7da231,2026-12-07,research-team-skills,cost report,2026-12-07T12:09:03.304Z,0.5,foreground
 toolu_01Bf8vtEkimyS9sQwXEzDev8,96e00bb7-e5ba-4bab-8c4a-b3ae619f56d7,2026-12-07,move-team-scripts,review diff,2026-12-07T07:36:29.954Z,0.5,foreground
 toolu_01BhHnK17PERFvyj1gYkLEYz,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,print-retro-figures,targeted tests,2026-12-07T10:21:27.415Z,1.1,foreground
+toolu_01BsrvDrzZ6UnDqKKPy9D7hG,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,targeted tests,2026-12-07T14:01:27.258Z,4.0,foreground
 toolu_01C63rsdSiJ4CwEeavcJXhNC,96e00bb7-e5ba-4bab-8c4a-b3ae619f56d7,2026-12-07,move-team-scripts,qa pass,2026-12-07T07:15:03.699Z,0.5,foreground
 toolu_01C8FUHnPwVLG5fJARw9uVZf,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,print-retro-figures,cost report,2026-12-07T10:30:22.392Z,0.6,foreground
 toolu_01C8VJEMhcciU2bdA6mZ8buX,195c35ff-3f03-441b-b8f6-dcf0ea7da231,2026-12-07,research-team-skills,review diff,2026-12-07T11:19:29.882Z,0.3,foreground
@@ -2699,10 +2707,15 @@ toolu_01ETAXKsQPbGW67oojfXJkES,67388f63-df41-4de0-a9bd-d3bf4ec7b4ed,2026-12-07,c
 toolu_01EwXnjxvYH8buaQuMchXpyr,67388f63-df41-4de0-a9bd-d3bf4ec7b4ed,2026-12-07,close-spec-review-findings-3,targeted tests,2026-12-07T13:18:49.651Z,1.0,foreground
 toolu_01Exwod2pcw15TZ7aT4W21W5,96e00bb7-e5ba-4bab-8c4a-b3ae619f56d7,2026-12-07,move-team-scripts,review diff,2026-12-07T07:43:48.722Z,0.3,foreground
 toolu_01F7fiUvKFaBKQHqm9i1JGec,96e00bb7-e5ba-4bab-8c4a-b3ae619f56d7,2026-12-07,move-team-scripts,targeted tests,2026-12-07T07:39:32.317Z,7.2,foreground
+toolu_01FRz1RPM9DtX1i4wqrao1rF,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,review diff,2026-12-07T13:40:48.017Z,0.2,foreground
 toolu_01FSgCsRogpvZcZKU9iyzL1k,72254d18-2eaa-43c1-b7d2-1568ade3a747,2026-12-07,publish-on-github,qa pass,2026-12-07T09:12:37.259Z,0.3,foreground
+toolu_01FVG2DFcLyXWNphRBhFhTnM,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,targeted tests,2026-12-07T14:04:00.277Z,1.0,foreground
+toolu_01FX96oEc9zFXnhU8Brc228L,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,gates,2026-12-07T14:04:13.959Z,59.8,foreground
+toolu_01FrhYaDU4AvQAD1TtxqgSMc,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,commit,2026-12-07T13:44:09.807Z,2.9,foreground
 toolu_01FunwtNKyL2jtJtspyvhjgR,72254d18-2eaa-43c1-b7d2-1568ade3a747,2026-12-07,adhoc,cost report,2026-12-07T09:05:31.359Z,1.4,foreground
 toolu_01Fv2aejgstaXTnmWxiyFbea,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,print-retro-figures,review diff,2026-12-07T10:14:40.588Z,0.3,foreground
 toolu_01FzoTopWSSKxwwVwn1P1uKu,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,print-retro-figures,review diff,2026-12-07T10:30:34.528Z,0.3,foreground
+toolu_01G48zJSREkuAmNuLQqEv6SP,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,targeted tests,2026-12-07T14:25:17.467Z,0.2,foreground
 toolu_01Gfuz3ArZRo1ixNywZxYR2B,67388f63-df41-4de0-a9bd-d3bf4ec7b4ed,2026-12-07,close-spec-review-findings-3,gates,2026-12-07T13:24:19.249Z,63.5,foreground
 toolu_01GxZLZRCLNXBYj9FcSR5oPJ,67388f63-df41-4de0-a9bd-d3bf4ec7b4ed,2026-12-07,close-spec-review-findings-3,cost report,2026-12-07T13:25:26.291Z,18.6,foreground
 toolu_01HAZWdzs4NSnEuoF3xJQdwL,25efd267-99c6-4af3-9d86-413c0be12cff,2026-12-07,publish-on-github,review diff,2026-12-07T08:45:49.730Z,46.5,foreground
@@ -2710,6 +2723,7 @@ toolu_01HVgdjiYfeXTBxtbXEwyrU5,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,f
 toolu_01HZovhfmgKYAb5hY1ctrQbe,195c35ff-3f03-441b-b8f6-dcf0ea7da231,2026-12-07,research-team-skills,review diff,2026-12-07T12:25:02.192Z,0.3,foreground
 toolu_01He6iHaASaA6qU1e6bD8P9S,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,print-retro-figures,red check,2026-12-07T10:21:18.797Z,1.5,foreground
 toolu_01HeXLxub3Aym8ipB6kVEojL,67388f63-df41-4de0-a9bd-d3bf4ec7b4ed,2026-12-07,close-spec-review-findings-3,fixes,2026-12-07T13:18:57.349Z,199.3,foreground
+toolu_01HnCSa7TSrkVsY6vP3UrHvJ,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,targeted tests,2026-12-07T13:48:13.855Z,50.2,foreground
 toolu_01HnzDe7N2j5vmF3UoPFkTbX,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,print-retro-figures,gates,2026-12-07T10:28:25.850Z,70.3,foreground
 toolu_01JFSbeNe4wMUJXKiuQUizAe,195c35ff-3f03-441b-b8f6-dcf0ea7da231,2026-12-07,research-team-skills,review diff,2026-12-07T12:18:08.289Z,0.3,foreground
 toolu_01JimX8VMNpnmH5ddS4Ga22f,195c35ff-3f03-441b-b8f6-dcf0ea7da231,2026-12-07,research-team-skills,gates,2026-12-07T12:18:54.586Z,57.1,foreground
@@ -2719,10 +2733,14 @@ toolu_01Jr4Y15qSdMHxTgjFJ2f24g,96e00bb7-e5ba-4bab-8c4a-b3ae619f56d7,2026-12-07,m
 toolu_01Jufy2t8r7fykTbgk8gseeL,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,adhoc,targeted tests,2026-12-07T09:30:34.043Z,2.0,foreground
 toolu_01Jv6bXCGd7xnCj917v8Jbbt,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,print-retro-figures,red check,2026-12-07T09:31:21.630Z,1.9,foreground
 toolu_01JvXBgyTWB3GxntTkMFEm3T,25efd267-99c6-4af3-9d86-413c0be12cff,2026-12-07,publish-on-github,install,2026-12-07T08:48:23.565Z,1.7,foreground
+toolu_01KHimPwtkWHsuWXeVTFbs6Q,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,review diff,2026-12-07T13:42:26.782Z,0.3,foreground
+toolu_01KJTreHvGTPAjYetAgdVDN3,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,review diff,2026-12-07T13:52:16.886Z,57.8,foreground
 toolu_01KUvUdVZn7mqpHvKNikbBUS,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,print-retro-figures,review diff,2026-12-07T11:13:01.147Z,0.3,foreground
 toolu_01KnSpFnPjSXWEGNWRhei8f5,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,fix-kernel-test-timeouts,gates,2026-12-07T09:52:58.555Z,33.0,foreground
 toolu_01KyHBkoTScYwhGdRCQnkMHL,25efd267-99c6-4af3-9d86-413c0be12cff,2026-12-07,publish-on-github,openspec,2026-12-07T08:35:12.767Z,1.4,foreground
 toolu_01L4nNMkQagvkYHLQBYdARZa,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,keep-tests-off-real-records,gates,2026-12-07T09:49:33.826Z,51.3,foreground
+toolu_01L7boSUcokk3P1abUPxL1nF,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,fixes,2026-12-07T13:58:00.179Z,184.0,foreground
+toolu_01LBPLwrKorpzmhh7p6ms3Vc,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,openspec,2026-12-07T13:42:39.258Z,2.2,foreground
 toolu_01Lg6fvQWh4fvJcttDaomim1,72254d18-2eaa-43c1-b7d2-1568ade3a747,2026-12-07,adhoc,review diff,2026-12-07T09:08:25.430Z,0.4,foreground
 toolu_01Ls68uTKAmoP8bvNgE4szYN,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,print-retro-figures,targeted tests,2026-12-07T10:27:09.586Z,1.7,foreground
 toolu_01M5UntoY324BHQQYzz2NUbV,67388f63-df41-4de0-a9bd-d3bf4ec7b4ed,2026-12-07,close-spec-review-findings-3,openspec,2026-12-07T12:39:51.164Z,0.7,foreground
@@ -2731,13 +2749,16 @@ toolu_01MtewBBgs9q9XvZ5vYN37zA,25efd267-99c6-4af3-9d86-413c0be12cff,2026-12-07,p
 toolu_01MvJWVAMdruPG2EJ6UZfGo2,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,adhoc,targeted tests,2026-12-07T09:29:28.037Z,1.9,foreground
 toolu_01N4W7Yn2C5UAJkTQTzkXMH2,195c35ff-3f03-441b-b8f6-dcf0ea7da231,2026-12-07,research-team-skills,gates,2026-12-07T12:29:34.303Z,56.2,foreground
 toolu_01NKqrrSNaW16XaUeqNVCULF,67388f63-df41-4de0-a9bd-d3bf4ec7b4ed,2026-12-07,close-spec-review-findings-3,gates,2026-12-07T13:30:29.972Z,57.9,foreground
+toolu_01NTm3mXSobxHHuWwNbhbtWq,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,targeted tests,2026-12-07T14:05:44.128Z,10.3,foreground
 toolu_01Nch2sai49gjXBe8eCgD5QN,195c35ff-3f03-441b-b8f6-dcf0ea7da231,2026-12-07,research-team-skills,review diff,2026-12-07T11:36:15.952Z,0.4,foreground
 toolu_01NqXzs2eD1xipN57HntTaBP,72254d18-2eaa-43c1-b7d2-1568ade3a747,2026-12-07,publish-on-github,review diff,2026-12-07T09:14:40.375Z,0.3,foreground
 toolu_01PAfpF2s8vQwZWyapPqM7YL,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,print-retro-figures,review diff,2026-12-07T10:31:29.297Z,0.4,foreground
+toolu_01PDMKwmjKhUKHVSu1fx5RK7,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,qa pack,2026-12-07T13:54:18.134Z,74.2,foreground
 toolu_01PDUtigMHPm5xUxFrksVcwv,195c35ff-3f03-441b-b8f6-dcf0ea7da231,2026-12-07,research-team-skills,targeted tests,2026-12-07T12:10:51.621Z,1.0,foreground
 toolu_01PQvRYfFTE74uHmttrzKBhy,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,print-retro-figures,gates,2026-12-07T10:31:33.296Z,62.3,foreground
 toolu_01PaSkpJAF1yox4UoKBa5iZz,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,print-retro-figures,targeted tests,2026-12-07T10:33:00.170Z,3.7,foreground
 toolu_01PcjQhGx1fRLARYVkaP2ASC,25efd267-99c6-4af3-9d86-413c0be12cff,2026-12-07,publish-on-github,review diff,2026-12-07T08:46:58.856Z,45.4,foreground
+toolu_01Pkj9mJdzGs731YZPwReyp4,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,targeted tests,2026-12-07T13:42:33.546Z,1.7,foreground
 toolu_01PmXCrHvKU4ERCtVK9riNz2,96e00bb7-e5ba-4bab-8c4a-b3ae619f56d7,2026-12-07,move-team-scripts,review diff,2026-12-07T07:38:57.847Z,0.5,foreground
 toolu_01PuEhVAQDKAQ12AcxNE3u5t,195c35ff-3f03-441b-b8f6-dcf0ea7da231,2026-12-07,research-team-skills,targeted tests,2026-12-07T12:10:56.727Z,1.3,foreground
 toolu_01Pw97zcPdVRV6nbTYM8GKjh,195c35ff-3f03-441b-b8f6-dcf0ea7da231,2026-12-07,research-team-skills,qa pass,2026-12-07T11:32:23.914Z,1.7,foreground
@@ -2753,9 +2774,12 @@ toolu_01RM4w7S5bEQabGFBudNvNv5,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,p
 toolu_01RMp2icHrzzfajDYTXFFx3W,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,fix-kernel-test-timeouts,targeted tests,2026-12-07T10:00:22.260Z,2.4,foreground
 toolu_01RW67qU5ik9FxT63n6AiAo3,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,keep-tests-off-real-records,review diff,2026-12-07T09:46:26.385Z,1.7,foreground
 toolu_01RgyxY91dDGPmwMnKLVZuK9,96e00bb7-e5ba-4bab-8c4a-b3ae619f56d7,2026-12-07,move-team-scripts,commit,2026-12-07T07:16:59.456Z,0.2,foreground
+toolu_01RiCuZ6tuoq98Zh6vN1MBLF,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,targeted tests,2026-12-07T13:44:05.240Z,1.2,foreground
+toolu_01RsSanapVL5aqWdJjoenQDS,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,gates,2026-12-07T13:49:19.552Z,58.0,foreground
 toolu_01SAXe5VpHbu3WUot8xcQTpn,25efd267-99c6-4af3-9d86-413c0be12cff,2026-12-07,publish-on-github,targeted tests,2026-12-07T08:46:38.779Z,0.9,foreground
 toolu_01SDBJdFmDTPgio2NFbYzWA3,72254d18-2eaa-43c1-b7d2-1568ade3a747,2026-12-07,publish-on-github,review diff,2026-12-07T09:22:51.760Z,0.3,foreground
 toolu_01SW5Zvh4EH5ZLLBWohM57yQ,72254d18-2eaa-43c1-b7d2-1568ade3a747,2026-12-07,publish-on-github,cost report,2026-12-07T09:12:42.080Z,15.9,foreground
+toolu_01SXm74G4ijnksdFNX5NVpqH,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,targeted tests,2026-12-07T13:57:53.038Z,2.1,foreground
 toolu_01Sf4QHWHu41vxpa4uTwDNpu,195c35ff-3f03-441b-b8f6-dcf0ea7da231,2026-12-07,research-team-skills,review diff,2026-12-07T11:38:42.078Z,0.3,foreground
 toolu_01SscRy5Cs7EPsC11Twm5Hqw,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,print-retro-figures,gates,2026-12-07T11:13:49.141Z,58.0,foreground
 toolu_01SwN9z8hEXEycSJZmcuVYAr,72254d18-2eaa-43c1-b7d2-1568ade3a747,2026-12-07,adhoc,cost report,2026-12-07T09:04:59.442Z,15.1,foreground
@@ -2767,18 +2791,24 @@ toolu_01UVVXA8ywpfs2nDnvAJH5ZE,195c35ff-3f03-441b-b8f6-dcf0ea7da231,2026-12-07,r
 toolu_01Uf3K8bkMAABt6jbn16Ptu7,67388f63-df41-4de0-a9bd-d3bf4ec7b4ed,2026-12-07,close-spec-review-findings-3,review diff,2026-12-07T13:25:59.505Z,0.4,foreground
 toolu_01Uhv86Dud8UY7nUvvAbjimm,195c35ff-3f03-441b-b8f6-dcf0ea7da231,2026-12-07,research-team-skills,review diff,2026-12-07T12:10:47.893Z,1.7,foreground
 toolu_01Ui9DFyzfP8nVbZXWxx9vvB,96e00bb7-e5ba-4bab-8c4a-b3ae619f56d7,2026-12-07,move-team-scripts,gates,2026-12-07T07:44:31.453Z,48.6,foreground
+toolu_01V8V5mCw6W5ZBkWGnTevqJ1,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,targeted tests,2026-12-07T13:47:34.256Z,10.2,foreground
+toolu_01VEd96bJWJ4r81FDTLWowG5,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,review diff,2026-12-07T14:01:35.740Z,0.3,foreground
 toolu_01VGCdUfAuCanUamSCTeazoc,72254d18-2eaa-43c1-b7d2-1568ade3a747,2026-12-07,publish-on-github,review diff,2026-12-07T09:13:36.184Z,0.5,foreground
 toolu_01VLRXUM2reXxEtTwTL2kZq1,195c35ff-3f03-441b-b8f6-dcf0ea7da231,2026-12-07,research-team-skills,review diff,2026-12-07T11:28:28.847Z,0.3,foreground
 toolu_01VS4WRWL18sHVA4gZiX2GV5,67388f63-df41-4de0-a9bd-d3bf4ec7b4ed,2026-12-07,close-spec-review-findings-3,qa pass,2026-12-07T12:53:34.195Z,136.0,foreground
 toolu_01VejgLuK893Fo28gioa5SPN,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,keep-tests-off-real-records,targeted tests,2026-12-07T09:43:10.383Z,3.0,foreground
+toolu_01Vk4YXGBmL3YwzJhRnoiSTy,67388f63-df41-4de0-a9bd-d3bf4ec7b4ed,2026-12-07,close-spec-review-findings-3,commit,2026-12-07T13:34:20.901Z,3.6,foreground
 toolu_01VyezxojzM9GFSsGHPmKv1f,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,print-retro-figures,review diff,2026-12-07T09:34:05.671Z,57.2,foreground
 toolu_01W1v5mebjKsbwGa84g2qqDn,96e00bb7-e5ba-4bab-8c4a-b3ae619f56d7,2026-12-07,move-team-scripts,openspec,2026-12-07T07:15:06.829Z,0.9,foreground
 toolu_01WCj8CaCmyUfvKik6qguwWR,195c35ff-3f03-441b-b8f6-dcf0ea7da231,2026-12-07,research-team-skills,openspec,2026-12-07T11:39:33.585Z,2.6,foreground
+toolu_01WZ3ZGpPofwQej5bwkza33L,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,red check,2026-12-07T13:47:14.613Z,1.1,foreground
 toolu_01WgRk8XjHWmX2R4R6m4bCUr,96e00bb7-e5ba-4bab-8c4a-b3ae619f56d7,2026-12-07,move-team-scripts,commit,2026-12-07T07:14:58.633Z,0.2,foreground
 toolu_01Wowr9hBXB7Q22GdJJB6ehA,195c35ff-3f03-441b-b8f6-dcf0ea7da231,2026-12-07,research-team-skills,cost report,2026-12-07T11:38:00.317Z,14.3,foreground
 toolu_01WqhNH7xoJdc9ZFYtt4ewBh,195c35ff-3f03-441b-b8f6-dcf0ea7da231,2026-12-07,research-team-skills,review diff,2026-12-07T11:32:18.208Z,0.5,foreground
 toolu_01X7cEi35QXgPfweugbqxamN,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,print-retro-figures,review diff,2026-12-07T09:39:02.223Z,50.0,foreground
+toolu_01X9taMBk5Md7QmXvU2Mj1No,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,targeted tests,2026-12-07T13:52:01.747Z,0.2,foreground
 toolu_01XaxD3uihDS7skstnNBkdip,195c35ff-3f03-441b-b8f6-dcf0ea7da231,2026-12-07,research-team-skills,review diff,2026-12-07T11:26:18.763Z,0.5,foreground
+toolu_01Xk7Vn2SuhAWwqq8nXdPXYC,030a8102-4ba0-456b-8181-49975c77d3aa,2026-12-07,add-skill-authoring-skill,targeted tests,2026-12-07T14:02:34.039Z,3.8,foreground
 toolu_01XqDSt2GKHAJmXUfkqeFtvG,eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,print-retro-figures,targeted tests,2026-12-07T10:19:08.073Z,3.1,foreground
 toolu_01YGbpUAqhuPJNxQiAtSQAMm,96e00bb7-e5ba-4bab-8c4a-b3ae619f56d7,2026-12-07,move-team-scripts,review diff,2026-12-07T07:44:27.967Z,0.3,foreground
 toolu_01YLMD4rrsWafdnZcjFptK6D,25efd267-99c6-4af3-9d86-413c0be12cff,2026-12-07,publish-on-github,review diff,2026-12-07T08:34:51.276Z,0.3,foreground

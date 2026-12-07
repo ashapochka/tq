@@ -27,10 +27,10 @@ skill and the wiring and makes it green (group 2, all in the Lead's lane) and do
 
 ## 3. Integration checks
 
-- [ ] 3.1 The `verify` task.
-- [ ] 3.2 A `code-reviewer` pass on the change's diff, and a `prompt-auditor` pass (the
+- [x] 3.1 The `verify` task.
+- [x] 3.2 A `code-reviewer` pass on the change's diff, and a `prompt-auditor` pass (the
   change edits agent and skill files), with the triaged findings.
-- [ ] 3.3 `/qa add-skill-authoring-skill` and an exact report of its results (the product is
+- [x] 3.3 `/qa add-skill-authoring-skill` and an exact report of its results (the product is
   unchanged: the pack).
-- [ ] 3.4 `/architect review add-skill-authoring-skill` only if the verify task prints
-  TRIGGER.
+- [x] 3.4 `/architect review add-skill-authoring-skill` only if the verify task prints
+  TRIGGER (it printed none: no architecture review ran).
