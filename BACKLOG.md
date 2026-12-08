@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-161 Take VERIFY's mutation checks and the fix drafts of skill text off the Lead
-- kind: tooling
-- trigger: the change offload-verify-checks (wave 12 of the grooming plan of 2026-12-08)
-- estimate: small, $4-8, 20-40 min; edits to the lifecycle's VERIFY file and the mutation-spot-check skill, with a prompt audit; comparables check-skill-standard ($6.84) and tune-team-skills
-- origin: retro R-10, 2026-12-08
-- why: the Lead's share was 68% in R-10's window (target at most 50%), and VERIFY held about 36% of the Lead's cost, its largest phase. The Lead ran the mutation checks itself (check-skill-standard: four rounds) and wrote the fixes for review and prompt-audit findings on skill text, since no maker lane writes skills. Each Lead call re-reads a context of about 200,000 tokens on opus. A sonnet run in an isolated worktree can run a mutation and report whether a test caught it; the drafter can return a finding's fix text for the Lead to apply (agents.md already lets a draft for a file outside its lane come as text)
-- added: 2026-12-08
-
 ### B-150 tdd-red-green: a test never replaces the code's own internals
 - kind: tooling
 - trigger: the change tune-team-skills (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
@@ -202,6 +194,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-08
 
 ## Done
+
+### B-161 Take VERIFY's mutation checks and the fix drafts of skill text off the Lead
+- kind: tooling
+- trigger: the change offload-verify-checks (wave 12 of the grooming plan of 2026-12-08)
+- estimate: small, $4-8, 20-40 min; edits to the lifecycle's VERIFY file and the mutation-spot-check skill, with a prompt audit; comparables check-skill-standard ($6.84) and tune-team-skills
+- origin: retro R-10, 2026-12-08
+- why: the Lead's share was 68% in R-10's window (target at most 50%), and VERIFY held about 36% of the Lead's cost, its largest phase. The Lead ran the mutation checks itself (check-skill-standard: four rounds) and wrote the fixes for review and prompt-audit findings on skill text, since no maker lane writes skills. Each Lead call re-reads a context of about 200,000 tokens on opus. A sonnet run in an isolated worktree can run a mutation and report whether a test caught it; the drafter can return a finding's fix text for the Lead to apply (agents.md already lets a draft for a file outside its lane come as text)
+- added: 2026-12-08
+- closed: change 2026-12-08-offload-verify-checks
+- commits: a6b854c284526507e7821badd9bbe2ada8d5a13b
+- date: 2026-12-08
 
 ### B-148 Calibrate the estimates against their bias at each retro
 - kind: tooling
