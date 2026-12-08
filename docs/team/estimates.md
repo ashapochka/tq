@@ -79,3 +79,4 @@ step 2).
 | 2026-12-07-add-team-adoption-skill | 2026-12-07 | large | 4 | 55 | 25-50 | 28.61 | 110-220 | 45 |
 | 2026-12-08-split-change-lifecycle | 2026-12-08 | large | 5 | 38 | 45-80 | 27.56 | 150-270 | 59 |
 | 2026-12-08-check-skill-standard | 2026-12-08 | small | 3 | 6 | 3-6 | 6.84 | 15-30 | 14 |
+| 2026-12-08-calibrate-estimates | 2026-12-08 | medium | 3 | 20 | 6-12 | 9.82 | 30-60 | 26 |

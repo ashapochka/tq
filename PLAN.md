@@ -5,8 +5,9 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## At a glance
 
-- **In progress:** calibrate-estimates (wave 12), in the unattended run of wave 12 (L-70).
-- **To do:** 9 changes, $58-118 and 260-520 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** none.
+- **Next:** offload-verify-checks (wave 12), in the unattended run of wave 12 (L-70).
+- **To do:** 8 changes, $54-110 and 240-480 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 9 items (B-115, B-116, B-120, B-129, B-132, B-142, B-157, B-158, B-166), each until its own condition (see Parked). **Not yet placed:** 3 items (B-163, B-164, B-165); a grooming is due (3 waiting) and runs after the run's fourth CLOSE (L-70).
 - **Watch:** the Lead's share was 68% at R-10 (64% at R-09; target at most 50% until B-162 splits it: at most 70% for team-improvement changes and at most 40% for the rest, the user's targets at the grooming after R-10). The
@@ -46,8 +47,8 @@ The user set this order at research-team-skills' G2: the two new skills first (w
 | 50 | add-team-adoption-skill | B-145 | done (2026-12-07, 40853f7) | large | 25-50 | 110-220 | A skill that walks a new project through adopting the team core, and a core command that copies it (ADR-41) |
 | 51 | split-change-lifecycle | B-146, B-149 | done (2026-12-08, 4d657a2) | large | 45-80 | 150-270 | change-lifecycle's core within what a compaction keeps (about 5,000 tokens), each phase in a file of its own, a hook that holds a phase until its file is read, with a trial eval of old against new |
 | 52 | check-skill-standard | B-147 | done (2026-12-08, 113adf6) | small | 3-6 | 15-30 | The skill test checks the standard's size and description limits; mutation-spot-check's description says when |
-| 53 | calibrate-estimates | B-148 | in progress (2026-12-08) | small | 6-12 | 30-60 | The retro counts estimate misses and corrects the ranges' bias |
-| 54 | offload-verify-checks | B-161 | planned | small | 4-8 | 20-40 | A sonnet run in an isolated worktree runs VERIFY's mutation checks, and the drafter returns the fix text of findings on skill text, so the Lead's VERIFY share falls |
+| 53 | calibrate-estimates | B-148 | done (2026-12-08, 1345abc) | medium | 6-12 | 30-60 | The retro counts estimate misses and corrects the ranges' bias |
+| 54 | offload-verify-checks | B-161 | next | small | 4-8 | 20-40 | A sonnet run in an isolated worktree runs VERIFY's mutation checks, and the drafter returns the fix text of findings on skill text, so the Lead's VERIFY share falls |
 | 55 | tune-team-skills | B-150, B-151, B-152 | planned | small | 5-12 | 25-50 | Three small skill edits: no replacing internals in tests, skill costs at the retro, SFDPOT in QA |
 | 56 | research-debugging-skill | B-153 | planned | small | 4-8 | 15-30 | A sourced look at debugging skills, ending in a proposal |
 
@@ -93,6 +94,8 @@ Placed at the grooming of 2026-12-07: the QA clock first (product time rules), t
 ## Changes to this plan
 
 Older entries are in the git history of this file.
+
+- 2026-12-08, CLOSE of calibrate-estimates: done (1345abc, $9.82, 26 min, against its estimate of $6-12 and 30-60 min); offload-verify-checks next; the first Correction line is cost x0.66, time x0.50 (new estimates from PROPOSE on).
 
 - 2026-12-08, during calibrate-estimates' VERIFY: B-166 added at the user's request and parked until the user asks to prioritize it.
 

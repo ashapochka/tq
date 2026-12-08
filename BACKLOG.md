@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-148 Calibrate the estimates against their bias at each retro
-- kind: tooling
-- trigger: the change calibrate-estimates (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
-- estimate: small, $4-8, 20-40 min; edits to `effort-estimation` and `team-retro`
-- origin: research-team-skills, G2, the user's choice, 2026-12-07
-- why: research rank 3 (research.md, Proposal): of 42 estimated changes, cost fell below its range 21 times, inside 19 and above 2; time fell below 20 times, inside 16 and above 6, so the ranges run high; at each retro count the misses and the median ratio of actual to the range's middle, and shift the next ranges when the bias holds (idea from progressive-estimation, MIT)
-- added: 2026-12-07
-
 ### B-161 Take VERIFY's mutation checks and the fix drafts of skill text off the Lead
 - kind: tooling
 - trigger: the change offload-verify-checks (wave 12 of the grooming plan of 2026-12-08)
@@ -210,6 +202,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-08
 
 ## Done
+
+### B-148 Calibrate the estimates against their bias at each retro
+- kind: tooling
+- trigger: the change calibrate-estimates (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
+- estimate: small, $4-8, 20-40 min; edits to `effort-estimation` and `team-retro`
+- origin: research-team-skills, G2, the user's choice, 2026-12-07
+- why: research rank 3 (research.md, Proposal): of 42 estimated changes, cost fell below its range 21 times, inside 19 and above 2; time fell below 20 times, inside 16 and above 6, so the ranges run high; at each retro count the misses and the median ratio of actual to the range's middle, and shift the next ranges when the bias holds (idea from progressive-estimation, MIT)
+- added: 2026-12-07
+- closed: change 2026-12-08-calibrate-estimates
+- commits: 1345abc195c532032b81a9d98ca4a4576bfc3beb
+- date: 2026-12-08
 
 ### B-147 Extend the skill test with the standard's size and description limits
 - kind: tooling
