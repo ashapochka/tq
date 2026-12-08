@@ -1,22 +1,19 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-08, at check-skill-standard's CLOSE.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-08, at the grooming after retro R-10.
 
 ## At a glance
 
-- **In progress:** none. **Next:** calibrate-estimates (wave 12), set at check-skill-standard's CLOSE.
-- **To do:** 5 changes, $42-86 and 170-340 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** none. **Next:** calibrate-estimates (wave 12).
+- **To do:** 9 changes, $58-118 and 260-520 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 8 items (B-115, B-116, B-120, B-129, B-132, B-142, B-157, B-158), each until its own condition (see Parked). **Not yet placed:** B-159, B-160, B-161.
-- **Watch:** the Lead's share has a target, at most 50% (64% at R-09, from 68% in the window before; B-141 measures it by phase for B-129's check at R-10). The
+- **Parked:** 8 items (B-115, B-116, B-120, B-129, B-132, B-142, B-157, B-158), each until its own condition (see Parked). **Not yet placed:** none.
+- **Watch:** the Lead's share was 68% at R-10 (64% at R-09; target at most 50% until B-162 splits it: at most 70% for team-improvement changes and at most 40% for the rest, the user's targets at the grooming after R-10). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
-  The full gate's pytest took 49.6-56.2 s over seven plain runs on 2026-12-07 (B-140's guard
-  about +1.5-2 s; B-137's 10 s cell limit in the timeout test about +5 s, which the user
-  allowed under L-66), and one run of 68.3 s after print-retro-figures, to be rechecked at
-  R-10. The user accepted the kernel tests' growth of about 9 s from fix-kernel-test-timeouts
-  (the timeout test's 10 s cell limit), rechecked at R-10. A narrowed run (`run_gates.py --changed`, ADR-36) takes about 25 s for product only,
+  The full gate's pytest took 31.8 s in check-skill-standard's last gate (rechecked at R-10),
+  and the kernel tests sum to 27.1 s (+2.4 s since R-09). A narrowed run (`run_gates.py --changed`, ADR-36) takes about 25 s for product only,
   30 s for tooling only and 5 s for records only. The
   QA pack (`qa-end`, `fixes`) takes 126-130 s, inside QS-11's 150 s (ADR-32).
 
@@ -50,17 +47,28 @@ The user set this order at research-team-skills' G2: the two new skills first (w
 | 51 | split-change-lifecycle | B-146, B-149 | done (2026-12-08, 4d657a2) | large | 45-80 | 150-270 | change-lifecycle's core within what a compaction keeps (about 5,000 tokens), each phase in a file of its own, a hook that holds a phase until its file is read, with a trial eval of old against new |
 | 52 | check-skill-standard | B-147 | done (2026-12-08, 113adf6) | small | 3-6 | 15-30 | The skill test checks the standard's size and description limits; mutation-spot-check's description says when |
 | 53 | calibrate-estimates | B-148 | next | small | 4-8 | 20-40 | The retro counts estimate misses and corrects the ranges' bias |
-| 54 | tune-team-skills | B-150, B-151, B-152 | planned | small | 5-12 | 25-50 | Three small skill edits: no replacing internals in tests, skill costs at the retro, SFDPOT in QA |
-| 55 | research-debugging-skill | B-153 | planned | small | 4-8 | 15-30 | A sourced look at debugging skills, ending in a proposal |
+| 54 | offload-verify-checks | B-161 | planned | small | 4-8 | 20-40 | A sonnet run in an isolated worktree runs VERIFY's mutation checks, and the drafter returns the fix text of findings on skill text, so the Lead's VERIFY share falls |
+| 55 | tune-team-skills | B-150, B-151, B-152 | planned | small | 5-12 | 25-50 | Three small skill edits: no replacing internals in tests, skill costs at the retro, SFDPOT in QA |
+| 56 | research-debugging-skill | B-153 | planned | small | 4-8 | 15-30 | A sourced look at debugging skills, ending in a proposal |
 
-## Wave 13: the QA clock and the performance review
+## Wave 13: light lane, the Lead's KPI and two guard fixes
+
+Placed at the grooming after retro R-10: three small light-lane fixes that run before the QA clock.
+
+| # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|
+| 57 | split-lead-share-kpi | B-162 | planned | small | 6-12 | 30-60 | The Lead's-share KPI measured per kind of change: at most 70% for team-improvement changes, at most 40% for product and other changes |
+| 58 | settle-guard-prompt-words | B-159 | planned | small | 3-6 | 20-40 | The phase guard reads only the user's own words and counts only the Lead's calls |
+| 59 | write-qa-log-heading | B-160 | planned | small | 3-6 | 20-40 | The workflow writes the QA run log's heading, so it cannot break the run-log check |
+
+## Wave 14: the QA clock and the performance review
 
 Placed at the grooming of 2026-12-07: the QA clock first (product time rules), then the performance review, which reads the evidence wave 12's calibrate-estimates and tune-team-skills add.
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 56 | qa-exact-clock | B-134 | planned | small | 4-8 | 20-40 | The QA runner sets the clock to an exact instant, so QA can pin the product's time-of-day rules |
-| 57 | add-performance-review | B-156 | planned | large | 25-50 | 90-180 | A performance reviewer agent reviews every agent, the Lead and every skill about every 10 changes, with each agent's self-evaluation, tied to the KPIs |
+| 60 | qa-exact-clock | B-134 | planned | small | 4-8 | 20-40 | The QA runner sets the clock to an exact instant, so QA can pin the product's time-of-day rules |
+| 61 | add-performance-review | B-156 | planned | large | 25-50 | 90-180 | A performance reviewer agent reviews every agent, the Lead and every skill about every 10 changes, with each agent's self-evaluation, tied to the KPIs |
 
 ## Parked
 
@@ -69,7 +77,7 @@ Placed at the grooming of 2026-12-07: the QA clock first (product time rules), t
 | B-115 | Answer the team from the phone: replies to a notice reach the Lead | the user asks |
 | B-116 | Switch the phone notices to Pushover if Telegram proves unreliable | a Telegram notice is seen late, silent or held back (the user at the grooming after R-08: the notices reach them) |
 | B-120 | One watchdog per session: the notifier acts only on its own session's watchdog | before the user runs two team sessions at once (no sessions overlapped in R-08's window) |
-| B-129 | Re-spike and adopt level 2 of the workflow engine (ADR-35) | a retro after R-09 shows the lead share above 50% with 6 or fewer BUILD calls per maker task group (ADR-35 rule 4 a); then it runs the re-spike |
+| B-129 | Re-spike and adopt level 2 of the workflow engine (ADR-35) | a retro after R-09 shows the lead share above 50% with 6 or fewer BUILD calls per maker task group (ADR-35 rule 4 a); then it runs the re-spike. Kept parked at the grooming after R-10 (the count was 6.0 pooled, median 8 per change); the count now runs from the red check to the first full gate, since ADR-35 rule 4's `review diff` marker falls at PROPOSE |
 | B-132 | Move the pipe, time-zone and configuration-file rules out of failure-reporting | a change adds a requirement to the failure-reporting spec, or the user asks |
 | B-142 | Run the gates on GitHub Actions | the user asks, or the first outside pull request arrives |
 | B-157 | Decide which checks travel with the core | an adopting project's first gate run, or a second project adopts the core |
@@ -77,13 +85,13 @@ Placed at the grooming of 2026-12-07: the QA clock first (product time rules), t
 
 ## Not yet placed
 
-- B-159 Settle whose words the phase guard's prompt hook reads, and which subagent calls it counts: added at split-change-lifecycle's CLOSE (small, $3-6, 20-40 min); waits for the next grooming.
-- B-160 Have the workflow write the QA run log's heading, not the QA engineer: added at retro R-10 (small, $3-6, 20-40 min); waits for the next grooming.
-- B-161 Take VERIFY's mutation checks and the fix drafts of skill text off the Lead: added at retro R-10 (small, $4-8, 20-40 min); waits for the next grooming.
+- none.
 
 ## Changes to this plan
 
 Older entries are in the git history of this file.
+
+- 2026-12-08, grooming after retro R-10 (approved by the user): B-161 placed in wave 12 after calibrate-estimates (the Lead's share, the KPI missed in every window); a light-lane wave 13 for B-162, B-159 and B-160 before the QA clock, now wave 14; B-129 kept parked; B-162 added at the user's request: "change KPI for Lead percentage to account for changes where the Lead has put up the major effort by necessity (e.g. team improvements) - so for such let's say the KPI is 70%, for the rest is 40% (e.g. product or other changes where agents play major roles and proper delegation is a must)".
 
 - 2026-12-08, CLOSE of check-skill-standard: done (113adf6, $6.84, 14 min, against its estimate of $3-6 and 15-30 min); calibrate-estimates next; B-159 gained a note (the guard did not record a chained verify task run).
 

@@ -33,6 +33,14 @@ items: which change each one goes to, in what order, and which are parked.
 - why: research rank 3 (research.md, Proposal): of 42 estimated changes, cost fell below its range 21 times, inside 19 and above 2; time fell below 20 times, inside 16 and above 6, so the ranges run high; at each retro count the misses and the median ratio of actual to the range's middle, and shift the next ranges when the bias holds (idea from progressive-estimation, MIT)
 - added: 2026-12-07
 
+### B-161 Take VERIFY's mutation checks and the fix drafts of skill text off the Lead
+- kind: tooling
+- trigger: the change offload-verify-checks (wave 12 of the grooming plan of 2026-12-08)
+- estimate: small, $4-8, 20-40 min; edits to the lifecycle's VERIFY file and the mutation-spot-check skill, with a prompt audit; comparables check-skill-standard ($6.84) and tune-team-skills
+- origin: retro R-10, 2026-12-08
+- why: the Lead's share was 68% in R-10's window (target at most 50%), and VERIFY held about 36% of the Lead's cost, its largest phase. The Lead ran the mutation checks itself (check-skill-standard: four rounds) and wrote the fixes for review and prompt-audit findings on skill text, since no maker lane writes skills. Each Lead call re-reads a context of about 200,000 tokens on opus. A sonnet run in an isolated worktree can run a mutation and report whether a test caught it; the drafter can return a finding's fix text for the Lead to apply (agents.md already lets a draft for a file outside its lane come as text)
+- added: 2026-12-08
+
 ### B-150 tdd-red-green: a test never replaces the code's own internals
 - kind: tooling
 - trigger: the change tune-team-skills (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
@@ -65,9 +73,33 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the fast lane fixes defects and `build-and-environment` covers environment trouble, but nothing covers finding a code defect's root cause (reproduce, narrow, hypothesis, confirm); superpowers publishes a systematic-debugging skill (MIT); research-team-skills did not survey this task, so research it before adopting anything
 - added: 2026-12-07
 
+### B-162 Measure the Lead's share of cost per kind of change: 70% for team improvements, 40% for the rest
+- kind: tooling
+- trigger: the change split-lead-share-kpi (wave 13 of the grooming plan of 2026-12-08), before retro R-11 at the latest
+- estimate: small, $6-12, 30-60 min; a light-lane fix: a kind per change (team improvement, or product and other) where the KPI reads its changes, the lead-share KPI's measure and target split in two in the KPI record (`docs/team/kpis.md`), `scripts/team/team_lib/kpi_measure.py` and `kpi_lines.py` and the analytics notebook showing both rows, with tests; comparable print-retro-figures (about $10.6 with the Lead's part)
+- origin: the grooming after retro R-10, the user's request, 2026-12-08
+- why: the user: "change KPI for Lead percentage to account for changes where the Lead has put up the major affort by necessity (e.g. team improvements) - so for such let's say the KPI is 70%, for the rest is 40% (e.g. product or other changes where agents play major roles and proper delegation is a must)". One target of at most 50% mixes changes whose work only the Lead may do (skill, agent and team-record edits outside every maker's lane; R-10: VERIFY held about 36% of the Lead's cost in wave 12's skill changes) with changes where makers do the work and delegation must hold. Open at the fix: where a change's kind is recorded (a column of the estimates record, or the kind of its backlog items) and how a change of both kinds counts
+- added: 2026-12-08
+
+### B-159 Settle whose words the phase guard's prompt hook reads, and which subagent calls it counts
+- kind: tooling
+- trigger: the change settle-guard-prompt-words (wave 13 of the grooming plan of 2026-12-08), or the next change that edits the phase guard, or the next retro, whichever comes first
+- estimate: small, $3-6, 20-40 min; a check of the hook payloads, then a fix with its tests
+- origin: split-change-lifecycle, CLOSE, 2026-12-08
+- why: in that change's session, a subagent's report that quoted the lift words reached the guard's prompt hook as if the user wrote it and lifted the guard (before the fix that reads the words only at the start of a prompt); the same path could carry "accept". Hypotheses H1 (whether a subagent's tool calls count as the Lead's session) and H2 (whether a resumed session keeps its id) are still open; and the user's "fix the three findings then accept" was not counted as an "accept", since only a first word "accept" is; and in check-skill-standard's session, a verify task run chained after other commands in one shell call was not recorded by the guard, so G2 stayed held until a standalone rerun (2026-12-08)
+- added: 2026-12-08
+
+### B-160 Have the workflow write the QA run log's heading, not the QA engineer
+- kind: tooling
+- trigger: the change write-qa-log-heading (wave 13 of the grooming plan of 2026-12-08), or the next QA run-log heading that fails the run-log check, or the next change that edits the QA workflow tasks (`flow.py` `qa-start` and `qa-end`) or that check, whichever comes first
+- estimate: small, $3-6, 20-40 min; a light-lane fix: a failing test, then the workflow writes (or checks before the report) the run's heading line; comparables B-159 and check-skill-standard
+- origin: retro R-10, 2026-12-08
+- why: the QA engineer's run-log heading broke the run-log check in three changes in a row (R-52 in close-spec-review-findings-3, R-55 in add-team-adoption-skill, R-56 in split-change-lifecycle): free text after `commit:`. Each time a later gate run caught it and the Lead fixed it. A heading the workflow writes cannot drift
+- added: 2026-12-08
+
 ### B-134 The QA runner sets the clock to an exact instant
 - kind: tooling
-- trigger: the change qa-exact-clock (wave 13 of the grooming plan of 2026-12-07)
+- trigger: the change qa-exact-clock (wave 14 of the grooming plan of 2026-12-08)
 - estimate: small, $4-8, 20-40 min; an absolute clock directive (for example `@clock 2026-11-24 09:00`) beside `@advance N` in the fake-clock shim and `qa/README.md`, with its runner tests; a devops-engineer fix like speed-up-qa's shim (ADR-28)
 - origin: close-spec-review-findings-2, VERIFY (QA run R-46, observation 1, medium), 2026-12-04
 - why: `@advance N` only moves forward from the real time, so the QA engineer could not pin `today` refused at exactly 09:00, `midnight` read at 08:00, or `watch --once` at exactly a due time on the installed command; those rules are covered by the behavior tests only
@@ -75,7 +107,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-156 Add a performance review of every agent and skill, with a performance reviewer agent
 - kind: tooling
-- trigger: the change add-performance-review (wave 13 of the grooming plan of 2026-12-07)
+- trigger: the change add-performance-review (wave 14 of the grooming plan of 2026-12-08)
 - estimate: large, $25-50, 90-180 min; a new checker agent (`performance-reviewer`) and its skill, a self-evaluation brief every agent answers, the review record and its test, the cycle in the process skill, each written evals first with skill-authoring; comparables add-team-kpis and lessons-into-skills, raised for a new agent and a new ritual. Each review cycle then costs its own runs (one reviewer and one self-evaluation per agent and for the Lead), to be measured at the first cycle
 - origin: add-skill-authoring-skill, VERIFY, the user's request, 2026-12-07
 - why: the agents and skills must improve in cycles from evidence of how they perform: their gaps, strong and weak sides. A new `performance-reviewer` agent reviews every agent, the Lead included, and every skill systematically, about every 10 changes per agent. Each review has two sides: the reviewer evaluates the agent and its skills from the records, and the agent evaluates its own performance and its skills; the two evaluations are then compared and judged. Both rest on objective evidence over the period: the run and cost records, the mistakes and escapes, the findings against its work, the gaps found. The result is proposed changes: to the agent's definition or its skills, a new skill, or the scripts it runs. It is tied to the team's KPIs (`docs/team/kpis.md`): an agent may own some KPIs, and its review weighs how those KPIs moved over its period (the user, restating the request the same day). Open at PROPOSE: which agent owns which KPI, and whether new per-agent KPIs are needed; how it relates to the retro (`team-retro` already reviews each agent's runs, findings and escapes every 8 archives) and to B-151 (skill costs at the retro); who judges the two evaluations (the Lead, or a third run); how the Lead, which is the main session, is reviewed and answers; the period per agent when agents run at different rates; the reviewer's tier
@@ -144,30 +176,6 @@ items: which change each one goes to, in what order, and which are parked.
 - origin: add-team-adoption-skill, PROPOSE, the architect's decision draft F-03 and ADR-41 "Deferred", 2026-12-07
 - why: the copy command never deletes a target file it does not write (ADR-41 rule 4), so a core file removed from the source stays in a project that copied it earlier
 - added: 2026-12-07
-
-### B-159 Settle whose words the phase guard's prompt hook reads, and which subagent calls it counts
-- kind: tooling
-- trigger: the next change that edits the phase guard, or the next retro, whichever comes first
-- estimate: small, $3-6, 20-40 min; a check of the hook payloads, then a fix with its tests
-- origin: split-change-lifecycle, CLOSE, 2026-12-08
-- why: in that change's session, a subagent's report that quoted the lift words reached the guard's prompt hook as if the user wrote it and lifted the guard (before the fix that reads the words only at the start of a prompt); the same path could carry "accept". Hypotheses H1 (whether a subagent's tool calls count as the Lead's session) and H2 (whether a resumed session keeps its id) are still open; and the user's "fix the three findings then accept" was not counted as an "accept", since only a first word "accept" is; and in check-skill-standard's session, a verify task run chained after other commands in one shell call was not recorded by the guard, so G2 stayed held until a standalone rerun (2026-12-08)
-- added: 2026-12-08
-
-### B-160 Have the workflow write the QA run log's heading, not the QA engineer
-- kind: tooling
-- trigger: the next QA run-log heading that fails the run-log check, or the next change that edits the QA workflow tasks (`flow.py` `qa-start` and `qa-end`) or that check, whichever comes first
-- estimate: small, $3-6, 20-40 min; a light-lane fix: a failing test, then the workflow writes (or checks before the report) the run's heading line; comparables B-159 and check-skill-standard
-- origin: retro R-10, 2026-12-08
-- why: the QA engineer's run-log heading broke the run-log check in three changes in a row (R-52 in close-spec-review-findings-3, R-55 in add-team-adoption-skill, R-56 in split-change-lifecycle): free text after `commit:`. Each time a later gate run caught it and the Lead fixed it. A heading the workflow writes cannot drift
-- added: 2026-12-08
-
-### B-161 Take VERIFY's mutation checks and the fix drafts of skill text off the Lead
-- kind: tooling
-- trigger: the grooming after retro R-10 places it
-- estimate: small, $4-8, 20-40 min; edits to the lifecycle's VERIFY file and the mutation-spot-check skill, with a prompt audit; comparables check-skill-standard ($6.84) and tune-team-skills
-- origin: retro R-10, 2026-12-08
-- why: the Lead's share was 68% in R-10's window (target at most 50%), and VERIFY held about 36% of the Lead's cost, its largest phase. The Lead ran the mutation checks itself (check-skill-standard: four rounds) and wrote the fixes for review and prompt-audit findings on skill text, since no maker lane writes skills. Each Lead call re-reads a context of about 200,000 tokens on opus. A sonnet run in an isolated worktree can run a mutation and report whether a test caught it; the drafter can return a finding's fix text for the Lead to apply (agents.md already lets a draft for a file outside its lane come as text)
-- added: 2026-12-08
 
 ## Done
 

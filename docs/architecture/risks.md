@@ -526,13 +526,13 @@ says `without a commit` in its mitigation and needs no commits line.
 
 ## RK-47 The Lead acts on a phase from memory without reading its phase file
 - status: open
-- likelihood: medium
+- likelihood: low
 - impact: medium
 - since: 2026-12-08, split-change-lifecycle
 - statement: If the Lead starts a phase of `change-lifecycle` from what it remembers instead of reading the phase's file, as a compaction or a long session invites, then it skips a step the core no longer holds (a fingerprint check, a commits line, a notice), against QS-09 for the user who accepts the change.
-- mitigation: reduce: the core's Phase files table and reading rule, a test that keeps the rule in the core, and the phase guard, a hook that holds a phase's steps until its file is read in the session (ADR-42, L-69)
+- mitigation: reduce: the core's Phase files table and reading rule, a test that keeps the rule in the core, and the phase guard, a hook that holds a phase's steps until its file is read in the session (ADR-42, L-69); at R-10 the two sessions since the split read every phase file they ran, again after a compaction, and the guard missed one verify run chained after other commands (B-159), so the likelihood went from medium to low
 - owner: Lead
-- review: at the next retro
+- review: at retro R-11
 - links: QS-09, ADR-42, B-146, B-149
 
 ## RK-48 The phase guard's step table drifts from how the phase files run each step
