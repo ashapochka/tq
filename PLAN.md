@@ -1,12 +1,12 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-08, at split-change-lifecycle's CLOSE.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-08, at check-skill-standard's CLOSE.
 
 ## At a glance
 
-- **In progress:** none. **Next:** check-skill-standard (wave 12).
-- **To do:** 6 changes, $45-92 and 185-370 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** none. **Next:** calibrate-estimates (wave 12), set at check-skill-standard's CLOSE.
+- **To do:** 5 changes, $42-86 and 170-340 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 8 items (B-115, B-116, B-120, B-129, B-132, B-142, B-157, B-158), each until its own condition (see Parked). **Not yet placed:** B-159.
 - **Watch:** the Lead's share has a target, at most 50% (64% at R-09, from 68% in the window before; B-141 measures it by phase for B-129's check at R-10). The
@@ -48,8 +48,8 @@ The user set this order at research-team-skills' G2: the two new skills first (w
 | 49 | add-subject-matter-expert | B-155 | done (2026-12-07, 4d25dad) | large | 25-50 | 100-200 | A reusable subject matter expert agent that consults on the product's features, with domain skills on scheduling, task management, notifications and the market, written evals first |
 | 50 | add-team-adoption-skill | B-145 | done (2026-12-07, 40853f7) | large | 25-50 | 110-220 | A skill that walks a new project through adopting the team core, and a core command that copies it (ADR-41) |
 | 51 | split-change-lifecycle | B-146, B-149 | done (2026-12-08, 4d657a2) | large | 45-80 | 150-270 | change-lifecycle's core within what a compaction keeps (about 5,000 tokens), each phase in a file of its own, a hook that holds a phase until its file is read, with a trial eval of old against new |
-| 52 | check-skill-standard | B-147 | next | small | 3-6 | 15-30 | The skill test checks the standard's size and description limits; mutation-spot-check's description says when |
-| 53 | calibrate-estimates | B-148 | planned | small | 4-8 | 20-40 | The retro counts estimate misses and corrects the ranges' bias |
+| 52 | check-skill-standard | B-147 | done (2026-12-08, 113adf6) | small | 3-6 | 15-30 | The skill test checks the standard's size and description limits; mutation-spot-check's description says when |
+| 53 | calibrate-estimates | B-148 | next | small | 4-8 | 20-40 | The retro counts estimate misses and corrects the ranges' bias |
 | 54 | tune-team-skills | B-150, B-151, B-152 | planned | small | 5-12 | 25-50 | Three small skill edits: no replacing internals in tests, skill costs at the retro, SFDPOT in QA |
 | 55 | research-debugging-skill | B-153 | planned | small | 4-8 | 15-30 | A sourced look at debugging skills, ending in a proposal |
 
@@ -82,6 +82,8 @@ Placed at the grooming of 2026-12-07: the QA clock first (product time rules), t
 ## Changes to this plan
 
 Older entries are in the git history of this file.
+
+- 2026-12-08, CLOSE of check-skill-standard: done (113adf6, $6.84, 14 min, against its estimate of $3-6 and 15-30 min); calibrate-estimates next; B-159 gained a note (the guard did not record a chained verify task run).
 
 - 2026-12-08, CLOSE of split-change-lifecycle: done (4d657a2, $27.56, 59 min, under its estimate of $45-80 and 150-270); check-skill-standard next; B-159 added, not yet placed (the phase guard's prompt hook read a subagent's report as the user's words).
 

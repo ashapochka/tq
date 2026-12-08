@@ -959,26 +959,38 @@ afa222a3399f6dd53,2026-12-07,add-team-adoption-skill,test-engineer,B-145,1.4,,te
 afa60bee175f93441,2026-12-07,add-skill-authoring-skill,drafter,B-144,,,,yes
 afa7e9e0c33d7d0a1,2026-12-07,close-spec-review-findings-3,test-engineer,B-154,2.1,,tests/product/features/due_expressions.feature tests/product/features/task_show.feature tests/support/steps_by_id.py,yes
 afa7eee0b564ea1cd,2026-12-07,add-skill-authoring-skill,general-purpose,B-144,,,,yes
+a1b6fea3e799f386f,2026-12-08,check-skill-standard,prompt-auditor,B-147,,F-01:minor F-02:minor F-03:minor,,yes
 a1ddac563e570fffe,2026-12-08,split-change-lifecycle,prompt-auditor,B-146 B-149,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
+a20dfe094a4f8c06f,2026-12-08,check-skill-standard,prompt-auditor,B-147,,F-01:minor,,yes
 a26b1d65158f11798,2026-12-08,split-change-lifecycle,general-purpose,B-149,,,,yes
 a334f1955c5846501,2026-12-08,split-change-lifecycle,test-engineer,B-146,3,F-01:minor,tests/tooling/unit/test_guard_phase.py,yes
 a3a3f64081d26f890,2026-12-08,split-change-lifecycle,test-engineer,B-146,3,,tests/shared/unit/test_guard_phase_shared.py tests/tooling/unit/test_guard_phase.py,yes
 a3b697f12978daa38,2026-12-08,split-change-lifecycle,drafter,B-146 B-149,1.1 2.1 2.2 2.3 3.1 3.2 4.1 4.2 4.3 4.4,,openspec/changes/split-change-lifecycle/design.md openspec/changes/split-change-lifecycle/proposal.md openspec/changes/split-change-lifecycle/tasks.md,yes
 a3f79995501fbb84c,2026-12-08,split-change-lifecycle,test-engineer,B-146,3.1,,tests/tooling/unit/test_guard_makers.py tests/tooling/unit/test_guard_phase.py,yes
 a4a637f74f4710f4f,2026-12-08,split-change-lifecycle,test-engineer,B-146,1.1 3.1,,tests/records/unit/test_team_docs.py tests/records/unit/test_team_profile.py tests/support/team_files.py tests/tooling/unit/test_guard_makers.py tests/tooling/unit/test_guard_phase.py,yes
+a4af8a22f64134fdb,2026-12-08,check-skill-standard,drafter,B-147,,,openspec/changes/check-skill-standard/design.md openspec/changes/check-skill-standard/proposal.md openspec/changes/check-skill-standard/tasks.md,yes
 a57ef9214446327ff,2026-12-08,split-change-lifecycle,qa-engineer,B-146 B-149,,,qa/LOG.md,yes
 a5f988fde6a5adc94,2026-12-08,split-change-lifecycle,code-reviewer,B-146 B-149,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor F-13:minor F-14:minor,,yes
 a636287ce40903e6a,2026-12-08,split-change-lifecycle,prompt-auditor,B-146 B-149,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
+a650ffc5bade36dc0,2026-12-08,check-skill-standard,test-engineer,B-147,1.1,,tests/records/unit/test_team_profile.py tests/support/team_files.py,yes
 a6831183383f04dff,2026-12-08,split-change-lifecycle,general-purpose,B-149,,,,yes
 a721e7fc6a0f41461,2026-12-08,split-change-lifecycle,general-purpose,B-149,,,,yes
 a7857d8cf04801e47,2026-12-08,split-change-lifecycle,general-purpose,,,,,missing
 a8fa89b69b8179937,2026-12-08,split-change-lifecycle,test-engineer,B-146,3,,tests/tooling/unit/test_guard_phase.py,yes
 a9b3da86666fa9d28,2026-12-08,split-change-lifecycle,general-purpose,B-149,,,,yes
+aa447110e4ac46e12,2026-12-08,split-change-lifecycle,drafter,B-146 B-149,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
+aa7cb561d260c861e,2026-12-08,check-skill-standard,test-engineer,B-147,1.1,,tests/records/unit/test_team_profile.py tests/support/team_files.py,yes
+aab558af538567c78,2026-12-08,check-skill-standard,drafter,B-147,,,openspec/changes/check-skill-standard/acceptance.md,yes
+aafb2755ec0f6d240,2026-12-08,check-skill-standard,test-engineer,B-147,1.1,,tests/records/unit/test_team_profile.py tests/support/team_files.py,yes
+ab46a844f52471426,2026-12-08,check-skill-standard,code-reviewer,B-147,,F-08:minor F-09:minor,,yes
 ab54e51b68c9afff5,2026-12-08,split-change-lifecycle,code-reviewer,B-146 B-149,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor,,yes
+abdbe871073bbb15f,2026-12-08,check-skill-standard,code-reviewer,B-147,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
 ac0a2c5abafde8e87,2026-12-08,split-change-lifecycle,test-engineer,B-146,3,,tests/tooling/unit/test_guard_phase.py,yes
 acf380ed2d6bf4955,2026-12-08,split-change-lifecycle,drafter,B-146 B-149,,,,yes
 ade4bb5c1826fdeab,2026-12-08,split-change-lifecycle,drafter,B-146 B-149,,,openspec/changes/split-change-lifecycle/acceptance.md,yes
 adffa9a3f9a54ea85,2026-12-08,split-change-lifecycle,general-purpose,B-149,,,,yes
 aeda7bcc8753c736d,2026-12-08,split-change-lifecycle,test-engineer,B-146,3.1,,tests/shared/unit/test_claude_settings.py tests/tooling/unit/test_guard_phase.py,yes
+aee735410e8e2fa10,2026-12-08,check-skill-standard,test-engineer,B-147,1.1,,tests/records/unit/test_team_profile.py tests/support/team_files.py,yes
 aee985ca302eec0f6,2026-12-08,split-change-lifecycle,solution-architect,B-146,,F-01:major F-02:major F-03:major F-04:major F-05:major F-06:minor F-07:minor F-08:minor,,yes
 af1939a4f72ea0cbe,2026-12-08,split-change-lifecycle,test-engineer,B-146,3.1,,tests/tooling/unit/test_guard_makers.py tests/tooling/unit/test_guard_phase.py,yes
+af9f5cdf450370ebc,2026-12-08,check-skill-standard,qa-engineer,B-147,,,qa/LOG.md,yes

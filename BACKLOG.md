@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-147 Extend the skill test with the standard's size and description limits
-- kind: tooling
-- trigger: the change check-skill-standard (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2); must land after B-146
-- estimate: small, $3-6, 15-30 min; one test extended and `prompt-audit` and `mutation-spot-check` edited
-- origin: research-team-skills, G2, the user's choice, 2026-12-07
-- why: research rank 2 (research.md, Proposal): the existing check misses the standard's size and description points (description at most 1,024 characters, no XML tags, body at most 500 lines, references one level deep); it would have caught rank 1's size; `mutation-spot-check`'s description says what but not when. Lands after B-146 or the check fails on `change-lifecycle`
-- added: 2026-12-07
-
 ### B-148 Calibrate the estimates against their bias at each retro
 - kind: tooling
 - trigger: the change calibrate-estimates (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
@@ -158,10 +150,21 @@ items: which change each one goes to, in what order, and which are parked.
 - trigger: the next change that edits the phase guard, or the next retro, whichever comes first
 - estimate: small, $3-6, 20-40 min; a check of the hook payloads, then a fix with its tests
 - origin: split-change-lifecycle, CLOSE, 2026-12-08
-- why: in that change's session, a subagent's report that quoted the lift words reached the guard's prompt hook as if the user wrote it and lifted the guard (before the fix that reads the words only at the start of a prompt); the same path could carry "accept". Hypotheses H1 (whether a subagent's tool calls count as the Lead's session) and H2 (whether a resumed session keeps its id) are still open; and the user's "fix the three findings then accept" was not counted as an "accept", since only a first word "accept" is
+- why: in that change's session, a subagent's report that quoted the lift words reached the guard's prompt hook as if the user wrote it and lifted the guard (before the fix that reads the words only at the start of a prompt); the same path could carry "accept". Hypotheses H1 (whether a subagent's tool calls count as the Lead's session) and H2 (whether a resumed session keeps its id) are still open; and the user's "fix the three findings then accept" was not counted as an "accept", since only a first word "accept" is; and in check-skill-standard's session, a verify task run chained after other commands in one shell call was not recorded by the guard, so G2 stayed held until a standalone rerun (2026-12-08)
 - added: 2026-12-08
 
 ## Done
+
+### B-147 Extend the skill test with the standard's size and description limits
+- kind: tooling
+- trigger: the change check-skill-standard (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2); must land after B-146
+- estimate: small, $3-6, 15-30 min; one test extended and `prompt-audit` and `mutation-spot-check` edited
+- origin: research-team-skills, G2, the user's choice, 2026-12-07
+- why: research rank 2 (research.md, Proposal): the existing check misses the standard's size and description points (description at most 1,024 characters, no XML tags, body at most 500 lines, references one level deep); it would have caught rank 1's size; `mutation-spot-check`'s description says what but not when. Lands after B-146 or the check fails on `change-lifecycle`
+- added: 2026-12-07
+- closed: change check-skill-standard
+- commits: 113adf6163a996b4d71ca35c4c8ae0f257191b66
+- date: 2026-12-08
 
 ### B-146 Split change-lifecycle under the standard's size
 - kind: tooling
