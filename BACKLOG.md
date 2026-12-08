@@ -177,6 +177,14 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the copy command never deletes a target file it does not write (ADR-41 rule 4), so a core file removed from the source stays in a project that copied it earlier
 - added: 2026-12-07
 
+### B-166 Integrate tq with the user's Google Calendar
+- kind: feature
+- trigger: the user asks to prioritize it; parked at the user's request on 2026-12-08 ("do not prioritize yet", L-49)
+- estimate: large, $26-60, 75-150 min; an investigation first (the `subject-matter-expert` on how task trackers sync with calendars, the `stack-evaluator` on the Google Calendar API, its sign-in (OAuth) and a standard-library client against ADR-01, the `solution-architect` for the decision record: network access, where the credentials live, one-way or two-way sync), then the feature with its specs and the `ux-reviewer` on its commands and messages; corrected by x0.66 and x0.50 (the estimates record's `Correction` line) from about $40-90 and 150-300 min, widened by half for little to count; the investigation may split it into two changes
+- origin: the user, 2026-12-08, during the unattended run of wave 12 (L-70)
+- why: the user's words: "investigate and implement integration of tq with my google calendar, use SME, stack researcher, solution architect, UX reviewer to approach this piece of work"; it would be the product's first network access and first secret, so it needs a decision record (ADR-01 keeps the runtime to the standard library)
+- added: 2026-12-08
+
 ### B-163 Assess the mutation runs: a dedicated agent or a cheaper model
 - kind: tooling
 - trigger: retro R-11, from the mutation runs offload-verify-checks (B-161) starts

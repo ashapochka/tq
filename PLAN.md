@@ -8,7 +8,7 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - **In progress:** calibrate-estimates (wave 12), in the unattended run of wave 12 (L-70).
 - **To do:** 9 changes, $58-118 and 260-520 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 8 items (B-115, B-116, B-120, B-129, B-132, B-142, B-157, B-158), each until its own condition (see Parked). **Not yet placed:** 3 items (B-163, B-164, B-165); a grooming is due (3 waiting) and runs after the run's fourth CLOSE (L-70).
+- **Parked:** 9 items (B-115, B-116, B-120, B-129, B-132, B-142, B-157, B-158, B-166), each until its own condition (see Parked). **Not yet placed:** 3 items (B-163, B-164, B-165); a grooming is due (3 waiting) and runs after the run's fourth CLOSE (L-70).
 - **Watch:** the Lead's share was 68% at R-10 (64% at R-09; target at most 50% until B-162 splits it: at most 70% for team-improvement changes and at most 40% for the rest, the user's targets at the grooming after R-10). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
@@ -82,6 +82,7 @@ Placed at the grooming of 2026-12-07: the QA clock first (product time rules), t
 | B-142 | Run the gates on GitHub Actions | the user asks, or the first outside pull request arrives |
 | B-157 | Decide which checks travel with the core | an adopting project's first gate run, or a second project adopts the core |
 | B-158 | Prune target files an earlier copy left | a re-copy leaves a removed core file behind in a target project |
+| B-166 | Integrate tq with the user's Google Calendar (expert, stack evaluator, architect and UX reviewer) | the user asks to prioritize it |
 
 ## Not yet placed
 
@@ -92,6 +93,8 @@ Placed at the grooming of 2026-12-07: the QA clock first (product time rules), t
 ## Changes to this plan
 
 Older entries are in the git history of this file.
+
+- 2026-12-08, during calibrate-estimates' VERIFY: B-166 added at the user's request and parked until the user asks to prioritize it.
 
 - 2026-12-08, during calibrate-estimates' VERIFY: B-165 added at the user's request, not yet placed; a grooming is now due and waits for the end of the run.
 
