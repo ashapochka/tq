@@ -25,10 +25,26 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
+### B-169 Close the whole-spec review's findings of 2026-12-08: scenarios for behavior that already works
+- kind: spec
+- trigger: the change close-spec-review-findings-4 (wave 13 of the grooming plan of 2026-12-08)
+- estimate: medium, $7-12, 10-25 min; F-01 to F-08 and F-12 (nine findings: three major, six minor), about a dozen new scenarios and their tests, and the ID notation unified in six requirements; comparables close-spec-review-findings ($13.62), close-spec-review-findings-2 ($12.69) and close-spec-review-findings-3, corrected by x0.66 and x0.50
+- origin: spec-review 2026-12-08 (`docs/reviews/spec-review/2026-12-08-all.md`), F-01 to F-08 and F-12, all accepted by the user
+- why: probes showed `tq` already behaves well in F-01 to F-03, so the change specifies current behavior. F-01: the task ID form has no scenario for an ID of 4400 digits (past the runtime's limit for reading a number from text), alone or with `--due`; F-02: `dup` has no clause or scenario for ID 0, leading zeros, a 20-digit or a 4400-digit ID; F-03: nothing says what the error ends with when a due time is followed by other words in rescheduling and `dup` (title advice or none, as `when` settles it); F-04: `dup` has no scenario for a repeated `--due` or for the ID written as a number in its example; F-05: purge's usage errors and `Nothing erased.` are quoted without their full line and prefix; F-06: rescheduling's example of a time does not say whether a repeated ID shows once; F-07: purge's scenarios do not check that an unknown ID or an empty bin answers without waiting for the write lock; F-08: no scenario checks that titles line up when one show command prints tasks of different states; F-12: the ID notation is written `"#3"` in `dup` and show but `#3` in the other four requirements
+- added: 2026-12-08
+
+### B-164 Better interviews and questions for the user: brief in, examples, follow-ups, readable options
+- kind: tooling
+- trigger: the change improve-user-interviews (wave 13 of the grooming plan of 2026-12-08)
+- estimate: small, $5-10, 5-15 min; an edit to the interview step of `change-lifecycle` (PROPOSE step 2) and to every other place the Lead asks the user (gates, grooming brief, escalations), with its prompt audit; the readability part may be a theme setting the user picks, not a team file
+- origin: the user, 2026-12-08, during the unattended run of wave 12 (L-70)
+- why: the user's words: "improve quality of the interviews and separate questions for me - 1. when you are asking about a specific backlog item, risk, adr, etc. provide a short summary of it and the context (brief me in) to remind me about the subject of the interview or a question instead of relying purely on my own memory, 2. when applicable, provide quick examples along with the options you propose for my choice (e.g. description of the choice, which you do, includes or followed by a specific example of the input or output or how it will work etc.), 3. when you see deeper clarification could be of use to you, don't hesitate to make a multi turn interview (e.g. like decision tree or extra questions), and finally, the text of descriptions of the options is too dark, too blured (I have eye sickness, called keratoconus), try to make them more readable (color-wise)"; the question tool shows each option's description in a dim colour that the team cannot set; the fix may put what matters in the question and the option labels (shown in full colour) and offer the user a higher-contrast Claude Code theme (`/theme`)
+- added: 2026-12-08
+
 ### B-162 Measure the Lead's share of cost per kind of change: 70% for team improvements, 40% for the rest
 - kind: tooling
 - trigger: the change split-lead-share-kpi (wave 13 of the grooming plan of 2026-12-08), before retro R-11 at the latest
-- estimate: small, $6-12, 30-60 min; a light-lane fix: a kind per change (team improvement, or product and other) where the KPI reads its changes, the lead-share KPI's measure and target split in two in the KPI record (`docs/team/kpis.md`), `scripts/team/team_lib/kpi_measure.py` and `kpi_lines.py` and the analytics notebook showing both rows, with tests; comparable print-retro-figures (about $10.6 with the Lead's part)
+- estimate: small, $4-8, 15-30 min; a light-lane fix: a kind per change (team improvement, or product and other) where the KPI reads its changes, the lead-share KPI's measure and target split in two in the KPI record (`docs/team/kpis.md`), `scripts/team/team_lib/kpi_measure.py` and `kpi_lines.py` and the analytics notebook showing both rows, with tests; comparable print-retro-figures (about $10.6 with the Lead's part)
 - origin: the grooming after retro R-10, the user's request, 2026-12-08
 - why: the user: "change KPI for Lead percentage to account for changes where the Lead has put up the major affort by necessity (e.g. team improvements) - so for such let's say the KPI is 70%, for the rest is 40% (e.g. product or other changes where agents play major roles and proper delegation is a must)". One target of at most 50% mixes changes whose work only the Lead may do (skill, agent and team-record edits outside every maker's lane; R-10: VERIFY held about 36% of the Lead's cost in wave 12's skill changes) with changes where makers do the work and delegation must hold. Open at the fix: where a change's kind is recorded (a column of the estimates record, or the kind of its backlog items) and how a change of both kinds counts
 - added: 2026-12-08
@@ -36,7 +52,7 @@ items: which change each one goes to, in what order, and which are parked.
 ### B-159 Settle whose words the phase guard's prompt hook reads, and which subagent calls it counts
 - kind: tooling
 - trigger: the change settle-guard-prompt-words (wave 13 of the grooming plan of 2026-12-08), or the next change that edits the phase guard, or the next retro, whichever comes first
-- estimate: small, $3-6, 20-40 min; a check of the hook payloads, then a fix with its tests
+- estimate: small, $2-4, 10-20 min; a check of the hook payloads, then a fix with its tests
 - origin: split-change-lifecycle, CLOSE, 2026-12-08
 - why: in that change's session, a subagent's report that quoted the lift words reached the guard's prompt hook as if the user wrote it and lifted the guard (before the fix that reads the words only at the start of a prompt); the same path could carry "accept". Hypotheses H1 (whether a subagent's tool calls count as the Lead's session) and H2 (whether a resumed session keeps its id) are still open; and the user's "fix the three findings then accept" was not counted as an "accept", since only a first word "accept" is; and in check-skill-standard's session, a verify task run chained after other commands in one shell call was not recorded by the guard, so G2 stayed held until a standalone rerun (2026-12-08)
 - added: 2026-12-08
@@ -44,7 +60,7 @@ items: which change each one goes to, in what order, and which are parked.
 ### B-160 Have the workflow write the QA run log's heading, not the QA engineer
 - kind: tooling
 - trigger: the change write-qa-log-heading (wave 13 of the grooming plan of 2026-12-08), or the next QA run-log heading that fails the run-log check, or the next change that edits the QA workflow tasks (`flow.py` `qa-start` and `qa-end`) or that check, whichever comes first
-- estimate: small, $3-6, 20-40 min; a light-lane fix: a failing test, then the workflow writes (or checks before the report) the run's heading line; comparables B-159 and check-skill-standard
+- estimate: small, $2-4, 10-20 min; a light-lane fix: a failing test, then the workflow writes (or checks before the report) the run's heading line; comparables B-159 and check-skill-standard
 - origin: retro R-10, 2026-12-08
 - why: the QA engineer's run-log heading broke the run-log check in three changes in a row (R-52 in close-spec-review-findings-3, R-55 in add-team-adoption-skill, R-56 in split-change-lifecycle): free text after `commit:`. Each time a later gate run caught it and the Lead fixed it. A heading the workflow writes cannot drift
 - added: 2026-12-08
@@ -52,7 +68,7 @@ items: which change each one goes to, in what order, and which are parked.
 ### B-134 The QA runner sets the clock to an exact instant
 - kind: tooling
 - trigger: the change qa-exact-clock (wave 14 of the grooming plan of 2026-12-08)
-- estimate: small, $4-8, 20-40 min; an absolute clock directive (for example `@clock 2026-11-24 09:00`) beside `@advance N` in the fake-clock shim and `qa/README.md`, with its runner tests; a devops-engineer fix like speed-up-qa's shim (ADR-28)
+- estimate: small, $3-5, 10-20 min; an absolute clock directive (for example `@clock 2026-11-24 09:00`) beside `@advance N` in the fake-clock shim and `qa/README.md`, with its runner tests; a devops-engineer fix like speed-up-qa's shim (ADR-28)
 - origin: close-spec-review-findings-2, VERIFY (QA run R-46, observation 1, medium), 2026-12-04
 - why: `@advance N` only moves forward from the real time, so the QA engineer could not pin `today` refused at exactly 09:00, `midnight` read at 08:00, or `watch --once` at exactly a due time on the installed command; those rules are covered by the behavior tests only
 - added: 2026-12-04
@@ -60,10 +76,42 @@ items: which change each one goes to, in what order, and which are parked.
 ### B-156 Add a performance review of every agent and skill, with a performance reviewer agent
 - kind: tooling
 - trigger: the change add-performance-review (wave 14 of the grooming plan of 2026-12-08)
-- estimate: large, $25-50, 90-180 min; a new checker agent (`performance-reviewer`) and its skill, a self-evaluation brief every agent answers, the review record and its test, the cycle in the process skill, each written evals first with skill-authoring; comparables add-team-kpis and lessons-into-skills, raised for a new agent and a new ritual. Each review cycle then costs its own runs (one reviewer and one self-evaluation per agent and for the Lead), to be measured at the first cycle
+- estimate: large, $17-33, 45-90 min; a new checker agent (`performance-reviewer`) and its skill, a self-evaluation brief every agent answers, the review record and its test, the cycle in the process skill, each written evals first with skill-authoring; comparables add-team-kpis and lessons-into-skills, raised for a new agent and a new ritual. Each review cycle then costs its own runs (one reviewer and one self-evaluation per agent and for the Lead), to be measured at the first cycle
 - origin: add-skill-authoring-skill, VERIFY, the user's request, 2026-12-07
 - why: the agents and skills must improve in cycles from evidence of how they perform: their gaps, strong and weak sides. A new `performance-reviewer` agent reviews every agent, the Lead included, and every skill systematically, about every 10 changes per agent. Each review has two sides: the reviewer evaluates the agent and its skills from the records, and the agent evaluates its own performance and its skills; the two evaluations are then compared and judged. Both rest on objective evidence over the period: the run and cost records, the mistakes and escapes, the findings against its work, the gaps found. The result is proposed changes: to the agent's definition or its skills, a new skill, or the scripts it runs. It is tied to the team's KPIs (`docs/team/kpis.md`): an agent may own some KPIs, and its review weighs how those KPIs moved over its period (the user, restating the request the same day). Open at PROPOSE: which agent owns which KPI, and whether new per-agent KPIs are needed; how it relates to the retro (`team-retro` already reviews each agent's runs, findings and escapes every 8 archives) and to B-151 (skill costs at the retro); who judges the two evaluations (the Lead, or a third run); how the Lead, which is the main session, is reviewed and answers; the period per agent when agents run at different rates; the reviewer's tier
 - added: 2026-12-07
+
+### B-170 Give each spec requirement one home: the unknown-ID message, the upgrade guarantees, the closed pipe
+- kind: spec
+- trigger: the change regroup-spec-requirements (wave 15 of the grooming plan of 2026-12-08)
+- estimate: small, $4-9, 10-20 min; B-132 goes in the same change; requirements moved with their scenarios, their Gherkin feature files and the traceability keys, no behavior change
+- origin: spec-review 2026-12-08 (`docs/reviews/spec-review/2026-12-08-all.md`), F-09, F-10 and F-11, all accepted by the user
+- why: F-09: rescheduling and task-show both define the unknown-ID refusal of `tq <ID>... --due`, so a change to one must be made twice; one requirement should own it and the other point to it. F-10: the upgrade guarantees sit in task-completion ("Tasks from before completion and removal existed stay active") and task-priority ("Existing data survives the upgrade"); task-storage is their natural home. F-11: failure-reporting does five jobs; "A closed output pipe ends quietly" belongs in program-help next to the interrupt requirement, which also shortens failure-reporting's Purpose (B-132 moves the rest)
+- added: 2026-12-08
+
+### B-132 Move the pipe, time-zone and configuration-file rules out of failure-reporting
+- kind: spec
+- trigger: the change regroup-spec-requirements (wave 15 of the grooming plan of 2026-12-08), or the user asks, whichever comes first
+- estimate: small, $4-9, 10-20 min; with B-170; three requirements moved with their scenarios, their Gherkin feature files and the traceability keys, no behavior change
+- origin: spec-review 2026-12-04 (`docs/reviews/spec-review/2026-12-04-all.md`), F-13 (minor, cohesion) deferred by the user
+- why: failure-reporting holds the closed-pipe rule, the unknown time zone and the damaged configuration file besides storage failures; move "A closed output pipe ends quietly" and "A damaged configuration file is reported in one line" to program-help and "An unknown time zone is reported" to due-expressions
+- added: 2026-12-04
+
+### B-167 tdd-red-green: a short method for finding a defect's cause when it is not plain
+- kind: tooling
+- trigger: the change add-root-cause-method (wave 15 of the grooming plan of 2026-12-08)
+- estimate: small, $5-10, 5-10 min; one section of a skill and a prompt audit; comparables check-skill-standard ($6.84, 14 min), offload-verify-checks ($11.33, 8 min) and tune-team-skills ($15.18, 8 min), corrected by x0.66 and x0.50; includes B-168's edit to `exploratory-testing`, which costs the same range
+- origin: research-debugging-skill, 2026-12-08
+- why: no team file gives a method for finding a defect's cause (research.md, Comparison: ideas 3, 5, 6 and 8 nowhere, and idea 2's no-fix-before-cause half); add to `tdd-red-green` a short section "When the cause is not plain", a clause each: if no reliable red can be built, stop and report; no fix before a run confirms the cause; 3 to 5 hypotheses that can be proved false, each probe tied to a prediction, one change at a time; tagged probes removed after the fix; `git bisect run` for a regression (125 skips) and halving the test set for a polluting test; after the fix, run the original reproduction again and record the confirmed cause in the commit; after 3 failed fixes, stop and report instead of a fourth (ideas from Pocock's `diagnosing-bugs` and superpowers' `systematic-debugging`, both MIT). A whole debugging skill was not proposed (research.md, rank 3): reconsider it when a retro finds a defect fix that took more than 3 attempts; merged from B-168 (exploratory-testing: shrink a repro by halves, and report how often a flaky one fails): `exploratory-testing`'s Reproduce minimally shrinks a repro by hand (research.md, Comparison, idea 4), and idea 1 is only partly there ("Run it twice"): nothing says how to report a repro that fails in only some runs; add: drop half the input or steps and keep the half that still fails, and report such a repro with how often it failed in how many runs (ideas from Zeller's delta debugging, paraphrased, and Pocock's feedback loop, MIT)
+- added: 2026-12-08
+
+### B-165 Review the tests for parametrization: fewer tests to maintain through data-driven tests
+- kind: tooling
+- trigger: the change review-test-parametrization (wave 15 of the grooming plan of 2026-12-08)
+- estimate: medium, $7-17, 10-20 min; a review only (findings and a proposal, like review-test-suite), with the `solution-architect`, the `code-reviewer` and the `stack-evaluator` over about 200 test files; comparables review-test-suite ($22.03, 35 min) and research-team-skills ($9.98, 18 min), widened for three reviewers, then corrected by x0.66 and x0.50 (the estimates record's `Correction` line); the rewrite it proposes is a later change with its own estimate
+- origin: the user, 2026-12-08, during the unattended run of wave 12 (L-70)
+- why: the user's words: "review the tests to determine whether and how it is possible to reduce the number of tests (code) to maintain by more actively using test parametrization and esp. data driven tests (e.g. if you have three tests mostly different in terms of against of which specific data test the same functionality, we should prefer to replace them with one test parametrized with three data rows). use solution architect and code reviewer to do this review, but also use stack evaluator to check for best practices on the internet"; for example, `tests/records/unit/test_spec_review_records.py` holds many tests that each break one field of a sample and expect one problem line, which one parametrized test with a row per case could hold
+- added: 2026-12-08
 
 ### B-115 Answer the team from the phone: replies to a notice reach the Lead
 - kind: tooling
@@ -95,14 +143,6 @@ items: which change each one goes to, in what order, and which are parked.
 - estimate: small, $3-6, 15-30 min; the re-spike and an amendment; the adoption change after it (ADR-35 rule 3, points 1 to 4, and RK-35) is estimated when it is placed
 - origin: decide-engine-level-2 (ADR-35), 2026-12-04
 - why: the spike of 2026-12-04 (Claude Code 2.1.336) showed hooks fire under `--agent` but the agent's skills do not load and effort comes from the shell; level 2 would save about 2 Lead calls per maker task group (2 to 4% of the Lead's cost per change); ADR-35 keeps it deferred and records the four conditions an adoption must build
-- added: 2026-12-04
-
-### B-132 Move the pipe, time-zone and configuration-file rules out of failure-reporting
-- kind: spec
-- trigger: the next change that adds a requirement to the failure-reporting spec, or the user asks, whichever comes first; parked at the grooming of 2026-12-04
-- estimate: small, $4-9, 15-30 min; three requirements moved with their scenarios, their Gherkin feature files and the traceability keys, no behavior change
-- origin: spec-review 2026-12-04 (`docs/reviews/spec-review/2026-12-04-all.md`), F-13 (minor, cohesion) deferred by the user
-- why: failure-reporting holds the closed-pipe rule, the unknown time zone and the damaged configuration file besides storage failures; move "A closed output pipe ends quietly" and "A damaged configuration file is reported in one line" to program-help and "An unknown time zone is reported" to due-expressions
 - added: 2026-12-04
 
 ### B-142 Run the gates on GitHub Actions
@@ -139,35 +179,13 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-163 Assess the mutation runs: a dedicated agent or a cheaper model
 - kind: tooling
-- trigger: retro R-11, from the mutation runs offload-verify-checks (B-161) starts
+- trigger: parked at the grooming of 2026-12-08: retro R-11, from the mutation runs offload-verify-checks (B-161) starts
 - estimate: small, $2-5, 10-20 min; a look at the runs' cost, minutes and results at the retro, and an agent file or a model line if the runs call for one
 - origin: the interview before the unattended run of wave 12, the user's words, 2026-12-08 (L-70)
 - why: offload-verify-checks moves VERIFY's mutation checks to a general-purpose agent on sonnet in an isolated worktree, with no agent file of its own; the user: "based on the actual executions later on assess the need to introduce an agent or move the model down"
 - added: 2026-12-08
 
-### B-164 Better interviews and questions for the user: brief in, examples, follow-ups, readable options
-- kind: tooling
-- trigger: the next grooming places it (the user asked for it on 2026-12-08, during calibrate-estimates' VERIFY)
-- estimate: small, $3-6, 15-30 min; an edit to the interview step of `change-lifecycle` (PROPOSE step 2) and to every other place the Lead asks the user (gates, grooming brief, escalations), with its prompt audit; the readability part may be a theme setting the user picks, not a team file
-- origin: the user, 2026-12-08, during the unattended run of wave 12 (L-70)
-- why: the user's words: "improve quality of the interviews and separate questions for me - 1. when you are asking about a specific backlog item, risk, adr, etc. provide a short summary of it and the context (brief me in) to remind me about the subject of the interview or a question instead of relying purely on my own memory, 2. when applicable, provide quick examples along with the options you propose for my choice (e.g. description of the choice, which you do, includes or followed by a specific example of the input or output or how it will work etc.), 3. when you see deeper clarification could be of use to you, don't hesitate to make a multi turn interview (e.g. like decision tree or extra questions), and finally, the text of descriptions of the options is too dark, too blured (I have eye sickness, called keratoconus), try to make them more readable (color-wise)"; the question tool shows each option's description in a dim colour that the team cannot set; the fix may put what matters in the question and the option labels (shown in full colour) and offer the user a higher-contrast Claude Code theme (`/theme`)
-- added: 2026-12-08
-
-### B-165 Review the tests for parametrization: fewer tests to maintain through data-driven tests
-- kind: tooling
-- trigger: the next grooming places it (the user asked for it on 2026-12-08, during calibrate-estimates' VERIFY)
-- estimate: medium, $10-20, 20-35 min; a review only (findings and a proposal, like review-test-suite), with the `solution-architect`, the `code-reviewer` and the `stack-evaluator` over about 200 test files; comparables review-test-suite ($22.03, 35 min) and research-team-skills ($9.98, 18 min), widened for three reviewers, then corrected by x0.66 and x0.50 (the estimates record's `Correction` line); the rewrite it proposes is a later change with its own estimate
-- origin: the user, 2026-12-08, during the unattended run of wave 12 (L-70)
-- why: the user's words: "review the tests to determine whether and how it is possible to reduce the number of tests (code) to maintain by more actively using test parametrization and esp. data driven tests (e.g. if you have three tests mostly different in terms of against of which specific data test the same functionality, we should prefer to replace them with one test parametrized with three data rows). use solution architect and code reviewer to do this review, but also use stack evaluator to check for best practices on the internet"; for example, `tests/records/unit/test_spec_review_records.py` holds many tests that each break one field of a sample and expect one problem line, which one parametrized test with a row per case could hold
-- added: 2026-12-08
-
-### B-167 tdd-red-green: a short method for finding a defect's cause when it is not plain
-- kind: tooling
-- trigger: the next grooming places it (research-debugging-skill's proposal, rank 1)
-- estimate: small, $5-10, 5-10 min; one section of a skill and a prompt audit; comparables check-skill-standard ($6.84, 14 min), offload-verify-checks ($11.33, 8 min) and tune-team-skills ($15.18, 8 min), corrected by x0.66 and x0.50; one change with B-168 costs the same range
-- origin: research-debugging-skill, 2026-12-08
-- why: no team file gives a method for finding a defect's cause (research.md, Comparison: ideas 3, 5, 6 and 8 nowhere, and idea 2's no-fix-before-cause half); add to `tdd-red-green` a short section "When the cause is not plain", a clause each: if no reliable red can be built, stop and report; no fix before a run confirms the cause; 3 to 5 hypotheses that can be proved false, each probe tied to a prediction, one change at a time; tagged probes removed after the fix; `git bisect run` for a regression (125 skips) and halving the test set for a polluting test; after the fix, run the original reproduction again and record the confirmed cause in the commit; after 3 failed fixes, stop and report instead of a fourth (ideas from Pocock's `diagnosing-bugs` and superpowers' `systematic-debugging`, both MIT). A whole debugging skill was not proposed (research.md, rank 3): reconsider it when a retro finds a defect fix that took more than 3 attempts
-- added: 2026-12-08
+## Done
 
 ### B-168 exploratory-testing: shrink a repro by halves, and report how often a flaky one fails
 - kind: tooling
@@ -176,8 +194,8 @@ items: which change each one goes to, in what order, and which are parked.
 - origin: research-debugging-skill, 2026-12-08
 - why: `exploratory-testing`'s Reproduce minimally shrinks a repro by hand (research.md, Comparison, idea 4), and idea 1 is only partly there ("Run it twice"): nothing says how to report a repro that fails in only some runs; add: drop half the input or steps and keep the half that still fails, and report such a repro with how often it failed in how many runs (ideas from Zeller's delta debugging, paraphrased, and Pocock's feedback loop, MIT)
 - added: 2026-12-08
-
-## Done
+- closed: dropped: merged into B-167 at grooming; no work in this repository
+- date: 2026-12-08
 
 ### B-153 Research a debugging skill for finding a defect's root cause
 - kind: tooling

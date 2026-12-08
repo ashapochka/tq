@@ -1,15 +1,15 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-08, at the grooming after retro R-10.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-08, at the grooming after wave 12.
 
 ## At a glance
 
 - **In progress:** none.
-- **Next:** the grooming that is due (5 items wait unplaced): its plan brief waits for the user (L-70); then wave 13.
-- **To do:** 5 changes, $41-82 and 180-360 minutes from G1 to G2, PROPOSE not included.
+- **Next:** close-spec-review-findings-4 (wave 13); G1 and G2 are the user's again (L-70 lapsed).
+- **To do:** 10 changes, $56-112 and 130-270 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 9 items (B-115, B-116, B-120, B-129, B-132, B-142, B-157, B-158, B-166), each until its own condition (see Parked). **Not yet placed:** 5 items (B-163, B-164, B-165, B-167, B-168); a grooming is due (3 or more waiting) and runs after the run's fourth CLOSE (L-70).
+- **Parked:** 9 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-163, B-166), each until its own condition (see Parked). **Not yet placed:** none.
 - **Watch:** the Lead's share was 68% at R-10 (64% at R-09; target at most 50% until B-162 splits it: at most 70% for team-improvement changes and at most 40% for the rest, the user's targets at the grooming after R-10). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
@@ -36,24 +36,36 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - The plan stays readable at a glance (L-48): the summary above, and only the latest
   changes to the plan below.
 
-## Wave 13: light lane, the Lead's KPI and two guard fixes
+## Wave 13: the spec findings, the interviews and the light lane
 
-Placed at the grooming after retro R-10: three small light-lane fixes that run before the QA clock.
+The order was approved at the grooming of 2026-12-08: product before harness; the interviews early because every question gets easier to read; the older rows' estimates revised by calibrate-estimates' correction (x0.66, x0.50).
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 57 | split-lead-share-kpi | B-162 | next | small | 6-12 | 30-60 | The Lead's-share KPI measured per kind of change: at most 70% for team-improvement changes, at most 40% for product and other changes |
-| 58 | settle-guard-prompt-words | B-159 | planned | small | 3-6 | 20-40 | The phase guard reads only the user's own words and counts only the Lead's calls |
-| 59 | write-qa-log-heading | B-160 | planned | small | 3-6 | 20-40 | The workflow writes the QA run log's heading, so it cannot break the run-log check |
+| 57 | close-spec-review-findings-4 | B-169 | next | medium | 7-12 | 10-25 | Scenarios for the 9 findings of the whole-spec review of 2026-12-08, for behavior that already works |
+| 58 | improve-user-interviews | B-164 | planned | small | 5-10 | 5-15 | Questions to the user brief them in, give an example per option, ask follow-ups, and put key text in the labels |
+| 59 | split-lead-share-kpi | B-162 | planned | small | 4-8 | 15-30 | The Lead's-share KPI measured per kind of change: at most 70% for team-improvement changes, at most 40% for product and other changes |
+| 60 | settle-guard-prompt-words | B-159 | planned | small | 2-4 | 10-20 | The phase guard reads only the user's own words and counts only the Lead's calls |
+| 61 | write-qa-log-heading | B-160 | planned | small | 2-4 | 10-20 | The workflow writes the QA run log's heading, so it cannot break the run-log check |
 
 ## Wave 14: the QA clock and the performance review
 
-Placed at the grooming of 2026-12-07: the QA clock first (product time rules), then the performance review, which reads the evidence wave 12's calibrate-estimates and tune-team-skills add.
+The order was approved at the grooming of 2026-12-08: product before harness; the interviews early because every question gets easier to read; the older rows' estimates revised by calibrate-estimates' correction (x0.66, x0.50).
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 60 | qa-exact-clock | B-134 | planned | small | 4-8 | 20-40 | The QA runner sets the clock to an exact instant, so QA can pin the product's time-of-day rules |
-| 61 | add-performance-review | B-156 | planned | large | 25-50 | 90-180 | A performance reviewer agent reviews every agent, the Lead and every skill about every 10 changes, with each agent's self-evaluation, tied to the KPIs |
+| 62 | qa-exact-clock | B-134 | planned | small | 3-5 | 10-20 | The QA runner sets the clock to an exact instant, so QA can pin the product's time-of-day rules |
+| 63 | add-performance-review | B-156 | planned | large | 17-33 | 45-90 | A performance reviewer agent reviews every agent, the Lead and every skill about every 10 changes, with each agent's self-evaluation, tied to the KPIs |
+
+## Wave 15: spec moves, the debugging method and the test review
+
+The order was approved at the grooming of 2026-12-08: product before harness; the interviews early because every question gets easier to read; the older rows' estimates revised by calibrate-estimates' correction (x0.66, x0.50).
+
+| # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|
+| 64 | regroup-spec-requirements | B-170, B-132 | planned | small | 4-9 | 10-20 | Each moved requirement gets one home |
+| 65 | add-root-cause-method | B-167 | planned | small | 5-10 | 5-10 | `tdd-red-green` gets a short method for finding a defect's cause; `exploratory-testing` shrinks repros by halves |
+| 66 | review-test-parametrization | B-165 | planned | medium | 7-17 | 10-20 | A review of the tests for data-driven parametrization, with a proposal |
 
 ## Parked
 
@@ -63,23 +75,21 @@ Placed at the grooming of 2026-12-07: the QA clock first (product time rules), t
 | B-116 | Switch the phone notices to Pushover if Telegram proves unreliable | a Telegram notice is seen late, silent or held back (the user at the grooming after R-08: the notices reach them) |
 | B-120 | One watchdog per session: the notifier acts only on its own session's watchdog | before the user runs two team sessions at once (no sessions overlapped in R-08's window) |
 | B-129 | Re-spike and adopt level 2 of the workflow engine (ADR-35) | a retro after R-09 shows the lead share above 50% with 6 or fewer BUILD calls per maker task group (ADR-35 rule 4 a); then it runs the re-spike. Kept parked at the grooming after R-10 (the count was 6.0 pooled, median 8 per change); the count now runs from the red check to the first full gate, since ADR-35 rule 4's `review diff` marker falls at PROPOSE |
-| B-132 | Move the pipe, time-zone and configuration-file rules out of failure-reporting | a change adds a requirement to the failure-reporting spec, or the user asks |
 | B-142 | Run the gates on GitHub Actions | the user asks, or the first outside pull request arrives |
 | B-157 | Decide which checks travel with the core | an adopting project's first gate run, or a second project adopts the core |
 | B-158 | Prune target files an earlier copy left | a re-copy leaves a removed core file behind in a target project |
 | B-166 | Integrate tq with the user's Google Calendar (expert, stack evaluator, architect and UX reviewer) | the user asks to prioritize it |
+| B-163 | Assess the mutation runs: a dedicated agent or a cheaper model | retro R-11 (parked at the grooming of 2026-12-08) |
 
 ## Not yet placed
 
-- B-163: assess the mutation runs (a dedicated agent or a cheaper model); at retro R-11.
-- B-164: better interviews and questions for the user (brief in, examples, follow-up rounds, readable options); the user's request of 2026-12-08.
-- B-165: review the tests for parametrization and data-driven tests (architect, code reviewer, stack evaluator); the user's request of 2026-12-08.
-- B-167: a short method in `tdd-red-green` for finding a defect's cause when it is not plain; research-debugging-skill, rank 1.
-- B-168: `exploratory-testing` shrinks a repro by halves and reports how often a flaky one fails; research-debugging-skill, rank 2.
+None.
 
 ## Changes to this plan
 
 Older entries are in the git history of this file.
+
+- 2026-12-08, grooming after wave 12 (the user approved): B-169 and B-170 from the whole-spec review; B-168 merged into B-167; B-132 unparked into regroup-spec-requirements; B-163 parked until R-11; improve-user-interviews second, as the Lead recommended; older estimates revised by the correction.
 
 - 2026-12-08, CLOSE of research-debugging-skill: done (09c8582, $18.09, 12 min, against $4-7 and 6-12 min; the session total holds three changes' work); its proposal added B-167 and B-168 under Not yet placed; wave 12 is done and its rows moved to Done.
 
