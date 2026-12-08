@@ -193,6 +193,14 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the user's words: "improve quality of the interviews and separate questions for me - 1. when you are asking about a specific backlog item, risk, adr, etc. provide a short summary of it and the context (brief me in) to remind me about the subject of the interview or a question instead of relying purely on my own memory, 2. when applicable, provide quick examples along with the options you propose for my choice (e.g. description of the choice, which you do, includes or followed by a specific example of the input or output or how it will work etc.), 3. when you see deeper clarification could be of use to you, don't hesitate to make a multi turn interview (e.g. like decision tree or extra questions), and finally, the text of descriptions of the options is too dark, too blured (I have eye sickness, called keratoconus), try to make them more readable (color-wise)"; the question tool shows each option's description in a dim colour that the team cannot set; the fix may put what matters in the question and the option labels (shown in full colour) and offer the user a higher-contrast Claude Code theme (`/theme`)
 - added: 2026-12-08
 
+### B-165 Review the tests for parametrization: fewer tests to maintain through data-driven tests
+- kind: tooling
+- trigger: the next grooming places it (the user asked for it on 2026-12-08, during calibrate-estimates' VERIFY)
+- estimate: medium, $10-20, 20-35 min; a review only (findings and a proposal, like review-test-suite), with the `solution-architect`, the `code-reviewer` and the `stack-evaluator` over about 200 test files; comparables review-test-suite ($22.03, 35 min) and research-team-skills ($9.98, 18 min), widened for three reviewers, then corrected by x0.66 and x0.50 (the estimates record's `Correction` line); the rewrite it proposes is a later change with its own estimate
+- origin: the user, 2026-12-08, during the unattended run of wave 12 (L-70)
+- why: the user's words: "review the tests to determine whether and how it is possible to reduce the number of tests (code) to maintain by more actively using test parametrization and esp. data driven tests (e.g. if you have three tests mostly different in terms of against of which specific data test the same functionality, we should prefer to replace them with one test parametrized with three data rows). use solution architect and code reviewer to do this review, but also use stack evaluator to check for best practices on the internet"; for example, `tests/records/unit/test_spec_review_records.py` holds many tests that each break one field of a sample and expect one problem line, which one parametrized test with a row per case could hold
+- added: 2026-12-08
+
 ## Done
 
 ### B-147 Extend the skill test with the standard's size and description limits
