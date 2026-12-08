@@ -185,6 +185,14 @@ items: which change each one goes to, in what order, and which are parked.
 - why: offload-verify-checks moves VERIFY's mutation checks to a general-purpose agent on sonnet in an isolated worktree, with no agent file of its own; the user: "based on the actual executions later on assess the need to introduce an agent or move the model down"
 - added: 2026-12-08
 
+### B-164 Better interviews and questions for the user: brief in, examples, follow-ups, readable options
+- kind: tooling
+- trigger: the next grooming places it (the user asked for it on 2026-12-08, during calibrate-estimates' VERIFY)
+- estimate: small, $3-6, 15-30 min; an edit to the interview step of `change-lifecycle` (PROPOSE step 2) and to every other place the Lead asks the user (gates, grooming brief, escalations), with its prompt audit; the readability part may be a theme setting the user picks, not a team file
+- origin: the user, 2026-12-08, during the unattended run of wave 12 (L-70)
+- why: the user's words: "improve quality of the interviews and separate questions for me - 1. when you are asking about a specific backlog item, risk, adr, etc. provide a short summary of it and the context (brief me in) to remind me about the subject of the interview or a question instead of relying purely on my own memory, 2. when applicable, provide quick examples along with the options you propose for my choice (e.g. description of the choice, which you do, includes or followed by a specific example of the input or output or how it will work etc.), 3. when you see deeper clarification could be of use to you, don't hesitate to make a multi turn interview (e.g. like decision tree or extra questions), and finally, the text of descriptions of the options is too dark, too blured (I have eye sickness, called keratoconus), try to make them more readable (color-wise)"; the question tool shows each option's description in a dim colour that the team cannot set; the fix may put what matters in the question and the option labels (shown in full colour) and offer the user a higher-contrast Claude Code theme (`/theme`)
+- added: 2026-12-08
+
 ## Done
 
 ### B-147 Extend the skill test with the standard's size and description limits

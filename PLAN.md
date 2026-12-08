@@ -8,7 +8,7 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - **In progress:** calibrate-estimates (wave 12), in the unattended run of wave 12 (L-70).
 - **To do:** 9 changes, $58-118 and 260-520 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 8 items (B-115, B-116, B-120, B-129, B-132, B-142, B-157, B-158), each until its own condition (see Parked). **Not yet placed:** 1 item (B-163).
+- **Parked:** 8 items (B-115, B-116, B-120, B-129, B-132, B-142, B-157, B-158), each until its own condition (see Parked). **Not yet placed:** 2 items (B-163, B-164).
 - **Watch:** the Lead's share was 68% at R-10 (64% at R-09; target at most 50% until B-162 splits it: at most 70% for team-improvement changes and at most 40% for the rest, the user's targets at the grooming after R-10). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
@@ -86,10 +86,13 @@ Placed at the grooming of 2026-12-07: the QA clock first (product time rules), t
 ## Not yet placed
 
 - B-163: assess the mutation runs (a dedicated agent or a cheaper model); at retro R-11.
+- B-164: better interviews and questions for the user (brief in, examples, follow-up rounds, readable options); the user's request of 2026-12-08.
 
 ## Changes to this plan
 
 Older entries are in the git history of this file.
+
+- 2026-12-08, during calibrate-estimates' VERIFY: B-164 added at the user's request, not yet placed.
 
 - 2026-12-08, INTAKE of calibrate-estimates (the unattended run of wave 12, L-70): in progress; estimate raised to $6-12, 30-60 min for the script the user chose at the interview; B-163 added, not yet placed (the user: assess the mutation runs later).
 
