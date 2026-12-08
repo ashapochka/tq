@@ -45,7 +45,8 @@ Dropped: <B-nn: one-line reason> each, or "None"
 Merged: <B-nn, B-nn into B-nn> each, or "None"
 Plan: <wave n: change (items): size, $low-high, low-high min> one line each, in order; then
       a total of the planned changes' ranges; then "Parked: <B-nn: until ...>"
-Questions: <each with "I recommend ... because ...", or "None">
+Questions: <each with "I recommend ... because ...", or "None"; after a retro, the
+           `/skill-doctor` request (`team-retro`, step 5) may stand as a question of its own>
 Reply "approve", or say what to change.
 ```
 
@@ -55,6 +56,7 @@ Reply "approve", or say what to change.
    the user gave), point every defect deferred to a merged item at the item that absorbed
    it, put the backlog's open items in the new plan's order (as CLOSE step 5 says), run
    the gate command (profile: Scripts) and read its own exit status, never one
-   hidden behind a pipe, then commit the backlog, the work plan and the defect log
-   together, and push as Starting a change says (L-64). Keep the plan readable in a minute: a short summary first, the open work in
+   hidden behind a pipe, then commit the backlog, the work plan and the defect log (after a
+   retro, also the retro log, `team-retro`, step 5) together, and push as Starting a
+   change says (L-64). Keep the plan readable in a minute: a short summary first, the open work in
    order, and only the latest day's entries under "Changes to this plan" (L-48, L-67).

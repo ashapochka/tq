@@ -24,6 +24,12 @@ description: The test-first loop - write the test, see it fail for the right rea
 - A test is hermetic: it pins every input from its environment that the code reads, such
   as the time zone, the data and configuration folders and the clock, so it passes on any
   machine; the project's testing rules name them (L-10).
+- A test goes through the code's public interface (a module's public functions, a
+  command's `main`) and never replaces the code's own internals: it patches or fakes only
+  what lies outside the unit under test (the clock, the environment, a subprocess, the
+  network, a file location). Where the code looks up such an outside input through a
+  function of its own, patching that lookup is allowed; patching a function that computes
+  the result checks the patch, not the code.
 - No lint or type-check suppression without a written reason (L-11).
 - An assertion must be able to fail: no `or True`, no expectation computed from the
   constant under test, no patch of a name the code does not look up.

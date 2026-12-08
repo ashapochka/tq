@@ -32,6 +32,12 @@ too slow and too loose (L-52).
   closed output pipe, a slow reader, parallel commands.
 - **Sequences**: undo and redo, twice in a row, interrupted half-way.
 - **Messages**: does every error say what happened and what to do, in the user's terms?
+- **SFDPOT**, to choose what to vary for an area the brief names: structure (what the
+  product is made of: its files and stored data), function (what it does: each command), data
+  (what it handles: each kind of input and stored record the specs name), platform (what it depends on: the OS, the
+  terminal, the time zone), operations (how it is used: scripts, pipes, many commands in a
+  row), time (when: clocks, ordering, timeouts). Use it within the scope your brief sets
+  (Scope of a run).
 
 ## Reproduce minimally
 

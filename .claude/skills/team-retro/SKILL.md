@@ -70,7 +70,16 @@ Rituals), or when the user asks.
    List the L-numbers added or changed in the retro-log entry.
 5. Note the Lead's share of the total cost (the newest column of the KPI table's Lead's share row); if it dominates, look at
    the Lead's context use (long sessions, re-reads) before tuning agents. List each skill's line count beside the
-   last retro's (none at the first) and record the counts in the retro-log entry; a skill
+   last retro's (none at the first) and record the counts in the retro-log entry. In the
+   grooming's plan brief (`change-lifecycle`, section 7, step 5; the user is asked there
+   already, so no other stop), ask as one of its Questions that the user run `/skill-doctor`
+   and paste its report with the answer. In the same brief, propose for deletion or merging
+   each skill that the two newest reports already recorded in the retro log both show as
+   not invoked and that has none of the loaders `skill-authoring` accepts (A loader, in
+   the same change; a domain skill included). The report that comes with the answer is
+   added to this retro's log entry (each skill's context cost and the skills shown as not
+   invoked, with the period it covers) and counts from the next grooming; when the answer
+   comes without it, write `skill-doctor: not run` in the entry. A skill
    whose growth raised its loaders' cost per run is split by kind of work, moving its text
    unchanged, and the split's diff is prompt-audited like step 4's (RK-25); a split that
    also changes the text is a rewrite (`skill-authoring`, Which files this covers, and when
