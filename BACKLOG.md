@@ -177,6 +177,14 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the copy command never deletes a target file it does not write (ADR-41 rule 4), so a core file removed from the source stays in a project that copied it earlier
 - added: 2026-12-07
 
+### B-163 Assess the mutation runs: a dedicated agent or a cheaper model
+- kind: tooling
+- trigger: retro R-11, from the mutation runs offload-verify-checks (B-161) starts
+- estimate: small, $2-5, 10-20 min; a look at the runs' cost, minutes and results at the retro, and an agent file or a model line if the runs call for one
+- origin: the interview before the unattended run of wave 12, the user's words, 2026-12-08 (L-70)
+- why: offload-verify-checks moves VERIFY's mutation checks to a general-purpose agent on sonnet in an isolated worktree, with no agent file of its own; the user: "based on the actual executions later on assess the need to introduce an agent or move the model down"
+- added: 2026-12-08
+
 ## Done
 
 ### B-147 Extend the skill test with the standard's size and description limits
