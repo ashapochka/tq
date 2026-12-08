@@ -42,9 +42,14 @@ Each name below is a finding category.
   moved, was renamed or no longer says what the pointer claims.
 - `duplicate-drift`: one rule stated in two places that now differ. Name the one that
   should hold the rule and propose that the other point to it.
-- `authoring-standard`: a new or rewritten skill, agent or command file that misses the
-  standard in `skill-authoring` (frontmatter, size, loader, tools, evals record) where no
-  category above fits.
+- `authoring-standard`: a skill, agent or command file that misses the standard in
+  `skill-authoring` where no category above fits: for every edited skill, its frontmatter
+  (the name's form, equal to its folder name; a description of at most 1,024 characters,
+  with no XML tags, that says when to use the skill; no field but `name` and
+  `description`), its body under 500 lines and its reference files (one level deep,
+  each named in `SKILL.md`, a table of contents in one over 100 lines, none naming
+  another); for a new or rewritten file, also its loader, tools and evals record, and for
+  an agent or command file its frontmatter as `skill-authoring` gives it.
 
 ## Not findings
 

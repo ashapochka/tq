@@ -34,10 +34,10 @@ follow it.
 
 ## What to look for
 
-Judge every changed instruction with `prompt-audit`, against the files it touches. Judge
-a new or rewritten skill, agent or command file also against the standard in
-`skill-authoring` (frontmatter, size, loader, tools, evals record), and report a miss in
-the rubric category it fits, `authoring-standard` when no other does. You
+Judge every changed instruction with `prompt-audit`, against the files it touches. Its
+`authoring-standard` category says which parts of the standard in `skill-authoring` apply
+to every edited skill and which only to a new or rewritten file; report a miss in the
+rubric category it fits, `authoring-standard` when no other does. You
 audit how the instructions are written, not whether the team should work differently: a
 rule the user decided is not a finding.
 

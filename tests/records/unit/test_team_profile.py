@@ -12,6 +12,8 @@ tested on a sample that breaks it first.
 import re
 from pathlib import Path
 
+import pytest
+
 from support.profile_checks import (
     PROFILE_SECTIONS,
     profile_problems,
@@ -24,6 +26,9 @@ from support.team_files import (
     frontmatter,
     frontmatter_block,
     lifecycle_text,
+    skill_body_lines,
+    skill_folder_files,
+    skill_standard_problems,
     skills_read_by_path,
 )
 
@@ -214,6 +219,150 @@ def test_a_skill_read_by_path_with_tools_is_found() -> None:
     assert path_skill_tool_problems(agents, {"m-two": skills["m-two"]}) == []
 
 
+GOOD_DESCRIPTION = "Does a thing. Use when testing."
+
+
+def sample_skill(
+    name: str = "good",
+    description: str = GOOD_DESCRIPTION,
+    body: str = "See ref.md.\n",
+) -> dict[str, str]:
+    skill = f"---\nname: {name}\ndescription: {description}\n---\n{body}"
+    return {"SKILL.md": skill, "ref.md": "# Ref\n"}
+
+
+def sample_for(case: str) -> dict[str, str]:
+    samples = {
+        "name": sample_skill(name="Bad_Name"),
+        "long description": sample_skill(description="Use when " + "x" * 1024),
+        "tag": sample_skill(description="Does <b>a</b> thing. Use when testing."),
+        "when": sample_skill(description="Does a thing."),
+        "body": sample_skill(body="See ref.md.\n" + "line\n" * 499),
+        "depth": {**sample_skill(), "sub/deep.md": "x\n"},
+        "unnamed": sample_skill(body="Nothing.\n"),
+        "long reference": {**sample_skill(), "ref.md": "# Ref\n" + "line\n" * 100},
+        "second level": {
+            **sample_skill(body="See ref.md and other.md.\n"),
+            "ref.md": "See other.md.\n",
+            "other.md": "# Other\n",
+        },
+    }
+    return samples[case]
+
+
+CONTENTS_PROBLEM = "good: ref.md is over 100 lines and has no table of contents"
+
+PROBLEM_CASES = [
+    ("name", "bad: name is not lowercase letters, digits and single hyphens"
+     " of at most 64 characters"),
+    ("long description", "good: description over 1,024 characters"),
+    ("tag", "good: description has an XML tag"),
+    ("when", "good: description does not say when to use the skill"),
+    ("body", "good: body of 500 lines or more"),
+    ("depth", "good: sub/deep.md is not one level deep"),
+    ("unnamed", "good: ref.md is not named in SKILL.md"),
+    ("long reference", CONTENTS_PROBLEM),
+    ("second level", "good: ref.md names other.md, a second level of reference"),
+]  # fmt: skip
+
+
+def test_a_good_skill_has_no_problems() -> None:
+    assert skill_standard_problems("good", sample_skill()) == []
+
+
+@pytest.mark.parametrize(("case", "problem"), PROBLEM_CASES)
+def test_each_standard_check_finds_its_problem(case: str, problem: str) -> None:
+    name = "bad" if case == "name" else "good"
+    assert skill_standard_problems(name, sample_for(case)) == [problem]
+
+
+def long_reference(head: str = "", lines: int = 101) -> str:
+    return head + "line\n" * (lines - head.count("\n"))
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        long_reference("Some contents in prose.\n"),
+        long_reference("x\n" * 20 + "Contents:\n"),
+        long_reference("x\n" * 20 + "## Contents\n"),
+    ],
+)
+def test_a_long_reference_without_a_contents_line_in_its_first_20_lines_is_found(
+    text: str,
+) -> None:
+    files = {**sample_skill(), "ref.md": text}
+    assert skill_standard_problems("good", files) == [CONTENTS_PROBLEM]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        long_reference("Contents:\n"),
+        long_reference("# Ref\n\n## Contents\n"),
+        long_reference("x\n" * 19 + "Contents:\n"),
+    ],
+)
+def test_a_long_reference_with_contents_in_its_first_20_lines_has_no_problem(text: str) -> None:
+    files = {**sample_skill(), "ref.md": text}
+    assert skill_standard_problems("good", files) == []
+
+
+def test_a_file_name_inside_a_longer_name_is_not_a_second_level() -> None:
+    files = {
+        **sample_skill(body="See ref.md and other.md.\n"),
+        "ref.md": "See another.md and sub-other.md.\n",
+        "other.md": "# Other\n",
+    }
+    assert skill_standard_problems("good", files) == []
+
+
+def test_skills_exactly_on_the_limits_have_no_problems() -> None:
+    description = "Use when " + "x" * (1024 - len("Use when "))
+    assert len(description) == 1024
+    on_limit = sample_skill(description=description, body="See ref.md.\n" + "line\n" * 498)
+    on_limit["ref.md"] = "line\n" * 100
+    assert skill_body_lines(on_limit["SKILL.md"]) == 499
+    assert skill_standard_problems("good", on_limit) == []
+    long_name = "a" * 64
+    assert skill_standard_problems(long_name, sample_skill(name=long_name)) == []
+
+
+def test_a_less_than_sign_that_opens_no_tag_is_not_an_xml_tag() -> None:
+    files = sample_skill(description="Use when a < 2 and b > 1.")
+    assert skill_standard_problems("good", files) == []
+
+
+@pytest.mark.parametrize("name", ["a" * 65, "-lead", "trail-", "dou--ble"])
+def test_a_name_off_the_form_is_found(name: str) -> None:
+    assert skill_standard_problems(name, sample_skill(name=name)) == [
+        f"{name}: name is not lowercase letters, digits and single hyphens of at most 64 characters"
+    ]
+
+
+@pytest.mark.parametrize("body", ["See xref.md.\n", "See ref.mdx.\n", "See ref.md.orig.\n"])
+def test_a_reference_named_only_inside_a_longer_name_is_not_named(body: str) -> None:
+    files = sample_skill(body=body)
+    assert skill_standard_problems("good", files) == ["good: ref.md is not named in SKILL.md"]
+
+
+@pytest.mark.parametrize("body", ["See ref.md.\n", "See `ref.md`.\n", "See ref.md"])
+def test_a_reference_ending_a_sentence_or_in_backticks_is_named(body: str) -> None:
+    assert skill_standard_problems("good", sample_skill(body=body)) == []
+
+
+def test_skill_folder_files_are_keyed_by_relative_posix_path(tmp_path: Path) -> None:
+    (tmp_path / "sub").mkdir()
+    (tmp_path / "SKILL.md").write_text("top", encoding="utf-8")
+    (tmp_path / "sub" / "deep.md").write_text("é", encoding="utf-8")
+    (tmp_path / "sub" / "bin.dat").write_bytes(b"a\xff\xfeb")
+    assert skill_folder_files(tmp_path) == {
+        "SKILL.md": "top",
+        "sub/bin.dat": "a" + "\N{REPLACEMENT CHARACTER}" * 2 + "b",
+        "sub/deep.md": "é",
+    }
+
+
 # --- the repository ------------------------------------------------------------
 
 
@@ -227,6 +376,23 @@ def test_every_skill_has_a_name_and_description_and_no_tools() -> None:
         assert keys.get("name") == name, name
         assert keys.get("description"), name
         assert skill_tool_problems(name, text) == []
+
+
+def test_every_skill_meets_the_standard() -> None:
+    problems: list[str] = []
+    for root in (SKILLS, DOMAIN_SKILLS):
+        for folder in sorted(p.parent for p in root.glob("*/SKILL.md")):
+            problems += skill_standard_problems(folder.name, skill_folder_files(folder))
+    assert problems == []
+
+
+def test_every_domain_skill_name_is_its_folder() -> None:
+    wrong = [
+        f"{p.parent.name}: name is not the folder name"
+        for p in sorted(DOMAIN_SKILLS.glob("*/SKILL.md"))
+        if frontmatter(p.read_text(encoding="utf-8")).get("name") != p.parent.name
+    ]
+    assert wrong == []
 
 
 def test_no_skill_holds_the_literal_arguments_placeholder() -> None:

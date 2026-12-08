@@ -640,3 +640,14 @@ One entry per QA run, oldest first. Heading shape:
 - not tried: the change's proposal, design, tasks, phase files and the phase guard's hook text and step table. These are team process documents and tooling, not `tq` behavior; QA may not read the source or the tests, and the brief asked for no exploration. No `qa/scratch` file was written.
 - by ID: none run (no scenario added or changed).
 
+## R-57 2026-12-08 | trigger: check-skill-standard (a skill-standard check in the team's skill test, `tests/support/team_files.py` helpers and `tests/records/unit/test_team_profile.py`, covering the core and the domain skills' name, description, body size and reference-file limits; `mutation-spot-check`'s description and `prompt-audit`'s `authoring-standard` category; team tooling and documentation, `tq` and its specs unchanged (`skip_specs`); backlog item served: B-147) | commit: working-tree
+- scope: (HEAD ed04325; the change folder `openspec/changes/check-skill-standard/` is untracked) the brief named no gap and asked for no open exploration, so only the change's scope was checked against its proposal. The change adds no `tq` behavior, so no scenario was written and no behavior was pinned. The product was not run beyond the scripted pass. `git status --short -- qa` prints nothing: no QA file changed. `grep -c 'status: open' qa/DEFECTS.md` gives 0, so `--check-defects` has nothing to block. `--check-defects` was not run in this pass.
+- scripted pass (qa-start --change check-skill-standard, given by the brief): `ok    qa scripted pass     0.6s  3 scenarios: 3 passed, 0 known, 0 failed, 0 fixed? in 0 s`. Selection: 3 of 220 scenarios, smoke only (QA-001, QA-002, QA-003), because every changed path maps to no area in `qa/areas.json` (the two `.claude/skills/` files, `PLAN.md`, the change folder, `tests/records/unit/test_team_profile.py` and `tests/support/team_files.py`). The slow set was left out (QA-153, QA-127): no change selects real-clock. The baseline line (`ok qa baseline 0.0s saved 6 lines`) was given with it.
+- gaps covered: none (the brief named none).
+- added: none. No scenario fits a team skill-lint check and two skill edits that change no `tq` behavior, and the brief asked for none.
+- results: no FAIL or FIXED? to explain. No scenario was run by ID, and no runner option besides the scripted pass was used; the pack was not run.
+- defects: none new; no defect changed.
+- observations: none in the QA lane.
+- not tried: the change's design and tasks, the nine checks' code and their unit tests, the sample files that break each check, and the `mutation-spot-check` and `prompt-audit` text. These are team tooling and documents, not `tq` behavior; QA may not read the source or the tests, and the brief asked for no exploration. No `qa/scratch` file was written.
+- by ID: none run (no scenario added or changed).
+

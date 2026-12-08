@@ -1,6 +1,6 @@
 ---
 name: mutation-spot-check
-description: How to prove a test can fail - propose a small deliberate bug and the test expected to catch it, then run it safely. Reviewers propose mutations; the Lead runs them.
+description: How to prove a test can fail - propose a small deliberate bug and the test expected to catch it, then run it safely. Use when reviewing a change's tests (reviewers propose mutations), and when the Lead runs a mutation: one a reviewer proposed, or one that checks whether a test can fail (a doubtful test, or a test the red check accepts as passing).
 ---
 
 # Mutation spot-check
