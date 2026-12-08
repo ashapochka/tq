@@ -24,12 +24,16 @@ It reads the profile too: its Scripts lines name the scripts whose Lead calls ge
 estimate in the work plan, map: work plan). G1 and G2 are ISO 8601 times with a zone; G1
 defaults to the change's first test engineer start, G2 to now.
 
+``bias`` prints, per window of 8 changes, how the actual cost and time fall against the
+estimate ranges of the estimates record, and the correction factors the retro sets.
+
 Usage (after ``uv run python scripts/team/agent_costs.py``):
     harvest
     report [--change NAME] [--since YYYY-MM-DD] [--run ID]
     work [--change NAME] [--since YYYY-MM-DD] [--item B-nn]
     kpis --change NAME --run SESSION [--g1 TIME] [--g2 TIME]
     measures [--since YYYY-MM-DD] [--session ID]
+    bias
 
 Exit codes: 0 done, 1 no transcript folder for this repository, 2 bad arguments,
 3 a record cannot be read (nothing is written), or a later one cannot be written (the
@@ -41,15 +45,15 @@ import sys
 from pathlib import Path
 
 from agent_args import hidden_paths, iso_date, read_g1_g2
-from agent_kpis import kpis_action, read_defect_rows
-from team_lib import lead_measures, ledger, pricing, transcripts, work
+from agent_kpis import bias_action, kpis_action, measures_action, read_defect_rows
+from team_lib import ledger, transcripts, work
 from team_lib import records as team_records
-from team_lib.harvest import HarvestFiles, harvest, read_rules
+from team_lib.harvest import HarvestFiles, harvest
 
 
 def parse(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=("harvest", "report", "work", "kpis", "measures"))
+    parser.add_argument("action", choices=("harvest", "report", "work", "kpis", "measures", "bias"))
     parser.add_argument("--session", help="measures: one Lead session, by its id")
     parser.add_argument("--change", help="report one change")
     parser.add_argument("--run", help="report one run or Lead session, by its id")
@@ -169,21 +173,6 @@ def harvest_action(args: argparse.Namespace) -> int:
     )
 
 
-def measures_action(args: argparse.Namespace) -> int:
-    try:
-        prices = pricing.load_prices(args.prices)
-    except (OSError, ValueError) as error:
-        print(f"cannot read the prices: {error}")
-        return 3
-    try:
-        rules = read_rules(args.profile, caller="measures")
-    except (OSError, ValueError) as error:
-        print(f"cannot read the profile: {error}")
-        return 3
-    project = transcripts.project_dir(args.repo, args.home)
-    return lead_measures.print_report(project, args.since, args.session, prices, rules)
-
-
 def main(argv: list[str]) -> int:
     args = parse(argv)
     actions = {
@@ -192,6 +181,7 @@ def main(argv: list[str]) -> int:
         "work": work_report,
         "kpis": kpis_action,
         "measures": measures_action,
+        "bias": bias_action,
     }
     return actions[args.action](args)
 

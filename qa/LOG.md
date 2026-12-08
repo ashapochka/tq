@@ -651,3 +651,14 @@ One entry per QA run, oldest first. Heading shape:
 - not tried: the change's design and tasks, the nine checks' code and their unit tests, the sample files that break each check, and the `mutation-spot-check` and `prompt-audit` text. These are team tooling and documents, not `tq` behavior; QA may not read the source or the tests, and the brief asked for no exploration. No `qa/scratch` file was written.
 - by ID: none run (no scenario added or changed).
 
+## R-58 2026-12-08 | trigger: calibrate-estimates (team tooling that counts the estimate bias per window of 8 changes: a new module `scripts/team/team_lib/estimate_bias.py`, a `bias` action in `scripts/team/agent_costs.py` with its `agent_kpis.py` and `agent_args.py` edits, the `effort-estimation` and `team-retro` skills, `docs/team/estimates.md` and the profile's Scripts line; team tooling and documentation, `tq` and its specs unchanged (`skip_specs`); backlog item served: B-148) | commit: working-tree
+- scope: (HEAD 95ad56c; the change is not yet committed) the brief named no gap and asked for no open exploration, so only the change's scope was checked against its proposal (`openspec/changes/calibrate-estimates/proposal.md`: "Capabilities: none", `tq` and its specs do not change). The product was not run beyond the scripted pass. `git status --short -- qa` prints nothing: no QA file changed. `grep -c 'status: open' qa/DEFECTS.md` gives 0, so `--check-defects` has nothing to block. `--check-defects` was not run in this pass.
+- scripted pass (qa-start, given by the brief): `3 scenarios: 3 passed, 0 known, 0 failed, 0 fixed? in 0 s`. Selection: smoke only (QA-001, QA-002, QA-003), because the changed paths the brief names (`scripts/team/team_lib/estimate_bias.py`, `tests/team/unit/test_agent_costs_bias.py`, `tests/team/unit/test_estimate_bias.py`) map to no area in `qa/areas.json`. The slow set was left out (QA-153, QA-127): no change selects real-clock. The runner's full line with its wall time was not given to me, so only the count line is copied here.
+- gaps covered: none (the brief named none).
+- added: none. The change adds a team tooling statistic and a skill step that change no `tq` behavior, so no scenario pins anything a `tq` user can see, and the brief asked for none.
+- results: no FAIL or FIXED? to explain. No scenario was run by ID, and no runner option besides the scripted pass was used; the pack was not run.
+- defects: none new; no defect changed.
+- observations: none in the QA lane.
+- not tried: the change's design and tasks, the bias module's thresholds (0.80 and 1.25) and its correction factor, the `bias` action's table, the skills' and the estimates record's text, and the unit tests. These are team tooling and documents, not `tq` behavior; QA may not read the source or the tests, and the brief asked for no exploration. No `qa/scratch` file was written.
+- by ID: none run (no scenario added or changed).
+

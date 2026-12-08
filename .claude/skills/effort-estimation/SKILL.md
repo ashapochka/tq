@@ -39,14 +39,19 @@ introduction defines them:
 3. The time range is built the same way from their actual minutes. Leave out a time that
    an overrun listed in that change's acceptance report inflated (L-40), and say so.
 4. With fewer than three comparable changes, say so and widen the range by half.
+5. Correct for the bias: multiply both bounds of the cost range by the cost factor of the
+   estimates record's `Correction` line, and both bounds of the time range by its time
+   factor (each retro sets the line from the agent costs script's `bias` action,
+   `team-retro` step 2). Round cost to whole dollars and time to 5 minutes. A factor of
+   `none` leaves its range as it is.
 
 A `copy boundary` row in the estimates record is not a change: the rows above it come from
 the project the team core was copied from, and they stay comparables (ADR-41).
 
 ## Record
 
-- In the design, `## Estimate`: the counts, the size, the range, and the comparable
-  changes by name.
+- In the design, `## Estimate`: the counts, the size, the range, the comparable
+  changes by name, and the correction factors applied (Range step 5).
 - In the G1 brief, the Size line with the range.
 
 ## Estimate a backlog item or a planned change
@@ -57,7 +62,9 @@ Every open backlog item and every planned change in the work plan carries an est
 - Count what the item's text names: scenarios to add or change, files or modules it
   touches, a decision draft, a guard or gate script, the reviewers it will need. Size it
   by the rules above, reading "task groups" as the groups the work would most likely need.
-- Take the range from the three closest changes in the estimates record, as above. With
+- Take the range from the three closest changes in the estimates record and correct it,
+  as Range steps 1 to 5 do; the item's `estimate` line holds the corrected range, and its
+  factors need not be named. With
   little in the text to count, widen the range by half and say so in the item.
 - Write it as `<size>, $<low>-<high>, <low>-<high> min`: in the item's `estimate` line,
   and in the plan row's Size, Cost USD and Time min cells. The time is from G1 to G2,

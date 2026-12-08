@@ -14,6 +14,11 @@ estimate either. A row whose Change cell is `copy boundary` is not a change: a c
 team core appends it, and the KPIs and the notebook count only the rows after the last one
 (ADR-41).
 
+Correction: cost x0.66, time x0.50 (set by calibrate-estimates on 2026-12-08 from the agent
+costs script's `bias` action; each retro multiplies each factor by the one `bias` prints and
+keeps it where `bias` prints none, once a whole window was estimated under it, `team-retro`
+step 2).
+
 | Change | Archived | Size | Groups | Files | Estimate USD | Actual USD | Estimate min | Actual min |
 |---|---|---|---|---|---|---|---|---|
 | 2026-11-26-add-team-lifecycle | 2026-11-26 | – | 4 | 30 | – | 16.17 | – | – |

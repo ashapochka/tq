@@ -43,7 +43,7 @@ def test_the_constants() -> None:
 
 def test_the_reasons_word_for_word() -> None:
     assert DRAFT_COMMANDS == (
-        "uv run python scripts/team/agent_costs.py with report, work, kpis or measures "
+        "uv run python scripts/team/agent_costs.py with report, work, kpis, measures or bias "
         "(never harvest), or openspec list, openspec show or openspec validate"
     )
     assert DRAFT_REASONS["draft-write"] == (
@@ -53,7 +53,7 @@ def test_the_reasons_word_for_word() -> None:
     )
     assert DRAFT_REASONS["draft-bash"] == (
         "The drafter may only run read-only git, uv run python scripts/team/agent_costs.py with "
-        "report, work, kpis or measures (never harvest), or openspec list, openspec show or "
+        "report, work, kpis, measures or bias (never harvest), or openspec list, openspec show or "
         "openspec validate, each with only its allowed options, as one plain command without "
         f"shell operators; or {SEARCH_REASON}."
     )
@@ -172,6 +172,7 @@ def test_draft_allows_denies_another_mode() -> None:
         f"{AGENT_COSTS} kpis --g1 2026-12-01 --g2 2026-12-02",
         f"{AGENT_COSTS} measures --since 2026-12-01",
         f"{AGENT_COSTS} measures --session abc123",
+        f"{AGENT_COSTS} bias",
         "openspec list",
         "openspec list --specs --json",
         "openspec list --changes --archived --all --sort name",
@@ -197,6 +198,7 @@ def test_the_drafter_may_run_these_commands(command: str) -> None:
         f"{AGENT_COSTS} report --repo /tmp/x",
         f"{AGENT_COSTS} measures --home /tmp/x",
         f"{AGENT_COSTS} report --out x",
+        f"{AGENT_COSTS} bias --estimates /tmp/x",
         "openspec archive my-change",
         "openspec show my-change --store x",
         "openspec list --store x",

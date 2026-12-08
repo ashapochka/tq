@@ -26,12 +26,13 @@ Rituals), or when the user asks.
    possible escape, quoted, from the `acceptance.md` of each change since the last retro
    (step 2), the KPI and
    outlier tables, the kernel tests' sum (below), the skill line counts (step 5), and each
-   due trial's measure from the session transcripts (step 4) and both tables of `measures` (the sessions, and the Lead's calls and cost per phase). You read the notebook's charts
+   due trial's measure from the session transcripts (step 4) and both tables of `measures` (the sessions, and the Lead's calls and cost per phase), and the `bias` output. You read the notebook's charts
    and judge the figures. The commands: `report --since <date of last retro>` and `work --since <same date>` of the
    agent costs script (profile: Scripts). Then `measures --since <date of last retro>`
    for the trials' transcript measures: the Lead's waits, silent stretches and stale
    timers, and its calls and read share; its second table, the Lead's calls and cost per
-   phase of each change, shows where the Lead's share goes.
+   phase of each change, shows where the Lead's share goes. Then `bias`, the estimate
+   misses and the correction per window of the estimates record, returned as it prints them.
    Ledger dates are UTC days; a run is dated by its last response. The agent reads the records your refresh wrote (ADR-33). You read the notebook's charts for the steps below; step 6
    commits what this step wrote. The suite times script's `tests` prints the seconds by layer and the kernel tests' sum (map: kernel tests) after it writes its record; give the agent those lines; it returns them with the kernel tests' sum of the last
    retro-log entry (map: retro log) and the growth between the two. A growth of more than
@@ -49,7 +50,14 @@ Rituals), or when the user asks.
    one's cause in the records and the acceptance reports, and place one or two fixes as
    backlog items with a trigger and an estimate (`effort-estimation`). Read a KPI that
    the KPI table's newest column shows not met against the acceptance reports before placing a fix for it: the
-   records are approximate (the KPI record says how; RK-31).
+   records are approximate (the KPI record says how; RK-31). Update the `Correction` line
+   of the estimates record (map: estimates record), naming this retro: `bias` measures
+   against ranges the current factors already corrected, so multiply each current factor
+   by the one `bias` printed (a current `none` counts as 1), and keep the current factor
+   where it printed none (`effort-estimation`, Range step 5). Keep the line unchanged
+   while the newest window holds a change archived up to the one that last set it (the
+   line names it): those were estimated without the current factors, and multiplying
+   would correct them twice.
 3. Apply the tier rules below. Change the agent frontmatter and the roster table together;
    the team docs test (map: team docs test) checks they agree and that the guardrails hold. Anything
    outside the guardrails is escalated.
@@ -69,12 +77,12 @@ Rituals), or when the user asks.
    evals are required).
 6. Have the `drafter` append `## R-nn YYYY-MM-DD | changes: <names> | rows: <n>` to
    the retro log (map: retro log)
-   with the table, the KPI table as the notebook shows it (the output's Markdown), the outliers reviewed with the
+   with the table, the KPI table as the notebook shows it (the output's Markdown), the `bias` output (step 1): its table and its two correction lines, the outliers reviewed with the
    backlog items placed (step 2), the kernel tests' sum (step 1) and the changes made. Add the covered
    archives to the retros-covered record (map: retros covered) yourself (outside its lane), and report the tier changes in
    the next G2. Commit the
    retro-log entry, `.retro`, the lessons record, the roster, the KPI record when step 2
-   changed a time box, the cost ledger and the work records (map: cost ledger, work records), the other records and the notebook step 1 wrote (map: time records, defects record, suite times, notebooks) and every agent and skill file the retro changed together,
+   changed a time box, the estimates record (step 2's `Correction` line), the cost ledger and the work records (map: cost ledger, work records), the other records and the notebook step 1 wrote (map: time records, defects record, suite times, notebooks) and every agent and skill file the retro changed together,
    after the audit fixes of steps 4 and 5.
 7. Groom the backlog (`change-lifecycle`, section 7): a retro always ends with one.
 

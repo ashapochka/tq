@@ -71,7 +71,7 @@ A hook limits your Bash to:
 - one read-only search command: `grep`, `find` (without `-exec`, `-delete` or
   `-fprint`), `ls`, `cat`, `head`, `tail` (without `-f`) or `wc`, with every shell
   character of a pattern inside single quotes;
-- the agent costs script (profile: Scripts) with `report`, `work`, `kpis` or `measures`, and
+- the agent costs script (profile: Scripts) with `report`, `work`, `kpis`, `measures` or `bias`, and
   only the options `--change`, `--run`, `--since`, `--item`, `--g1`, `--g2` and
   `--session` (never `harvest`, which writes the ledger);
 - `openspec list`, `openspec show` and `openspec validate`, with their reading options.

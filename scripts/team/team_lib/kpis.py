@@ -23,6 +23,7 @@ __all__ = [
     "show",
     "table",
     "target_text",
+    "window_numbers",
     "windows",
 ]
 
@@ -43,13 +44,14 @@ def _cell(target: Target, value: float | None) -> str:
     return f"{text} ✓" if verdict == "met" else f"**{text} ✗**"
 
 
-def _numbers(first: int, last: int) -> str:
+def window_numbers(first: int, last: int) -> str:
+    """Return the change numbers of a window: ``3`` for one change, ``3-10`` for a range."""
     return str(first) if first == last else f"{first}-{last}"
 
 
 def _heading(first: int, last: int, newest: bool) -> str:
     notes = ["1 change"] * (first == last) + ["newest"] * newest
-    return _numbers(first, last) + (f" ({', '.join(notes)})" if notes else "")
+    return window_numbers(first, last) + (f" ({', '.join(notes)})" if notes else "")
 
 
 def _summary(targets: list[Target], values: dict[str, float | None], first: int, last: int) -> str:
@@ -61,7 +63,7 @@ def _summary(targets: list[Target], values: dict[str, float | None], first: int,
     ]
     missed = f"{len(failed)} not met" + (f" ({', '.join(failed)})" if failed else "")
     return (
-        f"**Newest window, changes {_numbers(first, last)}:** {verdicts.count('met')} met, "
+        f"**Newest window, changes {window_numbers(first, last)}:** {verdicts.count('met')} met, "
         f"{missed}, {verdicts.count('no data')} without data, {verdicts.count('trend')} trend."
     )
 

@@ -26,6 +26,7 @@ def hidden_paths() -> dict[str, Path]:
         "defects": run_home / "defects.csv",
         "defect-log": root / records.map_path("defect log"),
         "kpis": carried_home / "kpis.md",
+        "estimates": carried_home / "estimates.md",
         "plan": root / records.map_path("work plan"),
         "profile": root / "docs/team/profile.md",
     }

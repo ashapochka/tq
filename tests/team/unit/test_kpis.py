@@ -60,6 +60,11 @@ def records(
     return Records(estimates or [], runs or [], times or [], calls or [], defects or [])
 
 
+def test_window_numbers_names_one_change_or_a_range() -> None:
+    assert kpis.window_numbers(3, 3) == "3"
+    assert kpis.window_numbers(1, 8) == "1-8"
+
+
 # --- windows ---------------------------------------------------------------------
 
 

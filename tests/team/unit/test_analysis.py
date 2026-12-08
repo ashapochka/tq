@@ -24,6 +24,26 @@ def est(change: str, **fields: float | int | str | None) -> Estimate:
     return Estimate(**{**base, **fields})  # type: ignore[arg-type]  # the dict is built above
 
 
+def test_range_and_actual_gives_low_high_and_actual_as_floats() -> None:
+    row = est("a", cost_low=8, cost_high=12, cost=10, minutes_low=40, minutes_high=60, minutes=50)
+    cost = analysis.range_and_actual(row, "cost")
+    assert cost == (8.0, 12.0, 10.0)
+    assert cost is not None
+    assert all(isinstance(value, float) for value in cost)
+    minutes = analysis.range_and_actual(row, "minutes")
+    assert minutes == (40.0, 60.0, 50.0)
+    assert minutes is not None
+    assert all(isinstance(value, float) for value in minutes)
+
+
+@pytest.mark.parametrize("missing", ["cost_low", "cost_high", "cost"])
+def test_range_and_actual_is_none_when_any_value_is_missing(missing: str) -> None:
+    fields: dict[str, float | int | str | None] = {"cost_low": 8, "cost_high": 12, "cost": 10}
+    fields[missing] = None
+    assert analysis.range_and_actual(est("a", **fields), "cost") is None
+    assert analysis.range_and_actual(est("a", **fields), "minutes") is None
+
+
 def nonzero(counts: dict[str, int]) -> dict[str, int]:
     return {key: value for key, value in counts.items() if value}
 

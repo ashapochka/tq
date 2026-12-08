@@ -20,7 +20,7 @@ DRAFT_ROOTS = ("openspec/changes",)
 DRAFT_EXCLUDED = ("openspec/changes/archive",)
 DRAFT_FILES = ("BACKLOG.md", "PLAN.md", "docs/team/estimates.md", "records/team/retro-log.md")
 DRAFT_COMMANDS = (
-    "uv run python scripts/team/agent_costs.py with report, work, kpis or measures "
+    "uv run python scripts/team/agent_costs.py with report, work, kpis, measures or bias "
     "(never harvest), or openspec list, openspec show or openspec validate"
 )
 DRAFT_REASONS = {
@@ -45,6 +45,7 @@ _FORMS: dict[tuple[str, ...], frozenset[str]] = {
     (*_AGENT_COSTS, "work"): _AGENT_COSTS_OPTIONS,
     (*_AGENT_COSTS, "kpis"): _AGENT_COSTS_OPTIONS,
     (*_AGENT_COSTS, "measures"): _AGENT_COSTS_OPTIONS,
+    (*_AGENT_COSTS, "bias"): _AGENT_COSTS_OPTIONS,
     ("openspec", "list"): frozenset(
         {"--specs", "--changes", "--archived", "--all", "--sort", "--json"}
     ),

@@ -87,7 +87,8 @@ def as_stacks(
     return keys, [(label, [float(by_key.get(k, 0)) for k in keys]) for label, by_key in counts]
 
 
-def _range(estimate: Estimate, measure: str) -> tuple[float, float, float] | None:
+def range_and_actual(estimate: Estimate, measure: str) -> tuple[float, float, float] | None:
+    """Return ``(low, high, actual)`` of ``measure``, or ``None`` if one is missing."""
     if measure == "cost":
         low, high, actual = estimate.cost_low, estimate.cost_high, estimate.cost
     else:
@@ -102,7 +103,7 @@ def estimate_outcomes(estimates: list[Estimate]) -> dict[str, dict[str, int]]:
     outcomes = {m: {"below": 0, "inside": 0, "above": 0} for m in ("cost", "minutes")}
     for measure, counts in outcomes.items():
         for estimate in estimates:
-            found = _range(estimate, measure)
+            found = range_and_actual(estimate, measure)
             if found is not None:
                 low, high, actual = found
                 counts["below" if actual < low else "above" if actual > high else "inside"] += 1
@@ -121,5 +122,5 @@ def ranges(
     estimates: list[Estimate], measure: str, last: int
 ) -> list[tuple[str, float, float, float]]:
     """Return ``(change, low, high, actual)`` of the last ``last`` with all three."""
-    found = [(e.change, _range(e, measure)) for e in estimates]
+    found = [(e.change, range_and_actual(e, measure)) for e in estimates]
     return _last([(c, *r) for c, r in found if r is not None], last)

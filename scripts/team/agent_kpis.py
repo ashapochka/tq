@@ -1,4 +1,6 @@
-"""The KPI side of ``agent_costs.py``: the ``kpis`` action and the defect log's rows.
+"""The KPI side of ``agent_costs.py``: the ``kpis``, ``measures`` and ``bias`` actions.
+
+It also reads the defect log's rows.
 
 ``agent_costs.py`` imports this module; it is not a command of its own.
 """
@@ -8,10 +10,11 @@ import datetime
 import sys
 from pathlib import Path
 
-from team_lib import csvfile, kpi_records, kpis, ledger, times
+from team_lib import csvfile, kpi_records, kpis, lead_measures, ledger, pricing, times, transcripts
 from team_lib.defect_log import parse_defects
-from team_lib.estimates import DATE_PREFIX
-from team_lib.harvest import DEFECTS_HEADER
+from team_lib.estimate_bias import WINDOW, bias_lines
+from team_lib.estimates import DATE_PREFIX, read_estimates
+from team_lib.harvest import DEFECTS_HEADER, read_rules
 from team_lib.records import repository
 
 
@@ -85,4 +88,36 @@ def kpis_action(args: argparse.Namespace) -> int:
     print(f"KPIs of {args.change} (targets: {_shown(args.kpis)})")
     lines = kpis.change_lines(records, args.change, targets, boxes, estimate, minutes, session)
     print("\n".join(lines))
+    return 0
+
+
+def measures_action(args: argparse.Namespace) -> int:
+    """Print the Lead's measures from the session transcripts; return the exit status."""
+    try:
+        prices = pricing.load_prices(args.prices)
+    except (OSError, ValueError) as error:
+        print(f"cannot read the prices: {error}")
+        return 3
+    try:
+        rules = read_rules(args.profile, caller="measures")
+    except (OSError, ValueError) as error:
+        print(f"cannot read the profile: {error}")
+        return 3
+    project = transcripts.project_dir(args.repo, args.home)
+    return lead_measures.print_report(project, args.since, args.session, prices, rules)
+
+
+def bias_action(args: argparse.Namespace) -> int:
+    """Print the estimate bias table of the estimates record; return the exit status."""
+    try:
+        estimates = read_estimates(args.estimates)
+    except (OSError, ValueError) as error:
+        print(f"cannot read the estimates record: {error}")
+        return 3
+    print(
+        f"Estimate bias of the estimates record ({_shown(args.estimates)}), "
+        f"windows of {WINDOW} changes, oldest first"
+    )
+    print()
+    print("\n".join(bias_lines(estimates)))
     return 0
