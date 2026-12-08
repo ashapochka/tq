@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-153 Research a debugging skill for finding a defect's root cause
-- kind: tooling
-- trigger: the change research-debugging-skill (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
-- estimate: small, $4-8, 15-30 min; one research area, compared with research-team-skills ($9.98 for two)
-- origin: research-team-skills, G2, the user's choice, 2026-12-07
-- why: the fast lane fixes defects and `build-and-environment` covers environment trouble, but nothing covers finding a code defect's root cause (reproduce, narrow, hypothesis, confirm); superpowers publishes a systematic-debugging skill (MIT); research-team-skills did not survey this task, so research it before adopting anything
-- added: 2026-12-07
-
 ### B-162 Measure the Lead's share of cost per kind of change: 70% for team improvements, 40% for the rest
 - kind: tooling
 - trigger: the change split-lead-share-kpi (wave 13 of the grooming plan of 2026-12-08), before retro R-11 at the latest
@@ -186,6 +178,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-08
 
 ## Done
+
+### B-153 Research a debugging skill for finding a defect's root cause
+- kind: tooling
+- trigger: the change research-debugging-skill (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
+- estimate: small, $4-8, 15-30 min; one research area, compared with research-team-skills ($9.98 for two)
+- origin: research-team-skills, G2, the user's choice, 2026-12-07
+- why: the fast lane fixes defects and `build-and-environment` covers environment trouble, but nothing covers finding a code defect's root cause (reproduce, narrow, hypothesis, confirm); superpowers publishes a systematic-debugging skill (MIT); research-team-skills did not survey this task, so research it before adopting anything
+- added: 2026-12-07
+- closed: change 2026-12-08-research-debugging-skill
+- commits: 09c8582ff13ccaed95583317ce9543b9787490ed
+- date: 2026-12-08
 
 ### B-150 tdd-red-green: a test never replaces the code's own internals
 - kind: tooling

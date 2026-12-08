@@ -1023,13 +1023,16 @@ a1794c05587445690,2026-12-08,offload-verify-checks,general-purpose,claude-sonnet
 a1b6fea3e799f386f,2026-12-08,check-skill-standard,prompt-auditor,claude-opus-5-5,high,6,14,40999,0,151133,7116,0,0.377598
 a1cb879fecbd407a5,2026-12-08,adhoc,drafter,claude-sonnet-5-5,medium,6,12,53940,0,206773,9505,0,0.250601
 a1ddac563e570fffe,2026-12-08,split-change-lifecycle,prompt-auditor,claude-opus-5-5,high,19,44,119853,0,1608559,28765,0,1.496453
+a1f6f623725368969,2026-12-08,research-debugging-skill,code-reviewer,claude-opus-5-5,high,10,20,50576,0,359779,13388,0,0.592676
 a20dfe094a4f8c06f,2026-12-08,check-skill-standard,prompt-auditor,claude-opus-5-5,high,5,12,24899,0,95268,3598,0,0.215557
 a26b1d65158f11798,2026-12-08,split-change-lifecycle,general-purpose,claude-sonnet-5-5,medium,4,8,56704,0,126093,3693,0,0.191315
+a32fa10fa00d260ec,2026-12-08,adhoc,general-purpose,claude-sonnet-5-5,medium,4,8,65812,0,134453,8008,0,0.258071
 a334f1955c5846501,2026-12-08,split-change-lifecycle,test-engineer,claude-sonnet-5-5,low,7,16,29285,0,144827,3151,0,0.119237
 a3a3f64081d26f890,2026-12-08,split-change-lifecycle,test-engineer,claude-sonnet-5-5,low,7,16,51969,0,246618,7266,0,0.227276
 a3b697f12978daa38,2026-12-08,split-change-lifecycle,drafter,claude-sonnet-5-5,medium,4,8,37371,0,93167,7570,0,0.178460
 a3f79995501fbb84c,2026-12-08,split-change-lifecycle,test-engineer,claude-sonnet-5-5,low,5,12,22012,0,95507,3291,0,0.097515
 a45772c55210c2344,2026-12-08,adhoc,drafter,claude-sonnet-5-5,medium,6,12,37331,0,146709,7276,0,0.180782
+a48aa7638ea311d47,2026-12-08,research-debugging-skill,drafter,claude-sonnet-5-5,medium,4,10,21876,0,60374,4631,0,0.107057
 a4917cf61e9ef8019,2026-12-08,calibrate-estimates,code-reviewer,claude-opus-5-5,high,20,40,69592,0,1038091,16458,0,0.884898
 a49d4c92cc236da9c,2026-12-08,offload-verify-checks,drafter,claude-sonnet-5-5,medium,6,14,28550,0,124574,6313,0,0.146990
 a4a637f74f4710f4f,2026-12-08,split-change-lifecycle,test-engineer,claude-sonnet-5-5,low,15,30,62783,0,622906,23119,0,0.450498
@@ -1037,10 +1040,13 @@ a4af8a22f64134fdb,2026-12-08,check-skill-standard,drafter,claude-sonnet-5-5,medi
 a57ef9214446327ff,2026-12-08,split-change-lifecycle,qa-engineer,claude-haiku-5-5,high,5,10,53327,0,148861,7474,0,0.011892
 a5f988fde6a5adc94,2026-12-08,split-change-lifecycle,code-reviewer,claude-opus-5-5,high,17,34,136640,0,1593376,30075,0,1.603511
 a636287ce40903e6a,2026-12-08,split-change-lifecycle,prompt-auditor,claude-opus-5-5,high,15,34,53559,0,546124,11631,0,0.609776
+a646339fd76992abb,2026-12-08,research-debugging-skill,qa-engineer,claude-haiku-5-5,high,11,22,58277,0,444547,8486,0,0.015975
 a650ffc5bade36dc0,2026-12-08,check-skill-standard,test-engineer,claude-sonnet-5-5,low,6,14,22960,0,124946,3536,0,0.105283
 a6831183383f04dff,2026-12-08,split-change-lifecycle,general-purpose,claude-sonnet-5-5,medium,4,8,36286,0,122035,4015,0,0.143085
+a70bae8e45a0e5cf3,2026-12-08,research-debugging-skill,drafter,claude-sonnet-5-5,medium,8,18,38816,0,213176,8893,0,0.207324
 a721e7fc6a0f41461,2026-12-08,split-change-lifecycle,general-purpose,claude-sonnet-5-5,medium,6,12,47999,0,197811,3303,0,0.172833
 a7857d8cf04801e47,2026-12-08,split-change-lifecycle,general-purpose,claude-sonnet-5-5,medium,4,8,49608,0,108762,2998,0,0.164892
+a7905a10abbf5d1df,2026-12-08,research-debugging-skill,stack-evaluator,claude-opus-5-5,high,17,36,74342,0,738618,16190,0,0.843378
 a7a7f393c54ebae91,2026-12-08,calibrate-estimates,devops-engineer,claude-sonnet-5-5,medium,23,46,33281,0,633730,4107,0,0.187738
 a7fcfdb926895d33a,2026-12-08,offload-verify-checks,general-purpose,claude-sonnet-5-5,medium,13,26,39237,0,423503,4375,0,0.184245
 a805eb5291d748bb2,2026-12-08,offload-verify-checks,prompt-auditor,claude-opus-5-5,high,12,26,55731,0,470704,15503,0,0.682960
@@ -1085,4 +1091,4 @@ af4b8872a20f86f73,2026-12-08,adhoc,spec-reviewer,claude-opus-5-5,medium,7,14,108
 af9f5cdf450370ebc,2026-12-08,check-skill-standard,qa-engineer,claude-haiku-5-5,high,8,16,40747,0,225821,5020,0,0.009863
 afc825090086cad5e,2026-12-08,calibrate-estimates,qa-engineer,claude-haiku-5-5,high,9,18,56309,0,360028,8169,0,0.014725
 f22a0ba8-4ede-4794-89d2-86ccb8563075,2026-12-08,session,lead,claude-opus-5-5,high,239,512,0,664600,52791009,236615,0,20.609350
-f5ebfe23-8a4b-4002-8ec9-57e3f30b8332,2026-12-08,session,lead,claude-opus-5-5,high,191,430,0,440228,40379921,125025,0,14.100028
+f5ebfe23-8a4b-4002-8ec9-57e3f30b8332,2026-12-08,session,lead,claude-opus-5-5,high,231,524,0,504509,46920940,152655,0,16.475456

@@ -5,9 +5,9 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## At a glance
 
-- **In progress:** research-debugging-skill (wave 12).
-- **Next:** the grooming that is due (5 items wait unplaced), after this change, up to its plan brief (L-70).
-- **To do:** 6 changes, $45-89 and 186-372 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** none.
+- **Next:** the grooming that is due (5 items wait unplaced): its plan brief waits for the user (L-70); then wave 13.
+- **To do:** 5 changes, $41-82 and 180-360 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 9 items (B-115, B-116, B-120, B-129, B-132, B-142, B-157, B-158, B-166), each until its own condition (see Parked). **Not yet placed:** 5 items (B-163, B-164, B-165, B-167, B-168); a grooming is due (3 or more waiting) and runs after the run's fourth CLOSE (L-70).
 - **Watch:** the Lead's share was 68% at R-10 (64% at R-09; target at most 50% until B-162 splits it: at most 70% for team-improvement changes and at most 40% for the rest, the user's targets at the grooming after R-10). The
@@ -36,29 +36,13 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - The plan stays readable at a glance (L-48): the summary above, and only the latest
   changes to the plan below.
 
-## Wave 12: the team's skills, from the research
-
-The user set this order at research-team-skills' G2: the two new skills first (with the subject matter expert, added by the user on 2026-12-07, right after the first), then the research's seven proposals in rank order, then the debugging research.
-
-| # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
-|---|---|---|---|---|---|---|---|
-| 48 | add-skill-authoring-skill | B-144 | done (2026-12-07, 95de742) | medium | 10-21 | 40-80 | A skill for writing skills, agents and commands to the standard, evals first |
-| 49 | add-subject-matter-expert | B-155 | done (2026-12-07, 4d25dad) | large | 25-50 | 100-200 | A reusable subject matter expert agent that consults on the product's features, with domain skills on scheduling, task management, notifications and the market, written evals first |
-| 50 | add-team-adoption-skill | B-145 | done (2026-12-07, 40853f7) | large | 25-50 | 110-220 | A skill that walks a new project through adopting the team core, and a core command that copies it (ADR-41) |
-| 51 | split-change-lifecycle | B-146, B-149 | done (2026-12-08, 4d657a2) | large | 45-80 | 150-270 | change-lifecycle's core within what a compaction keeps (about 5,000 tokens), each phase in a file of its own, a hook that holds a phase until its file is read, with a trial eval of old against new |
-| 52 | check-skill-standard | B-147 | done (2026-12-08, 113adf6) | small | 3-6 | 15-30 | The skill test checks the standard's size and description limits; mutation-spot-check's description says when |
-| 53 | calibrate-estimates | B-148 | done (2026-12-08, 1345abc) | medium | 6-12 | 30-60 | The retro counts estimate misses and corrects the ranges' bias |
-| 54 | offload-verify-checks | B-161 | done (2026-12-08, a6b854c) | small | 5-9 | 10-15 | A sonnet run in an isolated worktree runs VERIFY's mutation checks, and the drafter returns the fix text of findings on skill text, so the Lead's VERIFY share falls |
-| 55 | tune-team-skills | B-150, B-151, B-152 | done (2026-12-08, 9aa1b1c) | small | 5-7 | 5-15 | Three small skill edits: no replacing internals in tests, skill costs at the retro, SFDPOT in QA |
-| 56 | research-debugging-skill | B-153 | in progress (2026-12-08) | small | 4-7 | 6-12 | A sourced look at debugging skills, ending in a proposal |
-
 ## Wave 13: light lane, the Lead's KPI and two guard fixes
 
 Placed at the grooming after retro R-10: three small light-lane fixes that run before the QA clock.
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 57 | split-lead-share-kpi | B-162 | planned | small | 6-12 | 30-60 | The Lead's-share KPI measured per kind of change: at most 70% for team-improvement changes, at most 40% for product and other changes |
+| 57 | split-lead-share-kpi | B-162 | next | small | 6-12 | 30-60 | The Lead's-share KPI measured per kind of change: at most 70% for team-improvement changes, at most 40% for product and other changes |
 | 58 | settle-guard-prompt-words | B-159 | planned | small | 3-6 | 20-40 | The phase guard reads only the user's own words and counts only the Lead's calls |
 | 59 | write-qa-log-heading | B-160 | planned | small | 3-6 | 20-40 | The workflow writes the QA run log's heading, so it cannot break the run-log check |
 
@@ -96,6 +80,8 @@ Placed at the grooming of 2026-12-07: the QA clock first (product time rules), t
 ## Changes to this plan
 
 Older entries are in the git history of this file.
+
+- 2026-12-08, CLOSE of research-debugging-skill: done (09c8582, $18.09, 12 min, against $4-7 and 6-12 min; the session total holds three changes' work); its proposal added B-167 and B-168 under Not yet placed; wave 12 is done and its rows moved to Done.
 
 - 2026-12-08, INTAKE of research-debugging-skill: in progress; estimate $4-7, 6-12 min (comparables research-team-skills, $9.98 and 18 min for two areas, and check-skill-standard, $6.84 and 14 min, give $6-10 and 12-24 min for one area, corrected by x0.66 and x0.50).
 
@@ -185,3 +171,12 @@ Older entries are in the git history of this file.
 | print-retro-figures | 2026-12-07 | ccb5a56 | B-141 |
 | research-team-skills | 2026-12-07 | 7bc0630 | B-143 |
 | close-spec-review-findings-3 | 2026-12-07 | 7d21c0a | B-154 |
+| add-skill-authoring-skill | 2026-12-07 | 95de742 | B-144 |
+| add-subject-matter-expert | 2026-12-07 | 4d25dad | B-155 |
+| add-team-adoption-skill | 2026-12-07 | 40853f7 | B-145 |
+| split-change-lifecycle | 2026-12-08 | 4d657a2 | B-146, B-149 |
+| check-skill-standard | 2026-12-08 | 113adf6 | B-147 |
+| calibrate-estimates | 2026-12-08 | 1345abc | B-148 |
+| offload-verify-checks | 2026-12-08 | a6b854c | B-161 |
+| tune-team-skills | 2026-12-08 | 9aa1b1c | B-150, B-151, B-152 |
+| research-debugging-skill | 2026-12-08 | 09c8582 | B-153 |
