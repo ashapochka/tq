@@ -218,3 +218,16 @@ fix-kernel-test-timeouts and print-retro-figures:
 - A question that arises later takes the Lead's recommendation when it is reversible and
   inside these three fixes, and is listed under `Decisions made for you`; any other stops
   the run as an escalation does.
+
+Approved by the user on 2026-12-08, for the rest of wave 12 (L-70): calibrate-estimates,
+offload-verify-checks, tune-team-skills and research-debugging-skill:
+
+- The two wave-4 rules above apply to these four changes, with `Accepted by the Lead under
+  L-70.` as the last line of `acceptance.md`. No spending cap. Each change is pushed after
+  its CLOSE (L-64).
+- At PROPOSE the Lead does not interview: the interview of 2026-12-08 (L-70's evidence)
+  goes into each change's design under "Interview". A question that arises later is
+  handled as for the rest of wave 3 above.
+- research-debugging-skill's proposals become backlog items under "Not yet placed". A
+  grooming that falls due runs, after the fourth CLOSE, up to its plan brief and stops: the
+  plan brief is the user's. Otherwise the run ends with a closing notice.

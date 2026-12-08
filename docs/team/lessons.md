@@ -682,3 +682,12 @@ Format, checked by `tests/records/unit/test_team_docs.py`:
 - applied in:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (Phase files: the reading rule, the phase guard and the user's override)
   - adapter: `.claude/settings.json` (the four hooks that run the phase guard, profile: Scripts; ADR-42); on a new project: port the guard and its hooks with the guard scripts, and keep its step table equal to how the process skill runs each step
+
+## L-70 Run the rest of wave 12 unattended, pushing each accepted change
+- kind: user-correction
+- status: applied
+- since: 2026-12-08, the INTAKE of calibrate-estimates
+- evidence: the user: "do the rest of wave 12 by yourself"; in one interview before the first change the user chose: the Lead passes G1 and G2 of calibrate-estimates (B-148), offload-verify-checks (B-161), tune-team-skills (B-150, B-151, B-152) and research-debugging-skill (B-153), closes each and pushes it (L-64), with no spending cap; a reversible escalation inside these four takes the Lead's recommendation under `Decisions made for you`; calibrate-estimates gets a script that prints the estimate misses and the bias ratio (a devops task group); offload-verify-checks runs the mutation checks on a general-purpose agent on sonnet in an isolated worktree, no new agent file, and the user added: "based on the actual executions later on assess the need to introduce an agent or move the model down"; research-debugging-skill's proposals go to the backlog under "Not yet placed", and a grooming that falls due runs up to its plan brief and stops; the four are estimated at $19-40 and 90-180 min; to reproduce on a new project: as L-62 and L-66; measure at R-11: cost and time against the estimates, questions the Lead decided alone, and decisions the user reverses
+- outside skills: authority: the user's standing authorization for this one unattended run, which the roster records
+- applied in:
+  - core: `docs/team/roster.md` (Standing authorizations, the entry for the rest of wave 12)
