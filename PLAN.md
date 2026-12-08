@@ -8,7 +8,7 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - **In progress:** none. **Next:** calibrate-estimates (wave 12), set at check-skill-standard's CLOSE.
 - **To do:** 5 changes, $42-86 and 170-340 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 8 items (B-115, B-116, B-120, B-129, B-132, B-142, B-157, B-158), each until its own condition (see Parked). **Not yet placed:** B-159.
+- **Parked:** 8 items (B-115, B-116, B-120, B-129, B-132, B-142, B-157, B-158), each until its own condition (see Parked). **Not yet placed:** B-159, B-160, B-161.
 - **Watch:** the Lead's share has a target, at most 50% (64% at R-09, from 68% in the window before; B-141 measures it by phase for B-129's check at R-10). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
@@ -78,6 +78,8 @@ Placed at the grooming of 2026-12-07: the QA clock first (product time rules), t
 ## Not yet placed
 
 - B-159 Settle whose words the phase guard's prompt hook reads, and which subagent calls it counts: added at split-change-lifecycle's CLOSE (small, $3-6, 20-40 min); waits for the next grooming.
+- B-160 Have the workflow write the QA run log's heading, not the QA engineer: added at retro R-10 (small, $3-6, 20-40 min); waits for the next grooming.
+- B-161 Take VERIFY's mutation checks and the fix drafts of skill text off the Lead: added at retro R-10 (small, $4-8, 20-40 min); waits for the next grooming.
 
 ## Changes to this plan
 

@@ -1017,6 +1017,7 @@ afa7eee0b564ea1cd,2026-12-07,add-skill-authoring-skill,general-purpose,claude-so
 ba78254b-aab9-4b6e-9464-64036e4c558e,2026-12-07,session,lead,claude-opus-5-5,high,251,592,0,562637,51717557,166811,0,18.183195
 d3d7617c-d033-451d-8f59-1d02ca0a4749,2026-12-07,session,lead,claude-opus-5-5,high,164,380,0,418814,39797232,116320,0,13.637878
 eadf6538-df3c-445f-a9db-85bfb93b8a76,2026-12-07,session,lead,claude-opus-5-5,high,179,416,0,311542,38149119,107019,0,12.264204
+766e85d7-61f0-4228-929c-85964f18aafa,2026-12-08,session,lead,claude-opus-5-5,high,9,18,0,38803,486252,1934,0,0.446426
 a1b6fea3e799f386f,2026-12-08,check-skill-standard,prompt-auditor,claude-opus-5-5,high,6,14,40999,0,151133,7116,0,0.377598
 a1ddac563e570fffe,2026-12-08,split-change-lifecycle,prompt-auditor,claude-opus-5-5,high,19,44,119853,0,1608559,28765,0,1.496453
 a20dfe094a4f8c06f,2026-12-08,check-skill-standard,prompt-auditor,claude-opus-5-5,high,5,12,24899,0,95268,3598,0,0.215557
@@ -1034,7 +1035,7 @@ a650ffc5bade36dc0,2026-12-08,check-skill-standard,test-engineer,claude-sonnet-5-
 a6831183383f04dff,2026-12-08,split-change-lifecycle,general-purpose,claude-sonnet-5-5,medium,4,8,36286,0,122035,4015,0,0.143085
 a721e7fc6a0f41461,2026-12-08,split-change-lifecycle,general-purpose,claude-sonnet-5-5,medium,6,12,47999,0,197811,3303,0,0.172833
 a7857d8cf04801e47,2026-12-08,split-change-lifecycle,general-purpose,claude-sonnet-5-5,medium,4,8,49608,0,108762,2998,0,0.164892
-a8e011d7-aeec-49a0-98da-619dc7819126,2026-12-08,session,lead,claude-opus-5-5,high,86,194,0,223225,13228161,55321,0,5.538628
+a8e011d7-aeec-49a0-98da-619dc7819126,2026-12-08,session,lead,claude-opus-5-5,high,102,228,0,251191,16976321,63252,0,6.670744
 a8fa89b69b8179937,2026-12-08,split-change-lifecycle,test-engineer,claude-sonnet-5-5,low,6,14,21729,0,124346,2169,0,0.088475
 a9b3da86666fa9d28,2026-12-08,split-change-lifecycle,general-purpose,claude-sonnet-5-5,medium,6,12,36321,0,212745,2938,0,0.141481
 aa447110e4ac46e12,2026-12-08,split-change-lifecycle,drafter,claude-sonnet-5-5,medium,7,14,36911,0,159169,8116,0,0.189382
@@ -1049,6 +1050,7 @@ acf380ed2d6bf4955,2026-12-08,split-change-lifecycle,drafter,claude-sonnet-5-5,me
 ade4bb5c1826fdeab,2026-12-08,split-change-lifecycle,drafter,claude-sonnet-5-5,medium,4,10,27506,0,67958,6885,0,0.144431
 adffa9a3f9a54ea85,2026-12-08,split-change-lifecycle,general-purpose,claude-sonnet-5-5,medium,6,12,50264,0,188824,4781,0,0.192376
 aeda7bcc8753c736d,2026-12-08,split-change-lifecycle,test-engineer,claude-sonnet-5-5,low,5,10,44780,0,168075,5637,0,0.185147
+aedb24206a1a246c0,2026-12-08,check-skill-standard,drafter,claude-sonnet-5-5,medium,6,12,30484,0,122128,4084,0,0.129287
 aee735410e8e2fa10,2026-12-08,check-skill-standard,test-engineer,claude-sonnet-5-5,low,10,20,42477,0,332765,12257,0,0.262079
 aee985ca302eec0f6,2026-12-08,split-change-lifecycle,solution-architect,claude-opus-5-5,medium,7,16,75970,0,308509,20626,0,0.854136
 af1939a4f72ea0cbe,2026-12-08,split-change-lifecycle,test-engineer,claude-sonnet-5-5,low,19,42,59866,0,874572,16859,0,0.405796

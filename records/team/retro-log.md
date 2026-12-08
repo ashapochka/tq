@@ -697,3 +697,128 @@ change did not take them; the grooming places them.
 
 **To the grooming:** B-141 (this retro's); B-137 and B-140, whose triggers fired; the
 kernel tests' growth; the UX reviewer's tier question.
+
+## R-10 2026-12-08 | changes: publish-on-github, research-team-skills, close-spec-review-findings-3, add-skill-authoring-skill, add-subject-matter-expert, add-team-adoption-skill, split-change-lifecycle, check-skill-standard | rows: 197
+
+Eight changes since R-09. The ledger rows are 197, counted as R-09 counted them: the
+window's 185 agent runs and 12 Lead sessions (the report's 197 runs; its time boxes line
+says 0 of 185). The window's ledger also holds session 96e00bb7, move-team-scripts, which
+R-09 covered. Costs are list-price equivalents.
+
+| Agent | Model | Effort | Runs | Tokens | Cost | Per run |
+|---|---|---|---|---|---|---|
+| code-reviewer | opus | high | 22 | 12,769,312 | 14.33 | 0.65 |
+| devops-engineer | sonnet | medium | 10 | 6,990,566 | 2.72 | 0.27 |
+| drafter | sonnet | medium | 37 | 10,451,525 | 8.02 | 0.22 |
+| general-purpose | sonnet | medium | 43 | 13,611,391 | 8.98 | 0.21 |
+| lead | opus | high | 12 | 372,875,241 | 131.92 | 10.99 |
+| prompt-auditor | opus | high | 19 | 9,547,332 | 10.92 | 0.57 |
+| qa-engineer | haiku | high | 7 | 8,914,657 | 1.42 | 0.20 |
+| solution-architect | opus | medium | 3 | 2,371,012 | 3.15 | 1.05 |
+| spec-reviewer | opus | medium | 2 | 1,071,998 | 1.75 | 0.87 |
+| stack-evaluator | opus | high | 2 | 1,662,865 | 1.61 | 0.80 |
+| test-engineer | sonnet | low | 38 | 14,437,288 | 7.88 | 0.21 |
+| ux-reviewer | opus | medium | 1 | 94,939 | 0.17 | 0.17 |
+| web-fetch | haiku | medium | 1 | 31,399 | 0.00 | 0.00 |
+
+Total 192.87 over 197 runs.
+
+KPIs, as the notebook shows them (newest window 51-58: 4 met, 2 not met, 1 without data):
+
+| KPI | Target | 1-2 | 3-10 | 11-18 | 19-26 | 27-34 | 35-42 | 43-50 | 51-58 (newest) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Turnaround | ≥ 80% | - | 100% ✓ | **75% ✗** | **75% ✗** | **75% ✗** | 100% ✓ | 100% ✓ | 100% ✓ |
+| Cost per change | ≥ 90% | - | 100% ✓ | **75% ✗** | 100% ✓ | 100% ✓ | 100% ✓ | 100% ✓ | **88% ✗** |
+| Escaped defects | 0 defects | - | - | - | - | - | - | - | - |
+| QA pack time | ≤ 150 s | - | - | 29 s ✓ | 120 s ✓ | **543 s ✗** | **174 s ✗** | 106 s ✓ | 101 s ✓ |
+| QA engineer time | ≤ 20 min | 4.6 min ✓ | 3.0 min ✓ | 11.9 min ✓ | **23.8 min ✗** | **109.2 min ✗** | 3.6 min ✓ | 3.5 min ✓ | 17.7 min ✓ |
+| Lead's share of cost | ≤ 50% | 0% ✓ | **73% ✗** | **72% ✗** | **70% ✗** | **69% ✗** | **68% ✗** | **64% ✗** | **68% ✗** |
+| Time-box overruns | ≤ 10% | 0% ✓ | 0% ✓ | 7% ✓ | 3% ✓ | 2% ✓ | 0% ✓ | 0% ✓ | 0% ✓ |
+
+**Lead's share, read against the reports (RK-31):** 68% in the newest window, up from 64% at
+R-09 (target at most 50%). By phase, from `measures` (window changes only, the Lead's about
+$113): VERIFY about 36%, BUILD 21%, PROPOSE 12%, rituals 12%, G2 9%, CLOSE 9%. Cause: wave
+12's changes edited skill text, which no maker lane writes, so the Lead made the review and
+prompt-audit fix rounds and ran the mutation checks in its own context (check-skill-standard's
+acceptance: four mutation rounds). Fix placed: **B-161**.
+
+**Cost per change, 88% (not met):** check-skill-standard cost $6.84 against $3-6 (four
+test-engineer runs for a sendback and two rounds of minor test fixes; the Lead's session at
+69%). Time ran below its estimate's lower bound in 7 of the 8 changes (estimates record rows
+69-76): calibrate-estimates (B-148) is the next planned change and corrects the bias.
+
+**Escapes: none.** No defect was logged in the window (qa/DEFECTS.md ends at D-13). The QA
+engineer's own run-log heading broke the run-log check in three changes in a row (R-52
+close-spec-review-findings-3, R-55 add-team-adoption-skill, R-56 split-change-lifecycle);
+minor, caught by the gate. Fix placed: **B-160**. The acceptance reports:
+close-spec-review-findings-3 (line 98): "QA's run entry R-52 had a free-text commit field in
+its heading, which failed the run-log check (`test_the_real_run_log_is_consistent`) in the
+`fixes` task"; add-team-adoption-skill (line 123): "its R-55 log heading put a parenthetical
+after `commit: working-tree`... the QA files test failed in the devops run's gate";
+split-change-lifecycle (line 103): "the R-56 heading broke the run-log format (text after
+`commit:`); the gate caught it".
+
+**Outliers (B-124):**
+- The QA engineer's 17.7 min run in close-spec-review-findings-3 (a pack of 7 new scenarios
+  plus the exploratory pass; inside its 20 min box): no fix.
+- The devops engineer's 6.9 min in add-team-adoption-skill (inside its box): no fix.
+- The tests' largest, the notebook runner's timeout test at 11.2 s (B-137's 10 s cell limit,
+  accepted by the user under L-66): no fix.
+- The QA scenarios' largest, QA-127 at 75 s and QA-153 at 65 s, both real-clock scenarios of
+  the slow set (ADR-28): no fix.
+- Fixes placed: B-160 and B-161.
+
+**Suite times:** one serial run: 100.5 s over 5,952 tests (unit 62.6 s, end-to-end 16.2 s,
+behavior 3.1 s), against R-09's 88.8 s over 5,522; the QA scenarios alone 249.4 s over 220,
+against 272.2 s over 213. The full gate's pytest, which the plan's Watch asked to recheck at
+R-10 after one run of 68.3 s: 31.8 s in check-skill-standard's last gate (its acceptance.md
+line 31).
+
+**Kernel tests' sum: 27.1 s** (8 files), against 24.7 s at R-09: +2.4 s, under the 5 s line
+(ADR-33, RK-29), not escalated; the growth of about 9 s the user accepted from
+fix-kernel-test-timeouts holds.
+
+**Time boxes (L-40).** No run passed its time box (0 of 185). Medians and longest runs, in
+minutes: test engineer 0.85 (8.1), drafter 0.65 (4.9), code reviewer 1.75 (4.7), devops
+engineer 2.5 (6.9), prompt auditor 1.5 (4.3), QA engineer 0.6 (17.7), solution architect 3.2
+(4.9). The boxes stay at 10 minutes and `other` at 20, for R-08's reason.
+
+**Tier changes: none.** The code reviewer, the prompt auditor and the solution architect each
+had accepted majors. The spec reviewer (one change; its other run was the whole-spec review)
+and the UX reviewer (one change) have too little evidence. The QA engineer had one accepted
+minor observation, but its own run-log heading slipped past it in three changes, so "nothing
+escaped" does not hold; it stays on haiku / high. The makers' disputes are the designed checks
+(L-07); the drafter and the stack evaluator have no findings.
+
+**Skill sizes (step 5):** change-lifecycle's core fell from 609 to 172 lines (its seven phase
+files hold 587, read per phase), so each Lead call loads about 7,000 fewer tokens of it; new:
+skill-authoring 149, team-adoption 217; grew: prompt-audit 61 to 69, effort-estimation 85 to
+88, team-retro 91 to 95. No split.
+
+**Lessons.** Due at R-10, each measured and applied:
+- L-61: applied, the target still not met (see the Lead's share above).
+- L-64: applied; the window's ten acceptances are all on `origin/main`, nothing stood ahead
+  of the remote at the retro.
+- L-65: applied; the five requested backlog and plan edits were committed and pushed.
+- L-66: applied; the three fixes of wave 9 cost $17.85 against $10-22, about 81 minutes
+  against 60-120, and the user reversed nothing; the authorization has lapsed.
+- L-67: applied; the six CLOSEs after it left no finished wave in the plan and one day of
+  history each.
+- L-68: applied; each of the five CLOSEs after it gave the KPI update in its message.
+- L-69: applied; split-change-lifecycle had three denials, each as designed, and
+  check-skill-standard none; one chained verify run was missed (B-159 holds it).
+No new lesson.
+
+**B-129 (ADR-35 rule 4 a):** the lead-share KPI is above 50%. Rule 4's count of BUILD calls
+per maker task group came to 6.0 pooled over the seven changes with a BUILD (about 72 over 12
+groups), 1.7 to 10.5 per change, median 8. Rule 4's own marker for VERIFY, a change's first
+`review diff` row, no longer works since L-61 (the drafter's snapshot at PROPOSE is now that
+row), so the count ran from the red check to the first full gate. Counted with all the Lead's
+calls, BUILD runs 24 to 63 calls per group, so level 2's two saved calls would be well under
+a third. To the grooming as a question.
+
+**Process findings:** `measures` counts 20 stale timers over 12 sessions (L-55: a time box
+not stopped when its run reported); 8 agent runs have no work record (the `work` footer).
+
+**To the grooming:** B-159 (its trigger, the next retro, fired); B-160 and B-161 (this
+retro's); the B-129 question.

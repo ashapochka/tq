@@ -153,6 +153,22 @@ items: which change each one goes to, in what order, and which are parked.
 - why: in that change's session, a subagent's report that quoted the lift words reached the guard's prompt hook as if the user wrote it and lifted the guard (before the fix that reads the words only at the start of a prompt); the same path could carry "accept". Hypotheses H1 (whether a subagent's tool calls count as the Lead's session) and H2 (whether a resumed session keeps its id) are still open; and the user's "fix the three findings then accept" was not counted as an "accept", since only a first word "accept" is; and in check-skill-standard's session, a verify task run chained after other commands in one shell call was not recorded by the guard, so G2 stayed held until a standalone rerun (2026-12-08)
 - added: 2026-12-08
 
+### B-160 Have the workflow write the QA run log's heading, not the QA engineer
+- kind: tooling
+- trigger: the next QA run-log heading that fails the run-log check, or the next change that edits the QA workflow tasks (`flow.py` `qa-start` and `qa-end`) or that check, whichever comes first
+- estimate: small, $3-6, 20-40 min; a light-lane fix: a failing test, then the workflow writes (or checks before the report) the run's heading line; comparables B-159 and check-skill-standard
+- origin: retro R-10, 2026-12-08
+- why: the QA engineer's run-log heading broke the run-log check in three changes in a row (R-52 in close-spec-review-findings-3, R-55 in add-team-adoption-skill, R-56 in split-change-lifecycle): free text after `commit:`. Each time a later gate run caught it and the Lead fixed it. A heading the workflow writes cannot drift
+- added: 2026-12-08
+
+### B-161 Take VERIFY's mutation checks and the fix drafts of skill text off the Lead
+- kind: tooling
+- trigger: the grooming after retro R-10 places it
+- estimate: small, $4-8, 20-40 min; edits to the lifecycle's VERIFY file and the mutation-spot-check skill, with a prompt audit; comparables check-skill-standard ($6.84) and tune-team-skills
+- origin: retro R-10, 2026-12-08
+- why: the Lead's share was 68% in R-10's window (target at most 50%), and VERIFY held about 36% of the Lead's cost, its largest phase. The Lead ran the mutation checks itself (check-skill-standard: four rounds) and wrote the fixes for review and prompt-audit findings on skill text, since no maker lane writes skills. Each Lead call re-reads a context of about 200,000 tokens on opus. A sonnet run in an isolated worktree can run a mutation and report whether a test caught it; the drafter can return a finding's fix text for the Lead to apply (agents.md already lets a draft for a file outside its lane come as text)
+- added: 2026-12-08
+
 ## Done
 
 ### B-147 Extend the skill test with the standard's size and description limits
