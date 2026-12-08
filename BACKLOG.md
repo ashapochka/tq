@@ -25,30 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-150 tdd-red-green: a test never replaces the code's own internals
-- kind: tooling
-- trigger: the change tune-team-skills (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
-- estimate: small, $3-6, 15-30 min; one skill edit with its prompt audit
-- origin: research-team-skills, G2, the user's choice, 2026-12-07
-- why: research rank 5 (research.md, Proposal): the project's rules say which outside inputs a test pins but not that a test goes through the public interface and never replaces the code's own internals; Matt Pocock's tdd skill (MIT) makes it a rule
-- added: 2026-12-07
-
-### B-151 team-retro step 5: record each skill's context cost and the skills never used
-- kind: tooling
-- trigger: the change tune-team-skills (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
-- estimate: small, $2-4, 10-20 min; one skill edit with its prompt audit
-- origin: research-team-skills, G2, the user's choice, 2026-12-07
-- why: research rank 6 (research.md, Proposal): every listed skill costs context on every turn (Claude Code skills docs); step 5 counts lines, but no record shows which skills go unused; the user runs `/skill-doctor` and the retro records each skill's context cost and the skills never invoked, as evidence for pruning
-- added: 2026-12-07
-
-### B-152 exploratory-testing: add the SFDPOT heuristic
-- kind: tooling
-- trigger: the change tune-team-skills (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
-- estimate: small, $2-4, 10-20 min; one skill edit with its prompt audit
-- origin: research-team-skills, G2, the user's choice, 2026-12-07
-- why: research rank 7 (research.md, Proposal): testland's exploratory-testing (MIT) gives a heuristic the project skill lacks (structure, function, data, platform, operations, time); add it to "Heuristics for corner cases" and keep the haiku QA engineer's named-gaps limit (L-52)
-- added: 2026-12-07
-
 ### B-153 Research a debugging skill for finding a defect's root cause
 - kind: tooling
 - trigger: the change research-debugging-skill (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
@@ -194,6 +170,39 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-08
 
 ## Done
+
+### B-150 tdd-red-green: a test never replaces the code's own internals
+- kind: tooling
+- trigger: the change tune-team-skills (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
+- estimate: small, $3-6, 15-30 min; one skill edit with its prompt audit
+- origin: research-team-skills, G2, the user's choice, 2026-12-07
+- why: research rank 5 (research.md, Proposal): the project's rules say which outside inputs a test pins but not that a test goes through the public interface and never replaces the code's own internals; Matt Pocock's tdd skill (MIT) makes it a rule
+- added: 2026-12-07
+- closed: change 2026-12-08-tune-team-skills
+- commits: 9aa1b1c8a121426c3c66043c80b71f6b532545a6
+- date: 2026-12-08
+
+### B-151 team-retro step 5: record each skill's context cost and the skills never used
+- kind: tooling
+- trigger: the change tune-team-skills (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
+- estimate: small, $2-4, 10-20 min; one skill edit with its prompt audit
+- origin: research-team-skills, G2, the user's choice, 2026-12-07
+- why: research rank 6 (research.md, Proposal): every listed skill costs context on every turn (Claude Code skills docs); step 5 counts lines, but no record shows which skills go unused; the user runs `/skill-doctor` and the retro records each skill's context cost and the skills never invoked, as evidence for pruning
+- added: 2026-12-07
+- closed: change 2026-12-08-tune-team-skills
+- commits: 9aa1b1c8a121426c3c66043c80b71f6b532545a6
+- date: 2026-12-08
+
+### B-152 exploratory-testing: add the SFDPOT heuristic
+- kind: tooling
+- trigger: the change tune-team-skills (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
+- estimate: small, $2-4, 10-20 min; one skill edit with its prompt audit
+- origin: research-team-skills, G2, the user's choice, 2026-12-07
+- why: research rank 7 (research.md, Proposal): testland's exploratory-testing (MIT) gives a heuristic the project skill lacks (structure, function, data, platform, operations, time); add it to "Heuristics for corner cases" and keep the haiku QA engineer's named-gaps limit (L-52)
+- added: 2026-12-07
+- closed: change 2026-12-08-tune-team-skills
+- commits: 9aa1b1c8a121426c3c66043c80b71f6b532545a6
+- date: 2026-12-08
 
 ### B-161 Take VERIFY's mutation checks and the fix drafts of skill text off the Lead
 - kind: tooling

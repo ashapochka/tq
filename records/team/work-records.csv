@@ -985,6 +985,7 @@ a7857d8cf04801e47,2026-12-08,split-change-lifecycle,general-purpose,,,,,missing
 a7a7f393c54ebae91,2026-12-08,calibrate-estimates,devops-engineer,B-148,,,scripts/team/team_lib/analysis.py scripts/team/team_lib/estimate_bias.py,yes
 a7fcfdb926895d33a,2026-12-08,offload-verify-checks,general-purpose,,,,,missing
 a805eb5291d748bb2,2026-12-08,offload-verify-checks,prompt-auditor,B-161,,F-01:major F-02:major F-03:minor F-04:minor,,yes
+a8b0fa127ee9fe367,2026-12-08,tune-team-skills,prompt-auditor,B-150 B-151 B-152,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
 a8becf236aae89dbc,2026-12-08,offload-verify-checks,qa-engineer,B-161,2.3,,qa/LOG.md,yes
 a8fa89b69b8179937,2026-12-08,split-change-lifecycle,test-engineer,B-146,3,,tests/tooling/unit/test_guard_phase.py,yes
 a913a0564cd9899f5,2026-12-08,calibrate-estimates,code-reviewer,B-148,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,,yes
@@ -1003,11 +1004,16 @@ abdbe871073bbb15f,2026-12-08,check-skill-standard,code-reviewer,B-147,,F-01:mino
 ac0a2c5abafde8e87,2026-12-08,split-change-lifecycle,test-engineer,B-146,3,,tests/tooling/unit/test_guard_phase.py,yes
 ac9cce1d924f2e623,2026-12-08,adhoc,drafter,,,,,yes
 acf380ed2d6bf4955,2026-12-08,split-change-lifecycle,drafter,B-146 B-149,,,,yes
+ad453d0961deab725,2026-12-08,tune-team-skills,drafter,B-150 B-151 B-152,,,,yes
+ad62c8f5cd8126642,2026-12-08,tune-team-skills,drafter,B-150 B-151 B-152,,,openspec/changes/tune-team-skills/design.md openspec/changes/tune-team-skills/proposal.md openspec/changes/tune-team-skills/tasks.md,yes
 ada67070c3febbe7c,2026-12-08,calibrate-estimates,test-engineer,B-148,,,tests/team/unit/test_analysis.py tests/team/unit/test_estimate_bias.py tests/team/unit/test_kpis.py tests/tooling/unit/test_guard_draft.py,yes
 adc7fb8998a55c374,2026-12-08,calibrate-estimates,prompt-auditor,B-148,,F-01:minor,,yes
 ade4bb5c1826fdeab,2026-12-08,split-change-lifecycle,drafter,B-146 B-149,,,openspec/changes/split-change-lifecycle/acceptance.md,yes
+adf3dd593ab60c2b7,2026-12-08,tune-team-skills,prompt-auditor,B-150 B-151 B-152,,F-01:major F-02:major F-03:minor F-04:minor,,yes
 adffa9a3f9a54ea85,2026-12-08,split-change-lifecycle,general-purpose,B-149,,,,yes
 ae297a286a536e299,2026-12-08,calibrate-estimates,drafter,B-148,,,openspec/changes/calibrate-estimates/design.md openspec/changes/calibrate-estimates/proposal.md openspec/changes/calibrate-estimates/tasks.md,yes
+ae527b08b5fe5a7f5,2026-12-08,tune-team-skills,qa-engineer,B-150 B-151 B-152,2.3,,qa/LOG.md,yes
+ae7ef8a15cc2ac49e,2026-12-08,tune-team-skills,drafter,B-150 B-151 B-152,,,,yes
 aed26a9932c9d679d,2026-12-08,calibrate-estimates,devops-engineer,B-148,2.1 2.2,,scripts/team/agent_args.py scripts/team/agent_costs.py scripts/team/agent_kpis.py scripts/team/team_lib/estimate_bias.py,yes
 aeda7bcc8753c736d,2026-12-08,split-change-lifecycle,test-engineer,B-146,3.1,,tests/shared/unit/test_claude_settings.py tests/tooling/unit/test_guard_phase.py,yes
 aedb24206a1a246c0,2026-12-08,check-skill-standard,drafter,B-147,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
@@ -1015,5 +1021,6 @@ aee1ac819366f07d9,2026-12-08,calibrate-estimates,prompt-auditor,B-148,,F-01:majo
 aee735410e8e2fa10,2026-12-08,check-skill-standard,test-engineer,B-147,1.1,,tests/records/unit/test_team_profile.py tests/support/team_files.py,yes
 aee985ca302eec0f6,2026-12-08,split-change-lifecycle,solution-architect,B-146,,F-01:major F-02:major F-03:major F-04:major F-05:major F-06:minor F-07:minor F-08:minor,,yes
 af1939a4f72ea0cbe,2026-12-08,split-change-lifecycle,test-engineer,B-146,3.1,,tests/tooling/unit/test_guard_makers.py tests/tooling/unit/test_guard_phase.py,yes
+af4b8872a20f86f73,2026-12-08,adhoc,spec-reviewer,,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor,,yes
 af9f5cdf450370ebc,2026-12-08,check-skill-standard,qa-engineer,B-147,,,qa/LOG.md,yes
 afc825090086cad5e,2026-12-08,calibrate-estimates,qa-engineer,B-148,,,qa/LOG.md,yes

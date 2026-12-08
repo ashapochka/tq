@@ -5,9 +5,9 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## At a glance
 
-- **In progress:** tune-team-skills (wave 12).
+- **In progress:** none.
 - **Next:** research-debugging-skill (wave 12), in the unattended run of wave 12 (L-70).
-- **To do:** 7 changes, $50-102 and 220-440 minutes from G1 to G2, PROPOSE not included.
+- **To do:** 6 changes, $45-90 and 195-390 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 9 items (B-115, B-116, B-120, B-129, B-132, B-142, B-157, B-158, B-166), each until its own condition (see Parked). **Not yet placed:** 3 items (B-163, B-164, B-165); a grooming is due (3 waiting) and runs after the run's fourth CLOSE (L-70).
 - **Watch:** the Lead's share was 68% at R-10 (64% at R-09; target at most 50% until B-162 splits it: at most 70% for team-improvement changes and at most 40% for the rest, the user's targets at the grooming after R-10). The
@@ -49,8 +49,8 @@ The user set this order at research-team-skills' G2: the two new skills first (w
 | 52 | check-skill-standard | B-147 | done (2026-12-08, 113adf6) | small | 3-6 | 15-30 | The skill test checks the standard's size and description limits; mutation-spot-check's description says when |
 | 53 | calibrate-estimates | B-148 | done (2026-12-08, 1345abc) | medium | 6-12 | 30-60 | The retro counts estimate misses and corrects the ranges' bias |
 | 54 | offload-verify-checks | B-161 | done (2026-12-08, a6b854c) | small | 5-9 | 10-15 | A sonnet run in an isolated worktree runs VERIFY's mutation checks, and the drafter returns the fix text of findings on skill text, so the Lead's VERIFY share falls |
-| 55 | tune-team-skills | B-150, B-151, B-152 | in progress (2026-12-08) | small | 5-7 | 5-15 | Three small skill edits: no replacing internals in tests, skill costs at the retro, SFDPOT in QA |
-| 56 | research-debugging-skill | B-153 | planned | small | 4-8 | 15-30 | A sourced look at debugging skills, ending in a proposal |
+| 55 | tune-team-skills | B-150, B-151, B-152 | done (2026-12-08, 9aa1b1c) | small | 5-7 | 5-15 | Three small skill edits: no replacing internals in tests, skill costs at the retro, SFDPOT in QA |
+| 56 | research-debugging-skill | B-153 | next | small | 4-8 | 15-30 | A sourced look at debugging skills, ending in a proposal |
 
 ## Wave 13: light lane, the Lead's KPI and two guard fixes
 
@@ -94,6 +94,8 @@ Placed at the grooming of 2026-12-07: the QA clock first (product time rules), t
 ## Changes to this plan
 
 Older entries are in the git history of this file.
+
+- 2026-12-08, CLOSE of tune-team-skills: done (9aa1b1c, $15.18, 8 min, against $5-7 and 5-15 min; the Lead session also held offload-verify-checks' CLOSE and the whole-spec review); research-debugging-skill next.
 
 - 2026-12-08, INTAKE of tune-team-skills: in progress; estimate $5-7, 5-15 min (comparables check-skill-standard, calibrate-estimates and offload-verify-checks, $7-11 and 8-26 min, corrected by x0.66 and x0.50).
 
