@@ -1,14 +1,14 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-07, at the grooming after add-team-adoption-skill's CLOSE.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-08, at split-change-lifecycle's CLOSE.
 
 ## At a glance
 
-- **In progress:** split-change-lifecycle (wave 12). **Next:** check-skill-standard (wave 12).
-- **To do:** 7 changes, $90-172 and 335-640 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** none. **Next:** check-skill-standard (wave 12).
+- **To do:** 6 changes, $45-92 and 185-370 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 8 items (B-115, B-116, B-120, B-129, B-132, B-142, B-157, B-158), each until its own condition (see Parked). **Not yet placed:** none.
+- **Parked:** 8 items (B-115, B-116, B-120, B-129, B-132, B-142, B-157, B-158), each until its own condition (see Parked). **Not yet placed:** B-159.
 - **Watch:** the Lead's share has a target, at most 50% (64% at R-09, from 68% in the window before; B-141 measures it by phase for B-129's check at R-10). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
@@ -47,8 +47,8 @@ The user set this order at research-team-skills' G2: the two new skills first (w
 | 48 | add-skill-authoring-skill | B-144 | done (2026-12-07, 95de742) | medium | 10-21 | 40-80 | A skill for writing skills, agents and commands to the standard, evals first |
 | 49 | add-subject-matter-expert | B-155 | done (2026-12-07, 4d25dad) | large | 25-50 | 100-200 | A reusable subject matter expert agent that consults on the product's features, with domain skills on scheduling, task management, notifications and the market, written evals first |
 | 50 | add-team-adoption-skill | B-145 | done (2026-12-07, 40853f7) | large | 25-50 | 110-220 | A skill that walks a new project through adopting the team core, and a core command that copies it (ADR-41) |
-| 51 | split-change-lifecycle | B-146, B-149 | in progress (2026-12-08) | large | 45-80 | 150-270 | change-lifecycle's core within what a compaction keeps (about 5,000 tokens), each phase in a file of its own, a hook that holds a phase until its file is read, with a trial eval of old against new |
-| 52 | check-skill-standard | B-147 | planned | small | 3-6 | 15-30 | The skill test checks the standard's size and description limits; mutation-spot-check's description says when |
+| 51 | split-change-lifecycle | B-146, B-149 | done (2026-12-08, 4d657a2) | large | 45-80 | 150-270 | change-lifecycle's core within what a compaction keeps (about 5,000 tokens), each phase in a file of its own, a hook that holds a phase until its file is read, with a trial eval of old against new |
+| 52 | check-skill-standard | B-147 | next | small | 3-6 | 15-30 | The skill test checks the standard's size and description limits; mutation-spot-check's description says when |
 | 53 | calibrate-estimates | B-148 | planned | small | 4-8 | 20-40 | The retro counts estimate misses and corrects the ranges' bias |
 | 54 | tune-team-skills | B-150, B-151, B-152 | planned | small | 5-12 | 25-50 | Three small skill edits: no replacing internals in tests, skill costs at the retro, SFDPOT in QA |
 | 55 | research-debugging-skill | B-153 | planned | small | 4-8 | 15-30 | A sourced look at debugging skills, ending in a proposal |
@@ -77,49 +77,17 @@ Placed at the grooming of 2026-12-07: the QA clock first (product time rules), t
 
 ## Not yet placed
 
-None.
+- B-159 Settle whose words the phase guard's prompt hook reads, and which subagent calls it counts: added at split-change-lifecycle's CLOSE (small, $3-6, 20-40 min); waits for the next grooming.
 
 ## Changes to this plan
 
 Older entries are in the git history of this file.
 
+- 2026-12-08, CLOSE of split-change-lifecycle: done (4d657a2, $27.56, 59 min, under its estimate of $45-80 and 150-270); check-skill-standard next; B-159 added, not yet placed (the phase guard's prompt hook read a subagent's report as the user's words).
+
 - 2026-12-08, PROPOSE of split-change-lifecycle: in progress; estimate raised to large, $20-40, 80-160 min (the user chose a core within what a compaction keeps, with one file per phase, at the interview); RK-47 added to the risk register.
 
 - 2026-12-08, G1 of split-change-lifecycle (the user's remark): estimate raised to $45-80, 150-270 min for a phase guard hook (L-69, ADR-42 proposed).
-
-- 2026-12-07, grooming after add-team-adoption-skill: wave 13 added (qa-exact-clock, B-134; add-performance-review, B-156); B-157 and B-158 parked until their own triggers; nothing dropped or merged; the user approved the Lead's order (B-156 after wave 12, B-134 before it).
-
-- 2026-12-07, CLOSE of add-team-adoption-skill: done (40853f7, $28.61, 45 min, inside its cost estimate of $25-50 and under its 110-220 min); split-change-lifecycle next; no new backlog item; a grooming is due (4 items wait unplaced).
-
-- 2026-12-07, PROPOSE of add-team-adoption-skill: in progress; estimate raised to large, $25-50, 110-220 min (the user chose a copy command, skeletons and an estimates boundary at the interview, ADR-41); B-157 and B-158 added, not yet placed.
-
-- 2026-12-07, CLOSE of add-subject-matter-expert: done (4d25dad, $19.04, 24 min, under its estimate of $25-50 and 100-200); add-team-adoption-skill next; no new backlog item; B-145 notes ADR-40's domain-skills step for an adopting project.
-
-- 2026-12-07, PROPOSE of add-subject-matter-expert: in progress; estimate raised to $25-50, 100-200 min (the user added the /consult command, the spec review and the demo feedback at the interview).
-
-- 2026-12-07, CLOSE of add-skill-authoring-skill: done (95de742, $12.51, 20 min, inside its estimate of $10-21 and under 40-80); add-subject-matter-expert next; no new backlog item from the change; B-155 and B-156 were added at the user's requests during it.
-
-- 2026-12-07, add-skill-authoring-skill's VERIFY (the user): B-156 (a performance review of every agent and skill, with a performance reviewer agent) added, not yet placed.
-
-- 2026-12-07, add-skill-authoring-skill's PROPOSE (the user): add-skill-authoring-skill in progress, estimate raised to $10-21, 40-80 min (the self-eval); B-155 (a reusable subject matter expert agent with domain skills) added as add-subject-matter-expert, right after it, to test the new skill on a new agent.
-
-- 2026-12-07, CLOSE of close-spec-review-findings-3: done (7d21c0a, $10.81, 37 min, under its estimate of $12-26 and inside 30-75); wave 11 done; add-skill-authoring-skill next; B-134 unparked to Not yet placed (its condition fired: QA could not pin 'Time of day equal to now'); no new backlog item.
-
-- 2026-12-07, after the whole-spec review (the user): close-spec-review-findings-3 (B-154, F-01 to F-10 of docs/reviews/spec-review/2026-12-07-all.md) placed first as wave 11; the research's skills wave renumbered 12, its order unchanged.
-
-- 2026-12-07, research-team-skills' CLOSE (the user, at G2): research-team-skills done (7bc0630); wave 11 added (renumbered 12 after the whole-spec review) from the research's seven proposals (B-146 to B-152) and three skills the Lead named when asked what is still missing (B-144, B-145, B-153), in the user's order: the skill-authoring skill first (top priority), the adoption skill second (high), then the proposals in rank order, then the debugging research; none parked.
-
-- 2026-12-07, grooming after light-lane wave 9 (the user approved): research-team-skills (B-143) placed as wave 10, next; B-142 parked until the user asks or the first outside pull request arrives; the user accepted the kernel tests' growth of about 9 s (fix-kernel-test-timeouts); the backlog holds no product work and the user named none; nothing dropped or merged.
-
-- 2026-12-07, close of light-lane wave 9 (unattended under L-66): keep-tests-off-real-records (fc5d6ae), fix-kernel-test-timeouts (b458765) and print-retro-figures (ccb5a56) done and pushed; the three cost $17.85 (agents $7.53: 1.44, 1.09 and 5.00; the Lead's session $10.32) against $10-22, and took about 81 minutes against 60-120; no backlog item added; the grooming is due because no planned change is left.
-
-- 2026-12-07, CLOSE of publish-on-github: done (24e7191, $8.51, 28 min, under its estimate of $10-20 and 40-90); the repository is public at https://github.com/ashapochka/tq and the project folder is now ~/prj/tq; keep-tests-off-real-records next; no placements, no revised estimates.
-
-- 2026-12-07, PROPOSE of publish-on-github: in progress; estimate raised to $10-20, 40-90 min (two sessions, the clean-clone gate run, the user's rename in between); B-142 (CI on GitHub Actions, the user's "not now") added, not yet placed.
-
-- 2026-12-07, grooming after retro R-09 (the user approved): B-140, B-137 and B-141 placed as light-lane wave 9 (rows 44 to 46) after publish-on-github, which stays next; the user accepted the kernel tests' growth of about 5 s (14.8 s at R-08, about 20 s on rerun; ADR-33, RK-29), rechecked at R-10; the UX reviewer stays on opus / medium (the user: the down step would put it below opus); nothing dropped, merged or parked.
-
-- 2026-12-07, CLOSE of move-team-scripts: done (080cfce, $30.84, 67 min, under its estimate of $34-60 and 90-180); publish-on-github next; no backlog item added; B-140's trigger fired (the change touched scripts that write run records: agent_costs.py, suite_times.py), so it goes to the grooming after retro R-09, which is due (8 archives).
 
 ## Done
 

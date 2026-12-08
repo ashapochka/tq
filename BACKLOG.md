@@ -25,22 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-146 Split change-lifecycle under the standard's size
-- kind: tooling
-- trigger: the change split-change-lifecycle (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
-- estimate: medium, $10-20, 40-80 min; comparables lessons-into-skills ($13.87), add-architecture-method-skills ($15.49); two tests read its sections
-- origin: research-team-skills, G2, the user's choice, 2026-12-07
-- why: research rank 1 (research.md, Proposal): the skill is 619 lines and about 11,000 tokens, twice the standard's body (agentskills.io); after compaction Claude Code keeps only its first 5,000 tokens, which end in INTAKE, so a long Lead session loses BUILD to CLOSE. Keep the core flow under 500 lines and move the G2 report template, CLOSE, LEARN, GROOM and the findings policy's detail to reference files one level deep
-- added: 2026-12-07
-
-### B-149 Trial evals first for a rewritten skill, on B-146's split
-- kind: tooling
-- trigger: the change split-change-lifecycle (with B-146; wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
-- estimate: small, $3-8, 15-30 min; added on top of B-146's estimate, as a trial inside split-change-lifecycle
-- origin: research-team-skills, G2, the user's choice, 2026-12-07
-- why: research rank 4 (research.md, Proposal): all the skill-authoring sources agree that skills are tested against a baseline; for B-146, run 3 realistic Lead prompts against the old and the new skill, keeping only assertions that tell them apart; keep it as a rule for skill rewrites only if it catches something
-- added: 2026-12-07
-
 ### B-147 Extend the skill test with the standard's size and description limits
 - kind: tooling
 - trigger: the change check-skill-standard (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2); must land after B-146
@@ -169,7 +153,37 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the copy command never deletes a target file it does not write (ADR-41 rule 4), so a core file removed from the source stays in a project that copied it earlier
 - added: 2026-12-07
 
+### B-159 Settle whose words the phase guard's prompt hook reads, and which subagent calls it counts
+- kind: tooling
+- trigger: the next change that edits the phase guard, or the next retro, whichever comes first
+- estimate: small, $3-6, 20-40 min; a check of the hook payloads, then a fix with its tests
+- origin: split-change-lifecycle, CLOSE, 2026-12-08
+- why: in that change's session, a subagent's report that quoted the lift words reached the guard's prompt hook as if the user wrote it and lifted the guard (before the fix that reads the words only at the start of a prompt); the same path could carry "accept". Hypotheses H1 (whether a subagent's tool calls count as the Lead's session) and H2 (whether a resumed session keeps its id) are still open; and the user's "fix the three findings then accept" was not counted as an "accept", since only a first word "accept" is
+- added: 2026-12-08
+
 ## Done
+
+### B-146 Split change-lifecycle under the standard's size
+- kind: tooling
+- trigger: the change split-change-lifecycle (wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
+- estimate: medium, $10-20, 40-80 min; comparables lessons-into-skills ($13.87), add-architecture-method-skills ($15.49); two tests read its sections
+- origin: research-team-skills, G2, the user's choice, 2026-12-07
+- why: research rank 1 (research.md, Proposal): the skill is 619 lines and about 11,000 tokens, twice the standard's body (agentskills.io); after compaction Claude Code keeps only its first 5,000 tokens, which end in INTAKE, so a long Lead session loses BUILD to CLOSE. Keep the core flow under 500 lines and move the G2 report template, CLOSE, LEARN, GROOM and the findings policy's detail to reference files one level deep
+- added: 2026-12-07
+- closed: change split-change-lifecycle
+- commits: 4d657a2f8cf986d8e8324208022ac18ed27ac9c5
+- date: 2026-12-08
+
+### B-149 Trial evals first for a rewritten skill, on B-146's split
+- kind: tooling
+- trigger: the change split-change-lifecycle (with B-146; wave 12 of the plan of 2026-12-07, set by the user at research-team-skills' G2)
+- estimate: small, $3-8, 15-30 min; added on top of B-146's estimate, as a trial inside split-change-lifecycle
+- origin: research-team-skills, G2, the user's choice, 2026-12-07
+- why: research rank 4 (research.md, Proposal): all the skill-authoring sources agree that skills are tested against a baseline; for B-146, run 3 realistic Lead prompts against the old and the new skill, keeping only assertions that tell them apart; keep it as a rule for skill rewrites only if it catches something
+- added: 2026-12-07
+- closed: change split-change-lifecycle
+- commits: 4d657a2f8cf986d8e8324208022ac18ed27ac9c5
+- date: 2026-12-08
 
 ### B-145 Add a skill for adopting the team in a new project
 - kind: tooling
