@@ -35,6 +35,9 @@ Thumbs.db
 # Claude Code local settings (personal, not for the repo)
 .claude/settings.local.json
 
+# Agent worktrees the Agent tool makes (the mutation run, change-lifecycle VERIFY)
+.claude/worktrees/
+
 # QA engineer trials
 qa/scratch/*
 !qa/scratch/.gitkeep

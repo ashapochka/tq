@@ -4,6 +4,13 @@ Part of the `change-lifecycle` skill; read it when the last task group passes.
 Its `SKILL.md` holds the flow, Rituals, Starting a change and the findings policy,
 which hold here too.
 
+Contents:
+
+- The checks, run in parallel: code review, architecture, demo, QA, UX, prompt audit,
+  calibration, mutations (a mutation run in a worktree)
+- Triage, the fixes (drafted by the `drafter` when many) and the reruns
+- The second round
+
 ## 3. VERIFY
 
 Run these, in parallel where they do not depend on each other:
@@ -60,11 +67,33 @@ Run these, in parallel where they do not depend on each other:
   snapshot) before the second calibration. A later fix to the spec reviewer's files or the
   calibration key recalibrates only when it changes what the spec reviewer is told or
   reads; that run counts as the second calibration.
-- **Mutations.** Run each mutation the code reviewer proposed, as `mutation-spot-check`
-  describes. A surviving mutation is a `test-weakness` finding confirmed.
+- **Mutations.** Do not apply them yourself: start one run, `[<change-name>] mutation`, of a
+  general-purpose agent on sonnet with the Agent tool's worktree isolation, in the
+  background with the time box of the KPI record's `other` row, for every mutation the code
+  reviewer proposed. A worktree starts from `HEAD` and the change is uncommitted, and the
+  run cannot run git against the main tree: so give it the lines of `git status --porcelain
+  --untracked-files=all` that you run in the main tree, its path, and each mutation as
+  `path:line | the change | the test expected to fail` with the reviewer's prediction. Its
+  steps: (1) copy each listed modified, added or untracked file from the main tree into the
+  same path of the worktree, delete each listed deleted one, and run `uv sync`; (2) report
+  the worktree's `git status --short`, then run each named test once without a mutation:
+  each must pass, or stop and report that the worktree does not match; (3) run each mutation
+  as `.claude/skills/mutation-spot-check/SKILL.md`, Running one, says, in the worktree only,
+  never in the main tree; (4) report one line per mutation, `CAUGHT`, `SURVIVED` or `CAUGHT
+  BY ANOTHER TEST`, with the failing test id and its failure line, and end with the three
+  work-record lines `- backlog: <IDs>`, `- tasks: none` and `- findings: none` under `##
+  Work record`. It may overlap the reviewers and the QA pass: it changes nothing in the
+  main tree (`.gitignore` leaves the worktrees folder out). When it reports, remove the
+  worktree and the branch the Agent tool's result names (`git worktree remove --force
+  <path>`, then `git branch -D <branch>`): the copy keeps the tool from removing them. A
+  surviving mutation is a `test-weakness` finding confirmed. (BUILD step 2's single
+  mutation for a red check stays yours.)
 
 Then triage every finding from every agent by the **findings policy** (`SKILL.md`), fix the auto-fix
-ones, rerun the gates (the `fixes` task below does, when a fix changed code), and rerun only the reviewer whose finding changed code, once. Every
+ones (when a round has more than two auto-fix findings on files only you may edit, such as
+skills, agent and command files and the team records agents read, start one `drafter` run
+that returns each fix as its exact old and new text in its final report, Starting agents;
+check each and apply it with the Edit tool; one or two you fix yourself), rerun the gates (the `fixes` task below does, when a fix changed code), and rerun only the reviewer whose finding changed code, once. Every
 rerun reviewer, the prompt audit included, gets the review-diff command's diff since the
 snapshot (the prompt audit: `since` that snapshot, with the same paths) and the list of
 findings fixed, not the whole diff again (L-15), and is told to read no other diff file
@@ -86,6 +115,6 @@ defect check and the diff still come. Report the QA results in G2: QA's run came
 the fixes (L-34). A second round of
 new findings is triaged the same way, but only its minor findings are fixed before G2 (L-38),
 with no third review: prove each test fix by the mutation its finding proposes, or one you
-write. Its blocker and major findings are not fixed; they go under "Decisions for you" as
+write, all in one mutation run as the Mutations bullet says. Its blocker and major findings are not fixed; they go under "Decisions for you" as
 they are.
 

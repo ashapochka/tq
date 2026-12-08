@@ -21,15 +21,19 @@ change one thing a test claims to check:
 
 Say what you predict (caught, or survives) and why.
 
-## Running one (the Lead)
+## Running one (the Lead, or the mutation run it starts)
 
-1. Apply the change to the one file.
+In a worktree, first make it equal to the main tree's working state, and check that each
+named test passes there without a mutation (`change-lifecycle`, VERIFY, Mutations).
+
+1. Save a copy of the file, then apply the change to it.
 2. Delete compiled bytecode in every code folder of the project: source, tests and
    scripts (for Python, every `__pycache__`). A restore within the same second can otherwise reuse stale bytecode
    and give a false result.
 3. Run only the named test, or the narrowest set that contains it.
-4. Restore the file exactly, and delete the bytecode again.
-5. Confirm the working tree shows no leftover change to that file.
+4. Restore the file from the copy, and delete the bytecode again.
+5. Confirm the file equals the saved copy; in a worktree, git still shows the change under
+   review as changed, since it is uncommitted.
 
 Script the loop when there are several mutations, so the restore always runs.
 
