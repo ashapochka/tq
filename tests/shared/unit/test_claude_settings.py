@@ -62,8 +62,15 @@ def test_the_notification_hook_runs_the_notifier_hook_command() -> None:
     assert command.endswith(" hook")
 
 
+def activity_command() -> str:
+    """The PostToolUse hook with no matcher: the activity marker (the phase guard's has one)."""
+    groups = settings()["hooks"]["PostToolUse"]
+    (command,) = [h["command"] for g in groups if "matcher" not in g for h in g["hooks"]]
+    return str(command)
+
+
 def test_the_post_tool_use_hook_touches_the_activity_file_in_the_state_folder() -> None:
-    (command,) = commands("PostToolUse")
+    command = activity_command()
     default_state = state_folder({}, Path("$HOME"))
     assert str(default_state) in command
     assert "XDG_STATE_HOME" in command
@@ -76,7 +83,7 @@ def test_the_post_tool_use_hook_touches_the_activity_file_in_the_state_folder() 
 def test_the_activity_hook_command_creates_the_activity_file_in_both_branches(
     tmp_path: Path, branch: str
 ) -> None:
-    (command,) = commands("PostToolUse")
+    command = activity_command()
     home = tmp_path / "home"
     home.mkdir()
     environ = {"PATH": os.environ["PATH"], "HOME": str(home)}

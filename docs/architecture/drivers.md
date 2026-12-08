@@ -216,6 +216,17 @@ has not been confirmed says "assumed".
 - rating: M/M
 - origin: separate-team-core (B-121, the user at lessons-into-skills' G1, 2026-12-02; the measure chosen at separate-team-core's PROPOSE interview, 2026-12-05)
 
+### QS-16 A phase step after a compaction waits for its phase file
+- attribute: team process
+- source: the Lead's own session
+- stimulus: the Lead takes a guarded step of a lifecycle phase whose file it has not read whole in the session (after a compaction, a resume, or never)
+- artifact: the phase guard and the change lifecycle's phase files (ADR-42)
+- environment: a project that wires the phase guard, during any change
+- response: the hook denies the step and names the phase file to read, or the gate still open
+- measure: every step in the guard's step table, in one hook call (about 0.03 s), checked on every gate run by the guard's tests
+- rating: M/M
+- origin: split-change-lifecycle (the architect's design review, F-07; accepted at its G2, 2026-12-08)
+
 ## Constraints
 
 - Runtime uses the Python standard library only; development tools are not

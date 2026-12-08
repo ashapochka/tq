@@ -157,3 +157,7 @@ record that supersedes this one.
   prompt audit; any other edit to an agent definition still does (ADR-13).
 - The maker rules (the tested checker-above-maker guardrail, and a builder rerun one
   step up after two red gate loops) take effect when maker agents arrive (Stage 3).
+- **2026-12-08 (split-change-lifecycle, ADR-42):** "the lifecycle is a procedure, not
+  enforced by hooks" no longer holds whole: in the Lead's session the phase guard holds a
+  phase's guarded steps until its phase file is read, and BUILD's makers, G2 and CLOSE
+  until their gates pass. The acceptance report is still the lifecycle's evidence.

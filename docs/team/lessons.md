@@ -25,6 +25,8 @@ Format, checked by `tests/records/unit/test_team_docs.py`:
     `adapter: <path> (<part>); on a new project: <how to reproduce it, and measure it>`.
 - An applied or trial entry names a core skill (`.claude/skills/<name>/SKILL.md`) in
   `applied in`, or gives `outside skills`, not both; a retired entry needs neither.
+  A rule in a skill's phase or reference file is cited through that skill's `SKILL.md` and
+  the section name the `SKILL.md` gives it, e.g. ``core: `.claude/skills/<name>/SKILL.md` (CLOSE step 5)``.
 - An entry is added when the Lead acts on a retro observation, when the user corrects or
   sets the workflow (in the same turn, or right after the check of an open run that guards
   the file: a maker's fingerprint check or `qa-end`; and by that change's CLOSE at the latest), and for every practice
@@ -671,3 +673,12 @@ Format, checked by `tests/records/unit/test_team_docs.py`:
 - evidence: the user, while asking for a performance review of every agent tied to the KPIs (B-156): "By the way, do not forget to update me on our KPIs now and then"; the KPIs were shown per change at G2 and per window only at retros (the analytics notebook), so a stretch of changes between retros passed with no window figures; to reproduce on a new project: end every CLOSE's message with the newest window's KPI line, each KPI not met with its cause, and any KPI that crossed its target since the window before; measure at R-10: a CLOSE whose message has no KPI update
 - applied in:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (CLOSE: end the message to the user with a KPI update)
+
+## L-69 Never skip a phase or a phase file's read unless the user asks, and enforce it with a hook
+- kind: user-correction
+- status: applied
+- since: 2026-12-08, split-change-lifecycle's G1
+- evidence: the user, approving split-change-lifecycle at G1: "make sure the lead never skips a phase nor reading the phase file (unless explicitly asked by me), see if it can be enforced by a hook or another strong means"; the split moves each phase's steps out of the always-loaded core, and RK-47 rates the Lead acting on a phase from memory medium/medium; to reproduce on a new project: keep the reading rule in the process skill's core and port the phase guard, a hook that holds a phase's steps until its file is read in the session (again after a compaction) and a gate's steps until the phase before it has passed, with the user's own words as the only override; measure at R-10: the phase guard's denials per change, and any phase step taken without its file read
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (Phase files: the reading rule, the phase guard and the user's override)
+  - adapter: `.claude/settings.json` (the four hooks that run the phase guard, profile: Scripts; ADR-42); on a new project: port the guard and its hooks with the guard scripts, and keep its step table equal to how the process skill runs each step

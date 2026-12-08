@@ -287,10 +287,10 @@ says `without a commit` in its mitigation and needs no commits line.
 - impact: low
 - since: 2026-12-02, lessons-into-skills
 - statement: If each retro and CLOSE writes new lessons into skills that many roles load (`findings-format`, named by 8 of 9 agents; `change-lifecycle`, read by the Lead in every change), then every run of those agents and every prompt audit grows with each retro, against QS-10 for the user who pays for the team.
-- mitigation: reduce: ADR-30 rule 1 puts a lesson in the narrowest skill its acting roles load; the retro lists each edited skill's line count beside the last retro's, and splits by kind of work a skill whose growth raised its loaders' cost per run
+- mitigation: reduce: ADR-30 rule 1 puts a lesson in the narrowest skill its acting roles load; the retro lists each edited skill's line count beside the last retro's, and splits by kind of work a skill whose growth raised its loaders' cost per run; the phase guard holds a phase's steps until its file is read, so a split skill's phase files are read when their phase starts (ADR-42)
 - owner: Lead
 - review: at every retro
-- links: QS-10, ADR-30, ADR-17, ADR-20, B-107
+- links: QS-10, ADR-30, ADR-17, ADR-20, ADR-42, B-107
 
 ## RK-26 A devops run edits the scripts that check it
 - status: mitigating
@@ -523,3 +523,25 @@ says `without a commit` in its mitigation and needs no commits line.
 - owner: solution architect
 - review: at the adopting project's first gate run, or a second adoption
 - links: QS-15, ADR-39, ADR-41, B-157
+
+## RK-47 The Lead acts on a phase from memory without reading its phase file
+- status: open
+- likelihood: medium
+- impact: medium
+- since: 2026-12-08, split-change-lifecycle
+- statement: If the Lead starts a phase of `change-lifecycle` from what it remembers instead of reading the phase's file, as a compaction or a long session invites, then it skips a step the core no longer holds (a fingerprint check, a commits line, a notice), against QS-09 for the user who accepts the change.
+- mitigation: reduce: the core's Phase files table and reading rule, a test that keeps the rule in the core, and the phase guard, a hook that holds a phase's steps until its file is read in the session (ADR-42, L-69)
+- owner: Lead
+- review: at the next retro
+- links: QS-09, ADR-42, B-146, B-149
+
+## RK-48 The phase guard's step table drifts from how the phase files run each step
+- status: open
+- likelihood: medium
+- impact: low
+- since: 2026-12-08, split-change-lifecycle
+- statement: If a workflow task, a command or a notice title a phase file uses is renamed or added and the phase guard's step table (`scripts/guard_phase_steps.py`) is not, then that step goes unheld without a sign, against QS-09 for the user who accepts the change.
+- mitigation: reduce: ADR-42's fitness test (a) keeps the table's phase files equal to the core's Phase files table, and L-69's note tells a new project to keep the step table equal to how the process skill runs each step
+- owner: Lead
+- review: when a workflow task or a phase file's commands change
+- links: QS-09, ADR-42, B-146

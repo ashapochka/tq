@@ -5,8 +5,8 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## At a glance
 
-- **In progress:** nothing. **Next:** split-change-lifecycle (wave 12).
-- **To do:** 7 changes, $58-120 and 240-480 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** split-change-lifecycle (wave 12). **Next:** check-skill-standard (wave 12).
+- **To do:** 7 changes, $90-172 and 335-640 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 8 items (B-115, B-116, B-120, B-129, B-132, B-142, B-157, B-158), each until its own condition (see Parked). **Not yet placed:** none.
 - **Watch:** the Lead's share has a target, at most 50% (64% at R-09, from 68% in the window before; B-141 measures it by phase for B-129's check at R-10). The
@@ -47,7 +47,7 @@ The user set this order at research-team-skills' G2: the two new skills first (w
 | 48 | add-skill-authoring-skill | B-144 | done (2026-12-07, 95de742) | medium | 10-21 | 40-80 | A skill for writing skills, agents and commands to the standard, evals first |
 | 49 | add-subject-matter-expert | B-155 | done (2026-12-07, 4d25dad) | large | 25-50 | 100-200 | A reusable subject matter expert agent that consults on the product's features, with domain skills on scheduling, task management, notifications and the market, written evals first |
 | 50 | add-team-adoption-skill | B-145 | done (2026-12-07, 40853f7) | large | 25-50 | 110-220 | A skill that walks a new project through adopting the team core, and a core command that copies it (ADR-41) |
-| 51 | split-change-lifecycle | B-146, B-149 | next | medium | 13-28 | 55-110 | change-lifecycle's core flow under 500 lines, the rarer phases in reference files, with a trial eval of old against new |
+| 51 | split-change-lifecycle | B-146, B-149 | in progress (2026-12-08) | large | 45-80 | 150-270 | change-lifecycle's core within what a compaction keeps (about 5,000 tokens), each phase in a file of its own, a hook that holds a phase until its file is read, with a trial eval of old against new |
 | 52 | check-skill-standard | B-147 | planned | small | 3-6 | 15-30 | The skill test checks the standard's size and description limits; mutation-spot-check's description says when |
 | 53 | calibrate-estimates | B-148 | planned | small | 4-8 | 20-40 | The retro counts estimate misses and corrects the ranges' bias |
 | 54 | tune-team-skills | B-150, B-151, B-152 | planned | small | 5-12 | 25-50 | Three small skill edits: no replacing internals in tests, skill costs at the retro, SFDPOT in QA |
@@ -82,6 +82,10 @@ None.
 ## Changes to this plan
 
 Older entries are in the git history of this file.
+
+- 2026-12-08, PROPOSE of split-change-lifecycle: in progress; estimate raised to large, $20-40, 80-160 min (the user chose a core within what a compaction keeps, with one file per phase, at the interview); RK-47 added to the risk register.
+
+- 2026-12-08, G1 of split-change-lifecycle (the user's remark): estimate raised to $45-80, 150-270 min for a phase guard hook (L-69, ADR-42 proposed).
 
 - 2026-12-07, grooming after add-team-adoption-skill: wave 13 added (qa-exact-clock, B-134; add-performance-review, B-156); B-157 and B-158 parked until their own triggers; nothing dropped or merged; the user approved the Lead's order (B-156 after wave 12, B-134 before it).
 

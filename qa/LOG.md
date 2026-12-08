@@ -629,3 +629,14 @@ One entry per QA run, oldest first. Heading shape:
 - not tried: the change's design, tasks and delta specs, the skill's text, ADR-41, the copy command's behavior on a target folder, and the team-core tests. These are team tooling and documents, not `tq` behavior; QA may not read the source or the tests, and the brief asked for no exploration. No `qa/scratch` file was written.
 - by ID: none run (no scenario added or changed).
 
+## R-56 2026-12-08 | trigger: split-change-lifecycle (the team's process skill `change-lifecycle` split into a core SKILL.md and one file per phase; a phase guard for the Lead's session (`scripts/guard_phase*.py`, ADR-42) wired in the project settings; `scripts/guard_makers.py` and team tests changed; team tooling and documentation, `tq` and its specs unchanged; backlog items served: B-146, B-149) | commit: working-tree
+- scope: the brief named no gap and asked for no open exploration, so only the change's scope was checked. The change adds no `tq` behavior, so no scenario was written and no behavior was pinned. The product was not run beyond the scripted pass.
+- scripted pass (qa-start --change split-change-lifecycle, given by the brief): `3 scenarios: 3 passed, 0 known, 0 failed, 0 fixed? in 0 s` (the time from the Lead). Selection: smoke only (QA-001, QA-002, QA-003), because every changed path maps to no area in `qa/areas.json`: `scripts/**` maps to no area except `scripts/qa_lib/clock_shim.py`, and `tests/**`, `.claude/**`, `docs/**` and `openspec/changes/**` map to none (checked by reading the file). The slow set was left out (QA-153, QA-127): no change selects real-clock.
+- gaps covered: none (the brief named none and asked for no open exploration).
+- added: none. The phase guard is a hook for the Lead's session, not a `tq` behavior, and no scenario fits a process skill and a hook that change no `tq` behavior.
+- results: no FAIL or FIXED? to explain. No scenario was run by ID, and no runner option besides the scripted pass was used; the pack was not run.
+- defects: none new; no defect changed. `--check-defects` was not run in this pass.
+- observations: none in the QA lane.
+- not tried: the change's proposal, design, tasks, phase files and the phase guard's hook text and step table. These are team process documents and tooling, not `tq` behavior; QA may not read the source or the tests, and the brief asked for no exploration. No `qa/scratch` file was written.
+- by ID: none run (no scenario added or changed).
+

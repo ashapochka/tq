@@ -192,6 +192,7 @@ roles are agents listed in `docs/team/roster.md`.
   - `tests/shared/unit/test_run_gates_shared.py` (key: watched at G2)
   - `tests/shared/unit/test_flow_shared.py` (key: watched at G2)
   - `tests/shared/unit/test_fake_clock_shared.py` (key: watched at G2)
+  - `tests/shared/unit/test_guard_phase_shared.py` (key: watched at G2): ADR-42's fitness tests that read the lifecycle skill and the project settings.
   - `tests/shared/unit/test_structure_map_shared.py` (key: watched at G2): the checks of this map and of the profile (ADR-37).
   - `tests/shared/unit/test_team_docs_shared.py` (key: watched at G2): the lessons record's check, read through the map's `project instructions` key.
 - `tests/product/unit/`: unit tests of the `tq` package.
@@ -200,6 +201,7 @@ roles are agents listed in `docs/team/roster.md`.
   - `tests/tooling/unit/test_maker_lanes.py` (key: watched at G2)
   - `tests/tooling/unit/test_guard_makers.py` (key: watched at G2)
   - `tests/tooling/unit/test_guard_draft.py` (key: watched at G2)
+  - `tests/tooling/unit/test_guard_phase.py` (key: watched at G2)
   - `tests/tooling/unit/test_claude_guard.py` (key: watched at G2)
   - `tests/tooling/unit/test_traceability.py` (key: watched at G2)
   - `tests/tooling/unit/test_qa_files.py` (key: watched at G2)
@@ -242,14 +244,14 @@ roles are agents listed in `docs/team/roster.md`.
 
 - `.claude/`: the Claude Code project setup.
 - `.claude/agents/` (key: team core): the agent definitions: code reviewer, spec reviewer, solution architect, stack evaluator, QA engineer, test engineer, software engineer, devops engineer, drafter, UX reviewer, prompt auditor, subject matter expert (the reusable core, ADR-17). The four makers write in their own lanes: the test engineer the tests, the software engineer the source, the devops engineer the scripts except the guard scripts, and the build files, the drafter the draft files (ADR-19, ADR-31, ADR-34). The hooks of the makers and the QA engineer call the guard scripts, which are adapter (ADR-41).
-- `.claude/skills/` (key: team core): shared procedures, one folder each with a SKILL.md file, and any licence and notice files its sources need (`.claude/skills/skill-authoring/`); `.claude/skills/change-lifecycle/` is the team's process (ADR-15, ADR-19).
+- `.claude/skills/` (key: team core): shared procedures, one folder each with a SKILL.md file, and any licence and notice files its sources need (`.claude/skills/skill-authoring/`); `.claude/skills/change-lifecycle/` is the team's process (ADR-15, ADR-19): a core SKILL.md that fits what a compaction keeps, and one file per phase beside it (agents, propose, build, verify, accept, close and groom), named in the core's Phase files table.
 - `.claude/commands/`: slash commands that start agents: /architect, /consult, /deliver, /qa, /spec-review and /stack.
 - `.claude/domain-skills/` (key: domain skills): this project's domain skills, the subject matter expert's sourced knowledge of the product's domain, one folder each with a SKILL.md file, and `README.md` with their form; the project's adapter, not the team core, so a copy of the core starts the folder with its README only (ADR-40).
 - `.claude/rules/` (key: conventions): conventions that load when matching files are touched.
   - `.claude/rules/testing.md` (key: testing conventions)
   - `.claude/rules/openspec.md` (key: spec-authoring rules)
   - `.claude/rules/adr.md` (key: decision format)
-- `.claude/settings.json`: project settings: the notifier's two hooks (`Notification` sends a notice, `PostToolUse` marks activity for the watchdog) and the rule that denies the agents reading or editing the notifier's secret file (ADR-29). The real-data hook is gone (L-47).
+- `.claude/settings.json`: project settings: the notifier's two hooks (`Notification` sends a notice, `PostToolUse` marks activity for the watchdog), the phase guard's four hooks (`UserPromptSubmit`, `PostToolUse`, `SessionStart`, `PreToolUse`; ADR-42) and the rule that denies the agents reading or editing the notifier's secret file (ADR-29). The real-data hook is gone (L-47).
 - `docs/team/` (key: team folder): the team's profile, formats and the records a copy of the core carries with their entries (ADR-38); the run records are in `records/team/`.
   - `docs/team/profile.md`: project facts.
   - `docs/team/roster.md` (key: team core): roles, RASI, tiers, guardrails.
@@ -310,6 +312,9 @@ roles are agents listed in `docs/team/roster.md`.
 - `scripts/guard_makers.py` (key: guard scripts): the hook guard's maker lanes: writes, gates and Bash per lane (ADR-19, ADR-31). Guard role: the maker guard, with `scripts/guard_moves.py`, `scripts/guard_search.py` and, for the ops-bash mode, `scripts/guard_ops.py`.
 - `scripts/guard_ops.py` (key: guard scripts): the devops engineer's own commands: sync, lock, dev dependencies, the reinstall and `ps` (ADR-31). Guard role: the maker guard's ops-bash mode.
 - `scripts/guard_draft.py` (key: guard scripts): the drafter's lane and commands, the draft-write and draft-bash modes (ADR-34). Guard role: the draft guard, with `scripts/guard_search.py` and `scripts/guard_shell.py` for the bash mode.
+- `scripts/guard_phase.py` (key: guard scripts): the phase guard, run by the project settings' hooks for the Lead's session: it holds a lifecycle step until its phase file is read in the session, and BUILD's makers, G2 and CLOSE until the user's "apply", a passing verify task and the user's "accept"; only the user lifts it (L-69, ADR-42). Guard role: the phase guard's entry and its check and reset modes.
+- `scripts/guard_phase_record.py` (key: guard scripts): the phase guard's state, outside the repository, and its record and prompt modes (ADR-42). Guard role: part of the phase guard.
+- `scripts/guard_phase_steps.py` (key: guard scripts): the phase guard's step table and command matching (ADR-42). Guard role: part of the phase guard.
 - `scripts/guard_shell.py` (key: guard scripts): the shell rules the guards share (shell operators, read-only git). Guard role: the rules every guard uses; the draft guard's bash mode also uses it.
 - `scripts/guard_moves.py` (key: guard scripts): which moves and deletes a maker may run in its own lane (ADR-19). Guard role: part of the maker guard.
 - `scripts/run_gates.py` (keys: check scripts, watched at G2): the gate command: every gate in one run, one summary line each (ADR-19); with `--changed`, pytest runs only the test sets the changed files select (ADR-36).

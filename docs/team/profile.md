@@ -53,6 +53,7 @@ engineer; the scripts except the guard scripts, and the build files, for the dev
 - notifier: `uv run python scripts/team/notify.py` (`send --title TITLE (--text TEXT | --file PATH)`, a notice to the phone and the desktop that also stops the watchdog and pauses the check; `watch`, the watchdog, run as a background command; `stop`; `hook`, run by the `Notification` hook; `init`, the empty secret file; ADR-27, ADR-29)
 - core copy: `uv run python scripts/team/copy_core.py` (`TARGET`, an existing folder of another project; `--force` replaces the paths that exist there and lists each; ADR-41)
 - QA guard (a hook, not run by hand): `scripts/claude_guard.py` (its qa-bash mode allows the QA runner, read-only git and one read-only search)
+- phase guard (hooks, not run by hand): `scripts/guard_phase.py` (with `scripts/guard_phase_record.py` and `scripts/guard_phase_steps.py`; the modes `prompt`, `record`, `reset` and `check`, wired in `.claude/settings.json`; it holds a lifecycle phase's steps until its phase file is read in the session, and BUILD's makers, G2 and CLOSE until their gates pass; the user lifts it for the session with a prompt that starts with `phase-guard off`, and one that starts with `phase-guard on` sets it again (the words elsewhere in a prompt do nothing); ADR-42)
 
 ## Build and environment
 

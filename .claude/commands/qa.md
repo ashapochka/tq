@@ -9,6 +9,11 @@ commit; `all` means every scenario; `since <rev>` means what changed since that 
 other word is the name of a change: the QA engineer reads its proposal and specs, and the
 scripted pass covers what the change touched since the commit before its first commit).
 
+Where the project wires the phase guard (profile: Scripts), first read
+`.claude/skills/change-lifecycle/agents.md` and `.claude/skills/change-lifecycle/verify.md`
+in full if this session has not: the guard holds the agent start and the QA tasks until then
+(change-lifecycle, Phase files).
+
 1. Record the baseline and run the scripted pass in one call, with a new folder in the
    session scratchpad, which the task creates (ADR-23, L-42):
    - `all`: `uv run python scripts/flow.py qa-start <folder> --all`

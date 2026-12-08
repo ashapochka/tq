@@ -26,6 +26,51 @@
             "command": "case \"$XDG_STATE_HOME\" in /*) d=\"$XDG_STATE_HOME/agent-team\" ;; *) d=\"$HOME/.local/state/agent-team\" ;; esac; mkdir -p \"$d\" && touch \"$d/activity\""
           }
         ]
+      },
+      {
+        "matcher": "Read|Bash|Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "uv run --no-sync --quiet python \"$CLAUDE_PROJECT_DIR/scripts/guard_phase.py\" record"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Agent|Task|Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "uv run --no-sync --quiet python \"$CLAUDE_PROJECT_DIR/scripts/guard_phase.py\" check"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "uv run --no-sync --quiet python \"$CLAUDE_PROJECT_DIR/scripts/guard_phase.py\" prompt"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "compact|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "uv run --no-sync --quiet python \"$CLAUDE_PROJECT_DIR/scripts/guard_phase.py\" reset"
+          }
+        ]
       }
     ]
   }

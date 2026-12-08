@@ -292,16 +292,21 @@ def test_the_protected_scripts_are_exactly_these() -> None:
         "scripts/guard_shell.py",
         "scripts/guard_ops.py",
         "scripts/guard_draft.py",
+        "scripts/guard_phase.py",
+        "scripts/guard_phase_record.py",
+        "scripts/guard_phase_steps.py",
     )
 
 
-def test_the_draft_guard_is_the_last_protected_script_and_no_maker_may_write_it() -> None:
-    # ADR-34: the drafter's guard stays out of every maker's lane, the devops engineer's too.
-    assert PROTECTED_SCRIPTS[-1] == "scripts/guard_draft.py"
-    target = str(PROJECT / "scripts" / "guard_draft.py")
-    for mode in ("test-write", "code-write", "ops-write"):
-        assert kind(mode, write(target)) == "deny", mode
-    assert kind("ops-bash", bash("rm scripts/guard_draft.py")) == "deny"
+def test_the_draft_and_phase_guards_are_protected_and_no_maker_may_write_them() -> None:
+    # ADR-34, D9: the drafter's and the phase guard's three modules stay out of every maker's
+    # lane, the devops engineer's too. The phase guard's steps module is the last protected script.
+    assert PROTECTED_SCRIPTS[-1] == "scripts/guard_phase_steps.py"
+    for stem in ("guard_draft", "guard_phase", "guard_phase_record", "guard_phase_steps"):
+        target = str(PROJECT / "scripts" / f"{stem}.py")
+        for mode in ("test-write", "code-write", "ops-write"):
+            assert kind(mode, write(target)) == "deny", (stem, mode)
+        assert kind("ops-bash", bash(f"rm scripts/{stem}.py")) == "deny", stem
     assert kind("ops-bash", bash("uv run ruff format scripts/guard_draft.py")) == "deny"
 
 

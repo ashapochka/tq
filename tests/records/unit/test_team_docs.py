@@ -16,7 +16,15 @@ from pathlib import Path
 import pytest
 
 from support.lessons_checks import FIELDS_MESSAGE, last_retro_number, lessons_problems
-from support.team_files import AGENTS, ROOT, frontmatter, skills_read_by_path
+from support.team_files import (
+    AGENTS,
+    ROOT,
+    frontmatter,
+    lifecycle_text,
+    phase_file_names,
+    phase_files_section,
+    skills_read_by_path,
+)
 
 COMMANDS = ROOT / ".claude" / "commands"
 SKILL = ROOT / ".claude" / "skills" / "change-lifecycle" / "SKILL.md"
@@ -296,7 +304,7 @@ def test_retro_log_headings_have_the_format() -> None:
 
 def entry_points() -> dict[str, str]:
     files = {p.name: p.read_text(encoding="utf-8") for p in sorted(COMMANDS.glob("*.md"))}
-    files["SKILL.md"] = SKILL.read_text(encoding="utf-8")
+    files["SKILL.md"] = lifecycle_text()
     return files
 
 
@@ -699,19 +707,17 @@ def test_the_drafter_reads_the_skill_authoring_skill_by_path() -> None:
 
 
 def test_starting_a_change_names_the_skill_authoring_skill() -> None:
-    path = ROOT / ".claude" / "skills" / "change-lifecycle" / "SKILL.md"
-    section = path.read_text(encoding="utf-8").split("## Starting a change", 1)[1]
+    section = lifecycle_text().split("## Starting a change", 1)[1]
     assert "skill-authoring" in section.split("\n## ", 1)[0]
 
 
 def test_starting_a_change_names_the_team_adoption_skill() -> None:
-    path = ROOT / ".claude" / "skills" / "change-lifecycle" / "SKILL.md"
-    section = path.read_text(encoding="utf-8").split("## Starting a change", 1)[1]
+    section = lifecycle_text().split("## Starting a change", 1)[1]
     assert "team-adoption" in section.split("\n## ", 1)[0]
 
 
 def test_the_lifecycle_names_the_subject_matter_expert_in_propose_verify_and_groom() -> None:
-    text = SKILL.read_text(encoding="utf-8")
+    text = lifecycle_text()
     sections = {s.split("\n", 1)[0]: s for s in text.split("\n## ")[1:]}
     starts = (
         ("1. INTAKE and PROPOSE", "`subject-matter-expert` in mode `consult`"),
@@ -1085,5 +1091,75 @@ def test_the_rasi_table_has_a_drafter_column_with_r_s_and_dashes() -> None:
 
 def test_the_lifecycle_and_retro_skills_name_the_drafter() -> None:
     retro = ROOT / ".claude" / "skills" / "team-retro" / "SKILL.md"
-    assert "`drafter`" in SKILL.read_text(encoding="utf-8")
+    assert "`drafter`" in lifecycle_text()
     assert "`drafter`" in retro.read_text(encoding="utf-8")
+
+
+# --- split-change-lifecycle (D4): the core and its phase files ------------------------
+
+PHASE_FILES = ("agents", "propose", "build", "verify", "accept", "close", "groom")
+LIFECYCLE_DIR = ROOT / ".claude" / "skills" / "change-lifecycle"
+HEADINGS_ONCE = (
+    "## Rituals",
+    "## Starting a change",
+    "## Starting agents",
+    "## 1. INTAKE and PROPOSE",
+    "## G1: <change-name>",
+    "## 2. BUILD",
+    "## 3. VERIFY",
+    "### Findings format",
+    "### Findings policy",
+    "## 4. G2: the acceptance report",
+    "## 5. CLOSE",
+    "## 6. LEARN: the retro",
+    "## 7. GROOM: the backlog grooming",
+    "## Grooming: <date>",
+)
+
+
+def core_text() -> str:
+    return SKILL.read_text(encoding="utf-8")
+
+
+def test_the_core_has_at_most_20000_characters() -> None:
+    # Red today: SKILL.md is 48,870 bytes, over what a compaction keeps.
+    assert len(core_text()) <= 20_000
+
+
+def test_the_phase_files_table_names_every_other_md_file_and_each_exists() -> None:
+    # Red today: the core has no `## Phase files` table, so it names no file.
+    named = phase_file_names(core_text())
+    others = sorted(p.name for p in LIFECYCLE_DIR.glob("*.md") if p.name != "SKILL.md")
+    assert named, "the core has no Phase files table"
+    assert sorted(named) == others
+    assert [n for n in named if not (LIFECYCLE_DIR / n).is_file()] == []
+
+
+def test_the_folder_holds_the_seven_phase_files_the_design_names() -> None:
+    # Red today: no phase file exists; this makes (c) fail for the right reason, not pass empty.
+    present = sorted(p.stem for p in LIFECYCLE_DIR.glob("*.md") if p.name != "SKILL.md")
+    assert present == sorted(PHASE_FILES)
+
+
+def test_a_phase_file_over_100_lines_starts_with_a_table_of_contents() -> None:
+    files = [LIFECYCLE_DIR / f"{n}.md" for n in PHASE_FILES]
+    assert [f.name for f in files if not f.is_file()] == [], "phase files are missing"
+    for path in files:
+        lines = path.read_text(encoding="utf-8").splitlines()
+        if len(lines) > 100:
+            head = "\n".join(lines[:15]).lower()
+            assert "contents" in head, path.name
+
+
+def test_the_phase_files_section_holds_the_reading_rule() -> None:
+    section = " ".join(phase_files_section(core_text()).split())
+    assert "Read a phase's file in full before its first step" in section
+    assert "After a compaction" in section
+
+
+def test_the_whole_lifecycle_holds_each_heading_once() -> None:
+    # Boundary guard: passes on the single file and must keep passing after the split.
+    lines = lifecycle_text().splitlines()
+    for heading in HEADINGS_ONCE:
+        found = [ln for ln in lines if ln == heading or ln.startswith(f"{heading} (")]
+        assert len(found) == 1, heading

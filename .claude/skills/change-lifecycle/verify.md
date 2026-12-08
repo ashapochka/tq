@@ -1,0 +1,91 @@
+# Change lifecycle: VERIFY
+
+Part of the `change-lifecycle` skill; read it when the last task group passes.
+Its `SKILL.md` holds the flow, Rituals, Starting a change and the findings policy,
+which hold here too.
+
+## 3. VERIFY
+
+Run these, in parallel where they do not depend on each other:
+
+- **Code review.** Run the `verify` task (profile: Scripts, workflow tasks) with `<base>`
+  and a folder in the session scratchpad (the task creates it): in one call it runs the full
+  gate command (the backstop for the narrowed runs of BUILD, ADR-36) and, when it passes,
+  writes the full diff and its snapshot there with the review-diff command and runs the
+  architecture candidates script. A gate that fails here goes to the maker of its lane
+  (BUILD step 5), then run the `verify` task again; start no reviewer and no QA pass until
+  it passes.
+  `<base>` is the commit before the change's first commit, or `HEAD` if it has none. Start
+  the `code-reviewer` agent with the change name, base, diff path, the paths of the change's
+  proposal, delta specs and tasks, the design's path marked "sections by citation only",
+  and whether an architecture review runs (the `verify` task listed a `TRIGGER` or not)
+  (B-90). Every reviewer reads diff-first (`diff-first-reading`,
+  L-14).
+- **Architecture.** If the `verify` task listed a TRIGGER, run `/architect review
+  <change-name>`.
+- **Demo.** For a product change (section 1, step 2): once the `verify` task passes,
+  record the demo that G2's Demo section shows, on a throwaway data directory (profile:
+  Running safely), as a transcript in the session scratchpad: each command with its output
+  and exit status, and the date and time it ran. Start the `subject-matter-expert` in mode
+  `demo` with the transcript's path. Its findings are triaged with the others; a new
+  feature it proposes is classed backlog. When a later fix changes what the transcript
+  shows, record it again before G2; the expert reruns only when its own finding changed
+  code.
+- **QA.** `/qa <change-name>`.
+- **UX.** When the diff touches the user-visible text paths (map: user-visible text), start the
+  `ux-reviewer` with the change name, the diff file written for the code review, and the
+  paths of the change's proposal, delta specs and tasks.
+  When the change adds or changes what a notebook shows (a cell of a notebook in the
+  notebooks path (map: notebooks), a chart helper, or a function whose output a cell
+  shows), start a second `ux-reviewer` run on the notebook as a reader sees it rendered,
+  as the notebooks' README opens it: run the notebook runner (profile: Scripts) with
+  `--out` a scratchpad folder, and give the reviewer that file's path, the sections to
+  judge and the limits the notebook decision sets for its cells (the notebooks' README
+  names it), and ask for the exact presentation, consistent with the other sections
+  (L-60). Text printed raw where the reader expects a table or a
+  chart is a finding.
+- **Prompt audit.** When the change edits agent, skill or command files, or the team
+  records agents read as instructions (roster, profile, lessons record), or the project
+  instructions, conventions and workflow configuration (map: project instructions, conventions):
+  start the `prompt-auditor` with the change name, the diff of those files (written with
+  the review-diff command's `full`, those paths after `--`, and a snapshot file of its own
+  in the scratchpad), their paths, the path of the change's design, the path of the
+  change's `evals.md` when it has one, and the tests that check the formats those files
+  describe.
+- **Calibration.** When the change edits the spec reviewer's agent file, a skill it names,
+  or the spec-review command, run `/spec-review calibrate` after the prompt audit's fixes
+  are made (L-35). When the agent file was edited during this session, its two runs are
+  stand-ins (Starting agents). Hold the prompt audit's rerun until the calibration has a
+  Result, so that a fix after a failed calibration joins that rerun (its diff since the
+  snapshot) before the second calibration. A later fix to the spec reviewer's files or the
+  calibration key recalibrates only when it changes what the spec reviewer is told or
+  reads; that run counts as the second calibration.
+- **Mutations.** Run each mutation the code reviewer proposed, as `mutation-spot-check`
+  describes. A surviving mutation is a `test-weakness` finding confirmed.
+
+Then triage every finding from every agent by the **findings policy** (`SKILL.md`), fix the auto-fix
+ones, rerun the gates (the `fixes` task below does, when a fix changed code), and rerun only the reviewer whose finding changed code, once. Every
+rerun reviewer, the prompt audit included, gets the review-diff command's diff since the
+snapshot (the prompt audit: `since` that snapshot, with the same paths) and the list of
+findings fixed, not the whole diff again (L-15), and is told to read no other diff file
+(B-90). As you triage QA's report, give each new
+open defect one field: `fixing: <change-name>` when this change fixes it, or while it waits
+for the user under "Decisions for you"; `deferred: B-nn` when it is classed backlog, naming
+a new backlog item that mentions the defect's ID. A dismissed defect becomes `wontfix` with
+a `reason`. The defect log's check refuses an open defect with neither field, and an open
+crash defect with only `fixing` still blocks archive. Give every new defect its `escaped`
+field too, as the QA format says (map: QA format): the archived change whose G2 it got past,
+or `none`; the KPIs count the escapes from it. The code reviewer's
+rerun is told again whether an architecture review runs. When a fix changed code, run the `fixes`
+task with the code review's snapshot and `--since <base>`: in one call it runs the gates, the
+QA runner's pack (every scenario outside the slow set, and the slow set when the change selects
+it; ADR-28) and its defect check, and writes the diff since that snapshot for the
+code reviewer's rerun (the prompt audit's rerun still gets the review-diff command's `since` with
+its own snapshot and paths). A failing QA pass shows `FAIL` but does not stop the task, so the
+defect check and the diff still come. Report the QA results in G2: QA's run came before
+the fixes (L-34). A second round of
+new findings is triaged the same way, but only its minor findings are fixed before G2 (L-38),
+with no third review: prove each test fix by the mutation its finding proposes, or one you
+write. Its blocker and major findings are not fixed; they go under "Decisions for you" as
+they are.
+

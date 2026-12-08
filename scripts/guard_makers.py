@@ -12,9 +12,8 @@ Six modes, routed here by ``claude_guard.decide``, two for each maker:
   shell operators; or one read-only search (``guard_search``, L-41). The devops engineer also
   has its own commands (``guard_ops``). Any other option is denied, whatever its spelling.
 
-The roots are written here, not read from the map, whose keys grant no write path (ADR-17,
-ADR-37); a test checks that they equal its keys. These hooks catch accidents; pytest runs the
-makers' code, so the Lead's fingerprint of the other lanes is the real check.
+Roots are written here, not read from the map, whose keys grant no path (ADR-17, ADR-37).
+Hooks catch accidents, but pytest runs the makers' code: the lane fingerprint is the check.
 """
 
 from __future__ import annotations
@@ -40,6 +39,9 @@ PROTECTED_SCRIPTS = (
     "scripts/guard_shell.py",
     "scripts/guard_ops.py",
     "scripts/guard_draft.py",
+    "scripts/guard_phase.py",
+    "scripts/guard_phase_record.py",
+    "scripts/guard_phase_steps.py",
 )
 # Each lane: its roots, the protected scripts inside them, and the single files it may write.
 LANES: dict[str, tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]] = {

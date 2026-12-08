@@ -162,3 +162,6 @@ procedure) and does not make the hooks a security boundary.
   backlog, plan, estimates and retro-log files, in its own lane and guard
   (`scripts/guard_draft.py`). The Lead no longer writes every spec edit itself: it
   decides them and is accountable for them.
+- **2026-12-08 (split-change-lifecycle, ADR-42):** the same kind of hook now guards the
+  Lead's own session: the phase guard (`scripts/guard_phase.py`) holds lifecycle steps, not
+  write paths, and like these hooks it catches accidents and is no security boundary.

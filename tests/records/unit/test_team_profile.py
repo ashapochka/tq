@@ -18,7 +18,14 @@ from support.profile_checks import (
     project_terms,
     term_problems,
 )
-from support.team_files import AGENTS, ROOT, frontmatter, frontmatter_block, skills_read_by_path
+from support.team_files import (
+    AGENTS,
+    ROOT,
+    frontmatter,
+    frontmatter_block,
+    lifecycle_text,
+    skills_read_by_path,
+)
 
 SKILLS = ROOT / ".claude" / "skills"
 REVIEWERS = (
@@ -232,7 +239,7 @@ def test_agents_name_only_existing_skills_and_every_skill_is_used() -> None:
     texts = {p.stem: p.read_text(encoding="utf-8") for p in AGENTS.glob("*.md")}
     assert [p for name, text in texts.items() for p in skills_form_problems(name, text)] == []
     used = {s for text in texts.values() for s in skills_used(text)}
-    lifecycle = skill_files()["change-lifecycle"]
+    lifecycle = lifecycle_text()
     named = {s for s in skills if f"`{s}`" in lifecycle}
     assert unknown_skills(texts, skills) == []
     assert sorted(skills - used - named - {"change-lifecycle"}) == []
@@ -263,7 +270,7 @@ def test_no_skill_an_agent_reads_by_path_has_tools() -> None:
 
 
 def test_the_lifecycle_names_the_estimate_and_risk_skills_and_labels() -> None:
-    lifecycle = skill_files()["change-lifecycle"]
+    lifecycle = lifecycle_text()
     assert "`effort-estimation`" in lifecycle
     assert "`risk-assessment`" in lifecycle
     assert re.search(r"^Size: .*\bEstimate: ", lifecycle, re.MULTILINE)
