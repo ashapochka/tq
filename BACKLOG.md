@@ -169,6 +169,22 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the user's words: "review the tests to determine whether and how it is possible to reduce the number of tests (code) to maintain by more actively using test parametrization and esp. data driven tests (e.g. if you have three tests mostly different in terms of against of which specific data test the same functionality, we should prefer to replace them with one test parametrized with three data rows). use solution architect and code reviewer to do this review, but also use stack evaluator to check for best practices on the internet"; for example, `tests/records/unit/test_spec_review_records.py` holds many tests that each break one field of a sample and expect one problem line, which one parametrized test with a row per case could hold
 - added: 2026-12-08
 
+### B-167 tdd-red-green: a short method for finding a defect's cause when it is not plain
+- kind: tooling
+- trigger: the next grooming places it (research-debugging-skill's proposal, rank 1)
+- estimate: small, $5-10, 5-10 min; one section of a skill and a prompt audit; comparables check-skill-standard ($6.84, 14 min), offload-verify-checks ($11.33, 8 min) and tune-team-skills ($15.18, 8 min), corrected by x0.66 and x0.50; one change with B-168 costs the same range
+- origin: research-debugging-skill, 2026-12-08
+- why: no team file gives a method for finding a defect's cause (research.md, Comparison: ideas 3, 5, 6 and 8 nowhere, and idea 2's no-fix-before-cause half); add to `tdd-red-green` a short section "When the cause is not plain", a clause each: if no reliable red can be built, stop and report; no fix before a run confirms the cause; 3 to 5 hypotheses that can be proved false, each probe tied to a prediction, one change at a time; tagged probes removed after the fix; `git bisect run` for a regression (125 skips) and halving the test set for a polluting test; after the fix, run the original reproduction again and record the confirmed cause in the commit; after 3 failed fixes, stop and report instead of a fourth (ideas from Pocock's `diagnosing-bugs` and superpowers' `systematic-debugging`, both MIT). A whole debugging skill was not proposed (research.md, rank 3): reconsider it when a retro finds a defect fix that took more than 3 attempts
+- added: 2026-12-08
+
+### B-168 exploratory-testing: shrink a repro by halves, and report how often a flaky one fails
+- kind: tooling
+- trigger: the next grooming places it (research-debugging-skill's proposal, rank 2); one change with B-167 is cheaper
+- estimate: small, $5-10, 5-10 min; same comparables and correction as B-167; one change with B-167 costs the same range
+- origin: research-debugging-skill, 2026-12-08
+- why: `exploratory-testing`'s Reproduce minimally shrinks a repro by hand (research.md, Comparison, idea 4), and idea 1 is only partly there ("Run it twice"): nothing says how to report a repro that fails in only some runs; add: drop half the input or steps and keep the half that still fails, and report such a repro with how often it failed in how many runs (ideas from Zeller's delta debugging, paraphrased, and Pocock's feedback loop, MIT)
+- added: 2026-12-08
+
 ## Done
 
 ### B-150 tdd-red-green: a test never replaces the code's own internals

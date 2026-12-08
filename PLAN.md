@@ -5,11 +5,11 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## At a glance
 
-- **In progress:** none.
-- **Next:** research-debugging-skill (wave 12), in the unattended run of wave 12 (L-70).
-- **To do:** 6 changes, $45-90 and 195-390 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** research-debugging-skill (wave 12).
+- **Next:** the grooming that is due (5 items wait unplaced), after this change, up to its plan brief (L-70).
+- **To do:** 6 changes, $45-89 and 186-372 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 9 items (B-115, B-116, B-120, B-129, B-132, B-142, B-157, B-158, B-166), each until its own condition (see Parked). **Not yet placed:** 3 items (B-163, B-164, B-165); a grooming is due (3 waiting) and runs after the run's fourth CLOSE (L-70).
+- **Parked:** 9 items (B-115, B-116, B-120, B-129, B-132, B-142, B-157, B-158, B-166), each until its own condition (see Parked). **Not yet placed:** 5 items (B-163, B-164, B-165, B-167, B-168); a grooming is due (3 or more waiting) and runs after the run's fourth CLOSE (L-70).
 - **Watch:** the Lead's share was 68% at R-10 (64% at R-09; target at most 50% until B-162 splits it: at most 70% for team-improvement changes and at most 40% for the rest, the user's targets at the grooming after R-10). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
@@ -50,7 +50,7 @@ The user set this order at research-team-skills' G2: the two new skills first (w
 | 53 | calibrate-estimates | B-148 | done (2026-12-08, 1345abc) | medium | 6-12 | 30-60 | The retro counts estimate misses and corrects the ranges' bias |
 | 54 | offload-verify-checks | B-161 | done (2026-12-08, a6b854c) | small | 5-9 | 10-15 | A sonnet run in an isolated worktree runs VERIFY's mutation checks, and the drafter returns the fix text of findings on skill text, so the Lead's VERIFY share falls |
 | 55 | tune-team-skills | B-150, B-151, B-152 | done (2026-12-08, 9aa1b1c) | small | 5-7 | 5-15 | Three small skill edits: no replacing internals in tests, skill costs at the retro, SFDPOT in QA |
-| 56 | research-debugging-skill | B-153 | next | small | 4-8 | 15-30 | A sourced look at debugging skills, ending in a proposal |
+| 56 | research-debugging-skill | B-153 | in progress (2026-12-08) | small | 4-7 | 6-12 | A sourced look at debugging skills, ending in a proposal |
 
 ## Wave 13: light lane, the Lead's KPI and two guard fixes
 
@@ -90,10 +90,14 @@ Placed at the grooming of 2026-12-07: the QA clock first (product time rules), t
 - B-163: assess the mutation runs (a dedicated agent or a cheaper model); at retro R-11.
 - B-164: better interviews and questions for the user (brief in, examples, follow-up rounds, readable options); the user's request of 2026-12-08.
 - B-165: review the tests for parametrization and data-driven tests (architect, code reviewer, stack evaluator); the user's request of 2026-12-08.
+- B-167: a short method in `tdd-red-green` for finding a defect's cause when it is not plain; research-debugging-skill, rank 1.
+- B-168: `exploratory-testing` shrinks a repro by halves and reports how often a flaky one fails; research-debugging-skill, rank 2.
 
 ## Changes to this plan
 
 Older entries are in the git history of this file.
+
+- 2026-12-08, INTAKE of research-debugging-skill: in progress; estimate $4-7, 6-12 min (comparables research-team-skills, $9.98 and 18 min for two areas, and check-skill-standard, $6.84 and 14 min, give $6-10 and 12-24 min for one area, corrected by x0.66 and x0.50).
 
 - 2026-12-08, CLOSE of tune-team-skills: done (9aa1b1c, $15.18, 8 min, against $5-7 and 5-15 min; the Lead session also held offload-verify-checks' CLOSE and the whole-spec review); research-debugging-skill next.
 
