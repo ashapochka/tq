@@ -33,6 +33,14 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the agents and skills must improve in cycles from evidence of how they perform: their gaps, strong and weak sides. A new `performance-reviewer` agent reviews every agent, the Lead included, and every skill systematically, about every 10 changes per agent. Each review has two sides: the reviewer evaluates the agent and its skills from the records, and the agent evaluates its own performance and its skills; the two evaluations are then compared and judged. Both rest on objective evidence over the period: the run and cost records, the mistakes and escapes, the findings against its work, the gaps found. The result is proposed changes: to the agent's definition or its skills, a new skill, or the scripts it runs. It is tied to the team's KPIs (`docs/team/kpis.md`): an agent may own some KPIs, and its review weighs how those KPIs moved over its period (the user, restating the request the same day). The review also evaluates each agent's trajectories, the session transcripts of its runs (the steps, tool calls and reasoning that led to its results), to uncover how it reasons and comes to its results, so that glitches and inefficiencies in those trajectories (wrong turns, detours, repeated or wasted calls, missed shortcuts) are found and addressed (the user, 2026-12-09). Open at PROPOSE: which trajectories are read (every run of the period or a sample per agent) and by what (a script that condenses a transcript first, so the reviewer does not read whole transcripts);  which agent owns which KPI, and whether new per-agent KPIs are needed; how it relates to the retro (`team-retro` already reviews each agent's runs, findings and escapes every 8 archives) and to B-151 (skill costs at the retro); who judges the two evaluations (the Lead, or a third run); how the Lead, which is the main session, is reviewed and answers; the period per agent when agents run at different rates; the reviewer's tier
 - added: 2026-12-07
 
+### B-188 Let the phase guard accept a picked run's change on the Lead's L-73 acceptance
+- kind: tooling
+- trigger: the change guard-accepts-picked-run (wave 17 of the grooming plan of 2026-12-09), or the next picked run that ends in a change, whichever comes first
+- estimate: small, $2-5, 10-25 min; light lane (the guard scripts are the Lead's lane)
+- origin: CLOSE of tidy-guard-tests, 2026-12-09
+- why: the run rules and the guard disagree, so an unattended run cannot finish without the user. `scripts/guard_phase.py` opens CLOSE only on the user's own "accept" typed in the session (`guard_phase_record.py`), so a picked run (L-73), whose Lead accepts each change, stops at its first archive; it stopped tidy-guard-tests' CLOSE on 2026-12-09 until the user typed "accept". Let the guard open CLOSE when the change's acceptance.md ends with "Accepted by the Lead under L-73." and the session runs a picked run (or have the run's start record it), with a test for each
+- added: 2026-12-09
+
 ### B-171 Let the red task take only tests that pass by design
 - kind: tooling
 - trigger: the change red-accepts-passing-only (wave 17 of the grooming plan of 2026-12-09), or the next change whose tests all pass on the current code (a spec change for behavior that already works), whichever comes first
@@ -57,9 +65,25 @@ items: which change each one goes to, in what order, and which are parked.
 - why: in one full gate run of choose-what-to-start (pytest took 46 s against the usual 33 s), `tests/product/e2e/test_watch_e2e.py::test_watch_says_how_to_stop_and_ends_with_status_0_on_ctrl_c` failed with `subprocess.TimeoutExpired` after 20 seconds, waiting for the installed `tq watch` to end after its start line; the change touched no product code, the test passed alone (5 passed in 1.21 s) and the next full gate passed (6217 passed); a test that fails under load makes a gate fail for no code reason (RK-17)
 - added: 2026-12-09
 
+### B-187 `kpis`: say when a session never names the change, and test the plural unpriced suffix
+- kind: tooling
+- trigger: the change kpis-missing-change-hint (wave 17 of the grooming plan of 2026-12-09)
+- estimate: small, $2-4, 10-20 min; `kpis` adds a hint to its `Lead:` line when the session's transcript holds no row of the change (a misspelled name, or a resumed G2 session that never names it), now a silent `$0.00`; one test of the `<n> phase rows with an unpriced response` wording (two unpriced phases of one change need G1 or red-check markers in the fixture); comparables this fix's own rounds
+- origin: charge-own-session-share's audits (prompt-auditor, seen in passing; devops-engineer, a gap in another lane)
+- why: the naming rule (`change-lifecycle`, Starting a change, Notices) makes a session that never names its change rare, but when it happens the change's actual cost reads $0 with no warning; and a mutation of the plural wording survives
+- added: 2026-12-09
+
+### B-186 Compute standard code metrics regularly with standard analysis tools
+- kind: tooling
+- trigger: the change add-code-metrics (wave 18 of the grooming plan of 2026-12-09)
+- estimate: medium, $8-16, 25-50 min; the `stack-evaluator` picks the tools (for example radon or lizard for size and cyclomatic complexity, maintainability index; coverage.py's own totals), added as dev dependencies; a metrics script in the scripts lane that writes one dated row per run to a record under `records/team/` (lines of code, files, functions, complexity mean and maximum, branch coverage, per area: `src/`, `scripts/`, `tests/`), with its tests; a ritual cadence (at each retro, like the suite times) and its place in the retro's figures; comparables print-retro-figures and the suite-times script
+- origin: the user, 2026-12-09, during the run charge-own-session-share then tidy-guard-tests
+- why: the user asked to "regularly compute standard code metrics (LOC, complexity, number of files, % of coverage, etc.) using standard code analysis/metric computation tools", so growth and complexity show as trends rather than one-off reads
+- added: 2026-12-09
+
 ### B-170 Give each spec requirement one home: the unknown-ID message, the upgrade guarantees, the closed pipe
 - kind: spec
-- trigger: the change regroup-spec-requirements (wave 18 of the grooming plan of 2026-12-09)
+- trigger: the change regroup-spec-requirements (wave 19 of the grooming plan of 2026-12-09)
 - estimate: small, $4-9, 10-20 min; B-132 goes in the same change; requirements moved with their scenarios, their Gherkin feature files and the traceability keys, no behavior change
 - origin: spec-review 2026-12-08 (`docs/reviews/spec-review/2026-12-08-all.md`), F-09, F-10 and F-11, all accepted by the user
 - why: F-09: rescheduling and task-show both define the unknown-ID refusal of `tq <ID>... --due`, so a change to one must be made twice; one requirement should own it and the other point to it. F-10: the upgrade guarantees sit in task-completion ("Tasks from before completion and removal existed stay active") and task-priority ("Existing data survives the upgrade"); task-storage is their natural home. F-11: failure-reporting does five jobs; "A closed output pipe ends quietly" belongs in program-help next to the interrupt requirement, which also shortens failure-reporting's Purpose (B-132 moves the rest)
@@ -67,7 +91,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-132 Move the pipe, time-zone and configuration-file rules out of failure-reporting
 - kind: spec
-- trigger: the change regroup-spec-requirements (wave 18 of the grooming plan of 2026-12-09), or the user asks, whichever comes first
+- trigger: the change regroup-spec-requirements (wave 19 of the grooming plan of 2026-12-09), or the user asks, whichever comes first
 - estimate: small, $4-9, 10-20 min; with B-170; three requirements moved with their scenarios, their Gherkin feature files and the traceability keys, no behavior change
 - origin: spec-review 2026-12-04 (`docs/reviews/spec-review/2026-12-04-all.md`), F-13 (minor, cohesion) deferred by the user
 - why: failure-reporting holds the closed-pipe rule, the unknown time zone and the damaged configuration file besides storage failures; move "A closed output pipe ends quietly" and "A damaged configuration file is reported in one line" to program-help and "An unknown time zone is reported" to due-expressions
@@ -75,7 +99,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-167 tdd-red-green: a short method for finding a defect's cause when it is not plain
 - kind: tooling
-- trigger: the change add-root-cause-method (wave 18 of the grooming plan of 2026-12-09)
+- trigger: the change add-root-cause-method (wave 19 of the grooming plan of 2026-12-09)
 - estimate: small, $5-10, 5-10 min; one section of a skill and a prompt audit; comparables check-skill-standard ($6.84, 14 min), offload-verify-checks ($11.33, 8 min) and tune-team-skills ($15.18, 8 min), corrected by x0.66 and x0.50; includes B-168's edit to `exploratory-testing`, which costs the same range
 - origin: research-debugging-skill, 2026-12-08
 - why: no team file gives a method for finding a defect's cause (research.md, Comparison: ideas 3, 5, 6 and 8 nowhere, and idea 2's no-fix-before-cause half); add to `tdd-red-green` a short section "When the cause is not plain", a clause each: if no reliable red can be built, stop and report; no fix before a run confirms the cause; 3 to 5 hypotheses that can be proved false, each probe tied to a prediction, one change at a time; tagged probes removed after the fix; `git bisect run` for a regression (125 skips) and halving the test set for a polluting test; after the fix, run the original reproduction again and record the confirmed cause in the commit; after 3 failed fixes, stop and report instead of a fourth (ideas from Pocock's `diagnosing-bugs` and superpowers' `systematic-debugging`, both MIT). A whole debugging skill was not proposed (research.md, rank 3): reconsider it when a retro finds a defect fix that took more than 3 attempts; merged from B-168 (exploratory-testing: shrink a repro by halves, and report how often a flaky one fails): `exploratory-testing`'s Reproduce minimally shrinks a repro by hand (research.md, Comparison, idea 4), and idea 1 is only partly there ("Run it twice"): nothing says how to report a repro that fails in only some runs; add: drop half the input or steps and keep the half that still fails, and report such a repro with how often it failed in how many runs (ideas from Zeller's delta debugging, paraphrased, and Pocock's feedback loop, MIT)
@@ -83,7 +107,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-178 Take the light lane's VERIFY work off the Lead
 - kind: tooling
-- trigger: the change offload-light-lane-verify (wave 18 of the grooming plan of 2026-12-09)
+- trigger: the change offload-light-lane-verify (wave 19 of the grooming plan of 2026-12-09)
 - estimate: small, $4-8, 10-20 min; the light lane's code review mutations run on VERIFY's sonnet worktree runner (offload-verify-checks, B-161) and its fix rounds go to the lane's maker in one run, written into the light-lane rule of the process skill with a prompt audit; comparables offload-verify-checks and add-root-cause-method
 - origin: retro R-11, 2026-12-09
 - why: the Lead's share in other changes has never met its 40% target; at R-11 the light-lane fixes spent most of the Lead's cost in VERIFY (write-qa-log-heading 104 calls, $4.61 of its $5.85 session; settle-guard-prompt-words 78 calls, $3.79; split-lead-share-kpi 55 calls, $3.03), and the ledger shows no mutation-runner run for them: the light lane skips VERIFY's phase file, so the Lead ran the reviewer's mutations and the fix rounds in its own context
@@ -91,7 +115,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-180 Tidy the team-times tests
 - kind: tooling
-- trigger: the change tidy-team-times-tests (wave 19 of the grooming plan of 2026-12-09)
+- trigger: the change tidy-team-times-tests (wave 20 of the grooming plan of 2026-12-09)
 - estimate: small, $4-8, 15-25 min; about 165 lines fewer
 - origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-2)
 - why: CR-C-F01 (move 25 `kind_of` rows to `test_kinds.py`, drop 43), CR-C-F02 and F03 helpers
@@ -99,7 +123,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-181 Merge Gherkin step functions that have equal bodies
 - kind: tooling
-- trigger: the change merge-equal-steps (wave 19 of the grooming plan of 2026-12-09)
+- trigger: the change merge-equal-steps (wave 20 of the grooming plan of 2026-12-09)
 - estimate: small, $3-6, 10-20 min; about 50 lines fewer, 47 step functions to about 20
 - origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-3)
 - why: AR-F03: Gherkin step functions with equal bodies share one function with stacked decorators, every step text kept
@@ -107,7 +131,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-182 Tidy the records tests with one broken-sample helper
 - kind: tooling
-- trigger: the change tidy-records-tests (wave 19 of the grooming plan of 2026-12-09)
+- trigger: the change tidy-records-tests (wave 20 of the grooming plan of 2026-12-09)
 - estimate: small, $3-6, 10-20 min; about 25 lines fewer
 - origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-4)
 - why: CR-B-F05 to F07 and AR-F04's `broken()` helper in `tests/support/samples.py`, which fails a row whose replacement did not change the sample
@@ -115,7 +139,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-183 Tidy the due-time tests
 - kind: tooling
-- trigger: the change tidy-due-tests (wave 19 of the grooming plan of 2026-12-09)
+- trigger: the change tidy-due-tests (wave 20 of the grooming plan of 2026-12-09)
 - estimate: small, $2-5, 10-20 min; about 25 lines and 3 to 11 cases fewer
 - origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-5)
 - why: CR-C-F04, F05, F07 and F08; CR-C-F06 and AR-F07 only with their mutations
@@ -123,7 +147,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-172 Add a security architect who enforces a secure development lifecycle
 - kind: tooling
-- trigger: the change add-security-architect (wave 20 of the grooming plan of 2026-12-09), at the latest before B-166 (the product's first network access and first secret) or B-142 (outside contributions through CI) is proposed, whichever comes first
+- trigger: the change add-security-architect (wave 21 of the grooming plan of 2026-12-09), at the latest before B-166 (the product's first network access and first secret) or B-142 (outside contributions through CI) is proposed, whichever comes first
 - estimate: large, $20-40, 55-110 min; a new checker agent (`security-architect`) and its skill (the standards and lists it works from, threat modeling, how it reports through findings-format), the review ritual in the process skill with its trigger, a security review record and its test, the first review of the whole project, each written evals first with skill-authoring; comparable B-156 (a new agent and a new ritual). Each review then costs its own run, to be measured at the first one
 - origin: the user, 2026-12-09
 - why: the user's words: a security architect "whose responsibility would be to regularly review the state of security and privacy on the project, find the vulnerabilities and advise on their fixes, work with different security and privacy standards and best practices as well as well known lists of vulnerabilities, perform exercises to find potential security glitches in the code, data, agent's rituals and definitions, etc. the primary intent is to enforce secure SDLC and harden the product in the process of development and delivery". Today security is one line of the code reviewer's checklist (`review-checklist`), and no one reviews the data (the real database, file permissions, what the records and the public repository expose) or the team itself (agent definitions, hooks, skills, prompts that read untrusted text). Open at PROPOSE: which standards and lists it works from (for example OWASP ASVS and Top 10, the OWASP Top 10 for LLM applications, CWE Top 25, NIST SSDF, a privacy method such as LINDDUN); the cadence (every N archives, before a change that adds a network, secret or dependency, or both) and how it relates to the retro and to B-156's performance review; what an exercise is (a threat model, an abuse-case session, a red-team pass on the agents' prompts and hooks) and what it may run safely (never the real database); whether it may block a change at G2 or only advises; its tier; whether a dependency or secret scanner joins the gates
@@ -215,30 +239,6 @@ items: which change each one goes to, in what order, and which are parked.
 - estimate: small, $3-6, 15-30 min; an AST check over the tests with a frozen allow-list of the parametrizations that lack an explicit id (AR-F05), with its own tests
 - origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-8)
 - why: `strict_parametrization_ids` (B-179) catches a duplicate id at collection, but not a row whose id is a poor name; a fitness test keeps the ids readable
-- added: 2026-12-09
-
-### B-186 Compute standard code metrics regularly with standard analysis tools
-- kind: tooling
-- trigger: the next grooming places it (added at the user's request, 2026-12-09)
-- estimate: medium, $8-16, 25-50 min; the `stack-evaluator` picks the tools (for example radon or lizard for size and cyclomatic complexity, maintainability index; coverage.py's own totals), added as dev dependencies; a metrics script in the scripts lane that writes one dated row per run to a record under `records/team/` (lines of code, files, functions, complexity mean and maximum, branch coverage, per area: `src/`, `scripts/`, `tests/`), with its tests; a ritual cadence (at each retro, like the suite times) and its place in the retro's figures; comparables print-retro-figures and the suite-times script
-- origin: the user, 2026-12-09, during the run charge-own-session-share then tidy-guard-tests
-- why: the user asked to "regularly compute standard code metrics (LOC, complexity, number of files, % of coverage, etc.) using standard code analysis/metric computation tools", so growth and complexity show as trends rather than one-off reads
-- added: 2026-12-09
-
-### B-187 `kpis`: say when a session never names the change, and test the plural unpriced suffix
-- kind: tooling
-- trigger: the next grooming places it (left by charge-own-session-share, 2026-12-09)
-- estimate: small, $2-4, 10-20 min; `kpis` adds a hint to its `Lead:` line when the session's transcript holds no row of the change (a misspelled name, or a resumed G2 session that never names it), now a silent `$0.00`; one test of the `<n> phase rows with an unpriced response` wording (two unpriced phases of one change need G1 or red-check markers in the fixture); comparables this fix's own rounds
-- origin: charge-own-session-share's audits (prompt-auditor, seen in passing; devops-engineer, a gap in another lane)
-- why: the naming rule (`change-lifecycle`, Starting a change, Notices) makes a session that never names its change rare, but when it happens the change's actual cost reads $0 with no warning; and a mutation of the plural wording survives
-- added: 2026-12-09
-
-### B-188 Let the phase guard accept a picked run's change on the Lead's L-73 acceptance
-- kind: tooling
-- trigger: the next picked run that ends in a change (not a light-lane fix), or the next grooming
-- estimate: small, $2-5, 10-25 min; light lane (the guard scripts are the Lead's lane)
-- origin: CLOSE of tidy-guard-tests, 2026-12-09
-- why: the run rules and the guard disagree, so an unattended run cannot finish without the user. `scripts/guard_phase.py` opens CLOSE only on the user's own "accept" typed in the session (`guard_phase_record.py`), so a picked run (L-73), whose Lead accepts each change, stops at its first archive; it stopped tidy-guard-tests' CLOSE on 2026-12-09 until the user typed "accept". Let the guard open CLOSE when the change's acceptance.md ends with "Accepted by the Lead under L-73." and the session runs a picked run (or have the run's start record it), with a test for each
 - added: 2026-12-09
 
 ## Done

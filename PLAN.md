@@ -1,15 +1,15 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-09, at the CLOSE of tidy-guard-tests.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-09, at the grooming after the run charge-own-session-share then tidy-guard-tests.
 
 ## At a glance
 
 - **In progress:** none (the run chosen on 2026-12-09 ended: charge-own-session-share, then tidy-guard-tests, both done).
 - **Next:** add-performance-review (wave 16).
-- **To do:** 12 changes, $73-148 and 210-415 minutes from G1 to G2, PROPOSE not included; 3 items unplaced (B-186, B-187, B-188), so a grooming is due.
+- **To do:** 15 changes, $85-173 and 255-500 minutes from G1 to G2, PROPOSE not included; no items unplaced.
 - **Open defects:** none.
-- **Parked:** 11 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185), each until its own condition (see Parked). **Not yet placed:** B-186, B-187, B-188.
+- **Parked:** 11 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185), each until its own condition (see Parked). **Not yet placed:** none.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
@@ -45,15 +45,25 @@ The order was approved at the grooming of 2026-12-09, after retro R-11: the orde
 
 ## Wave 17: light-lane fixes
 
-The order was approved at the grooming of 2026-12-09, after retro R-11: small fixes in the light lane (a small tooling fix with no product behavior and no spec skips PROPOSE, G1 and QA), cheap and quick; B-176 joins them.
+The order was approved at the grooming of 2026-12-09, after retro R-11: small fixes in the light lane (a small tooling fix with no product behavior and no spec skips PROPOSE, G1 and QA), cheap and quick; B-176 joins them. B-188 leads (it unblocks picked runs) and B-187 joins at the end, at the grooming of 2026-12-09 after the run.
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
+| 79 | guard-accepts-picked-run | B-188 | planned | small | other | 2-5 | 10-25 | The phase guard opens CLOSE on the Lead's acceptance in a picked run (L-73), so an unattended run finishes without the user |
 | 66 | red-accepts-passing-only | B-171 | planned | small | other | 2-4 | 10-20 | `flow.py red` accepts a run whose tests all pass by design |
 | 67 | show-qa-fail-diff | B-174 | planned | small | other | 3-6 | 10-20 | A failing QA scenario run by ID shows what differed |
 | 68 | fix-watch-e2e-timeout | B-176 | planned | small | other | 3-6 | 10-20 | The watch end-to-end test no longer times out under a slow parallel run |
+| 80 | kpis-missing-change-hint | B-187 | planned | small | other | 2-4 | 10-20 | `kpis` warns when a session never names the change, instead of a silent $0.00; the plural unpriced wording gets its test |
 
-## Wave 18: spec moves, the debugging method, the light lane's checks and the test review
+## Wave 18: the code metrics
+
+The order was approved at the grooming of 2026-12-09 after the run: placed before the test tidying so its first row is a baseline (the user's request, B-186).
+
+| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|---|
+| 81 | add-code-metrics | B-186 | planned | medium | other | 8-16 | 25-50 | A metrics script computes lines, files, complexity and coverage with standard tools and keeps one dated row per run, so growth and complexity show as trends |
+
+## Wave 19: spec moves, the debugging method, the light lane's checks and the test review
 
 The order was approved at the grooming of 2026-12-09, after retro R-11: the order approved on 2026-12-08 is kept; B-178 follows the other skill edit.
 
@@ -64,7 +74,7 @@ The order was approved at the grooming of 2026-12-09, after retro R-11: the orde
 | 71 | offload-light-lane-verify | B-178 | planned | small | team | 4-8 | 10-20 | The light lane runs the reviewer's mutations on the sonnet runner and sends its fix rounds to the maker, off the Lead |
 | 72 | review-test-parametrization | B-165 | done (2026-12-09, 2722b05) | medium | other | 9-21 | 20-30 | A review of the tests for data-driven parametrization, with a proposal and one pilot file rewritten |
 
-## Wave 19: test tidying
+## Wave 20: test tidying
 
 The order was approved at the grooming of 2026-12-09, after review-test-parametrization: the user chose the light lane for these test-only changes; each dropped row has its proving mutation in docs/reviews/test-suite/2026-12-09-cuts.md. A light-lane wave: a small tooling fix with no product behavior and no spec skips PROPOSE, G1 and QA.
 
@@ -75,7 +85,7 @@ The order was approved at the grooming of 2026-12-09, after review-test-parametr
 | 77 | tidy-records-tests | B-182 | planned | small | other | 3-6 | 10-20 | The records tests share one `broken()` helper that fails a row whose edit changed nothing |
 | 78 | tidy-due-tests | B-183 | planned | small | other | 2-5 | 10-20 | The due-date tests merge near-copies into their tables |
 
-## Wave 20: the security architect
+## Wave 21: the security architect
 
 The order was approved at the grooming of 2026-12-09: large harness work last, and before B-166 or B-142 is proposed (its own trigger).
 
@@ -101,15 +111,13 @@ The order was approved at the grooming of 2026-12-09: large harness work last, a
 
 ## Not yet placed
 
-- B-186 Compute standard code metrics regularly with standard analysis tools (medium, $8-16, 25-50 min)
-- B-187 `kpis`: say when a session never names the change, and test the plural unpriced suffix (small, $2-4, 10-20 min)
-- B-188 Let the phase guard accept a picked run's change on the Lead's L-73 acceptance (small, $2-5, 10-25 min)
+None.
 
 ## Changes to this plan
 
 Older entries are in the git history of this file.
 
-- 2026-12-09, CLOSE of tidy-guard-tests (c8d2257): wave 15 done and moved to Done; add-performance-review next; B-188 (the phase guard and a picked run's acceptance), found at this CLOSE, waits unplaced; 3 items unplaced, so a grooming is due.
+- 2026-12-09, grooming after the run charge-own-session-share then tidy-guard-tests: B-188 leads and B-187 ends light-lane wave 17; B-186 (code metrics) placed as wave 18 before the test tidying, so its first row is a baseline; later waves renumbered.
 
 ## Done
 
