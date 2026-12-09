@@ -201,7 +201,16 @@ Approved by the user on 2026-12-07 (L-64):
 - After an acceptance (G2's "accept", a grooming plan, a review's decisions), push the
   commits it asked for to the remote.
 - After adding or changing a backlog item or the work plan at the user's request, commit
-  those files and push (L-65). Any other push stays on request only.
+  those files and push (L-65). Any other push stays on request only, but for a light-lane
+  fix that ends with nothing for the user (L-72).
+
+Approved by the user on 2026-12-09 (L-72):
+
+- A light-lane fix that ends with nothing for the user is committed, closed and pushed
+  without a request, as the light lane says (`change-lifecycle`, Rituals): a plain push of
+  the current branch to its remote that carries only the fix's commits and its close
+  commit; no force push, no other branch or remote. A fast-lane fix or a change still
+  waits for G2's "accept".
 
 Approved by the user on 2026-12-07, for light-lane wave 9 (L-66): keep-tests-off-real-records,
 fix-kernel-test-timeouts and print-retro-figures:

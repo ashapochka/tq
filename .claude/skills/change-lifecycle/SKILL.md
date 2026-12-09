@@ -81,6 +81,21 @@ done; when that row was the last of its wave not done, the Lead also tidies the 
 the backlog as CLOSE step 5's last sentence says (L-67). It needs no acceptance report; the commit message lists the fix, the gates, the
 review's findings and each reinstall of the product command with its reason (ADR-31
 rule 7), or "Reinstalls: none" (the user's choice, 2026-11-29, L-46).
+A light-lane fix asks for no acceptance, so the Lead closes and pushes it unasked (L-72):
+in the same turn as the fix's commit, it commits the backlog and plan edits above, checks
+that `git log --oneline @{u}..HEAD` lists only the fix's commits and its close commit,
+then runs a plain `git push` of the current branch to its remote, as a command of its own
+(a repository with no remote skips the push). This holds only when the fix ends with
+nothing for the user: the full gate passed, every finding was settled by the Findings
+policy without the user (fixed, moved to the backlog, or dismissed as wrong on inspection
+and rated minor; dismissing a blocker or major finding is an escalation, so it waits), and
+no question, escalation or finding waits for the user's answer. Otherwise the Lead still
+commits the fix and its close, then stops before the push: it sends what waits, with its
+recommendation, in a notice (Starting a change, Notices), and pushes on the user's answer.
+When the log lists any other commit, the Lead does not push: it names those commits to the
+user. No force push, no other branch or remote; never a fast-lane fix or a change, whose
+push still waits for G2's "accept". If the push is denied, do not retry it another way:
+name the unpushed commits in the closing notice and leave the push to the user.
 
 ## Starting a change
 
@@ -117,7 +132,8 @@ rule 7), or "Reinstalls: none" (the user's choice, 2026-11-29, L-46).
   commit the backlog and the work plan alone in the same turn and push as above. While a
   run guards them (a maker run; a QA pass between `qa-start` and `qa-end`), make the edit
   and its commit right after that run's check (its fingerprint check, or `qa-end`), since
-  an edit would void it. Any other push waits for its own request.
+  an edit would void it. Any other push waits for its own request, but for a light-lane
+  fix that ends with nothing for the user (Rituals, Light lane; L-72).
 - Notices (ADR-29, L-58): tell the user when the team needs them, and watch the work they
   leave to it. Before you stop for the user (the PROPOSE interview's first question, the
   G1 brief, the G2 report, a grooming's plan brief, an escalation, a request to start the

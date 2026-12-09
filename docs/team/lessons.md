@@ -700,3 +700,13 @@ Format, checked by `tests/records/unit/test_team_docs.py`:
 - applied in:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting a change, Asking the user; INTAKE and PROPOSE step 2 and the G1 brief's Open questions; G2, Decisions for you; GROOM step 5, the plan brief's Questions)
   - core: `.claude/skills/team-adoption/SKILL.md` (the profile's round of questions)
+
+## L-72 A light-lane fix with nothing for the user is closed and pushed unasked
+- kind: user-correction
+- status: applied
+- since: 2026-12-09, after settle-guard-prompt-words (B-159)
+- evidence: settle-guard-prompt-words, a light-lane fix, ended with the gates passed and every finding fixed or dismissed; its close commit and push were sent as one shell call, and the auto-mode check denied the call, push included, since no acceptance had asked for a push (L-64); the Lead committed the close and left the push to the user, who said "push", then: "for light lane, when accept is not expected from me, push and close yourself by default. if the hook prevents it, fix it. but do not make this exception too loose!"; the denial came from Claude Code's auto-mode check, not a project hook; the fix is the user's standing authorization written in the project instructions, the process skill and the roster, with its limits, and no permission rule (whether the auto-mode check then lets such a push through is a hypothesis until one goes through unasked); to reproduce on a new project: write the rule where the auto-mode check and the Lead both read it (the project instructions), bounded to a light-lane fix that ends with nothing for the user, a plain push of its own commits, no force and no other branch or remote; measure at R-11: a light-lane fix left unpushed at the end of its turn with nothing for the user, a light-lane push made while something waited for the user, and an auto-mode denial of such a push
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (Rituals, Light lane: the close and the push; Starting a change, the push bullet)
+  - core: `docs/team/roster.md` (Standing authorizations: push a light-lane fix with nothing for the user)
+  - adapter: `CLAUDE.md` (Workflow: the light-lane exception to "commit or push only on request"); on a new project: write the same bounded exception into its project instructions, where the auto-mode check reads it

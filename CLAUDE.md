@@ -37,7 +37,13 @@ failed on a fresh checkout. Report test results with exact counts.
   change; ask about one only when its fix needs the contract changed, on serious doubt
   whether or how to fix it, or when it is really major or worse (L-38, `change-lifecycle`,
   Findings policy). Any acceptance (G2, a grooming plan, a review's decisions) is the
-  request to commit and push (L-57, L-64); otherwise commit or push only on request.
+  request to commit and push (L-57, L-64). A light-lane fix needs no acceptance: when it
+  ends with nothing for the user (full gate passed, every finding settled by the findings
+  policy, nothing waiting for an answer), commit it, close it and push it by default, as a
+  plain push of the current branch to its remote that carries only its own commits, never
+  with force and never to another branch or remote (L-72, `change-lifecycle`, Light lane);
+  when something waits for the user, commit and close it and push on their answer. Any
+  other commit or push waits for a request.
 - Contract-first and test-first: see each test fail for the right reason before the code. Never
   edit a scenario to make a test pass; if the contract looks wrong, stop and ask.
 - Three test layers: unit, behavior (Gherkin), end-to-end. See `.claude/rules/testing.md`.
