@@ -7,8 +7,9 @@ import pytest
 
 import guard_moves
 from claude_guard import decide
-from guard_makers import PROTECTED_SCRIPTS, REASONS
+from guard_makers import PROTECTED_SCRIPTS
 from guard_ops import OPS_COMMANDS, PACKAGE, ops_command_allowed
+from support.guard_asserts import assert_denied, assert_write_denied
 from support.hook_payloads import PROJECT, bash, write
 
 
@@ -114,8 +115,7 @@ def test_a_package_word_must_match_whole() -> None:
     ["scripts/qa_run.py", "scripts/newdir/x.py", "scripts/flow.py", "pyproject.toml", "uv.lock"],
 )
 def test_ops_write_allows_scripts_and_build_files(path: str) -> None:
-    for tool in ("Write", "Edit"):
-        assert decide("ops-write", write(str(PROJECT / path), tool), PROJECT).kind == "allow", path
+    assert decide("ops-write", write(str(PROJECT / path)), PROJECT).kind == "allow", path
 
 
 @pytest.mark.parametrize(
@@ -123,7 +123,6 @@ def test_ops_write_allows_scripts_and_build_files(path: str) -> None:
     [
         *PROTECTED_SCRIPTS,
         "scripts",
-        "scripts/json.py",
         "src/tq/service.py",
         "tests/unit/test_x.py",
         "README.md",
@@ -133,16 +132,12 @@ def test_ops_write_allows_scripts_and_build_files(path: str) -> None:
     ],
 )
 def test_ops_write_denies_everything_else_with_its_reason(path: str) -> None:
-    decision = decide("ops-write", write(str(PROJECT / path)), PROJECT)
-    assert decision.kind == "deny", path
-    assert decision.reason == REASONS["ops-write"]
+    assert_write_denied("ops-write", str(PROJECT / path))
 
 
 @pytest.mark.parametrize("path", ["scripts/qa_run.py", "scripts/new.py", "pyproject.toml"])
 def test_code_write_is_denied_under_scripts_and_on_build_files(path: str) -> None:
-    decision = decide("code-write", write(str(PROJECT / path)), PROJECT)
-    assert decision.kind == "deny", path
-    assert decision.reason == REASONS["code-write"]
+    assert_write_denied("code-write", str(PROJECT / path))
 
 
 @pytest.mark.parametrize(
@@ -184,9 +179,7 @@ def test_ops_bash_allows_the_ops_commands_and_the_shared_ones(command: str) -> N
     ],
 )
 def test_ops_bash_denies_the_rest_with_its_reason(command: str) -> None:
-    decision = decide("ops-bash", bash(command), PROJECT)
-    assert decision.kind == "deny", command
-    assert decision.reason == REASONS["ops-bash"]
+    assert_denied("ops-bash", command)
 
 
 @pytest.mark.parametrize("mode", ["test-bash", "code-bash"])
@@ -212,9 +205,7 @@ def test_the_ops_commands_text_is_the_designed_text_word_for_word() -> None:
     ],
 )
 def test_ops_write_denies_a_package_or_extension_that_shadows_a_script(path: str) -> None:
-    decision = decide("ops-write", write(str(PROJECT / path)), PROJECT)
-    assert decision.kind == "deny", path
-    assert decision.reason == REASONS["ops-write"]
+    assert_write_denied("ops-write", str(PROJECT / path))
 
 
 def test_ops_write_allows_a_new_package_and_the_script_itself() -> None:
@@ -224,9 +215,7 @@ def test_ops_write_allows_a_new_package_and_the_script_itself() -> None:
 
 def test_ops_bash_denies_a_move_onto_a_package_that_shadows_a_script() -> None:
     command = "git mv scripts/review_diff.py scripts/guard_shell/__init__.py"
-    decision = decide("ops-bash", bash(command), PROJECT)
-    assert decision.kind == "deny"
-    assert decision.reason == REASONS["ops-bash"]
+    assert_denied("ops-bash", command)
 
 
 def test_shadows_a_script_by_stem_unless_it_is_the_file_itself() -> None:

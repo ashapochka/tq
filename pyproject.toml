@@ -71,6 +71,8 @@ markers = [
 bdd_features_base_dir = "tests/product/features"
 # Any warning fails the run, so leaks such as an unclosed database are caught.
 filterwarnings = ["error"]
+# A duplicate parametrization id fails collection instead of being renamed silently.
+strict_parametrization_ids = true
 
 # The product and its scripts are fully branch-covered, subprocess runs included (ADR-18).
 [tool.coverage.run]

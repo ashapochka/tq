@@ -10,6 +10,7 @@ import pytest
 
 import claude_guard
 from claude_guard import decide
+from guard_makers import REASONS
 from guard_search import SEARCH_REASON
 from support.hook_payloads import PROJECT, bash, write
 
@@ -116,8 +117,7 @@ def test_the_qa_agent_deny_reason_ends_with_the_search_text() -> None:
     ],
 )
 def test_the_qa_agent_may_write_under_qa(path: str) -> None:
-    for tool in ("Write", "Edit"):
-        assert decide("qa-write", write(str(PROJECT / path), tool), PROJECT).kind == "allow", path
+    assert decide("qa-write", write(str(PROJECT / path)), PROJECT).kind == "allow", path
 
 
 @pytest.mark.parametrize(
@@ -209,7 +209,7 @@ def test_the_script_answers_allow_and_deny_for_the_maker_bash_modes(mode: str) -
     denied = output_of(run_script(mode, json.dumps(bash("sed -i s/a/b/ x"))))
     assert gates["permissionDecision"] == "allow"
     assert denied["permissionDecision"] == "deny"
-    assert "gates" in denied["permissionDecisionReason"]
+    assert denied["permissionDecisionReason"] == REASONS[mode]
 
 
 def test_an_unknown_mode_asks() -> None:

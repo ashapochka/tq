@@ -13,6 +13,8 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 import flow
 import flow_qa
 import gate_sets
@@ -492,6 +494,13 @@ def test_the_real_pytest_gate_runs_in_full() -> None:
 def test_pytest_collects_the_whole_tests_folder() -> None:
     settings = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     assert settings["tool"]["pytest"]["ini_options"]["testpaths"] == ["tests"]
+
+
+def test_pytest_makes_a_duplicate_parametrization_id_an_error(
+    request: pytest.FixtureRequest,
+) -> None:
+    """The strict-ids option is on, so a duplicate id fails collection."""
+    assert request.config.getini("strict_parametrization_ids") is True
 
 
 def test_every_coverage_pragma_says_why() -> None:

@@ -51,9 +51,10 @@ installed `tq` run as a subprocess). Shared steps and helpers are in
   lives with the core's helpers so the core's own tests can use it, so a records test that
   needs it goes to `tests/shared/`), `tests/support/qa_fakes.py` (`scenario()`,
   `run_one()` for the QA runner) and `tests/support/hook_payloads.py` (`PROJECT`, `bash()`,
-  `write()` for the guard hooks), and `tests/support/phase_guard.py` (`Guard`, its payload
+  `write()` for the guard hooks), `tests/support/guard_asserts.py` (`assert_denied()`,
+  `assert_write_denied()`: a guard's deny with its mode's exact reason), and `tests/support/phase_guard.py` (`Guard`, its payload
   helpers and the `guard` fixture, for the phase guard's hooks; ADR-42).
-- Every spec `#### Scenario:` (ADR-18) has a Gherkin `Scenario:` of the same name.
+- Every spec `#### Scenario:` (ADR-18) has a Gherkin `Scenario:` (or `Scenario Outline:`) of the same name.
   `scripts/check_traceability.py` fails otherwise. Names are unique project-wide.
 - Write the test first and see it fail for the right reason. A scenario whose
   THEN is only a negative passes before the code exists: add a positive line.
@@ -62,6 +63,23 @@ installed `tq` run as a subprocess). Shared steps and helpers are in
   real database. The suite must pass in any time zone. Nor may a test change a file under
   `records/` or `docs/`: the autouse guards in `tests/conftest.py`
   (`tests/support/records_guard.py`) fail it; write to `tmp_path` or set `TEAM_RECORDS` (B-140).
+- Data-driven tests: parametrize tests of one intent that differ only in data (three or
+  more become one, two may stay apart); keep tests of different intent apart even when
+  their bodies match (allowed against refused), and do not merge them into one table with
+  an expected-result column. The body is straight-line: no `if` or loop on row values, no
+  flag column. Every row carries an id in words (`pytest.param(..., id=...)` or `ids=`),
+  except one short string or number whose automatic id already reads as its check; an
+  empty or blank string always carries one. `strict_parametrization_ids` makes a duplicate
+  id fail collection. Define a table in the test module that uses it, not in
+  `tests/support/`; a new table holds at most about 15 rows (older, longer ones stay until
+  a change splits them by intent); stack parametrize only when every combination checks
+  something; use `indirect=` only when a fixture must build the value; no shared mutable
+  rows, no xfail or skip rows, no subtests in place of a table. A Gherkin Scenario Outline
+  serves one spec scenario with several examples, its first Examples column naming the
+  row; the Outline's title, after `Scenario Outline:`, is the spec scenario's name word for word,
+  with no `<...>` parameter in it, which
+  `scripts/check_traceability.py` accepts as its `Scenario:`. Step texts of the same
+  meaning share one function with stacked step decorators.
 - Derive expected table padding from column widths; do not count spaces by hand.
 - Assertions must be able to fail: no `or True`, `* 0` or similar.
 - Any warning fails the run (`filterwarnings = ["error"]`); close what you open.

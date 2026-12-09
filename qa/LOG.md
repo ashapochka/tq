@@ -774,3 +774,15 @@ earlier triggers describe what changed.
 - observations (not in the QA lane): none from this run. The change's own files were not opened by QA; its test-layer checks belong to the test review.
 - not tried: the rewritten test file and the review's findings (test-suite review, not `tq` behavior; QA may not read the tests); exploration of any area (not asked). No `qa/scratch` file was written.
 - by ID: none run (no scenario added or changed).
+
+## R-67 2026-12-09 | trigger: tidy-guard-tests | commit: working-tree
+- scope: (HEAD b4a453b; the change is not committed, and its folder `openspec/changes/tidy-guard-tests/` is untracked) the test-only change named in the brief: the guard tests rewritten in `tests/tooling/unit/` (`test_guard_makers.py`, `test_claude_guard.py`, `test_guard_ops.py`), the helper `tests/support/guard_asserts.py`, one test in `tests/shared/unit/test_coverage_gate.py`, one bullet in `.claude/rules/testing.md` and the `strict_parametrization_ids` option in `pyproject.toml`. The proposal was read: "Modified Capabilities: None" and "No source, spec, agent, skill or hook change", so `tq`'s behavior is unchanged. The brief named no gap and asked for no open exploration, so the product was not explored; `git status --short -- qa` shows only `qa/LOG.md` changed before this entry.
+- selection check: the changed paths map to no area in `qa/areas.json`, so only the smoke tag `always` applies (3 of 230 scenarios). The slow set was left out (QA-153, QA-127): no change selects real-clock.
+- scripted pass (qa-start, given by the brief; the default selection since HEAD, 3 of 230 scenarios): `ok    qa scripted pass       0.5s  3 scenarios: 3 passed, 0 known, 0 failed, 0 fixed? in 0 s`. The runner's line is copied as the brief gave it; its wall time is 0 s.
+- gaps covered: none (the brief named none and asked for no open exploration).
+- added: none. The change rewrites test code, a helper, a rule bullet and one build option, and its proposal sets no capability change, so no scenario pins anything a `tq` user can see.
+- results: no FAIL or FIXED? to explain. No scenario was run by ID, and no runner option besides the scripted pass was used; the pack was not run, as the brief asked.
+- defects: none new; no defect changed. `--check-defects` was not run.
+- observations (not in the QA lane): none from this run.
+- not tried: the rewritten tests, the helper and the mutation checks the proposal describes (test-layer work, which QA may not read); exploration of any area (not asked). No `qa/scratch` file was written.
+- by ID: none run (no scenario added or changed).

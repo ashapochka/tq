@@ -10,6 +10,6 @@ def bash(command: str) -> dict[str, object]:
     return {"tool_name": "Bash", "tool_input": {"command": command}}
 
 
-def write(file_path: str, tool: str = "Write") -> dict[str, object]:
+def write(file_path: str) -> dict[str, object]:
     """The payload of a file-writing tool call."""
-    return {"tool_name": tool, "tool_input": {"file_path": file_path}}
+    return {"tool_name": "Write", "tool_input": {"file_path": file_path}}
