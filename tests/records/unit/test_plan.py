@@ -13,7 +13,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[3]
 ITEM = re.compile(r"B-\d+")
 WAVE_HEADING = re.compile(r"^## Wave \d+: ")
-WAVE_HEADER = "| # | Change | Items | Status | Size | Cost USD | Time min | What it gives |"
+WAVE_HEADER = "| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |"
+KINDS = ("team", "other")
 SIZES = ("small", "medium", "large")
 DASH = chr(0x2013)  # the en dash a done row holds for a change estimated before the rule
 
@@ -77,10 +78,13 @@ def _row_problems(cells: list[str]) -> list[str]:
     """Return the estimate problem of one wave row, unless it is done."""
     if cells[3].startswith("done"):
         return []
-    size, cost, minutes = cells[4], cells[5], cells[6]
-    if size in SIZES and _range_ok(cost) and _range_ok(minutes):
-        return []
-    return [f"{cells[1]}: estimate missing or malformed (Size, Cost USD, Time min)"]
+    size, kind, cost, minutes = cells[4], cells[5], cells[6], cells[7]
+    problems: list[str] = []
+    if not (size in SIZES and _range_ok(cost) and _range_ok(minutes)):
+        problems.append(f"{cells[1]}: estimate missing or malformed (Size, Cost USD, Time min)")
+    if kind not in KINDS:
+        problems.append(f"{cells[1]}: kind missing or not team or other")
+    return problems
 
 
 def plan_problems(plan: str, open_ids: set[str], closed_ids: set[str]) -> list[str]:
@@ -104,21 +108,22 @@ def plan_problems(plan: str, open_ids: set[str], closed_ids: set[str]) -> list[s
 
 # --- tests of the checker on small samples --------------------------------------------------
 
+# The sample plan's wide table rows must stay on one line, so the string is exempt from E501.
 GOOD_PLAN = f"""# Work plan
 
 ## Wave 1: tooling
 
-| # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
-|---|---|---|---|---|---|---|---|
-| 1 | old-change | B-01 (with B-02) | done (2026-11-27, abc1234) | {DASH} | {DASH} | {DASH} | Done |
-| 2 | this-change | B-03, B-04 | in progress (2026-11-27) | medium | 12-22 | 25-50 | Working |
-| 3 | later-change | B-05 | planned | small | 3-6 | 10-20 | Later |
+| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|---|
+| 1 | old-change | B-01 (with B-02) | done (2026-11-27, abc1234) | {DASH} | {DASH} | {DASH} | {DASH} | Done |
+| 2 | this-change | B-03, B-04 | in progress (2026-11-27) | medium | team | 12-22 | 25-50 | Working |
+| 3 | later-change | B-05 | planned | small | other | 3-6 | 10-20 | Later |
 
 ## Wave 2: features
 
-| # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
-|---|---|---|---|---|---|---|---|
-| 4 | other-change | B-06 | planned | large | 30-60 | 60-120 | Later still |
+| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|---|
+| 4 | other-change | B-06 | planned | large | team | 30-60 | 60-120 | Later still |
 
 ## Parked
 
@@ -136,7 +141,7 @@ GOOD_PLAN = f"""# Work plan
 | Change | Closed | Commit | Items |
 |---|---|---|---|
 | old-change | 2026-11-27 | abc1234 | B-01, B-02 |
-"""
+"""  # noqa: E501
 OPEN = {"B-03", "B-04", "B-05", "B-06", "B-07", "B-08"}
 CLOSED = {"B-01", "B-02"}
 
@@ -174,7 +179,9 @@ def test_an_item_in_the_plan_twice_is_found(change: tuple[str, str], twice: str)
 
 
 def test_the_count_and_the_order_of_the_problems_are_exact() -> None:
-    plan = swap("| B-05 |", "| B-05, B-05 |").replace("planned | small", "next | huge")
+    plan = swap("| B-05 |", "| B-05, B-05 |").replace(
+        "planned | small | other", "next | huge | other"
+    )
     plan = plan.replace("| 3-6 |", "| 6-3 |")
     plan = plan.replace("| 60-120 |", f"| {DASH} |")
     problems = plan_problems(plan, OPEN | {"B-09", "B-10"}, CLOSED | {"B-06"})
@@ -256,8 +263,14 @@ def test_a_row_not_done_needs_a_size_a_cost_and_a_time(old: str, new: str) -> No
     ]
 
 
+@pytest.mark.parametrize("kind", ["tiny", DASH, ""])
+def test_a_row_not_done_needs_a_kind_of_team_or_other(kind: str) -> None:
+    plan = swap("| small | other |", f"| small | {kind} |")
+    assert plan_problems(plan, OPEN, CLOSED) == ["later-change: kind missing or not team or other"]
+
+
 def test_a_done_row_may_hold_anything_in_the_estimate_cells() -> None:
-    plan = swap(f"| {DASH} | {DASH} | {DASH} |", "| huge | 9-1 | soon |")
+    plan = swap(f"| {DASH} | {DASH} | {DASH} | {DASH} |", "| huge | maybe | 9-1 | soon |")
     assert plan_problems(plan, OPEN, CLOSED) == []
 
 

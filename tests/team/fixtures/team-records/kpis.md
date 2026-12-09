@@ -11,7 +11,8 @@ A small snapshot for the notebook test: the two tables of the real record.
 | escapes | Escaped defects | crash or wrong defects whose `escaped` names a change of the window | defects | <= 0 | the tier rules (`team-retro`): blocker and major escapes |
 | qa-pack | QA pack time | the median seconds of the Lead's `qa-end` passes | s | <= 150 | QS-11 |
 | qa-engineer | QA engineer time | the longest QA engineer run | min | <= 20 | QS-11 |
-| lead-share | Lead's share of cost | the Lead sessions' cost on the window's days, of all cost on those days | % | - | none yet (B-125) |
+| lead-share-team | Lead's share of cost, team changes | the Lead's part of the cost of the window's team changes | % | - | none yet |
+| lead-share-other | Lead's share of cost, other changes | the Lead's part of the cost of the window's other changes | % | - | none yet |
 | overruns | Time-box overruns | agent runs longer than their role's time box | % | <= 10 | L-40 |
 
 ## Time boxes

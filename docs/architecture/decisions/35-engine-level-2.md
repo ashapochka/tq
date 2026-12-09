@@ -124,6 +124,11 @@
    plan; otherwise B-129 is parked again with the Claude Code version tested, until (a)
    holds at a later retro on a newer Claude Code version. Until (b)
    holds, an engine would run makers without `tdd-red-green` and `work-record`.
+   Note of 2026-12-09 (split-lead-share-kpi, B-162): the single lead-share KPI was split
+   per kind of change; step (a) now reads the Lead's share of cost in other changes
+   (`lead-share-other`) above its 40% target in place of "the lead-share KPI still above
+   50%", since level 2 saves BUILD calls and makers' BUILD work is what other changes
+   hold (the user's choice, 2026-12-09).
 5. This record changes no lane, guard, tier, lifecycle step or gate. G1 and G2 stay the
    user's (ADR-15).
 

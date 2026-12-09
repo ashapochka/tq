@@ -1549,7 +1549,8 @@ KPIS_MD = """# KPIs
 | escapes | Escaped defects | count | defects | <= 0 | rules |
 | qa-pack | QA pack time | median | s | <= 150 | QS-11 |
 | qa-engineer | QA engineer time | longest | min | <= 20 | QS-11 |
-| lead-share | Lead's share of cost | share | % | - | none yet |
+| lead-share-team | Lead's share of cost, team changes | share | % | <= 70 | none yet |
+| lead-share-other | Lead's share of cost, other changes | share | % | <= 40 | none yet |
 | overruns | Time-box overruns | runs | % | <= 10 | L-40 |
 
 ## Time boxes
@@ -1561,9 +1562,9 @@ KPIS_MD = """# KPIs
 | other | 20 |
 """
 
-PLAN_MD = """| # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
-|---|---|---|---|---|---|---|---|
-| 1 | chg | B-1 | planned | medium | 10-23 | 45-90 | text |
+PLAN_MD = """| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|---|
+| 1 | chg | B-1 | planned | medium | team | 10-23 | 45-90 | text |
 """
 
 
@@ -1643,10 +1644,23 @@ def test_kpis_prints_the_kpi_lines_of_the_change(
         "- Escaped defects: counted at retros, once found",
         "- QA pack time: 129 s, the median of 2 qa-end passes: met (≤ 150 s)",
         "- QA engineer time: 8.2 min, the longest of 1 run: met (≤ 20 min)",
-        "- Lead's share of cost: 67% (trend)",
+        "- Lead's share of cost, team changes: 67%: met (≤ 70%)",
         "- Time-box overruns: 20%, 1 of 5 runs: not met (≤ 10%); "
         "over: devops-engineer 14.1 min (box 10)",
     ]
+
+
+def test_kpis_of_an_other_change_prints_only_the_other_share_line(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    plan = PLAN_MD.replace("| team |", "| other |")
+    args = kpis_home(tmp_path, plan)
+    assert (
+        script.main(["kpis", *args, "--g1", "2026-12-03T10:00Z", "--g2", "2026-12-03T11:02Z"]) == 0
+    )
+    out = capsys.readouterr().out.splitlines()
+    assert "- Lead's share of cost, other changes: 67%: not met (≤ 40%)" in out
+    assert not [line for line in out if "team changes" in line]
 
 
 def test_kpis_header_gives_a_targets_file_inside_the_repository_relative_to_it(

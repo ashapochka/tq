@@ -22,7 +22,8 @@ a time box is changed here, not in code. A target of `-` shows the KPI as a tren
 | escapes | Escaped defects | crash or wrong defects whose `escaped` names a change of the window | defects | <= 0 | the tier rules (`team-retro`): blocker and major escapes |
 | qa-pack | QA pack time | the median seconds of the Lead's `qa-end` passes | s | <= 150 | QS-11 |
 | qa-engineer | QA engineer time | the longest QA engineer run | min | <= 20 | QS-11 |
-| lead-share | Lead's share of cost | the Lead sessions' cost on the window's days, of all cost on those days | % | <= 50 | the user's target at the grooming after retro R-08, 2026-12-03 (B-125, L-61) |
+| lead-share-team | Lead's share of cost in team changes | the window's team changes: their actual cost less their agents' cost, of their actual cost | % | <= 70 | the user's targets at the grooming after retro R-10, 2026-12-08 (B-162; before it, one target of 50%: B-125, L-61) |
+| lead-share-other | Lead's share of cost in other changes | the same, for the window's other changes | % | <= 40 | the user's targets at the grooming after retro R-10, 2026-12-08 (B-162) |
 | overruns | Time-box overruns | agent runs longer than their role's time box | % | <= 10 | L-40 |
 
 ## Time boxes
@@ -61,9 +62,23 @@ the acceptance reports before placing a fix.
   the latest `[name]` prefix of an agent run in the session.
 - **QA engineer time**: the agent run times (map: time records), first to last transcript
   line of each run.
-- **Lead's share of cost**: the cost ledger dates a Lead session by its last response,
-  not by change, so a window's share covers the UTC days from its first archive date to
-  its last; work on other things those days counts too. The oldest windows predate some
-  of the ledger's Lead rows and may read low.
+- **Lead's share of cost** (two KPIs, one per kind of change): a change's kind is `team`
+  when most of its work lies in the Lead's own lane (skills, agents, commands, team docs
+  and records, the guard scripts, settings, the specs), and `other` when most of it lies
+  in a maker's lane (the source, the tests, the other scripts, the team's own tools under
+  `scripts/team/` included, the build files); a change with both takes the kind of most
+  of its work, and a tie is `other` (the user's choice, 2026-12-09). The kind follows the
+  files' lane, not whom the change serves: a change to the team's tools under
+  `scripts/team/` is `other`, one to the guard scripts `team`.
+  The Lead sets the kind with the estimate in the work plan's row (for a change without a
+  row, such as a fast-lane fix, at CLOSE), and CLOSE copies it into the estimates
+  record's Kind column. A change's Lead part is its actual cost less its agents' cost in
+  the cost ledger, so a Lead session's work on other things counts toward the change the
+  report gave it to, and agent runs tagged with the change after G2 (the CLOSE drafter)
+  count toward its agents though its actual cost was fixed at G2, so the share reads
+  slightly low. A window takes only its changes of the KPI's kind that have an actual
+  cost; a window without one shows `-`. At G2 the report shows only the line of the
+  change's kind (from its plan row), and says so when the change has no plan row or its
+  row has no kind.
 - **Time-box overruns**: one box per role, so a role with both short and long kinds of run
   (the spec reviewer, the architect) takes the longer, `other`'s.

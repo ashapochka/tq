@@ -68,7 +68,11 @@ Every open backlog item and every planned change in the work plan carries an est
   little in the text to count, widen the range by half and say so in the item.
 - Write it as `<size>, $<low>-<high>, <low>-<high> min`: in the item's `estimate` line,
   and in the plan row's Size, Cost USD and Time min cells. The time is from G1 to G2,
-  like the estimates record.
+  like the estimates record. Set the row's Kind cell beside it: `team` when most of the
+  work lies in the Lead's own lane, else `other`, a tie `other`. Judge by the files'
+  lane, not by whom the change serves: a change to the team's tools under `scripts/team/`
+  is `other`, one to the guard scripts `team`
+  (the KPI record's Lead's share of cost lists the lanes, map: KPI record).
 - A planned change that holds several items gets its own estimate, not the sum of its
   items': the shared PROPOSE, reviews and QA are paid once.
 - At PROPOSE, the design's estimate replaces the plan row's; the items keep theirs, so a
@@ -86,8 +90,10 @@ Note the clock time when the user approves at G1 and when the acceptance report 
 - Say whether each actual fell inside its range, and name the driver that best explains
   a miss.
 - A change with no estimate (a fast-lane fix skips PROPOSE) records its actuals and a
-  dash for the estimate; its time runs from the first test-engineer run.
-- At CLOSE, append the change's row to the estimates record.
+  dash for the estimate, and the Lead sets its Kind at CLOSE by the rule above; its time
+  runs from the first test-engineer run.
+- At CLOSE, append the change's row to the estimates record with its Kind, as
+  `change-lifecycle` CLOSE step 3 says.
 
 ## Limits
 

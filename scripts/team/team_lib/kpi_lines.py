@@ -100,6 +100,10 @@ def _qa_engineer_line(c: _Change) -> str:
 
 
 def _lead_share_line(c: _Change) -> str:
+    if c.estimate is None:
+        return f"{c.title}no estimate"
+    if c.estimate.kind is None:
+        return f"{c.title}no kind in the work plan row; set its Kind to team or other"
     total = c.session_cost + c.agents_cost
     if total == 0:
         return f"{c.title}no cost recorded"
@@ -125,9 +129,19 @@ LINES: dict[str, Callable[[_Change], str]] = {
     "escapes": _escapes_line,
     "qa-pack": _qa_pack_line,
     "qa-engineer": _qa_engineer_line,
-    "lead-share": _lead_share_line,
+    "lead-share-team": _lead_share_line,
+    "lead-share-other": _lead_share_line,
     "overruns": _overruns_line,
 }
+
+
+def _shows_another_kind(target: Target, kind: str | None) -> bool:
+    """Whether the target is a lead share of a kind that the change does not have."""
+    return (
+        target.key.startswith("lead-share-")
+        and kind is not None
+        and target.key != f"lead-share-{kind}"
+    )
 
 
 def change_lines(
@@ -139,8 +153,13 @@ def change_lines(
     minutes: int | None,
     session_cost: float,
 ) -> list[str]:
-    """Return one line per target for ``change``, in the record's order (the G2 report)."""
+    """Return one line per target for ``change``, in the record's order (the G2 report).
+
+    A lead-share target of the other kind than the change's is left out.
+    """
+    kind = estimate.kind if estimate else None
     return [
         LINES[target.key](_Change(records, change, target, boxes, estimate, minutes, session_cost))
         for target in targets
+        if not _shows_another_kind(target, kind)
     ]

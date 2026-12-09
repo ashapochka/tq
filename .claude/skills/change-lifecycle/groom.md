@@ -51,8 +51,8 @@ Questions: <each: its subject in one line (Starting a change, Asking the user), 
 Reply "approve", or say what to change.
 ```
 
-6. On "approve": rewrite the work plan (the open waves, rows with their status and
-   estimate, every finished wave's rows in the Done table, Parked, an empty
+6. On "approve": rewrite the work plan (the open waves, rows with their status,
+   estimate and kind, every finished wave's rows in the Done table, Parked, an empty
    "Not yet placed", "Last updated", and a "Changes to this plan" line with each reason
    the user gave), point every defect deferred to a merged item at the item that absorbed
    it, put the backlog's open items in the new plan's order (as CLOSE step 5 says), run

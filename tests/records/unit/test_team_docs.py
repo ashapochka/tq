@@ -387,12 +387,13 @@ def test_the_retro_marker_names_real_archives() -> None:
 # --- the estimates record ---------------------------------------------------------
 
 ESTIMATES_HEADER = (
-    "| Change | Archived | Size | Groups | Files | Estimate USD | Actual USD "
+    "| Change | Archived | Size | Kind | Groups | Files | Estimate USD | Actual USD "
     "| Estimate min | Actual min |"
 )
-ESTIMATES_SEPARATOR = "|" + "---|" * 9
+ESTIMATES_SEPARATOR = "|" + "---|" * 10
 DASH = chr(0x2013)  # the en dash that means "not recorded"
 SIZES = ("small", "medium", "large", DASH)
+ESTIMATE_KINDS = ("team", "other", DASH)
 NUMBER = re.compile(r"^\d+(?:\.\d+)?$")
 RANGE = re.compile(r"^(?P<low>\d+(?:\.\d+)?)-(?P<high>\d+(?:\.\d+)?)$")
 
@@ -411,11 +412,12 @@ def _range_ok(value: str) -> bool:
 
 
 def _estimate_cell_problems(where: str, cells: list[str]) -> list[str]:
-    """Check the values of one estimates row whose nine cells are known."""
-    _, archived, size, groups, files, est_usd, act_usd, est_min, act_min = cells
+    """Check the values of one estimates row whose ten cells are known."""
+    _, archived, size, kind, groups, files, est_usd, act_usd, est_min, act_min = cells
     checks = [
         (_is_date(archived), "Archived must be a date"),
         (size in SIZES, f"Size must be small, medium, large or {DASH}"),
+        (kind in ESTIMATE_KINDS, f"Kind must be team, other or {DASH}"),
         *[
             (value == DASH or value.isdigit(), f"{name} must be a whole number or {DASH}")
             for name, value in (("Groups", groups), ("Files", files))
@@ -471,8 +473,8 @@ def estimates_problems(text: str, archived: list[str]) -> list[str]:
     last = ""
     for line in (row for row in lines[start + 1 :] if row.startswith("|")):
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-        if len(cells) != 9:
-            problems.append(f"row '{line}': must have nine cells, has {len(cells)}")
+        if len(cells) != 10:
+            problems.append(f"row '{line}': must have ten cells, has {len(cells)}")
             continue
         problems += _row_problems(cells, archived, seen, last)
         if cells[0] in archived and cells[0] not in seen:
@@ -487,8 +489,10 @@ SAMPLE_ARCHIVED = ["2026-11-26-a-change", "2026-11-27-b-change"]
 GOOD_ESTIMATES = (
     "# Estimates\n\nIntro.\n\n"
     f"{ESTIMATES_HEADER}\n{ESTIMATES_SEPARATOR}\n"
-    f"| 2026-11-26-a-change | 2026-11-26 | {DASH} | 2 | 7 | {DASH} | 8.5 | {DASH} | 90 |\n"
-    f"| 2026-11-27-b-change | 2026-11-27 | medium | 3 | 12 | 12-20 | 15.25 | 45-90.5 | {DASH} |\n"
+    f"| 2026-11-26-a-change | 2026-11-26 | {DASH} | team | 2 | 7 "
+    f"| {DASH} | 8.5 | {DASH} | 90 |\n"
+    "| 2026-11-27-b-change | 2026-11-27 | medium | other | 3 | 12 "
+    f"| 12-20 | 15.25 | 45-90.5 | {DASH} |\n"
 )
 
 
@@ -504,16 +508,17 @@ BAD_ESTIMATES = [
     (("# Estimates", "# Estimate"), "title must be '# Estimates'"),
     (("| Files |", "| Count |"), "the header row is not the expected one"),
     ((ESTIMATES_SEPARATOR, "|---|---|"), "followed by the separator row"),
-    (("| 2 | 7 |", "| 2 |"), "must have nine cells, has 8"),
+    (("| 2 | 7 |", "| 2 |"), "must have ten cells, has 9"),
     (("2026-11-27-b-change | 2026-11-27", "2026-11-28-z-change | 2026-11-27"), "not an archived"),
     (("2026-11-26-a-change | 2026-11-26", "2026-11-27-b-change | 2026-11-26"), "more than once"),
     (("2026-11-26-a-change | 2026-11-26", "2026-11-28-z-change | 2026-11-26"), "not an archived"),
     (("2026-11-26-a-change | 2026-11-26", "2026-11-26 | 2026-11-26"), "not an archived"),
     (("| 2026-11-26 |", "| 26 Nov |"), "a-change: Archived must be a date"),
     (("| 2026-11-26 |", "| 2026-02-30 |"), "a-change: Archived must be a date"),
-    ((f"| {DASH} | 2 | 7 |", "| tiny | 2 | 7 |"), "a-change: Size must be"),
-    ((f"| {DASH} | 2 | 7 |", f"| {DASH} | two | 7 |"), "a-change: Groups must be a whole number"),
-    ((f"| {DASH} | 2 | 7 |", f"| {DASH} | 2 | 7.5 |"), "a-change: Files must be a whole number"),
+    ((f"| {DASH} | team |", "| tiny | team |"), "a-change: Size must be"),
+    ((f"| {DASH} | team |", f"| {DASH} | both |"), f"a-change: Kind must be team, other or {DASH}"),
+    (("| team | 2 | 7 |", "| team | two | 7 |"), "a-change: Groups must be a whole number"),
+    (("| team | 2 | 7 |", "| team | 2 | 7.5 |"), "a-change: Files must be a whole number"),
     (("| 12-20 |", "| 20-12 |"), "b-change: Estimate USD must be"),
     (("| 12-20 |", "| 12 |"), "b-change: Estimate USD must be"),
     (("| 45-90.5 |", "| 90-45 |"), "b-change: Estimate min must be"),
@@ -561,8 +566,10 @@ def test_an_appended_same_day_row_whose_name_sorts_earlier_is_accepted() -> None
     archived = ["2026-11-27-a-change", "2026-11-27-b-change"]
     text = (
         f"# Estimates\n\n{ESTIMATES_HEADER}\n{ESTIMATES_SEPARATOR}\n"
-        f"| 2026-11-27-b-change | 2026-11-27 | {DASH} | 2 | 7 | {DASH} | 8.5 | {DASH} | 90 |\n"
-        f"| 2026-11-27-a-change | 2026-11-27 | {DASH} | 2 | 7 | {DASH} | 8.5 | {DASH} | 90 |\n"
+        f"| 2026-11-27-b-change | 2026-11-27 | {DASH} | team | 2 | 7 "
+        f"| {DASH} | 8.5 | {DASH} | 90 |\n"
+        f"| 2026-11-27-a-change | 2026-11-27 | {DASH} | team | 2 | 7 "
+        f"| {DASH} | 8.5 | {DASH} | 90 |\n"
     )
     assert estimates_problems(text, archived) == []
 

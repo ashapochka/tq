@@ -87,13 +87,16 @@ def _escapes(records: Records, names: set[str]) -> float | None:
     )
 
 
-def _lead_share(records: Records, changes: list[Estimate]) -> float | None:
-    first = min(c.archived for c in changes)
-    last = max(c.archived for c in changes)
-    days = [run for run in records.runs if first <= run["date"] <= last]
-    total = sum(cost(run) for run in days)
-    lead = sum(cost(run) for run in days if run["agent"] == "lead")
-    return 100 * lead / total if total else None
+def _lead_share(records: Records, changes: list[Estimate], kind: str) -> float | None:
+    """The percent of the cost of the changes of this kind that is the Lead's own.
+
+    A change's Lead part is its actual cost less the cost of its agents' runs.
+    """
+    costed = [c for c in changes if c.kind == kind and c.cost is not None]
+    names = {c.change for c in costed}
+    total = sum(c.cost or 0 for c in costed)
+    agents = sum(cost(run) for run in records.runs if run["change"] in names)
+    return 100 * (total - agents) / total if total else None
 
 
 def measure(
@@ -110,7 +113,8 @@ def measure(
         "escapes": _escapes(records, names),
         "qa-pack": statistics.median(packs) if packs else None,
         "qa-engineer": max(engineer) if engineer else None,
-        "lead-share": _lead_share(records, changes),
+        "lead-share-team": _lead_share(records, changes, "team"),
+        "lead-share-other": _lead_share(records, changes, "other"),
         "overruns": _percent(sum(over(run, boxes) for run in runs), len(runs)),
     }
 

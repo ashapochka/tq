@@ -66,7 +66,7 @@ Facts about acme.
 
 HEADER_ROW = "| " + " | ".join(estimates.HEADER) + " |"
 SEPARATOR_ROW = "|" + "---|" * len(estimates.HEADER)
-OLD_ROW = "| old-change | 2026-01-05 | small | 1 | 2 | 1-2 | 1.5 | 10-20 | 15 |"
+OLD_ROW = "| old-change | 2026-01-05 | small | team | 1 | 2 | 1-2 | 1.5 | 10-20 | 15 |"
 ESTIMATES = f"# Estimates\n\nHead.\n\n{HEADER_ROW}\n{SEPARATOR_ROW}\n{OLD_ROW}\n\nNotes below.\n"
 RETRO_LOG = "# Retro log\n\nThe format note.\n\n## 2026-01-01 first retro\nentry body\n"
 CSV = "when,secs\n2026-01-01,3\n"

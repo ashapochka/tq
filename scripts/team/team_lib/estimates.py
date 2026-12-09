@@ -10,7 +10,7 @@ from typing import TypeVar
 T = TypeVar("T")
 
 HEADER = [
-    "Change", "Archived", "Size", "Groups", "Files",
+    "Change", "Archived", "Size", "Kind", "Groups", "Files",
     "Estimate USD", "Actual USD", "Estimate min", "Actual min",
 ]  # fmt: skip
 EN_DASH = chr(0x2013)
@@ -18,6 +18,7 @@ DASHES = ("-", EN_DASH)  # a hyphen or an en dash means "not recorded"
 RANGE_DASH = f"[-{EN_DASH}]"
 INTEGER = r"\d+"
 DECIMAL = r"\d+(?:\.\d+)?"
+KINDS = ("team", "other")
 COPY_BOUNDARY = "copy boundary"  # a row with this Change cell drops every row above it
 DATE_PREFIX = re.compile(r"^\d{4}-\d{2}-\d{2}-")
 
@@ -37,6 +38,7 @@ class Estimate:
     minutes_low: int | None
     minutes_high: int | None
     minutes: int | None
+    kind: str | None = None  # team or other; None when not recorded
 
 
 def _value(cell: str, number: str, convert: Callable[[str], T]) -> T | None:
@@ -56,23 +58,32 @@ def _span(cell: str, number: str, convert: Callable[[str], T]) -> tuple[T | None
     return convert(found.group(1)), convert(found.group(2))
 
 
+def _kind(cell: str) -> str | None:
+    if cell in DASHES:
+        return None
+    if cell not in KINDS:
+        raise ValueError(f"'{cell}' is not team, other or a dash")
+    return cell
+
+
 def _estimate(cells: list[str]) -> Estimate:
     if len(cells) != len(HEADER):
         raise ValueError(f"{len(cells)} cells, expected {len(HEADER)}")
-    cost_low, cost_high = _span(cells[5], DECIMAL, float)
-    minutes_low, minutes_high = _span(cells[7], INTEGER, int)
+    cost_low, cost_high = _span(cells[6], DECIMAL, float)
+    minutes_low, minutes_high = _span(cells[8], INTEGER, int)
     return Estimate(
         change=DATE_PREFIX.sub("", cells[0]),
         archived=cells[1],
         size=None if cells[2] in DASHES else cells[2],
-        groups=_value(cells[3], INTEGER, int),
-        files=_value(cells[4], INTEGER, int),
+        groups=_value(cells[4], INTEGER, int),
+        files=_value(cells[5], INTEGER, int),
         cost_low=cost_low,
         cost_high=cost_high,
-        cost=_value(cells[6], DECIMAL, float),
+        cost=_value(cells[7], DECIMAL, float),
         minutes_low=minutes_low,
         minutes_high=minutes_high,
-        minutes=_value(cells[8], INTEGER, int),
+        minutes=_value(cells[9], INTEGER, int),
+        kind=_kind(cells[3]),
     )
 
 

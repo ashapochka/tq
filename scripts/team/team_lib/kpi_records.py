@@ -12,11 +12,20 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from .estimates import RANGE_DASH
+from .estimates import DASHES, KINDS, RANGE_DASH
 
 KPI_HEADER = ["Key", "KPI", "Measure", "Unit", "Target", "Grounded on"]
 BOX_HEADER = ["Role", "Minutes"]
-KEYS = ("turnaround", "cost", "escapes", "qa-pack", "qa-engineer", "lead-share", "overruns")
+KEYS = (
+    "turnaround",
+    "cost",
+    "escapes",
+    "qa-pack",
+    "qa-engineer",
+    "lead-share-team",
+    "lead-share-other",
+    "overruns",
+)
 UNITS = ("%", "s", "min", "defects")
 PLAN_COLUMNS = ("Change", "Cost USD", "Time min")
 BOUND = re.compile(r"(<=|>=) (\d+(?:\.\d+)?)")
@@ -42,6 +51,7 @@ class PlanEstimate:
     cost_high: float
     minutes_low: int
     minutes_high: int
+    kind: str | None = None  # team or other; None when the table has no Kind column
 
 
 Table = list[tuple[int, list[str]]]  # the rows of one table: line number and cells
@@ -133,12 +143,21 @@ def _range(path: Path, number: int, cell: str, digits: str) -> tuple[str, str]:
     return found.group(1), found.group(2)
 
 
+def _plan_kind(path: Path, number: int, cell: str) -> str | None:
+    if cell == "" or cell in DASHES:
+        return None
+    if cell not in KINDS:
+        raise _fail(path, number, f"'{cell}' is not team, other or a dash")
+    return cell
+
+
 def plan_estimate(path: Path, change: str) -> PlanEstimate | None:
     """Return the estimate of the first plan row of ``change``, or None if it has no row.
 
     Raises:
         OSError: the file cannot be read.
-        ValueError: the row's cost or time is not a range (``<low>-<high>``).
+        ValueError: the row's cost or time is not a range (``<low>-<high>``), or its
+            Kind cell is not team, other or a dash.
     """
     for header, rows in _tables(path, PLAN_COLUMNS):
         at = [header.index(name) for name in PLAN_COLUMNS]
@@ -147,7 +166,10 @@ def plan_estimate(path: Path, change: str) -> PlanEstimate | None:
             if padded[at[0]] == change:
                 cost = _range(path, number, padded[at[1]], NUMBER)
                 minutes = _range(path, number, padded[at[2]], r"\d+")
+                kind = None
+                if "Kind" in header:
+                    kind = _plan_kind(path, number, padded[header.index("Kind")])
                 return PlanEstimate(
-                    float(cost[0]), float(cost[1]), int(minutes[0]), int(minutes[1])
+                    float(cost[0]), float(cost[1]), int(minutes[0]), int(minutes[1]), kind
                 )
     return None

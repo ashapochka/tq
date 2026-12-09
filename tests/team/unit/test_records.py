@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from team_lib import records
+from team_lib import estimates, records
 from team_lib.estimates import COPY_BOUNDARY, Estimate, append_boundary, read_estimates
 
 EN = chr(0x2013)  # the en dash the estimates record writes for "not recorded"
@@ -173,10 +173,10 @@ def test_load_names_the_file_of_a_row_with_the_wrong_field_count(
 # --- read_estimates ------------------------------------------------------------
 
 HEADER = (
-    "| Change | Archived | Size | Groups | Files | Estimate USD | Actual USD "
+    "| Change | Archived | Size | Kind | Groups | Files | Estimate USD | Actual USD "
     "| Estimate min | Actual min |"
 )
-SEPARATOR = "|---|---|---|---|---|---|---|---|---|"
+SEPARATOR = "|---|---|---|---|---|---|---|---|---|---|"
 
 
 def estimates_file(tmp_path: Path, *rows: str, before: str = "", after: str = "") -> Path:
@@ -189,13 +189,14 @@ def estimates_file(tmp_path: Path, *rows: str, before: str = "", after: str = ""
 def test_a_full_row_is_read_with_its_ranges_and_actuals(tmp_path: Path) -> None:
     path = estimates_file(
         tmp_path,
-        "| 2026-11-30-add-x | 2026-11-30 | large | 4 | 48 | 28-48 | 31.5 | 60-130 | 95 |",
+        "| 2026-11-30-add-x | 2026-11-30 | large | team | 4 | 48 | 28-48 | 31.5 | 60-130 | 95 |",
     )
     assert read_estimates(path) == [
         Estimate(
             change="add-x",
             archived="2026-11-30",
             size="large",
+            kind="team",
             groups=4,
             files=48,
             cost_low=28.0,
@@ -210,13 +211,14 @@ def test_a_full_row_is_read_with_its_ranges_and_actuals(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("dash", ["-", EN])
 def test_a_dash_cell_is_none_in_every_column(tmp_path: Path, dash: str) -> None:
-    cells = " | ".join([dash] * 7)
+    cells = " | ".join([dash] * 8)
     row = f"| 2026-11-26-old | 2026-11-26 | {cells} |"
     (estimate,) = read_estimates(estimates_file(tmp_path, row))
     assert estimate == Estimate(
         change="old",
         archived="2026-11-26",
         size=None,
+        kind=None,
         groups=None,
         files=None,
         cost_low=None,
@@ -230,8 +232,8 @@ def test_a_dash_cell_is_none_in_every_column(tmp_path: Path, dash: str) -> None:
 
 def test_a_range_may_use_a_hyphen_or_an_en_dash(tmp_path: Path) -> None:
     rows = [
-        "| 2026-12-01-a | 2026-12-01 | small | 1 | 5 | 1.5-2.5 | 2 | 10-20 | 15 |",
-        f"| 2026-12-02-b | 2026-12-02 | small | 1 | 5 | 1.5{EN}2.5 | 2 | 10{EN}20 | 15 |",
+        "| 2026-12-01-a | 2026-12-01 | small | team | 1 | 5 | 1.5-2.5 | 2 | 10-20 | 15 |",
+        f"| 2026-12-02-b | 2026-12-02 | small | team | 1 | 5 | 1.5{EN}2.5 | 2 | 10{EN}20 | 15 |",
     ]
     first, second = read_estimates(estimates_file(tmp_path, *rows))
     assert (first.cost_low, first.cost_high) == (1.5, 2.5)
@@ -241,17 +243,49 @@ def test_a_range_may_use_a_hyphen_or_an_en_dash(tmp_path: Path) -> None:
 
 
 def test_the_date_prefix_of_the_change_is_dropped_and_the_rest_kept(tmp_path: Path) -> None:
-    row = "| 2026-11-27-add-2026-style-x | 2026-11-27 | - | 3 | 7 | - | 7.75 | - | - |"
+    row = "| 2026-11-27-add-2026-style-x | 2026-11-27 | - | - | 3 | 7 | - | 7.75 | - | - |"
     (estimate,) = read_estimates(estimates_file(tmp_path, row))
     assert (estimate.change, estimate.archived) == ("add-2026-style-x", "2026-11-27")
+
+
+@pytest.mark.parametrize(("cell", "kind"), [("team", "team"), ("other", "other"), ("-", None)])
+def test_the_kind_cell_is_team_other_or_a_dash(tmp_path: Path, cell: str, kind: str | None) -> None:
+    row = f"| 2026-11-27-x | 2026-11-27 | small | {cell} | 3 | 7 | - | 7.75 | - | - |"
+    (estimate,) = read_estimates(estimates_file(tmp_path, row))
+    assert estimate.kind == kind
+
+
+def test_a_kind_that_is_not_team_other_or_a_dash_is_refused_with_file_and_line(
+    tmp_path: Path,
+) -> None:
+    row = "| 2026-11-27-x | 2026-11-27 | small | both | 3 | 7 | - | 7.75 | - | - |"
+    path = estimates_file(tmp_path, row)
+    message = f"{path}: line 4: 'both' is not team, other or a dash"
+    with pytest.raises(ValueError, match=f"^{re.escape(message)}$"):
+        read_estimates(path)
+
+
+def test_the_header_names_the_kind_column_after_the_size() -> None:
+    assert estimates.HEADER == [
+        "Change",
+        "Archived",
+        "Size",
+        "Kind",
+        "Groups",
+        "Files",
+        "Estimate USD",
+        "Actual USD",
+        "Estimate min",
+        "Actual min",
+    ]
 
 
 def test_rows_come_in_the_order_of_the_file_and_other_text_is_ignored(tmp_path: Path) -> None:
     other = "| Name | Value |\n|---|---|\n| 2026-01-01-nope | 1 |\n"
     path = estimates_file(
         tmp_path,
-        f"| 2026-11-26-b | 2026-11-26 | {EN} | 1 | 1 | {EN} | 1 | {EN} | {EN} |",
-        "| 2026-11-25-a | 2026-11-25 | - | 1 | 1 | - | 2 | - | - |",
+        f"| 2026-11-26-b | 2026-11-26 | {EN} | {EN} | 1 | 1 | {EN} | 1 | {EN} | {EN} |",
+        "| 2026-11-25-a | 2026-11-25 | - | - | 1 | 1 | - | 2 | - | - |",
         before="# Estimates\n\nSome prose with | a pipe.\n",
         after="\n" + other,
     )
@@ -267,8 +301,8 @@ def test_a_file_without_the_table_has_no_estimates(tmp_path: Path) -> None:
 def test_a_row_with_the_wrong_number_of_cells_is_named_by_file_and_line(tmp_path: Path) -> None:
     path = estimates_file(
         tmp_path,
-        "| 2026-11-26-a | 2026-11-26 | - | 1 | 1 | - | 1 | - | - |",
-        "| 2026-11-26-b | 2026-11-26 | - | 1 | 1 | - | 1 | - |",
+        "| 2026-11-26-a | 2026-11-26 | - | - | 1 | 1 | - | 1 | - | - |",
+        "| 2026-11-26-b | 2026-11-26 | - | - | 1 | 1 | - | 1 | - |",
     )
     with pytest.raises(ValueError, match=re.escape(f"{path}: line 5: ")):
         read_estimates(path)
@@ -277,12 +311,12 @@ def test_a_row_with_the_wrong_number_of_cells_is_named_by_file_and_line(tmp_path
 @pytest.mark.parametrize(
     "row",
     [
-        "| 2026-11-26-b | 2026-11-26 | - | many | 1 | - | 1 | - | - |",
-        "| 2026-11-26-b | 2026-11-26 | - | 1 | 1.5 | - | 1 | - | - |",
-        "| 2026-11-26-b | 2026-11-26 | - | 1 | 1 | - | cheap | - | - |",
-        "| 2026-11-26-b | 2026-11-26 | - | 1 | 1 | 5-x | 1 | - | - |",
-        "| 2026-11-26-b | 2026-11-26 | - | 1 | 1 | - | 1 | 10-20-30 | - |",
-        "| 2026-11-26-b | 2026-11-26 | - | 1 | 1 | - | 1 | - | 7.5 |",
+        "| 2026-11-26-b | 2026-11-26 | - | - | many | 1 | - | 1 | - | - |",
+        "| 2026-11-26-b | 2026-11-26 | - | - | 1 | 1.5 | - | 1 | - | - |",
+        "| 2026-11-26-b | 2026-11-26 | - | - | 1 | 1 | - | cheap | - | - |",
+        "| 2026-11-26-b | 2026-11-26 | - | - | 1 | 1 | 5-x | 1 | - | - |",
+        "| 2026-11-26-b | 2026-11-26 | - | - | 1 | 1 | - | 1 | 10-20-30 | - |",
+        "| 2026-11-26-b | 2026-11-26 | - | - | 1 | 1 | - | 1 | - | 7.5 |",
     ],
 )
 def test_a_cell_that_is_no_dash_number_or_range_is_named_by_file_and_line(
@@ -295,10 +329,12 @@ def test_a_cell_that_is_no_dash_number_or_range_is_named_by_file_and_line(
 
 # --- the copy boundary (FT-J, ADR-41 rules 6 and 7) ---------------------------------
 
-BOUNDARY_ROW = f"| copy boundary | 2026-12-07 | {EN} | {EN} | {EN} | {EN} | {EN} | {EN} | {EN} |"
-OLD_ROW = "| 2026-11-26-old | 2026-11-26 | - | 1 | 1 | - | 1 | - | - |"
-NEW_ROW = "| 2026-12-08-new | 2026-12-08 | - | 1 | 1 | - | 1 | - | - |"
-NEWER_ROW = "| 2026-12-09-newer | 2026-12-09 | - | 1 | 1 | - | 1 | - | - |"
+BOUNDARY_ROW = (
+    f"| copy boundary | 2026-12-07 | {EN} | {EN} | {EN} | {EN} | {EN} | {EN} | {EN} | {EN} |"
+)
+OLD_ROW = "| 2026-11-26-old | 2026-11-26 | - | - | 1 | 1 | - | 1 | - | - |"
+NEW_ROW = "| 2026-12-08-new | 2026-12-08 | - | - | 1 | 1 | - | 1 | - | - |"
+NEWER_ROW = "| 2026-12-09-newer | 2026-12-09 | - | - | 1 | 1 | - | 1 | - | - |"
 
 
 def test_the_marker_name_is_copy_boundary() -> None:
@@ -321,7 +357,7 @@ def test_a_marker_as_the_last_row_gives_no_estimates(tmp_path: Path) -> None:
 
 
 def test_a_marker_with_odd_cells_is_still_a_marker(tmp_path: Path) -> None:
-    odd = "| copy boundary | whenever | x | y | z | 1-2 | 3 | q | r |"
+    odd = "| copy boundary | whenever | x | y | z | w | 1-2 | 3 | q | r |"
     path = estimates_file(tmp_path, OLD_ROW, odd, NEW_ROW)
     assert [e.change for e in read_estimates(path)] == ["new"]
 

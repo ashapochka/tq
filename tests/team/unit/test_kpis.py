@@ -18,6 +18,7 @@ def est(
     cost_high: float | None = None,
     minutes: int | None = None,
     minutes_high: int | None = None,
+    kind: str | None = None,
 ) -> Estimate:
     return Estimate(
         change=change,
@@ -31,6 +32,7 @@ def est(
         minutes_low=None,
         minutes_high=minutes_high,
         minutes=minutes,
+        kind=kind,
     )
 
 
@@ -184,24 +186,34 @@ def test_qa_engineer_without_a_run_is_none() -> None:
     assert kpis.measure(records(times=times), [est("a")], BOXES)["qa-engineer"] is None
 
 
-def test_lead_share_is_the_lead_cost_of_the_archive_days_bounds_included() -> None:
+def test_lead_share_is_the_changes_cost_less_its_agents_per_kind() -> None:
     runs = [
-        ledger_row("2026-11-30", "lead", "100"),
-        ledger_row("2026-12-01", "lead", "6"),
-        ledger_row("2026-12-02", "code-reviewer", "2"),
-        ledger_row("2026-12-02", "code-reviewer", ""),
-        ledger_row("2026-12-03", "lead", "4"),
-        ledger_row("2026-12-03", "software-engineer", "8"),
-        ledger_row("2026-12-04", "lead", "50"),
+        ledger_row("2026-12-01", "code-reviewer", "4", change="t1"),
+        ledger_row("2026-12-01", "software-engineer", "6", change="t1"),
+        ledger_row("2026-12-01", "code-reviewer", "", change="t2"),
+        ledger_row("2026-12-01", "code-reviewer", "10", change="o1"),
+        ledger_row("2026-12-01", "code-reviewer", "99", change="outside"),
+        ledger_row("2026-12-01", "lead", "50", change="t3"),  # t3 has no cost: not counted
     ]
-    changes = [est("b", archived="2026-12-03"), est("a", archived="2026-12-01")]
-    assert kpis.measure(records(runs=runs), changes, BOXES)["lead-share"] == pytest.approx(50.0)
+    changes = [
+        est("t1", cost=20.0, kind="team"),
+        est("t2", cost=10.0, kind="team"),
+        est("t3", cost=None, kind="team"),
+        est("o1", cost=40.0, kind="other"),
+        est("nokind", cost=30.0),
+    ]
+    values = kpis.measure(records(runs=runs), changes, BOXES)
+    assert values["lead-share-team"] == pytest.approx(100 * (30 - 10) / 30)
+    assert values["lead-share-other"] == pytest.approx(100 * (40 - 10) / 40)
+    assert "lead-share" not in values
+    assert list(values) == list(KEYS)
 
 
-def test_lead_share_of_days_without_cost_is_none() -> None:
-    runs = [ledger_row("2026-12-01", "lead", ""), ledger_row("2026-12-09", "lead", "5")]
-    values = kpis.measure(records(runs=runs), [est("a", archived="2026-12-01")], BOXES)
-    assert values["lead-share"] is None
+def test_lead_share_of_a_kind_without_a_costed_change_is_none() -> None:
+    changes = [est("t1", cost=None, kind="team"), est("t2", cost=0.0, kind="team")]
+    values = kpis.measure(records(), changes, BOXES)
+    assert values["lead-share-team"] is None
+    assert values["lead-share-other"] is None
 
 
 def test_overruns_is_the_percent_of_runs_longer_than_their_roles_box() -> None:
@@ -284,19 +296,19 @@ TARGETS = [
     Target("escapes", "Escaped defects", "defects", "<=", 0.0),
     Target("qa-pack", "QA pack time", "s", "<=", 150.0),
     Target("qa-engineer", "QA engineer time", "min", "<=", 20.0),
-    Target("lead-share", "Lead's share of cost", "%", None, None),
+    Target("lead-share-team", "Lead's share of cost", "%", None, None),
 ]
 
 
 def test_table_has_one_column_per_window_oldest_first_and_one_row_per_target() -> None:
     changes = [
         est("a", archived="2026-12-01", minutes=50, minutes_high=60, cost=5, cost_high=10),
-        est("b", archived="2026-12-02", minutes=70, minutes_high=60, cost=5, cost_high=10),
+        est("b", "2026-12-02", cost=5, cost_high=10, minutes=70, minutes_high=60, kind="team"),
         est("c", archived="2026-12-03", minutes=30, minutes_high=60, cost=20, cost_high=10),
     ]
     team = records(
         estimates=changes,
-        runs=[ledger_row("2026-12-02", "lead", "3"), ledger_row("2026-12-03", "x", "1")],
+        runs=[ledger_row("2026-12-02", "code-reviewer", "1", change="b")],
         times=[time_row("b", "qa-engineer", "25.0")],
         calls=[call_row("a", "qa pack", "129.4")],
         defects=[defect_row("crash", "b")],
@@ -313,7 +325,7 @@ def test_table_has_one_column_per_window_oldest_first_and_one_row_per_target() -
         "| Escaped defects | 0 defects | 0 defects ✓ | **1 defect ✗** |",
         "| QA pack time | ≤ 150 s | 129 s ✓ | - |",
         "| QA engineer time | ≤ 20 min | - | **25.0 min ✗** |",
-        "| Lead's share of cost | trend | - | 75% |",
+        "| Lead's share of cost | trend | - | 80% |",
         "",
         "✓ met, ✗ not met, - no data; trend: no target yet. "
         "Each column is a window of 2 changes of the estimates record, counted from 1, "
@@ -530,7 +542,14 @@ TURNAROUND = only("turnaround", "Turnaround", "%", ">=", 80.0)
 COST = only("cost", "Cost per change", "%", ">=", 90.0)
 QA_PACK = only("qa-pack", "QA pack time", "s", "<=", 150.0)
 QA_ENGINEER = only("qa-engineer", "QA engineer time", "min", "<=", 20.0)
-SHARE = only("lead-share", "Lead's share of cost", "%", None, None)
+SHARE_TEAM = only("lead-share-team", "Lead's share of cost, team changes", "%", None, None)
+SHARE_OTHER = only("lead-share-other", "Lead's share of cost, other changes", "%", None, None)
+
+
+def plan_of(kind: str) -> PlanEstimate:
+    return PlanEstimate(10.0, 23.0, 45, 90, kind)
+
+
 OVERRUNS = only("overruns", "Time-box overruns", "%", "<=", 10.0)
 
 
@@ -644,23 +663,64 @@ def test_the_qa_engineer_line_without_a_run() -> None:
     assert lines_of(QA_ENGINEER, team) == ["- QA engineer time: no QA engineer run"]
 
 
+AGENT_5 = records(runs=[ledger_row("2026-12-03", "code-reviewer", "5", change="chg")])
+
+
 def test_the_lead_share_line_is_the_session_cost_against_session_plus_agents() -> None:
-    team = records(runs=[ledger_row("2026-12-03", "code-reviewer", "5", change="chg")])
-    assert lines_of(SHARE, team, session_cost=10.0) == ["- Lead's share of cost: 67% (trend)"]
+    assert lines_of(SHARE_TEAM, AGENT_5, plan_of("team"), session_cost=10.0) == [
+        "- Lead's share of cost, team changes: 67% (trend)"
+    ]
+    assert lines_of(SHARE_OTHER, AGENT_5, plan_of("other"), session_cost=10.0) == [
+        "- Lead's share of cost, other changes: 67% (trend)"
+    ]
 
 
 def test_the_lead_share_line_with_a_target_judges_it() -> None:
-    team = records(runs=[ledger_row("2026-12-03", "code-reviewer", "5", change="chg")])
-    under = only("lead-share", "Lead's share of cost", "%", "<=", 70.0)
-    over = only("lead-share", "Lead's share of cost", "%", "<=", 60.0)
-    assert lines_of(under, team, session_cost=10.0) == ["- Lead's share of cost: 67%: met (≤ 70%)"]
-    assert lines_of(over, team, session_cost=10.0) == [
-        "- Lead's share of cost: 67%: not met (≤ 60%)"
+    under = only("lead-share-team", "Lead's share of cost, team changes", "%", "<=", 70.0)
+    over = only("lead-share-team", "Lead's share of cost, team changes", "%", "<=", 60.0)
+    assert lines_of(under, AGENT_5, plan_of("team"), session_cost=10.0) == [
+        "- Lead's share of cost, team changes: 67%: met (≤ 70%)"
+    ]
+    assert lines_of(over, AGENT_5, plan_of("team"), session_cost=10.0) == [
+        "- Lead's share of cost, team changes: 67%: not met (≤ 60%)"
     ]
 
 
 def test_the_lead_share_line_without_any_cost() -> None:
-    assert lines_of(SHARE) == ["- Lead's share of cost: no cost recorded"]
+    assert lines_of(SHARE_TEAM, estimate=plan_of("team")) == [
+        "- Lead's share of cost, team changes: no cost recorded"
+    ]
+    assert lines_of(SHARE_OTHER, estimate=plan_of("other")) == [
+        "- Lead's share of cost, other changes: no cost recorded"
+    ]
+
+
+def test_a_team_change_shows_only_the_team_share_line_and_an_other_change_only_the_other() -> None:
+    both = [*SHARE_TEAM, *SHARE_OTHER]
+    assert lines_of(both, AGENT_5, plan_of("team"), session_cost=10.0) == [
+        "- Lead's share of cost, team changes: 67% (trend)"
+    ]
+    assert lines_of(both, AGENT_5, plan_of("other"), session_cost=10.0) == [
+        "- Lead's share of cost, other changes: 67% (trend)"
+    ]
+
+
+NO_KIND = "no kind in the work plan row; set its Kind to team or other"
+
+
+@pytest.mark.parametrize(
+    ("estimate", "says"),
+    [(None, "no estimate"), (ESTIMATE, NO_KIND)],
+    ids=["no estimate", "no kind"],
+)
+def test_the_lead_share_lines_without_a_kind_say_so_for_both(
+    estimate: PlanEstimate | None, says: str
+) -> None:
+    both = [*SHARE_TEAM, *SHARE_OTHER]
+    assert lines_of(both, AGENT_5, estimate, session_cost=10.0) == [
+        f"- Lead's share of cost, team changes: {says}",
+        f"- Lead's share of cost, other changes: {says}",
+    ]
 
 
 def test_the_overruns_line_counts_the_runs_over_their_box() -> None:

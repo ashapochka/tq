@@ -68,7 +68,7 @@ Rituals), or when the user asks.
    reason (ADR-30; `change-lifecycle`, Starting a change), and run the `prompt-auditor` on
    each edited skill's diff before the commit; a tier move needs no audit (ADR-30 rule 4).
    List the L-numbers added or changed in the retro-log entry.
-5. Note the Lead's share of the total cost (the newest column of the KPI table's Lead's share row); if it dominates, look at
+5. Note the Lead's share of cost per kind of change (the newest column of the KPI table's two Lead's share rows, team and other changes); where one is not met, look at
    the Lead's context use (long sessions, re-reads) before tuning agents. List each skill's line count beside the
    last retro's (none at the first) and record the counts in the retro-log entry. In the
    grooming's plan brief (`change-lifecycle`, section 7, step 5; the user is asked there

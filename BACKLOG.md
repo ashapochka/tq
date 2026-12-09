@@ -123,7 +123,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-129 Re-spike and adopt level 2 of the workflow engine when ADR-35's comeback condition holds
 - kind: decision
-- trigger: ADR-35 rule 4 (a): a retro after R-09 shows the lead-share KPI above 50% and the Lead's BUILD calls per maker task group at 6 or fewer (counted as ADR-35 rule 4 says); B-129 then runs the S1 re-spike, and its result (b) decides: skills loaded under `claude -p --agent` places the adoption change, otherwise B-129 is parked again with the Claude Code version tested, until (a) holds at a later retro on a newer Claude Code version
+- trigger: ADR-35 rule 4 (a), as its note of 2026-12-09 reads it: a retro after R-09 shows the Lead's share of cost in other changes (`lead-share-other`) above 40% and the Lead's BUILD calls per maker task group at 6 or fewer (counted as ADR-35 rule 4 says); B-129 then runs the S1 re-spike, and its result (b) decides: skills loaded under `claude -p --agent` places the adoption change, otherwise B-129 is parked again with the Claude Code version tested, until (a) holds at a later retro on a newer Claude Code version
 - estimate: small, $3-6, 15-30 min; the re-spike and an amendment; the adoption change after it (ADR-35 rule 3, points 1 to 4, and RK-35) is estimated when it is placed
 - origin: decide-engine-level-2 (ADR-35), 2026-12-04
 - why: the spike of 2026-12-04 (Claude Code 2.1.336) showed hooks fire under `--agent` but the agent's skills do not load and effort comes from the shell; level 2 would save about 2 Lead calls per maker task group (2 to 4% of the Lead's cost per change); ADR-35 keeps it deferred and records the four conditions an adoption must build

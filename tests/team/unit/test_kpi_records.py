@@ -61,7 +61,8 @@ def test_the_headers_keys_and_units_are_those_of_the_record() -> None:
         "escapes",
         "qa-pack",
         "qa-engineer",
-        "lead-share",
+        "lead-share-team",
+        "lead-share-other",
         "overruns",
     )
     assert kpi_records.UNITS == ("%", "s", "min", "defects")
@@ -76,14 +77,16 @@ def test_read_targets_returns_the_rows_in_order_with_bounds_and_trends(tmp_path:
         "| turnaround | Turnaround | changes in time | % | >= 80 | QS-09 |",
         "| qa-pack | QA pack time | median | s | <= 150 | QS-11 |",
         "| qa-engineer | QA engineer time | longest | min | <= 20.5 | QS-11 |",
-        "| lead-share | Lead's share of cost | share | % | - | none yet |",
+        "| lead-share-team | Lead's share of cost, team | share | % | <= 70 | none yet |",
+        "| lead-share-other | Lead's share of cost, other | share | % | - | none yet |",
         "| escapes | Escaped defects | count | defects | <= 0 | rules |",
     )
     assert kpi_records.read_targets(path) == [
         Target("turnaround", "Turnaround", "%", ">=", 80.0),
         Target("qa-pack", "QA pack time", "s", "<=", 150.0),
         Target("qa-engineer", "QA engineer time", "min", "<=", 20.5),
-        Target("lead-share", "Lead's share of cost", "%", None, None),
+        Target("lead-share-team", "Lead's share of cost, team", "%", "<=", 70.0),
+        Target("lead-share-other", "Lead's share of cost, other", "%", None, None),
         Target("escapes", "Escaped defects", "defects", "<=", 0.0),
     ]
 
@@ -271,6 +274,43 @@ def test_plan_estimate_refuses_a_value_that_is_not_a_range(
         tmp_path, PLAN_HEAD, "|---|---|---|---|---|---|---|---|", plan_row("add-x", cost, minutes)
     )
     message = f"{path}: line {column_line}: '{cell}' is not a range"
+    with pytest.raises(ValueError, match=exactly(message)):
+        kpi_records.plan_estimate(path, "add-x")
+
+
+KIND_HEAD = "| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |"
+KIND_SEP = "|---|---|---|---|---|---|---|---|---|"
+
+
+def kind_row(kind: str) -> str:
+    return f"| 1 | add-x | B-1 | planned | medium | {kind} | 7-14 | 20-45 | text |"
+
+
+@pytest.mark.parametrize(
+    ("cell", "kind"),
+    [
+        ("team", "team"),
+        ("other", "other"),
+        ("-", None),
+        (EN_DASH, None),
+        ("", None),
+    ],
+)
+def test_plan_estimate_reads_the_kind_column(tmp_path: Path, cell: str, kind: str | None) -> None:
+    path = plan_file(tmp_path, KIND_HEAD, KIND_SEP, kind_row(cell))
+    assert kpi_records.plan_estimate(path, "add-x") == PlanEstimate(7.0, 14.0, 20, 45, kind)
+
+
+def test_plan_estimate_without_a_kind_column_gives_no_kind(tmp_path: Path) -> None:
+    path = plan_file(
+        tmp_path, PLAN_HEAD, "|---|---|---|---|---|---|---|---|", plan_row("add-x", "1-2", "3-4")
+    )
+    assert kpi_records.plan_estimate(path, "add-x") == PlanEstimate(1.0, 2.0, 3, 4, None)
+
+
+def test_plan_estimate_refuses_a_kind_that_is_not_team_or_other(tmp_path: Path) -> None:
+    path = plan_file(tmp_path, KIND_HEAD, KIND_SEP, kind_row("both"))
+    message = f"{path}: line 3: 'both' is not team, other or a dash"
     with pytest.raises(ValueError, match=exactly(message)):
         kpi_records.plan_estimate(path, "add-x")
 

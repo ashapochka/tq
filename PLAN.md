@@ -5,12 +5,12 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## At a glance
 
-- **In progress:** none.
-- **Next:** split-lead-share-kpi (wave 13).
+- **In progress:** split-lead-share-kpi (wave 13, light lane).
+- **Next:** settle-guard-prompt-words (wave 13), once split-lead-share-kpi closes.
 - **To do:** 8 changes, $44-90 and 115-230 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 9 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-163, B-166), each until its own condition (see Parked). **Not yet placed:** 1 item (B-171).
-- **Watch:** the Lead's share was 68% at R-10 (64% at R-09; target at most 50% until B-162 splits it: at most 70% for team-improvement changes and at most 40% for the rest, the user's targets at the grooming after R-10). The
+- **Watch:** the Lead's share was 68% at R-10 (64% at R-09; target at most 50% until B-162 split it: at most 70% for team changes and at most 40% for other changes, the user's targets at the grooming after R-10; at split-lead-share-kpi the newest window read 80% and 60%). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
   The full gate's pytest took 31.8 s in check-skill-standard's last gate (rechecked at R-10),
@@ -23,7 +23,7 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - The waves are worked in order, and so are the rows inside a wave. A row is one OpenSpec
   change, and its items are backlog IDs whose triggers name that change.
 - Status: `next`, `planned`, `in progress (<date>)` or `done (<date>, <archive commit>)`.
-- Every row not done carries an estimate (L-39) of size, cost and time. Cost and time are
+- Every row not done carries an estimate (L-39) of size, cost and time. It also carries its kind, `team` or `other`, as the KPI record defines it (`docs/team/kpis.md`, How each is measured); the Lead sets it with the estimate. Cost and time are
   ranges for G1 to G2, made as `.claude/skills/effort-estimation/SKILL.md` says. Actuals
   are in `docs/team/estimates.md`.
 - At CLOSE, the change is marked done, the next row set `next`, and each new backlog item
@@ -40,32 +40,32 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 The order was approved at the grooming of 2026-12-08: product before harness; the interviews early because every question gets easier to read; the older rows' estimates revised by calibrate-estimates' correction (x0.66, x0.50).
 
-| # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
-|---|---|---|---|---|---|---|---|
-| 57 | close-spec-review-findings-4 | B-169 | done (2026-12-09, 796ea01) | medium | 7-12 | 10-25 | Scenarios for the 9 findings of the whole-spec review of 2026-12-08, for behavior that already works |
-| 58 | improve-user-interviews | B-164 | done (2026-12-09, 6299365) | small | 5-10 | 5-15 | Questions to the user brief them in, give an example per option, ask follow-ups, and put key text in the labels |
-| 59 | split-lead-share-kpi | B-162 | next | small | 4-8 | 15-30 | The Lead's-share KPI measured per kind of change: at most 70% for team-improvement changes, at most 40% for product and other changes |
-| 60 | settle-guard-prompt-words | B-159 | planned | small | 2-4 | 10-20 | The phase guard reads only the user's own words and counts only the Lead's calls |
-| 61 | write-qa-log-heading | B-160 | planned | small | 2-4 | 10-20 | The workflow writes the QA run log's heading, so it cannot break the run-log check |
+| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|---|
+| 57 | close-spec-review-findings-4 | B-169 | done (2026-12-09, 796ea01) | medium | other | 7-12 | 10-25 | Scenarios for the 9 findings of the whole-spec review of 2026-12-08, for behavior that already works |
+| 58 | improve-user-interviews | B-164 | done (2026-12-09, 6299365) | small | team | 5-10 | 5-15 | Questions to the user brief them in, give an example per option, ask follow-ups, and put key text in the labels |
+| 59 | split-lead-share-kpi | B-162 | in progress (2026-12-09) | small | other | 4-8 | 15-30 | The Lead's-share KPI measured per kind of change: at most 70% for team changes (mostly the Lead's lane), at most 40% for other changes |
+| 60 | settle-guard-prompt-words | B-159 | planned | small | team | 2-4 | 10-20 | The phase guard reads only the user's own words and counts only the Lead's calls |
+| 61 | write-qa-log-heading | B-160 | planned | small | other | 2-4 | 10-20 | The workflow writes the QA run log's heading, so it cannot break the run-log check |
 
 ## Wave 14: the QA clock and the performance review
 
 The order was approved at the grooming of 2026-12-08: product before harness; the interviews early because every question gets easier to read; the older rows' estimates revised by calibrate-estimates' correction (x0.66, x0.50).
 
-| # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
-|---|---|---|---|---|---|---|---|
-| 62 | qa-exact-clock | B-134 | planned | small | 3-5 | 10-20 | The QA runner sets the clock to an exact instant, so QA can pin the product's time-of-day rules |
-| 63 | add-performance-review | B-156 | planned | large | 17-33 | 45-90 | A performance reviewer agent reviews every agent, the Lead and every skill about every 10 changes, with each agent's self-evaluation, tied to the KPIs |
+| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|---|
+| 62 | qa-exact-clock | B-134 | planned | small | other | 3-5 | 10-20 | The QA runner sets the clock to an exact instant, so QA can pin the product's time-of-day rules |
+| 63 | add-performance-review | B-156 | planned | large | team | 17-33 | 45-90 | A performance reviewer agent reviews every agent, the Lead and every skill about every 10 changes, with each agent's self-evaluation, tied to the KPIs |
 
 ## Wave 15: spec moves, the debugging method and the test review
 
 The order was approved at the grooming of 2026-12-08: product before harness; the interviews early because every question gets easier to read; the older rows' estimates revised by calibrate-estimates' correction (x0.66, x0.50).
 
-| # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
-|---|---|---|---|---|---|---|---|
-| 64 | regroup-spec-requirements | B-170, B-132 | planned | small | 4-9 | 10-20 | Each moved requirement gets one home |
-| 65 | add-root-cause-method | B-167 | planned | small | 5-10 | 5-10 | `tdd-red-green` gets a short method for finding a defect's cause; `exploratory-testing` shrinks repros by halves |
-| 66 | review-test-parametrization | B-165 | planned | medium | 7-17 | 10-20 | A review of the tests for data-driven parametrization, with a proposal |
+| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|---|
+| 64 | regroup-spec-requirements | B-170, B-132 | planned | small | other | 4-9 | 10-20 | Each moved requirement gets one home |
+| 65 | add-root-cause-method | B-167 | planned | small | team | 5-10 | 5-10 | `tdd-red-green` gets a short method for finding a defect's cause; `exploratory-testing` shrinks repros by halves |
+| 66 | review-test-parametrization | B-165 | planned | medium | other | 7-17 | 10-20 | A review of the tests for data-driven parametrization, with a proposal |
 
 ## Parked
 
@@ -74,7 +74,7 @@ The order was approved at the grooming of 2026-12-08: product before harness; th
 | B-115 | Answer the team from the phone: replies to a notice reach the Lead | the user asks |
 | B-116 | Switch the phone notices to Pushover if Telegram proves unreliable | a Telegram notice is seen late, silent or held back (the user at the grooming after R-08: the notices reach them) |
 | B-120 | One watchdog per session: the notifier acts only on its own session's watchdog | before the user runs two team sessions at once (no sessions overlapped in R-08's window) |
-| B-129 | Re-spike and adopt level 2 of the workflow engine (ADR-35) | a retro after R-09 shows the lead share above 50% with 6 or fewer BUILD calls per maker task group (ADR-35 rule 4 a); then it runs the re-spike. Kept parked at the grooming after R-10 (the count was 6.0 pooled, median 8 per change); the count now runs from the red check to the first full gate, since ADR-35 rule 4's `review diff` marker falls at PROPOSE |
+| B-129 | Re-spike and adopt level 2 of the workflow engine (ADR-35) | a retro after R-09 shows the Lead's share in other changes above 40% with 6 or fewer BUILD calls per maker task group (ADR-35 rule 4 a); then it runs the re-spike. Kept parked at the grooming after R-10 (the count was 6.0 pooled, median 8 per change); the count now runs from the red check to the first full gate, since ADR-35 rule 4's `review diff` marker falls at PROPOSE |
 | B-142 | Run the gates on GitHub Actions | the user asks, or the first outside pull request arrives |
 | B-157 | Decide which checks travel with the core | an adopting project's first gate run, or a second project adopts the core |
 | B-158 | Prune target files an earlier copy left | a re-copy leaves a removed core file behind in a target project |

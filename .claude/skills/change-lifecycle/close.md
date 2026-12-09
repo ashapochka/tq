@@ -24,7 +24,10 @@ a further request:
    from the hash you give it; the defect log's and the risk register's `commits` lines
    stay with you (outside its lane).
 3. Harvest with the agent costs script (profile: Scripts), and have the `drafter` append
-   the change's row to the estimates record (map: estimates record).
+   the change's row to the estimates record (map: estimates record), with its Kind: read
+   it from the change's plan row before step 5 moves a finished wave to the Done table
+   (which has no Kind column), or, for a change without a plan row (a fast-lane fix), set
+   it by `effort-estimation`'s rule, and give it in the drafter's brief.
 4. Record in the lessons record every workflow correction the user gave during this change
    that is not there yet (ADR-20), with its rule placed as Starting a change says (ADR-30).
    Audit each skill this edits as Starting a change says (ADR-30 rule 4).

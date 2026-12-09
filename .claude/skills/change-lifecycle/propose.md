@@ -61,7 +61,8 @@ which hold here too.
    (L-44). One test-engineer run may serve several groups.
 4. Estimate the change with `effort-estimation` and rate its risks with
    `risk-assessment`: put both in the design (`## Estimate`, `## Risks`), write the
-   estimate into the change's row of the work plan (L-39), and add each risk that
+   estimate and the change's kind (`team` or `other`, `effort-estimation`) into the
+   change's row of the work plan (L-39), and add each risk that
    outlives the change to the risk register (map: risk register).
 5. Run `/spec-review <change-name>` if there are delta specs; for a product change
    (step 2), start the `subject-matter-expert` in mode `spec` with the delta specs' paths beside it. Triage

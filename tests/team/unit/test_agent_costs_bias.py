@@ -8,11 +8,11 @@ import agent_costs as script
 import agent_kpis
 
 TABLE_HEAD = (
-    "| Change | Archived | Size | Groups | Files | Estimate USD | Actual USD "
+    "| Change | Archived | Size | Kind | Groups | Files | Estimate USD | Actual USD "
     "| Estimate min | Actual min |\n"
-    "|---|---|---|---|---|---|---|---|---|\n"
+    "|---|---|---|---|---|---|---|---|---|---|\n"
 )
-ROW = "| 2026-12-01-a | 2026-12-01 | small | 1 | 2 | 8-12 | 5.0 | 40-60 | 50 |\n"
+ROW = "| 2026-12-01-a | 2026-12-01 | small | team | 1 | 2 | 8-12 | 5.0 | 40-60 | 50 |\n"
 TABLE_LINES = [
     "| Changes | Cost below | Cost inside | Cost above | Cost ratio "
     "| Time below | Time inside | Time above | Time ratio |",
