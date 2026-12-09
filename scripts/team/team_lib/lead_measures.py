@@ -7,6 +7,7 @@ object or has no readable ISO timestamp is skipped, and an unreadable file has n
 The definitions are those of the design of ``delegate-lead-drafting`` (D6); reading one
 line and following background work are in ``lead_work``. The phase table's markers come
 from the profile's command kinds (``kinds``), passed in as rules; see ``lead_phases``.
+``change_cost`` gives one change's part of a session's cost, for ``kpis``.
 """
 
 import json
@@ -15,7 +16,7 @@ from datetime import datetime
 from pathlib import Path
 
 from team_lib.kinds import Rules
-from team_lib.lead_phases import PhaseState, format_phase_table, merge, phase_rows
+from team_lib.lead_phases import PhaseState, change_total, format_phase_table, merge, phase_rows
 from team_lib.lead_work import (
     Background,
     Line,
@@ -168,6 +169,15 @@ def format_table(rows: list[SessionMeasures]) -> str:
         f"{sum(r.stale_timers for r in rows)} stale timers"
     )
     return "\n".join(out)
+
+
+def change_cost(
+    project: Path, session: str, change: str, prices: dict[str, ModelPrice], rules: Rules
+) -> tuple[float, int] | None:
+    """Return one change's cost in a session and its unpriced rows; None without a transcript."""
+    lines = read_lines(project / f"{session}.jsonl")
+    rows = phase_rows(lines, prices, rules, PhaseState())
+    return change_total(rows, change) if lines else None
 
 
 def print_report(

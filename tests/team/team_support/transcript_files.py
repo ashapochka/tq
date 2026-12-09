@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 
 from team_lib import transcripts
+from team_support.lead_lines import use
 
 REPO = Path("/work/my_repo")
 PRICES = {
@@ -126,6 +127,17 @@ def with_block(msg_id: str, block: object) -> dict[str, object]:
     record = response(msg_id, out=1)
     record["message"]["content"] = [block]
     return record
+
+
+def priced_call(
+    msg_id: str, description: str, tokens: int, model: str = "big"
+) -> dict[str, object]:
+    """One priced Lead response holding one Agent call described as ``description``."""
+    line = response(msg_id, model, inp=tokens)
+    message = line["message"]
+    assert isinstance(message, dict)
+    message["content"] = [use(f"c-{msg_id}", "Agent", description=description, prompt="x")]
+    return line
 
 
 def stamp(day: str, clock: str) -> str:

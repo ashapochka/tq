@@ -308,6 +308,19 @@ def test_merge_orders_the_phases_by_the_lifecycle() -> None:
     assert [row.phase for row in lead_phases.merge(rows)] == ["BUILD", "CLOSE"]
 
 
+def test_change_total_sums_only_the_named_change_and_counts_the_unpriced_rows() -> None:
+    rows = [
+        PhaseRow("a", "BUILD", 2, 1.5),
+        PhaseRow("b", "BUILD", 1, 9.0),
+        PhaseRow("a", "G2", 3, None),
+        PhaseRow("a", "CLOSE", 1, 2.0),
+        PhaseRow("b", "G2", 1, None),
+    ]
+    assert lead_phases.change_total(rows, "a") == (3.5, 1)
+    assert lead_phases.change_total(rows, "b") == (9.0, 1)
+    assert lead_phases.change_total(rows, "c") == (0.0, 0)
+
+
 def test_the_total_line_counts_the_rows_without_a_price() -> None:
     one = lead_phases.format_phase_table(
         [PhaseRow("a", "BUILD", 2, 4.0), PhaseRow("a", "G2", 3, None)]

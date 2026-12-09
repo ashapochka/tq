@@ -66,9 +66,7 @@ def _turnaround(c: _Change) -> str:
 
 def _cost_line(c: _Change) -> str:
     total = c.agents_cost + c.session_cost
-    line = (
-        f"{c.title}${total:.2f} (agents ${c.agents_cost:.2f}, Lead session ${c.session_cost:.2f}), "
-    )
+    line = f"{c.title}${total:.2f} (agents ${c.agents_cost:.2f}, Lead ${c.session_cost:.2f}), "
     if c.estimate is None:
         return f"{line}no estimate"
     estimate = f"${c.estimate.cost_low:g}-{c.estimate.cost_high:g}"

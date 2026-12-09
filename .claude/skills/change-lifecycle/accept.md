@@ -53,8 +53,9 @@ proposed is listed here as its RK draft, and every proposed change to an existin
 <the `report` task (profile: Scripts, workflow tasks) with the change name, `<base>` and
 `--g1 <the G1 time>` (left out in the fast lane, which has no G1, or when the time was lost
 with an earlier session: the KPIs then take the change's first test-engineer run as G1) runs, in one call, the agent costs script's `harvest`, `report --change
-<change-name>`, `report --run` for this session (the Lead: a session total, not a per-change
-figure; the newest session transcript unless `--session` names one), `kpis` for the change and
+<change-name>`, `report --run` for this session (the Lead's whole session; the newest session
+transcript unless `--session` names one), `kpis` for the change (its `Lead:` line gives the
+change's own part of the session, which its cost and Lead-share lines use) and
 `work --change <change-name>`: show its tables, then its `change KPIs` lines as printed (the
 targets are in the KPI record (map: KPI record)); a KPI not met gets one line with its cause>
 <from `work --change`: each agent's runs, tasks, findings and files per backlog item;

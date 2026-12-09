@@ -21,8 +21,11 @@ for the analytics notebook, and rewrites ``defects.csv`` whole from the defect l
 It reads the profile too: its Scripts lines name the scripts whose Lead calls get a kind.
 
 ``kpis`` prints the KPI lines of one change for the acceptance report (targets in ``kpis.md``,
-estimate in the work plan, map: work plan). G1 and G2 are ISO 8601 times with a zone; G1
-defaults to the change's first test engineer start, G2 to now.
+estimate in the work plan, map: work plan). The Lead's cost is the change's part of the
+session (its calls named by ``[change]`` prefixes and notice titles, as ``measures --session``
+splits them: the session read alone, its calls before the first named change count to no
+change), the whole session when its transcript is gone. G1 and G2 are ISO 8601 times with a
+zone; G1 defaults to the change's first test engineer start, G2 to now.
 
 ``bias`` prints, per window of 8 changes, how the actual cost and time fall against the
 estimate ranges of the estimates record, and the correction factors the retro sets.

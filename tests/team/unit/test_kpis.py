@@ -585,28 +585,28 @@ def agent_costs() -> Records:
 
 def test_the_cost_line_adds_the_session_cost_to_the_changes_agents() -> None:
     assert lines_of(COST, agent_costs(), session_cost=12.3) == [
-        "- Cost per change: $18.40 (agents $6.10, Lead session $12.30), estimate $10-23: met"
+        "- Cost per change: $18.40 (agents $6.10, Lead $12.30), estimate $10-23: met"
     ]
 
 
 def test_the_cost_line_is_not_met_above_the_upper_bound_and_met_at_it() -> None:
     over = lines_of(COST, agent_costs(), session_cost=20.0)
     assert over == [
-        "- Cost per change: $26.10 (agents $6.10, Lead session $20.00), estimate $10-23: not met"
+        "- Cost per change: $26.10 (agents $6.10, Lead $20.00), estimate $10-23: not met"
     ]
     team = records(runs=[ledger_row("2026-12-03", "code-reviewer", "10", change="chg")])
     assert lines_of(COST, team, session_cost=13.0) == [
-        "- Cost per change: $23.00 (agents $10.00, Lead session $13.00), estimate $10-23: met"
+        "- Cost per change: $23.00 (agents $10.00, Lead $13.00), estimate $10-23: met"
     ]
 
 
 def test_the_cost_line_shows_the_estimate_bounds_with_g_and_can_lack_an_estimate() -> None:
     estimate = PlanEstimate(7.5, 14.0, 1, 2)
     assert lines_of(COST, agent_costs(), estimate=estimate, session_cost=1.0) == [
-        "- Cost per change: $7.10 (agents $6.10, Lead session $1.00), estimate $7.5-14: met"
+        "- Cost per change: $7.10 (agents $6.10, Lead $1.00), estimate $7.5-14: met"
     ]
     assert lines_of(COST, agent_costs(), estimate=None, session_cost=12.3) == [
-        "- Cost per change: $18.40 (agents $6.10, Lead session $12.30), no estimate"
+        "- Cost per change: $18.40 (agents $6.10, Lead $12.30), no estimate"
     ]
 
 

@@ -156,6 +156,12 @@ def merge(rows: list[PhaseRow]) -> list[PhaseRow]:
     return _ordered(totals)
 
 
+def change_total(rows: list[PhaseRow], change: str) -> tuple[float, int]:
+    """Return the cost of the rows of one change and how many of them have no price (counted 0)."""
+    own = [row for row in rows if row.change == change]
+    return sum(row.cost or 0.0 for row in own), sum(1 for row in own if row.cost is None)
+
+
 def format_phase_table(rows: list[PhaseRow]) -> str:
     """Return the markdown table of the phase rows and its total line."""
     total = sum(row.cost for row in rows if row.cost is not None)

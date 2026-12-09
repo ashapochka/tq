@@ -2,8 +2,9 @@
 
 One row per change archived under the lifecycle: the estimate made at PROPOSE and the
 actuals from its acceptance report, as the `effort-estimation` skill describes. Costs are
-USD list-price equivalents: the change's agents plus the Lead's session (or the part of
-it the report gave to the change). Minutes are from G1 approval to the acceptance report
+USD list-price equivalents: the change's agents plus its part of the Lead's session, the
+cost line of `kpis` at G2 (the whole session for rows before charge-own-session-share,
+B-177, and for a change whose session transcript was gone). Minutes are from G1 approval to the acceptance report
 (for a fast-lane fix, which has no G1, from the first test-engineer run).
 Rows follow the order the changes were archived. Groups count the task groups, leaving
 out a final group that holds only checks; files count the paths the change's commits changed or added

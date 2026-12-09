@@ -69,8 +69,8 @@ Reply with the numbers (1, or 1,3,4), or "go" for <default number>. Several run 
 
 ## 1. INTAKE and PROPOSE
 
-1. Restate the intent in one sentence. The change is the one the user named, or picked at
-   Choosing what to start; set its row in the work plan (map: work plan) `in progress`,
+1. Restate the intent in one sentence, having named the change before this step's reads
+   (`SKILL.md`, Starting a change, Notices: the watchdog's description). The change is the one the user named, or picked at Choosing what to start; set its row in the work plan (map: work plan) `in progress`,
    and another row marked `next` or `in progress` back to `planned` (its change folder
    stays as it is; CLOSE sets its row `next` again, as the first row not done), since the plan holds one row
    `next` or `in progress` (CLOSE sets the next one). When a row whose change folder exists

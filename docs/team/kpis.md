@@ -49,7 +49,7 @@ the acceptance reports before placing a fix.
 - **Turnaround** and **Cost per change**: the estimates record's Actual and Estimate
   columns. A change without an estimate (before add-architecture-method-skills, or a
   fast-lane fix) is left out. At G2 the change's estimate is its work plan row, and its
-  cost is its agents plus the whole Lead session.
+  cost is its agents plus its own part of the Lead session (`kpis`' `Lead:` line).
 - **Escaped defects**: the defect log's `escaped` field (from D-14 on; set by the Lead at
   triage), copied into the defects record (map: defects record) by the harvest. A window's
   count grows when a later QA run or the user finds a defect one of its changes let through.
@@ -73,10 +73,14 @@ the acceptance reports before placing a fix.
   The Lead sets the kind with the estimate in the work plan's row (for a change without a
   row, such as a fast-lane fix, at CLOSE), and CLOSE copies it into the estimates
   record's Kind column. A change's Lead part is its actual cost less its agents' cost in
-  the cost ledger, so a Lead session's work on other things counts toward the change the
-  report gave it to, and agent runs tagged with the change after G2 (the CLOSE drafter)
-  count toward its agents though its actual cost was fixed at G2, so the share reads
-  slightly low. A window takes only its changes of the KPI's kind that have an actual
+  the cost ledger. Since charge-own-session-share (B-177), G2 charges a change only its own
+  part of its session, split as `measures --session` splits that session: the calls from
+  the first one that names the change (a `[name]` prefix or a notice title) to the next one
+  that names another. The Lead's calls before the change is first named count to no change,
+  so actuals from B-177 on read lower than earlier ones, even for one-change sessions. The
+  Lead's work between two changes counts to the earlier one, which raises that change's
+  share. Agent runs tagged with the change after G2 (the CLOSE drafter) count toward its
+  agents though its actual cost was fixed at G2, so the share reads slightly low. A window takes only its changes of the KPI's kind that have an actual
   cost; a window without one shows `-`. At G2 the report shows only the line of the
   change's kind (from its plan row), and says so when the change has no plan row or its
   row has no kind.

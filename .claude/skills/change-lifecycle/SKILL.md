@@ -149,7 +149,14 @@ name the unpushed commits in the closing notice and leave the push to the user.
   make; any task that starts an agent, a gate run or a QA pass, or that you expect to take
   more than about 5 minutes), start the watchdog (profile: Scripts) as a background
   command before the first step, and end that work with a notice whether it finished,
-  waits at a gate or is blocked. A project whose profile gives `channel: none` under
+  waits at a gate or is blocked. Give the watchdog's start the description
+  `[<change-name>] watchdog` (`[adhoc] watchdog` outside a change); when one already runs
+  (a picked run's later change, or rituals right after a CLOSE), make the first call of
+  that change, or of the work outside a change, a Bash call with that prefix (`[adhoc]`
+  for the rituals). The cost split charges each Lead call to the change last named (a `[name]`
+  prefix of an Agent or Bash call, or a notice title); Read, Grep and Edit calls name
+  none, so the calls before the naming count to no change, or in a picked run to the
+  change before (B-177). A project whose profile gives `channel: none` under
   Notices skips the watchdog and the notices, and G2 says so. A notifier that is not set
   up, or a notice that fails, is reported in one line and the work goes on; list each
   failed notice in G2 under Findings as a minor process finding, and add there one line:

@@ -85,7 +85,10 @@ Note the clock time when the user approves at G1 and when the acceptance report 
 
 ## Compare at acceptance
 
-- Actual cost: the change's agent cost plus the Lead's session total.
+- Actual cost: the change's agent cost plus the Lead's part of the session, the cost line
+  of `kpis` (its `Lead:` line says whether it is the change's part or, with the
+  session's transcript gone, the whole session, and how many of the change's phase rows
+  held an unpriced response and were counted as $0).
 - Actual time: the minutes from approval to the acceptance report.
 - Say whether each actual fell inside its range, and name the driver that best explains
   a miss.
@@ -97,5 +100,9 @@ Note the clock time when the user approves at G1 and when the acceptance report 
 
 ## Limits
 
-An estimate from a few changes is a range, not a promise. A Lead session that also did
-other work overstates the change's cost; say so at G2.
+An estimate from a few changes is a range, not a promise. In a Lead session that ran
+several changes, a call counts to the change its `[change]` prefix or notice title last
+named, so the Lead's work between two changes counts to the earlier one and its calls
+before the change is first named count to no change; when `kpis`
+charged the whole session, or counted phase rows as $0 for want of a price (its `Lead:`
+line), say so at G2.

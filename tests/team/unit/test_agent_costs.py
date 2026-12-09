@@ -26,6 +26,7 @@ from team_support.transcript_files import (
     add_workflow_agent,
     bash_call,
     call_result,
+    priced_call,
     prices_file,
     project,
     response,
@@ -1593,7 +1594,10 @@ def call_record(call_id: str, kind: str, seconds: str) -> dict[str, str]:
     }
 
 
-def kpis_home(tmp_path: Path, plan: str = PLAN_MD) -> list[str]:
+LONG_SESSION = "0a1b2c3d-4e5f-6789-abcd-ef0123456789"
+
+
+def kpis_home(tmp_path: Path, plan: str = PLAN_MD, session: str = "sess") -> list[str]:
     """Write the records of change chg and return the kpis options naming them."""
     (tmp_path / "kpis.md").write_text(KPIS_MD, encoding="utf-8")
     (tmp_path / "PLAN.md").write_text(plan, encoding="utf-8")
@@ -1602,7 +1606,7 @@ def kpis_home(tmp_path: Path, plan: str = PLAN_MD) -> list[str]:
         [
             row("a1", model="m1", cost="4.00", agent="code-reviewer", change="chg"),
             row("a2", model="m2", cost="2.10", agent="software-engineer", change="chg"),
-            row("sess", model="m3", cost="12.30", agent="lead", change="session"),
+            row(session, model="m3", cost="12.30", agent="lead", change="session"),
             row("a9", model="m4", cost="99.00", agent="code-reviewer", change="other"),
         ],
     )
@@ -1621,12 +1625,69 @@ def kpis_home(tmp_path: Path, plan: str = PLAN_MD) -> list[str]:
     csvfile.write_rows(tmp_path / "lead-calls.csv", times.LEAD_CALLS_HEADER, calls)
     (tmp_path / "defects.csv").write_text("id,severity,status,escaped\n", encoding="utf-8")
     return [
-        "--change", "chg", "--run", "sess",
+        "--change", "chg", "--run", session,
         "--kpis", str(tmp_path / "kpis.md"), "--plan", str(tmp_path / "PLAN.md"),
         "--defects", str(tmp_path / "defects.csv"), "--ledger", str(tmp_path / "runs.csv"),
         "--agent-times", str(tmp_path / "agent-times.csv"),
         "--lead-calls", str(tmp_path / "lead-calls.csv"),
+        "--repo", str(REPO), "--home", str(tmp_path / "home"),
+        "--prices", str(prices_file(tmp_path)), *profile_option(tmp_path),
     ]  # fmt: skip
+
+
+def test_kpis_charges_the_change_its_own_part_of_the_session(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = kpis_home(tmp_path, session=LONG_SESSION)
+    lines = [
+        priced_call("m1", "[chg] explore", 1_000_000),
+        priced_call("m2", "[other] explore", 3_000_000),
+    ]
+    add_session(tmp_path / "home", LONG_SESSION, lines)
+    assert script.main(["kpis", *args, "--g1", "2026-12-03T10:00Z"]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert out[0].startswith("KPIs of chg (targets: ")
+    assert out[1] == "Lead: $4.00, this change's part of session 0a1b2c3d ($12.30 in all)"
+    assert "- Cost per change: $10.10 (agents $6.10, Lead $4.00), estimate $10-23: met" in out
+
+
+def test_kpis_names_the_phase_rows_counted_as_zero_for_an_unpriced_response(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = kpis_home(tmp_path, session=LONG_SESSION)
+    lines = [
+        priced_call("m1", "[chg] explore", 1_000_000, model="mystery"),
+        priced_call("m2", "[other] explore", 3_000_000),
+    ]
+    add_session(tmp_path / "home", LONG_SESSION, lines)
+    assert script.main(["kpis", *args, "--g1", "2026-12-03T10:00Z"]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert out[1] == (
+        "Lead: $0.00, this change's part of session 0a1b2c3d ($12.30 in all); "
+        "1 phase row with an unpriced response counted as $0"
+    )
+
+
+def test_kpis_without_a_transcript_charges_the_whole_session(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = kpis_home(tmp_path, session=LONG_SESSION)
+    assert script.main(["kpis", *args, "--g1", "2026-12-03T10:00Z"]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert out[1] == "Lead: $12.30, the whole session 0a1b2c3d (its transcript was not found)"
+    assert "- Cost per change: $18.40 (agents $6.10, Lead $12.30), estimate $10-23: met" in out
+
+
+@pytest.mark.parametrize("option", ["--prices", "--profile"], ids=["prices", "profile"])
+def test_kpis_with_unreadable_prices_exits_with_3(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], option: str
+) -> None:
+    args = kpis_home(tmp_path)
+    args[args.index(option) + 1] = str(tmp_path / "gone" / "missing")
+    assert script.main(["kpis", *args, "--g1", "2026-12-03T10:00Z"]) == 3
+    out = capsys.readouterr().out
+    assert out.startswith("cannot read the records for the KPIs: ")
+    assert "KPIs of" not in out
 
 
 @pytest.mark.parametrize(
@@ -1639,8 +1700,9 @@ def test_kpis_prints_the_kpi_lines_of_the_change(
     assert script.main(["kpis", *args, "--g1", g1, "--g2", "2026-12-03T11:02Z"]) == 0
     assert capsys.readouterr().out.splitlines() == [
         f"KPIs of chg (targets: {tmp_path / 'kpis.md'})",
+        "Lead: $12.30, the whole session sess (its transcript was not found)",
         "- Turnaround: 62 min from G1, estimate 45-90: met",
-        "- Cost per change: $18.40 (agents $6.10, Lead session $12.30), estimate $10-23: met",
+        "- Cost per change: $18.40 (agents $6.10, Lead $12.30), estimate $10-23: met",
         "- Escaped defects: counted at retros, once found",
         "- QA pack time: 129 s, the median of 2 qa-end passes: met (≤ 150 s)",
         "- QA engineer time: 8.2 min, the longest of 1 run: met (≤ 20 min)",
@@ -1774,7 +1836,7 @@ def test_kpis_of_a_change_without_a_plan_row_says_no_estimate(
     )
     lines = capsys.readouterr().out.splitlines()
     assert "- Turnaround: 62 min from G1, no estimate" in lines
-    assert any(line.endswith("Lead session $12.30), no estimate") for line in lines)
+    assert any(line.endswith("Lead $12.30), no estimate") for line in lines)
 
 
 @pytest.mark.parametrize("missing", ["--change", "--run"])

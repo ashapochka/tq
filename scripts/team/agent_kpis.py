@@ -81,11 +81,30 @@ def kpis_action(args: argparse.Namespace) -> int:
         estimate = kpi_records.plan_estimate(args.plan, args.change)
         records = _read_records(args)
         minutes = _minutes(args, records)
+        prices = pricing.load_prices(args.prices)
+        rules = read_rules(args.profile, caller="kpis")
     except (OSError, ValueError) as error:
         print(f"cannot read the records for the KPIs: {error}")
         return 3
-    session = sum(kpis.cost(row) for row in ledger.select(records.runs, None, None, args.run))
+    whole = sum(kpis.cost(row) for row in ledger.select(records.runs, None, None, args.run))
+    project = transcripts.project_dir(args.repo, args.home)
+    own = lead_measures.change_cost(project, args.run, args.change, prices, rules)
     print(f"KPIs of {args.change} (targets: {_shown(args.kpis)})")
+    if own is None:
+        print(
+            f"Lead: ${whole:.2f}, the whole session {args.run[:8]} (its transcript was not found)"
+        )
+        session = whole
+    else:
+        session, unpriced = own
+        note = ""
+        if unpriced:
+            rows = "1 phase row" if unpriced == 1 else f"{unpriced} phase rows"
+            note = f"; {rows} with an unpriced response counted as $0"
+        print(
+            f"Lead: ${session:.2f}, this change's part of session {args.run[:8]} "
+            f"(${whole:.2f} in all){note}"
+        )
     lines = kpis.change_lines(records, args.change, targets, boxes, estimate, minutes, session)
     print("\n".join(lines))
     return 0
