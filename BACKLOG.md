@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-177 Charge each change only its own part of a shared Lead session
-- kind: tooling
-- trigger: the change charge-own-session-share (wave 14 of the grooming plan of 2026-12-09), or before the first picked run of several changes (L-73), whichever comes first
-- estimate: small, $3-6, 10-20 min; the change's actual Lead cost and its Lead's share taken from `measures`' per-phase rows of that change (its PROPOSE to CLOSE) instead of the whole session, where `report --run` and the estimates record and the KPIs read it; comparables print-retro-figures and split-lead-share-kpi
-- origin: retro R-11, 2026-12-09
-- why: wave 12's four changes ran in one Lead session (f5ebfe23, $18.09) and each change's actual took the whole session: offload-verify-checks $11.33, tune-team-skills $15.18, research-debugging-skill $18.09 against estimates of $4-9, with Lead shares of 87-92%; the newest window's cost KPI fell to 38% and the team Lead-share KPI to 83% largely from this; a picked run of several changes (L-73) runs them all in one session, so every run would repeat it
-- added: 2026-12-09
-
 ### B-179 Assert the whole guard decision in the guard tests and add the data-driven test rule
 - kind: tooling
 - trigger: the change tidy-guard-tests (wave 15 of the grooming plan of 2026-12-09)
@@ -241,7 +233,26 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the user asked to "regularly compute standard code metrics (LOC, complexity, number of files, % of coverage, etc.) using standard code analysis/metric computation tools", so growth and complexity show as trends rather than one-off reads
 - added: 2026-12-09
 
+### B-187 `kpis`: say when a session never names the change, and test the plural unpriced suffix
+- kind: tooling
+- trigger: the next grooming places it (left by charge-own-session-share, 2026-12-09)
+- estimate: small, $2-4, 10-20 min; `kpis` adds a hint to its `Lead:` line when the session's transcript holds no row of the change (a misspelled name, or a resumed G2 session that never names it), now a silent `$0.00`; one test of the `<n> phase rows with an unpriced response` wording (two unpriced phases of one change need G1 or red-check markers in the fixture); comparables this fix's own rounds
+- origin: charge-own-session-share's audits (prompt-auditor, seen in passing; devops-engineer, a gap in another lane)
+- why: the naming rule (`change-lifecycle`, Starting a change, Notices) makes a session that never names its change rare, but when it happens the change's actual cost reads $0 with no warning; and a mutation of the plural wording survives
+- added: 2026-12-09
+
 ## Done
+
+### B-177 Charge each change only its own part of a shared Lead session
+- kind: tooling
+- trigger: the change charge-own-session-share (wave 14 of the grooming plan of 2026-12-09), or before the first picked run of several changes (L-73), whichever comes first
+- estimate: small, $3-6, 10-20 min; the change's actual Lead cost and its Lead's share taken from `measures`' per-phase rows of that change (its PROPOSE to CLOSE) instead of the whole session, where `report --run` and the estimates record and the KPIs read it; comparables print-retro-figures and split-lead-share-kpi
+- origin: retro R-11, 2026-12-09
+- why: wave 12's four changes ran in one Lead session (f5ebfe23, $18.09) and each change's actual took the whole session: offload-verify-checks $11.33, tune-team-skills $15.18, research-debugging-skill $18.09 against estimates of $4-9, with Lead shares of 87-92%; the newest window's cost KPI fell to 38% and the team Lead-share KPI to 83% largely from this; a picked run of several changes (L-73) runs them all in one session, so every run would repeat it
+- added: 2026-12-09
+- closed: dropped: done in the light lane as charge-own-session-share, not through an OpenSpec change; its fix is the commit below (`kpis` charges a change its own part of the session, from its rows of the per-phase split, and says so on a `Lead:` line; the whole session when the transcript is gone; the Lead names the change with the watchdog's description)
+- commits: 2cf7f36c2f3654c83b1ac1c688ec5084edac8f0f
+- date: 2026-12-09
 
 ### B-165 Review the tests for parametrization: fewer tests to maintain through data-driven tests
 - kind: tooling
