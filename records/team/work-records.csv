@@ -1040,3 +1040,10 @@ af1939a4f72ea0cbe,2026-12-08,split-change-lifecycle,test-engineer,B-146,3.1,,tes
 af4b8872a20f86f73,2026-12-08,adhoc,spec-reviewer,,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor,,yes
 af9f5cdf450370ebc,2026-12-08,check-skill-standard,qa-engineer,B-147,,,qa/LOG.md,yes
 afc825090086cad5e,2026-12-08,calibrate-estimates,qa-engineer,B-148,,,qa/LOG.md,yes
+a0ce5b86d8756d956,2026-12-09,close-spec-review-findings-4,drafter,B-169,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
+a3812e90a7b940cf0,2026-12-09,improve-user-interviews,drafter,B-164,,,openspec/changes/improve-user-interviews/acceptance.md,yes
+aa825ba587085aea3,2026-12-09,improve-user-interviews,drafter,B-164,,,,yes
+ab28519795a9198ac,2026-12-09,improve-user-interviews,prompt-auditor,B-164,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,,yes
+abce313cfa05eacc7,2026-12-09,improve-user-interviews,prompt-auditor,B-164,,,,yes
+ac841143f10fc7edb,2026-12-09,improve-user-interviews,qa-engineer,B-164,2.3,,qa/LOG.md,yes
+afc0d5002309cbf19,2026-12-09,improve-user-interviews,drafter,B-164,,,openspec/changes/improve-user-interviews/design.md openspec/changes/improve-user-interviews/proposal.md openspec/changes/improve-user-interviews/tasks.md,yes

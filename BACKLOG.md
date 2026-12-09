@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-164 Better interviews and questions for the user: brief in, examples, follow-ups, readable options
-- kind: tooling
-- trigger: the change improve-user-interviews (wave 13 of the grooming plan of 2026-12-08)
-- estimate: small, $5-10, 5-15 min; an edit to the interview step of `change-lifecycle` (PROPOSE step 2) and to every other place the Lead asks the user (gates, grooming brief, escalations), with its prompt audit; the readability part may be a theme setting the user picks, not a team file
-- origin: the user, 2026-12-08, during the unattended run of wave 12 (L-70)
-- why: the user's words: "improve quality of the interviews and separate questions for me - 1. when you are asking about a specific backlog item, risk, adr, etc. provide a short summary of it and the context (brief me in) to remind me about the subject of the interview or a question instead of relying purely on my own memory, 2. when applicable, provide quick examples along with the options you propose for my choice (e.g. description of the choice, which you do, includes or followed by a specific example of the input or output or how it will work etc.), 3. when you see deeper clarification could be of use to you, don't hesitate to make a multi turn interview (e.g. like decision tree or extra questions), and finally, the text of descriptions of the options is too dark, too blured (I have [an eye condition]), try to make them more readable (color-wise)"; the question tool shows each option's description in a dim colour that the team cannot set; the fix may put what matters in the question and the option labels (shown in full colour) and offer the user a higher-contrast Claude Code theme (`/theme`)
-- added: 2026-12-08
-
 ### B-162 Measure the Lead's share of cost per kind of change: 70% for team improvements, 40% for the rest
 - kind: tooling
 - trigger: the change split-lead-share-kpi (wave 13 of the grooming plan of 2026-12-08), before retro R-11 at the latest
@@ -186,6 +178,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-08
 
 ## Done
+
+### B-164 Better interviews and questions for the user: brief in, examples, follow-ups, readable options
+- kind: tooling
+- trigger: the change improve-user-interviews (wave 13 of the grooming plan of 2026-12-08)
+- estimate: small, $5-10, 5-15 min; an edit to the interview step of `change-lifecycle` (PROPOSE step 2) and to every other place the Lead asks the user (gates, grooming brief, escalations), with its prompt audit; the readability part may be a theme setting the user picks, not a team file
+- origin: the user, 2026-12-08, during the unattended run of wave 12 (L-70)
+- why: the user's words: "improve quality of the interviews and separate questions for me - 1. when you are asking about a specific backlog item, risk, adr, etc. provide a short summary of it and the context (brief me in) to remind me about the subject of the interview or a question instead of relying purely on my own memory, 2. when applicable, provide quick examples along with the options you propose for my choice (e.g. description of the choice, which you do, includes or followed by a specific example of the input or output or how it will work etc.), 3. when you see deeper clarification could be of use to you, don't hesitate to make a multi turn interview (e.g. like decision tree or extra questions), and finally, the text of descriptions of the options is too dark, too blured (I have [an eye condition]), try to make them more readable (color-wise)"; the question tool shows each option's description in a dim colour that the team cannot set; the fix may put what matters in the question and the option labels (shown in full colour) and offer the user a higher-contrast Claude Code theme (`/theme`)
+- added: 2026-12-08
+- closed: change 2026-12-09-improve-user-interviews
+- commits: 6299365138c8d3139ea8b6306da65ca10d3cab53
+- date: 2026-12-09
 
 ### B-169 Close the whole-spec review's findings of 2026-12-08: scenarios for behavior that already works
 - kind: spec

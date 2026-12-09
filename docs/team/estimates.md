@@ -84,3 +84,4 @@ step 2).
 | 2026-12-08-tune-team-skills | 2026-12-08 | small | 1 | 4 | 5-7 | 15.18 | 5-15 | 8 |
 | 2026-12-08-research-debugging-skill | 2026-12-08 | small | 1 | 2 | 4-7 | 18.09 | 6-12 | 12 |
 | 2026-12-09-close-spec-review-findings-4 | 2026-12-09 | medium | 2 | 13 | 7-12 | 9.56 | 10-25 | 18 |
+| 2026-12-09-improve-user-interviews | 2026-12-09 | small | 1 | 14 | 5-10 | 4.33 | 5-15 | 8 |

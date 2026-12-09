@@ -1102,4 +1102,12 @@ af9f5cdf450370ebc,2026-12-08,check-skill-standard,qa-engineer,claude-haiku-5-5,h
 afc825090086cad5e,2026-12-08,calibrate-estimates,qa-engineer,claude-haiku-5-5,high,9,18,56309,0,360028,8169,0,0.014725
 f22a0ba8-4ede-4794-89d2-86ccb8563075,2026-12-08,session,lead,claude-opus-5-5,high,239,512,0,664600,52791009,236615,0,20.609350
 f5ebfe23-8a4b-4002-8ec9-57e3f30b8332,2026-12-08,session,lead,claude-opus-5-5,high,253,570,0,541584,51766059,170244,0,18.093044
-8efd8ba3-d488-4fa2-a5a5-fed50664a134,2026-12-09,session,lead,claude-opus-5-5,high,109,236,0,284916,16382816,71500,0,6.986835
+2563b703-dc05-42db-b9bd-0b323d9704cd,2026-12-09,session,lead,claude-opus-5-5,high,58,128,0,180346,7523857,41525,0,3.778551
+8efd8ba3-d488-4fa2-a5a5-fed50664a134,2026-12-09,session,lead,claude-opus-5-5,high,129,278,0,323497,18272916,80577,0,7.855211
+a0ce5b86d8756d956,2026-12-09,close-spec-review-findings-4,drafter,claude-sonnet-5-5,medium,8,18,44980,0,252729,7668,0,0.214439
+a3812e90a7b940cf0,2026-12-09,improve-user-interviews,drafter,claude-sonnet-5-5,medium,4,8,21114,0,66008,3254,0,0.091942
+aa825ba587085aea3,2026-12-09,improve-user-interviews,drafter,claude-sonnet-5-5,medium,5,14,31004,0,84487,9635,0,0.182337
+ab28519795a9198ac,2026-12-09,improve-user-interviews,prompt-auditor,claude-opus-5-5,high,13,28,51954,0,461347,15005,0,0.652251
+abce313cfa05eacc7,2026-12-09,improve-user-interviews,prompt-auditor,claude-opus-5-5,high,8,18,29640,0,199129,5343,0,0.294958
+ac841143f10fc7edb,2026-12-09,improve-user-interviews,qa-engineer,claude-haiku-5-5,high,8,18,43237,0,222099,8516,0,0.011885
+afc0d5002309cbf19,2026-12-09,improve-user-interviews,drafter,claude-sonnet-5-5,medium,6,12,32327,0,127305,6661,0,0.160182

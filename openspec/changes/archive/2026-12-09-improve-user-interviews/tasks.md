@@ -18,10 +18,10 @@ the integration checks (group 2). No tests and no code: no maker group.
 
 ## 2. Integration checks
 
-- [ ] 2.1 The `verify` task.
-- [ ] 2.2 A `prompt-auditor` pass (the change edits skill files); no code, so no
+- [x] 2.1 The `verify` task.
+- [x] 2.2 A `prompt-auditor` pass (the change edits skill files); no code, so no
   `code-reviewer` run and no mutations.
-- [ ] 2.3 `/qa improve-user-interviews` (the product is unchanged: the pack only) and an
+- [x] 2.3 `/qa improve-user-interviews` (the product is unchanged: the pack only) and an
   exact report of its results.
-- [ ] 2.4 `/architect review improve-user-interviews`, only if the `verify` task prints
+- [x] 2.4 `/architect review improve-user-interviews`, only if the `verify` task prints
   TRIGGER.

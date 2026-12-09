@@ -1,13 +1,13 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-09, at the CLOSE of close-spec-review-findings-4.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-09, at the CLOSE of improve-user-interviews.
 
 ## At a glance
 
-- **In progress:** improve-user-interviews (wave 13); G1 and G2 are the user's again (L-70 lapsed).
+- **In progress:** none.
 - **Next:** split-lead-share-kpi (wave 13).
-- **To do:** 9 changes, $49-100 and 120-245 minutes from G1 to G2, PROPOSE not included.
+- **To do:** 8 changes, $44-90 and 115-230 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 9 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-163, B-166), each until its own condition (see Parked). **Not yet placed:** 1 item (B-171).
 - **Watch:** the Lead's share was 68% at R-10 (64% at R-09; target at most 50% until B-162 splits it: at most 70% for team-improvement changes and at most 40% for the rest, the user's targets at the grooming after R-10). The
@@ -43,8 +43,8 @@ The order was approved at the grooming of 2026-12-08: product before harness; th
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
 | 57 | close-spec-review-findings-4 | B-169 | done (2026-12-09, 796ea01) | medium | 7-12 | 10-25 | Scenarios for the 9 findings of the whole-spec review of 2026-12-08, for behavior that already works |
-| 58 | improve-user-interviews | B-164 | in progress (2026-12-09) | small | 5-10 | 5-15 | Questions to the user brief them in, give an example per option, ask follow-ups, and put key text in the labels |
-| 59 | split-lead-share-kpi | B-162 | planned | small | 4-8 | 15-30 | The Lead's-share KPI measured per kind of change: at most 70% for team-improvement changes, at most 40% for product and other changes |
+| 58 | improve-user-interviews | B-164 | done (2026-12-09, 6299365) | small | 5-10 | 5-15 | Questions to the user brief them in, give an example per option, ask follow-ups, and put key text in the labels |
+| 59 | split-lead-share-kpi | B-162 | next | small | 4-8 | 15-30 | The Lead's-share KPI measured per kind of change: at most 70% for team-improvement changes, at most 40% for product and other changes |
 | 60 | settle-guard-prompt-words | B-159 | planned | small | 2-4 | 10-20 | The phase guard reads only the user's own words and counts only the Lead's calls |
 | 61 | write-qa-log-heading | B-160 | planned | small | 2-4 | 10-20 | The workflow writes the QA run log's heading, so it cannot break the run-log check |
 
@@ -90,6 +90,7 @@ The order was approved at the grooming of 2026-12-08: product before harness; th
 Older entries are in the git history of this file.
 
 - 2026-12-09, CLOSE of close-spec-review-findings-4: done (796ea01, $9.56, 18 min, against $7-12 and 10-25 min); B-171 added under Not yet placed at its VERIFY; improve-user-interviews next.
+- 2026-12-09, CLOSE of improve-user-interviews: done (6299365, $4.33, 8 min, against $5-10 and 5-15 min); no new backlog items; split-lead-share-kpi next.
 
 ## Done
 
