@@ -6,7 +6,7 @@ Usage: ``uv run python scripts/flow.py [--logs DIR] <task> ...``
     green <maker-fp-dir> [--lane code|ops] [--save-test TEST-FP-DIR]
     verify <base> <out-dir>
     fixes <snapshot> <out> [--since REV]
-    qa-start <dir> [--all | --since REV | --change NAME]
+    qa-start <dir> [--all | --since REV | --change NAME] [--trigger TEXT]
     qa-end <dir> [--since REV]
     report <change> <base> [--session ID] [--g1 TIME]
 
@@ -129,6 +129,7 @@ def _parser() -> argparse.ArgumentParser:
     scope.add_argument("--all", action="store_true")
     scope.add_argument("--since")
     scope.add_argument("--change")
+    sub["qa-start"].add_argument("--trigger")
     sub["qa-end"].add_argument("--since", default="HEAD")
     sub["fixes"].add_argument("--since", default="HEAD")
     sub["report"].add_argument("--session")
@@ -154,7 +155,8 @@ def _steps(args: argparse.Namespace, runner: Runner) -> tuple[Step, ...] | None:
     if args.task == "fixes":
         return fixes_steps(args.snapshot, args.out, args.since)
     if args.task == "qa-start":
-        return qa_start_steps(args.dir, _scope(args, runner))
+        trigger = args.trigger if args.trigger is not None else (args.change or "adhoc")
+        return qa_start_steps(args.dir, _scope(args, runner), trigger)
     if args.task == "qa-end":
         return qa_end_steps(args.dir, args.since)
     return _report_steps(args)
@@ -180,12 +182,10 @@ def main(argv: Sequence[str] | None = None, runner: Runner = subprocess.run) -> 
     """Run the task, print the report, and return the exit status."""
     args = _parser().parse_args(argv)
     if args.task == "red":
-        for value in (*args.ids, *args.passing):
-            if value != value.strip() or not value:
-                print(
-                    f"flow: an empty id, or one with spaces at its ends: '{value}'", file=sys.stderr
-                )
-                return 2
+        bad = [value for value in (*args.ids, *args.passing) if value != value.strip() or not value]
+        if bad:
+            print(f"flow: an empty id, or one with spaces at its ends: '{bad[0]}'", file=sys.stderr)
+            return 2
     steps = _steps(args, runner)
     if steps is None:
         return 2

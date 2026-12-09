@@ -1,7 +1,9 @@
 # Run log
 
 One entry per QA run, oldest first. Heading shape:
-`## R-01 2026-11-26 | trigger: <what changed> | commit: <short sha or working-tree>`.
+`## R-nn YYYY-MM-DD | trigger: <the --trigger text, else the change name, else adhoc> | commit: <short sha or working-tree>`.
+From R-64 on, the workflow's `qa-start` writes each heading (`qa/README.md`, Run log);
+earlier triggers describe what changed.
 
 ## R-01 2026-11-26 | trigger: add-qa-engineer | commit: working-tree
 - scope: all areas (first run; the QA tooling itself was just built on top of edcd3fe)

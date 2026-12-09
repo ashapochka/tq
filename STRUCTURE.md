@@ -91,7 +91,7 @@ roles are agents listed in `docs/team/roster.md`.
 | The order of work: which change comes next | `PLAN.md` | the Lead (at every CLOSE and grooming, L-32) |
 | Defects | `qa/DEFECTS.md` | the QA engineer; the Lead adds `deferred: B-nn` or `fixing: <change>` to every outstanding defect at triage (B-36), and `escaped` to every new one (B-117) |
 | QA scenarios | `qa/scenarios/*.md` | the QA engineer |
-| QA runs | `qa/LOG.md` | the QA engineer |
+| QA runs | `qa/LOG.md` | the QA engineer (each entry); `scripts/flow.py qa-start` writes each heading, and the Lead deletes one left without an entry (B-160) |
 | Agent runs and their cost | `records/team/agent-runs.csv` | `scripts/team/agent_costs.py harvest` |
 | What each agent run did, per backlog item | `records/team/work-records.csv` (from each run's work record and its tool calls) | `scripts/team/agent_costs.py harvest` |
 | How long each agent run and each Lead gate, QA and check command took | `records/team/agent-times.csv`, `records/team/lead-calls.csv` (from the session transcripts) | `scripts/team/agent_costs.py harvest` |
@@ -284,7 +284,7 @@ roles are agents listed in `docs/team/roster.md`.
 - `scripts/qa_lib/` (key: watched at G2): the QA runner's library, with the builders of old database versions
   (`scripts/qa_lib/old_database.py`) that the upgrade tests use too, and the fake clock
   (`scripts/qa_lib/clock_shim.py`) that the runner copies into its own install of `tq`
-  (ADR-28).
+  (ADR-28), and the QA run log's heading writer and check (`scripts/qa_lib/run_log.py`, B-160).
 - `scripts/review_diff.py` (key: watched at G2): writes a change's diff for the reviewers, and later only the diff since that review; with `--with-changes`, also the change folders (the Lead's review of a drafter run, ADR-34).
 - `scripts/core_path.py` (keys: check scripts, watched at G2): puts the team core's scripts folder on the Python import path for the project's scripts that import it (ADR-39 rule 3); a check input, since `scripts/flow.py` imports it at module level.
 - `scripts/team/` (keys: team core, team scripts): the team core's scripts, a second flat import root that imports nothing of the project's own scripts (ADR-39); run as `uv run python scripts/team/<name>.py`.

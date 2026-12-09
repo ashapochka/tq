@@ -6,6 +6,7 @@ import stat
 import subprocess
 import sys
 import time
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -271,6 +272,91 @@ def test_the_help_describes_the_list_mode(qa, fake_tq) -> None:
 
 def test_the_usage_in_the_module_docstring_lists_the_list_mode() -> None:
     assert "--list" in (qa_run.__doc__ or "")
+
+
+GOOD_LOG = "# Log\n\n## R-01 2026-01-01 | trigger: first | commit: abc1234\n- scope: x\n\nbody\n"
+
+
+class FixedDate:
+    @staticmethod
+    def today() -> date:
+        return date(2026, 3, 4)
+
+
+def test_log_heading_appends_the_next_heading_and_prints_it(
+    qa, fake_tq, tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(qa_run, "date", FixedDate)
+    (qa / "LOG.md").write_text(GOOD_LOG)
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "a.txt").write_text("1")
+    git(repo, "init", "-q")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-qm", "first")
+    sha = git(repo, "rev-parse", "--short", "HEAD").strip()
+    args = ["--qa-dir", str(qa), "--repo", str(repo), "--log-heading", "  my change "]
+    assert qa_run.main(args) == 0
+    printed = capsys.readouterr().out.strip()
+    assert printed == f"## R-02 2026-03-04 | trigger: my change | commit: {sha}"
+    assert (qa / "LOG.md").read_text() == f"{GOOD_LOG}\n{printed}\n"
+
+
+def test_log_heading_in_a_folder_that_is_not_a_repository_exits_2_and_leaves_the_log(
+    qa, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (qa / "LOG.md").write_text(GOOD_LOG)
+    args = ["--qa-dir", str(qa), "--repo", str(tmp_path), "--log-heading", "ok"]
+    assert qa_run.main(args) == 2
+    assert capsys.readouterr().err.startswith("qa_run: git ")
+    assert (qa / "LOG.md").read_text() == GOOD_LOG
+
+
+@pytest.mark.parametrize("flag", ["--log-heading", "--check-log"])
+def test_a_missing_log_file_exits_2_with_one_line_naming_it(
+    qa, tmp_path: Path, capsys: pytest.CaptureFixture[str], flag: str
+) -> None:
+    (qa / "LOG.md").unlink(missing_ok=True)
+    args = ["--qa-dir", str(qa), "--repo", str(tmp_path), flag]
+    if flag == "--log-heading":
+        args.append("ok")
+    assert qa_run.main(args) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("qa_run: ")
+    assert err.count("\n") == 1
+    assert "LOG.md" in err
+    assert "Traceback" not in err
+
+
+@pytest.mark.parametrize("trigger", ["", "a\nb"])
+def test_log_heading_refuses_a_bad_trigger_and_leaves_the_log(
+    qa, tmp_path: Path, capsys: pytest.CaptureFixture[str], trigger: str
+) -> None:
+    (qa / "LOG.md").write_text(GOOD_LOG)
+    status = qa_run.main(["--qa-dir", str(qa), "--repo", str(tmp_path), "--log-heading", trigger])
+    assert status == 2
+    err = capsys.readouterr().err
+    assert err.startswith("qa_run: ")
+    assert "one non-empty line" in err
+    assert (qa / "LOG.md").read_text() == GOOD_LOG
+
+
+def test_check_log_exits_1_and_names_a_bad_heading(qa, capsys: pytest.CaptureFixture[str]) -> None:
+    (qa / "LOG.md").write_text("## R-01 2026-01-01 | trigger: x | commit: abc and more\n")
+    assert qa_run.main(["--qa-dir", str(qa), "--check-log"]) == 1
+    assert "bad run heading" in capsys.readouterr().out
+
+
+def test_check_log_exits_0_with_a_good_log(qa, capsys: pytest.CaptureFixture[str]) -> None:
+    (qa / "LOG.md").write_text(GOOD_LOG)
+    assert qa_run.main(["--qa-dir", str(qa), "--check-log"]) == 0
+    assert capsys.readouterr().out == "run log: ok\n"
+
+
+def test_the_usage_in_the_module_docstring_lists_the_run_log_modes() -> None:
+    doc = qa_run.__doc__ or ""
+    assert "--log-heading" in doc
+    assert "--check-log" in doc
 
 
 # --- the slow set and the pack ----------------------------------------------------------------

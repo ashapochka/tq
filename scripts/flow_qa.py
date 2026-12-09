@@ -32,18 +32,20 @@ def fixes_steps(snapshot: str, out: str, since: str = "HEAD") -> tuple[Step, ...
     )
 
 
-def qa_start_steps(folder: str, scope: tuple[str, ...]) -> tuple[Step, ...]:
-    """Save the baseline of the working tree, then run the QA pass over ``scope``."""
+def qa_start_steps(folder: str, scope: tuple[str, ...], trigger: str) -> tuple[Step, ...]:
+    """Save the baseline, write the run log's heading, then run the QA pass over ``scope``."""
     return (
         Step("qa baseline", GIT_STATE, save_to(Path(folder) / "qa-baseline.txt")),
+        Step("qa run log heading", (*QA_RUN, "--log-heading", trigger), exit_zero),
         Step("qa scripted pass", (*QA_RUN, *scope), show_all),
     )
 
 
 def qa_end_steps(folder: str, since: str = "HEAD") -> tuple[Step, ...]:
-    """Compare the working tree with the baseline, then run the QA pack and defect check."""
+    """Compare the tree with the baseline, run the QA pack, check the log, then the defects."""
     return (
         Step("qa baseline check", GIT_STATE, same_as(Path(folder) / "qa-baseline.txt")),
         qa_pack(since),
+        Step("qa run log check", (*QA_RUN, "--check-log"), exit_zero, stop=False),
         DEFECT_CHECK,
     )

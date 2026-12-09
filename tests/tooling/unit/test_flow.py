@@ -382,12 +382,14 @@ def test_fixes_steps_run_the_gates_the_qa_pass_and_the_diff_since() -> None:
 
 
 def test_qa_start_steps_save_the_baseline_then_run_the_scope(tmp_path: Path) -> None:
-    steps = qa_start_steps(str(tmp_path), ("--since", "HEAD"))
+    steps = qa_start_steps(str(tmp_path), ("--since", "HEAD"), "my trigger")
     assert shape(steps) == [
         ("qa baseline", ("git", "status", "--short", "--", ".", ":!qa")),
+        ("qa run log heading", (*PY, "scripts/qa_run.py", "--log-heading", "my trigger")),
         ("qa scripted pass", (*PY, "scripts/qa_run.py", "--since", "HEAD")),
     ]
-    assert steps[1].judge is show_all
+    assert steps[1].judge is exit_zero
+    assert steps[2].judge is show_all
     verdict = steps[0].judge(0, " M a.py\n")
     assert (tmp_path / "qa-baseline.txt").read_text(encoding="utf-8") == " M a.py\n"
     assert verdict.ok
@@ -398,11 +400,13 @@ def test_qa_end_steps_compare_with_the_baseline_then_check_the_qa(tmp_path: Path
     assert shape(steps) == [
         ("qa baseline check", ("git", "status", "--short", "--", ".", ":!qa")),
         ("qa scripted pass", (*PY, "scripts/qa_run.py", "--pack", "HEAD")),
+        ("qa run log check", (*PY, "scripts/qa_run.py", "--check-log")),
         ("qa defect check", (*PY, "scripts/qa_run.py", "--check-defects")),
     ]
     assert steps[1].judge is exit_zero
-    assert steps[2].judge is show_all
-    assert [each.stop for each in steps] == [True, False, True]
+    assert steps[2].judge is exit_zero
+    assert steps[3].judge is show_all
+    assert [each.stop for each in steps] == [True, False, False, True]
     assert not steps[0].judge(0, "").ok
     (tmp_path / "qa-baseline.txt").write_text(" M a.py\n", encoding="utf-8")
     assert steps[0].judge(0, " M a.py\n").summary == "unchanged since the baseline"
@@ -669,6 +673,28 @@ def test_main_qa_start_gives_the_scope_to_the_qa_runner(
     assert main(["--logs", str(tmp_path), "qa-start", str(tmp_path), *extra], runner) == 0
     assert (*PY, "scripts/qa_run.py", *scope) in runner.argvs
     assert (tmp_path / "qa-baseline.txt").exists()
+
+
+@pytest.mark.parametrize(
+    ("extra", "trigger"),
+    [
+        ([], "adhoc"),
+        (["--change", "chg"], "chg"),
+        (["--trigger", "my text"], "my text"),
+        (["--change", "chg", "--trigger", "my text"], "my text"),
+        (["--trigger", ""], ""),
+        (["--change", "chg", "--trigger", ""], ""),
+    ],
+)
+def test_main_qa_start_gives_the_trigger_to_the_run_log_heading(
+    tmp_path: Path, extra: list[str], trigger: str
+) -> None:
+    def reply(argv: tuple[str, ...]) -> Reply:
+        return (0, "abc\ndef\n") if argv[:2] == ("git", "log") else (0, "")
+
+    runner = FakeRunner(reply)
+    assert main(["--logs", str(tmp_path), "qa-start", str(tmp_path), *extra], runner) == 0
+    assert (*PY, "scripts/qa_run.py", "--log-heading", trigger) in runner.argvs
 
 
 def test_main_qa_start_creates_the_missing_folder_of_the_baseline(tmp_path: Path) -> None:

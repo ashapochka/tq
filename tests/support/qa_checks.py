@@ -12,6 +12,7 @@ from pathlib import Path
 
 from qa_lib.defects import Defect
 from qa_lib.model import Scenario
+from qa_lib.run_log import check_log as check_log  # re-exported for the tests
 from qa_lib.selection import Areas, select
 from support.clock_reads import clock_reads
 from support.commit_hashes import CommitExists, commits_problem, git_commit_exists
@@ -19,7 +20,6 @@ from support.commit_hashes import CommitExists, commits_problem, git_commit_exis
 SEVERITIES = {"crash", "wrong", "rough"}
 STATUSES = {"open", "fixed", "verified", "wontfix"}
 REQUIRED = ("severity", "status", "found", "repro", "expected", "actual", "scenario")
-LOG_HEADING = re.compile(r"^## (R-\d{2,}) (\d{4}-\d{2}-\d{2}) \| trigger: (.+) \| commit: (\S+)$")
 FIRST_ESCAPED_DEFECT = 14
 SHORT_LINE = "busy_timeout_seconds = 2  # shortened by the QA runner (qa/README.md)"
 
@@ -210,24 +210,6 @@ def _all_areas(areas: Areas) -> set[str]:
         | set(areas.always)
         | {tag for tags in areas.widen for tag in [tags]}
     )
-
-
-def check_log(text: str) -> list[str]:
-    """Run-log headings have the agreed shape, unique and ascending IDs."""
-    problems = []
-    last = 0
-    for line in text.splitlines():
-        if not line.startswith("## "):
-            continue
-        match = LOG_HEADING.match(line)
-        if match is None:
-            problems.append(f"bad run heading: {line!r}")
-            continue
-        number = int(match.group(1)[2:])
-        if number <= last:
-            problems.append(f"{match.group(1)}: run IDs must increase")
-        last = number
-    return problems
 
 
 def site_with_config(tmp_path: Path, text: str | None) -> Path:

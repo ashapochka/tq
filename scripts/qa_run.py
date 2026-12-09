@@ -5,6 +5,8 @@ Usage:
     uv run python scripts/qa_run.py --explore qa/scratch/try.md
     uv run python scripts/qa_run.py --list
     uv run python scripts/qa_run.py --check-defects
+    uv run python scripts/qa_run.py --log-heading TRIGGER
+    uv run python scripts/qa_run.py --check-log
 
 ``--since REV`` (the default, with ``HEAD``) runs the scenarios that cover the files
 changed since REV, plus the smoke set; it prints what it chose and why. ``--pack [REV]``
@@ -20,6 +22,7 @@ import argparse
 import sys
 import tempfile
 import time
+from datetime import date
 from pathlib import Path
 
 import core_path  # noqa: F401 -- puts the team core on sys.path (ADR-39)
@@ -28,6 +31,7 @@ from qa_lib.explore import explore
 from qa_lib.files import install_tq, load_scenarios
 from qa_lib.locations import SandboxError
 from qa_lib.model import Scenario, ScenarioError
+from qa_lib.run_log import RunLogError, add_heading, check_log, read_log
 from qa_lib.runner import run_scenarios, summarize
 from qa_lib.selection import (
     Areas,
@@ -69,16 +73,31 @@ def main(argv: list[str]) -> int:
     modes.add_argument("--explore", type=Path, help="run a scratch scenario and show the results")
     modes.add_argument("--check-defects", action="store_true", help="fail on open crash defects")
     modes.add_argument("--list", action="store_true", help="list every scenario and its file")
+    modes.add_argument("--log-heading", metavar="TRIGGER", help="append the next run-log heading")
+    modes.add_argument("--check-log", action="store_true", help="check the run log's headings")
     args = parser.parse_args(argv)
     try:
+        if args.log_heading is not None or args.check_log:
+            return _run_log(args)
         if args.check_defects:
             return _check_defects(args.qa_dir)
         if args.list:
             return _list(args.qa_dir)
         return _run(args)
-    except (ScenarioError, SandboxError, SelectionError) as error:
+    except (ScenarioError, SandboxError, SelectionError, RunLogError) as error:
         print(f"qa_run: {error}", file=sys.stderr)
         return 2
+
+
+def _run_log(args: argparse.Namespace) -> int:
+    """Append the next heading to the run log, or check the log; install nothing."""
+    log = args.qa_dir / "LOG.md"
+    if args.check_log:
+        problems = check_log(read_log(log))
+        print("\n".join(problems) if problems else "run log: ok")
+        return 1 if problems else 0
+    print(add_heading(log, args.repo, date.today().isoformat(), args.log_heading))
+    return 0
 
 
 def _check_defects(qa_dir: Path) -> int:

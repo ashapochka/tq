@@ -320,13 +320,25 @@ def test_scenarios_need_an_origin_and_known_tags_and_every_area_needs_a_scenario
 
 
 def test_run_log_headings_must_have_the_agreed_shape_and_increase() -> None:
-    first = "## R-01 2026-11-26 | trigger: add-qa-engineer | commit: abc1234\n- ran 3\n"
-    second = "## R-02 2026-11-27 | trigger: x | commit: working-tree\n"
+    first = "## R-01 2026-11-26 | trigger: add-qa-engineer | commit: abc1234\n- scope: 3\n"
+    second = "## R-02 2026-11-27 | trigger: x | commit: working-tree\n- scope: x\n"
     assert check_log(first + second) == []
     assert any("bad run heading" in p for p in check_log("## Run one\n"))
-    again = "## R-02 2026-11-28 | trigger: y | commit: z\n"
+    again = "## R-02 2026-11-28 | trigger: y | commit: z\n- scope: y\n"
     assert any("increase" in p for p in check_log(first + second + again))
     assert check_log("# Run log\n\nNothing yet.\n") == []
+
+
+def test_a_run_heading_without_a_scope_line_is_reported() -> None:
+    bare = "## R-01 2026-11-26 | trigger: x | commit: abc\n"
+    assert check_log(bare) == ["R-01: no '- scope:' line under the heading"]
+    two = bare + "## R-02 2026-11-27 | trigger: x | commit: abc\n- scope: x\n"
+    assert check_log(two) == ["R-01: no '- scope:' line under the heading"]
+    # The next two pass by design: they close a weak test (a check for any "- " line fails them).
+    other = bare + "- ran 3\n"
+    assert check_log(other) == ["R-01: no '- scope:' line under the heading"]
+    blank = bare + "\n- scope: x\n"
+    assert check_log(blank) == ["R-01: no '- scope:' line under the heading"]
 
 
 def test_a_path_that_no_rule_covers_is_reported_by_the_coverage_check() -> None:

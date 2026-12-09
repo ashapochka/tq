@@ -13,6 +13,8 @@ uv run python scripts/qa_run.py --ids QA-001,QA-007   # chosen scenarios
 uv run python scripts/qa_run.py --explore qa/scratch/try.md   # try commands, no checks
 uv run python scripts/qa_run.py --list                # every scenario with its file, nothing run
 uv run python scripts/qa_run.py --check-defects       # fail on an open, undeferred crash defect
+uv run python scripts/qa_run.py --log-heading NAME    # append the next run-log heading (qa-start does this)
+uv run python scripts/qa_run.py --check-log           # check the run log's headings
 ```
 
 Every scenario runs in a new temporary data directory with its own `HOME` and `TZ`;
@@ -142,8 +144,17 @@ or FIXED?. The last line ends with the pass's wall time, the install left out, a
 ## Run log
 
 `LOG.md` has one entry per QA run, newest last, headed
-`## R-nn YYYY-MM-DD | trigger: <what changed> | commit: <short sha or working-tree>`,
-then what ran, the results and what was added. A scripted pass's line copies the runner's
+`## R-nn YYYY-MM-DD | trigger: <the --trigger text, else the change name, else adhoc> | commit: <short sha or working-tree>`,
+then what ran, the results and what was added. The heading is written by the workflow, not
+by hand (B-160): `flow.py qa-start` appends it with `qa_run.py --log-heading TRIGGER`
+(the next number, today's date, the trigger, which is `--trigger`, else the change's
+name, else `adhoc`, and `working-tree` when a file outside `qa/` is changed or new, else
+the short commit). The QA engineer writes the entry's lines under it, starting with a
+`- scope:` line that says what the run covers, and changes no heading; `flow.py qa-end`
+checks the log with `qa_run.py --check-log`, which also fails on a heading whose next line
+is not `- scope:`. A heading left without an entry (the QA engineer did not run, or wrote
+no entry) is deleted by the Lead (`/qa`, step 3). Entries before R-64 have a trigger that
+describes what changed. A scripted pass's line copies the runner's
 last line with its time (`in 189 s`), which the team-turnaround measure QS-11 reads.
 The QA engineer runs no whole pass of its own: its entry gives the scripted pass it was given
 (that line with its time) and its by-ID runs (the IDs and the runner's last line). The

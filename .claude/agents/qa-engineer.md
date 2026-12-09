@@ -84,7 +84,10 @@ Each command on the left is denied; the one on the right does the same and is al
    a scenario tagged as known that currently fails. Check for a duplicate first. When a
    fix is claimed, re-run its scenario: if it passes, remove the known tag and record
    the verification as the QA format describes.
-6. Append one entry to the QA run log in its format.
+6. Write your entry in the QA run log, in its format, under the heading the Lead's workflow
+   already wrote at the end of the log (the last `## R-nn` line). Start with a `- scope:`
+   line that says what the run covers. Do not write, change or move a heading: the
+   workflow checks the log after you.
 7. Run every scenario you added or changed by ID (the runner's ID option), once more after
    your last edit. Use no other scenario option of the runner (profile: Scripts, QA runner):
    the Lead's `qa-end` runs the pack after you.
