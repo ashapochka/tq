@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-162 Measure the Lead's share of cost per kind of change: 70% for team improvements, 40% for the rest
-- kind: tooling
-- trigger: the change split-lead-share-kpi (wave 13 of the grooming plan of 2026-12-08), before retro R-11 at the latest
-- estimate: small, $4-8, 15-30 min; a light-lane fix: a kind per change (team improvement, or product and other) where the KPI reads its changes, the lead-share KPI's measure and target split in two in the KPI record (`docs/team/kpis.md`), `scripts/team/team_lib/kpi_measure.py` and `kpi_lines.py` and the analytics notebook showing both rows, with tests; comparable print-retro-figures (about $10.6 with the Lead's part)
-- origin: the grooming after retro R-10, the user's request, 2026-12-08
-- why: the user: "change KPI for Lead percentage to account for changes where the Lead has put up the major affort by necessity (e.g. team improvements) - so for such let's say the KPI is 70%, for the rest is 40% (e.g. product or other changes where agents play major roles and proper delegation is a must)". One target of at most 50% mixes changes whose work only the Lead may do (skill, agent and team-record edits outside every maker's lane; R-10: VERIFY held about 36% of the Lead's cost in wave 12's skill changes) with changes where makers do the work and delegation must hold. Open at the fix: where a change's kind is recorded (a column of the estimates record, or the kind of its backlog items) and how a change of both kinds counts
-- added: 2026-12-08
-
 ### B-159 Settle whose words the phase guard's prompt hook reads, and which subagent calls it counts
 - kind: tooling
 - trigger: the change settle-guard-prompt-words (wave 13 of the grooming plan of 2026-12-08), or the next change that edits the phase guard, or the next retro, whichever comes first
@@ -178,6 +170,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-08
 
 ## Done
+
+### B-162 Measure the Lead's share of cost per kind of change: 70% for team improvements, 40% for the rest
+- kind: tooling
+- trigger: the change split-lead-share-kpi (wave 13 of the grooming plan of 2026-12-08), before retro R-11 at the latest
+- estimate: small, $4-8, 15-30 min; a light-lane fix: a kind per change (team improvement, or product and other) where the KPI reads its changes, the lead-share KPI's measure and target split in two in the KPI record (`docs/team/kpis.md`), `scripts/team/team_lib/kpi_measure.py` and `kpi_lines.py` and the analytics notebook showing both rows, with tests; comparable print-retro-figures (about $10.6 with the Lead's part)
+- origin: the grooming after retro R-10, the user's request, 2026-12-08
+- why: the user: "change KPI for Lead percentage to account for changes where the Lead has put up the major affort by necessity (e.g. team improvements) - so for such let's say the KPI is 70%, for the rest is 40% (e.g. product or other changes where agents play major roles and proper delegation is a must)". One target of at most 50% mixes changes whose work only the Lead may do (skill, agent and team-record edits outside every maker's lane; R-10: VERIFY held about 36% of the Lead's cost in wave 12's skill changes) with changes where makers do the work and delegation must hold. Open at the fix: where a change's kind is recorded (a column of the estimates record, or the kind of its backlog items) and how a change of both kinds counts
+- added: 2026-12-08
+- closed: dropped: done in the light lane as split-lead-share-kpi, not through an OpenSpec change; its fix is the commit below (a Kind per change, `team` or `other`, in the plan and the estimates record, backfilled; the lead-share KPI split into lead-share-team <= 70% and lead-share-other <= 40%, measured per change; ADR-35 rule 4 (a) reads lead-share-other)
+- commits: fcd9210832eb78590498366afe7fd58b9205ad3e
+- date: 2026-12-09
 
 ### B-164 Better interviews and questions for the user: brief in, examples, follow-ups, readable options
 - kind: tooling
