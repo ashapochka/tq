@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-159 Settle whose words the phase guard's prompt hook reads, and which subagent calls it counts
-- kind: tooling
-- trigger: the change settle-guard-prompt-words (wave 13 of the grooming plan of 2026-12-08), or the next change that edits the phase guard, or the next retro, whichever comes first
-- estimate: small, $2-4, 10-20 min; a check of the hook payloads, then a fix with its tests
-- origin: split-change-lifecycle, CLOSE, 2026-12-08
-- why: in that change's session, a subagent's report that quoted the lift words reached the guard's prompt hook as if the user wrote it and lifted the guard (before the fix that reads the words only at the start of a prompt); the same path could carry "accept". Hypotheses H1 (whether a subagent's tool calls count as the Lead's session) and H2 (whether a resumed session keeps its id) are still open; and the user's "fix the three findings then accept" was not counted as an "accept", since only a first word "accept" is; and in check-skill-standard's session, a verify task run chained after other commands in one shell call was not recorded by the guard, so G2 stayed held until a standalone rerun (2026-12-08)
-- added: 2026-12-08
-
 ### B-160 Have the workflow write the QA run log's heading, not the QA engineer
 - kind: tooling
 - trigger: the change write-qa-log-heading (wave 13 of the grooming plan of 2026-12-08), or the next QA run-log heading that fails the run-log check, or the next change that edits the QA workflow tasks (`flow.py` `qa-start` and `qa-end`) or that check, whichever comes first
@@ -170,6 +162,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-08
 
 ## Done
+
+### B-159 Settle whose words the phase guard's prompt hook reads, and which subagent calls it counts
+- kind: tooling
+- trigger: the change settle-guard-prompt-words (wave 13 of the grooming plan of 2026-12-08), or the next change that edits the phase guard, or the next retro, whichever comes first
+- estimate: small, $2-4, 10-20 min; a check of the hook payloads, then a fix with its tests
+- origin: split-change-lifecycle, CLOSE, 2026-12-08
+- why: in that change's session, a subagent's report that quoted the lift words reached the guard's prompt hook as if the user wrote it and lifted the guard (before the fix that reads the words only at the start of a prompt); the same path could carry "accept". Hypotheses H1 (whether a subagent's tool calls count as the Lead's session) and H2 (whether a resumed session keeps its id) are still open; and the user's "fix the three findings then accept" was not counted as an "accept", since only a first word "accept" is; and in check-skill-standard's session, a verify task run chained after other commands in one shell call was not recorded by the guard, so G2 stayed held until a standalone rerun (2026-12-08)
+- added: 2026-12-08
+- closed: dropped: done in the light lane as settle-guard-prompt-words, not through an OpenSpec change; its fix is the commit below ("accept" and "apply" count anywhere in a prompt but in a question or after a negation, the user's choice; harness messages starting with "<" record nothing; a subagent's call (agent_id) records nothing, H1 settled; a verify task's shell variables expand; H2 stays open, failing toward a false denial; ADR-42 rule 4 note)
+- commits: e2f708a88c3022f406e82b73ec99a0cb34c27544
+- date: 2026-12-09
 
 ### B-162 Measure the Lead's share of cost per kind of change: 70% for team improvements, 40% for the rest
 - kind: tooling
