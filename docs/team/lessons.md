@@ -720,3 +720,13 @@ Format, checked by `tests/records/unit/test_team_docs.py`:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (Phase files, the INTAKE and PROPOSE row; INTAKE and PROPOSE: Choosing what to start, and step 1; CLOSE: the picked run; Rituals; Starting a change, the fresh session and Notices)
   - core: `docs/team/roster.md` (Standing authorizations: a run the user picks at a start that names no change)
   - adapter: `CLAUDE.md` (Workflow: the Lead's acceptance in a picked run commits and pushes as its interview said; Notices); on a new project: write the same bounded rule into its project instructions, where the auto-mode check reads it, and measure it as above
+
+## L-74 Retros every 10 changes, each with a performance review of the agents and the Lead
+- kind: user-correction
+- status: applied
+- since: 2026-12-09, the PROPOSE of add-performance-review (B-156)
+- evidence: in the interview the user made the performance review a step of every retro and added: "also let's run retros every 10 changes instead of 8 to balance on extra cost and time"; then chose the KPI windows of 10 changes too, so a retro covers one window; the cadence was 4 until 2026-11-29 and 8 since; to reproduce on a new project: when a recurring ritual gains a costly step, widen its interval in the same change and keep the KPI windows equal to it; measure at the first retro with a review: the review's cost (`report --change retro-nn`) against the retro's own, and whether 10 changes still give each reviewed agent 4 or more changes of runs
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (Rituals, the retro row; 6. LEARN)
+  - core: `.claude/skills/team-retro/SKILL.md` (when it is due; step 6, the performance review)
+  - core: `scripts/team/team_lib/estimate_bias.py` (`WINDOW = 10`, the KPI table's and `bias`'s window)

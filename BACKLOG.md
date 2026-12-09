@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-156 Add a performance review of every agent and skill, with a performance reviewer agent
-- kind: tooling
-- trigger: the change add-performance-review (wave 16 of the grooming plan of 2026-12-09)
-- estimate: large, $20-40, 55-110 min; a new checker agent (`performance-reviewer`) and its skill, a self-evaluation brief every agent answers, the review record and its test, the cycle in the process skill, each written evals first with skill-authoring; comparables add-team-kpis and lessons-into-skills, raised for a new agent and a new ritual, and again on 2026-12-09 for the trajectory evaluation (a script that condenses a run's transcript, with its tests). Each review cycle then costs its own runs (one reviewer and one self-evaluation per agent and for the Lead), to be measured at the first cycle
-- origin: add-skill-authoring-skill, VERIFY, the user's request, 2026-12-07
-- why: the agents and skills must improve in cycles from evidence of how they perform: their gaps, strong and weak sides. A new `performance-reviewer` agent reviews every agent, the Lead included, and every skill systematically, about every 10 changes per agent. Each review has two sides: the reviewer evaluates the agent and its skills from the records, and the agent evaluates its own performance and its skills; the two evaluations are then compared and judged. Both rest on objective evidence over the period: the run and cost records, the mistakes and escapes, the findings against its work, the gaps found. The result is proposed changes: to the agent's definition or its skills, a new skill, or the scripts it runs. It is tied to the team's KPIs (`docs/team/kpis.md`): an agent may own some KPIs, and its review weighs how those KPIs moved over its period (the user, restating the request the same day). The review also evaluates each agent's trajectories, the session transcripts of its runs (the steps, tool calls and reasoning that led to its results), to uncover how it reasons and comes to its results, so that glitches and inefficiencies in those trajectories (wrong turns, detours, repeated or wasted calls, missed shortcuts) are found and addressed (the user, 2026-12-09). Open at PROPOSE: which trajectories are read (every run of the period or a sample per agent) and by what (a script that condenses a transcript first, so the reviewer does not read whole transcripts);  which agent owns which KPI, and whether new per-agent KPIs are needed; how it relates to the retro (`team-retro` already reviews each agent's runs, findings and escapes every 8 archives) and to B-151 (skill costs at the retro); who judges the two evaluations (the Lead, or a third run); how the Lead, which is the main session, is reviewed and answers; the period per agent when agents run at different rates; the reviewer's tier
-- added: 2026-12-07
-
 ### B-188 Let the phase guard accept a picked run's change on the Lead's L-73 acceptance
 - kind: tooling
 - trigger: the change guard-accepts-picked-run (wave 17 of the grooming plan of 2026-12-09), or the next picked run that ends in a change, whichever comes first
@@ -241,7 +233,26 @@ items: which change each one goes to, in what order, and which are parked.
 - why: `strict_parametrization_ids` (B-179) catches a duplicate id at collection, but not a row whose id is a poor name; a fitness test keeps the ids readable
 - added: 2026-12-09
 
+### B-189 Make the notebook-runner kernel tests survive a parallel full gate
+- kind: tooling
+- trigger: the next full gate that fails on a `test_run_notebooks*` test with "Kernel died before replying to kernel_info", or the next grooming, whichever comes first
+- estimate: small, $2-5, 15-30 min; find why a kernel start dies under `--numprocesses=auto` (a start timeout, a shared runtime folder or port), then fix the test harness or the runner's start; comparables the earlier kernel-test fixes in the estimates record
+- origin: VERIFY of add-performance-review, 2026-12-09 (the Lead's gate runs)
+- why: `tests/team/unit/test_run_notebooks_stderr.py::test_a_stderr_output_is_named_with_its_first_line` and a `test_run_notebooks` kernel test each failed once in a full parallel gate run ("cannot start the kernel: Kernel died before replying to kernel_info") and passed alone and on the rerun; a flaky gate costs a rerun and hides a real failure
+- added: 2026-12-09
+
 ## Done
+
+### B-156 Add a performance review of every agent and skill, with a performance reviewer agent
+- kind: tooling
+- trigger: the change add-performance-review (wave 16 of the grooming plan of 2026-12-09)
+- estimate: large, $20-40, 55-110 min; a new checker agent (`performance-reviewer`) and its skill, a self-evaluation brief every agent answers, the review record and its test, the cycle in the process skill, each written evals first with skill-authoring; comparables add-team-kpis and lessons-into-skills, raised for a new agent and a new ritual, and again on 2026-12-09 for the trajectory evaluation (a script that condenses a run's transcript, with its tests). Each review cycle then costs its own runs (one reviewer and one self-evaluation per agent and for the Lead), to be measured at the first cycle
+- origin: add-skill-authoring-skill, VERIFY, the user's request, 2026-12-07
+- why: the agents and skills must improve in cycles from evidence of how they perform: their gaps, strong and weak sides. A new `performance-reviewer` agent reviews every agent, the Lead included, and every skill systematically, about every 10 changes per agent. Each review has two sides: the reviewer evaluates the agent and its skills from the records, and the agent evaluates its own performance and its skills; the two evaluations are then compared and judged. Both rest on objective evidence over the period: the run and cost records, the mistakes and escapes, the findings against its work, the gaps found. The result is proposed changes: to the agent's definition or its skills, a new skill, or the scripts it runs. It is tied to the team's KPIs (`docs/team/kpis.md`): an agent may own some KPIs, and its review weighs how those KPIs moved over its period (the user, restating the request the same day). The review also evaluates each agent's trajectories, the session transcripts of its runs (the steps, tool calls and reasoning that led to its results), to uncover how it reasons and comes to its results, so that glitches and inefficiencies in those trajectories (wrong turns, detours, repeated or wasted calls, missed shortcuts) are found and addressed (the user, 2026-12-09). Open at PROPOSE: which trajectories are read (every run of the period or a sample per agent) and by what (a script that condenses a transcript first, so the reviewer does not read whole transcripts);  which agent owns which KPI, and whether new per-agent KPIs are needed; how it relates to the retro (`team-retro` already reviews each agent's runs, findings and escapes every 8 archives) and to B-151 (skill costs at the retro); who judges the two evaluations (the Lead, or a third run); how the Lead, which is the main session, is reviewed and answers; the period per agent when agents run at different rates; the reviewer's tier
+- added: 2026-12-07
+- closed: change 2026-12-09-add-performance-review
+- commits: 3e2f40dd92665e3cad5b1653b28524e41104212b
+- date: 2026-12-09
 
 ### B-179 Assert the whole guard decision in the guard tests and add the data-driven test rule
 - kind: tooling

@@ -1,15 +1,15 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-09, at the grooming after the run charge-own-session-share then tidy-guard-tests.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-09, at the CLOSE of add-performance-review.
 
 ## At a glance
 
-- **In progress:** none (the run chosen on 2026-12-09 ended: charge-own-session-share, then tidy-guard-tests, both done).
-- **Next:** add-performance-review (wave 16).
-- **To do:** 15 changes, $85-173 and 255-500 minutes from G1 to G2, PROPOSE not included; no items unplaced.
+- **In progress:** none.
+- **Next:** guard-accepts-picked-run (wave 17).
+- **To do:** 14 changes, $68-145 and 240-445 minutes from G1 to G2, PROPOSE not included; 1 item unplaced (B-189).
 - **Open defects:** none.
-- **Parked:** 11 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185), each until its own condition (see Parked). **Not yet placed:** none.
+- **Parked:** 11 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185), each until its own condition (see Parked). **Not yet placed:** B-189.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
@@ -35,21 +35,13 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - The plan stays readable at a glance (L-48): the summary above, and only the latest
   changes to the plan below.
 
-## Wave 16: the performance review
-
-The order was approved at the grooming of 2026-12-09, after retro R-11: the order approved earlier, after B-177.
-
-| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
-|---|---|---|---|---|---|---|---|---|
-| 65 | add-performance-review | B-156 | next | large | team | 20-40 | 55-110 | A performance reviewer agent reviews every agent, the Lead and every skill about every 10 changes, with each agent's self-evaluation and an evaluation of its trajectories (how it reasons to its results, to find glitches and inefficiencies), tied to the KPIs |
-
 ## Wave 17: light-lane fixes
 
 The order was approved at the grooming of 2026-12-09, after retro R-11: small fixes in the light lane (a small tooling fix with no product behavior and no spec skips PROPOSE, G1 and QA), cheap and quick; B-176 joins them. B-188 leads (it unblocks picked runs) and B-187 joins at the end, at the grooming of 2026-12-09 after the run.
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 79 | guard-accepts-picked-run | B-188 | planned | small | other | 2-5 | 10-25 | The phase guard opens CLOSE on the Lead's acceptance in a picked run (L-73), so an unattended run finishes without the user |
+| 79 | guard-accepts-picked-run | B-188 | next | small | other | 2-5 | 10-25 | The phase guard opens CLOSE on the Lead's acceptance in a picked run (L-73), so an unattended run finishes without the user |
 | 66 | red-accepts-passing-only | B-171 | planned | small | other | 2-4 | 10-20 | `flow.py red` accepts a run whose tests all pass by design |
 | 67 | show-qa-fail-diff | B-174 | planned | small | other | 3-6 | 10-20 | A failing QA scenario run by ID shows what differed |
 | 68 | fix-watch-e2e-timeout | B-176 | planned | small | other | 3-6 | 10-20 | The watch end-to-end test no longer times out under a slow parallel run |
@@ -111,13 +103,13 @@ The order was approved at the grooming of 2026-12-09: large harness work last, a
 
 ## Not yet placed
 
-None.
+- B-189: make the notebook-runner kernel tests survive a parallel full gate (small, $2-5, 15-30 min).
 
 ## Changes to this plan
 
 Older entries are in the git history of this file.
 
-- 2026-12-09, grooming after the run charge-own-session-share then tidy-guard-tests: B-188 leads and B-187 ends light-lane wave 17; B-186 (code metrics) placed as wave 18 before the test tidying, so its first row is a baseline; later waves renumbered.
+- 2026-12-09, add-performance-review done (3e2f40d): wave 16 moved to Done and its section deleted; B-189 (found at its VERIFY) waits unplaced.
 
 ## Done
 
@@ -195,3 +187,4 @@ Older entries are in the git history of this file.
 | choose-what-to-start | 2026-12-09 | d4aae82 | B-173 |
 | charge-own-session-share | 2026-12-09 | 2cf7f36 | B-177 |
 | tidy-guard-tests | 2026-12-09 | c8d2257 | B-179 |
+| add-performance-review | 2026-12-09 | 3e2f40d | B-156 |
