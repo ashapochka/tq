@@ -85,3 +85,4 @@ step 2).
 | 2026-12-08-research-debugging-skill | 2026-12-08 | small | team | 1 | 2 | 4-7 | 18.09 | 6-12 | 12 |
 | 2026-12-09-close-spec-review-findings-4 | 2026-12-09 | medium | other | 2 | 13 | 7-12 | 9.56 | 10-25 | 18 |
 | 2026-12-09-improve-user-interviews | 2026-12-09 | small | team | 1 | 14 | 5-10 | 4.33 | 5-15 | 8 |
+| 2026-12-09-qa-exact-clock | 2026-12-09 | medium | other | 2 | 23 | 6-9 | 11.12 | 10-20 | 28 |

@@ -1,15 +1,15 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-09, at the close of write-qa-log-heading.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-09, at the close of qa-exact-clock.
 
 ## At a glance
 
-- **In progress:** qa-exact-clock (wave 14).
+- **In progress:** none.
 - **Next:** add-performance-review (wave 14).
-- **To do:** 5 changes, $42-85 and 90-180 minutes from G1 to G2, PROPOSE not included.
+- **To do:** 4 changes, $36-76 and 80-160 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 9 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-163, B-166), each until its own condition (see Parked). **Not yet placed:** 5 items (B-171, B-172, B-173, B-174, B-175); a grooming is due after qa-exact-clock closes.
+- **Parked:** 9 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-163, B-166), each until its own condition (see Parked). **Not yet placed:** 5 items (B-171, B-172, B-173, B-174, B-175); a grooming is due now.
 - **Watch:** the Lead's share was 68% at R-10 (64% at R-09; target at most 50% until B-162 split it: at most 70% for team changes and at most 40% for other changes, the user's targets at the grooming after R-10; at split-lead-share-kpi the newest window read 80% and 60%). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
@@ -42,8 +42,8 @@ The order was approved at the grooming of 2026-12-08: product before harness; th
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 62 | qa-exact-clock | B-134 | in progress (2026-12-09) | medium | other | 6-9 | 10-20 | The QA runner sets the clock to an exact instant, so QA can pin the product's time-of-day rules |
-| 63 | add-performance-review | B-156 | planned | large | team | 20-40 | 55-110 | A performance reviewer agent reviews every agent, the Lead and every skill about every 10 changes, with each agent's self-evaluation and an evaluation of its trajectories (how it reasons to its results, to find glitches and inefficiencies), tied to the KPIs |
+| 62 | qa-exact-clock | B-134 | done (2026-12-09, 958d3a1) | medium | other | 6-9 | 10-20 | The QA runner sets the clock to an exact instant, so QA can pin the product's time-of-day rules |
+| 63 | add-performance-review | B-156 | next | large | team | 20-40 | 55-110 | A performance reviewer agent reviews every agent, the Lead and every skill about every 10 changes, with each agent's self-evaluation and an evaluation of its trajectories (how it reasons to its results, to find glitches and inefficiencies), tied to the KPIs |
 
 ## Wave 15: spec moves, the debugging method and the test review
 
@@ -81,6 +81,7 @@ The order was approved at the grooming of 2026-12-08: product before harness; th
 
 Older entries are in the git history of this file.
 
+- 2026-12-09, CLOSE of qa-exact-clock: done (958d3a1, $11.12, 28 min, against $6-9 and 10-20 min); B-174 and B-175 added under Not yet placed at its VERIFY; with 5 items unplaced a grooming is due; add-performance-review next.
 - 2026-12-09, CLOSE of close-spec-review-findings-4: done (796ea01, $9.56, 18 min, against $7-12 and 10-25 min); B-171 added under Not yet placed at its VERIFY; improve-user-interviews next.
 - 2026-12-09, CLOSE of improve-user-interviews: done (6299365, $4.33, 8 min, against $5-10 and 5-15 min); no new backlog items; split-lead-share-kpi next.
 - 2026-12-09, split-lead-share-kpi done in the light lane (fcd9210): the wave tables gained a Kind column (team or other); no new backlog items; settle-guard-prompt-words next.

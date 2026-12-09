@@ -3083,12 +3083,15 @@ toolu_012ATp9FykYKybyCN1NZCmMV,70ef5c2f-5ad3-42b8-bec4-f9c3247f6d2c,2026-12-09,s
 toolu_012HRyeBafw2USJUZLpviWWD,70ef5c2f-5ad3-42b8-bec4-f9c3247f6d2c,2026-12-09,settle-guard-prompt-words,targeted tests,2026-12-09T11:32:42.591Z,7.7,foreground
 toolu_012UmZbDhBFmPxbFd3JzZGiR,23c9d152-ad92-45b8-8ccb-2d0ca4486222,2026-12-09,split-lead-share-kpi,targeted tests,2026-12-09T10:16:22.482Z,0.5,foreground
 toolu_012xQz1wjr417P2zScXAnLYu,2563b703-dc05-42db-b9bd-0b323d9704cd,2026-12-09,improve-user-interviews,review diff,2026-12-09T09:48:58.769Z,0.2,foreground
+toolu_013er2hFNN3LzwuoqcSGbFXN,b3d57694-0786-4936-84ef-11f492855b97,2026-12-09,qa-exact-clock,review diff,2026-12-09T12:51:45.623Z,0.2,foreground
 toolu_0148N7A5KK61wGBhB64GHMJf,70ef5c2f-5ad3-42b8-bec4-f9c3247f6d2c,2026-12-09,settle-guard-prompt-words,targeted tests,2026-12-09T11:11:02.778Z,0.7,foreground
 toolu_0148Vq9BvQxHAjG4PDkQhzyp,70ef5c2f-5ad3-42b8-bec4-f9c3247f6d2c,2026-12-09,settle-guard-prompt-words,targeted tests,2026-12-09T10:58:41.711Z,1.0,foreground
+toolu_014NpHP5RFUYfw9YsLSBZvpJ,b3d57694-0786-4936-84ef-11f492855b97,2026-12-09,qa-exact-clock,qa pass,2026-12-09T12:52:31.816Z,1.2,foreground
 toolu_014dxnmiNuVkHfts8wmQzob9,2563b703-dc05-42db-b9bd-0b323d9704cd,2026-12-09,improve-user-interviews,qa pass,2026-12-09T09:46:02.695Z,0.9,foreground
 toolu_0154koTV3sVM9M8s6Z133SRL,2563b703-dc05-42db-b9bd-0b323d9704cd,2026-12-09,improve-user-interviews,gates,2026-12-09T09:44:50.040Z,28.5,foreground
 toolu_015vW9LikWE3EdZ3uN5iJVuE,70ef5c2f-5ad3-42b8-bec4-f9c3247f6d2c,2026-12-09,settle-guard-prompt-words,commit,2026-12-09T11:12:45.276Z,1.4,foreground
 toolu_0166ajGU1EknVQpgxkDNdYtq,b3d57694-0786-4936-84ef-11f492855b97,2026-12-09,qa-exact-clock,targeted tests,2026-12-09T12:45:22.652Z,292.3,foreground
+toolu_016TV5FcAqbpdK3XNy4Sy28d,b3d57694-0786-4936-84ef-11f492855b97,2026-12-09,qa-exact-clock,cost report,2026-12-09T12:59:53.461Z,,foreground
 toolu_016oxX2fvLcvXjo8TFodnxTu,23c9d152-ad92-45b8-8ccb-2d0ca4486222,2026-12-09,split-lead-share-kpi,targeted tests,2026-12-09T10:29:12.352Z,1.4,foreground
 toolu_0171yGMpVdbecakhdaQx8J6d,2563b703-dc05-42db-b9bd-0b323d9704cd,2026-12-09,improve-user-interviews,commit,2026-12-09T10:02:33.324Z,4.0,foreground
 toolu_017NPh1adbVhX7eh2EAoEmuF,2563b703-dc05-42db-b9bd-0b323d9704cd,2026-12-09,adhoc,review diff,2026-12-09T09:41:30.148Z,0.2,foreground
@@ -3121,9 +3124,11 @@ toolu_01DbMHhsGiysjdMmUN2QZx6V,8efd8ba3-d488-4fa2-a5a5-fed50664a134,2026-12-09,c
 toolu_01Dj5KZAseiN7fexnM6jqBbA,70ef5c2f-5ad3-42b8-bec4-f9c3247f6d2c,2026-12-09,settle-guard-prompt-words,gates,2026-12-09T11:09:12.005Z,35.4,foreground
 toolu_01DtSh1ioMVQQGEBf5HydzLn,2563b703-dc05-42db-b9bd-0b323d9704cd,2026-12-09,improve-user-interviews,gates,2026-12-09T10:01:55.838Z,33.2,foreground
 toolu_01E2hpCjcEVGXn2ASVw4mUx6,70ef5c2f-5ad3-42b8-bec4-f9c3247f6d2c,2026-12-09,settle-guard-prompt-words,targeted tests,2026-12-09T11:12:28.439Z,1.6,foreground
+toolu_01EaVExZ1XvgwTweKLWxHDwZ,b3d57694-0786-4936-84ef-11f492855b97,2026-12-09,qa-exact-clock,openspec,2026-12-09T12:52:50.658Z,0.7,foreground
 toolu_01F71HFnjio8qSZWHQKTMdsD,2563b703-dc05-42db-b9bd-0b323d9704cd,2026-12-09,improve-user-interviews,review diff,2026-12-09T09:52:37.177Z,0.2,foreground
 toolu_01FUWBGExqBsvUg7Jdiafmsj,2563b703-dc05-42db-b9bd-0b323d9704cd,2026-12-09,improve-user-interviews,cost report,2026-12-09T09:51:30.272Z,0.0,foreground
 toolu_01Fdikt5ncbsLNszUngtFEVh,70ef5c2f-5ad3-42b8-bec4-f9c3247f6d2c,2026-12-09,settle-guard-prompt-words,review diff,2026-12-09T11:10:03.588Z,0.2,foreground
+toolu_01FpFFhgaqDY5bjbKdovdqer,b3d57694-0786-4936-84ef-11f492855b97,2026-12-09,qa-exact-clock,targeted tests,2026-12-09T12:59:31.128Z,8.8,foreground
 toolu_01GL4tA1naLGyU1zPtLEhemJ,2563b703-dc05-42db-b9bd-0b323d9704cd,2026-12-09,improve-user-interviews,cost report,2026-12-09T09:52:07.812Z,11.8,foreground
 toolu_01GPgAzGfiPVB7WgwfGr36zH,23c9d152-ad92-45b8-8ccb-2d0ca4486222,2026-12-09,split-lead-share-kpi,review diff,2026-12-09T10:20:22.883Z,0.2,foreground
 toolu_01GwDDdTSQo46zeW6esvJ3iQ,8efd8ba3-d488-4fa2-a5a5-fed50664a134,2026-12-09,close-spec-review-findings-4,gates,2026-12-09T09:31:00.276Z,33.2,foreground
@@ -3155,8 +3160,10 @@ toolu_01PHervRzffmb2uQXVHzsvj4,70ef5c2f-5ad3-42b8-bec4-f9c3247f6d2c,2026-12-09,s
 toolu_01PPCkUJZb9vNCioCHUpTzED,8efd8ba3-d488-4fa2-a5a5-fed50664a134,2026-12-09,close-spec-review-findings-4,commit,2026-12-09T09:33:54.537Z,3.1,foreground
 toolu_01PPRiw2hnL8pqHaNNQ3BoqQ,2563b703-dc05-42db-b9bd-0b323d9704cd,2026-12-09,improve-user-interviews,qa pass,2026-12-09T10:00:48.375Z,12.3,foreground
 toolu_01PqaQLeZNjgoRNpkpKNwUbK,70ef5c2f-5ad3-42b8-bec4-f9c3247f6d2c,2026-12-09,settle-guard-prompt-words,targeted tests,2026-12-09T10:58:46.174Z,0.8,foreground
+toolu_01QHG6HynDu81cVeLWtR6FQ1,b3d57694-0786-4936-84ef-11f492855b97,2026-12-09,qa-exact-clock,commit,2026-12-09T12:59:45.798Z,0.3,foreground
 toolu_01QewtuyYD1bEfgYnrZhrjuw,70ef5c2f-5ad3-42b8-bec4-f9c3247f6d2c,2026-12-09,settle-guard-prompt-words,review diff,2026-12-09T11:10:38.833Z,0.4,foreground
 toolu_01Rpx5BacYrsyQXdzJ3cW2bV,312a4182-8e16-466a-a5de-ef706960f376,2026-12-09,write-qa-log-heading,targeted tests,2026-12-09T12:04:01.764Z,4.9,foreground
+toolu_01SEocMCoNzH4pMwM6fc5jhT,b3d57694-0786-4936-84ef-11f492855b97,2026-12-09,qa-exact-clock,openspec,2026-12-09T12:59:49.201Z,0.9,foreground
 toolu_01SLfzSyeujaN6zRyxTZ8WJm,70ef5c2f-5ad3-42b8-bec4-f9c3247f6d2c,2026-12-09,settle-guard-prompt-words,targeted tests,2026-12-09T11:32:32.102Z,8.7,foreground
 toolu_01SRjVb3vM4A1UWgnoKyi8Lr,8efd8ba3-d488-4fa2-a5a5-fed50664a134,2026-12-09,close-spec-review-findings-4,review diff,2026-12-09T09:32:13.585Z,0.2,foreground
 toolu_01ShytQXoRho4Rrug6VdCp5Z,312a4182-8e16-466a-a5de-ef706960f376,2026-12-09,write-qa-log-heading,gates,2026-12-09T11:46:48.308Z,33.2,foreground

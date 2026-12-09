@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-134 The QA runner sets the clock to an exact instant
-- kind: tooling
-- trigger: the change qa-exact-clock (wave 14 of the grooming plan of 2026-12-08)
-- estimate: small, $3-5, 10-20 min; an absolute clock directive (for example `@clock 2026-11-24 09:00`) beside `@advance N` in the fake-clock shim and `qa/README.md`, with its runner tests; a devops-engineer fix like speed-up-qa's shim (ADR-28)
-- origin: close-spec-review-findings-2, VERIFY (QA run R-46, observation 1, medium), 2026-12-04
-- why: `@advance N` only moves forward from the real time, so the QA engineer could not pin `today` refused at exactly 09:00, `midnight` read at 08:00, or `watch --once` at exactly a due time on the installed command; those rules are covered by the behavior tests only
-- added: 2026-12-04
-
 ### B-156 Add a performance review of every agent and skill, with a performance reviewer agent
 - kind: tooling
 - trigger: the change add-performance-review (wave 14 of the grooming plan of 2026-12-08)
@@ -186,6 +178,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-09
 
 ## Done
+
+### B-134 The QA runner sets the clock to an exact instant
+- kind: tooling
+- trigger: the change qa-exact-clock (wave 14 of the grooming plan of 2026-12-08)
+- estimate: small, $3-5, 10-20 min; an absolute clock directive (for example `@clock 2026-11-24 09:00`) beside `@advance N` in the fake-clock shim and `qa/README.md`, with its runner tests; a devops-engineer fix like speed-up-qa's shim (ADR-28)
+- origin: close-spec-review-findings-2, VERIFY (QA run R-46, observation 1, medium), 2026-12-04
+- why: `@advance N` only moves forward from the real time, so the QA engineer could not pin `today` refused at exactly 09:00, `midnight` read at 08:00, or `watch --once` at exactly a due time on the installed command; those rules are covered by the behavior tests only
+- added: 2026-12-04
+- closed: change qa-exact-clock
+- commits: 958d3a1f7cea9d8347f673243ae769fe7298fc4d
+- date: 2026-12-09
 
 ### B-160 Have the workflow write the QA run log's heading, not the QA engineer
 - kind: tooling

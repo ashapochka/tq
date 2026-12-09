@@ -1078,6 +1078,7 @@ ac466fd2982d8576f,2026-12-09,write-qa-log-heading,prompt-auditor,B-160,,F-01:min
 ac841143f10fc7edb,2026-12-09,improve-user-interviews,qa-engineer,B-164,2.3,,qa/LOG.md,yes
 ac85a509e676f9d21,2026-12-09,qa-exact-clock,general-purpose,B-134,,,,yes
 acd0f94c188bf4be4,2026-12-09,qa-exact-clock,code-reviewer,B-134,,,,yes
+ad39aab4174451cf3,2026-12-09,qa-exact-clock,drafter,B-134,,,openspec/changes/qa-exact-clock/acceptance.md,yes
 ad4fb61522ababc80,2026-12-09,split-lead-share-kpi,prompt-auditor,B-162,,F-01:minor F-02:minor,,yes
 ad762dcd038e5b844,2026-12-09,qa-exact-clock,qa-engineer,B-134,,,qa/LOG.md qa/scenarios/74-qa-exact-clock.md qa/scratch/r64-235.md qa/scratch/r64-explore.md,yes
 ad8ea691bd5104e30,2026-12-09,write-qa-log-heading,test-engineer,B-160,,,tests/support/qa_checks.py tests/tooling/unit/qa/test_qa_run_cli.py tests/tooling/unit/qa/test_run_log.py tests/tooling/unit/test_flow.py,yes

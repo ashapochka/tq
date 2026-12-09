@@ -1145,6 +1145,7 @@ ac466fd2982d8576f,2026-12-09,write-qa-log-heading,prompt-auditor,claude-opus-5-5
 ac841143f10fc7edb,2026-12-09,improve-user-interviews,qa-engineer,claude-haiku-5-5,high,8,18,43237,0,222099,8516,0,0.011885
 ac85a509e676f9d21,2026-12-09,qa-exact-clock,general-purpose,claude-sonnet-5-5,medium,4,8,35479,0,93611,2681,0,0.124885
 acd0f94c188bf4be4,2026-12-09,qa-exact-clock,code-reviewer,claude-opus-5-5,high,4,8,39059,0,91432,4006,0,0.293733
+ad39aab4174451cf3,2026-12-09,qa-exact-clock,drafter,claude-sonnet-5-5,medium,3,8,29772,0,39155,5888,0,0.137241
 ad4fb61522ababc80,2026-12-09,split-lead-share-kpi,prompt-auditor,claude-opus-5-5,high,6,12,25061,0,121486,5267,0,0.254990
 ad762dcd038e5b844,2026-12-09,qa-exact-clock,qa-engineer,claude-haiku-5-5,high,27,54,108973,0,2088878,32984,0,0.099871
 ad8ea691bd5104e30,2026-12-09,write-qa-log-heading,test-engineer,claude-sonnet-5-5,low,10,20,51073,0,378508,8441,0,0.249983
@@ -1154,4 +1155,4 @@ af82f2ffebb4fd3be,2026-12-09,split-lead-share-kpi,code-reviewer,claude-opus-5-5,
 af83f54c8acf1e695,2026-12-09,qa-exact-clock,devops-engineer,claude-sonnet-5-5,medium,24,52,75159,0,1493265,15261,0,0.489938
 afc0d5002309cbf19,2026-12-09,improve-user-interviews,drafter,claude-sonnet-5-5,medium,6,12,32327,0,127305,6661,0,0.160182
 afca3df014ec0ce38,2026-12-09,split-lead-share-kpi,test-engineer,claude-sonnet-5-5,low,12,26,30080,0,329932,6952,0,0.177765
-b3d57694-0786-4936-84ef-11f492855b97,2026-12-09,session,lead,claude-opus-5-5,high,107,240,0,240630,18762024,78282,0,7.244045
+b3d57694-0786-4936-84ef-11f492855b97,2026-12-09,session,lead,claude-opus-5-5,high,122,272,0,265156,23046791,88881,0,8.509314
