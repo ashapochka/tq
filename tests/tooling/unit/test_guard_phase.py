@@ -14,128 +14,24 @@ import pytest
 
 import guard_makers
 import guard_phase
-from support.hook_payloads import PROJECT
+from support.hook_payloads import PROJECT, bash
+from support.phase_guard import (
+    ARCHIVE,
+    G2_DENIAL,
+    OFF,
+    RESET_CONTEXT,
+    SKILLS,
+    Guard,
+    agent,
+    build_denial,
+    close_denial,
+    edit,
+    read_denial,
+    send,
+)
 from support.team_files import ROOT
 
 SCRIPT = PROJECT / "scripts" / "guard_phase.py"
-SKILLS = ".claude/skills/change-lifecycle"
-OFF = "Only the user can lift the guard, by starting a message with 'phase-guard off'."
-Answer = dict[str, str] | None
-
-
-def read_denial(file: str, phase: str) -> str:
-    return (
-        f"Read {SKILLS}/{file} first: this step belongs to {phase}, and the phase guard "
-        "holds a phase's steps until its file is read in this session, and again after a "
-        f"compaction (L-69). {OFF}"
-    )
-
-
-def build_denial(change: str) -> str:
-    return (
-        f'BUILD of {change} waits for the user\'s "apply" (or /deliver {change}) to its G1 '
-        f"brief, and the phase guard has none (L-69). {OFF}"
-    )
-
-
-G2_DENIAL = (
-    "G2 waits for a passing verify task in this session, and the phase guard has none: "
-    f"run the verify task (L-69). {OFF}"
-)
-
-
-def close_denial(change: str) -> str:
-    return (
-        f"CLOSE of {change} waits for its acceptance report (openspec/changes/{change}/"
-        'acceptance.md) and the user\'s "accept" to it in this session, and the phase guard '
-        f"has not both (L-69). {OFF}"
-    )
-
-
-RESET_CONTEXT = (
-    "The context was compacted or resumed: before the next step of a phase, read again "
-    f"`{SKILLS}/agents.md` and the file of the phase you are in (change-lifecycle, Phase "
-    "files). The phase guard holds a phase's steps until you do."
-)
-
-
-class Guard:
-    """Runs `main` on a hook payload, with the project and the state folder in `tmp_path`."""
-
-    def __init__(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: object) -> None:
-        self.project = tmp_path / "proj"
-        self.project.mkdir()
-        self.state = tmp_path / "state"
-        self.capsys = capsys
-        self.monkeypatch = monkeypatch
-        monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(self.project))
-        monkeypatch.setenv("XDG_STATE_HOME", str(self.state))
-
-    def call(self, mode: str, payload: object, session: str = "s1") -> Answer:
-        if isinstance(payload, dict):
-            payload = {"session_id": session, **payload}
-        self.monkeypatch.setattr(
-            sys, "stdin", io.StringIO(payload if isinstance(payload, str) else json.dumps(payload))
-        )
-        assert guard_phase.main(["guard_phase.py", mode]) == 0
-        out = self.capsys.readouterr().out  # type: ignore[attr-defined]
-        return json.loads(out)["hookSpecificOutput"] if out else None
-
-    def check(self, payload: object, session: str = "s1") -> str | None:
-        answer = self.call("check", payload, session)
-        if answer is None:
-            return None
-        assert answer["hookEventName"] == "PreToolUse"
-        assert answer["permissionDecision"] == "deny"
-        return answer["permissionDecisionReason"]
-
-    def read(self, file: str, session: str = "s1", base: Path | None = None) -> None:
-        path = (base or self.project) / SKILLS / file
-        assert (
-            self.call(
-                "record", {"tool_name": "Read", "tool_input": {"file_path": str(path)}}, session
-            )
-            is None
-        )
-
-    def bash_record(self, command: str, session: str = "s1") -> None:
-        assert self.call("record", bash(command), session) is None
-
-    def prompt(self, text: str, session: str = "s1") -> None:
-        self.call("prompt", {"prompt": text}, session)
-
-    def session_file(self, session: str = "s1") -> dict[str, object]:
-        return json.loads(
-            (self.state / "agent-team" / "phase-guard" / f"session-{session}.json").read_text()
-        )
-
-    def touch(self, relative: str) -> None:
-        path = self.project / relative
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("x\n")
-
-
-def bash(command: str) -> dict[str, object]:
-    return {"tool_name": "Bash", "tool_input": {"command": command}}
-
-
-def agent(description: str, tool: str = "Agent") -> dict[str, object]:
-    return {"tool_name": tool, "tool_input": {"description": description, "prompt": "go"}}
-
-
-def edit(path: str, tool: str = "Write") -> dict[str, object]:
-    return {"tool_name": tool, "tool_input": {"file_path": path}}
-
-
-@pytest.fixture
-def guard(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> Guard:
-    return Guard(tmp_path, monkeypatch, capsys)
-
-
-def send(title: str) -> str:
-    return f"uv run python scripts/team/notify.py send --title '{title}' --text 'x'"
 
 
 # --- each ungated row of the steps table: held while the phase file is unread -------
@@ -258,10 +154,10 @@ def test_apply_only_releases_the_change_of_the_g1_notice(guard: Guard) -> None:
     assert guard.check(agent("[d] software-engineer: group 1")) == build_denial("d")
 
 
-def test_apply_must_be_the_first_word_of_the_prompt(guard: Guard) -> None:
+def test_a_negated_apply_releases_nothing(guard: Guard) -> None:
     guard.read("agents.md")
     guard.bash_record(send("G1: c"))
-    guard.prompt("please apply it")
+    guard.prompt("don't apply yet")
     assert guard.check(agent("[c] software-engineer: x")) == build_denial("c")
 
 
@@ -414,8 +310,6 @@ def test_a_verify_in_another_session_does_not_open_g2(guard: Guard) -> None:
 
 
 # --- the CLOSE gate -----------------------------------------------------------------
-
-ARCHIVE = bash("openspec archive c")
 
 
 def test_close_is_held_until_close_md_is_read(guard: Guard) -> None:
@@ -665,16 +559,17 @@ def test_a_call_naming_the_guards_state_is_denied_even_when_off(
 # --- the fitness tests of ADR-42 -----------------------------------------------------
 
 
-def test_adr_42_c_all_three_modules_are_protected() -> None:
-    assert guard_makers.PROTECTED_SCRIPTS[-3:] == (
+def test_adr_42_c_all_four_modules_are_protected() -> None:
+    assert guard_makers.PROTECTED_SCRIPTS[-4:] == (
         "scripts/guard_phase.py",
         "scripts/guard_phase_record.py",
         "scripts/guard_phase_steps.py",
+        "scripts/guard_phase_words.py",
     )
 
 
 def test_adr_42_d_no_core_module_imports_the_phase_guard() -> None:
-    names = ("guard_phase", "guard_phase_record", "guard_phase_steps")
+    names = ("guard_phase", "guard_phase_record", "guard_phase_steps", "guard_phase_words")
     for path in (ROOT / "scripts" / "team").rglob("*.py"):
         text = path.read_text(encoding="utf-8")
         for name in names:

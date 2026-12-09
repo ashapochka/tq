@@ -1,7 +1,8 @@
 """The phase guard's state and what it records (ADR-42): the session and change files, the
-``record`` mode (a full read of a phase file by the main session, a G1 or G2 notice, an
-acceptance report, a ``verify`` task, an archive) and the ``prompt`` mode (the user's own
-words). Standard library only. A guard script: the Lead's lane.
+``record`` mode (the main session's full read of a phase file, G1 or G2 notice, acceptance
+report, ``verify`` task or archive; a subagent's call, marked by ``agent_id``, records
+nothing) and the ``prompt`` mode (the user's own words). Standard library only. A guard
+script: the Lead's lane.
 """
 
 from __future__ import annotations
@@ -16,9 +17,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import guard_phase_steps as steps
+import guard_phase_words as user_words
 
 DELIVER = re.compile(r"^\s*/deliver\s+(\S+)")
 OVERRIDE = re.compile(r"phase-guard (off|on)\b")
+ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=")
+VARIABLE = re.compile(r"\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))")
 
 State = dict[str, object]
 
@@ -107,15 +111,17 @@ def _now() -> str:
 
 def record(payload: State, tool_input: State, session: State, project: Path) -> None:
     """Record a full read of a phase file, a notice, an acceptance report, a verify task or
-    an archive."""
+    an archive, made by the main session (a subagent's call carries ``agent_id``)."""
     tool = payload.get("tool_name")
+    if payload.get("agent_id"):
+        return
     if tool == "Read":
         path = steps.relative(tool_input.get("file_path"), project)
         name = path.removeprefix(steps.SKILL_DIR + "/")
         whole = "offset" not in tool_input and "limit" not in tool_input
         reads = session.get("reads")
         known = list(reads) if isinstance(reads, list) else []
-        if name in steps.PHASES and name != path and whole and not payload.get("agent_id"):
+        if name in steps.PHASES and name != path and whole:
             session["reads"] = known if name in known else [*known, name]
     elif tool in ("Write", "Edit"):
         report = steps.ACCEPTANCE.match(steps.relative(tool_input.get("file_path"), project))
@@ -126,11 +132,35 @@ def record(payload: State, tool_input: State, session: State, project: Path) -> 
 
 
 def _record_bash(command: str, session: State, project: Path) -> None:
+    """Record each simple command; one made only of ``NAME=value`` words sets those names
+    for the commands after it on the line."""
+    names: dict[str, str] = {}
     for part in steps.simple_commands(command):
-        _record_simple_command(part, session, project)
+        found = steps.words(part)
+        if found[:1] == ["export"]:
+            found = found[1:]
+        if found and all(ASSIGNMENT.match(word) for word in found):
+            for word in found:
+                name, _, value = word.partition("=")
+                names[name] = expand(value, names)
+        else:
+            _record_simple_command(part, session, project, names)
 
 
-def _record_simple_command(command: str, session: State, project: Path) -> None:
+def expand(value: str, names: dict[str, str]) -> str:
+    """``$NAME`` and ``${NAME}`` replaced by an assignment earlier on the line, else by the
+    environment; a name set in neither stays as written."""
+
+    def one(match: re.Match[str]) -> str:
+        name = match.group(1) or match.group(2)
+        return names.get(name, os.environ.get(name, match.group()))
+
+    return VARIABLE.sub(one, value)
+
+
+def _record_simple_command(
+    command: str, session: State, project: Path, names: dict[str, str]
+) -> None:
     kind, change = steps.notice(command)
     if kind in ("G1", "G2") and change:
         session[kind.lower()] = change
@@ -138,7 +168,7 @@ def _record_simple_command(command: str, session: State, project: Path) -> None:
             _edit_changes(change, {"g1": _now()})
     task, args = steps.flow_task(command)
     if task == "verify" and len(args) >= 2:
-        out = Path(args[1])
+        out = Path(expand(args[1], names))
         session["verify_out"] = str(out if out.is_absolute() else project / out)
     archived = steps.archived_change(command)
     if archived:
@@ -146,9 +176,12 @@ def _record_simple_command(command: str, session: State, project: Path) -> None:
 
 
 def prompt(text: str, session: State) -> None:
-    """Record the user's own words: the override, "apply" or /deliver, and "accept"."""
+    """Record the user's own words: the override, "apply" or /deliver, and "accept". A
+    message the harness injects (a task notice, an agent's report) starts with ``<`` and
+    records nothing."""
     lowered = text.lower().strip()
-    first = lowered.split()[0].rstrip(".,!;:") if lowered else ""
+    if lowered.startswith("<"):
+        return
     override = OVERRIDE.match(lowered)  # only at the start: a quote lifts nothing
     if override:
         session["off"] = override.group(1) == "off"
@@ -156,9 +189,9 @@ def prompt(text: str, session: State) -> None:
     applied: object = ""
     if deliver:
         applied = deliver.group(1)
-    elif first == "apply":
+    elif user_words.says(text, "apply"):
         applied = session.get("g1")
     if isinstance(applied, str) and applied:
         _edit_changes(applied, {"applied": _now()})
-    if first == "accept" and isinstance(session.get("g2"), str):
+    if user_words.says(text, "accept") and isinstance(session.get("g2"), str):
         session["accepted"] = session["g2"]

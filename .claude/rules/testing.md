@@ -51,7 +51,8 @@ installed `tq` run as a subprocess). Shared steps and helpers are in
   lives with the core's helpers so the core's own tests can use it, so a records test that
   needs it goes to `tests/shared/`), `tests/support/qa_fakes.py` (`scenario()`,
   `run_one()` for the QA runner) and `tests/support/hook_payloads.py` (`PROJECT`, `bash()`,
-  `write()` for the guard hooks).
+  `write()` for the guard hooks), and `tests/support/phase_guard.py` (`Guard`, its payload
+  helpers and the `guard` fixture, for the phase guard's hooks; ADR-42).
 - Every spec `#### Scenario:` (ADR-18) has a Gherkin `Scenario:` of the same name.
   `scripts/check_traceability.py` fails otherwise. Names are unique project-wide.
 - Write the test first and see it fail for the right reason. A scenario whose

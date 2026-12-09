@@ -295,14 +295,16 @@ def test_the_protected_scripts_are_exactly_these() -> None:
         "scripts/guard_phase.py",
         "scripts/guard_phase_record.py",
         "scripts/guard_phase_steps.py",
+        "scripts/guard_phase_words.py",
     )
 
 
 def test_the_draft_and_phase_guards_are_protected_and_no_maker_may_write_them() -> None:
-    # ADR-34, D9: the drafter's and the phase guard's three modules stay out of every maker's
-    # lane, the devops engineer's too. The phase guard's steps module is the last protected script.
-    assert PROTECTED_SCRIPTS[-1] == "scripts/guard_phase_steps.py"
-    for stem in ("guard_draft", "guard_phase", "guard_phase_record", "guard_phase_steps"):
+    # ADR-34, D9: the drafter's and the phase guard's four modules stay out of every maker's
+    # lane, the devops engineer's too. The phase guard's words module is the last protected script.
+    assert PROTECTED_SCRIPTS[-1] == "scripts/guard_phase_words.py"
+    stems = ("guard_draft", "guard_phase", "guard_phase_record", "guard_phase_steps")
+    for stem in (*stems, "guard_phase_words"):
         target = str(PROJECT / "scripts" / f"{stem}.py")
         for mode in ("test-write", "code-write", "ops-write"):
             assert kind(mode, write(target)) == "deny", (stem, mode)

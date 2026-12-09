@@ -61,6 +61,24 @@
    `/deliver <name>`, and "accept" (the first word, any case, trailing punctuation ignored)
    come only from `UserPromptSubmit`. No command, file or flag of the Lead's lifts it; the
    check mode also denies a Write, Edit or Bash call that names the guard's state folder.
+   Note of 2026-12-09 (settle-guard-prompt-words, B-159): "apply" and "accept" now count
+   anywhere in a prompt, not only as its first word, except in a sentence that ends with
+   `?` and after a negation in its clause (`not`, `no`, `never`, `cannot`, a word ending in
+   `n't`, or such a word written without the apostrophe, `dont`, `shouldnt`), so "fix the
+   three findings then accept" counts and "don't accept" does not (the user's choice,
+   2026-12-09). A sentence ends at `.`, `!` or `?` before white space or the end, and at `;`
+   and a line break, so a file name such as `accept.md` is not the word; "e.g." and "i.e."
+   end none. `UserPromptSubmit` also fires for a background agent's report and a message
+   from another session (the hooks reference), so a prompt that starts with `<`, the tag
+   such a message comes in (`<task-notification>` in the transcripts, `<agent-message>` in
+   the Lead's context), records nothing. H1 holds (the hooks reference: a
+   subagent's tool events carry `agent_id`), so rule 3's test now covers every record: a
+   subagent's notice, verify task, archive or acceptance report records nothing either. A
+   verify task's output folder is read with the line's own `NAME=value` assignments and the
+   environment expanded, so `S=...; flow.py verify HEAD $S/verify` counts. H2 stays open
+   (the docs are silent, and no session in the transcripts was resumed); a resume under a
+   new id would lose the session's gates, a false denial and not a skipped step. The word
+   rules are a fourth module, `scripts/guard_phase_words.py`, protected like the three.
 5. **Fail policy.** It fails open where it does not hold a step (malformed input, an unknown
    mode, an unmatched call print nothing), unlike `claude_guard.py`'s fail-safe, because a
    broken phase guard must not stop all the Lead's work. For a step it holds, a state error
@@ -77,7 +95,8 @@
    sessions at once (ADR-29's one-session limit).
 9. **Fitness tests** (each cites ADR-42): (a) the guard's phase-file names equal the files
    the core's Phase files table names; (b) `.claude/settings.json` holds the four hooks with
-   their matchers and modes; (c) the three guard modules are in `PROTECTED_SCRIPTS`; (d) no
+   their matchers and modes; (c) the guard modules are in `PROTECTED_SCRIPTS`
+   (three, four since the note of 2026-12-09 in rule 4: `guard_phase_words.py`); (d) no
    team core module imports them.
 
 ## Options considered

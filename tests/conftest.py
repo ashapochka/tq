@@ -22,6 +22,7 @@ pytest_plugins = [
     "support.steps_reminders",
     "support.steps_by_id",
     "support.cli_runner",
+    "support.phase_guard",
 ]
 
 TESTS = Path(__file__).resolve().parent

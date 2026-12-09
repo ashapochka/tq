@@ -42,6 +42,7 @@ PROTECTED_SCRIPTS = (
     "scripts/guard_phase.py",
     "scripts/guard_phase_record.py",
     "scripts/guard_phase_steps.py",
+    "scripts/guard_phase_words.py",
 )
 # Each lane: its roots, the protected scripts inside them, and the single files it may write.
 LANES: dict[str, tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]] = {
@@ -55,8 +56,7 @@ _BASH = (
     "may only run the gates with their reading options (uv run pytest with "
     "-q, -v, -x, -s, -l, -k, -m, -r..., --tb=, --maxfail=, --durations=, --cov, --no-cov, "
     "--co, --collect-only, --lf, --ff, --numprocesses=, --dist=loadfile; "
-    "uv run ruff check --no-cache; "
-    "uv run ruff format --check or --diff; "
+    "uv run ruff check --no-cache; uv run ruff format --check or --diff; "
     "uv run mypy; uv run ruff check --fix or uv run ruff format on paths inside the lane; "
     "uv run python scripts/check_traceability.py --all or --change), "
     "uv run python scripts/run_gates.py with no options, "
