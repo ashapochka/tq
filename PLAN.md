@@ -5,11 +5,11 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## At a glance
 
-- **In progress:** review-test-parametrization (wave 17; the user picked it at a start on 2026-12-09).
-- **Next:** charge-own-session-share (wave 14), set back to planned while review-test-parametrization runs.
-- **To do:** 10 changes, $73-150 and 195-380 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** none.
+- **Next:** charge-own-session-share (wave 14).
+- **To do:** 9 changes, $64-129 and 175-350 minutes from G1 to G2, PROPOSE not included; 5 more small changes wait unplaced (about $17-36, 60-120 minutes).
 - **Open defects:** none.
-- **Parked:** 9 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175), each until its own condition (see Parked). **Not yet placed:** none.
+- **Parked:** 11 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185), each until its own condition (see Parked). **Not yet placed:** 5 items (B-179 to B-183).
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
@@ -41,7 +41,7 @@ The order was approved at the grooming of 2026-12-09, after retro R-11: the user
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 64 | charge-own-session-share | B-177 | planned | small | team | 3-6 | 10-20 | A change that shares a Lead session with others is charged only its own part of the session, so its cost and the Lead's share are right |
+| 64 | charge-own-session-share | B-177 | next | small | team | 3-6 | 10-20 | A change that shares a Lead session with others is charged only its own part of the session, so its cost and the Lead's share are right |
 
 ## Wave 15: the performance review
 
@@ -70,7 +70,7 @@ The order was approved at the grooming of 2026-12-09, after retro R-11: the orde
 | 69 | regroup-spec-requirements | B-170, B-132 | planned | small | other | 4-9 | 10-20 | Each moved requirement gets one home |
 | 70 | add-root-cause-method | B-167 | planned | small | team | 5-10 | 5-10 | `tdd-red-green` gets a short method for finding a defect's cause; `exploratory-testing` shrinks repros by halves |
 | 71 | offload-light-lane-verify | B-178 | planned | small | team | 4-8 | 10-20 | The light lane runs the reviewer's mutations on the sonnet runner and sends its fix rounds to the maker, off the Lead |
-| 72 | review-test-parametrization | B-165 | in progress (2026-12-09) | medium | other | 9-21 | 20-30 | A review of the tests for data-driven parametrization, with a proposal and one pilot file rewritten |
+| 72 | review-test-parametrization | B-165 | done (2026-12-09, 2722b05) | medium | other | 9-21 | 20-30 | A review of the tests for data-driven parametrization, with a proposal and one pilot file rewritten |
 
 ## Wave 18: the security architect
 
@@ -93,15 +93,22 @@ The order was approved at the grooming of 2026-12-09: large harness work last, a
 | B-158 | Prune target files an earlier copy left | a re-copy leaves a removed core file behind in a target project |
 | B-166 | Integrate tq with the user's Google Calendar (expert, stack evaluator, architect and UX reviewer) | the user asks to prioritize it |
 | B-175 | QA scenarios for the other exact-time rules `@clock` can now pin | the next QA pass on a change that touches due times, rescheduling or the list's overdue marking (written there for about $1-3) |
+| B-184 | Write the unknown-ID refusals as two Scenario Outlines (a spec change; P-6) | a change touches ID parsing or adds a command that takes IDs (medium, $6-12, 20-40 min) |
+| B-185 | An ids fitness test for the parametrized tests (P-8) | a failing test id in a gate log cannot be traced to its row without reading the table (small, $3-6, 15-30 min) |
 
 ## Not yet placed
 
-None.
+- B-179 tidy-guard-tests (P-1 and P-7): small, $5-11, 15-35 min; recommended first, it holds the major finding (a wrong-lane reason passes every guard test)
+- B-180 tidy-team-times-tests (P-2): small, $4-8, 15-25 min
+- B-181 merge-equal-steps (P-3): small, $3-6, 10-20 min
+- B-182 tidy-records-tests (P-4): small, $3-6, 10-20 min
+- B-183 tidy-due-tests (P-5): small, $2-5, 10-20 min
 
 ## Changes to this plan
 
 Older entries are in the git history of this file.
 
+- 2026-12-09, review-test-parametrization's CLOSE: review-test-parametrization done (2722b05); charge-own-session-share is next again (put back to planned at INTAKE); the review's proposals added as B-179 to B-183 (tidy-guard-tests with the data-driven rule, tidy-team-times-tests, merge-equal-steps, tidy-records-tests, tidy-due-tests) under Not yet placed, B-179 recommended first because it holds the major finding, and B-184 (unknown-ID scenario outlines) and B-185 (ids fitness test) parked; wave 17 stays (rows 69 to 71 are not done).
 - 2026-12-09, grooming (5 items were unplaced): B-173 placed first in wave 14 (the user approved the recommendation: every later start shows the choices), add-performance-review after it; a light-lane wave 15 for B-171 and B-174; the spec wave renumbered 16; B-172 last as wave 17; B-175 parked until a QA pass that touches due times. Nothing dropped or merged.
 - 2026-12-09, choose-what-to-start's CLOSE: choose-what-to-start done (d4aae82); B-176 (a watch end-to-end test flake found in its VERIFY) added under Not yet placed; add-performance-review is next.
 - 2026-12-09, grooming after retro R-11 (3 items were unplaced): B-177 placed first as light-lane wave 14 (the user chose 1a: the cost measure is fixed before the performance review and the first picked run read it); add-performance-review is wave 15; B-176 joins B-171 and B-174 in light-lane wave 16; B-178 placed in wave 17 after add-root-cause-method; B-163 closed (the user chose 2a: the mutation runner stays a sonnet general-purpose run, 20 of 20 mutations caught for $0.67 in 4 runs); waves 15 to 17 renumbered 16 to 18; wave 14's done rows moved to Done. Nothing dropped or merged.

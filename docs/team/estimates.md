@@ -87,3 +87,4 @@ step 2).
 | 2026-12-09-improve-user-interviews | 2026-12-09 | small | team | 1 | 14 | 5-10 | 4.33 | 5-15 | 8 |
 | 2026-12-09-qa-exact-clock | 2026-12-09 | medium | other | 2 | 23 | 6-9 | 11.12 | 10-20 | 28 |
 | 2026-12-09-choose-what-to-start | 2026-12-09 | small | team | 2 | 16 | 4-8 | 11.68 | 10-20 | 25 |
+| 2026-12-09-review-test-parametrization | 2026-12-09 | medium | other | 3 | 5 | 9-21 | 20.95 | 20-30 | 37 |

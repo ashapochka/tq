@@ -97,14 +97,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the Lead's share in other changes has never met its 40% target; at R-11 the light-lane fixes spent most of the Lead's cost in VERIFY (write-qa-log-heading 104 calls, $4.61 of its $5.85 session; settle-guard-prompt-words 78 calls, $3.79; split-lead-share-kpi 55 calls, $3.03), and the ledger shows no mutation-runner run for them: the light lane skips VERIFY's phase file, so the Lead ran the reviewer's mutations and the fix rounds in its own context
 - added: 2026-12-09
 
-### B-165 Review the tests for parametrization: fewer tests to maintain through data-driven tests
-- kind: tooling
-- trigger: the change review-test-parametrization (wave 17 of the grooming plan of 2026-12-09)
-- estimate: medium, $7-17, 10-20 min; a review only (findings and a proposal, like review-test-suite), with the `solution-architect`, the `code-reviewer` and the `stack-evaluator` over about 200 test files; comparables review-test-suite ($22.03, 35 min) and research-team-skills ($9.98, 18 min), widened for three reviewers, then corrected by x0.66 and x0.50 (the estimates record's `Correction` line); the rewrite it proposes is a later change with its own estimate
-- origin: the user, 2026-12-08, during the unattended run of wave 12 (L-70)
-- why: the user's words: "review the tests to determine whether and how it is possible to reduce the number of tests (code) to maintain by more actively using test parametrization and esp. data driven tests (e.g. if you have three tests mostly different in terms of against of which specific data test the same functionality, we should prefer to replace them with one test parametrized with three data rows). use solution architect and code reviewer to do this review, but also use stack evaluator to check for best practices on the internet"; for example, `tests/records/unit/test_spec_review_records.py` holds many tests that each break one field of a sample and expect one problem line, which one parametrized test with a row per case could hold
-- added: 2026-12-08
-
 ### B-172 Add a security architect who enforces a secure development lifecycle
 - kind: tooling
 - trigger: the change add-security-architect (wave 18 of the grooming plan of 2026-12-09), at the latest before B-166 (the product's first network access and first secret) or B-142 (outside contributions through CI) is proposed, whichever comes first
@@ -185,7 +177,74 @@ items: which change each one goes to, in what order, and which are parked.
 - why: B-134 named three rules; the QA engineer found more that `@clock` can now pin on the installed command: `tq dup "#01" --due today` and its rescheduling twin refused at exactly 09:00 (the refusal `qa/scenarios/73-close-spec-review-findings-4.md` says is not written), and the task-list rule "Due time exactly now marked overdue" (`tq list` at exactly a due time shows `(overdue)`)
 - added: 2026-12-09
 
+### B-184 Write the unknown-ID refusals as two Scenario Outlines
+- kind: spec
+- trigger: parked at CLOSE of review-test-parametrization, 2026-12-09: a change touches ID parsing or adds a command that takes IDs
+- estimate: medium, $6-12, 20-40 min; about 13 "unknown ID" scenarios folded into 2 Scenario Outlines (AR-F02), with their Gherkin files and the traceability keys; a spec change, so it goes through PROPOSE
+- origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-6)
+- why: about 13 scenarios across the specs say the same refusal for an unknown ID and differ only in the command and the data; two Scenario Outlines would hold them with a row per case
+- added: 2026-12-09
+
+### B-185 An ids fitness test for the parametrized tests
+- kind: tooling
+- trigger: parked at CLOSE of review-test-parametrization, 2026-12-09: a failing test id in a gate log cannot be traced to its row without reading the table
+- estimate: small, $3-6, 15-30 min; an AST check over the tests with a frozen allow-list of the parametrizations that lack an explicit id (AR-F05), with its own tests
+- origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-8)
+- why: `strict_parametrization_ids` (B-179) catches a duplicate or a missing id at collection, but not a row whose id is a poor name; a fitness test keeps the ids readable
+- added: 2026-12-09
+
+### B-179 Assert the whole guard decision in the guard tests and add the data-driven test rule
+- kind: tooling
+- trigger: next in the plan (recommended first: it holds the major finding); the change tidy-guard-tests, placed under Not yet placed at CLOSE of review-test-parametrization, 2026-12-09
+- estimate: small, $5-11, 15-35 min; about 95 lines and 35 cases fewer
+- origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-1 and P-7)
+- why: P-1: assert the whole guard Decision through an `assert_denied(mode, command)` helper (fixes CR-A-F01, major: a wrong-lane reason passes every test; mutation `scripts/claude_guard.py:85` survived 3,830 tests), repair or drop the 12 rows denied for the wrong reason (CR-A-F02), CR-A-F03, F07-F10; P-1b and P-1c declined. With it, P-7: a "Data-driven tests" bullet in `.claude/rules/testing.md` from the appendix's two rule texts, with the narrow ids reading the user accepted at G2 (a row of one short string or number needs no explicit id; every other row carries one), and `strict_parametrization_ids = true` in pytest's options
+- added: 2026-12-09
+
+### B-180 Tidy the team-times tests
+- kind: tooling
+- trigger: the change tidy-team-times-tests, placed at the next grooming
+- estimate: small, $4-8, 15-25 min; about 165 lines fewer
+- origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-2)
+- why: CR-C-F01 (move 25 `kind_of` rows to `test_kinds.py`, drop 43), CR-C-F02 and F03 helpers
+- added: 2026-12-09
+
+### B-181 Merge Gherkin step functions that have equal bodies
+- kind: tooling
+- trigger: the change merge-equal-steps, placed at the next grooming
+- estimate: small, $3-6, 10-20 min; about 50 lines fewer, 47 step functions to about 20
+- origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-3)
+- why: AR-F03: Gherkin step functions with equal bodies share one function with stacked decorators, every step text kept
+- added: 2026-12-09
+
+### B-182 Tidy the records tests with one broken-sample helper
+- kind: tooling
+- trigger: the change tidy-records-tests, placed at the next grooming
+- estimate: small, $3-6, 10-20 min; about 25 lines fewer
+- origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-4)
+- why: CR-B-F05 to F07 and AR-F04's `broken()` helper in `tests/support/samples.py`, which fails a row whose replacement did not change the sample
+- added: 2026-12-09
+
+### B-183 Tidy the due-time tests
+- kind: tooling
+- trigger: the change tidy-due-tests, placed at the next grooming
+- estimate: small, $2-5, 10-20 min; about 25 lines and 3 to 11 cases fewer
+- origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-5)
+- why: CR-C-F04, F05, F07 and F08; CR-C-F06 and AR-F07 only with their mutations
+- added: 2026-12-09
+
 ## Done
+
+### B-165 Review the tests for parametrization: fewer tests to maintain through data-driven tests
+- kind: tooling
+- trigger: the change review-test-parametrization (wave 17 of the grooming plan of 2026-12-09)
+- estimate: medium, $7-17, 10-20 min; a review only (findings and a proposal, like review-test-suite), with the `solution-architect`, the `code-reviewer` and the `stack-evaluator` over about 200 test files; comparables review-test-suite ($22.03, 35 min) and research-team-skills ($9.98, 18 min), widened for three reviewers, then corrected by x0.66 and x0.50 (the estimates record's `Correction` line); the rewrite it proposes is a later change with its own estimate
+- origin: the user, 2026-12-08, during the unattended run of wave 12 (L-70)
+- why: the user's words: "review the tests to determine whether and how it is possible to reduce the number of tests (code) to maintain by more actively using test parametrization and esp. data driven tests (e.g. if you have three tests mostly different in terms of against of which specific data test the same functionality, we should prefer to replace them with one test parametrized with three data rows). use solution architect and code reviewer to do this review, but also use stack evaluator to check for best practices on the internet"; for example, `tests/records/unit/test_spec_review_records.py` holds many tests that each break one field of a sample and expect one problem line, which one parametrized test with a row per case could hold
+- added: 2026-12-08
+- closed: change 2026-12-09-review-test-parametrization
+- commits: 2722b05809dc7a18966794431c4c2e06259ae52e
+- date: 2026-12-09
 
 ### B-163 Assess the mutation runs: a dedicated agent or a cheaper model
 - kind: tooling
