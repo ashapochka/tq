@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-160 Have the workflow write the QA run log's heading, not the QA engineer
-- kind: tooling
-- trigger: the change write-qa-log-heading (wave 13 of the grooming plan of 2026-12-08), or the next QA run-log heading that fails the run-log check, or the next change that edits the QA workflow tasks (`flow.py` `qa-start` and `qa-end`) or that check, whichever comes first
-- estimate: small, $2-4, 10-20 min; a light-lane fix: a failing test, then the workflow writes (or checks before the report) the run's heading line; comparables B-159 and check-skill-standard
-- origin: retro R-10, 2026-12-08
-- why: the QA engineer's run-log heading broke the run-log check in three changes in a row (R-52 in close-spec-review-findings-3, R-55 in add-team-adoption-skill, R-56 in split-change-lifecycle): free text after `commit:`. Each time a later gate run caught it and the Lead fixed it. A heading the workflow writes cannot drift
-- added: 2026-12-08
-
 ### B-134 The QA runner sets the clock to an exact instant
 - kind: tooling
 - trigger: the change qa-exact-clock (wave 14 of the grooming plan of 2026-12-08)
@@ -162,6 +154,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-08
 
 ## Done
+
+### B-160 Have the workflow write the QA run log's heading, not the QA engineer
+- kind: tooling
+- trigger: the change write-qa-log-heading (wave 13 of the grooming plan of 2026-12-08), or the next QA run-log heading that fails the run-log check, or the next change that edits the QA workflow tasks (`flow.py` `qa-start` and `qa-end`) or that check, whichever comes first
+- estimate: small, $2-4, 10-20 min; a light-lane fix: a failing test, then the workflow writes (or checks before the report) the run's heading line; comparables B-159 and check-skill-standard
+- origin: retro R-10, 2026-12-08
+- why: the QA engineer's run-log heading broke the run-log check in three changes in a row (R-52 in close-spec-review-findings-3, R-55 in add-team-adoption-skill, R-56 in split-change-lifecycle): free text after `commit:`. Each time a later gate run caught it and the Lead fixed it. A heading the workflow writes cannot drift
+- added: 2026-12-08
+- closed: dropped: done in the light lane as write-qa-log-heading, not through an OpenSpec change; its fix is the commit below (`flow.py qa-start` writes the heading with `qa_run.py --log-heading`, `qa-end` checks the log with `--check-log`, which also fails on a heading without a `- scope:` line; the regex and check moved to `scripts/qa_lib/run_log.py`)
+- commits: 396b6747f68dc213b79af38db5357b338d46bcae
+- date: 2026-12-09
 
 ### B-159 Settle whose words the phase guard's prompt hook reads, and which subagent calls it counts
 - kind: tooling

@@ -1,13 +1,13 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-09, at the close of settle-guard-prompt-words.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-09, at the close of write-qa-log-heading.
 
 ## At a glance
 
 - **In progress:** none.
-- **Next:** write-qa-log-heading (wave 13).
-- **To do:** 6 changes, $38-78 and 90-180 minutes from G1 to G2, PROPOSE not included.
+- **Next:** qa-exact-clock (wave 14).
+- **To do:** 5 changes, $36-74 and 80-160 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 9 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-163, B-166), each until its own condition (see Parked). **Not yet placed:** 1 item (B-171).
 - **Watch:** the Lead's share was 68% at R-10 (64% at R-09; target at most 50% until B-162 split it: at most 70% for team changes and at most 40% for other changes, the user's targets at the grooming after R-10; at split-lead-share-kpi the newest window read 80% and 60%). The
@@ -36,25 +36,13 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - The plan stays readable at a glance (L-48): the summary above, and only the latest
   changes to the plan below.
 
-## Wave 13: the spec findings, the interviews and the light lane
-
-The order was approved at the grooming of 2026-12-08: product before harness; the interviews early because every question gets easier to read; the older rows' estimates revised by calibrate-estimates' correction (x0.66, x0.50).
-
-| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
-|---|---|---|---|---|---|---|---|---|
-| 57 | close-spec-review-findings-4 | B-169 | done (2026-12-09, 796ea01) | medium | other | 7-12 | 10-25 | Scenarios for the 9 findings of the whole-spec review of 2026-12-08, for behavior that already works |
-| 58 | improve-user-interviews | B-164 | done (2026-12-09, 6299365) | small | team | 5-10 | 5-15 | Questions to the user brief them in, give an example per option, ask follow-ups, and put key text in the labels |
-| 59 | split-lead-share-kpi | B-162 | done (2026-12-09, fcd9210) | small | other | 4-8 | 15-30 | The Lead's-share KPI measured per kind of change: at most 70% for team changes (mostly the Lead's lane), at most 40% for other changes |
-| 60 | settle-guard-prompt-words | B-159 | done (2026-12-09, e2f708a) | small | team | 2-4 | 10-20 | The phase guard reads only the user's own words and counts only the Lead's calls |
-| 61 | write-qa-log-heading | B-160 | next | small | other | 2-4 | 10-20 | The workflow writes the QA run log's heading, so it cannot break the run-log check |
-
 ## Wave 14: the QA clock and the performance review
 
 The order was approved at the grooming of 2026-12-08: product before harness; the interviews early because every question gets easier to read; the older rows' estimates revised by calibrate-estimates' correction (x0.66, x0.50).
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 62 | qa-exact-clock | B-134 | planned | small | other | 3-5 | 10-20 | The QA runner sets the clock to an exact instant, so QA can pin the product's time-of-day rules |
+| 62 | qa-exact-clock | B-134 | next | small | other | 3-5 | 10-20 | The QA runner sets the clock to an exact instant, so QA can pin the product's time-of-day rules |
 | 63 | add-performance-review | B-156 | planned | large | team | 17-33 | 45-90 | A performance reviewer agent reviews every agent, the Lead and every skill about every 10 changes, with each agent's self-evaluation, tied to the KPIs |
 
 ## Wave 15: spec moves, the debugging method and the test review
@@ -93,6 +81,7 @@ Older entries are in the git history of this file.
 - 2026-12-09, CLOSE of improve-user-interviews: done (6299365, $4.33, 8 min, against $5-10 and 5-15 min); no new backlog items; split-lead-share-kpi next.
 - 2026-12-09, split-lead-share-kpi done in the light lane (fcd9210): the wave tables gained a Kind column (team or other); no new backlog items; settle-guard-prompt-words next.
 - 2026-12-09, settle-guard-prompt-words done in the light lane (e2f708a): the phase guard reads "accept" and "apply" anywhere but in a question or after a negation, ignores harness messages and subagent calls, and expands a verify task's shell variables; no new backlog items; write-qa-log-heading next.
+- 2026-12-09, write-qa-log-heading done in the light lane (396b674): `qa-start` writes the QA run log's heading and `qa-end` checks the log; no new backlog items; wave 13 is done and its rows moved to Done; qa-exact-clock next.
 
 ## Done
 
@@ -161,3 +150,8 @@ Older entries are in the git history of this file.
 | offload-verify-checks | 2026-12-08 | a6b854c | B-161 |
 | tune-team-skills | 2026-12-08 | 9aa1b1c | B-150, B-151, B-152 |
 | research-debugging-skill | 2026-12-08 | 09c8582 | B-153 |
+| close-spec-review-findings-4 | 2026-12-09 | 796ea01 | B-169 |
+| improve-user-interviews | 2026-12-09 | 6299365 | B-164 |
+| split-lead-share-kpi | 2026-12-09 | fcd9210 | B-162 |
+| settle-guard-prompt-words | 2026-12-09 | e2f708a | B-159 |
+| write-qa-log-heading | 2026-12-09 | 396b674 | B-160 |
