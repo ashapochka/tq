@@ -7,7 +7,7 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 - **In progress:** none.
 - **Next:** qa-exact-clock (wave 14).
-- **To do:** 5 changes, $36-74 and 80-160 minutes from G1 to G2, PROPOSE not included.
+- **To do:** 5 changes, $39-81 and 90-180 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 9 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-163, B-166), each until its own condition (see Parked). **Not yet placed:** 1 item (B-171).
 - **Watch:** the Lead's share was 68% at R-10 (64% at R-09; target at most 50% until B-162 split it: at most 70% for team changes and at most 40% for other changes, the user's targets at the grooming after R-10; at split-lead-share-kpi the newest window read 80% and 60%). The
@@ -43,7 +43,7 @@ The order was approved at the grooming of 2026-12-08: product before harness; th
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
 | 62 | qa-exact-clock | B-134 | next | small | other | 3-5 | 10-20 | The QA runner sets the clock to an exact instant, so QA can pin the product's time-of-day rules |
-| 63 | add-performance-review | B-156 | planned | large | team | 17-33 | 45-90 | A performance reviewer agent reviews every agent, the Lead and every skill about every 10 changes, with each agent's self-evaluation, tied to the KPIs |
+| 63 | add-performance-review | B-156 | planned | large | team | 20-40 | 55-110 | A performance reviewer agent reviews every agent, the Lead and every skill about every 10 changes, with each agent's self-evaluation and an evaluation of its trajectories (how it reasons to its results, to find glitches and inefficiencies), tied to the KPIs |
 
 ## Wave 15: spec moves, the debugging method and the test review
 
@@ -82,6 +82,7 @@ Older entries are in the git history of this file.
 - 2026-12-09, split-lead-share-kpi done in the light lane (fcd9210): the wave tables gained a Kind column (team or other); no new backlog items; settle-guard-prompt-words next.
 - 2026-12-09, settle-guard-prompt-words done in the light lane (e2f708a): the phase guard reads "accept" and "apply" anywhere but in a question or after a negation, ignores harness messages and subagent calls, and expands a verify task's shell variables; no new backlog items; write-qa-log-heading next.
 - 2026-12-09, write-qa-log-heading done in the light lane (396b674): `qa-start` writes the QA run log's heading and `qa-end` checks the log; no new backlog items; wave 13 is done and its rows moved to Done; qa-exact-clock next.
+- 2026-12-09, the user's request: B-156 (add-performance-review) also evaluates each agent's trajectories, how it reasons to its results, to find glitches and inefficiencies; its estimate rises from $17-33 and 45-90 min to $20-40 and 55-110 min.
 
 ## Done
 
