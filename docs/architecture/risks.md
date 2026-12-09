@@ -530,9 +530,9 @@ says `without a commit` in its mitigation and needs no commits line.
 - impact: medium
 - since: 2026-12-08, split-change-lifecycle
 - statement: If the Lead starts a phase of `change-lifecycle` from what it remembers instead of reading the phase's file, as a compaction or a long session invites, then it skips a step the core no longer holds (a fingerprint check, a commits line, a notice), against QS-09 for the user who accepts the change.
-- mitigation: reduce: the core's Phase files table and reading rule, a test that keeps the rule in the core, and the phase guard, a hook that holds a phase's steps until its file is read in the session (ADR-42, L-69); at R-10 the two sessions since the split read every phase file they ran, again after a compaction, and the guard missed one verify run chained after other commands (B-159), so the likelihood went from medium to low
+- mitigation: reduce: the core's Phase files table and reading rule, a test that keeps the rule in the core, and the phase guard, a hook that holds a phase's steps until its file is read in the session (ADR-42, L-69); at R-10 the two sessions since the split read every phase file they ran, again after a compaction, and the guard missed one verify run chained after other commands (B-159), so the likelihood went from medium to low; at R-11 settle-guard-prompt-words (B-159) made the guard expand a verify task's variables, and no acceptance report of the window records a phase step taken without its file read
 - owner: Lead
-- review: at retro R-11
+- review: at retro R-12
 - links: QS-09, ADR-42, B-146, B-149
 
 ## RK-48 The phase guard's step table drifts from how the phase files run each step

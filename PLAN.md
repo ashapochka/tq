@@ -1,20 +1,19 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-09, at choose-what-to-start's CLOSE.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-09, at the grooming after retro R-11.
 
 ## At a glance
 
 - **In progress:** none.
-- **Next:** add-performance-review (wave 14).
-- **To do:** 7 changes, $61-126 and 155-310 minutes from G1 to G2, PROPOSE not included.
+- **Next:** charge-own-session-share (wave 14).
+- **To do:** 10 changes, $71-146 and 185-370 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 10 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-163, B-166, B-175), each until its own condition (see Parked). **Not yet placed:** B-176.
-- **Watch:** the Lead's share was 68% at R-10 (64% at R-09; target at most 50% until B-162 split it: at most 70% for team changes and at most 40% for other changes, the user's targets at the grooming after R-10; at split-lead-share-kpi the newest window read 80% and 60%). The
+- **Parked:** 9 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175), each until its own condition (see Parked). **Not yet placed:** none.
+- **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
-  The full gate's pytest took 31.8 s in check-skill-standard's last gate (rechecked at R-10),
-  and the kernel tests sum to 27.1 s (+2.4 s since R-09). A narrowed run (`run_gates.py --changed`, ADR-36) takes about 25 s for product only,
+  The kernel tests sum to 21.7 s at R-11 (-5.4 s since R-10). A narrowed run (`run_gates.py --changed`, ADR-36) takes about 25 s for product only,
   30 s for tooling only and 5 s for records only. The
   QA pack (`qa-end`, `fixes`) takes 126-130 s, inside QS-11's 150 s (ADR-32).
 
@@ -36,42 +35,50 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - The plan stays readable at a glance (L-48): the summary above, and only the latest
   changes to the plan below.
 
-## Wave 14: the start choice and the performance review
+## Wave 14: measure each change's own cost
 
-The order was approved at the grooming of 2026-12-09: B-173 first because every later `start` then shows the plan's choices with their estimates.
-
-| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
-|---|---|---|---|---|---|---|---|---|
-| 62 | qa-exact-clock | B-134 | done (2026-12-09, 958d3a1) | medium | other | 6-9 | 10-20 | The QA runner sets the clock to an exact instant, so QA can pin the product's time-of-day rules |
-| 63 | choose-what-to-start | B-173 | done (2026-12-09, d4aae82) | small | team | 4-8 | 10-20 | A bare `start` shows the plan's changes in order, the next one chosen, with their estimates; `start <name>` stays as it is |
-| 64 | add-performance-review | B-156 | next | large | team | 20-40 | 55-110 | A performance reviewer agent reviews every agent, the Lead and every skill about every 10 changes, with each agent's self-evaluation and an evaluation of its trajectories (how it reasons to its results, to find glitches and inefficiencies), tied to the KPIs |
-
-## Wave 15: light-lane fixes
-
-The order was approved at the grooming of 2026-12-09: small fixes in the light lane (a small tooling fix with no product behavior and no spec skips PROPOSE, G1 and QA), cheap and quick.
+The order was approved at the grooming of 2026-12-09, after retro R-11: the user chose to fix the cost measure before the performance review, and the first picked run reads it. A light-lane wave: a small tooling fix with no product behavior and no spec skips PROPOSE, G1 and QA.
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 65 | red-accepts-passing-only | B-171 | planned | small | other | 2-4 | 10-20 | `flow.py red` accepts a run whose tests all pass by design |
-| 66 | show-qa-fail-diff | B-174 | planned | small | other | 3-6 | 10-20 | A failing QA scenario run by ID shows what differed |
+| 64 | charge-own-session-share | B-177 | next | small | team | 3-6 | 10-20 | A change that shares a Lead session with others is charged only its own part of the session, so its cost and the Lead's share are right |
 
-## Wave 16: spec moves, the debugging method and the test review
+## Wave 15: the performance review
 
-The order was approved at the grooming of 2026-12-09: the order approved on 2026-12-08 is kept.
+The order was approved at the grooming of 2026-12-09, after retro R-11: the order approved earlier, after B-177.
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 67 | regroup-spec-requirements | B-170, B-132 | planned | small | other | 4-9 | 10-20 | Each moved requirement gets one home |
-| 68 | add-root-cause-method | B-167 | planned | small | team | 5-10 | 5-10 | `tdd-red-green` gets a short method for finding a defect's cause; `exploratory-testing` shrinks repros by halves |
-| 69 | review-test-parametrization | B-165 | planned | medium | other | 7-17 | 10-20 | A review of the tests for data-driven parametrization, with a proposal |
+| 65 | add-performance-review | B-156 | planned | large | team | 20-40 | 55-110 | A performance reviewer agent reviews every agent, the Lead and every skill about every 10 changes, with each agent's self-evaluation and an evaluation of its trajectories (how it reasons to its results, to find glitches and inefficiencies), tied to the KPIs |
 
-## Wave 17: the security architect
+## Wave 16: light-lane fixes
+
+The order was approved at the grooming of 2026-12-09, after retro R-11: small fixes in the light lane (a small tooling fix with no product behavior and no spec skips PROPOSE, G1 and QA), cheap and quick; B-176 joins them.
+
+| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|---|
+| 66 | red-accepts-passing-only | B-171 | planned | small | other | 2-4 | 10-20 | `flow.py red` accepts a run whose tests all pass by design |
+| 67 | show-qa-fail-diff | B-174 | planned | small | other | 3-6 | 10-20 | A failing QA scenario run by ID shows what differed |
+| 68 | fix-watch-e2e-timeout | B-176 | planned | small | other | 3-6 | 10-20 | The watch end-to-end test no longer times out under a slow parallel run |
+
+## Wave 17: spec moves, the debugging method, the light lane's checks and the test review
+
+The order was approved at the grooming of 2026-12-09, after retro R-11: the order approved on 2026-12-08 is kept; B-178 follows the other skill edit.
+
+| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|---|
+| 69 | regroup-spec-requirements | B-170, B-132 | planned | small | other | 4-9 | 10-20 | Each moved requirement gets one home |
+| 70 | add-root-cause-method | B-167 | planned | small | team | 5-10 | 5-10 | `tdd-red-green` gets a short method for finding a defect's cause; `exploratory-testing` shrinks repros by halves |
+| 71 | offload-light-lane-verify | B-178 | planned | small | team | 4-8 | 10-20 | The light lane runs the reviewer's mutations on the sonnet runner and sends its fix rounds to the maker, off the Lead |
+| 72 | review-test-parametrization | B-165 | planned | medium | other | 7-17 | 10-20 | A review of the tests for data-driven parametrization, with a proposal |
+
+## Wave 18: the security architect
 
 The order was approved at the grooming of 2026-12-09: large harness work last, and before B-166 or B-142 is proposed (its own trigger).
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 70 | add-security-architect | B-172 | planned | large | team | 20-40 | 55-110 | A security architect reviews the project's security and privacy on a cadence and enforces a secure development lifecycle |
+| 73 | add-security-architect | B-172 | planned | large | team | 20-40 | 55-110 | A security architect reviews the project's security and privacy on a cadence and enforces a secure development lifecycle |
 
 ## Parked
 
@@ -85,12 +92,11 @@ The order was approved at the grooming of 2026-12-09: large harness work last, a
 | B-157 | Decide which checks travel with the core | an adopting project's first gate run, or a second project adopts the core |
 | B-158 | Prune target files an earlier copy left | a re-copy leaves a removed core file behind in a target project |
 | B-166 | Integrate tq with the user's Google Calendar (expert, stack evaluator, architect and UX reviewer) | the user asks to prioritize it |
-| B-163 | Assess the mutation runs: a dedicated agent or a cheaper model | retro R-11 (parked at the grooming of 2026-12-08) |
 | B-175 | QA scenarios for the other exact-time rules `@clock` can now pin | the next QA pass on a change that touches due times, rescheduling or the list's overdue marking (written there for about $1-3) |
 
 ## Not yet placed
 
-- B-176: the watch end-to-end test timed out once under a slow parallel run (small, $3-6, 10-20 min).
+None.
 
 ## Changes to this plan
 
@@ -98,6 +104,7 @@ Older entries are in the git history of this file.
 
 - 2026-12-09, grooming (5 items were unplaced): B-173 placed first in wave 14 (the user approved the recommendation: every later start shows the choices), add-performance-review after it; a light-lane wave 15 for B-171 and B-174; the spec wave renumbered 16; B-172 last as wave 17; B-175 parked until a QA pass that touches due times. Nothing dropped or merged.
 - 2026-12-09, choose-what-to-start's CLOSE: choose-what-to-start done (d4aae82); B-176 (a watch end-to-end test flake found in its VERIFY) added under Not yet placed; add-performance-review is next.
+- 2026-12-09, grooming after retro R-11 (3 items were unplaced): B-177 placed first as light-lane wave 14 (the user chose 1a: the cost measure is fixed before the performance review and the first picked run read it); add-performance-review is wave 15; B-176 joins B-171 and B-174 in light-lane wave 16; B-178 placed in wave 17 after add-root-cause-method; B-163 closed (the user chose 2a: the mutation runner stays a sonnet general-purpose run, 20 of 20 mutations caught for $0.67 in 4 runs); waves 15 to 17 renumbered 16 to 18; wave 14's done rows moved to Done. Nothing dropped or merged.
 
 ## Done
 
@@ -171,3 +178,5 @@ Older entries are in the git history of this file.
 | split-lead-share-kpi | 2026-12-09 | fcd9210 | B-162 |
 | settle-guard-prompt-words | 2026-12-09 | e2f708a | B-159 |
 | write-qa-log-heading | 2026-12-09 | 396b674 | B-160 |
+| qa-exact-clock | 2026-12-09 | 958d3a1 | B-134 |
+| choose-what-to-start | 2026-12-09 | d4aae82 | B-173 |

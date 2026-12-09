@@ -958,9 +958,7 @@ architecture-design 44, architecture-evaluation 70, architecture-views 50,
 build-and-environment 60, cli-ux-heuristics 45, diff-first-reading 38, docs-sync 26,
 exploratory-testing 63, findings-format 61, review-checklist 53, risk-assessment 64,
 spec-writing 48, tdd-red-green 50, work-record 36. The Lead's cost per session fell from
-$10.99 to $8.62, so no split. `skill-doctor`: asked in the grooming's plan brief; its report,
-or `skill-doctor: not run`, is added here with the answer. No skill is proposed for deletion:
-no earlier entry records a report.
+$10.99 to $8.62, so no split. `skill-doctor` (the user's run at the grooming of 2026-12-09, the last 7 days of sessions on this machine): the listing's context cost per skill is about 30 to 180 tokens a turn (change-lifecycle about 180, team-adoption and arch-docs about 130, effort-estimation, mutation-spot-check, architecture-evaluation and build-and-environment about 120); invoked in the period: change-lifecycle (60 uses), qa (27), spec-review (14), architect (10), skill-authoring (2), team-retro (2), stack (1), and the user-level openspec-explore, -apply-change, -archive-change and -propose; shown as not invoked: the project skills architecture-decisions, architecture-design, architecture-evaluation, architecture-views, build-and-environment, cli-ux-heuristics, diff-first-reading, docs-sync, effort-estimation, exploratory-testing, findings-format, mutation-spot-check, prompt-audit, review-checklist, risk-assessment, spec-writing, tdd-red-green, team-adoption, work-record and the commands consult and deliver, and 12 user-level skills. The report counts only the Skill tool's invocations: the agents load their skills through their frontmatter, which it does not see, so "not invoked" here does not mean unused. This is the first report recorded; it counts from the next grooming.
 
 **Lessons.** Due at R-11, each measured:
 - L-70: applied; the four changes cost about $26 against $19-40, took 54 min against 90-180,
