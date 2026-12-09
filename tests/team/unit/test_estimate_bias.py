@@ -32,8 +32,8 @@ def cost_row(actual: float | None, low: float = 8, high: float = 12) -> Estimate
     return est(cost=actual, cost_range=(low, high))
 
 
-def test_the_window_is_eight_changes() -> None:
-    assert WINDOW == 8
+def test_the_window_is_ten_changes() -> None:
+    assert WINDOW == 10
 
 
 def test_spread_counts_a_row_with_a_zero_range_but_gives_it_no_ratio() -> None:
@@ -182,10 +182,10 @@ def test_bias_lines_for_two_windows_the_older_one_short() -> None:
     ]
 
 
-def test_bias_lines_default_size_is_the_window_of_eight() -> None:
-    rows = [both(10, 50) for _ in range(9)]
+def test_bias_lines_default_size_is_the_window_of_ten() -> None:
+    rows = [both(10, 50) for _ in range(11)]
     table = bias_lines(rows)[2:4]
-    assert [line.split(" | ")[0] for line in table] == ["| 1", "| 2-9"]
+    assert [line.split(" | ")[0] for line in table] == ["| 1", "| 2-11"]
 
 
 def test_bias_lines_for_a_correction_with_both_below() -> None:

@@ -34,7 +34,8 @@ def windows(estimates: list[Estimate], size: int) -> list[list[Estimate]]:
     return [estimates[max(end - size, 0) : end] for end in ends]
 
 
-def _cell(target: Target, value: float | None) -> str:
+def cell(target: Target, value: float | None) -> str:
+    """Return a value as the tables show it: with ✓ or ✗ against a target, a dash for no data."""
     verdict = judge(target, value)
     if verdict == "no data":
         return "-"
@@ -90,11 +91,11 @@ def table(records: Records, targets: list[Target], boxes: dict[str, int], size: 
         "|---|---|" + "---:|" * len(headings),
     ]
     for target in targets:
-        cells = [_cell(target, values[target.key]) for values in measured]
+        cells = [cell(target, values[target.key]) for values in measured]
         lines.append("| " + " | ".join([target.name, target_text(target), *cells]) + " |")
     legend = (
         "✓ met, ✗ not met, - no data; trend: no target yet. "
         f"Each column is a window of {size} changes of the estimates record, counted from 1, "
-        "oldest first."
+        "oldest first; the oldest may hold fewer."
     )
     return [*lines, "", legend]

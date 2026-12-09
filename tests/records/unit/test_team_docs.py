@@ -1065,6 +1065,7 @@ DRAFTER_S_ROWS = {
     "Accept the result (G2)",
     "Commit and archive",
     "Retro and tier changes",
+    "Performance review of the agents and the Lead",
 }
 
 

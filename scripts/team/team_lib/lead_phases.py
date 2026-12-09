@@ -16,7 +16,8 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from team_lib import kinds, pricing, transcripts
-from team_lib.lead_work import Line, message, tool_calls
+from team_lib.lead_work import Line, line_time, message, tool_calls
+from team_lib.stretches import Stretches, extend
 
 PHASES = ("PROPOSE", "BUILD", "VERIFY", "G2", "CLOSE")
 RITUALS = "rituals"
@@ -44,6 +45,7 @@ class PhaseState:
     current: str = ADHOC
     phases: dict[str, str] = field(default_factory=dict)
     seen: set[str] = field(default_factory=set)  # response ids costed, tool_use ids counted
+    stretches: Stretches = field(default_factory=dict)  # per session, change and phase
 
 
 Totals = dict[tuple[str, str], PhaseRow]
@@ -125,10 +127,12 @@ def phase_rows(
     prices: dict[str, pricing.ModelPrice],
     rules: kinds.Rules,
     state: PhaseState,
+    session: str = "",
 ) -> list[PhaseRow]:
     """Return the calls and cost per change and phase of one session's lines, in order.
 
-    ``state`` is updated, so the next session of the window goes on from where this one ended.
+    ``state`` is updated, so the next session of the window goes on from where this one ended;
+    it also records the stretches of ``session`` (``state.stretches``).
     """
     totals: Totals = {}
     for line in lines:
@@ -143,6 +147,7 @@ def phase_rows(
             shown = RITUALS if state.current == ADHOC else phase
             row = PhaseRow(state.current, shown, len(new_calls), cost if billable else 0.0)
             _add(totals, row)
+            extend(state.stretches, session, state.current, shown, line_time(line), row.cost)
         for call in calls:
             state.phases[state.current] = _next_phase(call, state.phases[state.current], rules)
     return _ordered(totals)

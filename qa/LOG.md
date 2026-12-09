@@ -786,3 +786,15 @@ earlier triggers describe what changed.
 - observations (not in the QA lane): none from this run.
 - not tried: the rewritten tests, the helper and the mutation checks the proposal describes (test-layer work, which QA may not read); exploration of any area (not asked). No `qa/scratch` file was written.
 - by ID: none run (no scenario added or changed).
+
+## R-68 2026-12-09 | trigger: add-performance-review | commit: working-tree
+- scope: (HEAD df0ea56; the change is not committed, and its folder `openspec/changes/add-performance-review/` is untracked) the tooling change named in the brief: the performance reviewer agent and its skill, the new review step in `team-retro`, the per-role KPIs and the new actions of `scripts/team/agent_costs.py` (`roles`, `trajectory`, `sample`). The proposal was read: "Modified Capabilities: None" and `skip_specs: true`, so `tq`'s behavior is unchanged. `git diff --stat HEAD -- src README.md openspec/specs qa/scenarios` is empty, and `git status --short -- src README.md openspec/specs qa tests/product tests/support` lists only `qa/LOG.md`. The brief named no gap and asked for no open exploration, so the product was not explored.
+- selection check: the changed paths map to no area in `qa/areas.json`, so only the smoke tag `always` applies. The slow set was left out (QA-153, QA-127): no change selects real-clock.
+- scripted pass (qa-start, given by the brief; 3 of 230 scenarios): `3 scenarios: 3 passed, 0 known, 0 failed, 0 fixed? in 0 s`. The runner's line is copied as the brief gave it.
+- gaps covered: none (the brief named none and asked for no open exploration).
+- added: none. The change adds team tooling and procedure text and changes no `tq` behavior, and its proposal sets no capability change, so no scenario pins anything a `tq` user can see.
+- results: no FAIL or FIXED? to explain. No scenario was run by ID, and no runner option besides the scripted pass was used; the pack was not run, as the brief asked.
+- defects: none new; no defect changed. `--check-defects` was not run.
+- observations (not in the QA lane, passed to the Lead): `tasks.md` task 4.1 says `/qa add-performance-review` with "the pack"; this run was asked for the scripted pass only, the same question as R-61 to R-67. If 4.1 is meant to be the pack, this run does not satisfy it, and the Lead should decide which run serves it.
+- not tried: the new skill and its `self-evaluation.md`, the agent file, the `team-retro` step, the per-role table, the `trajectory` and `sample` output and the notebook. These are team instructions and tooling, not `tq` behavior; QA may not read the source or the tests, and the brief asked for no exploration. No `qa/scratch` file was written.
+- by ID: none run (no scenario added or changed).

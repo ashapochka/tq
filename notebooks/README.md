@@ -11,7 +11,7 @@ The agent team's analytics, as an executable Jupyter notebook (B-114, ADR-33).
   (`estimates.md`) and the KPI record (`kpis.md`, the KPIs' targets and each role's time
   box; B-117). `scripts/team/team_lib/records.py` names both folders (ADR-38).
 
-The KPI section shows one table, a column per window of 8 changes, oldest first, under a
+The KPI section shows one table, a column per window of 10 changes, oldest first, under a
 line that sums up the newest window; each retro copies it (the output's Markdown, which is
 also its plain text in the file) into its retro-log entry. Its outlier tables name the
 agent runs, tests and QA scenarios that take 3 times their median or more; each retro

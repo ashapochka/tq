@@ -5,7 +5,7 @@ Part of ``kpis.py`` (which re-exports ``Records``, ``measure``, ``judge`` and ``
 """
 
 import statistics
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .csvfile import Row
 from .estimates import Estimate
@@ -24,6 +24,7 @@ class Records:
     times: list[Row]  # agent-times.csv
     calls: list[Row]  # lead-calls.csv
     defects: list[Row]  # defects.csv
+    work: list[Row] = field(default_factory=list)  # work-records.csv
 
 
 def cost(row: Row) -> float:
@@ -137,6 +138,10 @@ def show(unit: str, value: float | None) -> str:
         return f"{value:.0f}%"
     if unit == "min":
         return f"{value:.1f} min"
+    if unit == "$":
+        return f"${value:.2f}"
+    if unit == "runs":
+        return f"{value:.1f} runs"
     if value == 1 and len(unit) > 1:
         unit = unit.removesuffix("s")  # "1 defect"; the one-letter unit "s" stays
     return f"{value:.0f} {unit}"

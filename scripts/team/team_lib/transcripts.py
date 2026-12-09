@@ -1,21 +1,21 @@
 """Read Claude Code's run transcripts into token usage records.
 
-Claude Code keeps one folder per project under ``~/.claude/projects/``, named
-after the project path with every non-alphanumeric character replaced by ``-``.
-Inside it, ``<session>.jsonl`` is a main session (the Lead) and
-``<session>/subagents/agent-<id>.jsonl`` with ``agent-<id>.meta.json`` is one
-subagent run. This format is internal to Claude Code: it was read off real
-files on 2026-11-26 and may change, so anything unreadable is skipped and
-counted rather than fatal.
+Claude Code keeps one folder per project under ``~/.claude/projects/``, named after the
+project path with every non-alphanumeric character as ``-``. Inside it, ``<session>.jsonl``
+is a main session (the Lead) and ``<session>/subagents/agent-<id>.jsonl`` with its
+``.meta.json`` one subagent run. The format is internal: it was read off real files on
+2026-11-26 and may change, and a file can be unreadable because Claude Code may delete it
+meanwhile; so anything unreadable is skipped and counted, never a failure.
 """
 
 import json
-import os
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+
+from .run_content import Found
 
 PREFIX = re.compile(r"^\[([a-z0-9][a-z0-9-]*)\]")
 
@@ -58,6 +58,14 @@ def project_dir(repo: Path, home: Path) -> Path:
     return home / ".claude" / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(repo))
 
 
+def transcript_of(project: Path, run_id: str) -> Path:
+    """Return the transcript of a subagent run or a session; a session's path may not exist."""
+    for path in project.glob("*/subagents/agent-*.jsonl"):
+        if path.stem == f"agent-{run_id}":
+            return path
+    return project / f"{run_id}.jsonl"
+
+
 def change_of(description: str) -> str:
     """Return the change a run belongs to: its ``[name]`` prefix, otherwise ``adhoc``."""
     match = PREFIX.match(description)
@@ -82,52 +90,18 @@ def message_usage(record: dict[str, Any]) -> MessageUsage:
     )
 
 
-WRITE_TOOLS = ("Write", "Edit", "NotebookEdit")
-
-
-@dataclass
-class _Found:
-    """What the content blocks of one run show: written files, and the last handback and text."""
-
-    repo: Path
-    files: set[str]
-    handback: str | None = None
-    text: str = ""
-
-    @property
-    def report(self) -> str:
-        """The last handback message, else the last text, else an empty string."""
-        return self.text if self.handback is None else self.handback
-
-    def add(self, block: dict[str, Any]) -> None:
-        """Take one content block; raise ValueError, KeyError or TypeError if malformed."""
-        if block.get("type") == "text":
-            self.text = str(block["text"])
-        elif block.get("type") == "tool_use" and block.get("name") == "SubagentHandback":
-            self.handback = str(block["input"]["message"])
-        elif block.get("type") == "tool_use" and block.get("name") in WRITE_TOOLS:
-            file_path = block["input"]["file_path"]
-            if not isinstance(file_path, str):
-                raise TypeError(file_path)
-            written = Path(os.path.normpath(file_path))  # resolves "..", so it cannot climb out
-            if written.is_relative_to(self.repo):
-                self.files.add(str(written.relative_to(self.repo)))
-
-
 def read_run(path: Path, run_id: str, agent: str, change: str, repo: Path) -> RunUsage:
     """Read one transcript file.
 
-    Claude Code writes an API response once per content block, each copy with the
-    same usage, so responses are counted once by ``message.id``. Records that are
-    not assistant responses, and synthetic ones (model ``<...>``), are ignored;
-    lines that are not JSON or lack usage are counted in ``skipped``. A file that
-    cannot be read (Claude Code may delete it meanwhile) counts as one skipped
-    line. The run's date is the UTC day of its last response, so a long session
-    is found by ``--since``. Content blocks give the run's report (its last
-    ``SubagentHandback`` message, else its last text) and the files it wrote
-    inside ``repo``; an unreadable block is skipped and counted, its usage stays.
+    Claude Code writes a response once per content block, so responses are counted once by
+    ``message.id``. Records that are not assistant responses, and synthetic ones (model
+    ``<...>``), are ignored; lines that are not JSON or lack usage, an unreadable block and
+    an unreadable file are counted in ``skipped``; an unreadable block keeps its usage. The
+    date is the UTC day of the last response (not the first), so a long session is found by
+    ``--since``. The report is the last ``SubagentHandback`` message, else its last text; it
+    also collects the files written inside ``repo``.
     """
-    found = _Found(repo, set())
+    found = Found(repo, set())
     seen: dict[str, MessageUsage] = {}
     skipped, date = 0, ""
     try:

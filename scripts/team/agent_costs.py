@@ -27,7 +27,13 @@ splits them: the session read alone, its calls before the first named change cou
 change), the whole session when its transcript is gone. G1 and G2 are ISO 8601 times with a
 zone; G1 defaults to the change's first test engineer start, G2 to now.
 
-``bias`` prints, per window of 8 changes, how the actual cost and time fall against the
+``roles`` prints the per-role KPIs of one window of 10 changes of the estimates record: the
+newest, or ``--window N`` windows back. Reviews come from each change's acceptance report.
+
+``trajectory`` condenses an agent run, or a stretch of a Lead session, to one line per tool
+call. ``sample`` lists the runs and the Lead stretches the performance review reads.
+
+``bias`` prints, per window of 10 changes, how the actual cost and time fall against the
 estimate ranges of the estimates record, and the correction factors the retro sets.
 
 Usage (after ``uv run python scripts/team/agent_costs.py``):
@@ -36,9 +42,12 @@ Usage (after ``uv run python scripts/team/agent_costs.py``):
     work [--change NAME] [--since YYYY-MM-DD] [--item B-nn]
     kpis --change NAME --run SESSION [--g1 TIME] [--g2 TIME]
     measures [--since YYYY-MM-DD] [--session ID]
+    roles [--window N]
+    trajectory (RUN_ID | --session ID --from TIME --to TIME) [--out FILE]
+    sample --since YYYY-MM-DD
     bias
 
-Exit codes: 0 done, 1 no transcript folder for this repository, 2 bad arguments,
+Exit codes: 0 done, 1 no transcript folder for this repository, 2 bad arguments or no window,
 3 a record cannot be read (nothing is written), or a later one cannot be written (the
 earlier ones were written).
 """
@@ -47,16 +56,26 @@ import argparse
 import sys
 from pathlib import Path
 
-from agent_args import hidden_paths, iso_date, read_g1_g2
-from agent_kpis import bias_action, kpis_action, measures_action, read_defect_rows
-from team_lib import ledger, transcripts, work
+from agent_args import (
+    ACTIONS,
+    add_trace_options,
+    check_trace_options,
+    hidden_paths,
+    iso_date,
+    read_g1_g2,
+    window_back,
+)
+from agent_kpis import bias_action, kpis_action, measures_action, read_defect_rows, roles_action
+from agent_report import report, work_report
+from agent_trace import sample_action, trajectory_action
 from team_lib import records as team_records
 from team_lib.harvest import HarvestFiles, harvest
 
 
 def parse(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=("harvest", "report", "work", "kpis", "measures", "bias"))
+    parser.add_argument("action", choices=ACTIONS)
+    parser.add_argument("--window", type=window_back, default=0, help="roles: windows back")
     parser.add_argument("--session", help="measures: one Lead session, by its id")
     parser.add_argument("--change", help="report one change")
     parser.add_argument("--run", help="report one run or Lead session, by its id")
@@ -71,90 +90,16 @@ def parse(argv: list[str]) -> argparse.Namespace:
         parser.error(str(error))
     parser.add_argument("--repo", type=Path, default=root, help=argparse.SUPPRESS)
     parser.add_argument("--home", type=Path, default=Path.home(), help=argparse.SUPPRESS)
+    parser.add_argument("--archive", type=Path, help=argparse.SUPPRESS)  # roles: the map's default
     for option, default in defaults.items():
         parser.add_argument(f"--{option}", type=Path, default=default, help=argparse.SUPPRESS)
+    add_trace_options(parser)
     args = parser.parse_args(argv)
     read_g1_g2(parser, args)
+    check_trace_options(parser, args)
     if args.action == "kpis" and not (args.change and args.run):
         parser.error("kpis needs --change and --run")
     return args
-
-
-def money(value: float, group: ledger.Group) -> str:
-    """Format a cost; a group with no priced row shows a dash instead of a false 0.00."""
-    return "-" if group.unpriced == group.rows else f"{value:.2f}"
-
-
-def transcript_of(project: Path, run_id: str) -> Path:
-    """Return the transcript of a subagent run or a session; a session's path may not exist."""
-    for path in project.glob("*/subagents/agent-*.jsonl"):
-        if path.stem == f"agent-{run_id}":
-            return path
-    return project / f"{run_id}.jsonl"
-
-
-def report(args: argparse.Namespace) -> int:
-    try:
-        rows = ledger.select(ledger.read_ledger(args.ledger), args.change, args.since, args.run)
-    except (OSError, ValueError) as error:
-        print(f"cannot read the ledger: {error}")
-        return 3
-    scope = [f"change {args.change}"] if args.change else []
-    if args.since:
-        scope.append(f"since {args.since}")
-    if args.run:
-        scope.append(f"run {args.run}")
-    print(f"Agent cost, {', '.join(scope) or 'all runs'} (USD, API list-price equivalent)\n")
-    print("| Agent | Model | Effort | Runs | Tokens | Cost | Per run |")
-    print("|---|---|---|---|---|---|---|")
-    groups = ledger.summarize(rows)
-    for g in groups:
-        cells = (
-            g.agent,
-            g.model,
-            g.effort,
-            g.runs,
-            f"{g.tokens:,}",
-            money(g.cost, g),
-            money(g.cost / g.runs, g),
-        )
-        print("| " + " | ".join(str(c) for c in cells) + " |")
-    runs = len({r["run_id"] for r in rows})
-    total = f"\nTotal {sum(g.cost for g in groups):.2f} over {runs} runs"
-    unpriced = sum(g.unpriced for g in groups)
-    if unpriced:
-        total += f"; {unpriced} rows without a price"
-    print(total)
-    if args.run:
-        project = transcripts.project_dir(args.repo, args.home)
-        tokens = transcripts.first_call_tokens(transcript_of(project, args.run))
-        if tokens is None:
-            print("First call: unknown (transcript not found).")
-        else:
-            print(f"First call: {tokens:,} tokens of context.")
-    return 0
-
-
-def work_report(args: argparse.Namespace) -> int:
-    try:
-        records = work.read_records(args.records)
-        ledger_rows = ledger.read_ledger(args.ledger)
-    except (OSError, ValueError) as error:
-        print(f"cannot read the ledger or the work records: {error}")
-        return 3
-    kept = [
-        r
-        for r in records
-        if (not args.change or r["change"] == args.change)
-        and (not args.since or r["date"] >= args.since)
-        and (not args.item or args.item in r["backlog"].split())
-    ]
-    scope = [f"change {args.change}"] if args.change else []
-    scope += [f"since {args.since}"] if args.since else []
-    scope += [f"item {args.item}"] if args.item else []
-    print(f"Agent work, {', '.join(scope) or 'all runs'} (USD, API list-price equivalent)\n")
-    print("\n".join(work.table_lines(kept, ledger_rows, args.item)))
-    return 0
 
 
 def harvest_action(args: argparse.Namespace) -> int:
@@ -184,6 +129,9 @@ def main(argv: list[str]) -> int:
         "work": work_report,
         "kpis": kpis_action,
         "measures": measures_action,
+        "roles": roles_action,
+        "trajectory": trajectory_action,
+        "sample": sample_action,
         "bias": bias_action,
     }
     return actions[args.action](args)

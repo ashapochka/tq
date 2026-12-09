@@ -60,7 +60,7 @@ keeping the work plan wait until its last CLOSE: `propose.md`, Choosing what to 
 | Ritual | When it is due | Procedure |
 |---|---|---|
 | Keep the work plan | At every INTAKE (set the change named or picked `in progress`, INTAKE step 1), at every CLOSE, and at the end of every grooming | INTAKE step 1; CLOSE step 5; section 7, step 6; the plan's "How the plan is kept" (map: work plan) |
-| Retro | When 8 or more archived changes are not listed in the retros-covered record (map: retros covered) (the user's choice, 2026-11-29; it was 4) | Section 6 (LEARN): the `team-retro` skill |
+| Retro | When 10 or more archived changes are not listed in the retros-covered record (map: retros covered) (the user's choice, 2026-12-09, to balance the performance review's cost; it was 8, and 4 before 2026-11-29) | Section 6 (LEARN): the `team-retro` skill |
 | Whole-spec review | When `/spec-review`'s "archives since the last review" reaches 8, or before modifying a large spec | The spec-review command |
 | Groom the backlog | Right after every retro; when the plan has no `planned` change left; when 3 or more items wait under the plan's "Not yet placed"; or when the user asks | Section 7 (GROOM) |
 
@@ -205,7 +205,7 @@ asks only about the minor findings sent to the user this way.
 
 ## 6. LEARN: the retro
 
-Due when 8 or more archived changes are not listed in the retros-covered record
+Due when 10 or more archived changes are not listed in the retros-covered record
 (map: retros covered). Run it as `.claude/skills/team-retro/SKILL.md` says; it ends with a
 grooming (section 7).
 

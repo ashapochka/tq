@@ -16,7 +16,8 @@ Contents:
 ## Starting agents
 
 - Name every run `[<change-name>] <role>` in the Agent tool's description; `[adhoc] <role>`
-  outside a change. The cost ledger attributes runs by this prefix.
+  outside a change, and `[retro-nn] <role>` for the runs of a retro's performance review
+  (`team-retro` step 6). The cost ledger attributes runs by this prefix.
 - Use the agent's default model and effort (its frontmatter, equal to the roster). Raise per
   spawn only as the roster's "Raised by the Lead" column says, effort before model.
 - Give an agent the inputs its command or this skill names, never your opinion of the work: a reviewer
@@ -59,7 +60,7 @@ Contents:
   the judgments: triage, tiers, lessons, estimates, what the user is asked, and every
   edit outside the lane, made from its report after you read it. Run the commands that
   write records (a harvest, the retro's suite times and notebook runner) yourself, before
-  its run; the ritual that ran them commits them (CLOSE step 6, or `team-retro` step 6).
+  its run; the ritual that ran them commits them (CLOSE step 6, or `team-retro` step 7).
 - Work in parallel with the agents and never idle while they or a long run (a gate, a QA
   pass) work (L-54): start independent runs together, and in a wait, read freely but change
   no file the running work guards: during a maker run, any file outside its lane (BUILD

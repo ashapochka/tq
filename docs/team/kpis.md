@@ -2,7 +2,7 @@
 
 The agent team's key performance indicators (B-117, add-team-kpis): what a good stretch of
 work looks like, measured from the team's committed records
-(map: run records, estimates record). Each KPI is measured over a window of 8 changes of
+(map: run records, estimates record). Each KPI is measured over a window of 10 changes of
 the estimates record (`estimates.md`), counted back from the newest, and shown:
 
 - per window, in the first section of the analytics notebook (map: notebooks), whose
@@ -15,16 +15,16 @@ a time box is changed here, not in code. A target of `-` shows the KPI as a tren
 
 ## KPIs
 
-| Key | KPI | Measure | Unit | Target | Grounded on |
-|---|---|---|---|---|---|
-| turnaround | Turnaround | changes whose minutes from G1 to G2 are at or under their estimate's upper bound | % | >= 80 | QS-09 |
-| cost | Cost per change | changes whose cost is at or under their estimate's upper bound | % | >= 90 | QS-10 |
-| escapes | Escaped defects | crash or wrong defects whose `escaped` names a change of the window | defects | <= 0 | the tier rules (`team-retro`): blocker and major escapes |
-| qa-pack | QA pack time | the median seconds of the Lead's `qa-end` passes | s | <= 150 | QS-11 |
-| qa-engineer | QA engineer time | the longest QA engineer run | min | <= 20 | QS-11 |
-| lead-share-team | Lead's share of cost in team changes | the window's team changes: their actual cost less their agents' cost, of their actual cost | % | <= 70 | the user's targets at the grooming after retro R-10, 2026-12-08 (B-162; before it, one target of 50%: B-125, L-61) |
-| lead-share-other | Lead's share of cost in other changes | the same, for the window's other changes | % | <= 40 | the user's targets at the grooming after retro R-10, 2026-12-08 (B-162) |
-| overruns | Time-box overruns | agent runs longer than their role's time box | % | <= 10 | L-40 |
+| Key | KPI | Measure | Unit | Target | Grounded on | Owner |
+|---|---|---|---|---|---|---|
+| turnaround | Turnaround | changes whose minutes from G1 to G2 are at or under their estimate's upper bound | % | >= 80 | QS-09 | Lead |
+| cost | Cost per change | changes whose cost is at or under their estimate's upper bound | % | >= 90 | QS-10 | Lead |
+| escapes | Escaped defects | crash or wrong defects whose `escaped` names a change of the window | defects | <= 0 | the tier rules (`team-retro`): blocker and major escapes | code-reviewer, qa-engineer |
+| qa-pack | QA pack time | the median seconds of the Lead's `qa-end` passes | s | <= 150 | QS-11 | qa-engineer |
+| qa-engineer | QA engineer time | the longest QA engineer run | min | <= 20 | QS-11 | qa-engineer |
+| lead-share-team | Lead's share of cost in team changes | the window's team changes: their actual cost less their agents' cost, of their actual cost | % | <= 70 | the user's targets at the grooming after retro R-10, 2026-12-08 (B-162; before it, one target of 50%: B-125, L-61) | Lead |
+| lead-share-other | Lead's share of cost in other changes | the same, for the window's other changes | % | <= 40 | the user's targets at the grooming after retro R-10, 2026-12-08 (B-162) | Lead |
+| overruns | Time-box overruns | agent runs longer than their role's time box | % | <= 10 | L-40 | every agent |
 
 ## Time boxes
 
@@ -40,6 +40,22 @@ at retros R-04 to R-06, L-40). A role not listed takes `other`'s.
 | ux-reviewer | 10 |
 | prompt-auditor | 10 |
 | other | 20 |
+
+## Agent KPIs
+
+Each role's KPIs over the same window, for the roles each KPI's Roles cell names (`every
+role` for all; a role it does not name shows `-`), shown per role by the agent costs script's `roles`
+action (profile: Scripts) and in the analytics notebook's KPI section; the performance
+review weighs them (`team-retro`, step 6). Their targets start as trends (`-`); the first
+review cycle's baseline gives the targets the grooming after it proposes (the user's
+choice at the PROPOSE of add-performance-review, 2026-12-09).
+
+| Key | KPI | Measure | Unit | Target | Roles |
+|---|---|---|---|---|---|
+| findings-kept | Findings kept | the share of a checker's findings not dismissed | % | - | code-reviewer, prompt-auditor, ux-reviewer, spec-reviewer, solution-architect, stack-evaluator, subject-matter-expert, qa-engineer, performance-reviewer |
+| runs-per-group | Runs per task group | a maker's runs over the task groups it served | runs | - | test-engineer, software-engineer, devops-engineer |
+| role-overruns | Role overruns | a role's runs longer than its time box | % | - | every role |
+| cost-per-run | Cost per run | the median cost of a role's runs | $ | - | every role |
 
 ## How each is measured
 
@@ -86,3 +102,18 @@ the acceptance reports before placing a fix.
   row has no kind.
 - **Time-box overruns**: one box per role, so a role with both short and long kinds of run
   (the spec reviewer, the architect) takes the longer, `other`'s.
+- **Findings kept**: from the `## Reviews` table of each window change's acceptance report
+  (map: archived changes), per checker (the role name that opens the row's Agent cell, as
+  in `prompt-auditor round 1`): the Findings column's leading number is its
+  findings, the Dismissed column's leading number those dismissed (`-` counts as none);
+  a row's dismissed count is taken at most up to its findings (a QA row may dismiss
+  observations it does not count as findings); kept is the findings not dismissed, of all
+  its findings, and has no value for a checker that raised none.
+- **Runs per task group**: from the work records' `tasks` column (map: work records); a task
+  `1.2` serves group 1. A maker's runs in the window over the distinct (change, group) pairs
+  they served; a run is linked to its work row by its run id, and one with no task, or no
+  work row, counts in neither number.
+- **Role overruns**: the share of a role's runs in the window longer than its time box
+  (the run times; the `other` box for a role the time-box table does not list).
+- **Cost per run**: the median of a role's cost-ledger rows in the window, one per run and
+  model, so a run that used two models counts twice.

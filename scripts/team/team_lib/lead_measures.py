@@ -108,7 +108,7 @@ def measure_session(session_id: str, lines: list[Line]) -> SessionMeasures | Non
     )
 
 
-def _read_window(
+def read_window(
     project: Path, since: str | None, session: str | None
 ) -> list[tuple[SessionMeasures, list[Line]]]:
     """Read the Lead sessions of a transcript folder in the window, oldest first, with lines."""
@@ -130,7 +130,7 @@ def _read_window(
 
 def select_sessions(project: Path, since: str | None, session: str | None) -> list[SessionMeasures]:
     """Measure the Lead sessions of a transcript folder, oldest first, in the window."""
-    return [measures for measures, _ in _read_window(project, since, session)]
+    return [measures for measures, _ in read_window(project, since, session)]
 
 
 def share(reads: int, calls: int) -> int:
@@ -188,7 +188,7 @@ def print_report(
     rules: Rules,
 ) -> int:
     """Print the tables for the window, or say there is no session; always return 0."""
-    found = _read_window(project, since, session)
+    found = read_window(project, since, session)
     if not found:
         print(NONE_FOUND)
         return 0

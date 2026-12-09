@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from . import analysis, kpis
 from .estimates import Estimate
 
-WINDOW = 8
+WINDOW = 10
 LOW_LIMIT = 0.80
 HIGH_LIMIT = 1.25
 

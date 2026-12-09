@@ -1,6 +1,6 @@
 ---
 name: team-retro
-description: The agent team's retro - harvest the cost ledger, review each agent's runs, findings and escapes, apply the tier rules within the roster's guardrails, keep the lessons record, and end with a grooming. Use when the retro is due or the user asks for one.
+description: The agent team's retro - harvest the cost ledger, review each agent's runs, findings and escapes, review the agents' performance, apply the tier rules within the roster's guardrails, keep the lessons record, and end with a grooming. Use when the retro is due or the user asks for one.
 ---
 
 # Team retro
@@ -11,7 +11,7 @@ The Lead runs the retro over the cost ledger (map: cost ledger) and the changes'
 
 ## When
 
-When 8 or more archived changes are not listed in the retros-covered record (map: retros covered) (`change-lifecycle`,
+When 10 or more archived changes are not listed in the retros-covered record (map: retros covered) (`change-lifecycle`,
 Rituals), or when the user asks.
 
 ## Steps
@@ -33,7 +33,7 @@ Rituals), or when the user asks.
    timers, and its calls and read share; its second table, the Lead's calls and cost per
    phase of each change, shows where the Lead's share goes. Then `bias`, the estimate
    misses and the correction per window of the estimates record, returned as it prints them.
-   Ledger dates are UTC days; a run is dated by its last response. The agent reads the records your refresh wrote (ADR-33). You read the notebook's charts for the steps below; step 6
+   Ledger dates are UTC days; a run is dated by its last response. The agent reads the records your refresh wrote (ADR-33). You read the notebook's charts for the steps below; step 7
    commits what this step wrote. The suite times script's `tests` prints the seconds by layer and the kernel tests' sum (map: kernel tests) after it writes its record; give the agent those lines; it returns them with the kernel tests' sum of the last
    retro-log entry (map: retro log) and the growth between the two. A growth of more than
    5 s goes to the user
@@ -84,16 +84,59 @@ Rituals), or when the user asks.
    unchanged, and the split's diff is prompt-audited like step 4's (RK-25); a split that
    also changes the text is a rewrite (`skill-authoring`, Which files this covers, and when
    evals are required).
-6. Have the `drafter` append `## R-nn YYYY-MM-DD | changes: <names> | rows: <n>` to
+6. Review the agents' performance (`performance-review`). The subjects are each role
+   with an agent file (a stand-in type such as `general-purpose` is not one) that ran in 4
+   or more changes of the window, and the Lead: the agent costs script's `sample --since
+   <date of last retro>` (profile: Scripts; the date step 1 used), which you run, lists
+   them with their picked runs. Build one evidence pack per subject in a scratchpad folder
+   yourself (the commands write files, `change-lifecycle`, Starting agents): run
+   `trajectory <run-id> --out <pack>/<run-id>.txt` for each pick (for the Lead,
+   `trajectory --session ID --from TIME --to TIME --out ...` for each stretch `sample`
+   lists), and save there the `roles` output of the window and of the one before (`roles`
+   and `roles --window 1`), the KPI table, the `measures` tables (for the Lead), the
+   subject's runs, cost, findings and escapes from step 1's figures, and its row of the
+   previous retro-log entry (map: retro log), for the window before. Then, in parallel,
+   start the `performance-reviewer` in mode `evaluate` on each pack, and each subject agent
+   in mode `self-evaluation`, each run named `[retro-nn] <role>` (nn this retro's number;
+   the review record's `drafter` run too), told to read
+   `.claude/skills/performance-review/self-evaluation.md` and its pack; a maker writes
+   nothing in this mode. Write the Lead's self-evaluation yourself from its pack, in the
+   sections of `self-evaluation.md`, judging the process skill (`change-lifecycle`) where
+   it says your agent file. Save each `evaluate` report as `evaluate/<subject>.md` in the
+   scratchpad when it arrives, and each subject's self-evaluation as `self/<subject>.md` in
+   the scratchpad, outside its pack folder (the blind run reads the pack whole), then
+   continue each reviewer run in mode `compare`, giving that path (where a run cannot be
+   continued, start a new `performance-reviewer` run in mode `compare` with the pack, the
+   path of its saved `evaluate` report, and the self-evaluation's path): the reviewer
+   judged blind first, so the self-evaluation cannot anchor it. Triage the proposals by the findings policy (`change-lifecycle`, Findings
+   policy): each accepted one becomes a backlog item with a trigger and an estimate, left
+   under the plan's "Not yet placed" for step 8's grooming; a major proposal you would
+   dismiss goes to the user as one of the grooming brief's questions (step 8), with your
+   recommendation, and nothing else stops. Write the review record,
+   `R-nn/performance-review.md` in the retro material folder (map: retro material), from a
+   `drafter` draft (outside its lane, so it comes as text in its report): the first line
+   `# Performance review R-nn (YYYY-MM-DD)`, then per subject a section `## <subject>` (the
+   role's name, or `lead`) holding, in this order and none empty, `### Evidence` (a summary
+   of the pack), `### Evaluation`, `### Self-evaluation`, `### Judgement` and `###
+   Proposals`, each proposal one list line `- <the change> (<file>; <estimate>) B-nn`, or
+   for a subject with no accepted proposal the single line `- none (<why>)`, with no other
+   heading inside a section (the records test of the retro material checks this form).
+   Check it before step 7 commits it: it may quote from a trajectory only what the skill
+   allows. After the last of the review's runs, harvest again with a Bash call described
+   `[adhoc] harvest`, which returns your own calls to the rituals (`change-lifecycle`,
+   Starting a change), and take their cost from `report --change retro-nn` (profile:
+   Scripts) for the retro-log entry.
+7. Have the `drafter` append `## R-nn YYYY-MM-DD | changes: <names> | rows: <n>` to
    the retro log (map: retro log)
    with the table, the KPI table as the notebook shows it (the output's Markdown), the `bias` output (step 1): its table and its two correction lines, the outliers reviewed with the
-   backlog items placed (step 2), the kernel tests' sum (step 1) and the changes made. Add the covered
+   backlog items placed (step 2), the kernel tests' sum (step 1), the performance review's subjects,
+   its runs' cost and the backlog items its proposals became (step 6) and the changes made. Add the covered
    archives to the retros-covered record (map: retros covered) yourself (outside its lane), and report the tier changes in
    the next G2. Commit the
    retro-log entry, `.retro`, the lessons record, the roster, the KPI record when step 2
-   changed a time box, the estimates record (step 2's `Correction` line), the cost ledger and the work records (map: cost ledger, work records), the other records and the notebook step 1 wrote (map: time records, defects record, suite times, notebooks) and every agent and skill file the retro changed together,
+   changed a time box, the review record (step 6), the estimates record (step 2's `Correction` line), the cost ledger and the work records (map: cost ledger, work records), the other records and the notebook step 1 wrote (map: time records, defects record, suite times, notebooks) and every agent and skill file the retro changed together,
    after the audit fixes of steps 4 and 5.
-7. Groom the backlog (`change-lifecycle`, section 7): a retro always ends with one.
+8. Groom the backlog (`change-lifecycle`, section 7): a retro always ends with one.
 
 ## Tier rules
 

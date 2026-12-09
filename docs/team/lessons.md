@@ -336,7 +336,7 @@ Format, checked by `tests/records/unit/test_team_docs.py`:
 - since: 2026-11-27, before route-external-reads-through-storage
 - evidence: the user: "record the backlog grooming and the plan keeping as explicit parts of the workflow (project rituals)"; the grooming of 2026-11-27 (commits f8ed016ec2c38fd4d93003538f2fea4597ddcab5, 68d3efa7cd4f49633220acb9256c7b1c2c30ac1c) dropped 1 item and merged 18 into 6, but it ran from a conversation with no written procedure and no trigger, and its commit left a defect naming a merged item, which a gate run hidden behind a pipe let through; the retro was the only recurring step the lifecycle named
 - applied in:
-  - core: `.claude/skills/team-retro/SKILL.md` (Steps, step 7: a retro ends with a grooming)
+  - core: `.claude/skills/team-retro/SKILL.md` (Steps, step 8: a retro ends with a grooming)
   - core: `.claude/skills/change-lifecycle/SKILL.md` (Rituals; section 7, GROOM; CLOSE, the closing line)
   - core: `docs/team/roster.md` (RASI, backlog grooming and the work plan's order)
   - adapter: `CLAUDE.md` (Workflow, the rituals line); on a new project: the project instructions name the rituals and when the user is asked at a grooming; measure: at each retro, count the groomings run and whether each trigger in the Rituals table fired when due

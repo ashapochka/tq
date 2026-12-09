@@ -18,6 +18,7 @@ import pytest
 import agent_costs as script
 import agent_kpis
 from team_lib import csvfile, ledger, pricing, records, times, transcripts, unread, work
+from team_lib.kpi_measure import show
 from team_support.transcript_files import (
     REPO,
     add_headless,
@@ -1543,16 +1544,16 @@ KPIS_MD = """# KPIs
 
 ## KPIs
 
-| Key | KPI | Measure | Unit | Target | Grounded on |
-|---|---|---|---|---|---|
-| turnaround | Turnaround | minutes | % | >= 80 | QS-09 |
-| cost | Cost per change | cost | % | >= 90 | QS-10 |
-| escapes | Escaped defects | count | defects | <= 0 | rules |
-| qa-pack | QA pack time | median | s | <= 150 | QS-11 |
-| qa-engineer | QA engineer time | longest | min | <= 20 | QS-11 |
-| lead-share-team | Lead's share of cost, team changes | share | % | <= 70 | none yet |
-| lead-share-other | Lead's share of cost, other changes | share | % | <= 40 | none yet |
-| overruns | Time-box overruns | runs | % | <= 10 | L-40 |
+| Key | KPI | Measure | Unit | Target | Grounded on | Owner |
+|---|---|---|---|---|---|---|
+| turnaround | Turnaround | minutes | % | >= 80 | QS-09 | Lead |
+| cost | Cost per change | cost | % | >= 90 | QS-10 | Lead |
+| escapes | Escaped defects | count | defects | <= 0 | rules | qa-engineer |
+| qa-pack | QA pack time | median | s | <= 150 | QS-11 | qa-engineer |
+| qa-engineer | QA engineer time | longest | min | <= 20 | QS-11 | qa-engineer |
+| lead-share-team | Lead's share of cost, team changes | share | % | <= 70 | none yet | Lead |
+| lead-share-other | Lead's share of cost, other changes | share | % | <= 40 | none yet | Lead |
+| overruns | Time-box overruns | runs | % | <= 10 | L-40 | every agent |
 
 ## Time boxes
 
@@ -1561,6 +1562,15 @@ KPIS_MD = """# KPIs
 | test-engineer | 10 |
 | devops-engineer | 10 |
 | other | 20 |
+
+## Agent KPIs
+
+| Key | KPI | Measure | Unit | Target | Roles |
+|---|---|---|---|---|---|
+| findings-kept | Findings kept | share | % | - | code-reviewer, qa-engineer |
+| runs-per-group | Runs per task group | runs | runs | - | test-engineer, software-engineer |
+| role-overruns | Role overruns | runs over | % | - | every role |
+| cost-per-run | Cost per run | median | $ | - | every role |
 """
 
 PLAN_MD = """| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
@@ -1885,3 +1895,208 @@ def test_kpis_with_a_damaged_ledger_exits_with_3(
     bad_ledger(tmp_path / "runs.csv", "short row")
     assert script.main(["kpis", *args]) == 3
     assert capsys.readouterr().out.startswith("cannot read the records for the KPIs: ")
+
+
+# --- the roles action ------------------------------------------------------------
+
+ESTIMATES_MD = (
+    "# Estimates\n\n"
+    "| Change | Archived | Size | Kind | Groups | Files | Estimate USD | Actual USD "
+    "| Estimate min | Actual min |\n"
+    "|---|---|---|---|---|---|---|---|---|---|\n"
+    "| 2026-12-01-a | 2026-12-01 | small | team | 1 | 2 | 8-12 | 5.0 | 40-60 | 50 |\n"
+    "| 2026-12-02-b | 2026-12-02 | small | team | 1 | 2 | 8-12 | 5.0 | 40-60 | 50 |\n"
+)
+REVIEWS_MD = (
+    "## Reviews\n\n"
+    "| Agent | Model / effort | Findings | Auto-fixed | Backlog | Escalated | Dismissed |\n"
+    "|---|---|---|---|---|---|---|\n"
+    "| code-reviewer | opus / high | 4 | 3 | 0 | 0 | 1 |\n"
+)
+
+
+def roles_home(tmp_path: Path) -> list[str]:
+    """Write the records of two changes and return the roles options naming them.
+
+    The reviews are read from ``<archive>/<change>/acceptance.md`` (option ``--archive``).
+    """
+    (tmp_path / "kpis.md").write_text(KPIS_MD, encoding="utf-8")
+    (tmp_path / "estimates.md").write_text(ESTIMATES_MD, encoding="utf-8")
+    for change in ("2026-12-01-a", "2026-12-02-b"):
+        folder = tmp_path / "archive" / change
+        folder.mkdir(parents=True)
+        (folder / "acceptance.md").write_text(REVIEWS_MD, encoding="utf-8")
+    ledger.write_ledger(
+        tmp_path / "runs.csv",
+        [
+            row("a1", cost="1.00", agent="test-engineer", change="2026-12-01-a"),
+            row("a2", cost="3.00", agent="test-engineer", change="2026-12-02-b"),
+            row("a3", cost="4.00", agent="code-reviewer", change="2026-12-02-b"),
+        ],
+    )
+    agent_rows = [
+        time_record("t1", "2026-12-01-a", "test-engineer", "2026-12-01T10:00:00.000Z", "5.00"),
+        time_record("t2", "2026-12-02-b", "test-engineer", "2026-12-02T10:00:00.000Z", "12.00"),
+        time_record("c1", "2026-12-02-b", "code-reviewer", "2026-12-02T11:00:00.000Z", "4.00"),
+    ]
+    csvfile.write_rows(tmp_path / "agent-times.csv", times.AGENT_TIMES_HEADER, agent_rows)
+    csvfile.write_rows(tmp_path / "lead-calls.csv", times.LEAD_CALLS_HEADER, [])
+    (tmp_path / "defects.csv").write_text("id,severity,status,escaped\n", encoding="utf-8")
+    csvfile.write_rows(tmp_path / "work-records.csv", work.HEADER, [])
+    return [
+        "--kpis", str(tmp_path / "kpis.md"), "--estimates", str(tmp_path / "estimates.md"),
+        "--ledger", str(tmp_path / "runs.csv"), "--archive", str(tmp_path / "archive"),
+        "--agent-times", str(tmp_path / "agent-times.csv"),
+        "--lead-calls", str(tmp_path / "lead-calls.csv"),
+        "--defects", str(tmp_path / "defects.csv"),
+        "--records", str(tmp_path / "work-records.csv"),
+    ]  # fmt: skip
+
+
+def test_roles_reads_the_work_records_from_the_records_option(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = roles_home(tmp_path)
+    base = dict.fromkeys(work.HEADER, "")
+    rows = [
+        {**base, "run_id": "t1", "change": "2026-12-01-a", "agent": "test-engineer"},
+        {**base, "run_id": "t2", "change": "2026-12-02-b", "agent": "test-engineer"},
+    ]
+    rows[0]["tasks"] = "1.1, 2.1"
+    rows[1]["tasks"] = "1.1, 2.1"
+    csvfile.write_rows(tmp_path / "work-records.csv", work.HEADER, rows)
+    assert script.main(["roles", *args]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert f"| test-engineer | 2 | - | {show('runs', 0.5)} | 50% | {show('$', 2.0)} |" in lines
+
+
+def test_roles_prints_the_newest_window_with_a_row_per_role(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert script.main(["roles", *roles_home(tmp_path)]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0] == (
+        "**Newest window, changes 1-2:** 2 roles with runs; every KPI is a trend (no target yet)."
+    )
+    assert (
+        "| Role | Runs | Findings kept | Runs per group | Role overruns | Cost per run |" in lines
+    )
+    assert f"| test-engineer | 2 | - | - | 50% | {show('$', 2.0)} |" in lines
+    # 8 findings over the two changes, 2 dismissed; the `other` box of 20 minutes
+    assert f"| code-reviewer | 1 | 75% | - | 0% | {show('$', 4.0)} |" in lines
+
+
+def test_roles_window_0_is_the_default_and_names_the_same_window(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = roles_home(tmp_path)
+    assert script.main(["roles", *args]) == 0
+    default = capsys.readouterr().out
+    assert script.main(["roles", *args, "--window", "0"]) == 0
+    assert capsys.readouterr().out == default
+
+
+def test_roles_window_beyond_the_windows_exits_with_2(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert script.main(["roles", *roles_home(tmp_path), "--window", "1"]) == 2
+    captured = capsys.readouterr()
+    assert "roles: no window 1" in captured.err
+    assert captured.out == ""
+
+
+def test_roles_with_a_negative_window_is_a_usage_error(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(SystemExit) as raised:
+        script.main(["roles", *roles_home(tmp_path), "--window", "-1"])
+    assert raised.value.code == 2
+    assert "--window" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "option",
+    [
+        "--kpis",
+        "--estimates",
+        "--ledger",
+        "--agent-times",
+        "--lead-calls",
+        "--defects",
+        "--records",
+    ],
+)
+def test_roles_with_an_unreadable_record_exits_with_3(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], option: str
+) -> None:
+    args = roles_home(tmp_path)
+    args[args.index(option) + 1] = str(tmp_path / "gone" / "record")
+    assert script.main(["roles", *args]) == 3
+    assert capsys.readouterr().out.startswith("cannot read the records for the roles: ")
+
+
+def test_roles_with_a_record_without_the_agent_table_exits_with_3(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = roles_home(tmp_path)
+    (tmp_path / "kpis.md").write_text(KPIS_MD.split("## Agent KPIs")[0], encoding="utf-8")
+    assert script.main(["roles", *args]) == 3
+    out = capsys.readouterr().out
+    assert out.startswith("cannot read the records for the roles: ")
+    assert "no agent KPI table" in out
+
+
+def test_roles_has_no_work_option(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    args = [*roles_home(tmp_path), "--work", str(tmp_path / "work-records.csv")]
+    with pytest.raises(SystemExit) as raised:
+        script.main(["roles", *args])
+    assert raised.value.code == 2
+    assert "--work" in capsys.readouterr().err
+
+
+def test_roles_with_an_agent_table_missing_a_key_exits_with_3(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = roles_home(tmp_path)
+    lines = KPIS_MD.splitlines()
+    kept = [line for line in lines if not line.startswith("| cost-per-run")]
+    assert kept != lines
+    path = tmp_path / "kpis.md"
+    path.write_text("\n".join(kept) + "\n", encoding="utf-8")
+    assert script.main(["roles", *args]) == 3
+    expected = f"cannot read the records for the roles: {path}: no agent KPI 'cost-per-run'\n"
+    assert capsys.readouterr().out == expected
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "error"),
+    [
+        pytest.param(
+            " Dismissed |",
+            " Gone |",
+            "the Reviews table has no 'Dismissed' column",
+            id="no Dismissed column",
+        ),
+        pytest.param(
+            " Findings |",
+            " Found |",
+            "the Reviews table has no 'Findings' column",
+            id="no Findings column",
+        ),
+        pytest.param(
+            "| 4 | 3 | 0 | 0 | 1 |\n",
+            "| 4 |\n",
+            "a Reviews row has fewer cells than its header",
+            id="a short row",
+        ),
+    ],
+)
+def test_roles_with_an_unreadable_reviews_table_exits_with_3(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], old: str, new: str, error: str
+) -> None:
+    args = roles_home(tmp_path)
+    file = tmp_path / "archive" / "2026-12-01-a" / "acceptance.md"
+    assert old in REVIEWS_MD
+    file.write_text(REVIEWS_MD.replace(old, new), encoding="utf-8")
+    assert script.main(["roles", *args]) == 3
+    assert capsys.readouterr().out == f"cannot read the records for the roles: {file}: {error}\n"

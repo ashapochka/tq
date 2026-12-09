@@ -2,10 +2,10 @@
 
 The work plan is the map's (map: work plan).
 
-The KPI record holds two Markdown tables, one of KPIs with their targets and one of
-time boxes; the work plan's tables hold each planned change's estimate. Each reader finds
-its table by its header line, skips the ``|---`` line, and stops at the first line that
-does not start with ``|``.
+The KPI record holds three Markdown tables: the team's KPIs with their targets and owners,
+the per-agent KPIs and the time boxes; the work plan's tables hold each planned change's
+estimate. Each reader finds its table by its header line, skips the ``|---`` line, and
+stops at the first line that does not start with ``|``.
 """
 
 import re
@@ -14,8 +14,10 @@ from pathlib import Path
 
 from .estimates import DASHES, KINDS, RANGE_DASH
 
-KPI_HEADER = ["Key", "KPI", "Measure", "Unit", "Target", "Grounded on"]
+KPI_HEADER = ["Key", "KPI", "Measure", "Unit", "Target", "Grounded on", "Owner"]
+AGENT_HEADER = ["Key", "KPI", "Measure", "Unit", "Target", "Roles"]
 BOX_HEADER = ["Role", "Minutes"]
+AGENT_KEYS = ("findings-kept", "runs-per-group", "role-overruns", "cost-per-run")
 KEYS = (
     "turnaround",
     "cost",
@@ -26,7 +28,7 @@ KEYS = (
     "lead-share-other",
     "overruns",
 )
-UNITS = ("%", "s", "min", "defects")
+UNITS = ("%", "s", "min", "defects", "$", "runs")
 PLAN_COLUMNS = ("Change", "Cost USD", "Time min")
 BOUND = re.compile(r"(<=|>=) (\d+(?:\.\d+)?)")
 NUMBER = r"\d+(?:\.\d+)?"
@@ -41,6 +43,7 @@ class Target:
     unit: str
     bound: str | None
     value: float | None
+    owner: str = ""  # the Owner cell of the KPI table, or the Roles cell of the agent table
 
 
 @dataclass(frozen=True)
@@ -82,20 +85,30 @@ def _fail(path: Path, number: int, reason: str) -> ValueError:
     return ValueError(f"{path}: line {number}: {reason}")
 
 
-def _target(path: Path, number: int, cells: list[str]) -> Target:
-    if len(cells) != len(KPI_HEADER):
-        raise _fail(path, number, f"{len(cells)} cells, expected {len(KPI_HEADER)}")
-    key, name, _, unit, cell, _ = cells
-    if key not in KEYS:
-        raise _fail(path, number, f"unknown KPI key '{key}'")
+def _target(
+    path: Path, number: int, cells: list[str], header: list[str], keys: tuple[str, ...], what: str
+) -> Target:
+    if len(cells) != len(header):
+        raise _fail(path, number, f"{len(cells)} cells, expected {len(header)}")
+    key, name, _, unit, cell, _ = cells[:6]
+    if key not in keys:
+        raise _fail(path, number, f"unknown {what} key '{key}'")
     if unit not in UNITS:
         raise _fail(path, number, f"unknown unit '{unit}'")
+    owner = cells[-1]
     if cell == "-":
-        return Target(key, name, unit, None, None)
+        return Target(key, name, unit, None, None, owner)
     found = BOUND.fullmatch(cell)
     if not found:
         raise _fail(path, number, f"'{cell}' is not '-' or a bound such as '<= 150'")
-    return Target(key, name, unit, found.group(1), float(found.group(2)))
+    return Target(key, name, unit, found.group(1), float(found.group(2)), owner)
+
+
+def _read(path: Path, header: list[str], keys: tuple[str, ...], what: str) -> list[Target]:
+    tables = [rows for found, rows in _tables(path, tuple(header)) if found == header]
+    if not tables:
+        raise ValueError(f"{path}: no {what} table")
+    return [_target(path, number, cells, header, keys, what) for number, cells in tables[0]]
 
 
 def read_targets(path: Path) -> list[Target]:
@@ -106,10 +119,22 @@ def read_targets(path: Path) -> list[Target]:
         ValueError: a row is malformed or there is no table; the message names the path
             (and the line of a row).
     """
-    tables = [rows for header, rows in _tables(path, tuple(KPI_HEADER)) if header == KPI_HEADER]
-    if not tables:
-        raise ValueError(f"{path}: no KPI table")
-    return [_target(path, number, cells) for number, cells in tables[0]]
+    return _read(path, KPI_HEADER, KEYS, "KPI")
+
+
+def read_agent_kpis(path: Path) -> list[Target]:
+    """Return the KPIs of the record's Agent KPIs table, in order (``owner`` is its Roles cell).
+
+    Raises:
+        OSError: the file cannot be read.
+        ValueError: a row is malformed, there is no table or it lacks one of the four keys;
+            the message names the path (and the line of a row).
+    """
+    targets = _read(path, AGENT_HEADER, AGENT_KEYS, "agent KPI")
+    missing = [key for key in AGENT_KEYS if key not in {target.key for target in targets}]
+    if missing:
+        raise ValueError(f"{path}: no agent KPI '{missing[0]}'")
+    return targets
 
 
 def _minutes(path: Path, number: int, cells: list[str]) -> tuple[str, int]:

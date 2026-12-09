@@ -332,6 +332,29 @@ def test_the_total_line_counts_the_rows_without_a_price() -> None:
     assert two.splitlines()[-1] == "Total: 2 rows, 5 calls, $0.00; 2 rows without a price"
 
 
+def test_the_table_still_has_one_row_per_change_and_phase_when_a_change_is_resumed(
+    prices: dict[str, pricing.ModelPrice],
+) -> None:
+    """Boundary guard (D6): recording each stretch's session and times leaves the table alone."""
+    groups = [
+        [notice("n1", "G1", "alpha")],
+        read("r1"),
+        [agent("a1", "[beta] x")],
+        [agent("a2", "[alpha] y")],
+    ]
+    rows = lead_phases.merge(lead_phases.phase_rows(lines_of(*groups), prices, RULES, PhaseState()))
+    assert rows == [
+        PhaseRow("alpha", "PROPOSE", 1, 0.0),
+        PhaseRow("alpha", "BUILD", 2, 0.0),
+        PhaseRow("beta", "PROPOSE", 1, 0.0),
+    ]
+    assert lead_phases.format_phase_table(rows).splitlines()[2:5] == [
+        "| Change | Phase | Calls | Cost USD | Cost % |",
+        "|---|---|---|---|---|",
+        "| alpha | PROPOSE | 1 | 0.00 | - |",
+    ]
+
+
 def test_a_description_naming_test_engineer_is_no_marker(
     prices: dict[str, pricing.ModelPrice],
 ) -> None:

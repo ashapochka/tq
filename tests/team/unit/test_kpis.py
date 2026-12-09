@@ -3,7 +3,7 @@
 
 import pytest
 
-from team_lib import kpis
+from team_lib import estimate_bias, kpis
 from team_lib.estimates import Estimate
 from team_lib.kpi_records import KEYS, PlanEstimate, Target
 from team_lib.kpis import Records
@@ -277,6 +277,12 @@ def test_judge_says_trend_for_a_target_without_a_bound() -> None:
         ("defects", 2.0, "2 defects"),
         ("min", 8.24, "8.2 min"),
         ("min", 20.0, "20.0 min"),
+        ("$", 0.27, "$0.27"),
+        ("$", 0.0, "$0.00"),
+        ("$", 12.0, "$12.00"),
+        ("runs", 1.8, "1.8 runs"),
+        ("runs", 1.0, "1.0 runs"),
+        ("runs", 2.0, "2.0 runs"),
     ],
 )
 def test_show_formats_a_value_by_its_unit(unit: str, value: float, text: str) -> None:
@@ -329,7 +335,7 @@ def test_table_has_one_column_per_window_oldest_first_and_one_row_per_target() -
         "",
         "✓ met, ✗ not met, - no data; trend: no target yet. "
         "Each column is a window of 2 changes of the estimates record, counted from 1, "
-        "oldest first.",
+        "oldest first; the oldest may hold fewer.",
     ]
 
 
@@ -350,6 +356,16 @@ def test_table_headings_number_the_windows_from_one() -> None:
     assert lines[2] == "| KPI | Target | 1 (1 change) | 2-9 | 10-17 (newest) |"
     assert lines[3] == "|---|---|---:|---:|---:|"
     assert lines[0].startswith("**Newest window, changes 10-17:**")
+
+
+def test_table_at_the_team_window_names_windows_of_10_changes() -> None:
+    team = records(estimates=[est(f"c{n}") for n in range(12)])
+    lines = kpis.table(team, TARGETS, BOXES, estimate_bias.WINDOW)
+    assert lines[2] == "| KPI | Target | 1-2 | 3-12 (newest) |"
+    assert lines[0].startswith("**Newest window, changes 3-12:**")
+    assert lines[-1].startswith(
+        "✓ met, ✗ not met, - no data; trend: no target yet. Each column is a window of 10 changes"
+    )
 
 
 def test_table_without_a_window_is_the_header_and_the_target_rows_only() -> None:

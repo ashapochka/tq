@@ -556,3 +556,25 @@ says `without a commit` in its mitigation and needs no commits line.
 - owner: Lead
 - review: at retro R-11, and when a user reverses a decision listed under `Decisions made for you`
 - links: B-173
+
+## RK-50 The performance review's cost and proposals grow the harness faster than the product
+- status: open
+- likelihood: medium
+- impact: medium
+- since: 2026-12-09, add-performance-review
+- statement: If each retro's performance review costs more than its findings save and raises more harness proposals than the groomings can place within the harness budget, then the team spends its time and money on itself instead of on `tq`, against the user's rule that the product comes first (L-46).
+- mitigation: reduce: only agents that ran in 4 or more changes of the window are reviewed, each from a sample of at most 5 condensed runs, and retros come every 10 changes; the first cycle measures the review's cost, and its proposals go through the grooming, where the harness budget applies
+- owner: Lead
+- review: at the first review cycle, and at each grooming that places review proposals
+- links: B-156
+
+## RK-51 A performance review record quotes private text from a session transcript
+- status: open
+- likelihood: low
+- impact: medium
+- since: 2026-12-09, add-performance-review
+- statement: If a reviewer quotes a condensed trajectory's text (a command, a path outside the repository, a task the user typed) in the review record, then that text is published in the public repository, for the user, whose private details it may hold.
+- mitigation: reduce: the evidence packs stay in the session scratchpad; the `performance-review` skill tells the reviewer to cite runs and call numbers and to quote no transcript text beyond tool names and repository paths; the prompt audit of the skill checks the rule, and the Lead reads each record before its commit
+- owner: Lead
+- review: at the first review cycle's record
+- links: B-156

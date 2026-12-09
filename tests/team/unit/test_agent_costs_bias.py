@@ -6,6 +6,8 @@ import pytest
 
 import agent_costs as script
 import agent_kpis
+from team_lib import estimate_bias, kpis
+from team_lib.estimates import read_estimates
 
 TABLE_HEAD = (
     "| Change | Archived | Size | Kind | Groups | Files | Estimate USD | Actual USD "
@@ -40,7 +42,7 @@ def test_bias_prints_the_header_with_the_path_and_the_table(
     assert script.main(["bias", "--estimates", str(path)]) == 0
     lines = capsys.readouterr().out.splitlines()
     assert lines[0] == (
-        f"Estimate bias of the estimates record ({path}), windows of 8 changes, oldest first"
+        f"Estimate bias of the estimates record ({path}), windows of 10 changes, oldest first"
     )
     assert lines[1] == ""
     assert lines[2:] == TABLE_LINES
@@ -54,8 +56,18 @@ def test_bias_shows_a_record_inside_the_repository_relative_to_it(
     assert script.main(["bias", "--estimates", str(path)]) == 0
     first = capsys.readouterr().out.splitlines()[0]
     assert first == (
-        "Estimate bias of the estimates record (estimates.md), windows of 8 changes, oldest first"
+        "Estimate bias of the estimates record (estimates.md), windows of 10 changes, oldest first"
     )
+
+
+def test_the_window_is_10_changes() -> None:
+    assert estimate_bias.WINDOW == 10
+
+
+def test_a_record_of_12_changes_gives_a_window_of_10_and_one_of_2(tmp_path: Path) -> None:
+    rows = "".join(ROW.replace("2026-12-01-a", f"2026-12-01-c{n:02d}") for n in range(12))
+    cuts = kpis.windows(read_estimates(record(tmp_path, rows)), estimate_bias.WINDOW)
+    assert [len(cut) for cut in cuts] == [2, 10]
 
 
 def test_bias_with_a_malformed_record_exits_with_3_and_prints_only_the_message(
