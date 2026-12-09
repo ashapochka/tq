@@ -1,13 +1,13 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-09, at the grooming after qa-exact-clock's CLOSE.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-09, at choose-what-to-start's CLOSE.
 
 ## At a glance
 
-- **In progress:** choose-what-to-start (wave 14).
-- **Next:** add-performance-review (wave 14), after this one.
-- **To do:** 8 changes, $65-134 and 165-330 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** none.
+- **Next:** add-performance-review (wave 14).
+- **To do:** 7 changes, $61-126 and 155-310 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 10 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-163, B-166, B-175), each until its own condition (see Parked). **Not yet placed:** B-176.
 - **Watch:** the Lead's share was 68% at R-10 (64% at R-09; target at most 50% until B-162 split it: at most 70% for team changes and at most 40% for other changes, the user's targets at the grooming after R-10; at split-lead-share-kpi the newest window read 80% and 60%). The
@@ -43,8 +43,8 @@ The order was approved at the grooming of 2026-12-09: B-173 first because every 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
 | 62 | qa-exact-clock | B-134 | done (2026-12-09, 958d3a1) | medium | other | 6-9 | 10-20 | The QA runner sets the clock to an exact instant, so QA can pin the product's time-of-day rules |
-| 63 | choose-what-to-start | B-173 | in progress (2026-12-09) | small | team | 4-8 | 10-20 | A bare `start` shows the plan's changes in order, the next one chosen, with their estimates; `start <name>` stays as it is |
-| 64 | add-performance-review | B-156 | planned | large | team | 20-40 | 55-110 | A performance reviewer agent reviews every agent, the Lead and every skill about every 10 changes, with each agent's self-evaluation and an evaluation of its trajectories (how it reasons to its results, to find glitches and inefficiencies), tied to the KPIs |
+| 63 | choose-what-to-start | B-173 | done (2026-12-09, d4aae82) | small | team | 4-8 | 10-20 | A bare `start` shows the plan's changes in order, the next one chosen, with their estimates; `start <name>` stays as it is |
+| 64 | add-performance-review | B-156 | next | large | team | 20-40 | 55-110 | A performance reviewer agent reviews every agent, the Lead and every skill about every 10 changes, with each agent's self-evaluation and an evaluation of its trajectories (how it reasons to its results, to find glitches and inefficiencies), tied to the KPIs |
 
 ## Wave 15: light-lane fixes
 
@@ -97,6 +97,7 @@ The order was approved at the grooming of 2026-12-09: large harness work last, a
 Older entries are in the git history of this file.
 
 - 2026-12-09, grooming (5 items were unplaced): B-173 placed first in wave 14 (the user approved the recommendation: every later start shows the choices), add-performance-review after it; a light-lane wave 15 for B-171 and B-174; the spec wave renumbered 16; B-172 last as wave 17; B-175 parked until a QA pass that touches due times. Nothing dropped or merged.
+- 2026-12-09, choose-what-to-start's CLOSE: choose-what-to-start done (d4aae82); B-176 (a watch end-to-end test flake found in its VERIFY) added under Not yet placed; add-performance-review is next.
 
 ## Done
 

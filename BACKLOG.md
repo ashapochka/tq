@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-173 A bare "start" offers a choice of what to start next
-- kind: tooling
-- trigger: the change choose-what-to-start (wave 14 of the grooming plan of 2026-12-09)
-- estimate: small, $4-8, 10-20 min; an edit to the lifecycle's Starting a change (and the INTAKE step that takes the plan's `next` row), written evals first with skill-authoring, a prompt audit, and the page or question it shows; comparables improve-user-interviews and check-skill-standard
-- origin: the user, 2026-12-09, during qa-exact-clock's VERIFY
-- why: the user's words: "if I prompt like start <name of the next item> start work on it just like now, but if I prompt simply start or start next or similar, provide me with a multi-choice page to select, what to start next (one or more items), the items on the page must be sorted as in plan, with the default set to the next item in the plan, and the items must hold name, description, estimates to support my selection". So "start <change-name>" keeps today's behavior; a bare "start", "start next" or the like shows a multiple-choice list of the plan's changes not done, in the plan's order, the plan's `next` row chosen by default, each with its name, what it gives, size, cost and time. Choosing more than one starts an unattended run of those changes in the plan's order, whose questions are all asked in the first interview (L-53). Open at PROPOSE: what the "page" is (the question tool's multiple choice, which shows at most 4 options, or an artifact page, or numbered chat text as Asking the user allows when options need more than a label, L-71); whether parked items appear; how the choice of several items is recorded in the plan
-- added: 2026-12-09
-
 ### B-156 Add a performance review of every agent and skill, with a performance reviewer agent
 - kind: tooling
 - trigger: the change add-performance-review (wave 14 of the grooming plan of 2026-12-09)
@@ -186,6 +178,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-09
 
 ## Done
+
+### B-173 A bare "start" offers a choice of what to start next
+- kind: tooling
+- trigger: the change choose-what-to-start (wave 14 of the grooming plan of 2026-12-09)
+- estimate: small, $4-8, 10-20 min; an edit to the lifecycle's Starting a change (and the INTAKE step that takes the plan's `next` row), written evals first with skill-authoring, a prompt audit, and the page or question it shows; comparables improve-user-interviews and check-skill-standard
+- origin: the user, 2026-12-09, during qa-exact-clock's VERIFY
+- why: the user's words: "if I prompt like start <name of the next item> start work on it just like now, but if I prompt simply start or start next or similar, provide me with a multi-choice page to select, what to start next (one or more items), the items on the page must be sorted as in plan, with the default set to the next item in the plan, and the items must hold name, description, estimates to support my selection". So "start <change-name>" keeps today's behavior; a bare "start", "start next" or the like shows a multiple-choice list of the plan's changes not done, in the plan's order, the plan's `next` row chosen by default, each with its name, what it gives, size, cost and time. Choosing more than one starts an unattended run of those changes in the plan's order, whose questions are all asked in the first interview (L-53). Open at PROPOSE: what the "page" is (the question tool's multiple choice, which shows at most 4 options, or an artifact page, or numbered chat text as Asking the user allows when options need more than a label, L-71); whether parked items appear; how the choice of several items is recorded in the plan
+- added: 2026-12-09
+- closed: change 2026-12-09-choose-what-to-start
+- commits: d4aae82c3eedc88d2c5da8290d12c9e0f7c3b5ef
+- date: 2026-12-09
 
 ### B-134 The QA runner sets the clock to an exact instant
 - kind: tooling
