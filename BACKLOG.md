@@ -233,6 +233,14 @@ items: which change each one goes to, in what order, and which are parked.
 - why: `strict_parametrization_ids` (B-179) catches a duplicate or a missing id at collection, but not a row whose id is a poor name; a fitness test keeps the ids readable
 - added: 2026-12-09
 
+### B-186 Compute standard code metrics regularly with standard analysis tools
+- kind: tooling
+- trigger: the next grooming places it (added at the user's request, 2026-12-09)
+- estimate: medium, $8-16, 25-50 min; the `stack-evaluator` picks the tools (for example radon or lizard for size and cyclomatic complexity, maintainability index; coverage.py's own totals), added as dev dependencies; a metrics script in the scripts lane that writes one dated row per run to a record under `records/team/` (lines of code, files, functions, complexity mean and maximum, branch coverage, per area: `src/`, `scripts/`, `tests/`), with its tests; a ritual cadence (at each retro, like the suite times) and its place in the retro's figures; comparables print-retro-figures and the suite-times script
+- origin: the user, 2026-12-09, during the run charge-own-session-share then tidy-guard-tests
+- why: the user asked to "regularly compute standard code metrics (LOC, complexity, number of files, % of coverage, etc.) using standard code analysis/metric computation tools", so growth and complexity show as trends rather than one-off reads
+- added: 2026-12-09
+
 ## Done
 
 ### B-165 Review the tests for parametrization: fewer tests to maintain through data-driven tests

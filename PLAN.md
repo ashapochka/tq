@@ -5,11 +5,11 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## At a glance
 
-- **In progress:** none.
-- **Next:** charge-own-session-share (wave 14).
-- **To do:** 14 changes, $81-165 and 235-470 minutes from G1 to G2, PROPOSE not included; no items unplaced.
+- **In progress:** charge-own-session-share; then tidy-guard-tests (a run chosen on 2026-12-09).
+- **Next:** tidy-guard-tests (wave 15), after the run's first change.
+- **To do:** 14 changes, $81-165 and 235-470 minutes from G1 to G2, PROPOSE not included; 1 item unplaced (B-186).
 - **Open defects:** none.
-- **Parked:** 11 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185), each until its own condition (see Parked). **Not yet placed:** none.
+- **Parked:** 11 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185), each until its own condition (see Parked). **Not yet placed:** B-186.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
@@ -41,7 +41,7 @@ The order was approved at the grooming of 2026-12-09, after retro R-11: the user
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 64 | charge-own-session-share | B-177 | next | small | team | 3-6 | 10-20 | A change that shares a Lead session with others is charged only its own part of the session, so its cost and the Lead's share are right |
+| 64 | charge-own-session-share | B-177 | in progress (2026-12-09) | small | other | 3-6 | 10-20 | A change that shares a Lead session with others is charged only its own part of the session, so its cost and the Lead's share are right |
 
 ## Wave 15: the guard tests
 
@@ -117,13 +117,14 @@ The order was approved at the grooming of 2026-12-09: large harness work last, a
 
 ## Not yet placed
 
-None.
+- B-186 Compute standard code metrics regularly with standard analysis tools (medium, $8-16, 25-50 min)
 
 ## Changes to this plan
 
 Older entries are in the git history of this file.
 
 - 2026-12-09, grooming after review-test-parametrization: B-179 placed as wave 15 right after B-177 (it holds the review's major finding); B-180 to B-183 placed as light-lane wave 19 before the security architect (the user chose the light lane for test-only changes); B-184 and B-185 stay parked.
+- 2026-12-09, a run chosen at the start: charge-own-session-share, then tidy-guard-tests; B-186 (code metrics, at the user's request) waits unplaced for the next grooming.
 
 ## Done
 
