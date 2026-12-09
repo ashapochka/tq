@@ -86,7 +86,7 @@ uses `-q --tb=line -rf`.
 - [x] 3.2 Code review of the diff, and its triaged findings.
 - [x] 3.3 `/qa close-spec-review-findings-4`, with an exact report of its results.
 - [x] 3.4 Gate: `uv run python scripts/run_gates.py` and `openspec validate --all --strict`.
-- [ ] 3.5 At CLOSE, right after the archive and before its commit: the Lead extends
+- [x] 3.5 At CLOSE, right after the archive and before its commit: the Lead extends
   task-show's Purpose (the change's spec review, F-04) to "..., its limit of 1000 IDs and
   its unknown-ID error, with or without `--due` (rescheduling is task-rescheduling),
   showing tasks without waiting for a writer, and the hint when a command name follows the

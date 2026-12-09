@@ -2,12 +2,12 @@
 
 ## Purpose
 
-Defines the task ID form `tq <ID>...`: showing tasks by ID whatever their state, its limit of 1000 IDs with or without `--due` (rescheduling is task-rescheduling), and the hint when a command name follows the IDs.
+Defines the task ID form `tq <ID>...`: showing tasks by ID whatever their state, its limit of 1000 IDs and its unknown-ID error, with or without `--due` (rescheduling is task-rescheduling), showing tasks without waiting for a writer, and the hint when a command name follows the IDs.
 
 ## Requirements
 
 ### Requirement: Show tasks by ID
-The system SHALL read a command whose first word is a task ID, `3` or `"#3"`, as the task ID form: task IDs, then optionally `--due` (task-rescheduling). Without `--due`, it SHALL print the named tasks on standard output, one line per task in the order first given, a repeated ID once, change nothing, and exit with status 0. Its only options SHALL be `--due` and `--help`; any other word after the IDs is a usage error, exit status 2.
+The system SHALL read a command whose first word is a task ID, `3` or `#3`, as the task ID form: task IDs, then optionally `--due` (task-rescheduling). Without `--due`, it SHALL print the named tasks on standard output, one line per task in the order first given, a repeated ID once, change nothing, and exit with status 0. Its only options SHALL be `--due` and `--help`; any other word after the IDs is a usage error, exit status 2.
 
 #### Scenario: Show a task by its ID
 - **GIVEN** the local date is Tuesday 24 November 2026
@@ -70,6 +70,25 @@ The system SHALL lay out each line of the task ID form as `tq list` lays out the
 - **AND** the user has run `tq done 1`
 - **WHEN** the user runs `tq 1`
 - **THEN** the command prints the line `#1  -  Tue 24 Nov 09:00 (done)  stand-up`
+
+#### Scenario: A task in the bin past its due time is not shown overdue
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 08:00
+- **AND** the user has added `tq add stand-up --due today 09:00`
+- **AND** the user has run `tq rm 1`
+- **AND** the local time is now 10:00
+- **WHEN** the user runs `tq 1`
+- **THEN** the command prints the line `#1  -  Tue 24 Nov 09:00 (in the bin)  stand-up`
+
+#### Scenario: Shown tasks' titles line up
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 08:00
+- **AND** the user has added `tq add first`, then `tq add second --due today 09:00`, then `tq add third`
+- **AND** the user has run `tq done 1`, then `tq rm 1`
+- **WHEN** the user runs `tq 1 2 3`
+- **THEN** every title starts in the same column
+- **AND** no line ends with a space
+- **AND** the command exits with status 0
 
 ### Requirement: At most 1000 task IDs per task ID form
 The system SHALL accept up to 1000 task IDs in one task ID form command, and SHALL refuse one with more, with or without `--due`, before reading or changing any task, with the error `done` gives for too many IDs and exit status 1. A repeated ID counts towards the limit each time it is given.
@@ -167,3 +186,15 @@ An ID of any length that names no task SHALL be refused by the task ID form, wit
 - **WHEN** the user runs `tq 8 7 8 --due +1h`
 - **THEN** standard error is the line `tq: There is no task #8. There is no task #7.`
 - **AND** the command exits with status 1
+
+#### Scenario: An ID of thousands of digits is an unknown ID for the ID form
+- **GIVEN** the user has added `tq add first`
+- **WHEN** the user runs `tq` with the ID made of `1234567890` written 440 times (4400 digits)
+- **THEN** the command prints `tq: There is no task #` followed by those 4400 digits and `.`, and exits with status 1
+- **AND** `tq list` prints the line `#1  -  -  first`
+
+#### Scenario: An ID of thousands of digits is an unknown ID for the ID form with --due
+- **GIVEN** the user has added `tq add first`
+- **WHEN** the user runs `tq` with the ID made of `1234567890` written 440 times (4400 digits), followed by `--due +1h`
+- **THEN** the command prints `tq: There is no task #` followed by those 4400 digits and `.`, and exits with status 1
+- **AND** `tq list` prints the line `#1  -  -  first`

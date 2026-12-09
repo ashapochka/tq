@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-169 Close the whole-spec review's findings of 2026-12-08: scenarios for behavior that already works
-- kind: spec
-- trigger: the change close-spec-review-findings-4 (wave 13 of the grooming plan of 2026-12-08)
-- estimate: medium, $7-12, 10-25 min; F-01 to F-08 and F-12 (nine findings: three major, six minor), about a dozen new scenarios and their tests, and the ID notation unified in six requirements; comparables close-spec-review-findings ($13.62), close-spec-review-findings-2 ($12.69) and close-spec-review-findings-3, corrected by x0.66 and x0.50
-- origin: spec-review 2026-12-08 (`docs/reviews/spec-review/2026-12-08-all.md`), F-01 to F-08 and F-12, all accepted by the user
-- why: probes showed `tq` already behaves well in F-01 to F-03, so the change specifies current behavior. F-01: the task ID form has no scenario for an ID of 4400 digits (past the runtime's limit for reading a number from text), alone or with `--due`; F-02: `dup` has no clause or scenario for ID 0, leading zeros, a 20-digit or a 4400-digit ID; F-03: nothing says what the error ends with when a due time is followed by other words in rescheduling and `dup` (title advice or none, as `when` settles it); F-04: `dup` has no scenario for a repeated `--due` or for the ID written as a number in its example; F-05: purge's usage errors and `Nothing erased.` are quoted without their full line and prefix; F-06: rescheduling's example of a time does not say whether a repeated ID shows once; F-07: purge's scenarios do not check that an unknown ID or an empty bin answers without waiting for the write lock; F-08: no scenario checks that titles line up when one show command prints tasks of different states; F-12: the ID notation is written `"#3"` in `dup` and show but `#3` in the other four requirements
-- added: 2026-12-08
-
 ### B-164 Better interviews and questions for the user: brief in, examples, follow-ups, readable options
 - kind: tooling
 - trigger: the change improve-user-interviews (wave 13 of the grooming plan of 2026-12-08)
@@ -194,6 +186,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-08
 
 ## Done
+
+### B-169 Close the whole-spec review's findings of 2026-12-08: scenarios for behavior that already works
+- kind: spec
+- trigger: the change close-spec-review-findings-4 (wave 13 of the grooming plan of 2026-12-08)
+- estimate: medium, $7-12, 10-25 min; F-01 to F-08 and F-12 (nine findings: three major, six minor), about a dozen new scenarios and their tests, and the ID notation unified in six requirements; comparables close-spec-review-findings ($13.62), close-spec-review-findings-2 ($12.69) and close-spec-review-findings-3, corrected by x0.66 and x0.50
+- origin: spec-review 2026-12-08 (`docs/reviews/spec-review/2026-12-08-all.md`), F-01 to F-08 and F-12, all accepted by the user
+- why: probes showed `tq` already behaves well in F-01 to F-03, so the change specifies current behavior. F-01: the task ID form has no scenario for an ID of 4400 digits (past the runtime's limit for reading a number from text), alone or with `--due`; F-02: `dup` has no clause or scenario for ID 0, leading zeros, a 20-digit or a 4400-digit ID; F-03: nothing says what the error ends with when a due time is followed by other words in rescheduling and `dup` (title advice or none, as `when` settles it); F-04: `dup` has no scenario for a repeated `--due` or for the ID written as a number in its example; F-05: purge's usage errors and `Nothing erased.` are quoted without their full line and prefix; F-06: rescheduling's example of a time does not say whether a repeated ID shows once; F-07: purge's scenarios do not check that an unknown ID or an empty bin answers without waiting for the write lock; F-08: no scenario checks that titles line up when one show command prints tasks of different states; F-12: the ID notation is written `"#3"` in `dup` and show but `#3` in the other four requirements
+- added: 2026-12-08
+- closed: change 2026-12-09-close-spec-review-findings-4
+- commits: 796ea018f137998814874f400365c13b1c755264
+- date: 2026-12-09
 
 ### B-168 exploratory-testing: shrink a repro by halves, and report how often a flaky one fails
 - kind: tooling

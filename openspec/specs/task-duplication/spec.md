@@ -7,7 +7,7 @@ Lets a user add a copy of any task, with the same title and priority and a due t
 ## Requirements
 
 ### Requirement: Duplicate a task
-The system SHALL provide a `dup` command that takes one task ID, written `3` or `"#3"`, and adds a new active task with the same title and priority as that task, whether that task is active, done or in the bin; that task stays as it was. The system SHALL confirm the copy with the line `add` prints for a new task, and exit with status 0. `dup` SHALL accept no option but `--due` and, as program-help says, `--help`; any other word is a usage error with exit status 2.
+The system SHALL provide `dup`, which takes one task ID, `3` or `#3`, and adds a new active task with that task's title and priority, whatever its state; that task stays as it was. It SHALL print the line `add` prints for a new task and exit with status 0. An ID of any length that names no task SHALL be refused with `tq: There is no task #<number>.`, without leading zeros, exit status 1. Any other option than `--due` and `--help` (program-help), or other word, is a usage error, exit status 2.
 
 #### Scenario: Duplicate a task with a new due time
 - **GIVEN** the local date is Tuesday 24 November 2026
@@ -43,6 +43,28 @@ The system SHALL provide a `dup` command that takes one task ID, written `3` or 
 - **THEN** standard error is the line `tq: There is no task #7.`
 - **AND** the command exits with status 1
 - **AND** `tq list` prints `No tasks.`
+
+#### Scenario: ID 0 is an unknown ID for dup
+- **WHEN** the user runs `tq dup 0`
+- **THEN** the command prints `tq: There is no task #0.` and exits with status 1
+- **AND** `tq list` prints `No tasks.`
+
+#### Scenario: An ID with leading zeros is named without them by dup
+- **WHEN** the user runs `tq dup 007`
+- **THEN** the command prints `tq: There is no task #7.` and exits with status 1
+- **AND** `tq list` prints `No tasks.`
+
+#### Scenario: A very long ID is an unknown ID for dup
+- **GIVEN** the user has added `tq add first`
+- **WHEN** the user runs `tq dup 99999999999999999999`
+- **THEN** the command prints an error saying there is no task #99999999999999999999 and exits with status 1
+- **AND** `tq list` prints exactly the line `#1  -  -  first`
+
+#### Scenario: An ID of thousands of digits is an unknown ID for dup
+- **GIVEN** the user has added `tq add first`
+- **WHEN** the user runs `tq dup` with the ID made of `1234567890` written 440 times (4400 digits)
+- **THEN** the command prints `tq: There is no task #` followed by those 4400 digits and `.`, and exits with status 1
+- **AND** `tq list` prints exactly the line `#1  -  -  first`
 
 #### Scenario: Dup command line refused
 - **GIVEN** the user has added `tq add buy milk`
@@ -87,5 +109,34 @@ The system SHALL give the copy the due time that follows the last `--due`, read 
 - **AND** the user has added `tq add buy milk`
 - **WHEN** the user runs `tq dup 1 --due today`
 - **THEN** standard error is the line `tq: Today at 09:00 has already passed. Give a time, for example: tq dup 1 --due today 17:00.`
+- **AND** the command exits with status 1
+- **AND** `tq list` prints exactly the line `#1  -  -  buy milk`
+
+#### Scenario: A repeated due option keeps the last value in dup
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 08:00
+- **AND** the user has added `tq add first`
+- **WHEN** the user runs `tq dup 1 --due blah --due +1h`
+- **THEN** the command prints the line `added #2  first  (due Tue 24 Nov 09:00)`
+- **AND** the command exits with status 0
+
+#### Scenario: The example of a time names the ID as a number in dup
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 10:00
+- **AND** the user has added `tq add buy milk`
+- **WHEN** the user runs `tq dup "#01" --due today`
+- **THEN** standard error is the line `tq: Today at 09:00 has already passed. Give a time, for example: tq dup 1 --due today 17:00.`
+- **AND** the command exits with status 1
+- **AND** `tq list` prints exactly the line `#1  -  -  buy milk`
+
+### Requirement: Dup gives no title advice for words after a due time
+The system SHALL refuse a `dup` whose due expression is in no accepted form but whose leading words read as a due time with due-expressions' error, ending with `Only '<words>' reads as a due time.` for the longest such run of words, and SHALL give no advice about a title, as `when` does (due-preview): `dup` takes no title.
+
+#### Scenario: Dup to a due time followed by other words
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **AND** the local time is now 08:00
+- **AND** the user has added `tq add buy milk`
+- **WHEN** the user runs `tq dup 1 --due fri 5pm call`
+- **THEN** the command prints an error listing the accepted forms that ends with `Only 'fri 5pm' reads as a due time.`
 - **AND** the command exits with status 1
 - **AND** `tq list` prints exactly the line `#1  -  -  buy milk`

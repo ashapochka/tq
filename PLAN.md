@@ -1,13 +1,13 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-08, at the grooming after wave 12.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-09, at the CLOSE of close-spec-review-findings-4.
 
 ## At a glance
 
-- **In progress:** close-spec-review-findings-4 (wave 13).
+- **In progress:** none.
 - **Next:** improve-user-interviews (wave 13); G1 and G2 are the user's again (L-70 lapsed).
-- **To do:** 10 changes, $56-112 and 130-270 minutes from G1 to G2, PROPOSE not included.
+- **To do:** 9 changes, $49-100 and 120-245 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 9 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-163, B-166), each until its own condition (see Parked). **Not yet placed:** 1 item (B-171).
 - **Watch:** the Lead's share was 68% at R-10 (64% at R-09; target at most 50% until B-162 splits it: at most 70% for team-improvement changes and at most 40% for the rest, the user's targets at the grooming after R-10). The
@@ -42,8 +42,8 @@ The order was approved at the grooming of 2026-12-08: product before harness; th
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 57 | close-spec-review-findings-4 | B-169 | in progress (2026-12-08) | medium | 7-12 | 10-25 | Scenarios for the 9 findings of the whole-spec review of 2026-12-08, for behavior that already works |
-| 58 | improve-user-interviews | B-164 | planned | small | 5-10 | 5-15 | Questions to the user brief them in, give an example per option, ask follow-ups, and put key text in the labels |
+| 57 | close-spec-review-findings-4 | B-169 | done (2026-12-09, 796ea01) | medium | 7-12 | 10-25 | Scenarios for the 9 findings of the whole-spec review of 2026-12-08, for behavior that already works |
+| 58 | improve-user-interviews | B-164 | next | small | 5-10 | 5-15 | Questions to the user brief them in, give an example per option, ask follow-ups, and put key text in the labels |
 | 59 | split-lead-share-kpi | B-162 | planned | small | 4-8 | 15-30 | The Lead's-share KPI measured per kind of change: at most 70% for team-improvement changes, at most 40% for product and other changes |
 | 60 | settle-guard-prompt-words | B-159 | planned | small | 2-4 | 10-20 | The phase guard reads only the user's own words and counts only the Lead's calls |
 | 61 | write-qa-log-heading | B-160 | planned | small | 2-4 | 10-20 | The workflow writes the QA run log's heading, so it cannot break the run-log check |
@@ -89,39 +89,7 @@ The order was approved at the grooming of 2026-12-08: product before harness; th
 
 Older entries are in the git history of this file.
 
-- 2026-12-08, grooming after wave 12 (the user approved): B-169 and B-170 from the whole-spec review; B-168 merged into B-167; B-132 unparked into regroup-spec-requirements; B-163 parked until R-11; improve-user-interviews second, as the Lead recommended; older estimates revised by the correction.
-
-- 2026-12-08, CLOSE of research-debugging-skill: done (09c8582, $18.09, 12 min, against $4-7 and 6-12 min; the session total holds three changes' work); its proposal added B-167 and B-168 under Not yet placed; wave 12 is done and its rows moved to Done.
-
-- 2026-12-08, INTAKE of research-debugging-skill: in progress; estimate $4-7, 6-12 min (comparables research-team-skills, $9.98 and 18 min for two areas, and check-skill-standard, $6.84 and 14 min, give $6-10 and 12-24 min for one area, corrected by x0.66 and x0.50).
-
-- 2026-12-08, CLOSE of tune-team-skills: done (9aa1b1c, $15.18, 8 min, against $5-7 and 5-15 min; the Lead session also held offload-verify-checks' CLOSE and the whole-spec review); research-debugging-skill next.
-
-- 2026-12-08, INTAKE of tune-team-skills: in progress; estimate $5-7, 5-15 min (comparables check-skill-standard, calibrate-estimates and offload-verify-checks, $7-11 and 8-26 min, corrected by x0.66 and x0.50).
-
-- 2026-12-08, CLOSE of offload-verify-checks: done (a6b854c, $11.33, 8 min, against its estimate of $5-9 and 10-15 min; the Lead session also held calibrate-estimates' CLOSE); tune-team-skills next; VERIFY's mutations now run on sonnet in a worktree (B-163 weighs them at R-11).
-
-- 2026-12-08, INTAKE of offload-verify-checks: in progress; estimate $5-9, 10-15 min, the first made with the Correction line (x0.66, x0.50) from comparables check-skill-standard, calibrate-estimates and add-skill-authoring-skill ($7-13, 15-30 min).
-
-- 2026-12-08, CLOSE of calibrate-estimates: done (1345abc, $9.82, 26 min, against its estimate of $6-12 and 30-60 min); offload-verify-checks next; the first Correction line is cost x0.66, time x0.50 (new estimates from PROPOSE on).
-
-- 2026-12-08, during calibrate-estimates' VERIFY: B-166 added at the user's request and parked until the user asks to prioritize it.
-
-- 2026-12-08, during calibrate-estimates' VERIFY: B-165 added at the user's request, not yet placed; a grooming is now due and waits for the end of the run.
-
-- 2026-12-08, during calibrate-estimates' VERIFY: B-164 added at the user's request, not yet placed.
-
-- 2026-12-08, INTAKE of calibrate-estimates (the unattended run of wave 12, L-70): in progress; estimate raised to $6-12, 30-60 min for the script the user chose at the interview; B-163 added, not yet placed (the user: assess the mutation runs later).
-
-- 2026-12-08, grooming after retro R-10 (approved by the user): B-161 placed in wave 12 after calibrate-estimates (the Lead's share, the KPI missed in every window); a light-lane wave 13 for B-162, B-159 and B-160 before the QA clock, now wave 14; B-129 kept parked; B-162 added at the user's request: "change KPI for Lead percentage to account for changes where the Lead has put up the major effort by necessity (e.g. team improvements) - so for such let's say the KPI is 70%, for the rest is 40% (e.g. product or other changes where agents play major roles and proper delegation is a must)".
-
-- 2026-12-08, CLOSE of check-skill-standard: done (113adf6, $6.84, 14 min, against its estimate of $3-6 and 15-30 min); calibrate-estimates next; B-159 gained a note (the guard did not record a chained verify task run).
-
-- 2026-12-08, CLOSE of split-change-lifecycle: done (4d657a2, $27.56, 59 min, under its estimate of $45-80 and 150-270); check-skill-standard next; B-159 added, not yet placed (the phase guard's prompt hook read a subagent's report as the user's words).
-
-- 2026-12-08, PROPOSE of split-change-lifecycle: in progress; estimate raised to large, $20-40, 80-160 min (the user chose a core within what a compaction keeps, with one file per phase, at the interview); RK-47 added to the risk register.
-
-- 2026-12-08, G1 of split-change-lifecycle (the user's remark): estimate raised to $45-80, 150-270 min for a phase guard hook (L-69, ADR-42 proposed).
+- 2026-12-09, CLOSE of close-spec-review-findings-4: done (796ea01, $9.56, 18 min, against $7-12 and 10-25 min); B-171 added under Not yet placed at its VERIFY; improve-user-interviews next.
 
 ## Done
 

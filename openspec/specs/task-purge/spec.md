@@ -116,7 +116,7 @@ The system SHALL treat an erased task as one that no longer exists, for every co
 - **THEN** the command prints a line starting `added #2  second`
 
 ### Requirement: Purge erases nothing unless the user agrees
-The system SHALL erase nothing when the user answers the question with anything other than `y` or `yes` (in any letter case, with spaces around it), with an empty line, or with the end of input: it SHALL then print the error `Nothing erased.` and exit with status 1. When interrupted at the question it SHALL erase nothing and exit with status 130.
+The system SHALL erase nothing when the user answers the question with anything other than `y` or `yes` (in any letter case, with spaces around it), with an empty line, or with the end of input: it SHALL then print the error `tq: Nothing erased.` and exit with status 1. When interrupted at the question it SHALL erase nothing and exit with status 130.
 
 #### Scenario: Purge declined
 - **GIVEN** the local date is Tuesday 24 November 2026
@@ -234,7 +234,7 @@ The system SHALL erase, for `purge --all`, only the tasks it listed: nothing whe
 - **THEN** the command prints `Nothing in the bin.` and exits with status 0
 
 ### Requirement: Refuse unknown task IDs and bad command lines for purge
-The system SHALL refuse a `purge` command that names a task that does not exist, with an error naming the missing ID and exit status 1, and SHALL NOT erase any task when any named task is missing. An ID of any length that names no task is refused this way, and the error names it as a number without leading zeros. Text that is not a task ID, no ID and no `--all`, IDs with `--all`, and an option not written in full are usage errors (status 2).
+The system SHALL refuse a `purge` that names a task that does not exist, with an error naming the missing ID as a number without leading zeros, however long, and exit status 1, erasing nothing. These are usage errors (status 2): text that is not a task ID, an option not written in full, `tq purge: error: give task IDs, or --all for every task in the bin` for no ID and no `--all`, and `tq purge: error: give task IDs or --all, not both`.
 
 #### Scenario: Unknown ID refused by purge
 - **GIVEN** the local date is Tuesday 24 November 2026
@@ -277,7 +277,7 @@ The system SHALL refuse a `purge` command that names a task that does not exist,
 
 #### Scenario: No ID given to purge
 - **WHEN** the user runs `tq purge --yes`
-- **THEN** the command prints the usage error `give task IDs, or --all for every task in the bin` and exits with status 2
+- **THEN** the command prints the usage error `tq purge: error: give task IDs, or --all for every task in the bin` and exits with status 2
 
 #### Scenario: Abbreviated option refused by purge
 - **GIVEN** the local date is Tuesday 24 November 2026
@@ -294,7 +294,7 @@ The system SHALL refuse a `purge` command that names a task that does not exist,
 - **AND** the user has added `tq add buy milk`
 - **AND** the user has run `tq rm 1`
 - **WHEN** the user runs `tq purge --yes --all 1`
-- **THEN** the command prints the usage error `give task IDs or --all, not both` and exits with status 2
+- **THEN** the command prints the usage error `tq purge: error: give task IDs or --all, not both` and exits with status 2
 - **AND** `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  buy milk`
 
 ### Requirement: At most 1000 task IDs per purge command
@@ -354,6 +354,27 @@ While another program holds a write lock on a task database that an earlier run 
 - **THEN** standard error ends with one line starting `tq: ` that names the file, says the task database is busy, and asks the user to try again
 - **AND** the command exits with status 1
 - **AND** after the lock is released, `tq list --bin` still shows task 1 "buy milk"
+
+#### Scenario: Purge refuses an unknown ID while another program writes
+- **GIVEN** the user has added `tq add buy milk`
+- **AND** another program holds a write lock on the task database and keeps it for longer than five seconds
+- **WHEN** the user runs `tq purge --yes 7` while the lock is still held
+- **THEN** standard error is the line `tq: There is no task #7.`
+- **AND** the command exits with status 1 before the lock is released
+
+#### Scenario: Purge refuses a task not in the bin while another program writes
+- **GIVEN** the user has added `tq add buy milk`
+- **AND** another program holds a write lock on the task database and keeps it for longer than five seconds
+- **WHEN** the user runs `tq purge --yes 1` while the lock is still held
+- **THEN** standard error is the line `tq: Task #1 is not in the bin; remove it first with: tq rm 1`
+- **AND** the command exits with status 1 before the lock is released
+
+#### Scenario: Purge of an empty bin while another program writes
+- **GIVEN** the user has added `tq add buy milk`
+- **AND** another program holds a write lock on the task database and keeps it for longer than five seconds
+- **WHEN** the user runs `tq purge --all` while the lock is still held
+- **THEN** standard output is the line `Nothing in the bin.`
+- **AND** the command exits with status 0 before the lock is released
 
 ### Requirement: One error names every unknown ID, before tasks not in the bin
 When a `purge` command names tasks that do not exist, the system SHALL refuse it, printing nothing on standard output, with an error that names each missing ID once, in the order first given, in one line: `tq: There is no task #8. There is no task #7.` for `tq purge --yes 8 7 8`, as for `done` (task-completion). Unknown IDs SHALL be checked before tasks that are not in the bin: a command that names both is refused for the unknown IDs alone.

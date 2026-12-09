@@ -962,14 +962,17 @@ afa7eee0b564ea1cd,2026-12-07,add-skill-authoring-skill,general-purpose,B-144,,,,
 a1055462f003471eb,2026-12-08,calibrate-estimates,devops-engineer,B-148,,,scripts/team/team_lib/analysis.py scripts/team/team_lib/estimate_bias.py scripts/team/team_lib/kpis.py,yes
 a1794c05587445690,2026-12-08,offload-verify-checks,general-purpose,B-161,,,,yes
 a1b6fea3e799f386f,2026-12-08,check-skill-standard,prompt-auditor,B-147,,F-01:minor F-02:minor F-03:minor,,yes
+a1bc619c8b31d3eb0,2026-12-08,close-spec-review-findings-4,test-engineer,B-169,1.1,,tests/support/steps_command_line.py,yes
 a1cb879fecbd407a5,2026-12-08,adhoc,drafter,,,,BACKLOG.md PLAN.md,yes
 a1ddac563e570fffe,2026-12-08,split-change-lifecycle,prompt-auditor,B-146 B-149,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 a1f6f623725368969,2026-12-08,research-debugging-skill,code-reviewer,B-153,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
 a20dfe094a4f8c06f,2026-12-08,check-skill-standard,prompt-auditor,B-147,,F-01:minor,,yes
+a267105af4bd39f53,2026-12-08,close-spec-review-findings-4,test-engineer,,,,tests/product/features/task_purge.feature,missing
 a26b1d65158f11798,2026-12-08,split-change-lifecycle,general-purpose,B-149,,,,yes
 a32fa10fa00d260ec,2026-12-08,adhoc,general-purpose,,,,,yes
 a334f1955c5846501,2026-12-08,split-change-lifecycle,test-engineer,B-146,3,F-01:minor,tests/tooling/unit/test_guard_phase.py,yes
 a3a3f64081d26f890,2026-12-08,split-change-lifecycle,test-engineer,B-146,3,,tests/shared/unit/test_guard_phase_shared.py tests/tooling/unit/test_guard_phase.py,yes
+a3aff951c29d86062,2026-12-08,close-spec-review-findings-4,code-reviewer,B-169,,F-01:minor,,yes
 a3b697f12978daa38,2026-12-08,split-change-lifecycle,drafter,B-146 B-149,1.1 2.1 2.2 2.3 3.1 3.2 4.1 4.2 4.3 4.4,,openspec/changes/split-change-lifecycle/design.md openspec/changes/split-change-lifecycle/proposal.md openspec/changes/split-change-lifecycle/tasks.md,yes
 a3f79995501fbb84c,2026-12-08,split-change-lifecycle,test-engineer,B-146,3.1,,tests/tooling/unit/test_guard_makers.py tests/tooling/unit/test_guard_phase.py,yes
 a45772c55210c2344,2026-12-08,adhoc,drafter,,,,BACKLOG.md PLAN.md records/team/retro-log.md,yes
@@ -979,11 +982,13 @@ a49d4c92cc236da9c,2026-12-08,offload-verify-checks,drafter,B-161,,,openspec/chan
 a4a637f74f4710f4f,2026-12-08,split-change-lifecycle,test-engineer,B-146,1.1 3.1,,tests/records/unit/test_team_docs.py tests/records/unit/test_team_profile.py tests/support/team_files.py tests/tooling/unit/test_guard_makers.py tests/tooling/unit/test_guard_phase.py,yes
 a4af8a22f64134fdb,2026-12-08,check-skill-standard,drafter,B-147,,,openspec/changes/check-skill-standard/design.md openspec/changes/check-skill-standard/proposal.md openspec/changes/check-skill-standard/tasks.md,yes
 a57ef9214446327ff,2026-12-08,split-change-lifecycle,qa-engineer,B-146 B-149,,,qa/LOG.md,yes
+a5c7be91022d45f18,2026-12-08,close-spec-review-findings-4,test-engineer,B-169,1.1,,tests/product/features/task_duplication.feature tests/product/features/task_rescheduling.feature tests/product/features/task_show.feature tests/support/steps_command_line.py,yes
 a5f988fde6a5adc94,2026-12-08,split-change-lifecycle,code-reviewer,B-146 B-149,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor F-13:minor F-14:minor,,yes
 a636287ce40903e6a,2026-12-08,split-change-lifecycle,prompt-auditor,B-146 B-149,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 a646339fd76992abb,2026-12-08,research-debugging-skill,qa-engineer,B-153,,,qa/LOG.md,yes
 a650ffc5bade36dc0,2026-12-08,check-skill-standard,test-engineer,B-147,1.1,,tests/records/unit/test_team_profile.py tests/support/team_files.py,yes
 a6831183383f04dff,2026-12-08,split-change-lifecycle,general-purpose,B-149,,,,yes
+a6ca9ebbf21b7a03f,2026-12-08,adhoc,drafter,,,,BACKLOG.md PLAN.md,yes
 a70bae8e45a0e5cf3,2026-12-08,research-debugging-skill,drafter,B-153,,,openspec/changes/research-debugging-skill/research.md,yes
 a721e7fc6a0f41461,2026-12-08,split-change-lifecycle,general-purpose,B-149,,,,yes
 a7857d8cf04801e47,2026-12-08,split-change-lifecycle,general-purpose,,,,,missing
@@ -995,6 +1000,8 @@ a8b0fa127ee9fe367,2026-12-08,tune-team-skills,prompt-auditor,B-150 B-151 B-152,,
 a8becf236aae89dbc,2026-12-08,offload-verify-checks,qa-engineer,B-161,2.3,,qa/LOG.md,yes
 a8fa89b69b8179937,2026-12-08,split-change-lifecycle,test-engineer,B-146,3,,tests/tooling/unit/test_guard_phase.py,yes
 a913a0564cd9899f5,2026-12-08,calibrate-estimates,code-reviewer,B-148,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,,yes
+a91de24683e617b23,2026-12-08,close-spec-review-findings-4,qa-engineer,B-169,,,qa/LOG.md qa/scenarios/73-close-spec-review-findings-4.md qa/scratch/r62-explore.md,yes
+a94bdadf0ec26c4c4,2026-12-08,close-spec-review-findings-4,drafter,B-169,1.1 2.1,,openspec/changes/close-spec-review-findings-4/design.md openspec/changes/close-spec-review-findings-4/proposal.md openspec/changes/close-spec-review-findings-4/specs/task-duplication/spec.md openspec/changes/close-spec-review-findings-4/specs/task-purge/spec.md openspec/changes/close-spec-review-findings-4/specs/task-rescheduling/spec.md openspec/changes/close-spec-review-findings-4/specs/task-show/spec.md openspec/changes/close-spec-review-findings-4/tasks.md,yes
 a9b3da86666fa9d28,2026-12-08,split-change-lifecycle,general-purpose,B-149,,,,yes
 aa447110e4ac46e12,2026-12-08,split-change-lifecycle,drafter,B-146 B-149,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
 aa5af07c01fb16fc2,2026-12-08,calibrate-estimates,test-engineer,B-148,,,tests/team/unit/test_analysis.py tests/team/unit/test_estimate_bias.py,yes
@@ -1005,6 +1012,7 @@ aafb2755ec0f6d240,2026-12-08,check-skill-standard,test-engineer,B-147,1.1,,tests
 ab46a844f52471426,2026-12-08,check-skill-standard,code-reviewer,B-147,,F-08:minor F-09:minor,,yes
 ab54e51b68c9afff5,2026-12-08,split-change-lifecycle,code-reviewer,B-146 B-149,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor,,yes
 ab750eb892c6ded6c,2026-12-08,calibrate-estimates,test-engineer,B-148,1.1 1.2,,tests/team/unit/test_agent_costs_bias.py tests/team/unit/test_estimate_bias.py,yes
+ab991894ef8ed9890,2026-12-08,close-spec-review-findings-4,code-reviewer,B-169,,,,yes
 abd5de1c99b85fd0b,2026-12-08,offload-verify-checks,prompt-auditor,B-161,,F-01:minor,,yes
 abdbe871073bbb15f,2026-12-08,check-skill-standard,code-reviewer,B-147,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
 ac0a2c5abafde8e87,2026-12-08,split-change-lifecycle,test-engineer,B-146,3,,tests/tooling/unit/test_guard_phase.py,yes
@@ -1012,6 +1020,7 @@ ac9cce1d924f2e623,2026-12-08,adhoc,drafter,,,,,yes
 acf380ed2d6bf4955,2026-12-08,split-change-lifecycle,drafter,B-146 B-149,,,,yes
 ad453d0961deab725,2026-12-08,tune-team-skills,drafter,B-150 B-151 B-152,,,,yes
 ad62c8f5cd8126642,2026-12-08,tune-team-skills,drafter,B-150 B-151 B-152,,,openspec/changes/tune-team-skills/design.md openspec/changes/tune-team-skills/proposal.md openspec/changes/tune-team-skills/tasks.md,yes
+ad9e97b4098f89eb4,2026-12-08,close-spec-review-findings-4,spec-reviewer,B-169,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 ada67070c3febbe7c,2026-12-08,calibrate-estimates,test-engineer,B-148,,,tests/team/unit/test_analysis.py tests/team/unit/test_estimate_bias.py tests/team/unit/test_kpis.py tests/tooling/unit/test_guard_draft.py,yes
 adc7fb8998a55c374,2026-12-08,calibrate-estimates,prompt-auditor,B-148,,F-01:minor,,yes
 ade4bb5c1826fdeab,2026-12-08,split-change-lifecycle,drafter,B-146 B-149,,,openspec/changes/split-change-lifecycle/acceptance.md,yes
@@ -1026,6 +1035,7 @@ aedb24206a1a246c0,2026-12-08,check-skill-standard,drafter,B-147,,,BACKLOG.md PLA
 aee1ac819366f07d9,2026-12-08,calibrate-estimates,prompt-auditor,B-148,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
 aee735410e8e2fa10,2026-12-08,check-skill-standard,test-engineer,B-147,1.1,,tests/records/unit/test_team_profile.py tests/support/team_files.py,yes
 aee985ca302eec0f6,2026-12-08,split-change-lifecycle,solution-architect,B-146,,F-01:major F-02:major F-03:major F-04:major F-05:major F-06:minor F-07:minor F-08:minor,,yes
+af012dbd11a5e8cd4,2026-12-08,close-spec-review-findings-4,general-purpose,B-169,,,,yes
 af1939a4f72ea0cbe,2026-12-08,split-change-lifecycle,test-engineer,B-146,3.1,,tests/tooling/unit/test_guard_makers.py tests/tooling/unit/test_guard_phase.py,yes
 af4b8872a20f86f73,2026-12-08,adhoc,spec-reviewer,,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor,,yes
 af9f5cdf450370ebc,2026-12-08,check-skill-standard,qa-engineer,B-147,,,qa/LOG.md,yes
