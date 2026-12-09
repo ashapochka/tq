@@ -9,7 +9,7 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - **Next:** qa-exact-clock (wave 14).
 - **To do:** 5 changes, $39-81 and 90-180 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 9 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-163, B-166), each until its own condition (see Parked). **Not yet placed:** 1 item (B-171).
+- **Parked:** 9 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-163, B-166), each until its own condition (see Parked). **Not yet placed:** 2 items (B-171, B-172).
 - **Watch:** the Lead's share was 68% at R-10 (64% at R-09; target at most 50% until B-162 split it: at most 70% for team changes and at most 40% for other changes, the user's targets at the grooming after R-10; at split-lead-share-kpi the newest window read 80% and 60%). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
@@ -72,6 +72,7 @@ The order was approved at the grooming of 2026-12-08: product before harness; th
 ## Not yet placed
 
 - B-171 Let the red task take only tests that pass by design: added at close-spec-review-findings-4's VERIFY (small, $2-4, 10-20 min); waits for the next grooming.
+- B-172 Add a security architect who enforces a secure development lifecycle: added at the user's request on 2026-12-09 (large, $20-40, 55-110 min); waits for the next grooming, and comes before B-166 or B-142 is proposed.
 
 ## Changes to this plan
 
@@ -83,6 +84,7 @@ Older entries are in the git history of this file.
 - 2026-12-09, settle-guard-prompt-words done in the light lane (e2f708a): the phase guard reads "accept" and "apply" anywhere but in a question or after a negation, ignores harness messages and subagent calls, and expands a verify task's shell variables; no new backlog items; write-qa-log-heading next.
 - 2026-12-09, write-qa-log-heading done in the light lane (396b674): `qa-start` writes the QA run log's heading and `qa-end` checks the log; no new backlog items; wave 13 is done and its rows moved to Done; qa-exact-clock next.
 - 2026-12-09, the user's request: B-156 (add-performance-review) also evaluates each agent's trajectories, how it reasons to its results, to find glitches and inefficiencies; its estimate rises from $17-33 and 45-90 min to $20-40 and 55-110 min.
+- 2026-12-09, B-172 (a security architect) added under Not yet placed at the user's request; the plan's order is unchanged.
 
 ## Done
 

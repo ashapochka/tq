@@ -153,6 +153,14 @@ items: which change each one goes to, in what order, and which are parked.
 - why: every test of close-spec-review-findings-4 passes on the current code by design, so `flow.py red ... @FILE` with only `--passing=` lines stopped at argparse (`the following arguments are required: ids`); the Lead ran the fingerprint check and the tests by hand instead, outside the workflow task's record
 - added: 2026-12-08
 
+### B-172 Add a security architect who enforces a secure development lifecycle
+- kind: tooling
+- trigger: the next grooming, which places it; at the latest before B-166 (the product's first network access and first secret) or B-142 (outside contributions through CI) is proposed
+- estimate: large, $20-40, 55-110 min; a new checker agent (`security-architect`) and its skill (the standards and lists it works from, threat modeling, how it reports through findings-format), the review ritual in the process skill with its trigger, a security review record and its test, the first review of the whole project, each written evals first with skill-authoring; comparable B-156 (a new agent and a new ritual). Each review then costs its own run, to be measured at the first one
+- origin: the user, 2026-12-09
+- why: the user's words: a security architect "whose responsibility would be to regularly review the state of security and privacy on the project, find the vulnerabilities and advise on their fixes, work with different security and privacy standards and best practices as well as well known lists of vulnerabilities, perform exercises to find potential security glitches in the code, data, agent's rituals and definitions, etc. the primary intent is to enforce secure SDLC and harden the product in the process of development and delivery". Today security is one line of the code reviewer's checklist (`review-checklist`), and no one reviews the data (the real database, file permissions, what the records and the public repository expose) or the team itself (agent definitions, hooks, skills, prompts that read untrusted text). Open at PROPOSE: which standards and lists it works from (for example OWASP ASVS and Top 10, the OWASP Top 10 for LLM applications, CWE Top 25, NIST SSDF, a privacy method such as LINDDUN); the cadence (every N archives, before a change that adds a network, secret or dependency, or both) and how it relates to the retro and to B-156's performance review; what an exercise is (a threat model, an abuse-case session, a red-team pass on the agents' prompts and hooks) and what it may run safely (never the real database); whether it may block a change at G2 or only advises; its tier; whether a dependency or secret scanner joins the gates
+- added: 2026-12-09
+
 ## Done
 
 ### B-160 Have the workflow write the QA run log's heading, not the QA engineer
