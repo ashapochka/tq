@@ -23,9 +23,13 @@ which hold here too.
    reason; it decides nothing.
    Interview the user when the intent, the scope or a trade-off really needs
    clarifying: what the user wants is not in the code, the docs or the lessons record, and
-   a wrong guess would change the proposal. Ask in short rounds (the question tool, two to
-   four questions a round, each with your recommendation first), and let each round's
-   answers shape the next, until the proposal can be written without guessing (L-26). Do
+   a wrong guess would change the proposal. Ask in short rounds of two to four questions,
+   written as Asking the user says (`SKILL.md`, Starting a change): with the question tool,
+   or in numbered plain chat text where that bullet says so; each question opens with its
+   subject, and your recommended option comes first. Let each round's answers shape the
+   next: when an answer opens a branch whose details now matter, the next round asks about
+   that branch, as in a decision tree, until the proposal can be written without guessing
+   (L-26, L-71). Do
    not ask what the repository, an accepted decision or a sensible default already
    answers. Record the answers in the design ("Interview"); everything else is an
    assumption recorded in the proposal.
@@ -70,7 +74,8 @@ which hold here too.
 ## G1: <change-name>
 What changes for you: <2-4 plain sentences about behavior, no code>
 Scenarios: <one line each>
-Open questions: <each with "I recommend ... because ...">
+Open questions: <each: its subject in one line (Starting a change, Asking the user),
+                then "I recommend ... because ...">
 Decision records: <each ADR this change drafts, with its title, or "None">
 Size: small | medium | large      Estimate: $<low>-<high>, <low>-<high> min from G1 to G2
 Risks: <RK-nn or "this change">, <likelihood>/<impact>, <one line> each; or "None above low"

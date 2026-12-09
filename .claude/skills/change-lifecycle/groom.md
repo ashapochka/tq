@@ -45,8 +45,9 @@ Dropped: <B-nn: one-line reason> each, or "None"
 Merged: <B-nn, B-nn into B-nn> each, or "None"
 Plan: <wave n: change (items): size, $low-high, low-high min> one line each, in order; then
       a total of the planned changes' ranges; then "Parked: <B-nn: until ...>"
-Questions: <each with "I recommend ... because ...", or "None"; after a retro, the
-           `/skill-doctor` request (`team-retro`, step 5) may stand as a question of its own>
+Questions: <each: its subject in one line (Starting a change, Asking the user), then
+           "I recommend ... because ...", or "None"; after a retro, the `/skill-doctor`
+           request (`team-retro`, step 5) may stand as a question of its own>
 Reply "approve", or say what to change.
 ```
 

@@ -25,11 +25,13 @@ target's.
 
 - The target is an existing folder under git, with a first commit and a clean tree. A new
   project gets its package manager's project file and one commit first.
-- Ask the user, in one short round, what the profile needs and the code cannot tell you:
-  the product's name, command and one-line description; where its real data lives, if
-  anywhere; who reviews the code and how deep; whether phone notices are wanted. Give the
-  answers, with the source's absolute path, in the hand-off after step 1, so the target's
-  session fills the profile from them (step 2).
+- Ask the user, in one short round (and a follow-up round only for a branch an answer
+  opens), written as `change-lifecycle`'s Asking the user says (`SKILL.md`, Starting a
+  change), what the profile needs and the code cannot tell you: the product's name,
+  command and one-line description; where its real data lives, if anywhere; who reviews
+  the code and how deep; whether phone notices are wanted. Give the answers, with the
+  source's absolute path, in the hand-off after step 1, so the target's session fills the
+  profile from them (step 2).
 - Note what the target already has at the paths the copy writes: skills or agents with the
   core's names, a map, a team folder. Step 1 refuses to overwrite them; decide per file
   before you force anything. The copy leaves the target's project instructions, test

@@ -43,7 +43,8 @@ The lanes make every edit there a maker's: list each, so a loosened gate test or
 lifecycle tool is seen>
 
 ## Decisions for you
-<each with "I recommend ... because ...", or "None". Every `proposed` ADR of this change is
+<each: its subject in one line (Starting a change, Asking the user), then "I recommend ...
+because ...", or "None". Every `proposed` ADR of this change is
 listed here: "accept" accepts it. Every register entry a review or audit of this change
 proposed is listed here as its RK draft, and every proposed change to an existing entry
 (status, rating, mitigation) as a one-line diff: "accept" applies them>

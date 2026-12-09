@@ -691,3 +691,12 @@ Format, checked by `tests/records/unit/test_team_docs.py`:
 - outside skills: authority: the user's standing authorization for this one unattended run, which the roster records
 - applied in:
   - core: `docs/team/roster.md` (Standing authorizations, the entry for the rest of wave 12)
+
+## L-71 Brief the user in, and keep what decides in full colour
+- kind: user-correction
+- status: applied
+- since: 2026-12-08, during the unattended run of wave 12 (B-164); applied by improve-user-interviews, 2026-12-09
+- evidence: the user: "when you are asking about a specific backlog item, risk, adr, etc. provide a short summary of it and the context (brief me in) ... when applicable, provide quick examples along with the options ... when you see deeper clarification could be of use to you, don't hesitate to make a multi turn interview ... the text of descriptions of the options is too dark, too blured (I have [an eye condition])"; the question tool shows an option's description dim and the team cannot set its colour; in the interview of 2026-12-09 (itself written this way) the user chose key words in the labels, plain chat questions for long options, and examples in the question text, and declined help with a Claude Code theme
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (Starting a change, Asking the user; INTAKE and PROPOSE step 2 and the G1 brief's Open questions; G2, Decisions for you; GROOM step 5, the plan brief's Questions)
+  - core: `.claude/skills/team-adoption/SKILL.md` (the profile's round of questions)

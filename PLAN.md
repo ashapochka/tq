@@ -5,8 +5,8 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## At a glance
 
-- **In progress:** none.
-- **Next:** improve-user-interviews (wave 13); G1 and G2 are the user's again (L-70 lapsed).
+- **In progress:** improve-user-interviews (wave 13); G1 and G2 are the user's again (L-70 lapsed).
+- **Next:** split-lead-share-kpi (wave 13).
 - **To do:** 9 changes, $49-100 and 120-245 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 9 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-163, B-166), each until its own condition (see Parked). **Not yet placed:** 1 item (B-171).
@@ -43,7 +43,7 @@ The order was approved at the grooming of 2026-12-08: product before harness; th
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
 | 57 | close-spec-review-findings-4 | B-169 | done (2026-12-09, 796ea01) | medium | 7-12 | 10-25 | Scenarios for the 9 findings of the whole-spec review of 2026-12-08, for behavior that already works |
-| 58 | improve-user-interviews | B-164 | next | small | 5-10 | 5-15 | Questions to the user brief them in, give an example per option, ask follow-ups, and put key text in the labels |
+| 58 | improve-user-interviews | B-164 | in progress (2026-12-09) | small | 5-10 | 5-15 | Questions to the user brief them in, give an example per option, ask follow-ups, and put key text in the labels |
 | 59 | split-lead-share-kpi | B-162 | planned | small | 4-8 | 15-30 | The Lead's-share KPI measured per kind of change: at most 70% for team-improvement changes, at most 40% for product and other changes |
 | 60 | settle-guard-prompt-words | B-159 | planned | small | 2-4 | 10-20 | The phase guard reads only the user's own words and counts only the Lead's calls |
 | 61 | write-qa-log-heading | B-160 | planned | small | 2-4 | 10-20 | The workflow writes the QA run log's heading, so it cannot break the run-log check |

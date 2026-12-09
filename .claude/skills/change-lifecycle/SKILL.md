@@ -136,6 +136,19 @@ rule 7), or "Reinstalls: none" (the user's choice, 2026-11-29, L-46).
   failed notice in G2 under Findings as a minor process finding, and add there one line:
   the watchdog ran for every unattended stretch, or which stretches it missed (each missed
   one a minor process finding).
+- Asking the user (L-71): brief the user in, so an answer needs neither their memory nor the
+  dim text. Every question to the user, and every open question or decision in a brief (G1,
+  G2, a grooming, an escalation), opens with its subject in one line: what it is about and
+  why it comes up now, and what each backlog item, risk, decision record, defect or finding
+  it names by ID is about.
+  Put what decides in the words that show in full colour, the question and the option labels:
+  a label names its choice in at most five words, and an option's description, which shows
+  dim, only adds detail. Give each option an example where one helps (an input, an output,
+  how it would work), in the question text, not in the description. When an option needs more
+  than its label and a one-line example, ask in plain chat text instead of the question tool:
+  number the questions and their options (1a, 1b, 2a) and let the user answer by typing them
+  (`1b, 2a`). When an answer opens a branch whose details now matter, ask about that branch
+  in a follow-up round (`propose.md`, step 2).
 
 ## Findings: format and policy
 
