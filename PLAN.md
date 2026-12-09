@@ -5,11 +5,11 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## At a glance
 
-- **In progress:** none.
-- **Next:** close-spec-review-findings-4 (wave 13); G1 and G2 are the user's again (L-70 lapsed).
+- **In progress:** close-spec-review-findings-4 (wave 13).
+- **Next:** improve-user-interviews (wave 13); G1 and G2 are the user's again (L-70 lapsed).
 - **To do:** 10 changes, $56-112 and 130-270 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 9 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-163, B-166), each until its own condition (see Parked). **Not yet placed:** none.
+- **Parked:** 9 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-163, B-166), each until its own condition (see Parked). **Not yet placed:** 1 item (B-171).
 - **Watch:** the Lead's share was 68% at R-10 (64% at R-09; target at most 50% until B-162 splits it: at most 70% for team-improvement changes and at most 40% for the rest, the user's targets at the grooming after R-10). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
@@ -42,7 +42,7 @@ The order was approved at the grooming of 2026-12-08: product before harness; th
 
 | # | Change | Items | Status | Size | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|
-| 57 | close-spec-review-findings-4 | B-169 | next | medium | 7-12 | 10-25 | Scenarios for the 9 findings of the whole-spec review of 2026-12-08, for behavior that already works |
+| 57 | close-spec-review-findings-4 | B-169 | in progress (2026-12-08) | medium | 7-12 | 10-25 | Scenarios for the 9 findings of the whole-spec review of 2026-12-08, for behavior that already works |
 | 58 | improve-user-interviews | B-164 | planned | small | 5-10 | 5-15 | Questions to the user brief them in, give an example per option, ask follow-ups, and put key text in the labels |
 | 59 | split-lead-share-kpi | B-162 | planned | small | 4-8 | 15-30 | The Lead's-share KPI measured per kind of change: at most 70% for team-improvement changes, at most 40% for product and other changes |
 | 60 | settle-guard-prompt-words | B-159 | planned | small | 2-4 | 10-20 | The phase guard reads only the user's own words and counts only the Lead's calls |
@@ -83,7 +83,7 @@ The order was approved at the grooming of 2026-12-08: product before harness; th
 
 ## Not yet placed
 
-None.
+- B-171 Let the red task take only tests that pass by design: added at close-spec-review-findings-4's VERIFY (small, $2-4, 10-20 min); waits for the next grooming.
 
 ## Changes to this plan
 

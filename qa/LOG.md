@@ -698,3 +698,23 @@ One entry per QA run, oldest first. Heading shape:
 - not tried: the candidate table, the drafter's comparison and the Lead's ranked proposal in `research.md`; the `docs/reviews/spec-review/2026-12-08-all.md` report, which is not part of this change. These are team research documents, not `tq` behavior; QA may not read the source or the tests, and the brief asked for no exploration. No `qa/scratch` file was written.
 - by ID: none run (no scenario added or changed).
 
+## R-62 2026-12-08 | trigger: close-spec-review-findings-4 (the whole-spec review's findings F-01 to F-08 and F-12 of 2026-12-08, B-169: delta specs for task-show, task-duplication, task-rescheduling and task-purge, Gherkin and tests only, no product code changes; `tq` unchanged) | commit: working-tree
+- scope: the brief named seven gaps (1 to 7) and the purge lock case, and asked for no open exploration. Each gap was checked against the pack by search first. The product was run for the gaps only, plus one unjudged explore (`qa/scratch/r62-explore.md`) to see the exact text of the due-time errors, the purge usage errors and the bin list before writing their expectations.
+- scripted pass (qa-start --change close-spec-review-findings-4, given by the brief): `ok    qa scripted pass   104.7s  218 scenarios: 218 passed, 0 known, 0 failed, 0 fixed? in 104 s`. Selection: 218 of 220; the slow set was left out (QA-153, QA-127). No FAIL or FIXED? to explain.
+- gaps covered:
+  - gap 1, the bare ID form with 4400 digits, alone and with `--due +1h`: not covered before (QA-051 is done; QA-171 to QA-173 are undo and purge). Added QA-226.
+  - gap 2, `dup 0`, `dup 007`, `dup 99999999999999999999`, `dup <4400 digits>`: not covered before (QA-192 has `dup 99` only). Added QA-227.
+  - gap 3, `1 --due fri 5pm call` and `dup 1 --due fri 5pm call`: only add is covered (QA-220). Added QA-228 for the ID form and dup.
+  - gap 4, the repeated `--due` in dup (`--due blah --due +1h`): not covered before (QA-064 is add). Added QA-229.
+  - gap 4, `dup "#01" --due today` after 09:00: not added. Its refusal needs the local time past 09:00 and the runner's clock can only move forward (`@advance`), so the same case is left out in QA-075 and QA-190. Not covered.
+  - gap 5, aligned titles in `tq 1 2 3`: covered by QA-189 (a done and binned task, an active task with a due time and one with none, all aligned with no trailing space). Nothing added.
+  - gap 6, a task in the bin past its due time shown by `tq 1`: not covered before (QA-153 shows the overdue mark on the real clock for active tasks only). Added QA-230.
+  - gap 7, `tq purge` and `tq purge 1 --all` without `--yes`: not covered before (QA-099 uses `--yes`, with the same two messages). Added QA-231.
+  - purge refusals while another program holds the write lock (the brief's parenthetical; the runner does support `@lock`, as QA-204 and QA-205 show): not covered before for an unknown ID, a task not in the bin, or an empty bin. Added QA-232.
+- added: QA-226 to QA-232, in `qa/scenarios/73-close-spec-review-findings-4.md`. The 4400-digit IDs are written as `<DIGITS:4400>` (the runner's form: a 1 and then zeros), not as the `1234567890` repeat the brief gave, because a hand-typed repeat is error-prone; the length is the point.
+- results: the seven added scenarios were run by ID, twice. The first run failed QA-231 on my own expectation: `tq list --bin` shows the time the task went to the bin in its third column (`#1  -  <TIME>  buy milk`, as task-purge shows), not `-`. I corrected the expectation, and the run after the correction gave `7 scenarios: 7 passed, 0 known, 0 failed, 0 fixed? in 10 s`. The product showed no discrepancy against any spec line in this run.
+- defects: none new; no defect changed. `--check-defects` was not run.
+- observations (no defect): (1) for a reschedule or dup refused on `fri 5pm call`, the first part of the message says `Unrecognized due time 'fri 5pm call'` and the sentence at its end says `Only 'fri 5pm' reads as a due time.`; the spec asks only for the ending, so this is a wording question, not a defect. (2) the spec for `tq list --bin` shows the bin time in the third column, which the spec states only by example in task-purge; the list and bin spec could say so in words.
+- not tried: `dup "#01" --due today` and the reschedule twin after 09:00 (clock-bound, see above; the in-process behavior tests cover them with an injected clock); the purge refusals under a lock with `--yes` on a 4400-digit ID; the full text of the one-line error for every due form (outside the brief).
+- by ID: `QA-226,QA-227,QA-228,QA-229,QA-230,QA-231,QA-232`: `7 scenarios: 7 passed, 0 known, 0 failed, 0 fixed? in 10 s` (the final run, after the last edit).
+

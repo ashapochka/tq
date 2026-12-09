@@ -44,6 +44,18 @@ Feature: Show tasks by ID
     Then standard error is the line `tq: There is no task #7.`
     And the command exits with status 1
 
+  Scenario: An ID of thousands of digits is an unknown ID for the ID form
+    Given the user has added `tq add first`
+    When the user runs `tq` with the ID made of `1234567890` written 440 times (4400 digits)
+    Then the command prints `tq: There is no task #` followed by those 4400 digits and `.`, and exits with status 1
+    And `tq list` prints the line `#1  -  -  first`
+
+  Scenario: An ID of thousands of digits is an unknown ID for the ID form with --due
+    Given the user has added `tq add first`
+    When the user runs `tq` with the ID made of `1234567890` written 440 times (4400 digits), followed by `--due +1h`
+    Then the command prints `tq: There is no task #` followed by those 4400 digits and `.`, and exits with status 1
+    And `tq list` prints the line `#1  -  -  first`
+
   Scenario: Several unknown IDs refused by the ID form
     When the user runs `tq 8 7 8`
     Then standard error is the line `tq: There is no task #8. There is no task #7.`
@@ -93,6 +105,25 @@ Feature: Show tasks by ID
     And the user has run `tq done 1`
     When the user runs `tq 1`
     Then the command prints the line `#1  -  Tue 24 Nov 09:00 (done)  stand-up`
+
+  Scenario: A task in the bin past its due time is not shown overdue
+    Given the local date is Tuesday 24 November 2026
+    And the local time is now 08:00
+    And the user has added `tq add stand-up --due today 09:00`
+    And the user has run `tq rm 1`
+    And the local time is now 10:00
+    When the user runs `tq 1`
+    Then the command prints the line `#1  -  Tue 24 Nov 09:00 (in the bin)  stand-up`
+
+  Scenario: Shown tasks' titles line up
+    Given the local date is Tuesday 24 November 2026
+    And the local time is now 08:00
+    And the user has added `tq add first`, then `tq add second --due today 09:00`, then `tq add third`
+    And the user has run `tq done 1`, then `tq rm 1`
+    When the user runs `tq 1 2 3`
+    Then every title starts in the same column
+    And no line ends with a space
+    And the command exits with status 0
 
   # Requirement: A command name after the IDs gets a hint
 

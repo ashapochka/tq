@@ -38,6 +38,28 @@ Feature: Duplicate tasks
     And the command exits with status 1
     And `tq list` prints `No tasks.`
 
+  Scenario: ID 0 is an unknown ID for dup
+    When the user runs `tq dup 0`
+    Then the command prints `tq: There is no task #0.` and exits with status 1
+    And `tq list` prints `No tasks.`
+
+  Scenario: An ID with leading zeros is named without them by dup
+    When the user runs `tq dup 007`
+    Then the command prints `tq: There is no task #7.` and exits with status 1
+    And `tq list` prints `No tasks.`
+
+  Scenario: A very long ID is an unknown ID for dup
+    Given the user has added `tq add first`
+    When the user runs `tq dup 99999999999999999999`
+    Then the command prints an error saying there is no task #99999999999999999999 and exits with status 1
+    And `tq list` prints exactly the line `#1  -  -  first`
+
+  Scenario: An ID of thousands of digits is an unknown ID for dup
+    Given the user has added `tq add first`
+    When the user runs `tq dup` with the ID made of `1234567890` written 440 times (4400 digits)
+    Then the command prints `tq: There is no task #` followed by those 4400 digits and `.`, and exits with status 1
+    And `tq list` prints exactly the line `#1  -  -  first`
+
   Scenario: Dup command line refused
     Given the user has added `tq add buy milk`
     When the user runs each of `tq dup`, `tq dup 1 2`, `tq dup x`, `tq dup 1 -p low` and `tq dup 1 --due`
@@ -80,5 +102,33 @@ Feature: Duplicate tasks
     And the user has added `tq add buy milk`
     When the user runs `tq dup 1 --due today`
     Then standard error is the line `tq: Today at 09:00 has already passed. Give a time, for example: tq dup 1 --due today 17:00.`
+    And the command exits with status 1
+    And `tq list` prints exactly the line `#1  -  -  buy milk`
+
+  Scenario: A repeated due option keeps the last value in dup
+    Given the local date is Tuesday 24 November 2026
+    And the local time is now 08:00
+    And the user has added `tq add first`
+    When the user runs `tq dup 1 --due blah --due +1h`
+    Then the command prints the line `added #2  first  (due Tue 24 Nov 09:00)`
+    And the command exits with status 0
+
+  Scenario: The example of a time names the ID as a number in dup
+    Given the local date is Tuesday 24 November 2026
+    And the local time is now 10:00
+    And the user has added `tq add buy milk`
+    When the user runs `tq dup "#01" --due today`
+    Then standard error is the line `tq: Today at 09:00 has already passed. Give a time, for example: tq dup 1 --due today 17:00.`
+    And the command exits with status 1
+    And `tq list` prints exactly the line `#1  -  -  buy milk`
+
+  # Requirement: Dup gives no title advice for words after a due time
+
+  Scenario: Dup to a due time followed by other words
+    Given the local date is Tuesday 24 November 2026
+    And the local time is now 08:00
+    And the user has added `tq add buy milk`
+    When the user runs `tq dup 1 --due fri 5pm call`
+    Then the command prints an error listing the accepted forms that ends with `Only 'fri 5pm' reads as a due time.`
     And the command exits with status 1
     And `tq list` prints exactly the line `#1  -  -  buy milk`

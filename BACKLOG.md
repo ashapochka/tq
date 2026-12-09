@@ -185,6 +185,14 @@ items: which change each one goes to, in what order, and which are parked.
 - why: offload-verify-checks moves VERIFY's mutation checks to a general-purpose agent on sonnet in an isolated worktree, with no agent file of its own; the user: "based on the actual executions later on assess the need to introduce an agent or move the model down"
 - added: 2026-12-08
 
+### B-171 Let the red task take only tests that pass by design
+- kind: tooling
+- trigger: the next grooming, or the next change whose tests all pass on the current code (a spec change for behavior that already works), whichever comes first
+- estimate: small, $2-4, 10-20 min; a light-lane fix: a failing test, then `flow.py red` accepts a run whose ids are all `--passing` (the positional ids become optional when `--passing` gives at least one); comparables B-159 and B-160
+- origin: close-spec-review-findings-4, BUILD step 2, 2026-12-08
+- why: every test of close-spec-review-findings-4 passes on the current code by design, so `flow.py red ... @FILE` with only `--passing=` lines stopped at argparse (`the following arguments are required: ids`); the Lead ran the fingerprint check and the tests by hand instead, outside the workflow task's record
+- added: 2026-12-08
+
 ## Done
 
 ### B-168 exploratory-testing: shrink a repro by halves, and report how often a flaky one fails

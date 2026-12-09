@@ -191,16 +191,29 @@ def _when_run_with_no_arguments(world: World) -> None:
 
 @when(
     parsers.re(
-        r"the user runs `tq (?P<command>done|undo|rm|restore|purge)(?P<yes> --yes)?` with the "
-        r"ID made of `(?P<block>\d+)` written (?P<times>\d+) times \((?P<digits>\d+) digits\)$"
+        r"the user runs `tq(?: (?P<command>done|undo|rm|restore|purge|dup)(?P<yes> --yes)?)?` "
+        r"with the ID made of `(?P<block>\d+)` written (?P<times>\d+) times "
+        r"\((?P<digits>\d+) digits\)(?:, followed by `(?P<after>[^`]+)`)?$"
     )
 )
 def _when_run_with_long_id(
-    world: World, command: str, yes: str | None, block: str, times: str, digits: str
+    world: World,
+    command: str | None,
+    yes: str | None,
+    block: str,
+    times: str,
+    digits: str,
+    after: str | None,
 ) -> None:
     world.long_id = block * int(times)
     assert len(world.long_id) == int(digits)
-    world.run([command, *(yes or "").split(), world.long_id])
+    argv = [command] if command else []
+    if yes:
+        argv.append("--yes")
+    argv.append(world.long_id)
+    if after:
+        argv += shlex.split(after)
+    world.run(argv)
 
 
 # --- Then: usage errors and prompts ------------------------------------------

@@ -62,9 +62,20 @@ Feature: Reschedule tasks
     Given the local date is Tuesday 24 November 2026
     And the local time is now 10:00
     And the user has added `tq add first`, then `tq add second`
-    When the user runs `tq "#2" 01 --due today`
-    Then standard error is the line `tq: Today at 09:00 has already passed. Give a time, for example: tq 2 1 --due today 17:00.`
+    When the user runs `tq "#2" 02 01 --due today`
+    Then standard error is the line `tq: Today at 09:00 has already passed. Give a time, for example: tq 2 2 1 --due today 17:00.`
     And the command exits with status 1
+
+  # Requirement: Rescheduling gives no title advice for words after a due time
+
+  Scenario: Reschedule to a due time followed by other words
+    Given the local date is Tuesday 24 November 2026
+    And the local time is now 08:00
+    And the user has added `tq add call --due today 09:00`
+    When the user runs `tq 1 --due fri 5pm call`
+    Then the command prints an error listing the accepted forms that ends with `Only 'fri 5pm' reads as a due time.`
+    And the command exits with status 1
+    And `tq list` prints the line `#1  -  Tue 24 Nov 09:00  call`
 
   # Requirement: Only active tasks are rescheduled
 

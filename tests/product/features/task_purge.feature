@@ -281,7 +281,7 @@ Feature: Task purge
 
   Scenario: No ID given to purge
     When the user runs `tq purge --yes`
-    Then the command prints the usage error `give task IDs, or --all for every task in the bin` and exits with status 2
+    Then the command prints the usage error `tq purge: error: give task IDs, or --all for every task in the bin` and exits with status 2
 
   Scenario: Abbreviated option refused by purge
     Given the local date is Tuesday 24 November 2026
@@ -298,7 +298,7 @@ Feature: Task purge
     And the user has added `tq add buy milk`
     And the user has run `tq rm 1`
     When the user runs `tq purge --yes --all 1`
-    Then the command prints the usage error `give task IDs or --all, not both` and exits with status 2
+    Then the command prints the usage error `tq purge: error: give task IDs or --all, not both` and exits with status 2
     And `tq list --bin` prints the line `#1  -  Tue 24 Nov 08:00  buy milk`
 
   # Requirement: At most 1000 task IDs per purge command
@@ -365,3 +365,24 @@ Feature: Task purge
     Then standard error ends with one line starting `tq: ` that names the file, says the task database is busy, and asks the user to try again
     And the command exits with status 1
     And after the lock is released, `tq list --bin` still shows task 1 "buy milk"
+
+  Scenario: Purge refuses an unknown ID while another program writes
+    Given the user has added `tq add buy milk`
+    And another program holds a write lock on the task database and keeps it for longer than five seconds
+    When the user runs `tq purge --yes 7` while the lock is still held
+    Then standard error is the line `tq: There is no task #7.`
+    And the command exits with status 1 before the lock is released
+
+  Scenario: Purge refuses a task not in the bin while another program writes
+    Given the user has added `tq add buy milk`
+    And another program holds a write lock on the task database and keeps it for longer than five seconds
+    When the user runs `tq purge --yes 1` while the lock is still held
+    Then standard error is the line `tq: Task #1 is not in the bin; remove it first with: tq rm 1`
+    And the command exits with status 1 before the lock is released
+
+  Scenario: Purge of an empty bin while another program writes
+    Given the user has added `tq add buy milk`
+    And another program holds a write lock on the task database and keeps it for longer than five seconds
+    When the user runs `tq purge --all` while the lock is still held
+    Then standard output is the line `Nothing in the bin.`
+    And the command exits with status 0 before the lock is released
