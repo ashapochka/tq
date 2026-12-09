@@ -1,15 +1,15 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-09, at the close of qa-exact-clock.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-09, at the grooming after qa-exact-clock's CLOSE.
 
 ## At a glance
 
 - **In progress:** none.
-- **Next:** add-performance-review (wave 14).
-- **To do:** 4 changes, $36-76 and 80-160 minutes from G1 to G2, PROPOSE not included.
+- **Next:** choose-what-to-start (wave 14).
+- **To do:** 8 changes, $65-134 and 165-330 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 9 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-163, B-166), each until its own condition (see Parked). **Not yet placed:** 5 items (B-171, B-172, B-173, B-174, B-175); a grooming is due now.
+- **Parked:** 10 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-163, B-166, B-175), each until its own condition (see Parked). **Not yet placed:** none.
 - **Watch:** the Lead's share was 68% at R-10 (64% at R-09; target at most 50% until B-162 split it: at most 70% for team changes and at most 40% for other changes, the user's targets at the grooming after R-10; at split-lead-share-kpi the newest window read 80% and 60%). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
@@ -36,24 +36,42 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - The plan stays readable at a glance (L-48): the summary above, and only the latest
   changes to the plan below.
 
-## Wave 14: the QA clock and the performance review
+## Wave 14: the start choice and the performance review
 
-The order was approved at the grooming of 2026-12-08: product before harness; the interviews early because every question gets easier to read; the older rows' estimates revised by calibrate-estimates' correction (x0.66, x0.50).
+The order was approved at the grooming of 2026-12-09: B-173 first because every later `start` then shows the plan's choices with their estimates.
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
 | 62 | qa-exact-clock | B-134 | done (2026-12-09, 958d3a1) | medium | other | 6-9 | 10-20 | The QA runner sets the clock to an exact instant, so QA can pin the product's time-of-day rules |
-| 63 | add-performance-review | B-156 | next | large | team | 20-40 | 55-110 | A performance reviewer agent reviews every agent, the Lead and every skill about every 10 changes, with each agent's self-evaluation and an evaluation of its trajectories (how it reasons to its results, to find glitches and inefficiencies), tied to the KPIs |
+| 63 | choose-what-to-start | B-173 | next | small | team | 4-8 | 10-20 | A bare `start` shows the plan's changes in order, the next one chosen, with their estimates; `start <name>` stays as it is |
+| 64 | add-performance-review | B-156 | planned | large | team | 20-40 | 55-110 | A performance reviewer agent reviews every agent, the Lead and every skill about every 10 changes, with each agent's self-evaluation and an evaluation of its trajectories (how it reasons to its results, to find glitches and inefficiencies), tied to the KPIs |
 
-## Wave 15: spec moves, the debugging method and the test review
+## Wave 15: light-lane fixes
 
-The order was approved at the grooming of 2026-12-08: product before harness; the interviews early because every question gets easier to read; the older rows' estimates revised by calibrate-estimates' correction (x0.66, x0.50).
+The order was approved at the grooming of 2026-12-09: small fixes in the light lane (a small tooling fix with no product behavior and no spec skips PROPOSE, G1 and QA), cheap and quick.
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 64 | regroup-spec-requirements | B-170, B-132 | planned | small | other | 4-9 | 10-20 | Each moved requirement gets one home |
-| 65 | add-root-cause-method | B-167 | planned | small | team | 5-10 | 5-10 | `tdd-red-green` gets a short method for finding a defect's cause; `exploratory-testing` shrinks repros by halves |
-| 66 | review-test-parametrization | B-165 | planned | medium | other | 7-17 | 10-20 | A review of the tests for data-driven parametrization, with a proposal |
+| 65 | red-accepts-passing-only | B-171 | planned | small | other | 2-4 | 10-20 | `flow.py red` accepts a run whose tests all pass by design |
+| 66 | show-qa-fail-diff | B-174 | planned | small | other | 3-6 | 10-20 | A failing QA scenario run by ID shows what differed |
+
+## Wave 16: spec moves, the debugging method and the test review
+
+The order was approved at the grooming of 2026-12-09: the order approved on 2026-12-08 is kept.
+
+| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|---|
+| 67 | regroup-spec-requirements | B-170, B-132 | planned | small | other | 4-9 | 10-20 | Each moved requirement gets one home |
+| 68 | add-root-cause-method | B-167 | planned | small | team | 5-10 | 5-10 | `tdd-red-green` gets a short method for finding a defect's cause; `exploratory-testing` shrinks repros by halves |
+| 69 | review-test-parametrization | B-165 | planned | medium | other | 7-17 | 10-20 | A review of the tests for data-driven parametrization, with a proposal |
+
+## Wave 17: the security architect
+
+The order was approved at the grooming of 2026-12-09: large harness work last, and before B-166 or B-142 is proposed (its own trigger).
+
+| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|---|
+| 70 | add-security-architect | B-172 | planned | large | team | 20-40 | 55-110 | A security architect reviews the project's security and privacy on a cadence and enforces a secure development lifecycle |
 
 ## Parked
 
@@ -68,28 +86,17 @@ The order was approved at the grooming of 2026-12-08: product before harness; th
 | B-158 | Prune target files an earlier copy left | a re-copy leaves a removed core file behind in a target project |
 | B-166 | Integrate tq with the user's Google Calendar (expert, stack evaluator, architect and UX reviewer) | the user asks to prioritize it |
 | B-163 | Assess the mutation runs: a dedicated agent or a cheaper model | retro R-11 (parked at the grooming of 2026-12-08) |
+| B-175 | QA scenarios for the other exact-time rules `@clock` can now pin | the next QA pass on a change that touches due times, rescheduling or the list's overdue marking (written there for about $1-3) |
 
 ## Not yet placed
 
-- B-171 Let the red task take only tests that pass by design: added at close-spec-review-findings-4's VERIFY (small, $2-4, 10-20 min); waits for the next grooming.
-- B-172 Add a security architect who enforces a secure development lifecycle: added at the user's request on 2026-12-09 (large, $20-40, 55-110 min); waits for the next grooming, and comes before B-166 or B-142 is proposed.
-- B-173 A bare "start" offers a choice of what to start next: added at the user's request on 2026-12-09 (small, $4-8, 10-20 min); waits for the next grooming.
-- B-174 A failing QA scenario run by ID shows what differed: added at qa-exact-clock's VERIFY (small, $3-6, 10-20 min); waits for the next grooming.
-- B-175 QA scenarios for the other exact-time rules `@clock` can now pin: added at qa-exact-clock's VERIFY (small, $1-3, 5-10 min); waits for the next grooming.
+None.
 
 ## Changes to this plan
 
 Older entries are in the git history of this file.
 
-- 2026-12-09, CLOSE of qa-exact-clock: done (958d3a1, $11.12, 28 min, against $6-9 and 10-20 min); B-174 and B-175 added under Not yet placed at its VERIFY; with 5 items unplaced a grooming is due; add-performance-review next.
-- 2026-12-09, CLOSE of close-spec-review-findings-4: done (796ea01, $9.56, 18 min, against $7-12 and 10-25 min); B-171 added under Not yet placed at its VERIFY; improve-user-interviews next.
-- 2026-12-09, CLOSE of improve-user-interviews: done (6299365, $4.33, 8 min, against $5-10 and 5-15 min); no new backlog items; split-lead-share-kpi next.
-- 2026-12-09, split-lead-share-kpi done in the light lane (fcd9210): the wave tables gained a Kind column (team or other); no new backlog items; settle-guard-prompt-words next.
-- 2026-12-09, settle-guard-prompt-words done in the light lane (e2f708a): the phase guard reads "accept" and "apply" anywhere but in a question or after a negation, ignores harness messages and subagent calls, and expands a verify task's shell variables; no new backlog items; write-qa-log-heading next.
-- 2026-12-09, write-qa-log-heading done in the light lane (396b674): `qa-start` writes the QA run log's heading and `qa-end` checks the log; no new backlog items; wave 13 is done and its rows moved to Done; qa-exact-clock next.
-- 2026-12-09, the user's request: B-156 (add-performance-review) also evaluates each agent's trajectories, how it reasons to its results, to find glitches and inefficiencies; its estimate rises from $17-33 and 45-90 min to $20-40 and 55-110 min.
-- 2026-12-09, B-172 (a security architect) added under Not yet placed at the user's request; the plan's order is unchanged.
-- 2026-12-09, B-173 (a bare "start" offers a choice of what to start next) added under Not yet placed at the user's request during qa-exact-clock; with 3 items unplaced, a grooming is due after its CLOSE.
+- 2026-12-09, grooming (5 items were unplaced): B-173 placed first in wave 14 (the user approved the recommendation: every later start shows the choices), add-performance-review after it; a light-lane wave 15 for B-171 and B-174; the spec wave renumbered 16; B-172 last as wave 17; B-175 parked until a QA pass that touches due times. Nothing dropped or merged.
 
 ## Done
 

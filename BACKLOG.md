@@ -25,17 +25,41 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
+### B-173 A bare "start" offers a choice of what to start next
+- kind: tooling
+- trigger: the change choose-what-to-start (wave 14 of the grooming plan of 2026-12-09)
+- estimate: small, $4-8, 10-20 min; an edit to the lifecycle's Starting a change (and the INTAKE step that takes the plan's `next` row), written evals first with skill-authoring, a prompt audit, and the page or question it shows; comparables improve-user-interviews and check-skill-standard
+- origin: the user, 2026-12-09, during qa-exact-clock's VERIFY
+- why: the user's words: "if I prompt like start <name of the next item> start work on it just like now, but if I prompt simply start or start next or similar, provide me with a multi-choice page to select, what to start next (one or more items), the items on the page must be sorted as in plan, with the default set to the next item in the plan, and the items must hold name, description, estimates to support my selection". So "start <change-name>" keeps today's behavior; a bare "start", "start next" or the like shows a multiple-choice list of the plan's changes not done, in the plan's order, the plan's `next` row chosen by default, each with its name, what it gives, size, cost and time. Choosing more than one starts an unattended run of those changes in the plan's order, whose questions are all asked in the first interview (L-53). Open at PROPOSE: what the "page" is (the question tool's multiple choice, which shows at most 4 options, or an artifact page, or numbered chat text as Asking the user allows when options need more than a label, L-71); whether parked items appear; how the choice of several items is recorded in the plan
+- added: 2026-12-09
+
 ### B-156 Add a performance review of every agent and skill, with a performance reviewer agent
 - kind: tooling
-- trigger: the change add-performance-review (wave 14 of the grooming plan of 2026-12-08)
+- trigger: the change add-performance-review (wave 14 of the grooming plan of 2026-12-09)
 - estimate: large, $20-40, 55-110 min; a new checker agent (`performance-reviewer`) and its skill, a self-evaluation brief every agent answers, the review record and its test, the cycle in the process skill, each written evals first with skill-authoring; comparables add-team-kpis and lessons-into-skills, raised for a new agent and a new ritual, and again on 2026-12-09 for the trajectory evaluation (a script that condenses a run's transcript, with its tests). Each review cycle then costs its own runs (one reviewer and one self-evaluation per agent and for the Lead), to be measured at the first cycle
 - origin: add-skill-authoring-skill, VERIFY, the user's request, 2026-12-07
 - why: the agents and skills must improve in cycles from evidence of how they perform: their gaps, strong and weak sides. A new `performance-reviewer` agent reviews every agent, the Lead included, and every skill systematically, about every 10 changes per agent. Each review has two sides: the reviewer evaluates the agent and its skills from the records, and the agent evaluates its own performance and its skills; the two evaluations are then compared and judged. Both rest on objective evidence over the period: the run and cost records, the mistakes and escapes, the findings against its work, the gaps found. The result is proposed changes: to the agent's definition or its skills, a new skill, or the scripts it runs. It is tied to the team's KPIs (`docs/team/kpis.md`): an agent may own some KPIs, and its review weighs how those KPIs moved over its period (the user, restating the request the same day). The review also evaluates each agent's trajectories, the session transcripts of its runs (the steps, tool calls and reasoning that led to its results), to uncover how it reasons and comes to its results, so that glitches and inefficiencies in those trajectories (wrong turns, detours, repeated or wasted calls, missed shortcuts) are found and addressed (the user, 2026-12-09). Open at PROPOSE: which trajectories are read (every run of the period or a sample per agent) and by what (a script that condenses a transcript first, so the reviewer does not read whole transcripts);  which agent owns which KPI, and whether new per-agent KPIs are needed; how it relates to the retro (`team-retro` already reviews each agent's runs, findings and escapes every 8 archives) and to B-151 (skill costs at the retro); who judges the two evaluations (the Lead, or a third run); how the Lead, which is the main session, is reviewed and answers; the period per agent when agents run at different rates; the reviewer's tier
 - added: 2026-12-07
 
+### B-171 Let the red task take only tests that pass by design
+- kind: tooling
+- trigger: the change red-accepts-passing-only (wave 15 of the grooming plan of 2026-12-09), or the next change whose tests all pass on the current code (a spec change for behavior that already works), whichever comes first
+- estimate: small, $2-4, 10-20 min; a light-lane fix: a failing test, then `flow.py red` accepts a run whose ids are all `--passing` (the positional ids become optional when `--passing` gives at least one); comparables B-159 and B-160
+- origin: close-spec-review-findings-4, BUILD step 2, 2026-12-08
+- why: every test of close-spec-review-findings-4 passes on the current code by design, so `flow.py red ... @FILE` with only `--passing=` lines stopped at argparse (`the following arguments are required: ids`); the Lead ran the fingerprint check and the tests by hand instead, outside the workflow task's record
+- added: 2026-12-08
+
+### B-174 A failing QA scenario run by ID shows what differed
+- kind: tooling
+- trigger: the change show-qa-fail-diff (wave 15 of the grooming plan of 2026-12-09)
+- estimate: small, $3-6, 10-20 min; the runner prints, for a failed scenario, the command, the expected and actual lines and the exit status (or the path of a log holding them), with its runner tests; `qa/README.md` says what a FAIL prints; comparables B-159 and B-160 (light-lane fixes)
+- origin: qa-exact-clock, VERIFY (QA run R-64, observation 1, rough), 2026-12-09
+- why: run by ID, a failing scenario prints only the summary (`3 scenarios: 2 passed, 0 known, 1 failed`), so the QA engineer replayed it with `--explore` to see what differed; the README does not say what a FAIL prints
+- added: 2026-12-09
+
 ### B-170 Give each spec requirement one home: the unknown-ID message, the upgrade guarantees, the closed pipe
 - kind: spec
-- trigger: the change regroup-spec-requirements (wave 15 of the grooming plan of 2026-12-08)
+- trigger: the change regroup-spec-requirements (wave 16 of the grooming plan of 2026-12-09)
 - estimate: small, $4-9, 10-20 min; B-132 goes in the same change; requirements moved with their scenarios, their Gherkin feature files and the traceability keys, no behavior change
 - origin: spec-review 2026-12-08 (`docs/reviews/spec-review/2026-12-08-all.md`), F-09, F-10 and F-11, all accepted by the user
 - why: F-09: rescheduling and task-show both define the unknown-ID refusal of `tq <ID>... --due`, so a change to one must be made twice; one requirement should own it and the other point to it. F-10: the upgrade guarantees sit in task-completion ("Tasks from before completion and removal existed stay active") and task-priority ("Existing data survives the upgrade"); task-storage is their natural home. F-11: failure-reporting does five jobs; "A closed output pipe ends quietly" belongs in program-help next to the interrupt requirement, which also shortens failure-reporting's Purpose (B-132 moves the rest)
@@ -43,7 +67,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-132 Move the pipe, time-zone and configuration-file rules out of failure-reporting
 - kind: spec
-- trigger: the change regroup-spec-requirements (wave 15 of the grooming plan of 2026-12-08), or the user asks, whichever comes first
+- trigger: the change regroup-spec-requirements (wave 16 of the grooming plan of 2026-12-09), or the user asks, whichever comes first
 - estimate: small, $4-9, 10-20 min; with B-170; three requirements moved with their scenarios, their Gherkin feature files and the traceability keys, no behavior change
 - origin: spec-review 2026-12-04 (`docs/reviews/spec-review/2026-12-04-all.md`), F-13 (minor, cohesion) deferred by the user
 - why: failure-reporting holds the closed-pipe rule, the unknown time zone and the damaged configuration file besides storage failures; move "A closed output pipe ends quietly" and "A damaged configuration file is reported in one line" to program-help and "An unknown time zone is reported" to due-expressions
@@ -51,7 +75,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-167 tdd-red-green: a short method for finding a defect's cause when it is not plain
 - kind: tooling
-- trigger: the change add-root-cause-method (wave 15 of the grooming plan of 2026-12-08)
+- trigger: the change add-root-cause-method (wave 16 of the grooming plan of 2026-12-09)
 - estimate: small, $5-10, 5-10 min; one section of a skill and a prompt audit; comparables check-skill-standard ($6.84, 14 min), offload-verify-checks ($11.33, 8 min) and tune-team-skills ($15.18, 8 min), corrected by x0.66 and x0.50; includes B-168's edit to `exploratory-testing`, which costs the same range
 - origin: research-debugging-skill, 2026-12-08
 - why: no team file gives a method for finding a defect's cause (research.md, Comparison: ideas 3, 5, 6 and 8 nowhere, and idea 2's no-fix-before-cause half); add to `tdd-red-green` a short section "When the cause is not plain", a clause each: if no reliable red can be built, stop and report; no fix before a run confirms the cause; 3 to 5 hypotheses that can be proved false, each probe tied to a prediction, one change at a time; tagged probes removed after the fix; `git bisect run` for a regression (125 skips) and halving the test set for a polluting test; after the fix, run the original reproduction again and record the confirmed cause in the commit; after 3 failed fixes, stop and report instead of a fourth (ideas from Pocock's `diagnosing-bugs` and superpowers' `systematic-debugging`, both MIT). A whole debugging skill was not proposed (research.md, rank 3): reconsider it when a retro finds a defect fix that took more than 3 attempts; merged from B-168 (exploratory-testing: shrink a repro by halves, and report how often a flaky one fails): `exploratory-testing`'s Reproduce minimally shrinks a repro by hand (research.md, Comparison, idea 4), and idea 1 is only partly there ("Run it twice"): nothing says how to report a repro that fails in only some runs; add: drop half the input or steps and keep the half that still fails, and report such a repro with how often it failed in how many runs (ideas from Zeller's delta debugging, paraphrased, and Pocock's feedback loop, MIT)
@@ -59,11 +83,19 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-165 Review the tests for parametrization: fewer tests to maintain through data-driven tests
 - kind: tooling
-- trigger: the change review-test-parametrization (wave 15 of the grooming plan of 2026-12-08)
+- trigger: the change review-test-parametrization (wave 16 of the grooming plan of 2026-12-09)
 - estimate: medium, $7-17, 10-20 min; a review only (findings and a proposal, like review-test-suite), with the `solution-architect`, the `code-reviewer` and the `stack-evaluator` over about 200 test files; comparables review-test-suite ($22.03, 35 min) and research-team-skills ($9.98, 18 min), widened for three reviewers, then corrected by x0.66 and x0.50 (the estimates record's `Correction` line); the rewrite it proposes is a later change with its own estimate
 - origin: the user, 2026-12-08, during the unattended run of wave 12 (L-70)
 - why: the user's words: "review the tests to determine whether and how it is possible to reduce the number of tests (code) to maintain by more actively using test parametrization and esp. data driven tests (e.g. if you have three tests mostly different in terms of against of which specific data test the same functionality, we should prefer to replace them with one test parametrized with three data rows). use solution architect and code reviewer to do this review, but also use stack evaluator to check for best practices on the internet"; for example, `tests/records/unit/test_spec_review_records.py` holds many tests that each break one field of a sample and expect one problem line, which one parametrized test with a row per case could hold
 - added: 2026-12-08
+
+### B-172 Add a security architect who enforces a secure development lifecycle
+- kind: tooling
+- trigger: the change add-security-architect (wave 17 of the grooming plan of 2026-12-09), at the latest before B-166 (the product's first network access and first secret) or B-142 (outside contributions through CI) is proposed, whichever comes first
+- estimate: large, $20-40, 55-110 min; a new checker agent (`security-architect`) and its skill (the standards and lists it works from, threat modeling, how it reports through findings-format), the review ritual in the process skill with its trigger, a security review record and its test, the first review of the whole project, each written evals first with skill-authoring; comparable B-156 (a new agent and a new ritual). Each review then costs its own run, to be measured at the first one
+- origin: the user, 2026-12-09
+- why: the user's words: a security architect "whose responsibility would be to regularly review the state of security and privacy on the project, find the vulnerabilities and advise on their fixes, work with different security and privacy standards and best practices as well as well known lists of vulnerabilities, perform exercises to find potential security glitches in the code, data, agent's rituals and definitions, etc. the primary intent is to enforce secure SDLC and harden the product in the process of development and delivery". Today security is one line of the code reviewer's checklist (`review-checklist`), and no one reviews the data (the real database, file permissions, what the records and the public repository expose) or the team itself (agent definitions, hooks, skills, prompts that read untrusted text). Open at PROPOSE: which standards and lists it works from (for example OWASP ASVS and Top 10, the OWASP Top 10 for LLM applications, CWE Top 25, NIST SSDF, a privacy method such as LINDDUN); the cadence (every N archives, before a change that adds a network, secret or dependency, or both) and how it relates to the retro and to B-156's performance review; what an exercise is (a threat model, an abuse-case session, a red-team pass on the agents' prompts and hooks) and what it may run safely (never the real database); whether it may block a change at G2 or only advises; its tier; whether a dependency or secret scanner joins the gates
+- added: 2026-12-09
 
 ### B-115 Answer the team from the phone: replies to a notice reach the Lead
 - kind: tooling
@@ -137,41 +169,9 @@ items: which change each one goes to, in what order, and which are parked.
 - why: offload-verify-checks moves VERIFY's mutation checks to a general-purpose agent on sonnet in an isolated worktree, with no agent file of its own; the user: "based on the actual executions later on assess the need to introduce an agent or move the model down"
 - added: 2026-12-08
 
-### B-171 Let the red task take only tests that pass by design
-- kind: tooling
-- trigger: the next grooming, or the next change whose tests all pass on the current code (a spec change for behavior that already works), whichever comes first
-- estimate: small, $2-4, 10-20 min; a light-lane fix: a failing test, then `flow.py red` accepts a run whose ids are all `--passing` (the positional ids become optional when `--passing` gives at least one); comparables B-159 and B-160
-- origin: close-spec-review-findings-4, BUILD step 2, 2026-12-08
-- why: every test of close-spec-review-findings-4 passes on the current code by design, so `flow.py red ... @FILE` with only `--passing=` lines stopped at argparse (`the following arguments are required: ids`); the Lead ran the fingerprint check and the tests by hand instead, outside the workflow task's record
-- added: 2026-12-08
-
-### B-172 Add a security architect who enforces a secure development lifecycle
-- kind: tooling
-- trigger: the next grooming, which places it; at the latest before B-166 (the product's first network access and first secret) or B-142 (outside contributions through CI) is proposed
-- estimate: large, $20-40, 55-110 min; a new checker agent (`security-architect`) and its skill (the standards and lists it works from, threat modeling, how it reports through findings-format), the review ritual in the process skill with its trigger, a security review record and its test, the first review of the whole project, each written evals first with skill-authoring; comparable B-156 (a new agent and a new ritual). Each review then costs its own run, to be measured at the first one
-- origin: the user, 2026-12-09
-- why: the user's words: a security architect "whose responsibility would be to regularly review the state of security and privacy on the project, find the vulnerabilities and advise on their fixes, work with different security and privacy standards and best practices as well as well known lists of vulnerabilities, perform exercises to find potential security glitches in the code, data, agent's rituals and definitions, etc. the primary intent is to enforce secure SDLC and harden the product in the process of development and delivery". Today security is one line of the code reviewer's checklist (`review-checklist`), and no one reviews the data (the real database, file permissions, what the records and the public repository expose) or the team itself (agent definitions, hooks, skills, prompts that read untrusted text). Open at PROPOSE: which standards and lists it works from (for example OWASP ASVS and Top 10, the OWASP Top 10 for LLM applications, CWE Top 25, NIST SSDF, a privacy method such as LINDDUN); the cadence (every N archives, before a change that adds a network, secret or dependency, or both) and how it relates to the retro and to B-156's performance review; what an exercise is (a threat model, an abuse-case session, a red-team pass on the agents' prompts and hooks) and what it may run safely (never the real database); whether it may block a change at G2 or only advises; its tier; whether a dependency or secret scanner joins the gates
-- added: 2026-12-09
-
-### B-173 A bare "start" offers a choice of what to start next
-- kind: tooling
-- trigger: the next grooming, which places it
-- estimate: small, $4-8, 10-20 min; an edit to the lifecycle's Starting a change (and the INTAKE step that takes the plan's `next` row), written evals first with skill-authoring, a prompt audit, and the page or question it shows; comparables improve-user-interviews and check-skill-standard
-- origin: the user, 2026-12-09, during qa-exact-clock's VERIFY
-- why: the user's words: "if I prompt like start <name of the next item> start work on it just like now, but if I prompt simply start or start next or similar, provide me with a multi-choice page to select, what to start next (one or more items), the items on the page must be sorted as in plan, with the default set to the next item in the plan, and the items must hold name, description, estimates to support my selection". So "start <change-name>" keeps today's behavior; a bare "start", "start next" or the like shows a multiple-choice list of the plan's changes not done, in the plan's order, the plan's `next` row chosen by default, each with its name, what it gives, size, cost and time. Choosing more than one starts an unattended run of those changes in the plan's order, whose questions are all asked in the first interview (L-53). Open at PROPOSE: what the "page" is (the question tool's multiple choice, which shows at most 4 options, or an artifact page, or numbered chat text as Asking the user allows when options need more than a label, L-71); whether parked items appear; how the choice of several items is recorded in the plan
-- added: 2026-12-09
-
-### B-174 A failing QA scenario run by ID shows what differed
-- kind: tooling
-- trigger: the next grooming, which places it
-- estimate: small, $3-6, 10-20 min; the runner prints, for a failed scenario, the command, the expected and actual lines and the exit status (or the path of a log holding them), with its runner tests; `qa/README.md` says what a FAIL prints; comparables B-159 and B-160 (light-lane fixes)
-- origin: qa-exact-clock, VERIFY (QA run R-64, observation 1, rough), 2026-12-09
-- why: run by ID, a failing scenario prints only the summary (`3 scenarios: 2 passed, 0 known, 1 failed`), so the QA engineer replayed it with `--explore` to see what differed; the README does not say what a FAIL prints
-- added: 2026-12-09
-
 ### B-175 QA scenarios for the other exact-time rules `@clock` can now pin
 - kind: tooling
-- trigger: the next grooming, or the next QA pass on a change that touches due times, rescheduling or the list's overdue marking, whichever comes first
+- trigger: parked at the grooming of 2026-12-09: the next QA pass on a change that touches due times, rescheduling or the list's overdue marking
 - estimate: small, $1-3, 5-10 min; a QA engineer run (haiku) that writes and runs by ID about three scenarios with `@clock`, inside another change's QA pass
 - origin: qa-exact-clock, VERIFY (QA run R-64, observation 3), 2026-12-09
 - why: B-134 named three rules; the QA engineer found more that `@clock` can now pin on the installed command: `tq dup "#01" --due today` and its rescheduling twin refused at exactly 09:00 (the refusal `qa/scenarios/73-close-spec-review-findings-4.md` says is not written), and the task-list rule "Due time exactly now marked overdue" (`tq list` at exactly a due time shows `(overdue)`)
