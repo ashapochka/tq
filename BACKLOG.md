@@ -177,6 +177,14 @@ items: which change each one goes to, in what order, and which are parked.
 - why: B-134 named three rules; the QA engineer found more that `@clock` can now pin on the installed command: `tq dup "#01" --due today` and its rescheduling twin refused at exactly 09:00 (the refusal `qa/scenarios/73-close-spec-review-findings-4.md` says is not written), and the task-list rule "Due time exactly now marked overdue" (`tq list` at exactly a due time shows `(overdue)`)
 - added: 2026-12-09
 
+### B-176 The watch end-to-end test timed out once under a slow parallel run
+- kind: code
+- trigger: the next change that touches `tq watch` or its end-to-end tests, or a second time this test fails in a gate run
+- estimate: small, $3-6, 10-20 min; read the test's waits and give the stop step the same margin as the start line, or a clear wait on the process; comparables fix-kernel-test-timeouts and fix-racy-review-diff-test
+- origin: choose-what-to-start, VERIFY, 2026-12-09
+- why: in one full gate run of choose-what-to-start (pytest took 46 s against the usual 33 s), `tests/product/e2e/test_watch_e2e.py::test_watch_says_how_to_stop_and_ends_with_status_0_on_ctrl_c` failed with `subprocess.TimeoutExpired` after 20 seconds, waiting for the installed `tq watch` to end after its start line; the change touched no product code, the test passed alone (5 passed in 1.21 s) and the next full gate passed (6217 passed); a test that fails under load makes a gate fail for no code reason (RK-17)
+- added: 2026-12-09
+
 ## Done
 
 ### B-134 The QA runner sets the clock to an exact instant

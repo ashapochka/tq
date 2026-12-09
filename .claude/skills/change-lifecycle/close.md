@@ -33,7 +33,8 @@ a further request:
    Audit each skill this edits as Starting a change says (ADR-30 rule 4).
 5. Have the `drafter` update the work plan (map: work plan) (L-32) from the placements and
    revised estimates you decide: mark this change done with its commit,
-   mark the following one `next`, and place every backlog item the change added in the
+   mark `next` the first row not done in the plan's order (a row put back to `planned` at
+   INTAKE comes before the rows after this change), and place every backlog item the change added in the
    row it belongs to, or under "Not yet placed"; a row that gains an item gets its
    estimate revised (L-39); carry in what this session's waits found about later rows
    (Starting agents, L-54). The same run keeps both files readable at a glance (L-48,
@@ -46,10 +47,17 @@ a further request:
    record with any skill step 4 edited, the work plan and the `commits` lines of step 2 (backlog, defect log, risk
    register) together.
 
-Then push, as Starting a change says (L-64). Report the CLOSE to the user, and end that
+Then push, as Starting a change says (L-64); in a picked run, only when its interview said
+so (The picked run, below). Report the CLOSE to the user, and end that
 report with a KPI update (L-68): run the notebook runner (profile: Scripts) with `--out` a
 scratchpad folder, and give the KPI section's newest-window line, each KPI not met with
 one line of cause, and any KPI whose newest window is on the other side of its target
 from the window before it in the same table. Then check which rituals are due (Rituals)
-and run them.
+and run them; a picked run holds them as The picked run says.
+
+**The picked run.** In a run of several changes the user picked (Choosing what to
+start, in INTAKE and PROPOSE's file, Phase files), push only when the run's interview said so (its answers are in the
+change's design, "Interview"), check its spending cap, and hold every ritual but keeping
+the work plan until the run's last CLOSE, as that section says; then start the run's next
+change.
 

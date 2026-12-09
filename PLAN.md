@@ -5,11 +5,11 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## At a glance
 
-- **In progress:** none.
-- **Next:** choose-what-to-start (wave 14).
+- **In progress:** choose-what-to-start (wave 14).
+- **Next:** add-performance-review (wave 14), after this one.
 - **To do:** 8 changes, $65-134 and 165-330 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 10 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-163, B-166, B-175), each until its own condition (see Parked). **Not yet placed:** none.
+- **Parked:** 10 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-163, B-166, B-175), each until its own condition (see Parked). **Not yet placed:** B-176.
 - **Watch:** the Lead's share was 68% at R-10 (64% at R-09; target at most 50% until B-162 split it: at most 70% for team changes and at most 40% for other changes, the user's targets at the grooming after R-10; at split-lead-share-kpi the newest window read 80% and 60%). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
@@ -43,7 +43,7 @@ The order was approved at the grooming of 2026-12-09: B-173 first because every 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
 | 62 | qa-exact-clock | B-134 | done (2026-12-09, 958d3a1) | medium | other | 6-9 | 10-20 | The QA runner sets the clock to an exact instant, so QA can pin the product's time-of-day rules |
-| 63 | choose-what-to-start | B-173 | next | small | team | 4-8 | 10-20 | A bare `start` shows the plan's changes in order, the next one chosen, with their estimates; `start <name>` stays as it is |
+| 63 | choose-what-to-start | B-173 | in progress (2026-12-09) | small | team | 4-8 | 10-20 | A bare `start` shows the plan's changes in order, the next one chosen, with their estimates; `start <name>` stays as it is |
 | 64 | add-performance-review | B-156 | planned | large | team | 20-40 | 55-110 | A performance reviewer agent reviews every agent, the Lead and every skill about every 10 changes, with each agent's self-evaluation and an evaluation of its trajectories (how it reasons to its results, to find glitches and inefficiencies), tied to the KPIs |
 
 ## Wave 15: light-lane fixes
@@ -90,7 +90,7 @@ The order was approved at the grooming of 2026-12-09: large harness work last, a
 
 ## Not yet placed
 
-None.
+- B-176: the watch end-to-end test timed out once under a slow parallel run (small, $3-6, 10-20 min).
 
 ## Changes to this plan
 

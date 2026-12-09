@@ -30,7 +30,7 @@ failed on a fresh checkout. Report test results with exact counts.
 ## Workflow
 
 - Specs are the contract. Changes go through OpenSpec and the `change-lifecycle` skill: ask the
-  user only in the PROPOSE interview, at G1 (approve a proposal), at G2 (accept) and to approve the plan at a
+  user only at the start choice when they name no change, in the PROPOSE interview, at G1 (approve a proposal), at G2 (accept) and to approve the plan at a
   grooming. After "accept", commit, archive,
   commit and push; fix in-scope findings yourself, escalate the rest. Minor findings are fixed before
   acceptance, in every review round, unless the fix belongs to another module or a later
@@ -42,7 +42,10 @@ failed on a fresh checkout. Report test results with exact counts.
   policy, nothing waiting for an answer), commit it, close it and push it by default, as a
   plain push of the current branch to its remote that carries only its own commits, never
   with force and never to another branch or remote (L-72, `change-lifecycle`, Light lane);
-  when something waits for the user, commit and close it and push on their answer. Any
+  when something waits for the user, commit and close it and push on their answer. In a
+  run of several changes the user picked at a start that names no change (L-73,
+  `change-lifecycle`, Choosing what to start), the Lead's acceptance of each one commits,
+  archives and commits it, and pushes it when the run's first interview said so. Any
   other commit or push waits for a request.
 - Contract-first and test-first: see each test fail for the right reason before the code. Never
   edit a scenario to make a test pass; if the contract looks wrong, stop and ask.
@@ -51,7 +54,8 @@ failed on a fresh checkout. Report test results with exact counts.
   tests, and `/spec-review` (all specs) when the report's "archives since the last
   review" reaches 8, or before modifying a large spec. Findings are proposals only.
 - Rituals (the lifecycle's Rituals table): after every CLOSE, run what is due. Plan:
-  `PLAN.md` is the working plan; take the next change from it, and keep it current at
+  `PLAN.md` is the working plan; start the change the user names or picks from it
+  (`change-lifecycle`, Choosing what to start), and keep it current at
   every CLOSE and grooming. Grooming: after every retro, when the plan runs out of planned
   changes, when 3 items wait unplaced, or on request; it ends with a plan the user approves.
 - Backlog: when the user postpones something ("later", "not now"), add it to
@@ -64,7 +68,7 @@ failed on a fresh checkout. Report test results with exact counts.
 - Architecture: decisions are ADRs in `docs/architecture/`. Before archive run `/architect review`
   when `scripts/architecture_candidates.py` prints `TRIGGER`; findings are proposals only.
 - Notices (ADR-29, L-58): when a request starts work that runs without the user (a
-  lifecycle go-ahead, "start next", a fix to make, any task that starts an agent, a gate
+  lifecycle go-ahead, a start the user chose, a fix to make, any task that starts an agent, a gate
   run or a QA pass, or takes more than about 5 minutes; the full list is in
   `change-lifecycle`, Starting a change), start the watchdog first
   (`uv run python scripts/team/notify.py watch` in the background); end that work with

@@ -240,3 +240,15 @@ offload-verify-checks, tune-team-skills and research-debugging-skill:
 - research-debugging-skill's proposals become backlog items under "Not yet placed". A
   grooming that falls due runs, after the fourth CLOSE, up to its plan brief and stops: the
   plan brief is the user's. Otherwise the run ends with a closing notice.
+
+Approved by the user on 2026-12-09, for every run the user chooses at a start that names
+no change, by picking several changes (L-73; `change-lifecycle`, Choosing what to start):
+
+- The two wave-4 rules above apply to each picked change, with `Accepted by the Lead under
+  L-73.` as the last line of `acceptance.md`.
+- The spending cap and whether each accepted change is pushed after its CLOSE are the
+  answers of the run's first interview; the cap is checked as `change-lifecycle`
+  (Choosing what to start) says.
+- A question that arises after the run's interview is handled as for the rest of wave 3
+  above.
+- The authorization lapses when the run's last change closes, or when the run stops.

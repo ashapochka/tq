@@ -545,3 +545,14 @@ says `without a commit` in its mitigation and needs no commits line.
 - owner: Lead
 - review: when a workflow task or a phase file's commands change
 - links: QS-09, ADR-42, B-146
+
+## RK-49 The Lead accepts a change in a chosen run that the user would have rejected
+- status: open
+- likelihood: low
+- impact: medium
+- since: 2026-12-09, choose-what-to-start
+- statement: If the Lead passes G1 and G2 of a change in a run the user chose at a bare start and decides a question the user would have decided otherwise, then that change is committed, archived and maybe pushed before the user sees it, and undoing it costs a new change, for the user, who reviews it only afterwards.
+- mitigation: reduce: the run's first interview asks every chosen change's questions, any escalation that is not reversible or reaches outside the run stops it, each decision the Lead takes alone is listed under `Decisions made for you`, and the user sets the push in that interview (L-73); the three earlier runs (L-51, L-53, L-70) had no decision reversed
+- owner: Lead
+- review: at retro R-11, and when a user reverses a decision listed under `Decisions made for you`
+- links: B-173

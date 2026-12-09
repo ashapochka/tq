@@ -28,7 +28,7 @@ under the section titles and step numbers the team's records cite (`Starting age
 | Section | File | Read it |
 |---|---|---|
 | Starting agents | `agents.md` | before the first agent of a session |
-| 1. INTAKE and PROPOSE, with the G1 brief | `propose.md` | at INTAKE |
+| 1. INTAKE and PROPOSE, with the G1 brief | `propose.md` | at INTAKE, and at a start that names no change (Choosing what to start) |
 | 2. BUILD | `build.md` | at G1's "apply" or `/deliver`, for a fast-lane or light-lane fix, and before a lane fingerprint outside BUILD (an on-call run, `agents.md`) |
 | 3. VERIFY | `verify.md` | when the last task group passes, and before a QA pass outside a change (its start and end are VERIFY steps) |
 | 4. G2: the acceptance report | `accept.md` | when VERIFY's triage is done, before the `report` task |
@@ -54,11 +54,12 @@ or a read only when the user names it.
 ## Rituals
 
 Recurring work that belongs to no single change (L-33). After every CLOSE, check which
-are due and run them before the next INTAKE, in this table's order.
+are due and run them before the next INTAKE, in this table's order (in a picked run, all but
+keeping the work plan wait until its last CLOSE: `propose.md`, Choosing what to start).
 
 | Ritual | When it is due | Procedure |
 |---|---|---|
-| Keep the work plan | At every INTAKE (take the `next` change, set it `in progress`), at every CLOSE, and at the end of every grooming | INTAKE step 1; CLOSE step 5; section 7, step 6; the plan's "How the plan is kept" (map: work plan) |
+| Keep the work plan | At every INTAKE (set the change named or picked `in progress`, INTAKE step 1), at every CLOSE, and at the end of every grooming | INTAKE step 1; CLOSE step 5; section 7, step 6; the plan's "How the plan is kept" (map: work plan) |
 | Retro | When 8 or more archived changes are not listed in the retros-covered record (map: retros covered) (the user's choice, 2026-11-29; it was 4) | Section 6 (LEARN): the `team-retro` skill |
 | Whole-spec review | When `/spec-review`'s "archives since the last review" reaches 8, or before modifying a large spec | The spec-review command |
 | Groom the backlog | Right after every retro; when the plan has no `planned` change left; when 3 or more items wait under the plan's "Not yet placed"; or when the user asks | Section 7 (GROOM) |
@@ -99,7 +100,8 @@ name the unpushed commits in the closing notice and leave the push to the user.
 
 ## Starting a change
 
-- Start each change in a fresh Lead session: in a long one, every call re-reads what earlier
+- Start each change in a fresh Lead session (a picked run's changes excepted: `propose.md`,
+  Choosing what to start): in a long one, every call re-reads what earlier
   changes left in the context (lessons record, L-01). G2's `report --run` prints the
   session's first-call context; above about 50,000 tokens, look at what the session loads
   before any work and report it at G2. Do not change settings, hooks or permissions unless
@@ -135,14 +137,15 @@ name the unpushed commits in the closing notice and leave the push to the user.
   an edit would void it. Any other push waits for its own request, but for a light-lane
   fix that ends with nothing for the user (Rituals, Light lane; L-72).
 - Notices (ADR-29, L-58): tell the user when the team needs them, and watch the work they
-  leave to it. Before you stop for the user (the PROPOSE interview's first question, the
-  G1 brief, the G2 report, a grooming's plan brief, an escalation, a request to start the
+  leave to it. Before you stop for the user (the start choice, the PROPOSE interview's
+  first question, the G1 brief, the G2 report, a grooming's plan brief, an escalation, a request to start the
   next change in a new session), send a notice with the notifier (profile: Scripts): a
   title `<what>: <change-name>`, such as `G2: <change-name>` (outside a change,
   `<what>: adhoc`, such as `Grooming: adhoc`), and a brief of at most 5 lines, what you
   need and your recommendation. Sending also stops the watchdog. When a request of the
   user's starts work that runs without them (a go-ahead: G1's "apply", G2's "accept", a
-  grooming's "approve", an answer to an escalation; "start next" or its like; a fix to
+  grooming's "approve", an answer to an escalation; the answer to the start choice, or a
+  start that names the change; a fix to
   make; any task that starts an agent, a gate run or a QA pass, or that you expect to take
   more than about 5 minutes), start the watchdog (profile: Scripts) as a background
   command before the first step, and end that work with a notice whether it finished,

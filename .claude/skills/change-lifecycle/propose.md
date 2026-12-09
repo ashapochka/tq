@@ -1,13 +1,82 @@
 # Change lifecycle: INTAKE and PROPOSE
 
-Part of the `change-lifecycle` skill; read it at INTAKE.
+Part of the `change-lifecycle` skill; read it at INTAKE, and at a start that names no
+change (Choosing what to start).
 Its `SKILL.md` holds the flow, Rituals, Starting a change and the findings policy,
 which hold here too.
 
+Contents:
+
+- Choosing what to start: the list, the answer, and a run of several picks
+- Steps 1 to 7: intent, expert and interview, the drafts, estimate and risks, the spec
+  review, a decision, the G1 brief
+
+## Choosing what to start
+
+When the user names the work (`start <change-name>`, `start B-nn`), take it at step 1. When
+the user asks to start without naming it ("start", "start next", "what next" or the like),
+show the choice and stop: the user picks from the plan's estimates, not from memory (L-73).
+
+- List, numbered, every row of the work plan (map: work plan) not done, in wave and row
+  order, then every item of its Parked table, in that table's order. Items not yet placed
+  are not offered: they are no change yet, and `start B-nn` still takes one.
+- The default is the row `in progress`, else the `next` row. When nothing is left to list,
+  say that the plan is empty and that a grooming is due (Rituals), and stop.
+- Show it in plain chat text (Asking the user), in this form, then send a notice titled
+  `Start: adhoc` and stop. `<status>` is `in progress`, `next` or `planned`, with
+  `, light lane` added for a row of a light-lane wave; a parked item's figures are its
+  backlog estimate.
+
+```
+Start what? In the plan's order; reply "go" for <default number>.
+
+ 1. <change-name> · <status> · <size> · $<low>-<high> · <low>-<high> min
+    <what it gives>
+ n. B-nn <title> · parked until <comes back when> · <size> · $<low>-<high> · <low>-<high> min
+    <its why, in one line>
+
+Reply with the numbers (1, or 1,3,4), or "go" for <default number>. Several run unattended in this order, with every question asked first.
+```
+
+- **The answer.** The picks run in the list's order, whatever order the reply names them
+  in. One pick, like a start that names the work, goes to step 1 and is no run: its gates
+  stop for the user, so it asks none of the run's questions below, in any round (its push
+  follows G2's "accept", Starting a change).
+- **An item with no plan row.** A picked parked item, or one named by `start B-nn` that is
+  parked or not yet placed, leaves the Parked table or the "Not yet placed" list and gets
+  a plan row: a change name you give, its backlog estimate, its kind `team` or `other` as
+  `effort-estimation` sets it (not the backlog's kind), and what it gives (its Parked
+  "What it is", else its backlog title). Place the row right after the last picked plan
+  row, or, when no plan row was picked, right above the row `in progress` or `next`. Set
+  the item's backlog trigger to that change, update the plan's "At a glance" line, and
+  record the move under "Changes to this plan".
+- **Several picks are a chosen run**, unattended under the roster's standing authorization
+  for it (Standing authorizations, L-73). Before its first change, one interview asks every
+  picked change's step-2 questions (L-53) and two of the run's own: a spending cap (default
+  none) and whether each accepted change is pushed (default yes). Record the answers in
+  the first change's design under "Interview"; each later change's design copies them.
+  The plan's "In progress" line names the run (`<first>; then <second>, <third> (a run
+  chosen on <date>)`), and each row turns `in progress` at its own INTAKE (step 1). Each
+  change starts right after the previous CLOSE, in the same session. At each CLOSE (CLOSE,
+  the picked run): push only when the interview said so; keep the work plan, but hold a
+  retro, a whole-spec review or a grooming that falls due until the last CLOSE, then run
+  them, a grooming up to its plan brief, where the run stops. When the user set a cap,
+  check it before the first change and after each CLOSE: when the session's cost so far
+  (G2's `report --run` total; 0 before the first change) plus the next change's high
+  estimate passes it, stop the run there, before any held ritual, with a notice that
+  gives the cost so far, the changes left and the rituals due. The run's last notice lists each change
+  with its result, and its cost and time against its estimate.
+
 ## 1. INTAKE and PROPOSE
 
-1. Restate the intent in one sentence. Unless the user names other work, the change is the
-   one the work plan (map: work plan) marks `next`; set it `in progress`. Check the backlog (map: backlog) for items whose trigger matches,
+1. Restate the intent in one sentence. The change is the one the user named, or picked at
+   Choosing what to start; set its row in the work plan (map: work plan) `in progress`,
+   and another row marked `next` or `in progress` back to `planned` (its change folder
+   stays as it is; CLOSE sets its row `next` again, as the first row not done), since the plan holds one row
+   `next` or `in progress` (CLOSE sets the next one). When a row whose change folder exists
+   is started again, take it up at the phase its folder reached: PROPOSE when its proposal
+   was not approved at G1, BUILD at the first unchecked task, VERIFY when every task is
+   checked; say which in this restatement. Check the backlog (map: backlog) for items whose trigger matches,
    the accepted ADRs it could contradict, and the lessons record.
    Read in full only the files the change will edit. For a wider question (where a name
    is used, how a module works), delegate the reading (Starting agents, L-61) and keep the
