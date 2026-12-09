@@ -5,9 +5,9 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## At a glance
 
-- **In progress:** none.
-- **Next:** charge-own-session-share (wave 14).
-- **To do:** 10 changes, $71-146 and 185-370 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** review-test-parametrization (wave 17; the user picked it at a start on 2026-12-09).
+- **Next:** charge-own-session-share (wave 14), set back to planned while review-test-parametrization runs.
+- **To do:** 10 changes, $73-150 and 195-380 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 9 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175), each until its own condition (see Parked). **Not yet placed:** none.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
@@ -41,7 +41,7 @@ The order was approved at the grooming of 2026-12-09, after retro R-11: the user
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 64 | charge-own-session-share | B-177 | next | small | team | 3-6 | 10-20 | A change that shares a Lead session with others is charged only its own part of the session, so its cost and the Lead's share are right |
+| 64 | charge-own-session-share | B-177 | planned | small | team | 3-6 | 10-20 | A change that shares a Lead session with others is charged only its own part of the session, so its cost and the Lead's share are right |
 
 ## Wave 15: the performance review
 
@@ -70,7 +70,7 @@ The order was approved at the grooming of 2026-12-09, after retro R-11: the orde
 | 69 | regroup-spec-requirements | B-170, B-132 | planned | small | other | 4-9 | 10-20 | Each moved requirement gets one home |
 | 70 | add-root-cause-method | B-167 | planned | small | team | 5-10 | 5-10 | `tdd-red-green` gets a short method for finding a defect's cause; `exploratory-testing` shrinks repros by halves |
 | 71 | offload-light-lane-verify | B-178 | planned | small | team | 4-8 | 10-20 | The light lane runs the reviewer's mutations on the sonnet runner and sends its fix rounds to the maker, off the Lead |
-| 72 | review-test-parametrization | B-165 | planned | medium | other | 7-17 | 10-20 | A review of the tests for data-driven parametrization, with a proposal |
+| 72 | review-test-parametrization | B-165 | in progress (2026-12-09) | medium | other | 9-21 | 20-30 | A review of the tests for data-driven parametrization, with a proposal and one pilot file rewritten |
 
 ## Wave 18: the security architect
 

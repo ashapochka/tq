@@ -762,3 +762,15 @@ earlier triggers describe what changed.
   2. `docs/architecture/risks.md` is modified in the working tree, but the proposal's Impact list does not name it. Not a QA finding; the Lead may want it listed or explained in the change.
 - not tried: the text of the new `## Choosing what to start` section, the chosen run, the roster's standing entry, the `CLAUDE.md` bullets, L-73 and `evals.md`. Only `proposal.md` and `tasks.md` were read for the change's intent. These are instructions to the Lead, not `tq` behavior; QA may not read the source or the tests, and the brief asked for no exploration. No `qa/scratch` file was written.
 - by ID: none run (no scenario added or changed).
+
+## R-66 2026-12-09 | trigger: review-test-parametrization | commit: working-tree
+- scope: (HEAD e01d095; the change is not committed, and its folder `openspec/changes/review-test-parametrization/` is untracked) a review of the test suite: one test file rewritten (`tests/records/unit/test_spec_review_records.py`) and the review's report and cuts under `docs/reviews/test-suite/`. The change adds or changes no `tq` behavior, spec or source, so the product was not explored. The brief named no gap and asked for no exploration, so only the scripted pass's result was taken; no scenario was added or run.
+- selection check: the changed paths (`PLAN.md`, the two review files, the change's openspec files, `qa/LOG.md`, and the rewritten test file) map to no area in `qa/areas.json`, so only the smoke tag `always` applies. The slow set was left out (QA-153, QA-127): no change selects real-clock.
+- scripted pass (qa-start, given by the brief; 3 of 230 scenarios): `3 scenarios: 3 passed, 0 known, 0 failed, 0 fixed? in 0 s` (the wall time added by the Lead from the qa-start output after qa-end; the brief had left it out).
+- gaps covered: none (the brief named none and asked for no exploration).
+- added: none. The change touches no `tq` behavior, so no scenario pins anything a `tq` user can see.
+- results: no FAIL or FIXED? to explain. No scenario was run by ID, and no runner option besides the scripted pass was used.
+- defects: none new; no defect changed. `--check-defects` was not run.
+- observations (not in the QA lane): none from this run. The change's own files were not opened by QA; its test-layer checks belong to the test review.
+- not tried: the rewritten test file and the review's findings (test-suite review, not `tq` behavior; QA may not read the tests); exploration of any area (not asked). No `qa/scratch` file was written.
+- by ID: none run (no scenario added or changed).

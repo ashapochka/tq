@@ -188,11 +188,19 @@ GOOD_ENTRY = """### A-01 Storage wording
 - declined: 2026-11-28, `docs/reviews/spec-review/2026-11-28-all.md` F-01
 """
 GOOD_LIST = "# Spec review: known and accepted\n\n## Entries\n\n" + GOOD_ENTRY
+SPEC_PROBLEM = "A-01: spec is not a backticked path of an existing spec"
+QUOTE_PROBLEM = "A-01: the quote is not in the requirement text"
+DATE_PROBLEM = "A-01: declined must start with a real YYYY-MM-DD date"
+FIELDS_PROBLEM = (
+    "A-01: the fields must be spec, requirement, category, quote, reason, declined in that order"
+)
 SECOND_ENTRY = (
     GOOD_ENTRY.replace("A-01", "A-02")
     .replace("Add a note", "Pin a note")
     .replace("SHALL store a note", "pinned note first")
 )
+SPEC_LINE = "- spec: `openspec/specs/demo/spec.md`\n"
+REQUIREMENT_LINE = "- requirement: Add a note\n"
 
 
 @pytest.fixture
@@ -223,140 +231,121 @@ def test_text_without_entries_has_no_problems(root: Path) -> None:
     assert accepted_problems("# Title\n\n## Entries\n\nNo entry yet.\n", root) == []
 
 
-def test_a_malformed_entry_heading_is_found(root: Path) -> None:
-    problems = accepted_problems(broken("### A-01 Storage wording", "### A-01"), root)
-    assert problems == ["### A-01: the heading must be '### A-nn <title>'"]
-
-
-def test_a_skipped_number_is_found(root: Path) -> None:
-    problems = accepted_problems(broken("A-01", "A-02"), root)
-    assert [p.split(":")[0] for p in problems] == ["A-02"]
-    assert "numbered" in problems[0]
-
-
-def test_a_repeated_number_is_found(root: Path) -> None:
-    problems = accepted_problems(GOOD_LIST + "\n" + GOOD_ENTRY, root)
-    assert [p.split(":")[0] for p in problems] == ["A-01"]
-    assert "numbered" in problems[0]
-
-
-def test_a_missing_field_is_found(root: Path) -> None:
-    line = "- reason: the user accepts it\n"
-    problems = accepted_problems(broken(line, ""), root)
-    assert problems == ["A-01: the fields must be " + ", ".join(FIELDS) + " in that order"]
-
-
-def test_fields_in_the_wrong_order_are_found(root: Path) -> None:
-    first = "- spec: `openspec/specs/demo/spec.md`\n"
-    second = "- requirement: Add a note\n"
-    problems = accepted_problems(broken(first + second, second + first), root)
-    assert [p.split(":")[0] for p in problems] == ["A-01"]
-    assert "in that order" in problems[0]
-
-
-def test_a_spec_that_does_not_exist_is_found(root: Path) -> None:
-    problems = accepted_problems(broken("demo/spec.md", "gone/spec.md"), root)
-    assert problems == ["A-01: spec is not a backticked path of an existing spec"]
-
-
-def test_a_spec_path_without_backticks_is_found(root: Path) -> None:
-    problems = accepted_problems(
-        broken("`openspec/specs/demo/spec.md`", "openspec/specs/demo/spec.md"), root
-    )
-    assert problems == ["A-01: spec is not a backticked path of an existing spec"]
-
-
-def test_a_requirement_that_does_not_exist_is_found(root: Path) -> None:
-    problems = accepted_problems(broken("requirement: Add a note", "requirement: Gone"), root)
-    assert problems == ["A-01: requirement 'Gone' is not in the spec"]
-
-
-def test_an_unknown_category_is_found(root: Path) -> None:
-    problems = accepted_problems(broken("implementation-leak", "bad-style"), root)
-    assert problems == ["A-01: category 'bad-style' is not a known category"]
-
-
-def test_a_quote_missing_from_the_requirement_is_found(root: Path) -> None:
-    problems = accepted_problems(broken("SHALL store a note", "SHALL erase a note"), root)
-    assert problems == ["A-01: the quote is not in the requirement text"]
-
-
-def test_a_quote_from_another_requirement_is_found(root: Path) -> None:
-    problems = accepted_problems(broken("SHALL store a note", "pinned note first"), root)
-    assert problems == ["A-01: the quote is not in the requirement text"]
-
-
-def test_a_quote_without_double_quotes_is_found(root: Path) -> None:
-    problems = accepted_problems(broken('"SHALL store a note"', "SHALL store a note"), root)
-    assert problems == ["A-01: the quote is not in the requirement text"]
-
-
-def test_a_date_that_is_not_real_is_found(root: Path) -> None:
-    problems = accepted_problems(broken("2026-11-28, ", "2026-13-45, "), root)
-    assert problems == ["A-01: declined must start with a real YYYY-MM-DD date"]
-
-
-def test_a_declined_line_without_a_date_is_found(root: Path) -> None:
-    problems = accepted_problems(broken("2026-11-28, ", "yesterday, "), root)
-    assert problems == ["A-01: declined must start with a real YYYY-MM-DD date"]
-
-
-@pytest.mark.parametrize("heading", ["### A-1 Storage wording", "### A-001 Storage wording"])
-def test_a_number_without_two_digits_is_found(root: Path, heading: str) -> None:
+@pytest.mark.parametrize(
+    "heading",
+    [
+        pytest.param("### A-01", id="no title"),
+        pytest.param("### A01 Storage wording", id="no dash"),
+        pytest.param("#### A-01 Storage wording", id="level four"),
+        pytest.param("## A-01 Storage wording", id="level two"),
+    ],
+)
+def test_a_malformed_entry_heading_is_found(root: Path, heading: str) -> None:
     problems = accepted_problems(broken("### A-01 Storage wording", heading), root)
-    assert len(problems) == 1, problems
-    assert "numbered" in problems[0]
+    assert problems == [f"{heading}: the heading must be '### A-nn <title>'"]
 
 
 @pytest.mark.parametrize(
-    "path",
+    ("old", "new", "name"),
     [
-        "openspec/specs/../../BACKLOG.md",
-        "openspec/specs/demo/notes.md",
-        "openspec/specs/demo/../demo/spec.md",
-        "openspec/specs/Demo/spec.md",
+        pytest.param("A-01", "A-02", "A-02", id="a skipped number"),
+        pytest.param(GOOD_ENTRY, GOOD_ENTRY + "\n" + GOOD_ENTRY, "A-01", id="a repeated number"),
+        pytest.param("### A-01 ", "### A-1 ", "A-1", id="one digit"),
+        pytest.param("### A-01 ", "### A-001 ", "A-001", id="three digits"),
     ],
 )
-def test_a_spec_path_that_is_not_a_spec_file_is_found(root: Path, path: str) -> None:
+def test_a_wrong_entry_number_is_found(root: Path, old: str, new: str, name: str) -> None:
+    problems = accepted_problems(broken(old, new), root)
+    assert problems == [f"{name}: entries are numbered A-01, A-02 ... in order, found {name}"]
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        pytest.param("`openspec/specs/gone/spec.md`", id="a spec that does not exist"),
+        pytest.param("openspec/specs/demo/spec.md", id="no backticks"),
+        pytest.param("`openspec/specs/../../BACKLOG.md`", id="parent folder dots"),
+        pytest.param("`openspec/specs/demo/notes.md`", id="not spec.md"),
+        pytest.param("`openspec/specs/demo/../demo/spec.md`", id="dots inside the path"),
+        pytest.param("`openspec/specs/Demo/spec.md`", id="upper case folder"),
+        pytest.param("`other/spec.md`", id="outside the specs folder"),
+    ],
+)
+def test_a_spec_value_that_is_not_an_existing_spec_file_is_found(root: Path, value: str) -> None:
+    # The decoy files exist so the path-rule rows fail on the rule, not on a missing file.
     (root / "BACKLOG.md").write_text("# Backlog\n", encoding="utf-8")
     (root / "openspec" / "specs" / "demo" / "notes.md").write_text(SPEC, encoding="utf-8")
     upper = root / "openspec" / "specs" / "Demo"
     upper.mkdir()
     (upper / "spec.md").write_text(SPEC, encoding="utf-8")
-    problems = accepted_problems(broken("openspec/specs/demo/spec.md", path), root)
-    assert problems == ["A-01: spec is not a backticked path of an existing spec"]
-
-
-def test_a_spec_path_outside_the_specs_folder_is_found(root: Path) -> None:
     other = root / "other" / "spec.md"
     other.parent.mkdir()
     other.write_text(SPEC, encoding="utf-8")
-    problems = accepted_problems(broken("openspec/specs/demo/spec.md", "other/spec.md"), root)
-    assert problems == ["A-01: spec is not a backticked path of an existing spec"]
+    problems = accepted_problems(broken("`openspec/specs/demo/spec.md`", value), root)
+    assert problems == [SPEC_PROBLEM]
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "problem"),
+    [
+        pytest.param("- reason: the user accepts it\n", "", FIELDS_PROBLEM, id="a missing field"),
+        pytest.param(
+            SPEC_LINE + REQUIREMENT_LINE,
+            REQUIREMENT_LINE + SPEC_LINE,
+            FIELDS_PROBLEM,
+            id="fields in the wrong order",
+        ),
+        pytest.param(
+            "requirement: Add a note",
+            "requirement: Gone",
+            "A-01: requirement 'Gone' is not in the spec",
+            id="a requirement that does not exist",
+        ),
+        pytest.param(
+            "implementation-leak",
+            "bad-style",
+            "A-01: category 'bad-style' is not a known category",
+            id="an unknown category",
+        ),
+        pytest.param(
+            "SHALL store a note",
+            "pinned note first",
+            QUOTE_PROBLEM,
+            id="a quote from another requirement",
+        ),
+        pytest.param(
+            '"SHALL store a note"',
+            "SHALL store a note",
+            QUOTE_PROBLEM,
+            id="a quote without double quotes",
+        ),
+        pytest.param("2026-11-28, ", "2026-13-45, ", DATE_PROBLEM, id="a date that is not real"),
+        pytest.param(
+            "2026-11-28, ", "yesterday, ", DATE_PROBLEM, id="a declined line without a date"
+        ),
+    ],
+)
+def test_a_broken_entry_is_found(root: Path, old: str, new: str, problem: str) -> None:
+    assert accepted_problems(broken(old, new), root) == [problem]
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        pytest.param("## Entries\n\n", "", id="no Entries heading"),
+        pytest.param("## Entries\n", "### Entries\n", id="a level-three Entries heading"),
+    ],
+)
+def test_a_list_without_the_entries_heading_is_found(root: Path, old: str, new: str) -> None:
+    problems = accepted_problems(broken(old, new), root)
+    assert problems == ["the heading '## Entries' is required"]
 
 
 def test_a_named_requirement_in_an_empty_spec_is_found(root: Path) -> None:
     (root / "openspec" / "specs" / "demo" / "spec.md").write_text("", encoding="utf-8")
-    problems = accepted_problems(GOOD_LIST, root)
-    assert problems == ["A-01: requirement 'Add a note' is not in the spec"]
-
-
-def test_a_malformed_heading_under_entries_is_found(root: Path) -> None:
-    problems = accepted_problems(
-        broken("### A-01 Storage wording", "### A01 Storage wording"), root
-    )
-    assert problems == ["### A01 Storage wording: the heading must be '### A-nn <title>'"]
-
-
-@pytest.mark.parametrize("heading", ["#### A-01 Storage wording", "## A-01 Storage wording"])
-def test_a_heading_of_another_level_under_entries_is_found(root: Path, heading: str) -> None:
-    problems = accepted_problems(broken("### A-01 Storage wording", heading), root)
-    assert problems == [f"{heading}: the heading must be '### A-nn <title>'"]
-
-
-def test_a_list_without_the_entries_heading_is_found(root: Path) -> None:
-    problems = accepted_problems(broken("## Entries\n\n", ""), root)
-    assert problems == ["the heading '## Entries' is required"]
+    assert accepted_problems(GOOD_LIST, root) == [
+        "A-01: requirement 'Add a note' is not in the spec"
+    ]
 
 
 def test_an_indented_example_before_the_entries_is_not_an_entry(root: Path) -> None:
@@ -405,6 +394,13 @@ Verdict: fine.
 
 F-01: dismissed: wording
 """
+RUN = "- run: `[improve-review-tooling] spec review`, spec-reviewer, opus / medium\n"
+SPECS = "- specs: `openspec/specs/demo/spec.md`\n"
+FIRST_LINE_PROBLEM = (
+    f"{GOOD_NAME}: the first line must be '# Spec review: improve-review-tooling, 2026-11-28'"
+)
+BULLETS_PROBLEM = f"{GOOD_NAME}: the bullets must be run, specs, candidates in that order"
+HEADINGS_PROBLEM = f"{GOOD_NAME}: headings '## Report' then '## Decisions' are required"
 
 
 def changed(old: str, new: str) -> str:
@@ -434,75 +430,61 @@ def test_a_scope_that_ends_in_a_number_is_a_scope_not_a_round() -> None:
 @pytest.mark.parametrize(
     "name",
     [
-        "2026-11-28.md",
-        "notes.md",
-        "2026-11-28-Bad_Scope.md",
-        "2026-13-45-all.md",
-        "2026-11-28-all.txt",
+        pytest.param("2026-11-28.md", id="no scope"),
+        pytest.param("notes.md", id="no date"),
+        pytest.param("2026-11-28-Bad_Scope.md", id="upper case and underscore"),
+        pytest.param("2026-13-45-all.md", id="date that is not real"),
+        pytest.param("2026-11-28-all.txt", id="not .md"),
     ],
 )
 def test_a_bad_report_name_is_found(name: str) -> None:
     problems = report_problems(name, GOOD_REPORT)
-    assert any("the name must be" in p for p in problems), problems
+    expected = f"{name}: the name must be YYYY-MM-DD-<scope>.md with a real date"
+    assert expected in problems, problems
 
 
-def test_a_first_line_that_disagrees_with_the_name_is_found() -> None:
-    text = changed("improve-review-tooling, 2026-11-28", "other, 2026-11-28")
-    assert report_problems(GOOD_NAME, text) == [
-        f"{GOOD_NAME}: the first line must be '# Spec review: improve-review-tooling, 2026-11-28'"
-    ]
-
-
-def test_a_date_in_the_first_line_that_disagrees_with_the_name_is_found() -> None:
-    text = changed("tooling, 2026-11-28", "tooling, 2026-11-27")
-    assert report_problems(GOOD_NAME, text) == [
-        f"{GOOD_NAME}: the first line must be '# Spec review: improve-review-tooling, 2026-11-28'"
-    ]
-
-
-def test_a_missing_bullet_is_found() -> None:
-    text = changed("- specs: `openspec/specs/demo/spec.md`\n", "")
-    assert report_problems(GOOD_NAME, text) == [
-        f"{GOOD_NAME}: the bullets must be run, specs, candidates in that order"
-    ]
-
-
-def test_bullets_in_the_wrong_order_are_found() -> None:
-    run = "- run: `[improve-review-tooling] spec review`, spec-reviewer, opus / medium\n"
-    specs = "- specs: `openspec/specs/demo/spec.md`\n"
-    text = changed(run + specs, specs + run)
-    assert report_problems(GOOD_NAME, text) == [
-        f"{GOOD_NAME}: the bullets must be run, specs, candidates in that order"
-    ]
-
-
-def test_a_missing_report_heading_is_found() -> None:
-    text = changed("## Report\n\nVerdict: fine.\n\n", "")
-    assert report_problems(GOOD_NAME, text) == [
-        f"{GOOD_NAME}: headings '## Report' then '## Decisions' are required"
-    ]
-
-
-def test_a_missing_decisions_heading_is_found() -> None:
-    text = changed("## Decisions\n\nF-01: dismissed: wording\n", "")
-    assert report_problems(GOOD_NAME, text) == [
-        f"{GOOD_NAME}: headings '## Report' then '## Decisions' are required"
-    ]
-
-
-def test_headings_in_the_wrong_order_are_found() -> None:
-    text = changed(
-        "## Report\n\nVerdict: fine.\n\n## Decisions\n\nF-01: dismissed: wording\n",
-        "## Decisions\n\nF-01: x\n\n## Report\n\nVerdict: fine.\n",
-    )
-    assert report_problems(GOOD_NAME, text) == [
-        f"{GOOD_NAME}: headings '## Report' then '## Decisions' are required"
-    ]
-
-
-def test_empty_decisions_are_found() -> None:
-    text = changed("F-01: dismissed: wording\n", "\n")
-    assert report_problems(GOOD_NAME, text) == [f"{GOOD_NAME}: Decisions is empty"]
+@pytest.mark.parametrize(
+    ("old", "new", "problem"),
+    [
+        pytest.param(
+            "improve-review-tooling, 2026-11-28",
+            "other, 2026-11-28",
+            FIRST_LINE_PROBLEM,
+            id="first line names another scope",
+        ),
+        pytest.param(
+            "tooling, 2026-11-28",
+            "tooling, 2026-11-27",
+            FIRST_LINE_PROBLEM,
+            id="first line names another date",
+        ),
+        pytest.param(SPECS, "", BULLETS_PROBLEM, id="a missing bullet"),
+        pytest.param(RUN + SPECS, SPECS + RUN, BULLETS_PROBLEM, id="bullets in the wrong order"),
+        pytest.param(
+            "## Report\n\nVerdict: fine.\n\n", "", HEADINGS_PROBLEM, id="no Report heading"
+        ),
+        pytest.param(
+            "## Decisions\n\nF-01: dismissed: wording\n",
+            "",
+            HEADINGS_PROBLEM,
+            id="no Decisions heading",
+        ),
+        pytest.param(
+            "## Report\n\nVerdict: fine.\n\n## Decisions\n\nF-01: dismissed: wording\n",
+            "## Decisions\n\nF-01: x\n\n## Report\n\nVerdict: fine.\n",
+            HEADINGS_PROBLEM,
+            id="headings in the wrong order",
+        ),
+        pytest.param(
+            "F-01: dismissed: wording\n",
+            "\n",
+            f"{GOOD_NAME}: Decisions is empty",
+            id="empty Decisions",
+        ),
+    ],
+)
+def test_a_broken_report_is_found(old: str, new: str, problem: str) -> None:
+    assert report_problems(GOOD_NAME, changed(old, new)) == [problem]
 
 
 CALIBRATION_NAME = "2026-11-28-calibration-seeded.md"
@@ -513,21 +495,29 @@ RESULT_MESSAGE = (
 )
 
 
-@pytest.mark.parametrize("result", ["Result: pass", "Result: fail: K-5 missed"])
-def test_a_calibration_report_with_a_result_line_is_good(result: str) -> None:
-    text = CALIBRATION_REPORT.replace("F-01: dismissed: wording", f"K-1: named by F-01\n{result}")
+@pytest.mark.parametrize(
+    "decisions",
+    [
+        pytest.param("K-1: named by F-01\nResult: pass", id="pass"),
+        pytest.param("K-1: named by F-01\nResult: fail: K-5 missed", id="fail with a reason"),
+        pytest.param("Decisions pending.", id="decisions pending"),
+    ],
+)
+def test_a_good_calibration_report_has_no_problems(decisions: str) -> None:
+    text = CALIBRATION_REPORT.replace("F-01: dismissed: wording", decisions)
     assert report_problems(CALIBRATION_NAME, text) == []
 
 
 @pytest.mark.parametrize(
     "decisions",
     [
-        "K-1: named by F-01",
-        "K-1: named by F-01\nResult: fail",
-        "K-1: named by F-01\nResult: passed",
+        pytest.param("K-1: named by F-01", id="no result line"),
+        pytest.param("K-1: named by F-01\nResult: fail", id="fail without a reason"),
+        pytest.param("K-1: named by F-01\nResult: passed", id="passed is not pass"),
+        pytest.param("Result: pass\nNote: late", id="result line not last"),
     ],
 )
-def test_a_calibration_report_without_a_result_line_is_found(decisions: str) -> None:
+def test_a_calibration_report_not_ending_in_a_result_line_is_found(decisions: str) -> None:
     text = CALIBRATION_REPORT.replace("F-01: dismissed: wording", decisions)
     assert report_problems(CALIBRATION_NAME, text) == [RESULT_MESSAGE]
 
@@ -545,16 +535,6 @@ def test_a_calibration_clean_report_needs_a_result_line() -> None:
         f"{name}: a calibration report must end its Decisions with "
         "'Result: pass' or 'Result: fail: <why>'"
     ]
-
-
-def test_a_calibration_report_with_a_result_line_that_is_not_last_is_found() -> None:
-    text = CALIBRATION_REPORT.replace("F-01: dismissed: wording", "Result: pass\nNote: late")
-    assert report_problems(CALIBRATION_NAME, text) == [RESULT_MESSAGE]
-
-
-def test_a_calibration_report_waiting_for_decisions_needs_no_result_line() -> None:
-    text = CALIBRATION_REPORT.replace("F-01: dismissed: wording", "Decisions pending.")
-    assert report_problems(CALIBRATION_NAME, text) == []
 
 
 def test_the_real_reports_have_no_problems() -> None:
