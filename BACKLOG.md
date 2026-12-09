@@ -33,9 +33,17 @@ items: which change each one goes to, in what order, and which are parked.
 - why: wave 12's four changes ran in one Lead session (f5ebfe23, $18.09) and each change's actual took the whole session: offload-verify-checks $11.33, tune-team-skills $15.18, research-debugging-skill $18.09 against estimates of $4-9, with Lead shares of 87-92%; the newest window's cost KPI fell to 38% and the team Lead-share KPI to 83% largely from this; a picked run of several changes (L-73) runs them all in one session, so every run would repeat it
 - added: 2026-12-09
 
+### B-179 Assert the whole guard decision in the guard tests and add the data-driven test rule
+- kind: tooling
+- trigger: the change tidy-guard-tests (wave 15 of the grooming plan of 2026-12-09)
+- estimate: small, $5-11, 15-35 min; about 95 lines and 35 cases fewer
+- origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-1 and P-7)
+- why: P-1: assert the whole guard Decision through an `assert_denied(mode, command)` helper (fixes CR-A-F01, major: a wrong-lane reason passes every test; mutation `scripts/claude_guard.py:85` survived 3,830 tests), repair or drop the 12 rows denied for the wrong reason (CR-A-F02), CR-A-F03, F07-F10; P-1b and P-1c declined. With it, P-7: a "Data-driven tests" bullet in `.claude/rules/testing.md` from the appendix's two rule texts, with the narrow ids reading the user accepted at G2 (a row of one short string or number needs no explicit id; every other row carries one), and `strict_parametrization_ids = true` in pytest's options
+- added: 2026-12-09
+
 ### B-156 Add a performance review of every agent and skill, with a performance reviewer agent
 - kind: tooling
-- trigger: the change add-performance-review (wave 15 of the grooming plan of 2026-12-09)
+- trigger: the change add-performance-review (wave 16 of the grooming plan of 2026-12-09)
 - estimate: large, $20-40, 55-110 min; a new checker agent (`performance-reviewer`) and its skill, a self-evaluation brief every agent answers, the review record and its test, the cycle in the process skill, each written evals first with skill-authoring; comparables add-team-kpis and lessons-into-skills, raised for a new agent and a new ritual, and again on 2026-12-09 for the trajectory evaluation (a script that condenses a run's transcript, with its tests). Each review cycle then costs its own runs (one reviewer and one self-evaluation per agent and for the Lead), to be measured at the first cycle
 - origin: add-skill-authoring-skill, VERIFY, the user's request, 2026-12-07
 - why: the agents and skills must improve in cycles from evidence of how they perform: their gaps, strong and weak sides. A new `performance-reviewer` agent reviews every agent, the Lead included, and every skill systematically, about every 10 changes per agent. Each review has two sides: the reviewer evaluates the agent and its skills from the records, and the agent evaluates its own performance and its skills; the two evaluations are then compared and judged. Both rest on objective evidence over the period: the run and cost records, the mistakes and escapes, the findings against its work, the gaps found. The result is proposed changes: to the agent's definition or its skills, a new skill, or the scripts it runs. It is tied to the team's KPIs (`docs/team/kpis.md`): an agent may own some KPIs, and its review weighs how those KPIs moved over its period (the user, restating the request the same day). The review also evaluates each agent's trajectories, the session transcripts of its runs (the steps, tool calls and reasoning that led to its results), to uncover how it reasons and comes to its results, so that glitches and inefficiencies in those trajectories (wrong turns, detours, repeated or wasted calls, missed shortcuts) are found and addressed (the user, 2026-12-09). Open at PROPOSE: which trajectories are read (every run of the period or a sample per agent) and by what (a script that condenses a transcript first, so the reviewer does not read whole transcripts);  which agent owns which KPI, and whether new per-agent KPIs are needed; how it relates to the retro (`team-retro` already reviews each agent's runs, findings and escapes every 8 archives) and to B-151 (skill costs at the retro); who judges the two evaluations (the Lead, or a third run); how the Lead, which is the main session, is reviewed and answers; the period per agent when agents run at different rates; the reviewer's tier
@@ -43,7 +51,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-171 Let the red task take only tests that pass by design
 - kind: tooling
-- trigger: the change red-accepts-passing-only (wave 16 of the grooming plan of 2026-12-09), or the next change whose tests all pass on the current code (a spec change for behavior that already works), whichever comes first
+- trigger: the change red-accepts-passing-only (wave 17 of the grooming plan of 2026-12-09), or the next change whose tests all pass on the current code (a spec change for behavior that already works), whichever comes first
 - estimate: small, $2-4, 10-20 min; a light-lane fix: a failing test, then `flow.py red` accepts a run whose ids are all `--passing` (the positional ids become optional when `--passing` gives at least one); comparables B-159 and B-160
 - origin: close-spec-review-findings-4, BUILD step 2, 2026-12-08
 - why: every test of close-spec-review-findings-4 passes on the current code by design, so `flow.py red ... @FILE` with only `--passing=` lines stopped at argparse (`the following arguments are required: ids`); the Lead ran the fingerprint check and the tests by hand instead, outside the workflow task's record
@@ -51,7 +59,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-174 A failing QA scenario run by ID shows what differed
 - kind: tooling
-- trigger: the change show-qa-fail-diff (wave 16 of the grooming plan of 2026-12-09)
+- trigger: the change show-qa-fail-diff (wave 17 of the grooming plan of 2026-12-09)
 - estimate: small, $3-6, 10-20 min; the runner prints, for a failed scenario, the command, the expected and actual lines and the exit status (or the path of a log holding them), with its runner tests; `qa/README.md` says what a FAIL prints; comparables B-159 and B-160 (light-lane fixes)
 - origin: qa-exact-clock, VERIFY (QA run R-64, observation 1, rough), 2026-12-09
 - why: run by ID, a failing scenario prints only the summary (`3 scenarios: 2 passed, 0 known, 1 failed`), so the QA engineer replayed it with `--explore` to see what differed; the README does not say what a FAIL prints
@@ -59,7 +67,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-176 The watch end-to-end test timed out once under a slow parallel run
 - kind: code
-- trigger: the change fix-watch-e2e-timeout (wave 16 of the grooming plan of 2026-12-09), or a second time this test fails in a gate run, whichever comes first
+- trigger: the change fix-watch-e2e-timeout (wave 17 of the grooming plan of 2026-12-09), or a second time this test fails in a gate run, whichever comes first
 - estimate: small, $3-6, 10-20 min; read the test's waits and give the stop step the same margin as the start line, or a clear wait on the process; comparables fix-kernel-test-timeouts and fix-racy-review-diff-test
 - origin: choose-what-to-start, VERIFY, 2026-12-09
 - why: in one full gate run of choose-what-to-start (pytest took 46 s against the usual 33 s), `tests/product/e2e/test_watch_e2e.py::test_watch_says_how_to_stop_and_ends_with_status_0_on_ctrl_c` failed with `subprocess.TimeoutExpired` after 20 seconds, waiting for the installed `tq watch` to end after its start line; the change touched no product code, the test passed alone (5 passed in 1.21 s) and the next full gate passed (6217 passed); a test that fails under load makes a gate fail for no code reason (RK-17)
@@ -67,7 +75,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-170 Give each spec requirement one home: the unknown-ID message, the upgrade guarantees, the closed pipe
 - kind: spec
-- trigger: the change regroup-spec-requirements (wave 17 of the grooming plan of 2026-12-09)
+- trigger: the change regroup-spec-requirements (wave 18 of the grooming plan of 2026-12-09)
 - estimate: small, $4-9, 10-20 min; B-132 goes in the same change; requirements moved with their scenarios, their Gherkin feature files and the traceability keys, no behavior change
 - origin: spec-review 2026-12-08 (`docs/reviews/spec-review/2026-12-08-all.md`), F-09, F-10 and F-11, all accepted by the user
 - why: F-09: rescheduling and task-show both define the unknown-ID refusal of `tq <ID>... --due`, so a change to one must be made twice; one requirement should own it and the other point to it. F-10: the upgrade guarantees sit in task-completion ("Tasks from before completion and removal existed stay active") and task-priority ("Existing data survives the upgrade"); task-storage is their natural home. F-11: failure-reporting does five jobs; "A closed output pipe ends quietly" belongs in program-help next to the interrupt requirement, which also shortens failure-reporting's Purpose (B-132 moves the rest)
@@ -75,7 +83,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-132 Move the pipe, time-zone and configuration-file rules out of failure-reporting
 - kind: spec
-- trigger: the change regroup-spec-requirements (wave 17 of the grooming plan of 2026-12-09), or the user asks, whichever comes first
+- trigger: the change regroup-spec-requirements (wave 18 of the grooming plan of 2026-12-09), or the user asks, whichever comes first
 - estimate: small, $4-9, 10-20 min; with B-170; three requirements moved with their scenarios, their Gherkin feature files and the traceability keys, no behavior change
 - origin: spec-review 2026-12-04 (`docs/reviews/spec-review/2026-12-04-all.md`), F-13 (minor, cohesion) deferred by the user
 - why: failure-reporting holds the closed-pipe rule, the unknown time zone and the damaged configuration file besides storage failures; move "A closed output pipe ends quietly" and "A damaged configuration file is reported in one line" to program-help and "An unknown time zone is reported" to due-expressions
@@ -83,7 +91,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-167 tdd-red-green: a short method for finding a defect's cause when it is not plain
 - kind: tooling
-- trigger: the change add-root-cause-method (wave 17 of the grooming plan of 2026-12-09)
+- trigger: the change add-root-cause-method (wave 18 of the grooming plan of 2026-12-09)
 - estimate: small, $5-10, 5-10 min; one section of a skill and a prompt audit; comparables check-skill-standard ($6.84, 14 min), offload-verify-checks ($11.33, 8 min) and tune-team-skills ($15.18, 8 min), corrected by x0.66 and x0.50; includes B-168's edit to `exploratory-testing`, which costs the same range
 - origin: research-debugging-skill, 2026-12-08
 - why: no team file gives a method for finding a defect's cause (research.md, Comparison: ideas 3, 5, 6 and 8 nowhere, and idea 2's no-fix-before-cause half); add to `tdd-red-green` a short section "When the cause is not plain", a clause each: if no reliable red can be built, stop and report; no fix before a run confirms the cause; 3 to 5 hypotheses that can be proved false, each probe tied to a prediction, one change at a time; tagged probes removed after the fix; `git bisect run` for a regression (125 skips) and halving the test set for a polluting test; after the fix, run the original reproduction again and record the confirmed cause in the commit; after 3 failed fixes, stop and report instead of a fourth (ideas from Pocock's `diagnosing-bugs` and superpowers' `systematic-debugging`, both MIT). A whole debugging skill was not proposed (research.md, rank 3): reconsider it when a retro finds a defect fix that took more than 3 attempts; merged from B-168 (exploratory-testing: shrink a repro by halves, and report how often a flaky one fails): `exploratory-testing`'s Reproduce minimally shrinks a repro by hand (research.md, Comparison, idea 4), and idea 1 is only partly there ("Run it twice"): nothing says how to report a repro that fails in only some runs; add: drop half the input or steps and keep the half that still fails, and report such a repro with how often it failed in how many runs (ideas from Zeller's delta debugging, paraphrased, and Pocock's feedback loop, MIT)
@@ -91,15 +99,47 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-178 Take the light lane's VERIFY work off the Lead
 - kind: tooling
-- trigger: the change offload-light-lane-verify (wave 17 of the grooming plan of 2026-12-09)
+- trigger: the change offload-light-lane-verify (wave 18 of the grooming plan of 2026-12-09)
 - estimate: small, $4-8, 10-20 min; the light lane's code review mutations run on VERIFY's sonnet worktree runner (offload-verify-checks, B-161) and its fix rounds go to the lane's maker in one run, written into the light-lane rule of the process skill with a prompt audit; comparables offload-verify-checks and add-root-cause-method
 - origin: retro R-11, 2026-12-09
 - why: the Lead's share in other changes has never met its 40% target; at R-11 the light-lane fixes spent most of the Lead's cost in VERIFY (write-qa-log-heading 104 calls, $4.61 of its $5.85 session; settle-guard-prompt-words 78 calls, $3.79; split-lead-share-kpi 55 calls, $3.03), and the ledger shows no mutation-runner run for them: the light lane skips VERIFY's phase file, so the Lead ran the reviewer's mutations and the fix rounds in its own context
 - added: 2026-12-09
 
+### B-180 Tidy the team-times tests
+- kind: tooling
+- trigger: the change tidy-team-times-tests (wave 19 of the grooming plan of 2026-12-09)
+- estimate: small, $4-8, 15-25 min; about 165 lines fewer
+- origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-2)
+- why: CR-C-F01 (move 25 `kind_of` rows to `test_kinds.py`, drop 43), CR-C-F02 and F03 helpers
+- added: 2026-12-09
+
+### B-181 Merge Gherkin step functions that have equal bodies
+- kind: tooling
+- trigger: the change merge-equal-steps (wave 19 of the grooming plan of 2026-12-09)
+- estimate: small, $3-6, 10-20 min; about 50 lines fewer, 47 step functions to about 20
+- origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-3)
+- why: AR-F03: Gherkin step functions with equal bodies share one function with stacked decorators, every step text kept
+- added: 2026-12-09
+
+### B-182 Tidy the records tests with one broken-sample helper
+- kind: tooling
+- trigger: the change tidy-records-tests (wave 19 of the grooming plan of 2026-12-09)
+- estimate: small, $3-6, 10-20 min; about 25 lines fewer
+- origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-4)
+- why: CR-B-F05 to F07 and AR-F04's `broken()` helper in `tests/support/samples.py`, which fails a row whose replacement did not change the sample
+- added: 2026-12-09
+
+### B-183 Tidy the due-time tests
+- kind: tooling
+- trigger: the change tidy-due-tests (wave 19 of the grooming plan of 2026-12-09)
+- estimate: small, $2-5, 10-20 min; about 25 lines and 3 to 11 cases fewer
+- origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-5)
+- why: CR-C-F04, F05, F07 and F08; CR-C-F06 and AR-F07 only with their mutations
+- added: 2026-12-09
+
 ### B-172 Add a security architect who enforces a secure development lifecycle
 - kind: tooling
-- trigger: the change add-security-architect (wave 18 of the grooming plan of 2026-12-09), at the latest before B-166 (the product's first network access and first secret) or B-142 (outside contributions through CI) is proposed, whichever comes first
+- trigger: the change add-security-architect (wave 20 of the grooming plan of 2026-12-09), at the latest before B-166 (the product's first network access and first secret) or B-142 (outside contributions through CI) is proposed, whichever comes first
 - estimate: large, $20-40, 55-110 min; a new checker agent (`security-architect`) and its skill (the standards and lists it works from, threat modeling, how it reports through findings-format), the review ritual in the process skill with its trigger, a security review record and its test, the first review of the whole project, each written evals first with skill-authoring; comparable B-156 (a new agent and a new ritual). Each review then costs its own run, to be measured at the first one
 - origin: the user, 2026-12-09
 - why: the user's words: a security architect "whose responsibility would be to regularly review the state of security and privacy on the project, find the vulnerabilities and advise on their fixes, work with different security and privacy standards and best practices as well as well known lists of vulnerabilities, perform exercises to find potential security glitches in the code, data, agent's rituals and definitions, etc. the primary intent is to enforce secure SDLC and harden the product in the process of development and delivery". Today security is one line of the code reviewer's checklist (`review-checklist`), and no one reviews the data (the real database, file permissions, what the records and the public repository expose) or the team itself (agent definitions, hooks, skills, prompts that read untrusted text). Open at PROPOSE: which standards and lists it works from (for example OWASP ASVS and Top 10, the OWASP Top 10 for LLM applications, CWE Top 25, NIST SSDF, a privacy method such as LINDDUN); the cadence (every N archives, before a change that adds a network, secret or dependency, or both) and how it relates to the retro and to B-156's performance review; what an exercise is (a threat model, an abuse-case session, a red-team pass on the agents' prompts and hooks) and what it may run safely (never the real database); whether it may block a change at G2 or only advises; its tier; whether a dependency or secret scanner joins the gates
@@ -191,46 +231,6 @@ items: which change each one goes to, in what order, and which are parked.
 - estimate: small, $3-6, 15-30 min; an AST check over the tests with a frozen allow-list of the parametrizations that lack an explicit id (AR-F05), with its own tests
 - origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-8)
 - why: `strict_parametrization_ids` (B-179) catches a duplicate or a missing id at collection, but not a row whose id is a poor name; a fitness test keeps the ids readable
-- added: 2026-12-09
-
-### B-179 Assert the whole guard decision in the guard tests and add the data-driven test rule
-- kind: tooling
-- trigger: next in the plan (recommended first: it holds the major finding); the change tidy-guard-tests, placed under Not yet placed at CLOSE of review-test-parametrization, 2026-12-09
-- estimate: small, $5-11, 15-35 min; about 95 lines and 35 cases fewer
-- origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-1 and P-7)
-- why: P-1: assert the whole guard Decision through an `assert_denied(mode, command)` helper (fixes CR-A-F01, major: a wrong-lane reason passes every test; mutation `scripts/claude_guard.py:85` survived 3,830 tests), repair or drop the 12 rows denied for the wrong reason (CR-A-F02), CR-A-F03, F07-F10; P-1b and P-1c declined. With it, P-7: a "Data-driven tests" bullet in `.claude/rules/testing.md` from the appendix's two rule texts, with the narrow ids reading the user accepted at G2 (a row of one short string or number needs no explicit id; every other row carries one), and `strict_parametrization_ids = true` in pytest's options
-- added: 2026-12-09
-
-### B-180 Tidy the team-times tests
-- kind: tooling
-- trigger: the change tidy-team-times-tests, placed at the next grooming
-- estimate: small, $4-8, 15-25 min; about 165 lines fewer
-- origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-2)
-- why: CR-C-F01 (move 25 `kind_of` rows to `test_kinds.py`, drop 43), CR-C-F02 and F03 helpers
-- added: 2026-12-09
-
-### B-181 Merge Gherkin step functions that have equal bodies
-- kind: tooling
-- trigger: the change merge-equal-steps, placed at the next grooming
-- estimate: small, $3-6, 10-20 min; about 50 lines fewer, 47 step functions to about 20
-- origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-3)
-- why: AR-F03: Gherkin step functions with equal bodies share one function with stacked decorators, every step text kept
-- added: 2026-12-09
-
-### B-182 Tidy the records tests with one broken-sample helper
-- kind: tooling
-- trigger: the change tidy-records-tests, placed at the next grooming
-- estimate: small, $3-6, 10-20 min; about 25 lines fewer
-- origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-4)
-- why: CR-B-F05 to F07 and AR-F04's `broken()` helper in `tests/support/samples.py`, which fails a row whose replacement did not change the sample
-- added: 2026-12-09
-
-### B-183 Tidy the due-time tests
-- kind: tooling
-- trigger: the change tidy-due-tests, placed at the next grooming
-- estimate: small, $2-5, 10-20 min; about 25 lines and 3 to 11 cases fewer
-- origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-5)
-- why: CR-C-F04, F05, F07 and F08; CR-C-F06 and AR-F07 only with their mutations
 - added: 2026-12-09
 
 ## Done
