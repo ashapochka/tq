@@ -822,3 +822,165 @@ not stopped when its run reported); 8 agent runs have no work record (the `work`
 
 **To the grooming:** B-159 (its trigger, the next retro, fired); B-160 and B-161 (this
 retro's); the B-129 question.
+
+## R-11 2026-12-09 | changes: calibrate-estimates, offload-verify-checks, tune-team-skills, research-debugging-skill, close-spec-review-findings-4, improve-user-interviews, qa-exact-clock, choose-what-to-start | rows: 158
+
+Eight archived changes since R-10, plus the light-lane fixes split-lead-share-kpi,
+settle-guard-prompt-words and write-qa-log-heading (commits fcd9210, e2f708a, 396b674).
+The ledger rows are 158: the 146 agent runs and 12 Lead sessions of `report --since
+2026-12-08`. That window also holds R-10's own part (split-change-lifecycle 23 runs,
+check-skill-standard 12, the 12-08 adhoc runs before 15:45Z, and the Lead sessions
+f22a0ba8, a8e011d7 and 766e85d7), which R-10 covered. Costs are list-price equivalents.
+
+| Agent | Model | Effort | Runs | Tokens | Cost | Per run |
+|---|---|---|---|---|---|---|
+| claude-code-guide | haiku | medium | 1 | 96,770 | 0.01 | 0.01 |
+| code-reviewer | opus | high | 15 | 9,389,446 | 10.36 | 0.69 |
+| devops-engineer | sonnet | medium | 10 | 6,205,038 | 2.36 | 0.24 |
+| drafter | sonnet | medium | 33 | 14,585,638 | 8.18 | 0.25 |
+| general-purpose | sonnet | medium | 19 | 4,629,852 | 3.55 | 0.19 |
+| lead | opus | high | 12 | 276,188,598 | 103.42 | 8.62 |
+| prompt-auditor | opus | high | 20 | 9,021,050 | 11.19 | 0.56 |
+| qa-engineer | haiku | high | 10 | 7,698,423 | 0.46 | 0.05 |
+| solution-architect | opus | medium | 2 | 1,028,924 | 1.70 | 0.85 |
+| spec-reviewer | opus | medium | 2 | 858,608 | 1.70 | 0.85 |
+| stack-evaluator | opus | high | 1 | 829,186 | 0.84 | 0.84 |
+| test-engineer | sonnet | low | 32 | 11,608,881 | 6.26 | 0.20 |
+| ux-reviewer | opus | medium | 1 | 183,184 | 0.30 | 0.30 |
+
+Total 150.33 over 158 runs.
+
+KPIs, as the notebook shows them (newest window 59-66: 3 met, 4 not met, 1 without data):
+
+| KPI | Target | 1-2 | 3-10 | 11-18 | 19-26 | 27-34 | 35-42 | 43-50 | 51-58 | 59-66 (newest) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Turnaround | ≥ 80% | - | 100% ✓ | **75% ✗** | **75% ✗** | **75% ✗** | 100% ✓ | 100% ✓ | 100% ✓ | **75% ✗** |
+| Cost per change | ≥ 90% | - | 100% ✓ | **75% ✗** | 100% ✓ | 100% ✓ | 100% ✓ | 100% ✓ | **88% ✗** | **38% ✗** |
+| Escaped defects | 0 defects | - | - | - | - | - | - | - | - | - |
+| QA pack time | ≤ 150 s | - | - | 29 s ✓ | 120 s ✓ | **543 s ✗** | **174 s ✗** | 106 s ✓ | 101 s ✓ | 98 s ✓ |
+| QA engineer time | ≤ 20 min | 4.6 min ✓ | 3.0 min ✓ | 11.9 min ✓ | **23.8 min ✗** | **109.2 min ✗** | 3.6 min ✓ | 3.5 min ✓ | 17.7 min ✓ | 4.5 min ✓ |
+| Lead's share of cost in team changes | ≤ 70% | 60% ✓ | 63% ✓ | 69% ✓ | 60% ✓ | **91% ✗** | 65% ✓ | 61% ✓ | 62% ✓ | **83% ✗** |
+| Lead's share of cost in other changes | ≤ 40% | **76% ✗** | **62% ✗** | **56% ✗** | **63% ✗** | **65% ✗** | **64% ✗** | **54% ✗** | **58% ✗** | **61% ✗** |
+| Time-box overruns | ≤ 10% | 0% ✓ | 0% ✓ | 7% ✓ | 3% ✓ | 2% ✓ | 0% ✓ | 0% ✓ | 0% ✓ | 1% ✓ |
+
+**Cost per change, 38%, and the Lead's share in team changes, 83% (not met), read against
+the reports (RK-31):** mostly a measurement artifact. Wave 12's four changes ran back to
+back in one Lead session (f5ebfe23, $18.09), and each change's actual took the whole
+session's Lead cost: offload-verify-checks $11.33, tune-team-skills $15.18,
+research-debugging-skill $18.09, with Lead shares of 87%, 92% and 90%. Their agents cost
+$8.18 in all; with the one session, about $26 against the four's $19-40. Real overruns:
+qa-exact-clock $11.12 against $6-9 and choose-what-to-start $11.68 against $4-8 (its
+acceptance says $9.81; the estimates row was set after its closing drafter run). A picked
+run (L-73) also runs its changes in one session, so the artifact will grow. Fix placed:
+**B-177**.
+
+**The Lead's share in other changes, 61% (not met in any window):** by phase (`measures`),
+the light-lane fixes spend most of the Lead's cost in VERIFY: write-qa-log-heading 104 calls
+and $4.61 of $5.85, settle-guard-prompt-words 78 calls and $3.79, split-lead-share-kpi 55
+calls and $3.03. The light lane does not use VERIFY's offloaded mutation runner (the ledger
+shows no general-purpose run for them), so the Lead runs the reviewer's mutations and the
+fix rounds in its own context. qa-exact-clock 65%, close-spec-review-findings-4 61%. Fix
+placed: **B-178**.
+
+**Turnaround, 75% (not met):** qa-exact-clock 28 min against 10-20 and choose-what-to-start
+about 25 min against 10-20; the time ratio of the newest window is 0.91, inside the band: no
+fix.
+
+**Bias** (`bias`):
+
+| Changes | Cost below | Cost inside | Cost above | Cost ratio | Time below | Time inside | Time above | Time ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1-2 | 0 | 0 | 0 | - | 0 | 0 | 0 | - |
+| 3-10 | 0 | 1 | 0 | 0.97 | 1 | 0 | 0 | 0.31 |
+| 11-18 | 2 | 4 | 2 | 0.80 | 5 | 1 | 2 | 0.52 |
+| 19-26 | 6 | 2 | 0 | 0.61 | 1 | 5 | 2 | 0.83 |
+| 27-34 | 4 | 4 | 0 | 0.69 | 0 | 6 | 2 | 1.08 |
+| 35-42 | 4 | 4 | 0 | 0.72 | 5 | 3 | 0 | 0.60 |
+| 43-50 | 4 | 4 | 0 | 0.66 | 7 | 1 | 0 | 0.50 |
+| 51-58 | 5 | 2 | 1 | 0.62 | 7 | 1 | 0 | 0.31 |
+| 59-66 | 1 | 2 | 5 | 1.55 | 2 | 4 | 2 | 0.91 |
+
+Cost correction: none (the two newest windows' ratios, 0.62 and 1.55, are not both below
+0.80 or both above 1.25).
+Time correction: none (the two newest windows' ratios, 0.31 and 0.91, are not both below
+0.80 or both above 1.25).
+
+The `Correction` line stays cost x0.66, time x0.50: `bias` printed none for both, and the
+newest window still holds calibrate-estimates, the change that set it. The cost ratio of
+1.55 is inflated by the shared-session artifact above.
+
+**Escapes: none.** No defect was logged in the window (qa/DEFECTS.md ends at D-13). Possible
+escapes judged: the QA engineer's run-log heading broke the check a fourth time (R-62,
+close-spec-review-findings-4), minor, caught by the gate, and B-160 has since made the
+heading the runner's job; the design's year in qa-exact-clock's D7 and the privacy wording
+in improve-user-interviews were found by the devops engineer and the prompt auditor in the
+designed checks, and the backlog no longer names the condition; choose-what-to-start's
+majors were in the Lead's own fixes, found by the prompt auditor as designed; the watch
+end-to-end flake (B-176) is a test that fails under load, not a defect in the window's work.
+
+**Outliers (B-124):**
+- The prompt auditor's 10.7 min in choose-what-to-start (round-2 rerun, 27 tool calls over 9
+  files; the window's one overrun): no fix.
+- The drafter's 5.0 min (close-spec-review-findings-4), the devops engineer's 4.8 min
+  (calibrate-estimates), the QA engineer's 4.5 min (close-spec-review-findings-4) and the
+  stack evaluator's 4.1 min (research-debugging-skill), all inside their boxes: no fix.
+- The tests' largest, the notebook timeout test at 11.4 s (accepted under L-66), and the two
+  lock-wait end-to-end tests at 5.2 s and 4.1 s (real lock timeouts, B-118 shortened them):
+  no fix.
+- The QA scenarios' largest, QA-127 at 75.5 s and QA-153 at 65.3 s, the real-clock slow set
+  (ADR-28), and QA-135 at 15.3 s (lock waits): no fix.
+- Fixes placed: B-177 and B-178.
+
+**Suite times:** one serial run: 107.9 s over 6,217 tests (unit 63.3 s, end-to-end 17.1 s,
+behavior 4.0 s), against R-10's 100.5 s over 5,952 (62.6, 16.2, 3.1); the QA scenarios alone
+267.8 s over 230, against 249.4 s over 220.
+
+**Kernel tests' sum: 21.7 s** (8 files), against 27.1 s at R-10: -5.4 s, not escalated.
+
+**Time boxes (L-40).** One overrun of about 103 runs: the prompt auditor's 10.72 min against
+10 in choose-what-to-start (cause above; a minor process finding). Medians and longest runs,
+in minutes: test engineer 0.51 (4.05), drafter 0.55 (5.05), code reviewer 1.95 (3.40),
+devops engineer 1.72 (4.84), prompt auditor 1.76 (10.72), QA engineer 0.79 (4.54),
+general-purpose 0.41 (0.98), solution architect 3.11 (3.11). The boxes stay at 10 minutes and
+`other` at 20, for R-08's reason.
+
+**Tier changes: none.** The code reviewer, the prompt auditor and the solution architect had
+accepted majors. The spec reviewer and the UX reviewer ran in one change each (too little
+evidence). The QA engineer's own run-log heading slipped once more, so "nothing escaped"
+does not hold; it stays on haiku / high. The makers' disputes are the designed checks
+(L-07); the drafter, the stack evaluator and the mutation runs have no findings.
+
+**Skill sizes (step 5):** change-lifecycle's core grew from 172 to 204 lines (Asking the user
+and the start choice), its phase files from 587 to 706; effort-estimation 88 to 101;
+team-retro 95 to 112; team-adoption 217 to 219; unchanged: skill-authoring 149, prompt-audit
+69. First counted now: mutation-spot-check 46, architecture-decisions 50,
+architecture-design 44, architecture-evaluation 70, architecture-views 50,
+build-and-environment 60, cli-ux-heuristics 45, diff-first-reading 38, docs-sync 26,
+exploratory-testing 63, findings-format 61, review-checklist 53, risk-assessment 64,
+spec-writing 48, tdd-red-green 50, work-record 36. The Lead's cost per session fell from
+$10.99 to $8.62, so no split. `skill-doctor`: asked in the grooming's plan brief; its report,
+or `skill-doctor: not run`, is added here with the answer. No skill is proposed for deletion:
+no earlier entry records a report.
+
+**Lessons.** Due at R-11, each measured:
+- L-70: applied; the four changes cost about $26 against $19-40, took 54 min against 90-180,
+  had 9 questions decided alone, and the user reversed none.
+- L-72: applied; write-qa-log-heading was pushed unasked and not denied.
+- L-73: applied; the one bare start got the list; no run picked yet, measured again at R-12.
+No new lesson.
+
+**B-163 (mutation runs, parked until R-11):** 4 runs on the sonnet general-purpose runner,
+$0.67 in all, 0.35 to 0.98 min, 20 of 20 mutations caught, none survived; to the grooming
+with the recommendation to close it with no new agent and no model change.
+
+**B-129 (ADR-35 rule 4 a):** the Lead's share in other changes is above 40%, but BUILD runs
+about 7 Lead calls per maker task group in close-spec-review-findings-4 (21 over 3 groups)
+and 22 in qa-exact-clock (67 over 3), above rule 4 a's 6: the comeback condition does not
+hold; it stays parked.
+
+**Process findings:** 7 stale timers over 12 sessions (R-10: 20); 4 agent runs without a work
+record; 1 silent stretch of 8.7 min (70ef5c2f); this retro's first drafter report did not
+arrive (its hand-back pointed to a message that was not sent) and was sent again on request.
+
+**To the grooming:** B-163 (its trigger fired), B-176, B-177 and B-178 under "Not yet
+placed"; the `/skill-doctor` request.
