@@ -32,7 +32,7 @@ command's standard input is a terminal), ``@db tasks N`` and ``@db damaged``, ``
 (no search permission on the data directory), ``@data-link-to-mnt`` (the data directory is
 a link to a missing path under /mnt) and ``@fake-powershell [fail]`` (a fake powershell.exe
 first on PATH; a ``~`` line needs it before it). ``@advance N`` moves the fake clock N seconds
-ahead for the later commands.
+ahead for the later commands; ``@clock YYYY-MM-DD HH:MM[:SS]`` pins it to that time.
 A line ``[exit any]`` accepts any exit status. An empty standard-error line is ``!``,
 ``! `` or ``! <BLANK>``. In a command, ``<RANGE:1-5>`` stands for ``1 2 3 4 5`` and
 ``<DIGITS:n>`` for a number of n digits.
@@ -120,7 +120,7 @@ def _command(line: str, where: str, pending: Pending) -> Command:
     command.signal, command.signal_after = pending.signal, pending.signal_after
     command.env = dict(pending.env)
     command.tty = pending.tty
-    command.clock_offset = pending.clock_offset
+    command.clock_offset, command.clock_at = pending.clock_offset, pending.clock_at
     if command.tty and (command.parallel or command.stdout_closed):
         raise ScenarioError(
             f"{where}: @tty cannot apply to a command run with @parallel or @stdout-closed"

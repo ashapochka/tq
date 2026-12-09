@@ -42,7 +42,7 @@ your real tasks are never touched.
 @data-link-to-mnt              the data location is a symbolic link to a path under /mnt (not with @db, @readonly or @noenter)
 @noenter                       the data folder has no search permission
 @fake-powershell               a fake powershell.exe first on PATH that succeeds (`@fake-powershell fail`: fails)
-@env TZ=Asia/Tokyo             an environment variable (not PATH, HOME, XDG_*, UV_*, PYTHON*)
+@env TZ=Asia/Tokyo             an environment variable (not PATH, HOME, XDG_*, UV_*, PYTHON*, QA_*)
 @known D-03                    expected to fail until that defect is fixed
 @stdin buy milk                input for the next command (escapes below)
 @parallel 4                    run the next 4 commands at the same time (only exit status is checked)
@@ -52,6 +52,7 @@ your real tasks are never touched.
 @signal INT 0.5                send the next command INT (or TERM, HUP, KILL) 0.5 seconds after it starts
 @tty                           the next command's standard input is a terminal; @stdin text is typed into it
 @advance 62                    move the clock 62 seconds ahead for every later command (whole seconds)
+@clock 2026-11-24 09:00        set the clock to that time for every later command (the @env TZ in force, else UTC; HH:MM or HH:MM:SS)
 $ tq add buy milk              a command: it must be tq, and it runs without a shell
 added #1  buy milk             expected standard output, one line each
 ! tq: some error               expected standard error ("!" and a space)
@@ -82,16 +83,28 @@ What the directives mean in detail:
   command with no `~` line expects no notification. A `~` line cannot follow a command run
   with `@parallel`: a group's notifications are dropped, not checked.
 - `@advance N` (whole seconds, above 0): the runner's own install of `tq` reads a clock that
-  many seconds ahead from the next command on; several add up, and the clock never goes
-  back. `@db` setup runs on the real time. Only the wall clock moves: `@lock`, `@signal` and
+  many seconds ahead from the next command on; several add up, and `@advance` never moves
+  the clock back. `@db` setup runs on the real time. Only the wall clock moves: `@lock`, `@signal` and
   `tq`'s busy timeout still take real seconds (ADR-28). With `--tq` no clock is installed.
+- `@clock YYYY-MM-DD HH:MM` (or `HH:MM:SS`): the runner's own install of `tq` reads exactly
+  that time from the next command on (ADR-43). The time is read in the `@env TZ` in force at
+  that line, else UTC, so `tq` shows the time written; a later `@env TZ` changes how it is
+  shown, not the moment. Each command after it starts at that moment, and the clock then runs
+  at the real rate inside the command; real time between commands does not count, so only
+  `@advance` moves the clock on (it adds to the pinned time). A later `@clock` sets the clock
+  outright, back as well as forward. A date or time that does not exist, a moment before
+  1970-01-01 00:00 UTC, an unknown zone, and a time a daylight-saving change skips or repeats
+  are refused before anything runs. `@db`
+  setup still runs on the real time: make tasks dated against the pinned time with commands
+  after the `@clock`. A slow scenario may not use `@clock` either. With `--tq` no clock is
+  installed.
 - The slow set: a scenario tagged with an area listed under `slow` in `areas.json` (today
   `real-clock`) waits on the real clock, because its point is the real clock (QA-127, the
   watch loop; QA-153, overdue marking). It runs with `--all`, `--slow`, by ID, or when a
   changed source file selects its area (never a spec alone); `--since` and `--pack` say when
-  they leave it out. A slow scenario may not use `@advance`, and a scenario outside it may not
-  hold `@lock` above 10 seconds: use `@advance` to let time pass. The runner refuses both
-  before it runs anything.
+  they leave it out. A slow scenario may not use `@advance` or `@clock`, and a scenario
+  outside it may not hold `@lock` above 10 seconds: use `@advance` to let time pass. The
+  runner refuses both before it runs anything.
 - `@env`: a line before the first command applies to every command (and to the `@db` kinds
   that run `tq`: `new`, `tasks N` and `damaged`). A line after a command applies from the
   next command on, and a later line for the same name replaces the earlier one from there.

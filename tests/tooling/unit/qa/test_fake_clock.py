@@ -10,16 +10,21 @@ import subprocess
 import sys
 from datetime import UTC, datetime, timedelta, tzinfo
 from pathlib import Path
+from types import SimpleNamespace
+from zoneinfo import ZoneInfo
 
 import pytest
 
-from qa_lib.clock_shim import OFFSET_VARIABLE, apply, shifted_datetime
+from qa_lib import clock_shim
+from qa_lib.clock_directive import read_clock
+from qa_lib.clock_shim import AT_VARIABLE, OFFSET_VARIABLE, apply, pinned_datetime, shifted_datetime
 from qa_lib.explore import explore
 from qa_lib.files import install_clock_shim, install_tq
 from qa_lib.locations import SandboxError
 from qa_lib.model import ScenarioError
 from qa_lib.sandbox import build_env
 from qa_lib.selection import Areas
+from qa_lib.transcript import parse_scenarios
 from support.qa_checks import unmapped_clock_readers
 from support.qa_fakes import fake_command, run_one, scenario
 
@@ -224,8 +229,13 @@ import os, sys
 with open("LOGPATH", "a") as log:
     offset = os.environ.get("QA_CLOCK_OFFSET_SECONDS", "unset")
     log.write(" ".join(sys.argv[1:]) + " " + offset + "\\n")
+at = os.environ.get("QA_CLOCK_AT_SECONDS", "unset")
+with open("LOGPATH.at", "a") as log:
+    log.write(" ".join(sys.argv[1:]) + " " + at + "\\n")
 if sys.argv[1:] == ["clock"]:
     print(os.environ.get("QA_CLOCK_OFFSET_SECONDS", "unset"))
+if sys.argv[1:] == ["at"]:
+    print(at)
 """
 
 
@@ -337,3 +347,409 @@ def test_a_file_without_a_clock_read_needs_no_slow_area() -> None:
 def test_without_any_slow_area_every_clock_read_is_unmapped() -> None:
     areas = Areas({"src/tq/cli/**": ["real-clock"]}, {}, [], {})
     assert unmapped_clock_readers({"src/tq/cli/x.py": SAMPLE_READ}, areas) == ["src/tq/cli/x.py"]
+
+
+# --- the pinned clock (ADR-43, qa-exact-clock) ------------------------------------------------
+
+
+def unix(year: int, month: int, day: int, hour: int = 0, minute: int = 0, second: int = 0) -> int:
+    """The Unix seconds of a UTC moment."""
+    return int(datetime(year, month, day, hour, minute, second, tzinfo=UTC).timestamp())
+
+
+NINE_AM_UTC = unix(2026, 11, 24, 9, 0)  # 2026-11-24 09:00:00 UTC
+GOOD = "@clock 2026-11-24 09:00\n$ tq a\n"
+
+
+def clock_ats(text: str) -> list[int | None]:
+    return [command.clock_at for command in scenario(text).commands]
+
+
+# --- read_clock -------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("value", "zone", "expected"),
+    [
+        ("2026-11-24 09:00", None, NINE_AM_UTC),
+        ("2026-11-24 09:00:30", None, NINE_AM_UTC + 30),
+        ("2026-11-24 09:00", "", NINE_AM_UTC),
+        ("2026-11-24 09:00", "UTC", NINE_AM_UTC),
+        ("2026-11-24 09:00", "Asia/Tokyo", NINE_AM_UTC - 9 * 3600),
+        ("2026-03-29 03:30", "Europe/Berlin", unix(2026, 3, 29, 1, 30)),
+        ("2026-10-24 23:30", "Europe/Berlin", unix(2026, 10, 24, 21, 30)),
+        ("1999-12-31 23:59:59", None, unix(1999, 12, 31, 23, 59, 59)),
+    ],
+)
+def test_read_clock_gives_unix_seconds_of_the_time_in_the_zone(
+    value: str, zone: str | None, expected: int
+) -> None:
+    assert read_clock(value, zone) == expected
+
+
+@pytest.mark.parametrize(
+    ("value", "zone"),
+    [
+        ("2026-13-01 09:00", None),
+        ("2026-02-30 09:00", None),
+        ("2026-11-24 24:00", None),
+        ("2026-11-24 09:60", None),
+        ("2026-11-24 9:00", None),
+        ("2026-11-24T09:00", None),
+        ("2026-11-2409:00", None),
+        ("2026-11-24 09:00:00:00", None),
+        ("2026-11-24", None),
+        ("09:00", None),
+        ("", None),
+        ("2026-11-24 09:00", "Nowhere/Land"),
+        ("2026-11-24 09:00", "EST5EDT4,M3.2.0,M11.1.0"),
+        ("2026-03-29 02:30", "Europe/Berlin"),
+        ("2026-10-25 02:30", "Europe/Berlin"),
+        ("1969-12-31 23:59:59", None),
+        ("1970-01-01 08:59", "Asia/Tokyo"),
+    ],
+)
+def test_read_clock_gives_none_for_a_bad_value_zone_gap_or_fold(
+    value: str, zone: str | None
+) -> None:
+    """A bad value, an unreadable zone, a gap or a fold is None (ADR-43, D1)."""
+    assert read_clock(value, zone) is None
+
+
+# --- @clock -----------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("$ tq a\n@clock 2026-11-24 09:00\n$ tq b\n$ tq c\n", [None, NINE_AM_UTC, NINE_AM_UTC]),
+        ("$ tq a\n@clock 2026-11-24 09:00:30\n$ tq b\n", [None, NINE_AM_UTC + 30]),
+        ("@clock 2026-11-24 09:00\n$ tq a\n", [NINE_AM_UTC]),
+    ],
+)
+def test_clock_sets_the_instant_of_every_later_command(
+    text: str, expected: list[int | None]
+) -> None:
+    assert clock_ats(text) == expected
+
+
+def test_clock_reads_the_time_in_the_zone_set_before_it() -> None:
+    assert clock_ats("@env TZ=Asia/Tokyo\n" + GOOD) == [NINE_AM_UTC - 9 * 3600]
+
+
+def test_clock_reads_the_zone_in_force_at_its_line_even_after_the_first_command() -> None:
+    text = "$ tq a\n@env TZ=Asia/Tokyo\n@clock 2026-11-24 09:00\n$ tq b\n"
+    assert clock_ats(text) == [None, NINE_AM_UTC - 9 * 3600]
+
+
+def test_a_zone_set_after_the_clock_does_not_move_the_instant() -> None:
+    text = "@clock 2026-11-24 09:00\n$ tq a\n@env TZ=Asia/Tokyo\n$ tq b\n"
+    assert clock_ats(text) == [NINE_AM_UTC, NINE_AM_UTC]
+
+
+def test_clock_without_a_zone_or_with_an_empty_one_reads_utc() -> None:
+    assert clock_ats(GOOD) == [NINE_AM_UTC]
+    assert clock_ats("@env TZ=\n" + GOOD) == [NINE_AM_UTC]
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "2026-13-01 09:00",
+        "2026-11-24 24:00",
+        "2026-11-24 9:00",
+        "2026-11-24T09:00",
+        "2026-11-2409:00",
+        "2026-11-24 09:00:00:00",
+        "2026-11-24",
+    ],
+)
+def test_clock_refuses_a_bad_date_or_time(value: str) -> None:
+    """A bad date or time format is refused; the good-value twin is
+    test_clock_sets_the_instant_of_every_later_command, above."""
+    with pytest.raises(ScenarioError, match=r"t\.md:2: unknown directive or bad value"):
+        scenario(f"@clock {value}\n$ tq a\n")
+
+
+@pytest.mark.parametrize("zone", ["Nowhere/Land", "EST5EDT4,M3.2.0,M11.1.0"])
+def test_clock_refuses_a_zone_zoneinfo_cannot_read(zone: str) -> None:
+    """A zone zoneinfo cannot read is refused; the good-value twin is
+    test_clock_reads_the_time_in_the_zone_set_before_it, above."""
+    with pytest.raises(ScenarioError, match=r"t\.md:3: unknown directive or bad value"):
+        scenario(f"@env TZ={zone}\n@clock 2026-11-24 09:00\n$ tq a\n")
+
+
+@pytest.mark.parametrize("value", ["2026-03-29 02:30", "2026-10-25 02:30"])
+def test_clock_refuses_a_time_in_a_daylight_saving_gap_or_fold(value: str) -> None:
+    """A time in a daylight saving gap or fold is refused; the good-value twin is
+    test_clock_accepts_a_time_beside_a_gap_and_a_fold, below."""
+    with pytest.raises(ScenarioError, match=r"t\.md:3: unknown directive or bad value"):
+        scenario(f"@env TZ=Europe/Berlin\n@clock {value}\n$ tq a\n")
+
+
+def test_clock_accepts_a_time_beside_a_gap_and_a_fold() -> None:
+    """The good-value twin of the refusals: Berlin, just outside the gap and the fold."""
+    zone = "@env TZ=Europe/Berlin\n"
+    assert clock_ats(zone + "@clock 2026-03-29 03:30\n$ tq a\n") == [unix(2026, 3, 29, 1, 30)]
+    assert clock_ats(zone + "@clock 2026-10-24 23:30\n$ tq a\n") == [unix(2026, 10, 24, 21, 30)]
+
+
+def test_a_later_clock_earlier_than_the_first_sets_the_clock_back() -> None:
+    text = "@clock 2026-11-24 09:00\n$ tq a\n@clock 2026-11-23 09:00\n$ tq b\n"
+    first, second = clock_ats(text)
+    assert first == NINE_AM_UTC
+    assert second == NINE_AM_UTC - 86400
+
+
+def test_advance_after_a_clock_counts_from_the_clock_and_a_clock_resets_the_advance() -> None:
+    parsed = scenario(
+        "@advance 100\n$ tq a\n@clock 2026-11-24 09:00\n$ tq b\n@advance 60\n$ tq c\n"
+        "@clock 2026-11-24 10:00\n$ tq d\n"
+    )
+    assert [command.clock_offset for command in parsed.commands] == [100, 0, 60, 0]
+    assert [command.clock_at for command in parsed.commands] == [
+        None,
+        NINE_AM_UTC,
+        NINE_AM_UTC,
+        NINE_AM_UTC + 3600,
+    ]
+
+
+def test_a_new_heading_resets_the_clock() -> None:
+    text = "## QA-001 A [x]\n@clock 2026-11-24 09:00\n$ tq a\n## QA-002 B [x]\n$ tq b\n"
+    first, second = parse_scenarios(text, "t.md")
+    assert [c.clock_at for c in first.commands] == [NINE_AM_UTC]
+    assert [c.clock_at for c in second.commands] == [None]
+
+
+# --- pinned_datetime --------------------------------------------------------------------------
+
+
+class Ticker:
+    """A fake ``time.monotonic`` that gives the next value on each call."""
+
+    def __init__(self, *values: float) -> None:
+        self.values = list(values)
+
+    def monotonic(self) -> float:
+        return self.values.pop(0)
+
+
+def fake_time(monkeypatch: pytest.MonkeyPatch, *values: float) -> None:
+    monkeypatch.setattr(clock_shim, "time", SimpleNamespace(monotonic=Ticker(*values).monotonic))
+
+
+def test_the_variable_of_the_pinned_instant_is_named_in_the_design() -> None:
+    assert AT_VARIABLE == "QA_CLOCK_AT_SECONDS"
+
+
+def test_the_first_reading_of_a_pinned_clock_is_exactly_the_instant(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake_time(monkeypatch, 500.0)
+    pinned = pinned_datetime(FixedClock, NINE_AM_UTC)
+    assert pinned.now(UTC) == datetime(2026, 11, 24, 9, 0, 0, tzinfo=UTC)
+
+
+def test_a_later_reading_adds_the_real_time_since_the_first(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake_time(monkeypatch, 500.0, 507.0, 600.0)
+    pinned = pinned_datetime(FixedClock, NINE_AM_UTC)
+    assert pinned.now(UTC) == datetime(2026, 11, 24, 9, 0, 0, tzinfo=UTC)
+    assert pinned.now(UTC) == datetime(2026, 11, 24, 9, 0, 7, tzinfo=UTC)
+    assert pinned.now(UTC) == datetime(2026, 11, 24, 9, 1, 40, tzinfo=UTC)
+
+
+def test_a_pinned_reading_honours_the_zone_given_to_now(monkeypatch: pytest.MonkeyPatch) -> None:
+    fake_time(monkeypatch, 1.0)
+    tokyo = ZoneInfo("Asia/Tokyo")
+    reading = pinned_datetime(FixedClock, NINE_AM_UTC).now(tokyo)
+    assert reading.tzinfo is tokyo
+    assert (reading.year, reading.hour) == (2026, 18)
+
+
+def test_a_pinned_clock_can_be_in_the_past(monkeypatch: pytest.MonkeyPatch) -> None:
+    fake_time(monkeypatch, 1.0)
+    assert pinned_datetime(FixedClock, 0).now(UTC) == datetime(1970, 1, 1, tzinfo=UTC)
+
+
+def test_a_pinned_datetime_leaves_the_base_class_alone(monkeypatch: pytest.MonkeyPatch) -> None:
+    fake_time(monkeypatch, 1.0)
+    pinned = pinned_datetime(FixedClock, NINE_AM_UTC)
+    pinned.now(UTC)
+    assert issubclass(pinned, FixedClock)
+    assert FixedClock.now(UTC) == datetime(2026, 1, 1, 12, 0, 0, tzinfo=UTC)
+    assert pinned(2026, 3, 4, 5, 6, 7) == datetime(2026, 3, 4, 5, 6, 7)
+
+
+# --- apply with the pinned instant ------------------------------------------------------------
+
+
+def pinned_python(code: str, folder: Path, at: str) -> subprocess.CompletedProcess[str]:
+    """Run ``code`` in a new interpreter that finds the shim in ``folder`` with the instant set."""
+    env = {**os.environ, "PYTHONPATH": str(folder), AT_VARIABLE: at}
+    env.pop(OFFSET_VARIABLE, None)
+    return subprocess.run(
+        [sys.executable, "-c", code], env=env, capture_output=True, text=True, check=False
+    )
+
+
+PINNED_PROBE = """\
+import datetime, os, time
+import qa_clock_shim
+qa_clock_shim.apply(os.environ)
+first = datetime.datetime.now(datetime.UTC)
+time.sleep(0.3)
+second = datetime.datetime.now(datetime.UTC)
+print(int(first.timestamp()), first.microsecond, (second - first).total_seconds())
+"""
+
+
+def test_a_process_with_the_instant_set_reads_exactly_it_first_and_then_runs_on(
+    tmp_path: Path,
+) -> None:
+    done = pinned_python(PINNED_PROBE, shim_in(tmp_path / "site"), str(NINE_AM_UTC))
+    assert done.returncode == 0, done.stderr
+    seconds, micro, gap = done.stdout.split()
+    assert (int(seconds), int(micro)) == (NINE_AM_UTC, 0)
+    assert 0.3 <= float(gap) < 60
+
+
+@pytest.mark.parametrize("value", [None, ""])
+def test_apply_in_process_does_nothing_without_an_instant(value: str | None) -> None:
+    import datetime
+
+    before = datetime.datetime
+    apply({} if value is None else {AT_VARIABLE: value})
+    assert datetime.datetime is before
+
+
+@pytest.mark.parametrize("value", ["abc", "-5", "1.5", "1e3", "62s", "٦٢"])
+def test_apply_refuses_an_instant_that_is_not_a_whole_number_of_at_least_zero(value: str) -> None:
+    import datetime
+
+    before = datetime.datetime
+    message = f"QA_CLOCK_AT_SECONDS must be a whole number of at least 0, not '{value}'"
+    with pytest.raises(ValueError, match=message):
+        apply({AT_VARIABLE: value})
+    assert datetime.datetime is before
+
+
+@pytest.mark.parametrize("offset", ["62", "1"])
+def test_apply_refuses_both_variables_set_at_once(offset: str) -> None:
+    import datetime
+
+    before = datetime.datetime
+    message = "QA_CLOCK_AT_SECONDS and QA_CLOCK_OFFSET_SECONDS cannot both be set"
+    with pytest.raises(ValueError, match=message):
+        apply({AT_VARIABLE: str(NINE_AM_UTC), OFFSET_VARIABLE: offset})
+    assert datetime.datetime is before
+
+
+@pytest.mark.parametrize("offset", [None, "", "0"])
+@pytest.mark.parametrize("at", ["0", str(NINE_AM_UTC)])
+def test_apply_pins_the_clock_when_the_offset_is_not_set(
+    monkeypatch: pytest.MonkeyPatch, at: str, offset: str | None
+) -> None:
+    import datetime
+
+    monkeypatch.setattr(datetime, "datetime", datetime.datetime)  # restored after the test
+    before = datetime.datetime
+    environ = {AT_VARIABLE: at} if offset is None else {AT_VARIABLE: at, OFFSET_VARIABLE: offset}
+    apply(environ)
+    assert datetime.datetime is not before
+    assert issubclass(datetime.datetime, before)
+    assert datetime.datetime.now(UTC) == datetime.datetime.fromtimestamp(int(at), UTC)
+
+
+@pytest.mark.parametrize("offset", [1, 3600])
+def test_apply_moves_the_clock_ahead_in_process_when_only_the_offset_is_set(
+    monkeypatch: pytest.MonkeyPatch, offset: int
+) -> None:
+    import datetime
+
+    monkeypatch.setattr(datetime, "datetime", datetime.datetime)  # restored after the test
+    before = datetime.datetime
+    start = before.now(UTC)
+    apply({OFFSET_VARIABLE: str(offset)})
+    assert datetime.datetime is not before
+    assert issubclass(datetime.datetime, before)
+    ahead = (datetime.datetime.now(UTC) - start).total_seconds()
+    assert offset <= ahead < offset + 60
+
+
+# --- build_env with the instant ---------------------------------------------------------------
+
+
+def test_build_env_sets_the_instant_variable_to_the_instant_plus_the_offset(tmp_path: Path) -> None:
+    env = build_env(tmp_path, tmp_path / "data", {}, clock_offset=60, clock_at=NINE_AM_UTC)
+    assert env["QA_CLOCK_AT_SECONDS"] == str(NINE_AM_UTC + 60)
+    assert "QA_CLOCK_OFFSET_SECONDS" not in env
+
+
+def test_build_env_sets_the_instant_variable_with_no_offset(tmp_path: Path) -> None:
+    env = build_env(tmp_path, tmp_path / "data", {}, clock_at=NINE_AM_UTC)
+    assert env["QA_CLOCK_AT_SECONDS"] == str(NINE_AM_UTC)
+    assert "QA_CLOCK_OFFSET_SECONDS" not in env
+
+
+def test_read_clock_accepts_the_epoch_itself() -> None:
+    """Boundary guard: exactly 1970-01-01 00:00 UTC is accepted."""
+    assert read_clock("1970-01-01 00:00", None) == 0
+
+
+def test_build_env_sets_the_instant_variable_at_the_epoch(tmp_path: Path) -> None:
+    """Boundary guard: an instant of 0 is set, not left out."""
+    env = build_env(tmp_path, tmp_path / "data", {}, clock_at=0)
+    assert env["QA_CLOCK_AT_SECONDS"] == "0"
+    assert "QA_CLOCK_OFFSET_SECONDS" not in env
+
+
+def test_clock_at_the_epoch_gives_its_commands_instant_zero() -> None:
+    """Boundary guard: @clock 1970-01-01 00:00 gives clock_at 0."""
+    assert clock_ats("@clock 1970-01-01 00:00\n$ tq a\n") == [0]
+
+
+def test_build_env_without_an_instant_sets_no_instant_variable(tmp_path: Path) -> None:
+    env = build_env(tmp_path, tmp_path / "data", {}, clock_offset=62)
+    assert "QA_CLOCK_AT_SECONDS" not in env
+    assert env["QA_CLOCK_OFFSET_SECONDS"] == "62"
+
+
+def test_build_env_refuses_the_instant_variable_in_a_scenario(tmp_path: Path) -> None:
+    with pytest.raises(SandboxError, match="a scenario may not set QA_CLOCK_AT_SECONDS"):
+        build_env(tmp_path, tmp_path / "data", {"QA_CLOCK_AT_SECONDS": "5"})
+
+
+# --- each command gets its instant ------------------------------------------------------------
+
+
+def test_each_command_gets_the_instant_in_force_for_it(offset_tq: Path, tmp_path: Path) -> None:
+    text = (
+        "$ tq at\nunset\n@clock 2026-11-24 09:00\n$ tq at\n"
+        f"{NINE_AM_UTC}\n@advance 60\n$ tq at\n{NINE_AM_UTC + 60}\n"
+        f"@clock 2026-11-24 10:00\n$ tq at\n{NINE_AM_UTC + 3600}\n"
+    )
+    result = run_one(text, offset_tq, tmp_path)
+    assert result.status == "PASS", result.message
+
+
+def test_the_setup_of_a_database_gets_no_instant(offset_tq: Path, tmp_path: Path) -> None:
+    run_one(f"@db new\n@clock 2026-11-24 09:00\n$ tq at\n{NINE_AM_UTC}\n", offset_tq, tmp_path)
+    assert (tmp_path / "log.at").read_text().splitlines() == ["list unset", f"at {NINE_AM_UTC}"]
+
+
+def test_explore_gives_each_command_its_instant(offset_tq: Path, tmp_path: Path) -> None:
+    lines = explore(
+        scenario("$ tq at\n@clock 2026-11-24 09:00\n$ tq at\n"), offset_tq, tmp_path / "w", 20
+    )
+    assert lines == [
+        "## QA-001 T",
+        "$ tq at",
+        "unset",
+        "[exit 0]",
+        "$ tq at",
+        str(NINE_AM_UTC),
+        "[exit 0]",
+    ]

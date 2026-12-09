@@ -253,7 +253,7 @@ says `without a commit` in its mitigation and needs no commits line.
 - likelihood: low
 - impact: medium
 - since: 2026-12-02, speed-up-qa
-- statement: If `tq` gains a clock read the shim does not shift (a new call besides `datetime.now`), then the scenarios that use `@advance` pass while proving nothing about the time they claim to move, and a time defect reaches the user unseen by QA.
+- statement: If `tq` gains a clock read the shim does not shift (a new call besides `datetime.now`), then the scenarios that use `@advance` or `@clock` (ADR-43) pass while proving nothing about the time they claim to move, and a time defect reaches the user unseen by QA.
 - mitigation: reduce: ADR-28's fitness tests: every clock read in `src/tq` goes through the calls the shim replaces (`tests/support/clock_reads.py`), and a real install of `tq` under the shim sees a due time pass; the slow set (QA-127, QA-153) still runs on the real clock when the files that read it change
 - owner: Lead
 - review: when a change adds a clock read to `src/tq` or edits `scripts/qa_lib/clock_shim.py`

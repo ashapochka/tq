@@ -53,3 +53,6 @@ it. The guard now asks for any mode it does not know.
   `tq` (a start-up shim, never the user's install), so scenarios let time pass with
   `@advance`; the consequence "QA uses relative times" holds for every scenario outside the
   small real-clock slow set. QA still runs the installed command as a user would.
+- 2026-12-09 (qa-exact-clock, ADR-43): scenarios outside the real-clock slow set may also pin
+  the runner's install to an exact local instant with `@clock`, so QA is no longer limited to
+  relative times. The black-box decision is unchanged.

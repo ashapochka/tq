@@ -50,7 +50,7 @@ def explore(scenario: Scenario, tq: Path, workdir: Path, timeout: float) -> list
 def _show(command: Command, tq: Path, root: Path, data: Path, timeout: float) -> list[str]:
     """Run one command and describe what came of it."""
     try:
-        env = build_env(root, data, command.env, command.clock_offset)
+        env = build_env(root, data, command.env, command.clock_offset, command.clock_at)
         code, out, err = run_command(command, tq, env, root, data, timeout)
     except subprocess.TimeoutExpired:
         return [f"[timed out after {timeout:g}s]"]

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 
+from qa_lib.clock_directive import read_clock
 from qa_lib.model import Pending, Scenario, ScenarioError
 
 NUMBER = re.compile(r"\d+(\.\d+)?")
@@ -56,7 +57,7 @@ def _input_directive(
 
 
 def _run_directive(name: str, value: str, pending: Pending) -> bool:
-    """Apply ``@lock``, ``@advance``, ``@keep-wal``, ``@tty`` or ``@signal`` to what is pending.
+    """Apply ``@lock``, ``@advance``, ``@clock``, ``@keep-wal``, ``@tty`` or ``@signal``.
 
     Returns False if the line is none of them or its value is bad.
     """
@@ -64,6 +65,8 @@ def _run_directive(name: str, value: str, pending: Pending) -> bool:
         pending.lock_seconds = float(value)
     elif name == "advance" and value.isascii() and value.isdigit() and int(value) > 0:
         pending.clock_offset += int(value)
+    elif name == "clock":
+        return _clock_directive(value, pending)
     elif name == "keep-wal" and not value:
         pending.keep_wal = True
     elif name == "tty" and not value:
@@ -75,6 +78,17 @@ def _run_directive(name: str, value: str, pending: Pending) -> bool:
         pending.signal, pending.signal_after = words[0], float(words[1])
     else:
         return False
+    return True
+
+
+def _clock_directive(value: str, pending: Pending) -> bool:
+    """Apply ``@clock``; returns False if its value is not a usable moment."""
+    instant = read_clock(value, pending.env.get("TZ"))
+    if instant is None:  # not "if not instant": instant 0 is the epoch, a valid value
+        return False
+    pending.clock_at = instant
+    # A @clock discards the seconds of earlier @advance lines (ADR-43, decision 3).
+    pending.clock_offset = 0
     return True
 
 

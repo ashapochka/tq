@@ -9,7 +9,7 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - **Next:** add-performance-review (wave 14).
 - **To do:** 5 changes, $42-85 and 90-180 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 9 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-163, B-166), each until its own condition (see Parked). **Not yet placed:** 3 items (B-171, B-172, B-173); a grooming is due after qa-exact-clock closes.
+- **Parked:** 9 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-163, B-166), each until its own condition (see Parked). **Not yet placed:** 5 items (B-171, B-172, B-173, B-174, B-175); a grooming is due after qa-exact-clock closes.
 - **Watch:** the Lead's share was 68% at R-10 (64% at R-09; target at most 50% until B-162 split it: at most 70% for team changes and at most 40% for other changes, the user's targets at the grooming after R-10; at split-lead-share-kpi the newest window read 80% and 60%). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
@@ -74,6 +74,8 @@ The order was approved at the grooming of 2026-12-08: product before harness; th
 - B-171 Let the red task take only tests that pass by design: added at close-spec-review-findings-4's VERIFY (small, $2-4, 10-20 min); waits for the next grooming.
 - B-172 Add a security architect who enforces a secure development lifecycle: added at the user's request on 2026-12-09 (large, $20-40, 55-110 min); waits for the next grooming, and comes before B-166 or B-142 is proposed.
 - B-173 A bare "start" offers a choice of what to start next: added at the user's request on 2026-12-09 (small, $4-8, 10-20 min); waits for the next grooming.
+- B-174 A failing QA scenario run by ID shows what differed: added at qa-exact-clock's VERIFY (small, $3-6, 10-20 min); waits for the next grooming.
+- B-175 QA scenarios for the other exact-time rules `@clock` can now pin: added at qa-exact-clock's VERIFY (small, $1-3, 5-10 min); waits for the next grooming.
 
 ## Changes to this plan
 

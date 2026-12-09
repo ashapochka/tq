@@ -169,6 +169,22 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the user's words: "if I prompt like start <name of the next item> start work on it just like now, but if I prompt simply start or start next or similar, provide me with a multi-choice page to select, what to start next (one or more items), the items on the page must be sorted as in plan, with the default set to the next item in the plan, and the items must hold name, description, estimates to support my selection". So "start <change-name>" keeps today's behavior; a bare "start", "start next" or the like shows a multiple-choice list of the plan's changes not done, in the plan's order, the plan's `next` row chosen by default, each with its name, what it gives, size, cost and time. Choosing more than one starts an unattended run of those changes in the plan's order, whose questions are all asked in the first interview (L-53). Open at PROPOSE: what the "page" is (the question tool's multiple choice, which shows at most 4 options, or an artifact page, or numbered chat text as Asking the user allows when options need more than a label, L-71); whether parked items appear; how the choice of several items is recorded in the plan
 - added: 2026-12-09
 
+### B-174 A failing QA scenario run by ID shows what differed
+- kind: tooling
+- trigger: the next grooming, which places it
+- estimate: small, $3-6, 10-20 min; the runner prints, for a failed scenario, the command, the expected and actual lines and the exit status (or the path of a log holding them), with its runner tests; `qa/README.md` says what a FAIL prints; comparables B-159 and B-160 (light-lane fixes)
+- origin: qa-exact-clock, VERIFY (QA run R-64, observation 1, rough), 2026-12-09
+- why: run by ID, a failing scenario prints only the summary (`3 scenarios: 2 passed, 0 known, 1 failed`), so the QA engineer replayed it with `--explore` to see what differed; the README does not say what a FAIL prints
+- added: 2026-12-09
+
+### B-175 QA scenarios for the other exact-time rules `@clock` can now pin
+- kind: tooling
+- trigger: the next grooming, or the next QA pass on a change that touches due times, rescheduling or the list's overdue marking, whichever comes first
+- estimate: small, $1-3, 5-10 min; a QA engineer run (haiku) that writes and runs by ID about three scenarios with `@clock`, inside another change's QA pass
+- origin: qa-exact-clock, VERIFY (QA run R-64, observation 3), 2026-12-09
+- why: B-134 named three rules; the QA engineer found more that `@clock` can now pin on the installed command: `tq dup "#01" --due today` and its rescheduling twin refused at exactly 09:00 (the refusal `qa/scenarios/73-close-spec-review-findings-4.md` says is not written), and the task-list rule "Due time exactly now marked overdue" (`tq list` at exactly a due time shows `(overdue)`)
+- added: 2026-12-09
+
 ## Done
 
 ### B-160 Have the workflow write the QA run log's heading, not the QA engineer

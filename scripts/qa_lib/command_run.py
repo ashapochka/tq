@@ -54,7 +54,7 @@ def _run_group(
     """Run commands at the same time; each must finish with its expected exit status."""
 
     def run(command: Command) -> tuple[int, list[str], list[str]]:
-        env = build_env(root, data, command.env, command.clock_offset)
+        env = build_env(root, data, command.env, command.clock_offset, command.clock_at)
         return run_command(command, tq, env, root, data, timeout)
 
     try:
@@ -81,7 +81,7 @@ def _run_checked(
 ) -> str | None:
     """Run one command; compare its output, error output, toast and exit status."""
     where = f"`{command.text}` (line {command.line})"
-    env = build_env(root, data, command.env, command.clock_offset)
+    env = build_env(root, data, command.env, command.clock_offset, command.clock_at)
     try:
         code, out, err = run_command(command, tq, env, root, data, timeout)
     except subprocess.TimeoutExpired:

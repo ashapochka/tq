@@ -315,3 +315,26 @@ def test_without_a_slow_area_a_long_lock_is_a_problem_everywhere() -> None:
     assert slow_set_problems(scenarios, AREAS) == [
         f"QA-132: @lock 62 outside the slow set (line 3); {USE_ADVANCE}"
     ]
+
+
+def test_a_clock_in_a_slow_scenario_is_a_problem_at_the_line_of_its_first_pinned_command() -> None:
+    """ADR-43 (qa-exact-clock) D5: a slow scenario with only a @clock is refused."""
+    scenarios = parsed(
+        "## QA-150 Pinned [real-clock]\n$ tq a\n@clock 2026-11-24 09:00\n$ tq b\n$ tq c\n"
+    )
+    assert slow_set_problems(scenarios, SLOW_AREAS) == [
+        "QA-150: @clock in a slow scenario (line 4); the slow set runs on the real clock"
+    ]
+
+
+def test_a_clock_and_an_advance_in_a_slow_scenario_are_reported_once_each_advance_first() -> None:
+    text = "## QA-151 Both [real-clock]\n@advance 5\n$ tq a\n@clock 2026-11-24 09:00\n$ tq b\n"
+    assert slow_set_problems(parsed(text), SLOW_AREAS) == [
+        "QA-151: @advance in a slow scenario (line 3); the slow set runs on the real clock",
+        "QA-151: @clock in a slow scenario (line 5); the slow set runs on the real clock",
+    ]
+
+
+def test_a_clock_outside_the_slow_set_is_not_a_problem() -> None:
+    scenarios = parsed("## QA-152 Fast [list]\n@clock 2026-11-24 09:00\n$ tq a\n")
+    assert slow_set_problems(scenarios, SLOW_AREAS) == []

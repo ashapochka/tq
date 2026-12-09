@@ -87,6 +87,12 @@
 - Rules 1 and 3 amended by ADR-32 (shorten-lock-waits, 2026-12-03): the
   runner's own install waits 2 seconds for a busy database instead of the shipped 5; the
   shipped wait is checked end to end.
+- Rules 2, 4, 5 and 8 amended by ADR-43 (qa-exact-clock, 2026-12-09): `@clock` pins the
+  runner's install to an exact instant through a second shim variable, `QA_CLOCK_AT_SECONDS`,
+  and the clock then runs at the real rate. After a `@clock`, `@advance` adds to the pinned
+  instant, and a later `@clock` may move the clock back. A slow scenario may use neither
+  directive. Absolute pinning is no longer out of reach: the "Deferred" line below is settled by
+  ADR-43.
 - Easier: the five moved scenarios lose about 438 s of waiting; a pass without the slow set
   was estimated at about 150 s, with it about 290 s (desk arithmetic from R-07's figures).
   Measured at speed-up-qa: the pack without the slow set ran 199 scenarios in 189 s, against
