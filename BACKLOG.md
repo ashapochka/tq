@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-179 Assert the whole guard decision in the guard tests and add the data-driven test rule
-- kind: tooling
-- trigger: the change tidy-guard-tests (wave 15 of the grooming plan of 2026-12-09)
-- estimate: small, $5-11, 15-35 min; about 95 lines and 35 cases fewer
-- origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-1 and P-7)
-- why: P-1: assert the whole guard Decision through an `assert_denied(mode, command)` helper (fixes CR-A-F01, major: a wrong-lane reason passes every test; mutation `scripts/claude_guard.py:85` survived 3,830 tests), repair or drop the 12 rows denied for the wrong reason (CR-A-F02), CR-A-F03, F07-F10; P-1b and P-1c declined. With it, P-7: a "Data-driven tests" bullet in `.claude/rules/testing.md` from the appendix's two rule texts, with the narrow ids reading the user accepted at G2 (a row of one short string or number needs no explicit id; every other row carries one), and `strict_parametrization_ids = true` in pytest's options
-- added: 2026-12-09
-
 ### B-156 Add a performance review of every agent and skill, with a performance reviewer agent
 - kind: tooling
 - trigger: the change add-performance-review (wave 16 of the grooming plan of 2026-12-09)
@@ -222,7 +214,7 @@ items: which change each one goes to, in what order, and which are parked.
 - trigger: parked at CLOSE of review-test-parametrization, 2026-12-09: a failing test id in a gate log cannot be traced to its row without reading the table
 - estimate: small, $3-6, 15-30 min; an AST check over the tests with a frozen allow-list of the parametrizations that lack an explicit id (AR-F05), with its own tests
 - origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-8)
-- why: `strict_parametrization_ids` (B-179) catches a duplicate or a missing id at collection, but not a row whose id is a poor name; a fitness test keeps the ids readable
+- why: `strict_parametrization_ids` (B-179) catches a duplicate id at collection, but not a row whose id is a poor name; a fitness test keeps the ids readable
 - added: 2026-12-09
 
 ### B-186 Compute standard code metrics regularly with standard analysis tools
@@ -241,7 +233,26 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the naming rule (`change-lifecycle`, Starting a change, Notices) makes a session that never names its change rare, but when it happens the change's actual cost reads $0 with no warning; and a mutation of the plural wording survives
 - added: 2026-12-09
 
+### B-188 Let the phase guard accept a picked run's change on the Lead's L-73 acceptance
+- kind: tooling
+- trigger: the next picked run that ends in a change (not a light-lane fix), or the next grooming
+- estimate: small, $2-5, 10-25 min; light lane (the guard scripts are the Lead's lane)
+- origin: CLOSE of tidy-guard-tests, 2026-12-09
+- why: the run rules and the guard disagree, so an unattended run cannot finish without the user. `scripts/guard_phase.py` opens CLOSE only on the user's own "accept" typed in the session (`guard_phase_record.py`), so a picked run (L-73), whose Lead accepts each change, stops at its first archive; it stopped tidy-guard-tests' CLOSE on 2026-12-09 until the user typed "accept". Let the guard open CLOSE when the change's acceptance.md ends with "Accepted by the Lead under L-73." and the session runs a picked run (or have the run's start record it), with a test for each
+- added: 2026-12-09
+
 ## Done
+
+### B-179 Assert the whole guard decision in the guard tests and add the data-driven test rule
+- kind: tooling
+- trigger: the change tidy-guard-tests (wave 15 of the grooming plan of 2026-12-09)
+- estimate: small, $5-11, 15-35 min; about 95 lines and 35 cases fewer
+- origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-1 and P-7)
+- why: P-1: assert the whole guard Decision through an `assert_denied(mode, command)` helper (fixes CR-A-F01, major: a wrong-lane reason passes every test; mutation `scripts/claude_guard.py:85` survived 3,830 tests), repair or drop the 12 rows denied for the wrong reason (CR-A-F02), CR-A-F03, F07-F10; P-1b and P-1c declined. With it, P-7: a "Data-driven tests" bullet in `.claude/rules/testing.md` from the appendix's two rule texts, with the narrow ids reading the user accepted at G2 (a row of one short string or number needs no explicit id; every other row carries one), and `strict_parametrization_ids = true` in pytest's options
+- added: 2026-12-09
+- closed: change 2026-12-09-tidy-guard-tests
+- commits: c8d225795228aa9850d376f3e2f420b11b8698d3
+- date: 2026-12-09
 
 ### B-177 Charge each change only its own part of a shared Lead session
 - kind: tooling

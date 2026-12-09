@@ -1041,7 +1041,9 @@ af4b8872a20f86f73,2026-12-08,adhoc,spec-reviewer,,,F-01:major F-02:major F-03:ma
 af9f5cdf450370ebc,2026-12-08,check-skill-standard,qa-engineer,B-147,,,qa/LOG.md,yes
 afc825090086cad5e,2026-12-08,calibrate-estimates,qa-engineer,B-148,,,qa/LOG.md,yes
 a0419d1c0f6c58be6,2026-12-09,adhoc,drafter,,,,BACKLOG.md PLAN.md,yes
+a0773867789788ab7,2026-12-09,charge-own-session-share,prompt-auditor,B-177,,F-01:minor,,yes
 a0875562a16837672,2026-12-09,write-qa-log-heading,test-engineer,B-160,,,tests/tooling/unit/qa/test_run_log.py tests/tooling/unit/test_qa_files.py,yes
+a0a3d5645d77078ec,2026-12-09,tidy-guard-tests,code-reviewer,B-179,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
 a0a90d249c62bfc87,2026-12-09,review-test-parametrization,code-reviewer,B-165,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,,yes
 a0ae5f7fca5288390,2026-12-09,review-test-parametrization,drafter,B-165,,,openspec/changes/review-test-parametrization/design.md openspec/changes/review-test-parametrization/proposal.md openspec/changes/review-test-parametrization/tasks.md,yes
 a0ce5b86d8756d956,2026-12-09,close-spec-review-findings-4,drafter,B-169,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
@@ -1050,6 +1052,9 @@ a128ebb78cc2c8a32,2026-12-09,improve-user-interviews,drafter,B-164,,,BACKLOG.md 
 a17f78eb78e7ba8af,2026-12-09,write-qa-log-heading,test-engineer,B-160,,,,yes
 a19511162a7aeb596,2026-12-09,qa-exact-clock,devops-engineer,B-134,1.2,,scripts/qa_lib/clock_directive.py scripts/qa_lib/directives.py,yes
 a196e9966cec26149,2026-12-09,review-test-parametrization,code-reviewer,B-165,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
+a19f137d62228a248,2026-12-09,tidy-guard-tests,test-engineer,B-179,,,tests/shared/unit/test_coverage_gate.py tests/support/hook_payloads.py tests/tooling/unit/test_claude_guard.py tests/tooling/unit/test_guard_makers.py,yes
+a1dc16a02ee2e2c1f,2026-12-09,tidy-guard-tests,test-engineer,B-179,,,tests/tooling/unit/test_guard_makers.py,yes
+a22937bf91af0a615,2026-12-09,tidy-guard-tests,test-engineer,B-179,1.1 1.2 2.1,,tests/shared/unit/test_coverage_gate.py tests/support/guard_asserts.py tests/tooling/unit/test_claude_guard.py tests/tooling/unit/test_guard_makers.py tests/tooling/unit/test_guard_ops.py,yes
 a22ea1e0eb583f3a9,2026-12-09,review-test-parametrization,qa-engineer,B-165,,,qa/LOG.md,yes
 a25264ef00e9ad8d8,2026-12-09,choose-what-to-start,general-purpose,B-173,,,,yes
 a28917e55a9aee886,2026-12-09,review-test-parametrization,solution-architect,B-165,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
@@ -1061,6 +1066,8 @@ a3812e90a7b940cf0,2026-12-09,improve-user-interviews,drafter,B-164,,,openspec/ch
 a385173e67ea82053,2026-12-09,split-lead-share-kpi,devops-engineer,B-162,1,,scripts/team/team_lib/estimates.py scripts/team/team_lib/kpi_lines.py scripts/team/team_lib/kpi_measure.py scripts/team/team_lib/kpi_records.py,yes
 a397525cbc899ec3c,2026-12-09,settle-guard-prompt-words,code-reviewer,B-159,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor,,yes
 a3b5435484748721b,2026-12-09,review-test-parametrization,general-purpose,B-165,,,,yes
+a3c331ba15db66f26,2026-12-09,tidy-guard-tests,prompt-auditor,B-179,,F-05:minor,,yes
+a3d3abe23d92c6551,2026-12-09,charge-own-session-share,prompt-auditor,B-177,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
 a3dcfea3e7b07a4bb,2026-12-09,qa-exact-clock,test-engineer,B-134,1.1,,tests/tooling/unit/qa/test_fake_clock.py,yes
 a40ad8aa6ee3c4875,2026-12-09,choose-what-to-start,general-purpose,B-173,,,,yes
 a4544c40658f47327,2026-12-09,adhoc,drafter,,,,BACKLOG.md PLAN.md records/team/retro-log.md,yes
@@ -1068,14 +1075,17 @@ a4c600c1625edaad5,2026-12-09,review-test-parametrization,drafter,B-165,,,openspe
 a4c7d364b974b41e7,2026-12-09,write-qa-log-heading,devops-engineer,B-160,,,scripts/flow.py scripts/qa_lib/run_log.py,yes
 a4c93a7738067067e,2026-12-09,choose-what-to-start,general-purpose,B-173,,,,yes
 a4d0c57e6bf80ce72,2026-12-09,split-lead-share-kpi,ux-reviewer,B-162,,F-01:minor F-02:minor F-03:minor,,yes
+a522d52f1aa8bbbe3,2026-12-09,adhoc,drafter,,,,BACKLOG.md PLAN.md,yes
 a557a0ac751817fd1,2026-12-09,choose-what-to-start,general-purpose,B-173,,,,yes
 a563be53c642d6c48,2026-12-09,write-qa-log-heading,test-engineer,B-160,,,tests/support/qa_checks.py tests/tooling/unit/qa/test_qa_run_cli.py tests/tooling/unit/qa/test_run_log.py tests/tooling/unit/test_flow.py tests/tooling/unit/test_qa_files.py,yes
 a58437368920d79ce,2026-12-09,write-qa-log-heading,devops-engineer,B-160,,,scripts/flow.py scripts/flow_qa.py scripts/qa_lib/run_log.py scripts/qa_run.py,yes
 a5bc43da0052f5488,2026-12-09,split-lead-share-kpi,test-engineer,B-162,,,tests/records/unit/test_plan.py tests/team/unit/test_kpis.py,yes
 a5c3d10efcbc78842,2026-12-09,write-qa-log-heading,code-reviewer,B-160,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
+a5ce49fdc5de62fab,2026-12-09,charge-own-session-share,test-engineer,B-177,,,tests/team/team_support/transcript_files.py tests/team/unit/test_agent_costs.py tests/team/unit/test_lead_measures.py tests/team/unit/test_lead_phases.py,yes
 a5fb7d8b61224677f,2026-12-09,adhoc,prompt-auditor,,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
 a64a44a3c3b870949,2026-12-09,write-qa-log-heading,test-engineer,B-160,,,tests/tooling/unit/qa/test_run_log.py,yes
 a6ac9f59246db1753,2026-12-09,choose-what-to-start,general-purpose,B-173,,,,yes
+a6b52e11f676bb1bb,2026-12-09,charge-own-session-share,code-reviewer,B-177,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
 a6f02a7840dc9b99a,2026-12-09,settle-guard-prompt-words,test-engineer,B-159,1,,tests/tooling/unit/test_guard_makers.py tests/tooling/unit/test_guard_phase.py tests/tooling/unit/test_guard_phase_words.py,yes
 a7024f83628e2d2ae,2026-12-09,split-lead-share-kpi,drafter,B-162,,,PLAN.md docs/team/estimates.md,yes
 a7617ecb5b8a4ed55,2026-12-09,qa-exact-clock,solution-architect,B-134,,F-01:major F-02:minor F-03:minor,,yes
@@ -1086,16 +1096,24 @@ a81cdf19d49e86bd5,2026-12-09,split-lead-share-kpi,test-engineer,B-162,1,,tests/r
 a81d768217543f37a,2026-12-09,choose-what-to-start,prompt-auditor,B-173,,F-01:major F-02:minor,,yes
 a81effd2f0cd012a0,2026-12-09,write-qa-log-heading,devops-engineer,B-160,,F-01:minor,scripts/flow.py scripts/flow_qa.py scripts/qa_lib/run_log.py scripts/qa_run.py,yes
 a863edf2841962c53,2026-12-09,review-test-parametrization,general-purpose,B-165,,,,yes
+a92d1cf0287eb6839,2026-12-09,charge-own-session-share,devops-engineer,B-177,,,scripts/team/agent_costs.py scripts/team/agent_kpis.py scripts/team/team_lib/kpi_lines.py scripts/team/team_lib/lead_measures.py,yes
+a978ea63499efe9f0,2026-12-09,tidy-guard-tests,qa-engineer,B-179,,,qa/LOG.md,yes
 a98e860b6d298d4de,2026-12-09,review-test-parametrization,code-reviewer,B-165,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor,,yes
 a9c7c91ef740b0090,2026-12-09,qa-exact-clock,test-engineer,B-134,1.1,,tests/shared/unit/test_fake_clock_shared.py tests/tooling/unit/qa/test_fake_clock.py tests/tooling/unit/qa/test_selection.py,yes
 a9e96258938a6dbe3,2026-12-09,qa-exact-clock,drafter,B-134,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
+aa056cda110e9f623,2026-12-09,tidy-guard-tests,drafter,B-179,,,openspec/changes/tidy-guard-tests/acceptance.md,yes
 aa825ba587085aea3,2026-12-09,improve-user-interviews,drafter,B-164,,,,yes
 aa95b6eb23e5da06b,2026-12-09,choose-what-to-start,prompt-auditor,B-173,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor,,yes
 aaad3abf3534ccc42,2026-12-09,review-test-parametrization,general-purpose,B-165,,,,yes
+aaed7c5ba033d5efe,2026-12-09,tidy-guard-tests,code-reviewer,B-179,,F-01:minor F-02:minor F-03:minor,,yes
 ab0e93e4ce742fa04,2026-12-09,settle-guard-prompt-words,test-engineer,B-159,2,,tests/conftest.py tests/support/phase_guard.py tests/tooling/unit/test_guard_phase.py tests/tooling/unit/test_guard_phase_record.py tests/tooling/unit/test_guard_phase_words.py,yes
 ab13dc7a6d52508fc,2026-12-09,split-lead-share-kpi,prompt-auditor,B-162,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
 ab28519795a9198ac,2026-12-09,improve-user-interviews,prompt-auditor,B-164,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,,yes
+ab433743d1cc25373,2026-12-09,charge-own-session-share,test-engineer,B-177,,,tests/team/unit/test_agent_costs.py tests/team/unit/test_kpis.py tests/team/unit/test_lead_measures.py,yes
+ab628473891944421,2026-12-09,tidy-guard-tests,prompt-auditor,B-179,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
+ab8e742379b3cd67a,2026-12-09,charge-own-session-share,prompt-auditor,B-177,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
 ab924b212087726b7,2026-12-09,review-test-parametrization,drafter,B-165,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
+abbc6e27c3670cdb8,2026-12-09,tidy-guard-tests,drafter,B-179,,,openspec/changes/tidy-guard-tests/design.md openspec/changes/tidy-guard-tests/proposal.md openspec/changes/tidy-guard-tests/tasks.md,yes
 abce313cfa05eacc7,2026-12-09,improve-user-interviews,prompt-auditor,B-164,,,,yes
 abe8b98b335b175c4,2026-12-09,settle-guard-prompt-words,claude-code-guide,,,,,missing
 ac1c6be2eed6cbc68,2026-12-09,split-lead-share-kpi,devops-engineer,B-162,,,scripts/team/team_lib/kpi_lines.py scripts/team/team_lib/kpi_records.py,yes
@@ -1105,16 +1123,19 @@ ac841143f10fc7edb,2026-12-09,improve-user-interviews,qa-engineer,B-164,2.3,,qa/L
 ac85a509e676f9d21,2026-12-09,qa-exact-clock,general-purpose,B-134,,,,yes
 ac8f64a9cab58f9f3,2026-12-09,review-test-parametrization,general-purpose,B-165,,,,yes
 acd0f94c188bf4be4,2026-12-09,qa-exact-clock,code-reviewer,B-134,,,,yes
+ace66b7e4b3f9717e,2026-12-09,charge-own-session-share,devops-engineer,B-177,,,scripts/team/agent_costs.py scripts/team/agent_kpis.py scripts/team/team_lib/lead_measures.py scripts/team/team_lib/lead_phases.py,yes
 acf4a711467db7134,2026-12-09,choose-what-to-start,qa-engineer,B-173,,,qa/LOG.md,yes
 ad39aab4174451cf3,2026-12-09,qa-exact-clock,drafter,B-134,,,openspec/changes/qa-exact-clock/acceptance.md,yes
 ad3a14d633f2ac473,2026-12-09,choose-what-to-start,prompt-auditor,B-173,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
 ad4fb61522ababc80,2026-12-09,split-lead-share-kpi,prompt-auditor,B-162,,F-01:minor F-02:minor,,yes
+ad5e7c459454b57f9,2026-12-09,tidy-guard-tests,devops-engineer,B-179,2.2,,pyproject.toml,yes
 ad762dcd038e5b844,2026-12-09,qa-exact-clock,qa-engineer,B-134,,,qa/LOG.md qa/scenarios/74-qa-exact-clock.md qa/scratch/r64-235.md qa/scratch/r64-explore.md,yes
 ad8ea691bd5104e30,2026-12-09,write-qa-log-heading,test-engineer,B-160,,,tests/support/qa_checks.py tests/tooling/unit/qa/test_qa_run_cli.py tests/tooling/unit/qa/test_run_log.py tests/tooling/unit/test_flow.py,yes
 ae57315baa600334e,2026-12-09,choose-what-to-start,general-purpose,B-173,,,,yes
 ae8f6b3528b747434,2026-12-09,choose-what-to-start,general-purpose,B-173,,,,yes
 aeba8986048cfe9d8,2026-12-09,write-qa-log-heading,prompt-auditor,B-160,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
 aec321d94b1d8b8bb,2026-12-09,review-test-parametrization,drafter,B-165,,,openspec/changes/review-test-parametrization/cuts-draft.md openspec/changes/review-test-parametrization/report-draft.md,yes
+aef0df1d700c2aae3,2026-12-09,tidy-guard-tests,devops-engineer,B-179,,,pyproject.toml,yes
 aef463995f5507120,2026-12-09,qa-exact-clock,test-engineer,B-134,1.1,,tests/shared/unit/test_fake_clock_shared.py,yes
 af08a72454f858e9e,2026-12-09,review-test-parametrization,test-engineer,B-165,3,,tests/records/unit/test_spec_review_records.py,yes
 af1d1e794fcc98756,2026-12-09,choose-what-to-start,drafter,B-173,,,openspec/changes/choose-what-to-start/acceptance.md,yes
