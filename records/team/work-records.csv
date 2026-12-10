@@ -1156,6 +1156,7 @@ ace66b7e4b3f9717e,2026-12-09,charge-own-session-share,devops-engineer,B-177,,,sc
 acf4a711467db7134,2026-12-09,choose-what-to-start,qa-engineer,B-173,,,qa/LOG.md,yes
 ad07acd749b21f7c1,2026-12-09,add-performance-review,general-purpose,,,,,missing
 ad186e2632fd95bea,2026-12-09,add-performance-review,test-engineer,B-156,2.1,F-01:major F-02:minor,tests/team/fixtures/performance-review.md tests/team/unit/test_agent_costs_trajectory.py tests/team/unit/test_lead_phases.py tests/team/unit/test_performance_reviews.py tests/team/unit/test_sample.py tests/team/unit/test_trajectory.py,yes
+ad213b0a617d17c80,2026-12-09,add-performance-review,drafter,B-156,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
 ad39aab4174451cf3,2026-12-09,qa-exact-clock,drafter,B-134,,,openspec/changes/qa-exact-clock/acceptance.md,yes
 ad3a14d633f2ac473,2026-12-09,choose-what-to-start,prompt-auditor,B-173,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
 ad4fb61522ababc80,2026-12-09,split-lead-share-kpi,prompt-auditor,B-162,,F-01:minor F-02:minor,,yes
@@ -1186,3 +1187,60 @@ afc3f38a891888037,2026-12-09,choose-what-to-start,drafter,B-173,,,BACKLOG.md PLA
 afc6d877b437a9eaf,2026-12-09,review-test-parametrization,test-engineer,B-165,3,,tests/records/unit/test_spec_review_records.py,yes
 afca3df014ec0ce38,2026-12-09,split-lead-share-kpi,test-engineer,B-162,,,tests/records/unit/test_team_docs.py,yes
 afd2a6966b656942c,2026-12-09,add-performance-review,test-engineer,B-156,1,F-01:minor F-02:minor,tests/records/unit/test_performance_review_records.py tests/records/unit/test_team_docs.py tests/team/fixtures/team-records/acceptance.md tests/team/unit/test_agent_costs.py tests/team/unit/test_kpi_records.py tests/team/unit/test_kpis.py tests/team/unit/test_role_kpis.py,yes
+a0905dda5cbc9dcc5,2026-12-10,add-code-metrics,solution-architect,B-186,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
+a0a421ae7d1bc253d,2026-12-10,kpis-missing-change-hint,devops-engineer,B-187,,,scripts/team/agent_kpis.py scripts/team/team_lib/lead_measures.py scripts/team/team_lib/lead_phases.py,yes
+a0f833075737c4a40,2026-12-10,add-code-metrics,prompt-auditor,B-186,,F-01:minor F-02:minor F-03:minor,,yes
+a12314c500d9c1f73,2026-12-10,show-qa-fail-diff,test-engineer,B-174,,,tests/tooling/unit/qa/test_runner.py,yes
+a1ae37a110a38ee9c,2026-12-10,guard-accepts-picked-run,prompt-auditor,B-188,,F-01:major F-02:minor F-03:minor,,yes
+a290aa48f86a8c206,2026-12-10,add-code-metrics,test-engineer,B-186,3.1,,tests/team/unit/test_metrics_backfill.py,yes
+a2ab66ed4832bd33b,2026-12-10,show-qa-fail-diff,code-reviewer,B-174,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
+a3674cbf212b41856,2026-12-10,guard-accepts-picked-run,code-reviewer,B-188,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
+a36e366885b7ac5ca,2026-12-10,add-code-metrics,general-purpose,B-186,,,,yes
+a37ec3b8a06ebc341,2026-12-10,kpis-missing-change-hint,devops-engineer,B-187,,,scripts/team/agent_kpis.py,yes
+a38108dc0f802faa7,2026-12-10,guard-accepts-picked-run,prompt-auditor,B-188,,F-01:minor F-02:minor F-03:minor,,yes
+a3fbcf0eeebc28f2a,2026-12-10,add-code-metrics,devops-engineer,B-186,3.2,,scripts/team/team_lib/metrics_backfill.py,yes
+a446a13a2a817a5ee,2026-12-10,red-accepts-passing-only,test-engineer,B-171,,,tests/tooling/unit/test_flow.py,yes
+a464a85773f746eeb,2026-12-10,show-qa-fail-diff,test-engineer,B-174,,,tests/tooling/unit/qa/test_runner.py,yes
+a4897f8760796896d,2026-12-10,add-code-metrics,ux-reviewer,B-186,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
+a501fc7680c89538e,2026-12-10,add-code-metrics,test-engineer,B-186,,,tests/team/unit/test_team_charts.py,yes
+a53b37b27610a9464,2026-12-10,red-accepts-passing-only,test-engineer,B-171,,,tests/tooling/unit/test_flow.py,yes
+a5750a08b7a87dcdd,2026-12-10,add-code-metrics,devops-engineer,B-186,3.2,F-01:major,scripts/team/team_charts.py,yes
+a5a97ed3cf7d37980,2026-12-10,add-code-metrics,ux-reviewer,B-186,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
+a6c55bfe7f04b96fb,2026-12-10,add-code-metrics,general-purpose,B-186,,,,yes
+a6fb64b6db2057931,2026-12-10,guard-accepts-picked-run,test-engineer,B-188,1,,tests/support/phase_guard.py tests/tooling/unit/test_guard_phase.py,yes
+a7b1bba477f31d654,2026-12-10,add-code-metrics,ux-reviewer,B-186,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
+a7e3ead2dac5b77ab,2026-12-10,add-code-metrics,ux-reviewer,B-186,,F-01:minor,,yes
+a835ffef90469c3c3,2026-12-10,add-code-metrics,code-reviewer,B-186,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor,,yes
+a91d5fcb2b9c5661f,2026-12-10,fix-watch-e2e-timeout,code-reviewer,B-176,,,,yes
+a920101816389b3ac,2026-12-10,red-accepts-passing-only,devops-engineer,B-171,,,scripts/flow.py scripts/flow_red.py,yes
+a92160e9978b02ec9,2026-12-10,red-accepts-passing-only,test-engineer,B-171,,,tests/tooling/unit/test_flow.py,yes
+a9357faef4f10e5e5,2026-12-10,add-code-metrics,devops-engineer,B-186,,,scripts/team/code_metrics.py scripts/team/team_charts.py scripts/team/team_lib/code_metrics.py scripts/team/team_lib/metrics_analysis.py scripts/team/team_lib/metrics_backfill.py scripts/team/team_lib/metrics_coverage.py scripts/team/team_lib/metrics_record.py scripts/team/team_lib/metrics_tools.py,yes
+a966fbe34a5ba3a78,2026-12-10,red-accepts-passing-only,code-reviewer,B-171,,F-01:major F-02:minor F-03:minor,,yes
+a986ac6293c10c5b0,2026-12-10,add-code-metrics,test-engineer,B-186,2.2 3.1,F-01:minor,tests/team/fixtures/team-records/code-metrics.csv tests/team/unit/test_code_metrics_command.py tests/team/unit/test_code_metrics_measure.py tests/team/unit/test_metrics_analysis.py tests/team/unit/test_metrics_backfill.py tests/team/unit/test_team_charts.py,yes
+a9edbae9d59ebfad9,2026-12-10,add-code-metrics,test-engineer,B-186,2.2,F-01:minor F-02:minor,tests/shared/unit/test_code_metrics_shared.py tests/shared/unit/test_structure_map_shared.py tests/team/fixtures/metrics-tree/STRUCTURE.md tests/team/fixtures/metrics-tree/scripts/helper.py tests/team/fixtures/metrics-tree/scripts/tool.py tests/team/fixtures/metrics-tree/src/alpha.py tests/team/fixtures/metrics-tree/src/beta.py tests/team/fixtures/metrics-tree/tests/blank.py tests/team/fixtures/metrics-tree/tests/notes.py tests/team/team_support/metrics_tree.py tests/team/unit/test_code_metrics_command.py tests/team/unit/test_code_metrics_measure.py tests/team/unit/test_copy_core.py tests/team/unit/test_metrics_compare.py tests/team/unit/test_metrics_record.py,yes
+aa1a3d63004fcc0e0,2026-12-10,add-code-metrics,test-engineer,B-186,4.2,,tests/tooling/unit/test_notebooks.py,yes
+aa479994179ae3120,2026-12-10,add-code-metrics,devops-engineer,B-186,3.2,,scripts/team/code_metrics.py scripts/team/team_charts.py scripts/team/team_lib/metrics_analysis.py scripts/team/team_lib/metrics_backfill.py,yes
+aa710ef07d53d570f,2026-12-10,add-code-metrics,qa-engineer,B-186,,,qa/LOG.md,yes
+aab559005186218da,2026-12-10,kpis-missing-change-hint,code-reviewer,B-187,,F-01:minor F-02:minor,,yes
+aae027b0f78d2fe38,2026-12-10,guard-accepts-picked-run,test-engineer,,,,tests/tooling/unit/test_guard_phase.py,missing
+aae544c3a33ab278f,2026-12-10,red-accepts-passing-only,devops-engineer,B-171,,F-01:major,scripts/flow.py scripts/flow_red.py,yes
+ac06122cf218be94d,2026-12-10,red-accepts-passing-only,code-reviewer,B-171,,F-01:minor F-02:minor F-03:minor,,yes
+ac4d869e3ab4dea2b,2026-12-10,red-accepts-passing-only,devops-engineer,B-171,,,scripts/flow.py scripts/flow_red.py,yes
+ac8b31f1c9c22e8d2,2026-12-10,add-code-metrics,drafter,B-186,,,openspec/changes/add-code-metrics/design.md openspec/changes/add-code-metrics/proposal.md openspec/changes/add-code-metrics/tasks.md,yes
+ac8c7791f9148c90e,2026-12-10,show-qa-fail-diff,devops-engineer,B-174,,,scripts/qa_lib/command_run.py scripts/qa_lib/runner.py,yes
+acc8fdb27dd0d24ac,2026-12-10,add-code-metrics,test-engineer,B-186,,,tests/team/unit/test_team_charts.py,yes
+ad6b9fd9e6f90726a,2026-12-10,add-code-metrics,test-engineer,B-186,3.1,,tests/team/unit/test_metrics_backfill.py,yes
+ad77306b76f843948,2026-12-10,add-code-metrics,code-reviewer,B-186,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor,,yes
+ad808629e8134a3f7,2026-12-10,add-code-metrics,prompt-auditor,B-186,,F-01:major F-02:major F-03:minor F-04:minor,,yes
+ad8ea09f9ab7c7cdf,2026-12-10,red-accepts-passing-only,test-engineer,B-171,,,tests/tooling/unit/test_flow.py tests/tooling/unit/test_flow_red.py,yes
+adc9dd000e900b8ab,2026-12-10,kpis-missing-change-hint,test-engineer,B-187,,,tests/team/unit/test_agent_costs.py tests/team/unit/test_lead_measures.py tests/team/unit/test_lead_phases.py,yes
+adf005c20bf8938cd,2026-12-10,add-code-metrics,devops-engineer,B-186,,F-01:major,scripts/team/code_metrics.py scripts/team/team_charts.py scripts/team/team_lib/code_metrics.py scripts/team/team_lib/metrics_analysis.py scripts/team/team_lib/metrics_backfill.py scripts/team/team_lib/metrics_compare.py scripts/team/team_lib/metrics_coverage.py scripts/team/team_lib/metrics_record.py,yes
+adf07acb6b7e2dde3,2026-12-10,add-code-metrics,stack-evaluator,B-186,,,,yes
+ae2c613b5592de7fc,2026-12-10,fix-watch-e2e-timeout,test-engineer,B-176,,,tests/product/e2e/test_watch_e2e.py,yes
+ae8c9c8a2c033672a,2026-12-10,show-qa-fail-diff,devops-engineer,B-174,,,scripts/qa_lib/command_run.py,yes
+aea82947db1281e35,2026-12-10,add-code-metrics,test-engineer,B-186,,,tests/support/map_key_checks.py,yes
+aeac5f45adf2bd657,2026-12-10,add-code-metrics,test-engineer,B-186,,,tests/shared/unit/test_team_adoption_shared.py tests/team/unit/test_code_metrics_command.py tests/team/unit/test_code_metrics_measure.py tests/team/unit/test_metrics_analysis.py tests/team/unit/test_metrics_backfill.py tests/team/unit/test_metrics_record.py tests/team/unit/test_team_charts.py,yes
+aec60253706d7d4b4,2026-12-10,add-code-metrics,devops-engineer,B-186,2.1 2.3,F-01:minor F-02:minor F-03:minor,scripts/team/code_metrics.py scripts/team/team_lib/code_metrics.py scripts/team/team_lib/metrics_compare.py scripts/team/team_lib/metrics_record.py,yes
+af7beacebcab213a4,2026-12-10,add-code-metrics,solution-architect,B-186,,F-01:minor F-02:minor,,yes
+afc355eaef9d59133,2026-12-10,add-code-metrics,test-engineer,B-186,,F-01:minor,tests/team/fixtures/metrics-tree/scripts/tool.py tests/team/fixtures/metrics-tree/tests/notes.py tests/team/team_support/metrics_tree.py tests/team/unit/test_code_metrics_command.py tests/team/unit/test_code_metrics_measure.py tests/team/unit/test_metrics_backfill.py tests/team/unit/test_metrics_record.py,yes
+aff502acfc7ec4f30,2026-12-10,add-code-metrics,test-engineer,B-186,,,tests/shared/unit/test_team_adoption_shared.py tests/team/unit/test_metrics_analysis.py tests/team/unit/test_team_charts.py,yes

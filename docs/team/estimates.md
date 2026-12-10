@@ -91,3 +91,4 @@ step 2).
 | 2026-12-09-review-test-parametrization | 2026-12-09 | medium | other | 3 | 5 | 9-21 | 20.95 | 20-30 | 37 |
 | 2026-12-09-tidy-guard-tests | 2026-12-09 | small | other | 3 | 9 | 5-11 | 9.37 | 15-35 | 22 |
 | 2026-12-09-add-performance-review | 2026-12-09 | large | other | 3 | 47 | 17-28 | 39.44 | 15-55 | 70 |
+| 2026-12-10-add-code-metrics | 2026-12-10 | large | other | 4 | 47 | 9-26 | 36.02 | 25-50 | 78 |

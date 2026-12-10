@@ -1,15 +1,15 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-10, at the close of kpis-missing-change-hint.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-10, at the close of add-code-metrics.
 
 ## At a glance
 
 - **In progress:** none.
-- **Next:** add-code-metrics (wave 18).
-- **To do:** 9 changes, $56-120 and 190-340 minutes from G1 to G2, PROPOSE not included; 2 items unplaced (B-189, B-190).
+- **Next:** regroup-spec-requirements (wave 19).
+- **To do:** 8 changes, $47-94 and 165-290 minutes from G1 to G2, PROPOSE not included; 2 items unplaced (B-189, B-190).
 - **Open defects:** none.
-- **Parked:** 11 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185), each until its own condition (see Parked). **Not yet placed:** B-189, B-190.
+- **Parked:** 12 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191), each until its own condition (see Parked). **Not yet placed:** B-189, B-190.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
@@ -35,21 +35,13 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - The plan stays readable at a glance (L-48): the summary above, and only the latest
   changes to the plan below.
 
-## Wave 18: the code metrics
-
-The order was approved at the grooming of 2026-12-09 after the run: placed before the test tidying so its first row is a baseline (the user's request, B-186).
-
-| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
-|---|---|---|---|---|---|---|---|---|
-| 81 | add-code-metrics | B-186 | next | medium | other | 8-16 | 25-50 | A metrics script computes lines, files, complexity and coverage with standard tools and keeps one dated row per run, so growth and complexity show as trends |
-
 ## Wave 19: spec moves, the debugging method, the light lane's checks and the test review
 
 The order was approved at the grooming of 2026-12-09, after retro R-11: the order approved on 2026-12-08 is kept; B-178 follows the other skill edit.
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 69 | regroup-spec-requirements | B-170, B-132 | planned | small | other | 4-9 | 10-20 | Each moved requirement gets one home |
+| 69 | regroup-spec-requirements | B-170, B-132 | next | small | other | 4-9 | 10-20 | Each moved requirement gets one home |
 | 70 | add-root-cause-method | B-167 | planned | small | team | 5-10 | 5-10 | `tdd-red-green` gets a short method for finding a defect's cause; `exploratory-testing` shrinks repros by halves |
 | 71 | offload-light-lane-verify | B-178 | planned | small | team | 4-8 | 10-20 | The light lane runs the reviewer's mutations on the sonnet runner and sends its fix rounds to the maker, off the Lead |
 | 72 | review-test-parametrization | B-165 | done (2026-12-09, 2722b05) | medium | other | 9-21 | 20-30 | A review of the tests for data-driven parametrization, with a proposal and one pilot file rewritten |
@@ -88,6 +80,7 @@ The order was approved at the grooming of 2026-12-09: large harness work last, a
 | B-175 | QA scenarios for the other exact-time rules `@clock` can now pin | the next QA pass on a change that touches due times, rescheduling or the list's overdue marking (written there for about $1-3) |
 | B-184 | Write the unknown-ID refusals as two Scenario Outlines (a spec change; P-6) | a change touches ID parsing or adds a command that takes IDs (medium, $6-12, 20-40 min) |
 | B-185 | An ids fitness test for the parametrized tests (P-8) | a failing test id in a gate log cannot be traced to its row without reading the table (small, $3-6, 15-30 min) |
+| B-191 | Weigh a complexity cap by the standard definition beside ruff's C901 | the first retro whose window holds 10 or more code metrics rows written at CLOSE (small, $3-7, 10-25 min) |
 
 ## Not yet placed
 
@@ -103,6 +96,7 @@ Older entries are in the git history of this file.
 - 2026-12-10, show-qa-fail-diff done in the light lane (4eadbe4); fix-watch-e2e-timeout starts.
 - 2026-12-10, fix-watch-e2e-timeout done in the light lane (20745dd); kpis-missing-change-hint starts.
 - 2026-12-10, kpis-missing-change-hint done in the light lane (51db9e2), the run's last; wave 17 is done and its rows moved to the Done table; add-code-metrics is next. B-189 seen again (a kernel start that hung 300 s).
+- 2026-12-10, add-code-metrics done (f7a6652); wave 18 is done and its rows moved to the Done table; regroup-spec-requirements is next.
 
 ## Done
 
@@ -186,3 +180,4 @@ Older entries are in the git history of this file.
 | show-qa-fail-diff | 2026-12-10 | 4eadbe4 | B-174 |
 | fix-watch-e2e-timeout | 2026-12-10 | 20745dd | B-176 |
 | kpis-missing-change-hint | 2026-12-10 | 51db9e2 | B-187 |
+| add-code-metrics | 2026-12-10 | f7a6652 | B-186 |

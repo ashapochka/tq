@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-186 Compute standard code metrics regularly with standard analysis tools
-- kind: tooling
-- trigger: the change add-code-metrics (wave 18 of the grooming plan of 2026-12-09)
-- estimate: medium, $8-16, 25-50 min; the `stack-evaluator` picks the tools (for example radon or lizard for size and cyclomatic complexity, maintainability index; coverage.py's own totals), added as dev dependencies; a metrics script in the scripts lane that writes one dated row per run to a record under `records/team/` (lines of code, files, functions, complexity mean and maximum, branch coverage, per area: `src/`, `scripts/`, `tests/`), with its tests; a ritual cadence (at each retro, like the suite times) and its place in the retro's figures; comparables print-retro-figures and the suite-times script
-- origin: the user, 2026-12-09, during the run charge-own-session-share then tidy-guard-tests
-- why: the user asked to "regularly compute standard code metrics (LOC, complexity, number of files, % of coverage, etc.) using standard code analysis/metric computation tools", so growth and complexity show as trends rather than one-off reads
-- added: 2026-12-09
-
 ### B-170 Give each spec requirement one home: the unknown-ID message, the upgrade guarantees, the closed pipe
 - kind: spec
 - trigger: the change regroup-spec-requirements (wave 19 of the grooming plan of 2026-12-09)
@@ -193,6 +185,14 @@ items: which change each one goes to, in what order, and which are parked.
 - why: `strict_parametrization_ids` (B-179) catches a duplicate id at collection, but not a row whose id is a poor name; a fitness test keeps the ids readable
 - added: 2026-12-09
 
+### B-191 Weigh a complexity cap by the standard definition beside ruff's C901
+- kind: tooling
+- trigger: parked at G1 of add-code-metrics, 2026-12-10: the first retro whose window holds 10 or more code metrics rows written at CLOSE
+- estimate: small, $3-7, 10-25 min; a decision on the cap (radon's definition, its value, tests counted or not) and, if adopted, a check in the gate with its tests; widened by half (little to count)
+- origin: add-code-metrics, the tools trial of 2026-12-10
+- why: ruff's C901 (cap 8) counts no comprehensions, boolean operators, ternaries or asserts and folds nested functions into their parent, so a function under the cap can have a radon complexity of 27 (`scripts/team/team_lib/lead_measures.py`, `measure_session`); the code metrics' trend shows whether the gap matters
+- added: 2026-12-10
+
 ### B-189 Make the notebook-runner kernel tests survive a parallel full gate
 - kind: tooling
 - trigger: the next full gate that fails on a `test_run_notebooks*` test with "Kernel died before replying to kernel_info", or the next grooming, whichever comes first
@@ -210,6 +210,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-10
 
 ## Done
+
+### B-186 Compute standard code metrics regularly with standard analysis tools
+- kind: tooling
+- trigger: the change add-code-metrics (wave 18 of the grooming plan of 2026-12-09)
+- estimate: medium, $8-16, 25-50 min; the `stack-evaluator` picks the tools (for example radon or lizard for size and cyclomatic complexity, maintainability index; coverage.py's own totals), added as dev dependencies; a metrics script in the scripts lane that writes one dated row per run to a record under `records/team/` (lines of code, files, functions, complexity mean and maximum, branch coverage, per area: `src/`, `scripts/`, `tests/`), with its tests; a ritual cadence (at each retro, like the suite times) and its place in the retro's figures; comparables print-retro-figures and the suite-times script
+- origin: the user, 2026-12-09, during the run charge-own-session-share then tidy-guard-tests
+- why: the user asked to "regularly compute standard code metrics (LOC, complexity, number of files, % of coverage, etc.) using standard code analysis/metric computation tools", so growth and complexity show as trends rather than one-off reads
+- added: 2026-12-09
+- closed: change 2026-12-10-add-code-metrics
+- commits: f7a665213796d5d3953090cd1fa4003c2ed119e8
+- date: 2026-12-10
 
 ### B-187 `kpis`: say when a session never names the change, and test the plural unpriced suffix
 - kind: tooling
