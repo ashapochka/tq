@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-176 The watch end-to-end test timed out once under a slow parallel run
-- kind: code
-- trigger: the change fix-watch-e2e-timeout (wave 17 of the grooming plan of 2026-12-09), or a second time this test fails in a gate run, whichever comes first
-- estimate: small, $3-6, 10-20 min; read the test's waits and give the stop step the same margin as the start line, or a clear wait on the process; comparables fix-kernel-test-timeouts and fix-racy-review-diff-test
-- origin: choose-what-to-start, VERIFY, 2026-12-09
-- why: in one full gate run of choose-what-to-start (pytest took 46 s against the usual 33 s), `tests/product/e2e/test_watch_e2e.py::test_watch_says_how_to_stop_and_ends_with_status_0_on_ctrl_c` failed with `subprocess.TimeoutExpired` after 20 seconds, waiting for the installed `tq watch` to end after its start line; the change touched no product code, the test passed alone (5 passed in 1.21 s) and the next full gate passed (6217 passed); a test that fails under load makes a gate fail for no code reason (RK-17)
-- added: 2026-12-09
-
 ### B-187 `kpis`: say when a session never names the change, and test the plural unpriced suffix
 - kind: tooling
 - trigger: the change kpis-missing-change-hint (wave 17 of the grooming plan of 2026-12-09)
@@ -226,6 +218,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-10
 
 ## Done
+
+### B-176 The watch end-to-end test timed out once under a slow parallel run
+- kind: code
+- trigger: the change fix-watch-e2e-timeout (wave 17 of the grooming plan of 2026-12-09), or a second time this test fails in a gate run, whichever comes first
+- estimate: small, $3-6, 10-20 min; read the test's waits and give the stop step the same margin as the start line, or a clear wait on the process; comparables fix-kernel-test-timeouts and fix-racy-review-diff-test
+- origin: choose-what-to-start, VERIFY, 2026-12-09
+- why: in one full gate run of choose-what-to-start (pytest took 46 s against the usual 33 s), `tests/product/e2e/test_watch_e2e.py::test_watch_says_how_to_stop_and_ends_with_status_0_on_ctrl_c` failed with `subprocess.TimeoutExpired` after 20 seconds, waiting for the installed `tq watch` to end after its start line; the change touched no product code, the test passed alone (5 passed in 1.21 s) and the next full gate passed (6217 passed); a test that fails under load makes a gate fail for no code reason (RK-17)
+- added: 2026-12-09
+- closed: dropped: done in the light lane as fix-watch-e2e-timeout, not through an OpenSpec change; its fix is the commit below (the stop wait gets the 60 s hang guard of every other end-to-end wait on `tq`; the review found nothing in `watch`'s Ctrl-C path that holds the process up)
+- commits: 20745dd2277c2c37ff3a797134f7d6bcfa057dba
+- date: 2026-12-10
 
 ### B-174 A failing QA scenario run by ID shows what differed
 - kind: tooling

@@ -1,13 +1,13 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-10, at the close of show-qa-fail-diff.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-10, at the close of fix-watch-e2e-timeout.
 
 ## At a glance
 
-- **In progress:** fix-watch-e2e-timeout (red-accepts-passing-only done, 053abfb; show-qa-fail-diff done, 4eadbe4); then kpis-missing-change-hint (a run chosen on 2026-12-10; interview: no spending cap, push each accepted fix).
+- **In progress:** kpis-missing-change-hint, the last (red-accepts-passing-only done, 053abfb; show-qa-fail-diff done, 4eadbe4; fix-watch-e2e-timeout done, 20745dd) (a run chosen on 2026-12-10; interview: no spending cap, push each accepted fix).
 - **Next:** none while the run lasts.
-- **To do:** 11 changes, $61-130 and 210-380 minutes from G1 to G2, PROPOSE not included; 2 items unplaced (B-189, B-190).
+- **To do:** 10 changes, $58-124 and 200-360 minutes from G1 to G2, PROPOSE not included; 2 items unplaced (B-189, B-190).
 - **Open defects:** none.
 - **Parked:** 11 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185), each until its own condition (see Parked). **Not yet placed:** B-189, B-190.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
@@ -44,8 +44,8 @@ The order was approved at the grooming of 2026-12-09, after retro R-11: small fi
 | 79 | guard-accepts-picked-run | B-188 | done (2026-12-10, 4ef6017) | small | other | 2-5 | 10-25 | The phase guard opens CLOSE on the Lead's acceptance in a picked run (L-73), so an unattended run finishes without the user |
 | 66 | red-accepts-passing-only | B-171 | done (2026-12-10, 053abfb) | small | other | 2-4 | 10-20 | `flow.py red` accepts a run whose tests all pass by design |
 | 67 | show-qa-fail-diff | B-174 | done (2026-12-10, 4eadbe4) | small | other | 3-6 | 10-20 | A failing QA scenario run by ID shows what differed |
-| 68 | fix-watch-e2e-timeout | B-176 | in progress (2026-12-10) | small | other | 3-6 | 10-20 | The watch end-to-end test no longer times out under a slow parallel run |
-| 80 | kpis-missing-change-hint | B-187 | planned | small | other | 2-4 | 10-20 | `kpis` warns when a session never names the change, instead of a silent $0.00; the plural unpriced wording gets its test |
+| 68 | fix-watch-e2e-timeout | B-176 | done (2026-12-10, 20745dd) | small | other | 3-6 | 10-20 | The watch end-to-end test no longer times out under a slow parallel run |
+| 80 | kpis-missing-change-hint | B-187 | in progress (2026-12-10) | small | other | 2-4 | 10-20 | `kpis` warns when a session never names the change, instead of a silent $0.00; the plural unpriced wording gets its test |
 
 ## Wave 18: the code metrics
 
@@ -113,6 +113,7 @@ Older entries are in the git history of this file.
 - 2026-12-10, guard-accepts-picked-run done in the light lane (4ef6017); red-accepts-passing-only is next. B-189's trigger fired at its first full gate (the notebook kernel tests' flake again): it waits unplaced for the next grooming.
 - 2026-12-10, a run chosen: red-accepts-passing-only, show-qa-fail-diff, fix-watch-e2e-timeout, kpis-missing-change-hint. red-accepts-passing-only done in the light lane (053abfb); B-190 (no gate runs on the Python floor) waits unplaced for the next grooming.
 - 2026-12-10, show-qa-fail-diff done in the light lane (4eadbe4); fix-watch-e2e-timeout starts.
+- 2026-12-10, fix-watch-e2e-timeout done in the light lane (20745dd); kpis-missing-change-hint starts.
 
 ## Done
 
