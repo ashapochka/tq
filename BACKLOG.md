@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-174 A failing QA scenario run by ID shows what differed
-- kind: tooling
-- trigger: the change show-qa-fail-diff (wave 17 of the grooming plan of 2026-12-09)
-- estimate: small, $3-6, 10-20 min; the runner prints, for a failed scenario, the command, the expected and actual lines and the exit status (or the path of a log holding them), with its runner tests; `qa/README.md` says what a FAIL prints; comparables B-159 and B-160 (light-lane fixes)
-- origin: qa-exact-clock, VERIFY (QA run R-64, observation 1, rough), 2026-12-09
-- why: run by ID, a failing scenario prints only the summary (`3 scenarios: 2 passed, 0 known, 1 failed`), so the QA engineer replayed it with `--explore` to see what differed; the README does not say what a FAIL prints
-- added: 2026-12-09
-
 ### B-176 The watch end-to-end test timed out once under a slow parallel run
 - kind: code
 - trigger: the change fix-watch-e2e-timeout (wave 17 of the grooming plan of 2026-12-09), or a second time this test fails in a gate run, whichever comes first
@@ -234,6 +226,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-10
 
 ## Done
+
+### B-174 A failing QA scenario run by ID shows what differed
+- kind: tooling
+- trigger: the change show-qa-fail-diff (wave 17 of the grooming plan of 2026-12-09)
+- estimate: small, $3-6, 10-20 min; the runner prints, for a failed scenario, the command, the expected and actual lines and the exit status (or the path of a log holding them), with its runner tests; `qa/README.md` says what a FAIL prints; comparables B-159 and B-160 (light-lane fixes)
+- origin: qa-exact-clock, VERIFY (QA run R-64, observation 1, rough), 2026-12-09
+- why: run by ID, a failing scenario prints only the summary (`3 scenarios: 2 passed, 0 known, 1 failed`), so the QA engineer replayed it with `--explore` to see what differed; the README does not say what a FAIL prints
+- added: 2026-12-09
+- closed: dropped: done in the light lane as show-qa-fail-diff, not through an OpenSpec change; its fix is the commit below (a FAIL on a command's output shows that stream's expected and actual lines and the exit status; the README says what a FAIL prints). The "only the summary" premise did not hold: a FAIL already printed its first difference on one line
+- commits: 4eadbe4bfc7c49103f927d0d2fff129366abff53
+- date: 2026-12-10
 
 ### B-171 Let the red task take only tests that pass by design
 - kind: tooling
