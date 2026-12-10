@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-188 Let the phase guard accept a picked run's change on the Lead's L-73 acceptance
-- kind: tooling
-- trigger: the change guard-accepts-picked-run (wave 17 of the grooming plan of 2026-12-09), or the next picked run that ends in a change, whichever comes first
-- estimate: small, $2-5, 10-25 min; light lane (the guard scripts are the Lead's lane)
-- origin: CLOSE of tidy-guard-tests, 2026-12-09
-- why: the run rules and the guard disagree, so an unattended run cannot finish without the user. `scripts/guard_phase.py` opens CLOSE only on the user's own "accept" typed in the session (`guard_phase_record.py`), so a picked run (L-73), whose Lead accepts each change, stops at its first archive; it stopped tidy-guard-tests' CLOSE on 2026-12-09 until the user typed "accept". Let the guard open CLOSE when the change's acceptance.md ends with "Accepted by the Lead under L-73." and the session runs a picked run (or have the run's start record it), with a test for each
-- added: 2026-12-09
-
 ### B-171 Let the red task take only tests that pass by design
 - kind: tooling
 - trigger: the change red-accepts-passing-only (wave 17 of the grooming plan of 2026-12-09), or the next change whose tests all pass on the current code (a spec change for behavior that already works), whichever comes first
@@ -238,10 +230,21 @@ items: which change each one goes to, in what order, and which are parked.
 - trigger: the next full gate that fails on a `test_run_notebooks*` test with "Kernel died before replying to kernel_info", or the next grooming, whichever comes first
 - estimate: small, $2-5, 15-30 min; find why a kernel start dies under `--numprocesses=auto` (a start timeout, a shared runtime folder or port), then fix the test harness or the runner's start; comparables the earlier kernel-test fixes in the estimates record
 - origin: VERIFY of add-performance-review, 2026-12-09 (the Lead's gate runs)
-- why: `tests/team/unit/test_run_notebooks_stderr.py::test_a_stderr_output_is_named_with_its_first_line` and a `test_run_notebooks` kernel test each failed once in a full parallel gate run ("cannot start the kernel: Kernel died before replying to kernel_info") and passed alone and on the rerun; a flaky gate costs a rerun and hides a real failure
+- why: `tests/team/unit/test_run_notebooks_stderr.py::test_a_stderr_output_is_named_with_its_first_line` and a `test_run_notebooks` kernel test each failed once in a full parallel gate run ("cannot start the kernel: Kernel died before replying to kernel_info") and passed alone and on the rerun; a flaky gate costs a rerun and hides a real failure. Seen again on 2026-12-10 (guard-accepts-picked-run's first full gate): `test_run_notebooks_options.py`'s `test_no_name_runs_every_notebook_of_the_folder_in_sorted_order` and `test_a_relative_records_folder_reaches_the_kernel_as_an_absolute_path`, the same message; the next two full gates passed, so its trigger has fired and the next grooming places it
 - added: 2026-12-09
 
 ## Done
+
+### B-188 Let the phase guard accept a picked run's change on the Lead's L-73 acceptance
+- kind: tooling
+- trigger: the change guard-accepts-picked-run (wave 17 of the grooming plan of 2026-12-09), or the next picked run that ends in a change, whichever comes first
+- estimate: small, $2-5, 10-25 min; light lane (the guard scripts are the Lead's lane)
+- origin: CLOSE of tidy-guard-tests, 2026-12-09
+- why: the run rules and the guard disagree, so an unattended run cannot finish without the user. `scripts/guard_phase.py` opens CLOSE only on the user's own "accept" typed in the session (`guard_phase_record.py`), so a picked run (L-73), whose Lead accepts each change, stops at its first archive; it stopped tidy-guard-tests' CLOSE on 2026-12-09 until the user typed "accept". Let the guard open CLOSE when the change's acceptance.md ends with "Accepted by the Lead under L-73." and the session runs a picked run (or have the run's start record it), with a test for each
+- added: 2026-12-09
+- closed: dropped: done in the light lane as guard-accepts-picked-run, not through an OpenSpec change; its fix is the commit below (after a `Start` notice, a reply of two or more numbers alone picks a run, and in a run the phase guard opens CLOSE on the report's last line "Accepted by the Lead under L-73."; ADR-42 note of 2026-12-10)
+- commits: 4ef6017a49c92686341523038d4221858b7e1c47
+- date: 2026-12-10
 
 ### B-156 Add a performance review of every agent and skill, with a performance reviewer agent
 - kind: tooling
