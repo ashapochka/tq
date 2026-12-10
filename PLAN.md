@@ -1,15 +1,15 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-10, at the close of guard-accepts-picked-run.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-10, at the close of red-accepts-passing-only.
 
 ## At a glance
 
-- **In progress:** none.
-- **Next:** red-accepts-passing-only (wave 17).
-- **To do:** 13 changes, $66-140 and 230-420 minutes from G1 to G2, PROPOSE not included; 1 item unplaced (B-189).
+- **In progress:** show-qa-fail-diff (red-accepts-passing-only done, 053abfb); then fix-watch-e2e-timeout, kpis-missing-change-hint (a run chosen on 2026-12-10; interview: no spending cap, push each accepted fix).
+- **Next:** none while the run lasts.
+- **To do:** 12 changes, $64-136 and 220-400 minutes from G1 to G2, PROPOSE not included; 2 items unplaced (B-189, B-190).
 - **Open defects:** none.
-- **Parked:** 11 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185), each until its own condition (see Parked). **Not yet placed:** B-189.
+- **Parked:** 11 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185), each until its own condition (see Parked). **Not yet placed:** B-189, B-190.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
@@ -42,8 +42,8 @@ The order was approved at the grooming of 2026-12-09, after retro R-11: small fi
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
 | 79 | guard-accepts-picked-run | B-188 | done (2026-12-10, 4ef6017) | small | other | 2-5 | 10-25 | The phase guard opens CLOSE on the Lead's acceptance in a picked run (L-73), so an unattended run finishes without the user |
-| 66 | red-accepts-passing-only | B-171 | next | small | other | 2-4 | 10-20 | `flow.py red` accepts a run whose tests all pass by design |
-| 67 | show-qa-fail-diff | B-174 | planned | small | other | 3-6 | 10-20 | A failing QA scenario run by ID shows what differed |
+| 66 | red-accepts-passing-only | B-171 | done (2026-12-10, 053abfb) | small | other | 2-4 | 10-20 | `flow.py red` accepts a run whose tests all pass by design |
+| 67 | show-qa-fail-diff | B-174 | in progress (2026-12-10) | small | other | 3-6 | 10-20 | A failing QA scenario run by ID shows what differed |
 | 68 | fix-watch-e2e-timeout | B-176 | planned | small | other | 3-6 | 10-20 | The watch end-to-end test no longer times out under a slow parallel run |
 | 80 | kpis-missing-change-hint | B-187 | planned | small | other | 2-4 | 10-20 | `kpis` warns when a session never names the change, instead of a silent $0.00; the plural unpriced wording gets its test |
 
@@ -104,12 +104,14 @@ The order was approved at the grooming of 2026-12-09: large harness work last, a
 ## Not yet placed
 
 - B-189: make the notebook-runner kernel tests survive a parallel full gate (small, $2-5, 15-30 min).
+- B-190: check the scripts on the Python floor the project names (small, $3-6, 15-30 min).
 
 ## Changes to this plan
 
 Older entries are in the git history of this file.
 
 - 2026-12-10, guard-accepts-picked-run done in the light lane (4ef6017); red-accepts-passing-only is next. B-189's trigger fired at its first full gate (the notebook kernel tests' flake again): it waits unplaced for the next grooming.
+- 2026-12-10, a run chosen: red-accepts-passing-only, show-qa-fail-diff, fix-watch-e2e-timeout, kpis-missing-change-hint. red-accepts-passing-only done in the light lane (053abfb); B-190 (no gate runs on the Python floor) waits unplaced for the next grooming.
 
 ## Done
 

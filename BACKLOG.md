@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-171 Let the red task take only tests that pass by design
-- kind: tooling
-- trigger: the change red-accepts-passing-only (wave 17 of the grooming plan of 2026-12-09), or the next change whose tests all pass on the current code (a spec change for behavior that already works), whichever comes first
-- estimate: small, $2-4, 10-20 min; a light-lane fix: a failing test, then `flow.py red` accepts a run whose ids are all `--passing` (the positional ids become optional when `--passing` gives at least one); comparables B-159 and B-160
-- origin: close-spec-review-findings-4, BUILD step 2, 2026-12-08
-- why: every test of close-spec-review-findings-4 passes on the current code by design, so `flow.py red ... @FILE` with only `--passing=` lines stopped at argparse (`the following arguments are required: ids`); the Lead ran the fingerprint check and the tests by hand instead, outside the workflow task's record
-- added: 2026-12-08
-
 ### B-174 A failing QA scenario run by ID shows what differed
 - kind: tooling
 - trigger: the change show-qa-fail-diff (wave 17 of the grooming plan of 2026-12-09)
@@ -233,7 +225,26 @@ items: which change each one goes to, in what order, and which are parked.
 - why: `tests/team/unit/test_run_notebooks_stderr.py::test_a_stderr_output_is_named_with_its_first_line` and a `test_run_notebooks` kernel test each failed once in a full parallel gate run ("cannot start the kernel: Kernel died before replying to kernel_info") and passed alone and on the rerun; a flaky gate costs a rerun and hides a real failure. Seen again on 2026-12-10 (guard-accepts-picked-run's first full gate): `test_run_notebooks_options.py`'s `test_no_name_runs_every_notebook_of_the_folder_in_sorted_order` and `test_a_relative_records_folder_reaches_the_kernel_as_an_absolute_path`, the same message; the next two full gates passed, so its trigger has fired and the next grooming places it
 - added: 2026-12-09
 
+### B-190 Check the scripts on the Python floor the project names
+- kind: tooling
+- trigger: the next grooming, or the next fix whose code behaves differently on Python 3.11 and the gate's Python, whichever comes first
+- estimate: small, $3-6, 15-30 min; either a gate step that runs the tooling and team unit tests on the floor Python (`uv run --python 3.11 --isolated`, a slower gate) or raising `requires-python` to the gate's Python with an ADR-22 note; comparables B-171's review round
+- origin: red-accepts-passing-only (B-171), code-reviewer F-01, 2026-12-10
+- why: `requires-python = ">=3.11"` (ADR-22) and mypy checks against 3.11, but every gate runs on the `.venv`'s 3.13; B-171's first fix (`nargs="*"`) passed the full gate and broke `flow.py red` on 3.11 (argparse's bpo-15112: ids after an option rejected), found only by review and a run on 3.11.18
+- added: 2026-12-10
+
 ## Done
+
+### B-171 Let the red task take only tests that pass by design
+- kind: tooling
+- trigger: the change red-accepts-passing-only (wave 17 of the grooming plan of 2026-12-09), or the next change whose tests all pass on the current code (a spec change for behavior that already works), whichever comes first
+- estimate: small, $2-4, 10-20 min; a light-lane fix: a failing test, then `flow.py red` accepts a run whose ids are all `--passing` (the positional ids become optional when `--passing` gives at least one); comparables B-159 and B-160
+- origin: close-spec-review-findings-4, BUILD step 2, 2026-12-08
+- why: every test of close-spec-review-findings-4 passes on the current code by design, so `flow.py red ... @FILE` with only `--passing=` lines stopped at argparse (`the following arguments are required: ids`); the Lead ran the fingerprint check and the tests by hand instead, outside the workflow task's record
+- added: 2026-12-08
+- closed: dropped: done in the light lane as red-accepts-passing-only, not through an OpenSpec change; its fix is the commit below (the red ids are `parse_known_args` leftovers, so a run of `--passing` ids alone is accepted on Python 3.11 too; a run with no id at all is a usage error)
+- commits: 053abfbb11d91380270cc556994b0aa7f434075b
+- date: 2026-12-10
 
 ### B-188 Let the phase guard accept a picked run's change on the Lead's L-73 acceptance
 - kind: tooling
