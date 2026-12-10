@@ -7,7 +7,7 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 - **In progress:** none.
 - **Next:** regroup-spec-requirements (wave 19).
-- **To do:** 8 changes, $47-94 and 165-290 minutes from G1 to G2, PROPOSE not included; 2 items unplaced (B-189, B-190).
+- **To do:** 9 changes, $53-108 and 190-340 minutes from G1 to G2, PROPOSE not included; 2 items unplaced (B-189, B-190).
 - **Open defects:** none.
 - **Parked:** 12 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191), each until its own condition (see Parked). **Not yet placed:** B-189, B-190.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
@@ -41,7 +41,8 @@ The order was approved at the grooming of 2026-12-09, after retro R-11: the orde
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 69 | regroup-spec-requirements | B-170, B-132 | next | small | other | 4-9 | 10-20 | Each moved requirement gets one home |
+| 69 | regroup-spec-requirements | B-170, B-132, B-192 | next | small | other | 5-11 | 15-30 | Each moved requirement gets one home |
+| 82 | clarify-spec-wording | B-193 | planned | small | other | 5-12 | 20-40 | Six spec wordings a test could read two ways get one meaning, checked against tq's behavior |
 | 70 | add-root-cause-method | B-167 | planned | small | team | 5-10 | 5-10 | `tdd-red-green` gets a short method for finding a defect's cause; `exploratory-testing` shrinks repros by halves |
 | 71 | offload-light-lane-verify | B-178 | planned | small | team | 4-8 | 10-20 | The light lane runs the reviewer's mutations on the sonnet runner and sends its fix rounds to the maker, off the Lead |
 | 72 | review-test-parametrization | B-165 | done (2026-12-09, 2722b05) | medium | other | 9-21 | 20-30 | A review of the tests for data-driven parametrization, with a proposal and one pilot file rewritten |
@@ -97,6 +98,7 @@ Older entries are in the git history of this file.
 - 2026-12-10, fix-watch-e2e-timeout done in the light lane (20745dd); kpis-missing-change-hint starts.
 - 2026-12-10, kpis-missing-change-hint done in the light lane (51db9e2), the run's last; wave 17 is done and its rows moved to the Done table; add-code-metrics is next. B-189 seen again (a kernel start that hung 300 s).
 - 2026-12-10, add-code-metrics done (f7a6652); wave 18 is done and its rows moved to the Done table; regroup-spec-requirements is next.
+- 2026-12-10, the whole-spec review (`docs/reviews/spec-review/2026-12-10-all.md`): F-03, F-04 and F-09 join regroup-spec-requirements as B-192 (its estimate revised to $5-11, 15-30 min); the other six become clarify-spec-wording (B-193), placed right after it. The user's choice.
 
 ## Done
 

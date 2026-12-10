@@ -41,6 +41,22 @@ items: which change each one goes to, in what order, and which are parked.
 - why: failure-reporting holds the closed-pipe rule, the unknown time zone and the damaged configuration file besides storage failures; move "A closed output pipe ends quietly" and "A damaged configuration file is reported in one line" to program-help and "An unknown time zone is reported" to due-expressions
 - added: 2026-12-04
 
+### B-192 Give three split rules of the 2026-12-10 spec review one home: `-h` in task-show, the SHALL of `watch --once`, the signal exits
+- kind: spec
+- trigger: the change regroup-spec-requirements (wave 19), with B-170 and B-132
+- estimate: small, $1-2, 5-10 min; added to regroup-spec-requirements: task-show points to program-help for `--help` and `-h`; task-reminders' "One quick check for a shell prompt" states that `watch --once` creates nothing; the closed pipe (141) moves beside the interrupt (130), which B-170 already plans
+- origin: spec-review 2026-12-10 (`docs/reviews/spec-review/2026-12-10-all.md`), F-03, F-04 and F-09, accepted by the user
+- why: a reader of one spec alone takes these rules the wrong way or cannot find their SHALL
+- added: 2026-12-10
+
+### B-193 Clarify six spec wordings of the 2026-12-10 spec review
+- kind: spec
+- trigger: the change clarify-spec-wording (wave 19, right after regroup-spec-requirements)
+- estimate: small, $5-12, 20-40 min; check each against tq's behavior on a throwaway data directory first; F-01 (`25/11` and the day/month rule) and F-02 (`feb 29` without a year) may add a due-expressions scenario each, F-05 a `list --bin` lock scenario, each with its Gherkin and test; F-06 to F-08 are wording only (task-rescheduling, task-purge)
+- origin: spec-review 2026-12-10 (`docs/reviews/spec-review/2026-12-10-all.md`), F-01, F-02, F-05, F-06, F-07 and F-08, accepted by the user
+- why: a test engineer could write a test from these wordings that disagrees with the code, or none at all
+- added: 2026-12-10
+
 ### B-167 tdd-red-green: a short method for finding a defect's cause when it is not plain
 - kind: tooling
 - trigger: the change add-root-cause-method (wave 19 of the grooming plan of 2026-12-09)
