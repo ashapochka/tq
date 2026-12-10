@@ -5,11 +5,11 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## At a glance
 
-- **In progress:** none yet; the run's next change is clarify-spec-wording (a run chosen on 2026-12-10, regroup-spec-requirements done).
-- **Next:** clarify-spec-wording (wave 19).
-- **To do:** 8 changes, $46-95 and 135-265 minutes from G1 to G2, PROPOSE not included; 4 items unplaced (B-189, B-190, B-194, B-195).
+- **In progress:** clarify-spec-wording (a run chosen on 2026-12-10; regroup-spec-requirements done).
+- **Next:** add-root-cause-method (wave 19).
+- **To do:** 8 changes, $46-95 and 135-265 minutes from G1 to G2, PROPOSE not included; 5 items unplaced (B-189, B-190, B-194, B-195, B-196).
 - **Open defects:** none.
-- **Parked:** 12 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191), each until its own condition (see Parked). **Not yet placed:** B-189, B-190, B-194, B-195 (a grooming is due after this run).
+- **Parked:** 12 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191), each until its own condition (see Parked). **Not yet placed:** B-189, B-190, B-194, B-195, B-196 (a grooming is due after this run).
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
@@ -42,7 +42,7 @@ The order was approved at the grooming of 2026-12-09, after retro R-11: the orde
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
 | 69 | regroup-spec-requirements | B-170, B-132, B-192 | done (2026-12-10, dce8aef) | small | other | 5-11 | 15-30 | Each moved requirement gets one home |
-| 82 | clarify-spec-wording | B-193 | next | small | other | 5-12 | 20-40 | Six spec wordings a test could read two ways get one meaning, checked against tq's behavior |
+| 82 | clarify-spec-wording | B-193 | in progress (2026-12-10) | small | other | 5-12 | 20-40 | Six spec wordings a test could read two ways get one meaning, checked against tq's behavior |
 | 70 | add-root-cause-method | B-167 | planned | small | team | 5-10 | 5-10 | `tdd-red-green` gets a short method for finding a defect's cause; `exploratory-testing` shrinks repros by halves |
 | 71 | offload-light-lane-verify | B-178 | planned | small | team | 4-8 | 10-20 | The light lane runs the reviewer's mutations on the sonnet runner and sends its fix rounds to the maker, off the Lead |
 | 72 | review-test-parametrization | B-165 | done (2026-12-09, 2722b05) | medium | other | 9-21 | 20-30 | A review of the tests for data-driven parametrization, with a proposal and one pilot file rewritten |
@@ -89,6 +89,7 @@ The order was approved at the grooming of 2026-12-09: large harness work last, a
 - B-190: check the scripts on the Python floor the project names (small, $3-6, 15-30 min).
 - B-194: give the ID form's unknown-ID scenario the requirement that states it (small, $2-5, 10-20 min).
 - B-195: a scenario for a running `tq watch` whose reader goes away (small, $3-7, 15-30 min).
+- B-196: say why a numeric date like `25/11` is refused, without calling it ambiguous (small, $3-7, 15-30 min).
 
 ## Changes to this plan
 

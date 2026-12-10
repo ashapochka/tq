@@ -301,3 +301,11 @@ Feature: Task list
     When the user runs `tq list --done` while the lock is still held
     Then the command prints one task line, for task 1 "first"
     And exits with status 0 before the lock is released
+
+  Scenario: Listing the bin view while another program writes
+    Given the user has added `tq add first`
+    And the user has run `tq rm 1`
+    And another program holds a write lock on the task database and keeps it for longer than five seconds
+    When the user runs `tq list --bin` while the lock is still held
+    Then the command prints one task line, for task 1 "first"
+    And exits with status 0 before the lock is released

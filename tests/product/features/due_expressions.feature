@@ -140,6 +140,12 @@ Feature: Due expressions
     And the command prints `tq: Today at 09:00 has already passed. Give a time, for example: tq add review --due 2026-11-24 17:00.`
     And exits with status 1
 
+  Scenario: Leap day given on a leap day after its default time
+    Given the local date is Tuesday 29 February 2028
+    And the local time is now 10:00
+    When the user runs `tq add leap --due feb 29`
+    Then the task is created with a due time of 29 February 2032 at 09:00
+
   # Requirement: Month-name dates
 
   Scenario: Month name before the day
@@ -161,6 +167,23 @@ Feature: Due expressions
     Given the local date is 24 November 2026
     When the user runs `tq add visa --due mar 3 2028 14:00`
     Then the task is created with a due time of 3 March 2028 at 14:00
+
+  Scenario: Leap day without a year
+    Given the local date is 24 November 2026
+    When the user runs `tq add leap --due feb 29`
+    Then the task is created with a due time of 29 February 2028 at 09:00
+
+  Scenario: Month-name date in a year without that day refused
+    When the user runs `tq add leap --due feb 29 2027`
+    Then no task is created
+    And the command prints an error that starts `tq: 'feb 29 2027' is not a real date and time.` and lists the accepted forms
+    And exits with status 1
+
+  Scenario: Month-name date that never exists refused
+    When the user runs `tq add leap --due feb 30`
+    Then no task is created
+    And the command prints an error that starts `tq: 'feb 30' is not a real date and time.` and lists the accepted forms
+    And exits with status 1
 
   # Requirement: Additional numeric date and separator forms
 
@@ -268,6 +291,11 @@ Feature: Due expressions
     When the user runs `tq add review --due 11-25`
     Then no task is created
     And the command prints an error suggesting `YYYY-MM-DD` or a month name and exits with status 1
+
+  Scenario: Day above twelve in a numeric date refused
+    When the user runs `tq add review --due 25/11 10:00`
+    Then no task is created
+    And the command prints an error that starts `tq: '25/11' could be day-month or month-day.` and exits with status 1
 
   # Requirement: A time skipped by a daylight-saving change moves forward
 

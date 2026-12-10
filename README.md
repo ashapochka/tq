@@ -100,7 +100,8 @@ the error says which words were understood as the due time.
 - A date with **no time** gets **09:00**. If that is already past today,
   `--due today` and a full date such as `2026-11-24` are refused with an example
   command that gives a time (`tq add review --due today 17:00`), while a weekday
-  (`mon`) moves to next week and a month and day (`nov 24`) to next year.
+  (`mon`) moves to next week and a month and day (`nov 24`) to the next time it comes
+  round (`feb 29` to the next leap year).
 - A weekday together with a date (`tuesday 2027-01-01`) is refused: give one or the
   other.
 - A date or time that is not on the calendar or the clock (`2026-02-30`, `13 pm`,
@@ -110,8 +111,9 @@ the error says which words were understood as the due time.
   night in much of Europe) moves forward by the length of the jump; the
   confirmation shows the time used.
 - Due times must be before **31 Dec 9999**.
-- **Ambiguous numeric dates are refused, not guessed:** `3/4`, `03.04.2026` and
-  `11-25` could be day-month or month-day. Write `2026-04-03` or `apr 3`.
+- **Numeric dates without a leading year are refused, not guessed:** `3/4`, `25/11`,
+  `03.04.2026` and `11-25` are all refused, even where only one order makes sense. Write
+  `2026-04-03` or `apr 3`.
 - A **bare hour** such as `9` is not a time. Write `9am` or `9:00`.
 - Only English day and month names are understood.
 

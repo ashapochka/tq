@@ -827,3 +827,21 @@ earlier triggers describe what changed.
   2. The format's `...` line hides lines, so a scenario cannot assert that a line is absent unless it pins all the text around it. QA-237 pins the whole help: a help wording change will need that scenario updated.
 - not tried: the quick check on a data location that exists without a database (gap 2, not coverable); the other moved requirements' wording (the scripted pass ran their scenarios); exploration of any area (not asked). Scratch files written: `qa/scratch/probe-watch-noenter.md`, `qa/scratch/probe-watch-dir.md` and `qa/scratch/probe-id-help.md` (throwaway, not committed).
 - by ID: QA-236 and QA-237: `2 scenarios: 2 passed, 0 known, 0 failed, 0 fixed? in 0 s`.
+
+## R-71 2026-12-10 | trigger: clarify-spec-wording | commit: working-tree
+- scope: (HEAD bf44ad6; the change is not committed, and its folder `openspec/changes/clarify-spec-wording/` is untracked) the four gaps the brief named, from the delta specs of due-expressions, task-list and task-purge (B-193): a slash date with a day above twelve, a leap day without a year, two month-name dates that are not on the calendar, and `tq list --bin` under a write lock. The change is wording only, so `tq`'s behavior is unchanged. The brief asked for no open exploration; `qa/scratch/r71-probe.md` was run once, unjudged, to see the four gaps' output before the expectations were written, and the expectations were checked against the spec text.
+- selection check: the scripted pass selected 230 of 232 scenarios (smoke, plus the areas of the four delta specs); the slow set was left out (QA-153, QA-127), as no change selects real-clock.
+- scripted pass (qa-start, given by the brief): `230 scenarios: 230 passed, 0 known, 0 failed, 0 fixed? in 119 s`. The runner's line is copied as the brief gave it.
+- gaps covered:
+  1. `tq add review --due 25/11 10:00`: not covered before. QA-024 has `3/4 10:00`, `03.04.2026` and `11-25`, none a slash date with a day above twelve. Added QA-240.
+  2. `tq add leap --due feb 29` with the clock pinned to 2026-11-24 and 2027-03-01: not covered before. QA-018 writes leap days with their years on the real clock. Added QA-238.
+  3. `feb 29 2027` and `feb 30`: not covered before (QA-018, QA-024 and QA-025 refuse numeric dates only). Added QA-239.
+  4. `tq list --bin` under `@lock 3` with a task in the bin: not covered before. QA-134 runs `list --bin` under a lock only on an empty bin ("Nothing in the bin."). Added QA-241.
+- added: QA-238 to QA-241, in the new file `qa/scenarios/76-clarify-spec-wording.md`. Each expected line is what the delta spec or the README promises; the probe's output matched all of them. QA-241 uses a 3-second lock, longer than the runner's 2-second busy wait, so a command that waited would print the busy line.
+- results: QA-238 to QA-241 pass. No FAIL or FIXED? to explain. The four behaviors are as the specs now say.
+- defects: none new; no defect changed. `--check-defects` was not run.
+- observations (passed to the Lead, ranked):
+  1. The README is silent on a leap day given without a year. Its bullet at lines 100-103 says a month and day already past today moves "to next year", which a reader can apply to `feb 29` and expect 2027, a year without that day; the spec and QA-238 say 2028 (the earliest year in which the day exists). A sentence on leap days in that bullet would close it. Doc gap, not a defect.
+  2. QA-241 shows that a command does not wait by the 3-second lock against the runner's 2-second wait, not by timing; the runner does not time commands (as R-64 noted for the lock scenarios).
+- not tried: the two-terminal purge-while-asking cases (the brief left them to the behavior test); the other wording the change adds, such as "Leap day given on a leap day after its default time" (2028-02-29 at 10:00 gives 2032), which the brief did not name; `tq when 25/11` (the brief named `add`); the real clock. No exploration beyond the four gaps.
+- by ID: QA-238, QA-239, QA-240, QA-241: `4 scenarios: 4 passed, 0 known, 0 failed, 0 fixed? in 4 s`. Scratch file written: `qa/scratch/r71-probe.md`.

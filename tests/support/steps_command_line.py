@@ -83,6 +83,11 @@ def _then_last_stderr_line(world: World, line: str) -> None:
         r"status 1$"
     )
 )
+@then(
+    parsers.re(
+        r"the command prints an error that starts `(?P<start>[^`]+)` and exits with status 1$"
+    )
+)
 def _then_error_starts_with(world: World, start: str) -> None:
     assert world.stderr.startswith(start), world.stderr
     assert world.exit_code == 1

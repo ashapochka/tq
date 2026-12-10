@@ -217,6 +217,14 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the requirement covers `watch`, but its one scenario runs `tq watch --once`; a user who pipes the running `tq watch` into `head` and quits it meets a path no scenario checks
 - added: 2026-12-10
 
+### B-196 Say why a numeric date like `25/11` is refused, without calling it ambiguous
+- kind: spec
+- trigger: the next change that touches due-expressions' refusals or their messages
+- estimate: small, $3-7, 15-30 min; a new error text in due-expressions' "Reject ambiguous numeric dates" (and its name), its four scenarios and their Gherkin, the message at `src/tq/domain/due/dates.py`, the QA scenarios QA-024 and QA-240, and the README line; for example `tq: '25/11' is a numeric date without its year first. Write the date as YYYY-MM-DD, or use a month name, for example 2026-04-03 or apr 3.`
+- origin: code review of clarify-spec-wording (2026-12-10), F-05
+- why: tq refuses every numeric date that does not start with a four-digit year, but its error says the date "could be day-month or month-day", which is untrue for `25/11` (25 is no month); the README now says such dates are refused even where only one order makes sense
+- added: 2026-12-10
+
 ## Done
 
 ### B-170 Give each spec requirement one home: the unknown-ID message, the upgrade guarantees, the closed pipe

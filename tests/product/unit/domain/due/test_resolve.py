@@ -168,12 +168,40 @@ def test_a_weekday_means_the_first_such_day_whose_moment_is_still_ahead(
 @pytest.mark.parametrize(
     ("now", "month", "day", "wanted", "expected"),
     [
-        (TUESDAY_8AM, 12, 15, time(10, 0), local(2026, 12, 15, 10, 0)),  # later this year
-        (TUESDAY_8AM, 1, 5, None, local(2027, 1, 5, 9, 0)),  # already passed: next year
-        (TUESDAY_8AM, 11, 24, time(17, 0), local(2026, 11, 24, 17, 0)),  # today, still ahead
-        (TUESDAY_8AM, 11, 24, time(7, 0), local(2027, 11, 24, 7, 0)),  # today, passed: next year
-        (TUESDAY_8AM, 2, 29, time(9, 0), local(2028, 2, 29, 9, 0)),  # next leap year
-        (local(2097, 3, 1, 8, 0), 2, 29, None, local(2104, 2, 29, 9, 0)),  # 2100 is not a leap year
+        pytest.param(
+            TUESDAY_8AM, 12, 15, time(10, 0), local(2026, 12, 15, 10, 0), id="later this year"
+        ),
+        pytest.param(
+            TUESDAY_8AM, 1, 5, None, local(2027, 1, 5, 9, 0), id="already passed: next year"
+        ),
+        pytest.param(
+            TUESDAY_8AM, 11, 24, time(17, 0), local(2026, 11, 24, 17, 0), id="today, still ahead"
+        ),
+        pytest.param(
+            TUESDAY_8AM,
+            11,
+            24,
+            time(7, 0),
+            local(2027, 11, 24, 7, 0),
+            id="today, passed: next year",
+        ),
+        pytest.param(TUESDAY_8AM, 2, 29, time(9, 0), local(2028, 2, 29, 9, 0), id="next leap year"),
+        pytest.param(
+            local(2097, 3, 1, 8, 0),
+            2,
+            29,
+            None,
+            local(2104, 2, 29, 9, 0),
+            id="2100 is not a leap year",
+        ),
+        pytest.param(
+            local(2096, 3, 1, 8, 0),
+            2,
+            29,
+            None,
+            local(2104, 2, 29, 9, 0),
+            id="from 2096 the next leap day is 2104, the longest gap",
+        ),
     ],
 )
 def test_a_month_and_day_without_a_year_means_the_next_time_it_comes_round(

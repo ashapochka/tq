@@ -217,6 +217,16 @@ Feature: Task purge
     Then the command prints `tq: Task #1 is not in the bin; remove it first with: tq rm 1` and exits with status 1
     And `tq list --bin` prints the line `#2  -  Tue 24 Nov 08:00  second`
 
+  Scenario: A task erased while purge of the whole bin asks keeps the bin
+    Given the local date is Tuesday 24 November 2026
+    And the local time is now 08:00
+    And the user has added `tq add first`
+    And the user has added `tq add second`
+    And the user has run `tq rm 1 2`
+    When the user runs `tq purge --all` at a terminal, `tq purge --yes 1` runs in another terminal before the answer, and the user answers `y`
+    Then the command prints `tq: There is no task #1.` and exits with status 1
+    And `tq list --bin` prints the line `#2  -  Tue 24 Nov 08:00  second`
+
   Scenario: A task removed while purge of the whole bin asks is kept
     Given the local date is Tuesday 24 November 2026
     And the local time is now 08:00
