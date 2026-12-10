@@ -20,13 +20,17 @@ def run_commands(
     data: Path,
     timeout: float,
     outputs: list[list[str]],
+    detail: list[str],
 ) -> str | None:
-    """Run the commands in order, grouping parallel ones; return the first problem or None."""
+    """Run the commands in order, grouping parallel ones; return the first problem or None.
+
+    ``outputs`` and ``detail`` are filled as the commands run (see ``_run_checked``).
+    """
     for group in _groups(scenario.commands):
         if group[0].parallel:
             problem = _run_group(group, tq, root, data, timeout, outputs)
         else:
-            problem = _run_checked(group[0], tq, root, data, timeout, outputs)
+            problem = _run_checked(group[0], tq, root, data, timeout, outputs, detail)
         if problem:
             return problem
     return None
@@ -71,6 +75,11 @@ def _run_group(
     return None
 
 
+def _indented(lines: list[str]) -> list[str]:
+    """Indent each line for the report; a side with no lines shows ``(none)``."""
+    return [f"    {line}" for line in lines] or ["    (none)"]
+
+
 def _run_checked(
     command: Command,
     tq: Path,
@@ -78,8 +87,12 @@ def _run_checked(
     data: Path,
     timeout: float,
     outputs: list[list[str]],
+    detail: list[str],
 ) -> str | None:
-    """Run one command; compare its output, error output, toast and exit status."""
+    """Run one command; compare its output, error output, toast and exit status.
+
+    When an output check fails, ``detail`` gets both sides' lines and the exit status.
+    """
     where = f"`{command.text}` (line {command.line})"
     env = build_env(root, data, command.env, command.clock_offset, command.clock_at)
     try:
@@ -95,6 +108,15 @@ def _run_checked(
     ):
         mismatch = match_lines(expected, actual)
         if mismatch:
+            detail.extend(
+                [
+                    f"  expected {label}:",
+                    *_indented(expected),
+                    f"  got {label}:",
+                    *_indented(actual),
+                    f"  exit status: {code}",
+                ]
+            )
             return f"{where}: {label}: {mismatch}"
     if command.exit_code is not None and code != command.exit_code:
         return f"{where}: exit status {code}, expected {command.exit_code}"

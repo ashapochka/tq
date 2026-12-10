@@ -322,6 +322,108 @@ def test_a_parallel_group_that_times_out_fails_the_scenario(tq: Path, tmp_path: 
     assert "a parallel command timed out after 0.5s" in result.message
 
 
+def lines_after_the_fail(text: str) -> list[str]:
+    """The summary lines between the QA-001 line and the summary line."""
+    lines = text.splitlines()
+    first = next(i for i, line in enumerate(lines) if "QA-001" in line)
+    return lines[first + 1 : -1]
+
+
+@pytest.mark.parametrize(
+    ("scenario_text", "block"),
+    [
+        pytest.param(
+            "$ tq echo hello\ngoodbye\n",
+            [
+                "  expected stdout:",
+                "    goodbye",
+                "  got stdout:",
+                "    hello",
+                "  exit status: 0",
+            ],
+            id="one_line_against_another",
+        ),
+        pytest.param(
+            "$ tq echo hello\nhello\nmore\n",
+            [
+                "  expected stdout:",
+                "    hello",
+                "    more",
+                "  got stdout:",
+                "    hello",
+                "  exit status: 0",
+            ],
+            id="expected_side_longer",
+        ),
+        pytest.param(
+            "$ tq noisy\nfine\n",
+            [
+                "  expected stderr:",
+                "    (none)",
+                "  got stderr:",
+                "    but stderr is not empty",
+                "  exit status: 0",
+            ],
+            id="stderr_where_none_was_expected",
+        ),
+        pytest.param(
+            "$ tq fail\nwanted\n! tq: nope\n",
+            [
+                "  expected stdout:",
+                "    wanted",
+                "  got stdout:",
+                "    (none)",
+                "  exit status: 1",
+            ],
+            id="stdout_with_no_lines_and_an_unexpected_exit",
+        ),
+    ],
+)
+def test_a_failed_output_check_prints_both_sides_and_the_exit_status(
+    tq: Path, tmp_path: Path, scenario_text: str, block: list[str]
+) -> None:
+    result = run_one(scenario_text, tq, tmp_path)
+    assert result.status == "FAIL"
+    text, _ = summarize([result], 0.0)
+    assert lines_after_the_fail(text) == block
+
+
+def test_each_failure_block_sits_right_under_its_own_fail_line(tq: Path, tmp_path: Path) -> None:
+    first = run_one("$ tq echo hello\ngoodbye\n", tq, tmp_path / "a")
+    known = run_one("@known D-01\n$ tq echo hello\ngoodbye\n", tq, tmp_path / "b")
+    second = run_one("$ tq noisy\nfine\n", tq, tmp_path / "c")
+    text, _ = summarize([first, known, second], 0.0)
+    assert text.splitlines()[:-1] == [
+        first.message,
+        "  expected stdout:",
+        "    goodbye",
+        "  got stdout:",
+        "    hello",
+        "  exit status: 0",
+        known.message,
+        second.message,
+        "  expected stderr:",
+        "    (none)",
+        "  got stderr:",
+        "    but stderr is not empty",
+        "  exit status: 0",
+    ]
+
+
+def test_a_fail_from_the_exit_status_alone_prints_no_block(tq: Path, tmp_path: Path) -> None:
+    result = run_one("$ tq echo x\nx\n[exit 1]\n", tq, tmp_path)
+    assert result.status == "FAIL"
+    text, _ = summarize([result], 0.0)
+    assert lines_after_the_fail(text) == []
+
+
+def test_a_known_scenario_whose_output_differs_prints_no_block(tq: Path, tmp_path: Path) -> None:
+    result = run_one("@known D-01\n$ tq echo hello\ngoodbye\n", tq, tmp_path)
+    assert result.status == "KNOWN"
+    text, _ = summarize([result], 0.0)
+    assert "expected stdout" not in text
+
+
 def test_make_writable_leaves_symlinks_alone(tmp_path: Path) -> None:
     outside = tmp_path / "outside.txt"
     outside.write_text("x")

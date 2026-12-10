@@ -29,6 +29,7 @@ class Result:
     status: str
     message: str
     outputs: list[list[str]] = field(default_factory=list)
+    detail: list[str] = field(default_factory=list)
 
 
 def run_scenarios(
@@ -53,20 +54,23 @@ def run_scenarios(
 def _run_one(scenario: Scenario, tq: Path, workdir: Path, timeout: float) -> Result:
     root = Path(tempfile.mkdtemp(dir=workdir))
     outputs: list[list[str]] = []
+    detail: list[str] = []
     try:
         data = data_home(root, scenario)
         add_fake_powershell(root, scenario)
         prepare(scenario, data, tq, build_env(root, data, scenario.env))
-        problem = run_commands(scenario, tq, root, data, timeout, outputs)
+        problem = run_commands(scenario, tq, root, data, timeout, outputs, detail)
         problem = problem or created_under_mnt(scenario, data)
     except SandboxError as error:
         problem = str(error)
     finally:
         destroy(root)
-    return _result(scenario, problem, outputs)
+    return _result(scenario, problem, outputs, detail)
 
 
-def _result(scenario: Scenario, problem: str | None, outputs: list[list[str]]) -> Result:
+def _result(
+    scenario: Scenario, problem: str | None, outputs: list[list[str]], detail: list[str]
+) -> Result:
     """Turn ``problem`` (None when everything matched) and ``@known`` into a status."""
     where = f"{scenario.id} {scenario.title}"
     if scenario.known is None:
@@ -76,7 +80,7 @@ def _result(scenario: Scenario, problem: str | None, outputs: list[list[str]]) -
         message = f"{where}: passes now; remove @known {scenario.known} and mark the defect fixed"
     else:
         status, message = "KNOWN", f"{where}: fails as known defect {scenario.known}: {problem}"
-    return Result(scenario.id, scenario.title, status, message, outputs)
+    return Result(scenario.id, scenario.title, status, message, outputs, detail)
 
 
 def summarize(results: list[Result], seconds: float) -> tuple[str, int]:
@@ -93,7 +97,12 @@ def summarize(results: list[Result], seconds: float) -> tuple[str, int]:
         status: sum(1 for r in results if r.status == status)
         for status in ("PASS", "KNOWN", "FAIL", "FIXED?")
     }
-    lines = [r.message for r in results if r.status in ("FAIL", "FIXED?", "KNOWN")]
+    lines: list[str] = []
+    for r in results:
+        if r.status in ("FAIL", "FIXED?", "KNOWN"):
+            lines.append(r.message)
+        if r.status == "FAIL":
+            lines.extend(r.detail)
     lines.append(
         f"{len(results)} scenarios: {count['PASS']} passed, {count['KNOWN']} known, "
         f"{count['FAIL']} failed, {count['FIXED?']} fixed? in {round(seconds)} s"

@@ -154,6 +154,21 @@ Results: PASS, FAIL, KNOWN (fails, as its `@known` defect says it should) and FI
 (a known scenario passes: remove `@known` and mark the defect fixed). Exit status 1 for FAIL
 or FIXED?. The last line ends with the pass's wall time, the install left out, as `in 189 s`.
 
+Each FAIL, KNOWN and FIXED? prints one line naming the scenario and, for a FAIL or KNOWN,
+what went wrong: usually the command, its line in the file and the first difference. When
+a FAIL's standard output, standard error or notification (`stdout`, `stderr`, `toast`) did
+not match, the lines below it show that stream's expected lines (without `! `), the lines
+it printed (`(none)` for no lines) and the command's exit status:
+
+```
+QA-990 a title: `tq when tomorrow` (line 4): stdout: line 1: expected 'Thu 1 Jan 09:00', got 'Fri 2 Jan 09:00'
+  expected stdout:
+    Thu 1 Jan 09:00
+  got stdout:
+    Fri 2 Jan 09:00
+  exit status: 0
+```
+
 ## Run log
 
 `LOG.md` has one entry per QA run, newest last, headed
