@@ -25,30 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-170 Give each spec requirement one home: the unknown-ID message, the upgrade guarantees, the closed pipe
-- kind: spec
-- trigger: the change regroup-spec-requirements (wave 19 of the grooming plan of 2026-12-09)
-- estimate: small, $4-9, 10-20 min; B-132 goes in the same change; requirements moved with their scenarios, their Gherkin feature files and the traceability keys, no behavior change
-- origin: spec-review 2026-12-08 (`docs/reviews/spec-review/2026-12-08-all.md`), F-09, F-10 and F-11, all accepted by the user
-- why: F-09: rescheduling and task-show both define the unknown-ID refusal of `tq <ID>... --due`, so a change to one must be made twice; one requirement should own it and the other point to it. F-10: the upgrade guarantees sit in task-completion ("Tasks from before completion and removal existed stay active") and task-priority ("Existing data survives the upgrade"); task-storage is their natural home. F-11: failure-reporting does five jobs; "A closed output pipe ends quietly" belongs in program-help next to the interrupt requirement, which also shortens failure-reporting's Purpose (B-132 moves the rest)
-- added: 2026-12-08
-
-### B-132 Move the pipe, time-zone and configuration-file rules out of failure-reporting
-- kind: spec
-- trigger: the change regroup-spec-requirements (wave 19 of the grooming plan of 2026-12-09), or the user asks, whichever comes first
-- estimate: small, $4-9, 10-20 min; with B-170; three requirements moved with their scenarios, their Gherkin feature files and the traceability keys, no behavior change
-- origin: spec-review 2026-12-04 (`docs/reviews/spec-review/2026-12-04-all.md`), F-13 (minor, cohesion) deferred by the user
-- why: failure-reporting holds the closed-pipe rule, the unknown time zone and the damaged configuration file besides storage failures; move "A closed output pipe ends quietly" and "A damaged configuration file is reported in one line" to program-help and "An unknown time zone is reported" to due-expressions
-- added: 2026-12-04
-
-### B-192 Give three split rules of the 2026-12-10 spec review one home: `-h` in task-show, the SHALL of `watch --once`, the signal exits
-- kind: spec
-- trigger: the change regroup-spec-requirements (wave 19), with B-170 and B-132
-- estimate: small, $1-2, 5-10 min; added to regroup-spec-requirements: task-show points to program-help for `--help` and `-h`; task-reminders' "One quick check for a shell prompt" states that `watch --once` creates nothing; the closed pipe (141) moves beside the interrupt (130), which B-170 already plans
-- origin: spec-review 2026-12-10 (`docs/reviews/spec-review/2026-12-10-all.md`), F-03, F-04 and F-09, accepted by the user
-- why: a reader of one spec alone takes these rules the wrong way or cannot find their SHALL
-- added: 2026-12-10
-
 ### B-193 Clarify six spec wordings of the 2026-12-10 spec review
 - kind: spec
 - trigger: the change clarify-spec-wording (wave 19, right after regroup-spec-requirements)
@@ -242,6 +218,39 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-10
 
 ## Done
+
+### B-170 Give each spec requirement one home: the unknown-ID message, the upgrade guarantees, the closed pipe
+- kind: spec
+- trigger: the change regroup-spec-requirements (wave 19 of the grooming plan of 2026-12-09)
+- estimate: small, $4-9, 10-20 min; B-132 goes in the same change; requirements moved with their scenarios, their Gherkin feature files and the traceability keys, no behavior change
+- origin: spec-review 2026-12-08 (`docs/reviews/spec-review/2026-12-08-all.md`), F-09, F-10 and F-11, all accepted by the user
+- why: F-09: rescheduling and task-show both define the unknown-ID refusal of `tq <ID>... --due`, so a change to one must be made twice; one requirement should own it and the other point to it. F-10: the upgrade guarantees sit in task-completion ("Tasks from before completion and removal existed stay active") and task-priority ("Existing data survives the upgrade"); task-storage is their natural home. F-11: failure-reporting does five jobs; "A closed output pipe ends quietly" belongs in program-help next to the interrupt requirement, which also shortens failure-reporting's Purpose (B-132 moves the rest)
+- added: 2026-12-08
+- closed: change 2026-12-10-regroup-spec-requirements
+- commits: dce8aef868e872fb6710a00ee6b3e11ee723be67
+- date: 2026-12-10
+
+### B-132 Move the pipe, time-zone and configuration-file rules out of failure-reporting
+- kind: spec
+- trigger: the change regroup-spec-requirements (wave 19 of the grooming plan of 2026-12-09), or the user asks, whichever comes first
+- estimate: small, $4-9, 10-20 min; with B-170; three requirements moved with their scenarios, their Gherkin feature files and the traceability keys, no behavior change
+- origin: spec-review 2026-12-04 (`docs/reviews/spec-review/2026-12-04-all.md`), F-13 (minor, cohesion) deferred by the user
+- why: failure-reporting holds the closed-pipe rule, the unknown time zone and the damaged configuration file besides storage failures; move "A closed output pipe ends quietly" and "A damaged configuration file is reported in one line" to program-help and "An unknown time zone is reported" to due-expressions
+- added: 2026-12-04
+- closed: change 2026-12-10-regroup-spec-requirements
+- commits: dce8aef868e872fb6710a00ee6b3e11ee723be67
+- date: 2026-12-10
+
+### B-192 Give three split rules of the 2026-12-10 spec review one home: `-h` in task-show, the SHALL of `watch --once`, the signal exits
+- kind: spec
+- trigger: the change regroup-spec-requirements (wave 19), with B-170 and B-132
+- estimate: small, $1-2, 5-10 min; added to regroup-spec-requirements: task-show points to program-help for `--help` and `-h`; task-reminders' "One quick check for a shell prompt" states that `watch --once` creates nothing; the closed pipe (141) moves beside the interrupt (130), which B-170 already plans
+- origin: spec-review 2026-12-10 (`docs/reviews/spec-review/2026-12-10-all.md`), F-03, F-04 and F-09, accepted by the user
+- why: a reader of one spec alone takes these rules the wrong way or cannot find their SHALL
+- added: 2026-12-10
+- closed: change 2026-12-10-regroup-spec-requirements
+- commits: dce8aef868e872fb6710a00ee6b3e11ee723be67
+- date: 2026-12-10
 
 ### B-186 Compute standard code metrics regularly with standard analysis tools
 - kind: tooling

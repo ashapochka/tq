@@ -74,7 +74,7 @@ The system SHALL read the words after the last `--due` as `add` reads its `--due
 - **AND** the command exits with status 1
 
 ### Requirement: Only active tasks are rescheduled
-The system SHALL refuse to reschedule when any named task is unknown, in the bin or done, change nothing, and exit with status 1. The checks run in that order; the first that fails names its tasks in the order given: unknown ones as `done` does, those in the bin with `done`'s hint (task-completion), and done ones as `tq: Task #<id> is done; put it back on the list first with: tq undo <id>`, or `tq: Tasks #1, #2 and #3 are done; put them back on the list first with: tq undo 1 2 3`.
+The system SHALL refuse to reschedule when any named task is unknown, in the bin or done, change nothing, and exit with status 1. The checks run in that order; the first that fails names its tasks in the order given: unknown ones as task-show says, those in the bin with `done`'s hint (task-completion), and done ones as `tq: Task #<id> is done; put it back on the list first with: tq undo <id>`, or `tq: Tasks #1, #2 and #3 are done; put them back on the list first with: tq undo 1 2 3`.
 
 #### Scenario: Reschedule of a done task refused
 - **GIVEN** the user has added `tq add first`, then `tq add second`

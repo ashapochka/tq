@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Lets a user mark tasks finished so they stop cluttering the list, while keeping a record of what was completed and when, and without risk to the tasks already stored; a task marked done by mistake can be put back on the list with `undo`.
+Lets a user mark tasks finished so they stop cluttering the list, while keeping a record of what was completed and when; a task marked done by mistake can be put back on the list with `undo`.
 
 ## Requirements
 
@@ -116,21 +116,6 @@ The system SHALL refuse a `done` command for a task that is in the bin, with an 
 - **WHEN** the user runs `tq done 1 2`
 - **THEN** the command prints an error saying task #2 is in the bin and to restore it first, and exits with status 1
 - **AND** `tq list` prints the line `#1  -  -  first`
-
-### Requirement: Tasks from before completion and removal existed stay active
-The system SHALL open a task database created before completion and removal existed without losing any task, SHALL treat each of its tasks as active, and SHALL keep accepting new commands.
-
-#### Scenario: Database from before completion
-- **GIVEN** a task database created before completion and removal existed that contains two tasks
-- **WHEN** the user runs `tq list`
-- **THEN** the command prints a line for each of the two earlier tasks
-- **AND** `tq done 1` marks the first task done
-
-#### Scenario: Completion upgrade interrupted
-- **GIVEN** a task database created before completion and removal existed that contains two tasks
-- **WHEN** `tq list` is interrupted while it opens that database for the first time
-- **AND** the user then runs `tq list`
-- **THEN** the command prints a line for each of the two earlier tasks
 
 ### Requirement: At most 1000 task IDs per done command
 The system SHALL accept up to 1000 task IDs in one `done` command, and SHALL refuse a `done` command with more, before reading or changing any task, with an error saying that at most 1000 task IDs can be given at once and exit status 1. A repeated ID counts towards the limit each time it is given.

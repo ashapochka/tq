@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Says how `tq` fails when its surroundings let it down: when the data location or the task database cannot be used (a folder that cannot be entered or written, a data location under a Windows mount `/mnt`, a folder in place of the database, a damaged database, or one made by a newer `tq`), `tq` ends with one clear line on standard error and exit status 1, naming the folder or file and saying what to do, never a program traceback, and changes nothing; a mistake in what the user typed to `add` is reported before the database is used; when the program reading its output goes away, `tq` ends silently, having done the command's work (an `add` whose output is cut off still asks for the title and stores the task); when `TZ` names no known time zone, `tq` warns in one line and goes on in UTC; and when the configuration file of the installed `tq` is missing or damaged, `tq` ends with one line asking the user to reinstall it, creating nothing at the data location.
+Says how `tq` fails when its surroundings let it down: when the data location or the task database cannot be used (a folder that cannot be entered or written, a data location under a Windows mount `/mnt`, a folder in place of the database, a damaged database, or one made by a newer `tq`), `tq` ends with one clear line on standard error and exit status 1, naming the folder or file and saying what to do, never a program traceback, and changes nothing; and a mistake in what the user typed to `add` is reported before the database is used.
 
 ## Requirements
 
@@ -36,92 +36,6 @@ The system SHALL report a failure to create, open, read or write the data locati
 - **AND** exits with status 1
 - **AND** after the lock is released, `tq list` shows no task "call dentist"
 
-### Requirement: A closed output pipe ends quietly
-The system SHALL stop with exit status 141, writing nothing on standard error but its prompts (program-help), when the program reading its output stops reading before the output is complete. An `add`, `dup`, `done`, `undo`, `rm`, `restore` or `purge` command, or a task ID form command with `--due` (task-rescheduling), whose output is cut off this way has still applied its change to every task it names; a closed output pipe does not stop `add`'s title prompt or `purge`'s question.
-
-#### Scenario: Reader of the list goes away
-- **GIVEN** 20 000 active tasks, more than a pipe can hold
-- **WHEN** the user runs `tq list` and the program reading its output closes the pipe after the first line
-- **THEN** nothing is written to standard error
-- **AND** the command exits with status 141
-
-#### Scenario: Reader of done output goes away
-- **GIVEN** the user has added `tq add first`, then `tq add second`
-- **WHEN** the user runs `tq done 1 2` and the program reading its output has already closed the pipe
-- **THEN** nothing is written to standard error
-- **AND** the command exits with status 141
-- **AND** `tq list --done` lists the tasks "first" and "second"
-
-#### Scenario: Reader of add output goes away
-- **WHEN** the user runs `tq add some title` and the program reading its output has already closed the pipe
-- **THEN** nothing is written to standard error
-- **AND** the command exits with status 141
-- **AND** `tq list` prints the line `#1  -  -  some title`
-
-#### Scenario: Reader goes away before the title is asked for
-- **GIVEN** the line `call mom` is waiting on standard input
-- **WHEN** the user runs `tq add` with no title words and the program reading its output has already closed the pipe
-- **THEN** standard error is `Title: ` followed by one line end
-- **AND** the command exits with status 141
-- **AND** `tq list` prints the line `#1  -  -  call mom`
-
-#### Scenario: Reader of undo output goes away
-- **GIVEN** the user has added `tq add first`, then `tq add second`
-- **AND** the user has run `tq done 1 2`
-- **WHEN** the user runs `tq undo 1 2` and the program reading its output has already closed the pipe
-- **THEN** nothing is written to standard error
-- **AND** the command exits with status 141
-- **AND** `tq list` prints the lines `#1  -  -  first` and `#2  -  -  second`
-
-#### Scenario: Reader of rm output goes away
-- **GIVEN** the user has added `tq add first`, then `tq add second`
-- **WHEN** the user runs `tq rm 1 2` and the program reading its output has already closed the pipe
-- **THEN** nothing is written to standard error
-- **AND** the command exits with status 141
-- **AND** `tq list` prints `No tasks.`
-
-#### Scenario: Reader of restore output goes away
-- **GIVEN** the user has added `tq add first`, then `tq add second`
-- **AND** the user has run `tq rm 1 2`
-- **WHEN** the user runs `tq restore 1 2` and the program reading its output has already closed the pipe
-- **THEN** nothing is written to standard error
-- **AND** the command exits with status 141
-- **AND** `tq list` prints the lines `#1  -  -  first` and `#2  -  -  second`
-
-#### Scenario: Reader of purge output goes away
-- **GIVEN** the user has added `tq add first`, then `tq add second`
-- **AND** the user has run `tq rm 1 2`
-- **WHEN** the user runs `tq purge --yes 1 2` and the program reading its output has already closed the pipe
-- **THEN** nothing is written to standard error
-- **AND** the command exits with status 141
-- **AND** `tq list --bin` prints `Nothing in the bin.`
-
-#### Scenario: Reader goes away before purge asks
-- **GIVEN** the local date is Tuesday 24 November 2026
-- **AND** the local time is now 08:00
-- **AND** the user has added `tq add first`
-- **AND** the user has run `tq rm 1`
-- **WHEN** the user runs `tq purge 1` at a terminal, answers `y`, and the program reading its output has already closed the pipe
-- **THEN** standard error is the line `#1  -  Tue 24 Nov 08:00  first` followed by `Erase 1 task for good? [y/N] `
-- **AND** the command exits with status 141
-- **AND** `tq list --bin` prints `Nothing in the bin.`
-
-#### Scenario: Reader of dup output goes away
-- **GIVEN** the user has added `tq add first`
-- **WHEN** the user runs `tq dup 1` and the program reading its output has already closed the pipe
-- **THEN** nothing is written to standard error
-- **AND** the command exits with status 141
-- **AND** `tq list` prints the lines `#1  -  -  first` and `#2  -  -  first`
-
-#### Scenario: Reader of reschedule output goes away
-- **GIVEN** the local date is Tuesday 24 November 2026
-- **AND** the local time is now 08:00
-- **AND** the user has added `tq add call`
-- **WHEN** the user runs `tq 1 --due +1h` and the program reading its output has already closed the pipe
-- **THEN** nothing is written to standard error
-- **AND** the command exits with status 141
-- **AND** `tq list` prints the line `#1  -  Tue 24 Nov 09:00  call`
-
 ### Requirement: Mistakes in an add command are reported before the database is used
 The system SHALL check the title, priority and due expression given to `add` before it opens the task database, so that a mistake in them is reported, and nothing changes, even when the database cannot be used.
 
@@ -142,47 +56,6 @@ The system SHALL check the title, priority and due expression given to `add` bef
 - **WHEN** the user runs `tq add call -p urgent`
 - **THEN** the command prints an error listing the accepted priority values and exits with status 1
 - **AND** the file's content is unchanged
-
-### Requirement: An unknown time zone is reported
-When the `TZ` environment variable names neither a time zone the system knows nor a rule with an offset (such as `EST5EDT` or `UTC-3`), the system SHALL print the warning line `tq: warning: TZ is '<value>', which is not a known time zone; times are read and shown in UTC.` on standard error before anything else, and SHALL go on with the command, reading and showing times in UTC, with the exit status the command has without the warning.
-
-#### Scenario: Unknown time zone warned about
-- **GIVEN** `TZ` is set to `Nowhere/Land`
-- **AND** the current time is 2026-11-24 08:00 UTC
-- **WHEN** the user runs `tq when 2026-11-25 09:00`
-- **THEN** standard error is the line `tq: warning: TZ is 'Nowhere/Land', which is not a known time zone; times are read and shown in UTC.`
-- **AND** the command prints `Wed 25 Nov 09:00` and exits with status 0
-
-#### Scenario: Time zone written as an offset rule is not warned about
-- **GIVEN** `TZ` is set to `UTC-3`, the rule for three hours ahead of UTC
-- **AND** the current time is 2026-11-24 08:00 UTC
-- **WHEN** the user runs `tq when +1h`
-- **THEN** the command prints `Tue 24 Nov 12:00` and exits with status 0
-- **AND** nothing is written to standard error
-
-### Requirement: A damaged configuration file is reported in one line
-When the configuration file of the installed `tq` (`config.toml`, which holds its version as `project.version`) is missing, unreadable or unparsable, or lacks a value or holds one of the wrong kind, the system SHALL print one line on standard error that starts with the name the program was run as and `: `, names the file, says what is wrong with it and asks the user to reinstall `tq`, SHALL exit with status 1, SHALL print no program traceback, and SHALL create nothing at the data location.
-
-#### Scenario: Missing configuration file reported
-- **GIVEN** the configuration file of the installed `tq` is missing
-- **WHEN** the user runs `tq list`
-- **THEN** standard error is one line that starts with `tq: `, names the configuration file, says it does not exist, and ends with `Reinstall tq.`
-- **AND** the command exits with status 1
-- **AND** nothing is created at the data location
-
-#### Scenario: Unparsable configuration file reported
-- **GIVEN** the configuration file of the installed `tq` holds text that cannot be parsed
-- **WHEN** the user runs `tq list`
-- **THEN** standard error is one line that starts with `tq: `, names the configuration file, says it is not valid, and ends with `Reinstall tq.`
-- **AND** the command exits with status 1
-- **AND** nothing is created at the data location
-
-#### Scenario: Configuration file without a version reported
-- **GIVEN** the configuration file of the installed `tq` has no version
-- **WHEN** the user runs `tq --version`
-- **THEN** standard error is one line that starts with `tq: `, names the configuration file, says that `project.version` is missing, and ends with `Reinstall tq.`
-- **AND** the command exits with status 1
-- **AND** nothing is created at the data location
 
 ### Requirement: A data location under /mnt is refused
 For every command that reads or changes the tasks, `watch` included, the system SHALL refuse a data location that is `/mnt` or inside it, as written or through symbolic links, with one `tq: ` line on standard error that names the data location (and, through a link, the folder it leads to) and tells the user to set `XDG_DATA_HOME` to a folder on the Linux filesystem, exit status 1, and nothing created there. A mistake typed to `add` SHALL be reported first.

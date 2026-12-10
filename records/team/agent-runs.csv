@@ -1262,7 +1262,7 @@ b3d57694-0786-4936-84ef-11f492855b97,2026-12-09,session,lead,claude-opus-5-5,hig
 c0090dbb-09d9-44ed-ac98-ba4d6dbdbfee,2026-12-09,session,lead,claude-opus-5-5,high,75,170,0,172997,10375362,42497,0,4.309668
 56b4a94e-36d4-4c44-8cba-72e3b9f78612,2026-12-10,session,lead,claude-opus-5-5,high,294,676,0,638293,64420445,205969,0,22.112517
 6dc32c8d-39e7-419d-a545-591b4792cea9,2026-12-10,session,lead,claude-opus-5-5,high,159,354,0,314583,33706970,93284,0,11.125154
-9aaf3c1e-876e-4c83-a8ce-d3de947e7a27,2026-12-10,session,lead,claude-opus-5-5,high,120,254,0,244867,21606533,77075,0,7.822759
+9aaf3c1e-876e-4c83-a8ce-d3de947e7a27,2026-12-10,session,lead,claude-opus-5-5,high,133,282,0,264493,25328043,84068,0,8.864041
 a03cffb1bf305dae2,2026-12-10,add-code-metrics,drafter,claude-sonnet-5-5,medium,12,24,46447,0,378515,6375,0,0.217767
 a0905dda5cbc9dcc5,2026-12-10,add-code-metrics,solution-architect,claude-opus-5-5,medium,21,46,112405,0,1804409,17627,0,1.275631
 a0a421ae7d1bc253d,2026-12-10,kpis-missing-change-hint,devops-engineer,claude-sonnet-5-5,medium,7,14,30174,0,179029,2669,0,0.120056
@@ -1298,6 +1298,7 @@ a920101816389b3ac,2026-12-10,red-accepts-passing-only,devops-engineer,claude-son
 a92160e9978b02ec9,2026-12-10,red-accepts-passing-only,test-engineer,claude-sonnet-5-5,low,5,12,19194,0,90101,1621,0,0.073229
 a9357faef4f10e5e5,2026-12-10,add-code-metrics,devops-engineer,claude-sonnet-5-5,medium,19,40,76678,0,1101906,14666,0,0.448626
 a966fbe34a5ba3a78,2026-12-10,red-accepts-passing-only,code-reviewer,claude-opus-5-5,high,10,22,35602,0,256433,8644,0,0.402265
+a9717c008747e25c8,2026-12-10,regroup-spec-requirements,drafter,claude-sonnet-5-5,medium,3,6,32273,0,42656,5614,0,0.141100
 a986ac6293c10c5b0,2026-12-10,add-code-metrics,test-engineer,claude-sonnet-5-5,low,21,44,91147,0,1403252,27173,0,0.640011
 a9d1adb28b8236960,2026-12-10,regroup-spec-requirements,code-reviewer,claude-opus-5-5,high,4,12,31797,0,70709,2805,0,0.229275
 a9edbae9d59ebfad9,2026-12-10,add-code-metrics,test-engineer,claude-sonnet-5-5,low,27,56,139941,0,2832939,63197,0,1.265228

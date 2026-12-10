@@ -114,7 +114,7 @@ Feature: Task storage
     Then the two earlier tasks are still stored, each with medium priority
     And the new task is stored with high priority
 
-  Scenario: Upgrade interrupted
+  Scenario: Priority upgrade interrupted
     Given a task database created before priorities existed that contains two tasks
     When `tq add call dentist -p high` is interrupted while it opens that database for the first time
     And the user runs `tq add buy milk`

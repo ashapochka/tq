@@ -7,7 +7,7 @@ Defines the task ID form `tq <ID>...`: showing tasks by ID whatever their state,
 ## Requirements
 
 ### Requirement: Show tasks by ID
-The system SHALL read a command whose first word is a task ID, `3` or `#3`, as the task ID form: task IDs, then optionally `--due` (task-rescheduling). Without `--due`, it SHALL print the named tasks on standard output, one line per task in the order first given, a repeated ID once, change nothing, and exit with status 0. Its only options SHALL be `--due` and `--help`; any other word after the IDs is a usage error, exit status 2.
+The system SHALL read a command whose first word is a task ID, `3` or `#3`, as the task ID form: task IDs, then optionally `--due` (task-rescheduling). Without `--due`, it SHALL print the named tasks on standard output, one line per task in the order first given, a repeated ID once, change nothing, and exit with status 0. Its only options SHALL be `--due`, besides `--help` and `-h` as program-help says; any other word after the IDs is a usage error, exit status 2.
 
 #### Scenario: Show a task by its ID
 - **GIVEN** the local date is Tuesday 24 November 2026
@@ -39,6 +39,13 @@ The system SHALL read a command whose first word is a task ID, `3` or `#3`, as t
 #### Scenario: Help for the task ID form
 - **GIVEN** the user has added `tq add buy milk`
 - **WHEN** the user runs `tq 1 --help`
+- **THEN** standard output starts with `usage: tq ID [ID ...] [--due WORD [WORD ...]]`
+- **AND** standard output holds no line with `buy milk`
+- **AND** the command exits with status 0
+
+#### Scenario: Short help for the task ID form
+- **GIVEN** the user has added `tq add buy milk`
+- **WHEN** the user runs `tq 1 -h`
 - **THEN** standard output starts with `usage: tq ID [ID ...] [--due WORD [WORD ...]]`
 - **AND** standard output holds no line with `buy milk`
 - **AND** the command exits with status 0

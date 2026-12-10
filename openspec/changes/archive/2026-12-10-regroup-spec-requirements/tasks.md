@@ -43,7 +43,7 @@ Purposes. Every `Run:` line uses `-q --tb=line -rf`.
 - [x] 2.3 Code review of the diff, and its triaged findings.
 - [x] 2.4 `/qa regroup-spec-requirements`, with an exact report of its results.
 - [x] 2.5 Gate: `uv run python scripts/run_gates.py` and `openspec validate --all --strict`.
-- [ ] 2.6 At CLOSE, right after the archive and before its commit: the five Purposes of D4,
+- [x] 2.6 At CLOSE, right after the archive and before its commit: the five Purposes of D4,
   and the rename of "Upgrade interrupted" to "Priority upgrade interrupted" in
   `openspec/specs/task-storage/spec.md` and `tests/product/features/task_storage.feature`;
   then the gate command passes, `check_traceability.py` included.
