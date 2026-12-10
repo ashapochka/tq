@@ -25,6 +25,30 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
+### B-196 Say why a numeric date like `25/11` is refused, without calling it ambiguous
+- kind: spec
+- trigger: the change explain-numeric-date-refusal (wave 19 of the grooming plan of 2026-12-10), or the next change that touches due-expressions' refusals or their messages, whichever comes first
+- estimate: small, $3-7, 15-30 min; a new error text in due-expressions' "Reject ambiguous numeric dates" (and its name), its four scenarios and their Gherkin, the message at `src/tq/domain/due/dates.py`, the QA scenarios QA-024 and QA-240, and the README line; one message for every case, stating the rule (the expert's consult at the grooming of 2026-12-10), with an example no refused input can be read as, for example `tq: '25/11': a numeric date needs its year first. Write YYYY-MM-DD or a month name, for example 2027-01-31 or jan 31.` (today's `2026-04-03 or apr 3` reads as one guess at `3/4`); the UX reviewer sets the final wording
+- origin: code review of clarify-spec-wording (2026-12-10), F-05
+- why: tq refuses every numeric date that does not start with a four-digit year, but its error says the date "could be day-month or month-day", which is untrue for `25/11` (25 is no month); the README now says such dates are refused even where only one order makes sense
+- added: 2026-12-10
+
+### B-194 Give the ID form's unknown-ID scenario the requirement that states it
+- kind: spec
+- trigger: the change place-show-and-watch-scenarios (wave 19 of the grooming plan of 2026-12-10), or the next change that modifies task-show's "Show tasks by ID" or "An unknown ID in the task ID form is named without leading zeros" for another reason, whichever comes first
+- estimate: small, $2-5, 10-20 min; OpenSpec refuses a MODIFIED block that drops a scenario, so the move needs "Show tasks by ID" REMOVED and ADDED again, or its text to name the unknown-ID refusal within the 500 characters of `--strict`; with the Gherkin comment in `task_show.feature`
+- origin: spec-review 2026-12-10 (`docs/reviews/spec-review/2026-12-10-regroup-spec-requirements.md`), F-03
+- why: "Unknown ID refused by the ID form" sits under "Show tasks by ID", whose text says nothing of unknown IDs, while "An unknown ID in the task ID form is named without leading zeros" owns that message; task-rescheduling's pointer "as task-show says" so has two places to land, and an edit to one can drift from the other
+- added: 2026-12-10
+
+### B-195 A scenario for a running `tq watch` whose reader goes away
+- kind: spec
+- trigger: the change place-show-and-watch-scenarios (wave 19 of the grooming plan of 2026-12-10), or the next change that touches `watch`'s loop or its output, whichever comes first
+- estimate: small, $3-7, 15-30 min; a scenario under task-reminders' "A watch cut off by a closed pipe has counted its reminders" with its Gherkin and test; the loop notices a closed pipe only at its next write, so the scenario must say when (a second reminder, or the next check's output), checked against tq first
+- origin: spec-review 2026-12-10 (`docs/reviews/spec-review/2026-12-10-regroup-spec-requirements.md`), F-06
+- why: the requirement covers `watch`, but its one scenario runs `tq watch --once`; a user who pipes the running `tq watch` into `head` and quits it meets a path no scenario checks
+- added: 2026-12-10
+
 ### B-167 tdd-red-green: a short method for finding a defect's cause when it is not plain
 - kind: tooling
 - trigger: the change add-root-cause-method (wave 19 of the grooming plan of 2026-12-09)
@@ -72,6 +96,22 @@ items: which change each one goes to, in what order, and which are parked.
 - origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-5)
 - why: CR-C-F04, F05, F07 and F08; CR-C-F06 and AR-F07 only with their mutations
 - added: 2026-12-09
+
+### B-189 Make the notebook-runner kernel tests survive a parallel full gate
+- kind: tooling
+- trigger: the change fix-notebook-kernel-flake (wave 20 of the grooming plan of 2026-12-10), or the next full gate that fails on a `test_run_notebooks*` test with "Kernel died before replying to kernel_info", whichever comes first
+- estimate: small, $2-5, 15-30 min; find why a kernel start dies under `--numprocesses=auto` (a start timeout, a shared runtime folder or port), then fix the test harness or the runner's start; comparables the earlier kernel-test fixes in the estimates record
+- origin: VERIFY of add-performance-review, 2026-12-09 (the Lead's gate runs)
+- why: `tests/team/unit/test_run_notebooks_stderr.py::test_a_stderr_output_is_named_with_its_first_line` and a `test_run_notebooks` kernel test each failed once in a full parallel gate run ("cannot start the kernel: Kernel died before replying to kernel_info") and passed alone and on the rerun; a flaky gate costs a rerun and hides a real failure. Seen again on 2026-12-10 (guard-accepts-picked-run's first full gate): `test_run_notebooks_options.py`'s `test_no_name_runs_every_notebook_of_the_folder_in_sorted_order` and `test_a_relative_records_folder_reaches_the_kernel_as_an_absolute_path`, the same message; the next two full gates passed, so its trigger has fired and the next grooming places it. Seen again on 2026-12-10 (kpis-missing-change-hint's `--changed` gate, pytest 317 s against about 30 s): `test_run_notebooks_stderr.py`'s `test_the_font_cache_message_is_dropped_and_not_a_failure` and `test_the_summary_counts_the_failed_notebooks_and_the_exit_is_one`, a new message, "cannot start the kernel: Kernel didn't respond in 300 seconds" (a start that hung the whole kernel timeout); the next full gate passed. Seen again on 2026-12-10 (regroup-spec-requirements' `fixes` gate): every test passed, but coverage missed `scripts/team/team_lib/review_counts.py:86` (a change with no `acceptance.md`), a line only the team-analytics notebook's kernel run reaches; the next plain gate passed at 100%. A unit test for that branch would end the gate's dependence on the kernel's coverage. Seen again on 2026-12-10 (the grooming's gate after clarify-spec-wording): the same `review_counts.py:86` miss, 99.98%; the rerun passed at 100%.
+- added: 2026-12-09
+
+### B-190 Check the scripts on the Python floor the project names
+- kind: tooling
+- trigger: the change raise-python-floor (wave 20 of the grooming plan of 2026-12-10), or the next fix whose code behaves differently on Python 3.11 and the gate's Python, whichever comes first
+- estimate: small, $2-4, 10-15 min; the user chose at the grooming of 2026-12-10 to raise the floor: `requires-python = ">=3.13"`, mypy's `python_version = "3.13"`, a dated line in ADR-22, and the README's install line if it names a Python; comparables B-171's review round
+- origin: red-accepts-passing-only (B-171), code-reviewer F-01, 2026-12-10
+- why: `requires-python = ">=3.11"` (ADR-22) and mypy checks against 3.11, but every gate runs on the `.venv`'s 3.13; B-171's first fix (`nargs="*"`) passed the full gate and broke `flow.py red` on 3.11 (argparse's bpo-15112: ids after an option rejected), found only by review and a run on 3.11.18
+- added: 2026-12-10
 
 ### B-172 Add a security architect who enforces a secure development lifecycle
 - kind: tooling
@@ -175,46 +215,6 @@ items: which change each one goes to, in what order, and which are parked.
 - estimate: small, $3-7, 10-25 min; a decision on the cap (radon's definition, its value, tests counted or not) and, if adopted, a check in the gate with its tests; widened by half (little to count)
 - origin: add-code-metrics, the tools trial of 2026-12-10
 - why: ruff's C901 (cap 8) counts no comprehensions, boolean operators, ternaries or asserts and folds nested functions into their parent, so a function under the cap can have a radon complexity of 27 (`scripts/team/team_lib/lead_measures.py`, `measure_session`); the code metrics' trend shows whether the gap matters
-- added: 2026-12-10
-
-### B-189 Make the notebook-runner kernel tests survive a parallel full gate
-- kind: tooling
-- trigger: the next full gate that fails on a `test_run_notebooks*` test with "Kernel died before replying to kernel_info", or the next grooming, whichever comes first
-- estimate: small, $2-5, 15-30 min; find why a kernel start dies under `--numprocesses=auto` (a start timeout, a shared runtime folder or port), then fix the test harness or the runner's start; comparables the earlier kernel-test fixes in the estimates record
-- origin: VERIFY of add-performance-review, 2026-12-09 (the Lead's gate runs)
-- why: `tests/team/unit/test_run_notebooks_stderr.py::test_a_stderr_output_is_named_with_its_first_line` and a `test_run_notebooks` kernel test each failed once in a full parallel gate run ("cannot start the kernel: Kernel died before replying to kernel_info") and passed alone and on the rerun; a flaky gate costs a rerun and hides a real failure. Seen again on 2026-12-10 (guard-accepts-picked-run's first full gate): `test_run_notebooks_options.py`'s `test_no_name_runs_every_notebook_of_the_folder_in_sorted_order` and `test_a_relative_records_folder_reaches_the_kernel_as_an_absolute_path`, the same message; the next two full gates passed, so its trigger has fired and the next grooming places it. Seen again on 2026-12-10 (kpis-missing-change-hint's `--changed` gate, pytest 317 s against about 30 s): `test_run_notebooks_stderr.py`'s `test_the_font_cache_message_is_dropped_and_not_a_failure` and `test_the_summary_counts_the_failed_notebooks_and_the_exit_is_one`, a new message, "cannot start the kernel: Kernel didn't respond in 300 seconds" (a start that hung the whole kernel timeout); the next full gate passed. Seen again on 2026-12-10 (regroup-spec-requirements' `fixes` gate): every test passed, but coverage missed `scripts/team/team_lib/review_counts.py:86` (a change with no `acceptance.md`), a line only the team-analytics notebook's kernel run reaches; the next plain gate passed at 100%. A unit test for that branch would end the gate's dependence on the kernel's coverage
-- added: 2026-12-09
-
-### B-190 Check the scripts on the Python floor the project names
-- kind: tooling
-- trigger: the next grooming, or the next fix whose code behaves differently on Python 3.11 and the gate's Python, whichever comes first
-- estimate: small, $3-6, 15-30 min; either a gate step that runs the tooling and team unit tests on the floor Python (`uv run --python 3.11 --isolated`, a slower gate) or raising `requires-python` to the gate's Python with an ADR-22 note; comparables B-171's review round
-- origin: red-accepts-passing-only (B-171), code-reviewer F-01, 2026-12-10
-- why: `requires-python = ">=3.11"` (ADR-22) and mypy checks against 3.11, but every gate runs on the `.venv`'s 3.13; B-171's first fix (`nargs="*"`) passed the full gate and broke `flow.py red` on 3.11 (argparse's bpo-15112: ids after an option rejected), found only by review and a run on 3.11.18
-- added: 2026-12-10
-
-### B-194 Give the ID form's unknown-ID scenario the requirement that states it
-- kind: spec
-- trigger: the next change that modifies task-show's "Show tasks by ID" or "An unknown ID in the task ID form is named without leading zeros" for another reason, or a grooming that places it
-- estimate: small, $2-5, 10-20 min; OpenSpec refuses a MODIFIED block that drops a scenario, so the move needs "Show tasks by ID" REMOVED and ADDED again, or its text to name the unknown-ID refusal within the 500 characters of `--strict`; with the Gherkin comment in `task_show.feature`
-- origin: spec-review 2026-12-10 (`docs/reviews/spec-review/2026-12-10-regroup-spec-requirements.md`), F-03
-- why: "Unknown ID refused by the ID form" sits under "Show tasks by ID", whose text says nothing of unknown IDs, while "An unknown ID in the task ID form is named without leading zeros" owns that message; task-rescheduling's pointer "as task-show says" so has two places to land, and an edit to one can drift from the other
-- added: 2026-12-10
-
-### B-195 A scenario for a running `tq watch` whose reader goes away
-- kind: spec
-- trigger: the next change that touches `watch`'s loop or its output
-- estimate: small, $3-7, 15-30 min; a scenario under task-reminders' "A watch cut off by a closed pipe has counted its reminders" with its Gherkin and test; the loop notices a closed pipe only at its next write, so the scenario must say when (a second reminder, or the next check's output), checked against tq first
-- origin: spec-review 2026-12-10 (`docs/reviews/spec-review/2026-12-10-regroup-spec-requirements.md`), F-06
-- why: the requirement covers `watch`, but its one scenario runs `tq watch --once`; a user who pipes the running `tq watch` into `head` and quits it meets a path no scenario checks
-- added: 2026-12-10
-
-### B-196 Say why a numeric date like `25/11` is refused, without calling it ambiguous
-- kind: spec
-- trigger: the next change that touches due-expressions' refusals or their messages
-- estimate: small, $3-7, 15-30 min; a new error text in due-expressions' "Reject ambiguous numeric dates" (and its name), its four scenarios and their Gherkin, the message at `src/tq/domain/due/dates.py`, the QA scenarios QA-024 and QA-240, and the README line; for example `tq: '25/11' is a numeric date without its year first. Write the date as YYYY-MM-DD, or use a month name, for example 2026-04-03 or apr 3.`
-- origin: code review of clarify-spec-wording (2026-12-10), F-05
-- why: tq refuses every numeric date that does not start with a four-digit year, but its error says the date "could be day-month or month-day", which is untrue for `25/11` (25 is no month); the README now says such dates are refused even where only one order makes sense
 - added: 2026-12-10
 
 ## Done

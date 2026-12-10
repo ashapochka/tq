@@ -1,15 +1,15 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-10, at the close of clarify-spec-wording.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-10, at the grooming after clarify-spec-wording.
 
 ## At a glance
 
 - **In progress:** none (the chosen run of 2026-12-10 is done: regroup-spec-requirements and clarify-spec-wording).
-- **Next:** add-root-cause-method (wave 19).
-- **To do:** 7 changes, $41-83 and 115-225 minutes from G1 to G2, PROPOSE not included; 5 items unplaced (B-189, B-190, B-194, B-195, B-196).
+- **Next:** explain-numeric-date-refusal (wave 19).
+- **To do:** 11 changes, $52-109 and 175-340 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 12 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191), each until its own condition (see Parked). **Not yet placed:** B-189, B-190, B-194, B-195, B-196 (a grooming is due now).
+- **Parked:** 12 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191), each until its own condition (see Parked). **Not yet placed:** none.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
@@ -37,19 +37,21 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## Wave 19: spec moves, the debugging method, the light lane's checks and the test review
 
-The order was approved at the grooming of 2026-12-09, after retro R-11: the order approved on 2026-12-08 is kept; B-178 follows the other skill edit.
+The order was approved at the grooming of 2026-12-09, after retro R-11: the order approved on 2026-12-08 is kept; B-178 follows the other skill edit. The grooming of 2026-12-10 put the product change B-196 first, then the two spec gaps B-194 and B-195.
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
 | 69 | regroup-spec-requirements | B-170, B-132, B-192 | done (2026-12-10, dce8aef) | small | other | 5-11 | 15-30 | Each moved requirement gets one home |
 | 82 | clarify-spec-wording | B-193 | done (2026-12-10, 04ef225) | small | other | 5-12 | 20-40 | Six spec wordings a test could read two ways get one meaning, checked against tq's behavior |
-| 70 | add-root-cause-method | B-167 | next | small | team | 5-10 | 5-10 | `tdd-red-green` gets a short method for finding a defect's cause; `exploratory-testing` shrinks repros by halves |
+| 83 | explain-numeric-date-refusal | B-196 | next | small | other | 3-7 | 15-30 | The error for a numeric date without its year first states tq's rule, true for `25/11` too, with an example no refused input can be read as |
+| 84 | place-show-and-watch-scenarios | B-194, B-195 | planned | small | other | 4-10 | 20-40 | The ID form's unknown-ID scenario sits under the requirement that states it, and a running `tq watch` whose reader goes away has a scenario |
+| 70 | add-root-cause-method | B-167 | planned | small | team | 5-10 | 5-10 | `tdd-red-green` gets a short method for finding a defect's cause; `exploratory-testing` shrinks repros by halves |
 | 71 | offload-light-lane-verify | B-178 | planned | small | team | 4-8 | 10-20 | The light lane runs the reviewer's mutations on the sonnet runner and sends its fix rounds to the maker, off the Lead |
 | 72 | review-test-parametrization | B-165 | done (2026-12-09, 2722b05) | medium | other | 9-21 | 20-30 | A review of the tests for data-driven parametrization, with a proposal and one pilot file rewritten |
 
 ## Wave 20: test tidying
 
-The order was approved at the grooming of 2026-12-09, after review-test-parametrization: the user chose the light lane for these test-only changes; each dropped row has its proving mutation in docs/reviews/test-suite/2026-12-09-cuts.md. A light-lane wave: a small tooling fix with no product behavior and no spec skips PROPOSE, G1 and QA.
+The order was approved at the grooming of 2026-12-09, after review-test-parametrization: the user chose the light lane for these test-only changes; each dropped row has its proving mutation in docs/reviews/test-suite/2026-12-09-cuts.md. A light-lane wave: a small tooling fix with no product behavior and no spec skips PROPOSE, G1 and QA. The grooming of 2026-12-10 added B-189 and B-190 to the light lane.
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
@@ -57,6 +59,8 @@ The order was approved at the grooming of 2026-12-09, after review-test-parametr
 | 76 | merge-equal-steps | B-181 | planned | small | other | 3-6 | 10-20 | Gherkin step functions with equal bodies share one function; every step text stays |
 | 77 | tidy-records-tests | B-182 | planned | small | other | 3-6 | 10-20 | The records tests share one `broken()` helper that fails a row whose edit changed nothing |
 | 78 | tidy-due-tests | B-183 | planned | small | other | 2-5 | 10-20 | The due-date tests merge near-copies into their tables |
+| 85 | fix-notebook-kernel-flake | B-189 | planned | small | other | 2-5 | 15-30 | The notebook runner's kernel tests survive a parallel full gate |
+| 86 | raise-python-floor | B-190 | planned | small | other | 2-4 | 10-15 | The Python floor rises to 3.13, the gate's Python: `requires-python` and mypy's target, with an ADR-22 note |
 
 ## Wave 21: the security architect
 
@@ -85,11 +89,7 @@ The order was approved at the grooming of 2026-12-09: large harness work last, a
 
 ## Not yet placed
 
-- B-189: make the notebook-runner kernel tests survive a parallel full gate (small, $2-5, 15-30 min).
-- B-190: check the scripts on the Python floor the project names (small, $3-6, 15-30 min).
-- B-194: give the ID form's unknown-ID scenario the requirement that states it (small, $2-5, 10-20 min).
-- B-195: a scenario for a running `tq watch` whose reader goes away (small, $3-7, 15-30 min).
-- B-196: say why a numeric date like `25/11` is refused, without calling it ambiguous (small, $3-7, 15-30 min).
+None.
 
 ## Changes to this plan
 
@@ -105,6 +105,7 @@ Older entries are in the git history of this file.
 - 2026-12-10, a run chosen: regroup-spec-requirements, then clarify-spec-wording. The spec review of regroup-spec-requirements defers F-03 (B-194) and F-06 (B-195); they wait unplaced, so 4 items wait and a grooming falls due after the run.
 - 2026-12-10, regroup-spec-requirements done (dce8aef); clarify-spec-wording is next, the run's second change. B-189 seen again (a coverage miss in a full gate).
 - 2026-12-10, clarify-spec-wording done (04ef225), the chosen run's last change; B-196 (the `25/11` error message, from its code review) waits unplaced; a grooming is due.
+- 2026-12-10, grooming after the chosen run: B-196 (product) placed first in wave 19, B-194 and B-195 together after it; B-189 and B-190 added to wave 20's light lane. The user chose to raise the Python floor to 3.13 (B-190) rather than add a gate step on 3.11.
 
 ## Done
 
