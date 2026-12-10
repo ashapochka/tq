@@ -158,3 +158,5 @@ domain (B-01), and any user-level configuration file, which would need its own d
   clock is also built by `watch_command` for its checks (rule 7); and launching
   `powershell.exe` is a read of the surroundings, so it lives in `storage/desktop.py`, the
   only module that imports `subprocess` (rule 8).
+- 2026-12-10: rule 7's one line for a missing or damaged file is specified in program-help,
+  no longer in failure-reporting (regroup-spec-requirements, B-132).

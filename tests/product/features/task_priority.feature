@@ -100,17 +100,3 @@ Feature: Task priority
     Given no task has been added yet
     When the user runs `tq add report -p urgent -p high`
     Then the command prints the line `added #1  report  [high]`
-
-  # Requirement: Existing data survives the upgrade
-
-  Scenario: Database from before priorities
-    Given a task database created before priorities existed that contains two tasks
-    When the user runs `tq add call dentist -p high`
-    Then the two earlier tasks are still stored, each with medium priority
-    And the new task is stored with high priority
-
-  Scenario: Upgrade interrupted
-    Given a task database created before priorities existed that contains two tasks
-    When `tq add call dentist -p high` is interrupted while it opens that database for the first time
-    And the user runs `tq add buy milk`
-    Then `tq list` shows the two earlier tasks and `buy milk`, each with priority `-`

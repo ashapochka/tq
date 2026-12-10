@@ -145,3 +145,116 @@ Feature: Program help
     When the user runs each of `tq --versoin`, `tq --vers` and `tq -V`
     Then standard error is the line `tq: unknown option '<word>'. Try 'tq --help'.`, with `<word>` being `--versoin`, `--vers` and `-V` respectively
     And each exits with status 2
+
+  # Requirement: A closed output pipe ends quietly
+
+  Scenario: Reader of the list goes away
+    Given 20 000 active tasks, more than a pipe can hold
+    When the user runs `tq list` and the program reading its output closes the pipe after the first line
+    Then nothing is written to standard error
+    And the command exits with status 141
+
+  Scenario: Reader of done output goes away
+    Given the user has added `tq add first`
+    And the user has added `tq add second`
+    When the user runs `tq done 1 2` and the program reading its output has already closed the pipe
+    Then nothing is written to standard error
+    And the command exits with status 141
+    And `tq list --done` lists the tasks "first" and "second"
+
+  Scenario: Reader of add output goes away
+    When the user runs `tq add some title` and the program reading its output has already closed the pipe
+    Then nothing is written to standard error
+    And the command exits with status 141
+    And `tq list` prints the line `#1  -  -  some title`
+
+  Scenario: Reader goes away before the title is asked for
+    Given the line `call mom` is waiting on standard input
+    When the user runs `tq add` with no title words and the program reading its output has already closed the pipe
+    Then standard error is `Title: ` followed by one line end
+    And the command exits with status 141
+    And `tq list` prints the line `#1  -  -  call mom`
+
+  Scenario: Reader of undo output goes away
+    Given the user has added `tq add first`
+    And the user has added `tq add second`
+    And the user has run `tq done 1 2`
+    When the user runs `tq undo 1 2` and the program reading its output has already closed the pipe
+    Then nothing is written to standard error
+    And the command exits with status 141
+    And `tq list` prints the lines `#1  -  -  first` and `#2  -  -  second`
+
+  Scenario: Reader of rm output goes away
+    Given the user has added `tq add first`
+    And the user has added `tq add second`
+    When the user runs `tq rm 1 2` and the program reading its output has already closed the pipe
+    Then nothing is written to standard error
+    And the command exits with status 141
+    And `tq list` prints `No tasks.`
+
+  Scenario: Reader of restore output goes away
+    Given the user has added `tq add first`
+    And the user has added `tq add second`
+    And the user has run `tq rm 1 2`
+    When the user runs `tq restore 1 2` and the program reading its output has already closed the pipe
+    Then nothing is written to standard error
+    And the command exits with status 141
+    And `tq list` prints the lines `#1  -  -  first` and `#2  -  -  second`
+
+  Scenario: Reader of purge output goes away
+    Given the user has added `tq add first`
+    And the user has added `tq add second`
+    And the user has run `tq rm 1 2`
+    When the user runs `tq purge --yes 1 2` and the program reading its output has already closed the pipe
+    Then nothing is written to standard error
+    And the command exits with status 141
+    And `tq list --bin` prints `Nothing in the bin.`
+
+  Scenario: Reader goes away before purge asks
+    Given the local date is Tuesday 24 November 2026
+    And the local time is now 08:00
+    And the user has added `tq add first`
+    And the user has run `tq rm 1`
+    When the user runs `tq purge 1` at a terminal, answers `y`, and the program reading its output has already closed the pipe
+    Then standard error is the line `#1  -  Tue 24 Nov 08:00  first` followed by `Erase 1 task for good? [y/N] `
+    And the command exits with status 141
+    And `tq list --bin` prints `Nothing in the bin.`
+
+  Scenario: Reader of dup output goes away
+    Given the user has added `tq add first`
+    When the user runs `tq dup 1` and the program reading its output has already closed the pipe
+    Then nothing is written to standard error
+    And the command exits with status 141
+    And `tq list` prints the lines `#1  -  -  first` and `#2  -  -  first`
+
+  Scenario: Reader of reschedule output goes away
+    Given the local date is Tuesday 24 November 2026
+    And the local time is now 08:00
+    And the user has added `tq add call`
+    When the user runs `tq 1 --due +1h` and the program reading its output has already closed the pipe
+    Then nothing is written to standard error
+    And the command exits with status 141
+    And `tq list` prints the line `#1  -  Tue 24 Nov 09:00  call`
+
+  # Requirement: A damaged configuration file is reported in one line
+
+  Scenario: Missing configuration file reported
+    Given the configuration file of the installed `tq` is missing
+    When the user runs `tq list`
+    Then standard error is one line that starts with `tq: `, names the configuration file, says it does not exist, and ends with `Reinstall tq.`
+    And the command exits with status 1
+    And nothing is created at the data location
+
+  Scenario: Unparsable configuration file reported
+    Given the configuration file of the installed `tq` holds text that cannot be parsed
+    When the user runs `tq list`
+    Then standard error is one line that starts with `tq: `, names the configuration file, says it is not valid, and ends with `Reinstall tq.`
+    And the command exits with status 1
+    And nothing is created at the data location
+
+  Scenario: Configuration file without a version reported
+    Given the configuration file of the installed `tq` has no version
+    When the user runs `tq --version`
+    Then standard error is one line that starts with `tq: `, names the configuration file, says that `project.version` is missing, and ends with `Reinstall tq.`
+    And the command exits with status 1
+    And nothing is created at the data location

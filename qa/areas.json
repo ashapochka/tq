@@ -51,7 +51,7 @@
   "capabilities": {
     "task-capture": ["add", "errors", "priority"],
     "due-expressions": ["due", "add", "when", "errors"],
-    "task-storage": ["storage", "concurrency", "add", "errors"],
+    "task-storage": ["storage", "concurrency", "add", "errors", "upgrade"],
     "task-priority": ["priority", "add", "upgrade"],
     "task-list": ["list"],
     "due-preview": ["when", "due"],
@@ -59,7 +59,7 @@
     "task-removal": ["rm", "restore", "list"],
     "task-purge": ["purge", "rm", "errors", "storage"],
     "failure-reporting": ["errors", "storage", "undo", "purge", "watch"],
-    "program-help": ["args", "undo", "purge", "watch"],
+    "program-help": ["args", "undo", "purge", "watch", "errors"],
     "task-show": ["list", "args", "errors"],
     "task-rescheduling": ["due", "args", "errors", "watch"],
     "task-duplication": ["add", "due", "args", "errors"],

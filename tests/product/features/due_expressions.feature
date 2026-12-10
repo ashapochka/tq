@@ -339,3 +339,27 @@ Feature: Due expressions
     When the local time zone changes to UTC+00:00
     And the user runs `tq list`
     Then the due column of the task reads `Sun 31 Oct 2027 00:30`
+
+  # Requirement: An unknown time zone is reported
+
+  Scenario: Unknown time zone warned about
+    Given `TZ` is set to `Nowhere/Land`
+    And the current time is 2026-11-24 08:00 UTC
+    When the user runs `tq when 2026-11-25 09:00`
+    Then standard error is the line `tq: warning: TZ is 'Nowhere/Land', which is not a known time zone; times are read and shown in UTC.`
+    And the command prints `Wed 25 Nov 09:00` and exits with status 0
+
+  Scenario: Unknown time zone warned about before an error
+    Given `TZ` is set to `Nowhere/Land`
+    When the user runs `tq when blah`
+    Then the first line of standard error is the line `tq: warning: TZ is 'Nowhere/Land', which is not a known time zone; times are read and shown in UTC.`
+    And the second line of standard error starts with `tq: Unrecognized due time 'blah'.`
+    And standard output is empty
+    And the command exits with status 1
+
+  Scenario: Time zone written as an offset rule is not warned about
+    Given `TZ` is set to `UTC-3`, the rule for three hours ahead of UTC
+    And the current time is 2026-11-24 08:00 UTC
+    When the user runs `tq when +1h`
+    Then the command prints `Tue 24 Nov 12:00` and exits with status 0
+    And nothing is written to standard error

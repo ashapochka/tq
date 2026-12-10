@@ -103,19 +103,7 @@ Feature: Task completion
     Then the command prints an error saying task #2 is in the bin and to restore it first, and exits with status 1
     And `tq list` prints the line `#1  -  -  first`
 
-  # Requirement: Tasks from before completion and removal existed stay active
-
-  Scenario: Database from before completion
-    Given a task database created before completion and removal existed that contains two tasks
-    When the user runs `tq list`
-    Then the command prints a line for each of the two earlier tasks
-    And `tq done 1` marks the first task done
-
-  Scenario: Completion upgrade interrupted
-    Given a task database created before completion and removal existed that contains two tasks
-    When `tq list` is interrupted while it opens that database for the first time
-    And the user then runs `tq list`
-    Then the command prints a line for each of the two earlier tasks
+  # Requirement: Refuse unknown task IDs and change nothing
 
   Scenario: A very long ID is an unknown ID for done
     Given the user has added `tq add first`
@@ -136,6 +124,8 @@ Feature: Task completion
   Scenario: ID 0 is an unknown ID for done
     When the user runs `tq done 0`
     Then the command prints `tq: There is no task #0.` and exits with status 1
+
+  # Requirement: At most 1000 task IDs per done command
 
   Scenario: Repeated IDs count towards the limit for done
     Given the user has added `tq add first`

@@ -177,7 +177,15 @@ Feature: Task reminders
     When the user runs `tq watch --once`
     Then the command exits with status 0
     And standard output is empty
+    And standard error is empty
     And the data location still does not exist
+
+  Scenario: A quick check creates no task database in an existing data location
+    Given the data location exists and holds no task database
+    When the user runs `tq watch --once`
+    Then the command exits with status 0
+    And standard output and standard error are empty
+    And the data location still holds no task database
 
   Scenario: A quick check on a busy database does not wait
     Given the local date is Tuesday 24 November 2026

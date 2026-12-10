@@ -198,6 +198,20 @@ def _then_stderr_starts_with(world: World, start: str) -> None:
     assert world.stderr.startswith(start), world.stderr
 
 
+@then(parsers.re(r"the first line of standard error is the line `(?P<line>[^`]+)`$"))
+def _then_stderr_first_line_is(world: World, line: str) -> None:
+    lines = world.stderr.splitlines()
+    assert lines, world.stderr
+    assert lines[0] == line, world.stderr
+
+
+@then(parsers.re(r"the second line of standard error starts with `(?P<start>[^`]+)`$"))
+def _then_stderr_second_line_starts_with(world: World, start: str) -> None:
+    lines = world.stderr.splitlines()
+    assert len(lines) >= 2, world.stderr
+    assert lines[1].startswith(start), world.stderr
+
+
 @then(
     parsers.re(
         r"the command prints a usage error naming `(?P<word>[^`]+)` whose last line is "

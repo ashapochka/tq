@@ -79,6 +79,13 @@ Feature: Show tasks by ID
     And standard output holds no line with `buy milk`
     And the command exits with status 0
 
+  Scenario: Short help for the task ID form
+    Given the user has added `tq add buy milk`
+    When the user runs `tq 1 -h`
+    Then standard output starts with `usage: tq ID [ID ...] [--due WORD [WORD ...]]`
+    And standard output holds no line with `buy milk`
+    And the command exits with status 0
+
   # Requirement: A shown task's line marks its state
 
   Scenario: Show done tasks and tasks in the bin

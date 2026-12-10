@@ -5,11 +5,11 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## At a glance
 
-- **In progress:** none.
-- **Next:** regroup-spec-requirements (wave 19).
-- **To do:** 9 changes, $53-108 and 190-340 minutes from G1 to G2, PROPOSE not included; 2 items unplaced (B-189, B-190).
+- **In progress:** regroup-spec-requirements; then clarify-spec-wording (a run chosen on 2026-12-10).
+- **Next:** clarify-spec-wording (wave 19).
+- **To do:** 9 changes, $53-108 and 190-340 minutes from G1 to G2, PROPOSE not included; 4 items unplaced (B-189, B-190, B-194, B-195).
 - **Open defects:** none.
-- **Parked:** 12 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191), each until its own condition (see Parked). **Not yet placed:** B-189, B-190.
+- **Parked:** 12 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191), each until its own condition (see Parked). **Not yet placed:** B-189, B-190, B-194, B-195 (a grooming is due after this run).
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
@@ -41,7 +41,7 @@ The order was approved at the grooming of 2026-12-09, after retro R-11: the orde
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 69 | regroup-spec-requirements | B-170, B-132, B-192 | next | small | other | 5-11 | 15-30 | Each moved requirement gets one home |
+| 69 | regroup-spec-requirements | B-170, B-132, B-192 | in progress (2026-12-10) | small | other | 5-11 | 15-30 | Each moved requirement gets one home |
 | 82 | clarify-spec-wording | B-193 | planned | small | other | 5-12 | 20-40 | Six spec wordings a test could read two ways get one meaning, checked against tq's behavior |
 | 70 | add-root-cause-method | B-167 | planned | small | team | 5-10 | 5-10 | `tdd-red-green` gets a short method for finding a defect's cause; `exploratory-testing` shrinks repros by halves |
 | 71 | offload-light-lane-verify | B-178 | planned | small | team | 4-8 | 10-20 | The light lane runs the reviewer's mutations on the sonnet runner and sends its fix rounds to the maker, off the Lead |
@@ -87,6 +87,8 @@ The order was approved at the grooming of 2026-12-09: large harness work last, a
 
 - B-189: make the notebook-runner kernel tests survive a parallel full gate (small, $2-5, 15-30 min).
 - B-190: check the scripts on the Python floor the project names (small, $3-6, 15-30 min).
+- B-194: give the ID form's unknown-ID scenario the requirement that states it (small, $2-5, 10-20 min).
+- B-195: a scenario for a running `tq watch` whose reader goes away (small, $3-7, 15-30 min).
 
 ## Changes to this plan
 
@@ -99,6 +101,7 @@ Older entries are in the git history of this file.
 - 2026-12-10, kpis-missing-change-hint done in the light lane (51db9e2), the run's last; wave 17 is done and its rows moved to the Done table; add-code-metrics is next. B-189 seen again (a kernel start that hung 300 s).
 - 2026-12-10, add-code-metrics done (f7a6652); wave 18 is done and its rows moved to the Done table; regroup-spec-requirements is next.
 - 2026-12-10, the whole-spec review (`docs/reviews/spec-review/2026-12-10-all.md`): F-03, F-04 and F-09 join regroup-spec-requirements as B-192 (its estimate revised to $5-11, 15-30 min); the other six become clarify-spec-wording (B-193), placed right after it. The user's choice.
+- 2026-12-10, a run chosen: regroup-spec-requirements, then clarify-spec-wording. The spec review of regroup-spec-requirements defers F-03 (B-194) and F-06 (B-195); they wait unplaced, so 4 items wait and a grooming falls due after the run.
 
 ## Done
 

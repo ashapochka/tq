@@ -197,6 +197,11 @@ def _given_lock_held_now(
     monkeypatch.setattr(world, "run", run_measured)
 
 
+@given(parsers.re(r"the data location exists and holds no task database$"))
+def _given_location_without_database(world: World) -> None:
+    world.db_path.parent.mkdir(parents=True)
+
+
 @given(parsers.re(r"Windows PowerShell can show notifications$"))
 def _given_powershell_works(
     reminders: Reminders, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
@@ -386,6 +391,20 @@ def _then_help_lists_watch_options(world: World) -> None:
 def _then_data_location_absent(world: World) -> None:
     assert world.exit_code is not None
     assert not (world.data_home / world.settings.data_directory).exists()
+
+
+@then(parsers.re(r"standard output and standard error are empty$"))
+def _then_both_streams_empty(world: World) -> None:
+    assert world.exit_code is not None
+    assert world.stdout == ""
+    assert world.stderr == ""
+
+
+@then(parsers.re(r"the data location still holds no task database$"))
+def _then_location_without_database(world: World) -> None:
+    assert world.exit_code is not None
+    assert world.db_path.parent.is_dir()
+    assert not world.db_path.exists(), list(world.db_path.parent.iterdir())
 
 
 @then(parsers.re(r"the command exits with status 0 within one second$"))

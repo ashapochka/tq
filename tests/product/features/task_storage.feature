@@ -91,3 +91,31 @@ Feature: Task storage
     When the user runs `tq watch` for 1 minute and then presses Ctrl-C
     Then the command exits with status 0
     And the task database exists in the data location
+
+  # Requirement: Tasks from before completion and removal existed stay active
+
+  Scenario: Database from before completion
+    Given a task database created before completion and removal existed that contains two tasks
+    When the user runs `tq list`
+    Then the command prints a line for each of the two earlier tasks
+    And `tq done 1` marks the first task done
+
+  Scenario: Completion upgrade interrupted
+    Given a task database created before completion and removal existed that contains two tasks
+    When `tq list` is interrupted while it opens that database for the first time
+    And the user then runs `tq list`
+    Then the command prints a line for each of the two earlier tasks
+
+  # Requirement: Tasks from before priorities existed survive the upgrade
+
+  Scenario: Database from before priorities
+    Given a task database created before priorities existed that contains two tasks
+    When the user runs `tq add call dentist -p high`
+    Then the two earlier tasks are still stored, each with medium priority
+    And the new task is stored with high priority
+
+  Scenario: Upgrade interrupted
+    Given a task database created before priorities existed that contains two tasks
+    When `tq add call dentist -p high` is interrupted while it opens that database for the first time
+    And the user runs `tq add buy milk`
+    Then `tq list` shows the two earlier tasks and `buy milk`, each with priority `-`
