@@ -139,7 +139,9 @@ def test_watch_says_how_to_stop_and_ends_with_status_0_on_ctrl_c(
         assert watching.stderr is not None
         assert watching.stderr.readline().rstrip("\n") == START_LINE
         watching.send_signal(signal.SIGINT)
-        out, err = watching.communicate(timeout=20)
+        # The timeout only guards against a hang, it does not measure speed:
+        # a loaded parallel run can be slow to end the process.
+        out, err = watching.communicate(timeout=60)
     finally:
         if watching.poll() is None:
             watching.kill()
