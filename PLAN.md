@@ -1,13 +1,13 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-10, at the close of fix-watch-e2e-timeout.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-10, at the close of kpis-missing-change-hint.
 
 ## At a glance
 
-- **In progress:** kpis-missing-change-hint, the last (red-accepts-passing-only done, 053abfb; show-qa-fail-diff done, 4eadbe4; fix-watch-e2e-timeout done, 20745dd) (a run chosen on 2026-12-10; interview: no spending cap, push each accepted fix).
-- **Next:** none while the run lasts.
-- **To do:** 10 changes, $58-124 and 200-360 minutes from G1 to G2, PROPOSE not included; 2 items unplaced (B-189, B-190).
+- **In progress:** none.
+- **Next:** add-code-metrics (wave 18).
+- **To do:** 9 changes, $56-120 and 190-340 minutes from G1 to G2, PROPOSE not included; 2 items unplaced (B-189, B-190).
 - **Open defects:** none.
 - **Parked:** 11 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185), each until its own condition (see Parked). **Not yet placed:** B-189, B-190.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
@@ -35,25 +35,13 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - The plan stays readable at a glance (L-48): the summary above, and only the latest
   changes to the plan below.
 
-## Wave 17: light-lane fixes
-
-The order was approved at the grooming of 2026-12-09, after retro R-11: small fixes in the light lane (a small tooling fix with no product behavior and no spec skips PROPOSE, G1 and QA), cheap and quick; B-176 joins them. B-188 leads (it unblocks picked runs) and B-187 joins at the end, at the grooming of 2026-12-09 after the run.
-
-| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
-|---|---|---|---|---|---|---|---|---|
-| 79 | guard-accepts-picked-run | B-188 | done (2026-12-10, 4ef6017) | small | other | 2-5 | 10-25 | The phase guard opens CLOSE on the Lead's acceptance in a picked run (L-73), so an unattended run finishes without the user |
-| 66 | red-accepts-passing-only | B-171 | done (2026-12-10, 053abfb) | small | other | 2-4 | 10-20 | `flow.py red` accepts a run whose tests all pass by design |
-| 67 | show-qa-fail-diff | B-174 | done (2026-12-10, 4eadbe4) | small | other | 3-6 | 10-20 | A failing QA scenario run by ID shows what differed |
-| 68 | fix-watch-e2e-timeout | B-176 | done (2026-12-10, 20745dd) | small | other | 3-6 | 10-20 | The watch end-to-end test no longer times out under a slow parallel run |
-| 80 | kpis-missing-change-hint | B-187 | in progress (2026-12-10) | small | other | 2-4 | 10-20 | `kpis` warns when a session never names the change, instead of a silent $0.00; the plural unpriced wording gets its test |
-
 ## Wave 18: the code metrics
 
 The order was approved at the grooming of 2026-12-09 after the run: placed before the test tidying so its first row is a baseline (the user's request, B-186).
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 81 | add-code-metrics | B-186 | planned | medium | other | 8-16 | 25-50 | A metrics script computes lines, files, complexity and coverage with standard tools and keeps one dated row per run, so growth and complexity show as trends |
+| 81 | add-code-metrics | B-186 | next | medium | other | 8-16 | 25-50 | A metrics script computes lines, files, complexity and coverage with standard tools and keeps one dated row per run, so growth and complexity show as trends |
 
 ## Wave 19: spec moves, the debugging method, the light lane's checks and the test review
 
@@ -114,6 +102,7 @@ Older entries are in the git history of this file.
 - 2026-12-10, a run chosen: red-accepts-passing-only, show-qa-fail-diff, fix-watch-e2e-timeout, kpis-missing-change-hint. red-accepts-passing-only done in the light lane (053abfb); B-190 (no gate runs on the Python floor) waits unplaced for the next grooming.
 - 2026-12-10, show-qa-fail-diff done in the light lane (4eadbe4); fix-watch-e2e-timeout starts.
 - 2026-12-10, fix-watch-e2e-timeout done in the light lane (20745dd); kpis-missing-change-hint starts.
+- 2026-12-10, kpis-missing-change-hint done in the light lane (51db9e2), the run's last; wave 17 is done and its rows moved to the Done table; add-code-metrics is next. B-189 seen again (a kernel start that hung 300 s).
 
 ## Done
 
@@ -192,3 +181,8 @@ Older entries are in the git history of this file.
 | charge-own-session-share | 2026-12-09 | 2cf7f36 | B-177 |
 | tidy-guard-tests | 2026-12-09 | c8d2257 | B-179 |
 | add-performance-review | 2026-12-09 | 3e2f40d | B-156 |
+| guard-accepts-picked-run | 2026-12-10 | 4ef6017 | B-188 |
+| red-accepts-passing-only | 2026-12-10 | 053abfb | B-171 |
+| show-qa-fail-diff | 2026-12-10 | 4eadbe4 | B-174 |
+| fix-watch-e2e-timeout | 2026-12-10 | 20745dd | B-176 |
+| kpis-missing-change-hint | 2026-12-10 | 51db9e2 | B-187 |

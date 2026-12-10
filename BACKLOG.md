@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-187 `kpis`: say when a session never names the change, and test the plural unpriced suffix
-- kind: tooling
-- trigger: the change kpis-missing-change-hint (wave 17 of the grooming plan of 2026-12-09)
-- estimate: small, $2-4, 10-20 min; `kpis` adds a hint to its `Lead:` line when the session's transcript holds no row of the change (a misspelled name, or a resumed G2 session that never names it), now a silent `$0.00`; one test of the `<n> phase rows with an unpriced response` wording (two unpriced phases of one change need G1 or red-check markers in the fixture); comparables this fix's own rounds
-- origin: charge-own-session-share's audits (prompt-auditor, seen in passing; devops-engineer, a gap in another lane)
-- why: the naming rule (`change-lifecycle`, Starting a change, Notices) makes a session that never names its change rare, but when it happens the change's actual cost reads $0 with no warning; and a mutation of the plural wording survives
-- added: 2026-12-09
-
 ### B-186 Compute standard code metrics regularly with standard analysis tools
 - kind: tooling
 - trigger: the change add-code-metrics (wave 18 of the grooming plan of 2026-12-09)
@@ -206,7 +198,7 @@ items: which change each one goes to, in what order, and which are parked.
 - trigger: the next full gate that fails on a `test_run_notebooks*` test with "Kernel died before replying to kernel_info", or the next grooming, whichever comes first
 - estimate: small, $2-5, 15-30 min; find why a kernel start dies under `--numprocesses=auto` (a start timeout, a shared runtime folder or port), then fix the test harness or the runner's start; comparables the earlier kernel-test fixes in the estimates record
 - origin: VERIFY of add-performance-review, 2026-12-09 (the Lead's gate runs)
-- why: `tests/team/unit/test_run_notebooks_stderr.py::test_a_stderr_output_is_named_with_its_first_line` and a `test_run_notebooks` kernel test each failed once in a full parallel gate run ("cannot start the kernel: Kernel died before replying to kernel_info") and passed alone and on the rerun; a flaky gate costs a rerun and hides a real failure. Seen again on 2026-12-10 (guard-accepts-picked-run's first full gate): `test_run_notebooks_options.py`'s `test_no_name_runs_every_notebook_of_the_folder_in_sorted_order` and `test_a_relative_records_folder_reaches_the_kernel_as_an_absolute_path`, the same message; the next two full gates passed, so its trigger has fired and the next grooming places it
+- why: `tests/team/unit/test_run_notebooks_stderr.py::test_a_stderr_output_is_named_with_its_first_line` and a `test_run_notebooks` kernel test each failed once in a full parallel gate run ("cannot start the kernel: Kernel died before replying to kernel_info") and passed alone and on the rerun; a flaky gate costs a rerun and hides a real failure. Seen again on 2026-12-10 (guard-accepts-picked-run's first full gate): `test_run_notebooks_options.py`'s `test_no_name_runs_every_notebook_of_the_folder_in_sorted_order` and `test_a_relative_records_folder_reaches_the_kernel_as_an_absolute_path`, the same message; the next two full gates passed, so its trigger has fired and the next grooming places it. Seen again on 2026-12-10 (kpis-missing-change-hint's `--changed` gate, pytest 317 s against about 30 s): `test_run_notebooks_stderr.py`'s `test_the_font_cache_message_is_dropped_and_not_a_failure` and `test_the_summary_counts_the_failed_notebooks_and_the_exit_is_one`, a new message, "cannot start the kernel: Kernel didn't respond in 300 seconds" (a start that hung the whole kernel timeout); the next full gate passed
 - added: 2026-12-09
 
 ### B-190 Check the scripts on the Python floor the project names
@@ -218,6 +210,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-10
 
 ## Done
+
+### B-187 `kpis`: say when a session never names the change, and test the plural unpriced suffix
+- kind: tooling
+- trigger: the change kpis-missing-change-hint (wave 17 of the grooming plan of 2026-12-09)
+- estimate: small, $2-4, 10-20 min; `kpis` adds a hint to its `Lead:` line when the session's transcript holds no row of the change (a misspelled name, or a resumed G2 session that never names it), now a silent `$0.00`; one test of the `<n> phase rows with an unpriced response` wording (two unpriced phases of one change need G1 or red-check markers in the fixture); comparables this fix's own rounds
+- origin: charge-own-session-share's audits (prompt-auditor, seen in passing; devops-engineer, a gap in another lane)
+- why: the naming rule (`change-lifecycle`, Starting a change, Notices) makes a session that never names its change rare, but when it happens the change's actual cost reads $0 with no warning; and a mutation of the plural wording survives
+- added: 2026-12-09
+- closed: dropped: done in the light lane as kpis-missing-change-hint, not through an OpenSpec change; its fix is the commit below (the `Lead:` line says when the session never names the change; the plural unpriced note has its test)
+- commits: 51db9e2505261c7a0ae5826ec35962f3f6080f25
+- date: 2026-12-10
 
 ### B-176 The watch end-to-end test timed out once under a slow parallel run
 - kind: code
