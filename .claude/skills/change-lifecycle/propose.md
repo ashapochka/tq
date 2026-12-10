@@ -41,7 +41,12 @@ Reply with the numbers (1, or 1,3,4), or "go" for <default number>. Several run 
 - **The answer.** The picks run in the list's order, whatever order the reply names them
   in. One pick, like a start that names the work, goes to step 1 and is no run: its gates
   stop for the user, so it asks none of the run's questions below, in any round (its push
-  follows G2's "accept", Starting a change).
+  follows G2's "accept", Starting a change). The phase guard sees a run only in a reply made
+  of the numbers alone (two or more different ones, apart by commas, white space or "and"),
+  and only after a `Start` notice that was sent (profile: Scripts, phase guard): when the
+  notice failed, send it again, then ask the user to send the numbers alone; when a reply
+  picks several changes in other words, ask the user to send the numbers alone. Do both
+  before the run's interview, or its first CLOSE waits for the user.
 - **An item with no plan row.** A picked parked item, or one named by `start B-nn` that is
   parked or not yet placed, leaves the Parked table or the "Not yet placed" list and gets
   a plan row: a change name you give, its backlog estimate, its kind `team` or `other` as

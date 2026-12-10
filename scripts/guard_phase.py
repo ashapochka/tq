@@ -5,7 +5,8 @@ Claude Code runs it as four hooks (``.claude/settings.json``); the mode is the f
 command-line argument and the hook input is JSON on standard input:
 
 * ``prompt`` (``UserPromptSubmit``): the user's own words: ``phase-guard off`` and
-  ``phase-guard on``, ``apply`` (or ``/deliver <change>``) and ``accept``.
+  ``phase-guard on``, ``apply`` (or ``/deliver <change>``), ``accept``, and the numbers
+  that answer a start choice, several of which pick a run (L-73) (``guard_phase_words``).
 * ``record`` (``PostToolUse``): what the session read and ran (``guard_phase_record``).
 * ``reset`` (``SessionStart`` after a compaction or a resume): the reads are forgotten.
 * ``check`` (``PreToolUse``): deny a step whose phase file is unread or whose gate is not
@@ -28,6 +29,7 @@ from pathlib import Path
 
 import guard_phase_record as state
 import guard_phase_steps as steps
+import guard_phase_words as user_words
 
 LIFT = "Only the user can lift the guard, by starting a message with 'phase-guard off'."
 RESET_CONTEXT = (
@@ -40,6 +42,7 @@ STATE_REASON = (
     "the guard off (L-69)."
 )
 SESSION_ID = re.compile(r"[A-Za-z0-9_-]+")
+RUN_ACCEPTANCE = "Accepted by the Lead under L-73."  # the last line of a picked run's report
 
 
 def check(held: list[steps.Step], session: state.State, project: Path) -> str:
@@ -82,15 +85,29 @@ def _gate(step: steps.Step, session: state.State, project: Path) -> str:
             "G2 waits for a passing verify task in this session, and the phase guard has none: "
             f"run the verify task (L-69). {LIFT}"
         )
-    if step.gate == "accepted":
-        report = project / "openspec" / "changes" / step.change / "acceptance.md"
-        if not report.is_file() or session.get("accepted") != step.change:
-            return (
-                f"CLOSE of {step.change} waits for its acceptance report "
-                f'(openspec/changes/{step.change}/acceptance.md) and the user\'s "accept" to '
-                f"it in this session, and the phase guard has not both (L-69). {LIFT}"
-            )
+    if step.gate == "accepted" and not _accepted(step.change, session, project):
+        return (
+            f"CLOSE of {step.change} waits for its acceptance report "
+            f'(openspec/changes/{step.change}/acceptance.md) and the user\'s "accept" to it in '
+            "this session, or, in a run the user picked in this session, the report's last "
+            f'line "{RUN_ACCEPTANCE}", and the phase guard has neither (L-69, L-73). {LIFT}'
+        )
     return ""
+
+
+def _accepted(change: str, session: state.State, project: Path) -> bool:
+    """True when the change's acceptance report exists and the user accepted it, or, in a
+    run the user picked (L-73), the report's last line is the Lead's acceptance."""
+    report = project / "openspec" / "changes" / change / "acceptance.md"
+    if not report.is_file():
+        return False
+    if session.get("accepted") == change:
+        return True
+    if session.get("run") is not True:
+        return False
+    text = report.read_text(encoding="utf-8", errors="replace")
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    return lines[-1:] == [RUN_ACCEPTANCE]
 
 
 def _verified(session: state.State) -> bool:
@@ -118,7 +135,7 @@ def run(mode: str, payload: state.State, project: Path) -> state.State | None:
         if mode == "record":
             state.record(payload, tool_input, session, project)
         elif mode == "prompt" and isinstance(payload.get("prompt"), str):
-            state.prompt(str(payload["prompt"]), session)
+            user_words.prompt(str(payload["prompt"]), session)
         elif mode == "reset":
             session["reads"] = []
     if mode != "reset":

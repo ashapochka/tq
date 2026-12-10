@@ -71,3 +71,7 @@ inside or outside its range; a fast-lane fix has no estimate and says so>
 Reply "accept", or say what to change.
 ```
 
+In a run the user picked (L-73; roster, Standing authorizations), do not stop: end the file
+with the line `Accepted by the Lead under L-73.`, with nothing after it, since the phase
+guard opens CLOSE only on that last line (`SKILL.md`, Phase files); then go on to CLOSE.
+

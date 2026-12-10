@@ -1,7 +1,7 @@
 """The phase guard's state and what it records (ADR-42): the session and change files, the
 ``record`` mode (the main session's full read of a phase file, G1 or G2 notice, acceptance
 report, ``verify`` task or archive; a subagent's call, marked by ``agent_id``, records
-nothing) and the ``prompt`` mode (the user's own words). Standard library only. A guard
+nothing); the ``prompt`` mode is in ``guard_phase_words``. Standard library only. A guard
 script: the Lead's lane.
 """
 
@@ -17,12 +17,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import guard_phase_steps as steps
-import guard_phase_words as user_words
 
-DELIVER = re.compile(r"^\s*/deliver\s+(\S+)")
-OVERRIDE = re.compile(r"phase-guard (off|on)\b")
 ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=")
 VARIABLE = re.compile(r"\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))")
+START_NOTICE = "Start"  # the title's kind of the notice that shows the start choice (L-73)
 
 State = dict[str, object]
 
@@ -95,7 +93,7 @@ def change_entry(name: str) -> State:
     return entry if isinstance(entry, dict) else {}
 
 
-def _edit_changes(name: str, fields: State | None) -> None:
+def edit_changes(name: str, fields: State | None) -> None:
     """Add ``fields`` to a change's entry, or remove the entry when ``fields`` is None."""
     with changing(state_folder() / "changes.json") as changes:
         if fields is None:
@@ -105,7 +103,7 @@ def _edit_changes(name: str, fields: State | None) -> None:
             changes[name] = {**(entry if isinstance(entry, dict) else {}), **fields}
 
 
-def _now() -> str:
+def now() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
@@ -161,37 +159,17 @@ def expand(value: str, names: dict[str, str]) -> str:
 def _record_simple_command(
     command: str, session: State, project: Path, names: dict[str, str]
 ) -> None:
+    if steps.notice_title(command).partition(":")[0].strip() == START_NOTICE:
+        session["start"] = True
     kind, change = steps.notice(command)
     if kind in ("G1", "G2") and change:
         session[kind.lower()] = change
         if kind == "G1":
-            _edit_changes(change, {"g1": _now()})
+            edit_changes(change, {"g1": now()})
     task, args = steps.flow_task(command)
     if task == "verify" and len(args) >= 2:
         out = Path(expand(args[1], names))
         session["verify_out"] = str(out if out.is_absolute() else project / out)
     archived = steps.archived_change(command)
     if archived:
-        _edit_changes(archived, None)
-
-
-def prompt(text: str, session: State) -> None:
-    """Record the user's own words: the override, "apply" or /deliver, and "accept". A
-    message the harness injects (a task notice, an agent's report) starts with ``<`` and
-    records nothing."""
-    lowered = text.lower().strip()
-    if lowered.startswith("<"):
-        return
-    override = OVERRIDE.match(lowered)  # only at the start: a quote lifts nothing
-    if override:
-        session["off"] = override.group(1) == "off"
-    deliver = DELIVER.match(text)
-    applied: object = ""
-    if deliver:
-        applied = deliver.group(1)
-    elif user_words.says(text, "apply"):
-        applied = session.get("g1")
-    if isinstance(applied, str) and applied:
-        _edit_changes(applied, {"applied": _now()})
-    if user_words.says(text, "accept") and isinstance(session.get("g2"), str):
-        session["accepted"] = session["g2"]
+        edit_changes(archived, None)

@@ -41,8 +41,9 @@ G2_DENIAL = (
 def close_denial(change: str) -> str:
     return (
         f"CLOSE of {change} waits for its acceptance report (openspec/changes/{change}/"
-        'acceptance.md) and the user\'s "accept" to it in this session, and the phase guard '
-        f"has not both (L-69). {OFF}"
+        'acceptance.md) and the user\'s "accept" to it in this session, or, in a run the user '
+        'picked in this session, the report\'s last line "Accepted by the Lead under L-73.", '
+        f"and the phase guard has neither (L-69, L-73). {OFF}"
     )
 
 
@@ -103,10 +104,10 @@ class Guard:
             (self.state / "agent-team" / "phase-guard" / f"session-{session}.json").read_text()
         )
 
-    def touch(self, relative: str) -> None:
+    def touch(self, relative: str, text: str = "x\n") -> None:
         path = self.project / relative
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("x\n")
+        path.write_text(text)
 
 
 def agent(description: str, tool: str = "Agent") -> dict[str, object]:

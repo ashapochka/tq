@@ -1,13 +1,14 @@
 # Change lifecycle: CLOSE
 
-Part of the `change-lifecycle` skill; read it at the user's "accept".
+Part of the `change-lifecycle` skill; read it when its Phase files table says (`SKILL.md`).
 Its `SKILL.md` holds the flow, Rituals, Starting a change and the findings policy,
 which hold here too.
 
 ## 5. CLOSE (on "accept")
 
-"Accept" counts only as the answer to an acceptance report that was shown. Then, without
-a further request:
+"Accept" counts only as the answer to an acceptance report that was shown. In a picked run
+the Lead's acceptance takes its place: the report's last line `Accepted by the Lead under
+L-73.` (The picked run, below). Then, without a further request:
 
 1. Set every `proposed` ADR of this change to `accepted` (file and index), write each
    accepted register entry to the risk register (map: risk register) and apply each accepted

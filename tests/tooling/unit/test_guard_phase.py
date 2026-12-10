@@ -358,6 +358,151 @@ def test_an_accept_in_another_session_does_not_open_close(guard: Guard) -> None:
     assert guard.check(ARCHIVE) == close_denial("c")
 
 
+# --- a run the user picked (L-73) ---------------------------------------------------
+
+MARKER = "Accepted by the Lead under L-73."
+REPORT = "openspec/changes/c/acceptance.md"
+
+
+def start_run(guard: Guard, answer: str = "1,3", session: str = "s1") -> None:
+    guard.bash_record(send("Start: adhoc"), session=session)
+    guard.prompt(answer, session=session)
+
+
+def test_a_start_notice_is_recorded_in_the_session(guard: Guard) -> None:
+    guard.bash_record(send("Start: adhoc"))
+    assert guard.session_file()["start"] is True
+
+
+def test_a_start_notice_of_a_subagent_records_nothing(guard: Guard) -> None:
+    guard.read("close.md")
+    assert guard.call("record", {**bash(send("Start: adhoc")), "agent_id": "a1"}) is None
+    assert "start" not in guard.session_file()
+
+
+def test_the_start_notice_is_not_a_held_step(guard: Guard) -> None:
+    assert guard.check(bash(send("Start: adhoc"))) is None
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "1,3",
+        "1, 3, 4",
+        "2 5",
+        pytest.param(" 1,\t2 \n", id="tab-newline-and-surrounding-space"),
+        pytest.param("1, 3 and 4", id="and-before-the-last-number"),
+        pytest.param("1 and 3", id="and-between-two-numbers"),
+        pytest.param("1,3,4.", id="one-full-stop-at-the-end"),
+        pytest.param("1, 3, and 4", id="comma-and-and-before-the-last"),
+        pytest.param("1 AND 3", id="and-in-capitals"),
+    ],
+)
+def test_several_numbers_after_a_start_notice_start_a_run(guard: Guard, answer: str) -> None:
+    start_run(guard, answer)
+    session = guard.session_file()
+    assert session["run"] is True
+    assert "start" not in session
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "1",
+        "go",
+        "GO",
+        pytest.param("3,3", id="a-repeated-number-counts-once"),
+        pytest.param("1.", id="one-pick-with-a-full-stop"),
+    ],
+)
+def test_one_pick_or_go_answers_the_choice_without_a_run(guard: Guard, answer: str) -> None:
+    start_run(guard, answer)
+    session = guard.session_file()
+    assert "start" not in session
+    assert "run" not in session
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "what is B-189?",
+        "1a, 2b",
+        pytest.param("1,3 please", id="numbers-with-a-word-after"),
+        pytest.param("1..3", id="two-full-stops"),
+    ],
+)
+def test_another_prompt_leaves_the_start_choice_open(guard: Guard, answer: str) -> None:
+    start_run(guard, answer)
+    session = guard.session_file()
+    assert session["start"] is True
+    assert "run" not in session
+
+
+def test_the_latest_answer_to_a_start_choice_removes_an_earlier_run(guard: Guard) -> None:
+    guard.read("close.md")
+    start_run(guard, "1,3")
+    start_run(guard, "1")
+    assert "run" not in guard.session_file()
+    guard.touch(REPORT, f"report\n{MARKER}\n")
+    assert guard.check(ARCHIVE) == close_denial("c")
+
+
+def test_another_notice_does_not_open_the_start_choice(guard: Guard) -> None:
+    guard.read("close.md")
+    guard.bash_record(send("G2: c"))
+    guard.prompt("1,3")
+    session = guard.session_file()
+    assert "start" not in session
+    assert "run" not in session
+
+
+def test_numbers_without_a_start_notice_start_no_run(guard: Guard) -> None:
+    guard.read("close.md")
+    guard.prompt("1,3")
+    assert "run" not in guard.session_file()
+
+
+def test_the_lead_accepts_in_a_run_with_the_marker_as_last_line(guard: Guard) -> None:
+    guard.read("close.md")
+    start_run(guard)
+    guard.touch(REPORT, f"report\n{MARKER}\n\n  \n")
+    assert guard.check(ARCHIVE) is None
+
+
+def test_a_run_without_the_marker_does_not_open_close(guard: Guard) -> None:
+    guard.read("close.md")
+    start_run(guard)
+    guard.touch(REPORT, "report\n")
+    assert guard.check(ARCHIVE) == close_denial("c")
+
+
+def test_a_marker_that_is_not_the_last_line_does_not_open_close(guard: Guard) -> None:
+    guard.read("close.md")
+    start_run(guard)
+    guard.touch(REPORT, f"{MARKER}\nmore\n")
+    assert guard.check(ARCHIVE) == close_denial("c")
+
+
+def test_the_marker_without_a_run_does_not_open_close(guard: Guard) -> None:
+    guard.read("close.md")
+    guard.touch(REPORT, f"report\n{MARKER}\n")
+    assert guard.check(ARCHIVE) == close_denial("c")
+
+
+def test_the_marker_after_a_single_pick_does_not_open_close(guard: Guard) -> None:
+    guard.read("close.md")
+    start_run(guard, "1")
+    guard.touch(REPORT, f"report\n{MARKER}\n")
+    assert guard.check(ARCHIVE) == close_denial("c")
+
+
+def test_a_run_picked_in_another_session_does_not_open_close(guard: Guard) -> None:
+    guard.read("close.md")
+    start_run(guard, session="other")
+    guard.touch(REPORT, f"report\n{MARKER}\n")
+    assert guard.check(ARCHIVE) == close_denial("c")
+
+
 # --- the user's override ------------------------------------------------------------
 
 
@@ -588,7 +733,7 @@ def test_an_unknown_mode_with_a_good_payload_prints_nothing(guard: Guard) -> Non
 
 
 def test_a_prompt_that_is_not_a_string_changes_nothing(guard: Guard) -> None:
-    # guard_phase.py: prompt mode with a non-string prompt skips state.prompt
+    # guard_phase.py: prompt mode with a non-string prompt skips user_words.prompt
     guard.read("agents.md")
     assert guard.call("prompt", {"prompt": 5}) is None
     assert guard.session_file() == {"reads": ["agents.md"]}

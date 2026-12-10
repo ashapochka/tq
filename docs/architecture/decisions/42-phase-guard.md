@@ -41,7 +41,7 @@
 ## Decision
 
 1. **A hook guard, adapter, the Lead's lane.** `scripts/guard_phase.py` (the entry, the check
-   and reset modes), `scripts/guard_phase_record.py` (the state, the record and prompt modes)
+   and reset modes), `scripts/guard_phase_record.py` (the state and the record mode; the prompt mode is in `guard_phase_words.py` since the note of 2026-12-10 in rule 2)
    and `scripts/guard_phase_steps.py` (the step table and command matching), key guard
    scripts, all three in `PROTECTED_SCRIPTS`, standard library only. `.claude/settings.json` wires
    four modes: `prompt` (`UserPromptSubmit`), `record` (`PostToolUse`, `Read|Bash|Write|Edit`),
@@ -55,6 +55,16 @@
    review diff after it started; `openspec archive <change>` waits for the change's
    `acceptance.md` and the user's "accept" to it. A call that matches no step goes through
    untouched; the guard never answers `allow`.
+   Note of 2026-12-10 (guard-accepts-picked-run, B-188): in a run the user picked (L-73),
+   the archive also goes through when the report's last non-blank line is `Accepted by the
+   Lead under L-73.`. The run comes from the user's words, as rule 4 asks: after the
+   session's `Start` notice (`notify.py send --title 'Start: ...'`), a prompt made only of
+   two or more different numbers, apart by commas, white space or "and" and with one full
+   stop allowed at its end, picks a run for the session; one number or "go" ends the choice
+   with no run, and any other prompt leaves it open. The Lead's marker alone opens nothing.
+   The run lasts until the session's next answer to a start choice, which replaces it. The
+   `prompt` mode moved from `guard_phase_record.py` into `guard_phase_words.py`, which now
+   holds everything read from the user's words (the 200-line limit on a script).
 3. **What counts as a read.** A Read by the main session (a payload without `agent_id`) of a
    phase file, with no `offset` and no `limit`: the reading rule's "in full".
 4. **Only the user lifts it.** `phase-guard off` and `phase-guard on`, "apply" and

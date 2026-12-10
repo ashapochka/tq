@@ -32,7 +32,7 @@ under the section titles and step numbers the team's records cite (`Starting age
 | 2. BUILD | `build.md` | at G1's "apply" or `/deliver`, for a fast-lane or light-lane fix, and before a lane fingerprint outside BUILD (an on-call run, `agents.md`) |
 | 3. VERIFY | `verify.md` | when the last task group passes, and before a QA pass outside a change (its start and end are VERIFY steps) |
 | 4. G2: the acceptance report | `accept.md` | when VERIFY's triage is done, before the `report` task |
-| 5. CLOSE | `close.md` | at the user's "accept", and when a light-lane fix ends its wave (CLOSE step 5) |
+| 5. CLOSE | `close.md` | at the user's "accept" (in a picked run, the Lead's acceptance under L-73), and when a light-lane fix ends its wave (CLOSE step 5) |
 | 7. GROOM, with the grooming brief | `groom.md` | when a grooming is due or asked for |
 
 Read a phase's file in full before its first step, even when you remember it. After a
@@ -46,7 +46,8 @@ guarded steps (agent starts, workflow tasks, lane fingerprints, notices, the acc
 report and the archive) until you have read its file in this session with the Read tool,
 whole (no offset or limit), and BUILD's makers, G2 and CLOSE until the user's "apply", a
 passing verify task in this session, and the change's acceptance report plus the user's
-"accept" to it in this session; the denial names the file or the gate. The steps it does not see need the read all the same. Only the user lifts it,
+"accept" to it in this session (in a run the user picked, the report's last line `Accepted
+by the Lead under L-73.` in its place); the denial names the file or the gate. The steps it does not see need the read all the same. Only the user lifts it,
 with the words the profile gives (Scripts: phase guard), and it stays off for the session
 until the user sets it again. Lifting the hook does not lift the rule above: skip a phase
 or a read only when the user names it.

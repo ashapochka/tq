@@ -80,13 +80,17 @@ def flow_task(command: str) -> tuple[str, list[str]]:
 def notice(command: str) -> tuple[str, str]:
     """The kind (``G1``, ``G2``, ``Grooming``) and change of a ``notify.py send`` title, or
     ``("", "")``."""
+    kind, _, change = notice_title(command).partition(":")
+    return (kind, change.strip()) if kind in NOTICES else ("", "")
+
+
+def notice_title(command: str) -> str:
+    """The title of a ``notify.py send`` command, or ``""``."""
     found = words(command)
     for index, word in enumerate(found):
         if word.endswith("notify.py") and found[index + 1 : index + 2] == ["send"]:
-            kind, _, change = _title(found[index + 2 :]).partition(":")
-            if kind in NOTICES:
-                return kind, change.strip()
-    return "", ""
+            return _title(found[index + 2 :])
+    return ""
 
 
 def _title(args: list[str]) -> str:
