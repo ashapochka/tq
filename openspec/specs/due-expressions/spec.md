@@ -99,7 +99,7 @@ The system SHALL resolve a weekday name to the earliest date, today included, on
 - **AND** the command does not report an error
 
 ### Requirement: Default time for date-only input
-The system SHALL use 09:00 local time when a due expression gives a date but no time of day. When that date is today and 09:00 has already passed or is now, the system SHALL reject `today` and a date written with its year, with the example of a time that task-capture's "The example of a time is a whole add command" gives for `add` (and due-preview for `when`), and SHALL read a weekday name as the same weekday next week and a month and day without a year as the same date next year.
+The system SHALL use 09:00 local time when a due expression gives a date but no time of day. When that date is today and 09:00 has already passed or is now, the system SHALL reject `today` and a date written with its year, with the example of a time that task-capture's "The example of a time is a whole add command" gives for `add` (and due-preview for `when`), and SHALL read a weekday name as the same weekday next week and a month and day without a year as "Month-name dates" says.
 
 #### Scenario: Date only gets the default time
 - **GIVEN** the local time is 08:00 on a Tuesday
@@ -140,8 +140,14 @@ The system SHALL use 09:00 local time when a due expression gives a date but no 
 - **AND** the command prints `tq: Today at 09:00 has already passed. Give a time, for example: tq add review --due 2026-11-24 17:00.`
 - **AND** exits with status 1
 
+#### Scenario: Leap day given on a leap day after its default time
+- **GIVEN** the local date is Tuesday 29 February 2028
+- **AND** the local time is now 10:00
+- **WHEN** the user runs `tq add leap --due feb 29`
+- **THEN** the task is created with a due time of 29 February 2032 at 09:00
+
 ### Requirement: Month-name dates
-The system SHALL accept a month name (full or three-letter) with a day number in either order, and an optional four-digit year, as the date part of a due time. Without a year it SHALL use the earliest year for which the due time is in the future.
+The system SHALL accept a month name (full or three-letter) with a day number in either order, and an optional four-digit year, as the date part of a due time. Without a year it SHALL use the earliest year in which that day exists and the due time is in the future, so that `feb 29` is the next leap day. A day that does not exist in the year given, or in any year, SHALL be refused as "A date or time outside the calendar or the clock lists the accepted forms" says.
 
 #### Scenario: Month name before the day
 - **GIVEN** the local date is 24 November 2026
@@ -162,6 +168,23 @@ The system SHALL accept a month name (full or three-letter) with a day number in
 - **GIVEN** the local date is 24 November 2026
 - **WHEN** the user runs `tq add visa --due mar 3 2028 14:00`
 - **THEN** the task is created with a due time of 3 March 2028 at 14:00
+
+#### Scenario: Leap day without a year
+- **GIVEN** the local date is 24 November 2026
+- **WHEN** the user runs `tq add leap --due feb 29`
+- **THEN** the task is created with a due time of 29 February 2028 at 09:00
+
+#### Scenario: Month-name date in a year without that day refused
+- **WHEN** the user runs `tq add leap --due feb 29 2027`
+- **THEN** no task is created
+- **AND** the command prints an error that starts `tq: 'feb 29 2027' is not a real date and time.` and lists the accepted forms
+- **AND** exits with status 1
+
+#### Scenario: Month-name date that never exists refused
+- **WHEN** the user runs `tq add leap --due feb 30`
+- **THEN** no task is created
+- **AND** the command prints an error that starts `tq: 'feb 30' is not a real date and time.` and lists the accepted forms
+- **AND** exits with status 1
 
 ### Requirement: Additional numeric date and separator forms
 The system SHALL accept the date written as `YYYY/MM/DD`, the date and time joined by `T` as in `YYYY-MM-DDTHH:MM`, and an hour written with one digit.
@@ -258,7 +281,7 @@ The system SHALL ignore letter case, extra whitespace and the filler word `at` i
 - **THEN** the task is created with a due time of Friday at 17:00
 
 ### Requirement: Reject ambiguous numeric dates
-The system SHALL reject a numeric date whose day and month order cannot be known (such as `3/4`, `03.04.2026` or `11-25`), with exit status 1, and SHALL NOT change the task database. The error SHALL suggest an unambiguous form.
+The system SHALL reject a numeric date that does not start with a four-digit year (such as `3/4`, `25/11`, `03.04.2026` or `11-25`), since it does not guess the order of its day and month, with exit status 1, and SHALL NOT change the task database. The error SHALL suggest an unambiguous form.
 
 #### Scenario: Slash date with unknown order
 - **WHEN** the user runs `tq add review --due 3/4 10:00`
@@ -274,6 +297,11 @@ The system SHALL reject a numeric date whose day and month order cannot be known
 - **WHEN** the user runs `tq add review --due 11-25`
 - **THEN** no task is created
 - **AND** the command prints an error suggesting `YYYY-MM-DD` or a month name and exits with status 1
+
+#### Scenario: Day above twelve in a numeric date refused
+- **WHEN** the user runs `tq add review --due 25/11 10:00`
+- **THEN** no task is created
+- **AND** the command prints an error that starts `tq: '25/11' could be day-month or month-day.` and exits with status 1
 
 ### Requirement: A time skipped by a daylight-saving change moves forward
 The system SHALL read a local time that does not exist, because the clocks move forward over it that night, as the time the same distance after the change, and SHALL show that time in the confirmation.

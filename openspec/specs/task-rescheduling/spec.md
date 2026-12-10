@@ -7,7 +7,7 @@ Lets a user give active tasks a new due time, or none, with `tq <ID>... --due`.
 ## Requirements
 
 ### Requirement: Reschedule tasks with --due
-The system SHALL, when the task ID form (task-show) has `--due` and a due time, give each named task that due time, all or nothing, print one line per task in the order first given, a repeated ID once, and exit with status 0. The line is `rescheduled #<id>  <title>`, then `  [<priority>]` for a priority other than medium, then `  (due <due time>)`, or `  (no due time)` once removed. `--due` alone SHALL be a usage error, exit status 2.
+The system SHALL, when the task ID form (task-show) has `--due` and a due expression or `none`, give each named task the due time it reads as, or none, all or nothing, print one line per task in the order first given, a repeated ID once, and exit with status 0. The line is `rescheduled #<id>  <title>`, then `  [<priority>]` for a priority other than medium, then `  (due <due time>)`, or `  (no due time)` once removed. `--due` alone SHALL be a usage error, exit status 2.
 
 #### Scenario: Reschedule a task
 - **GIVEN** the local date is Tuesday 24 November 2026
@@ -32,7 +32,7 @@ The system SHALL, when the task ID form (task-show) has `--due` and a due time, 
 - **AND** `tq list` prints exactly the line `#1  -  -  call`
 
 ### Requirement: A new due time is read as add reads it
-The system SHALL read the words after the last `--due` as `add` reads its `--due` option, with the same refusals, changing nothing on a refusal; `none`, in any letter case, SHALL remove the due time. When a day's default time has passed, the example of a time SHALL be this command: `tq`, every ID as a number without `#` or leading zeros, in the order given, repeats included, `--due`, the words of the due expression and `17:00`. The priority, title and other times stay as they were.
+The system SHALL read the words after the last `--due` as `add` reads its `--due` option, with the same refusals, changing nothing on a refusal; `none`, in any letter case, SHALL remove the due time. When a day's default time has passed, the example of a time SHALL be this command: `tq`, every ID as a number without `#` or leading zeros, in the order given, repeats included, `--due`, the words of the due expression and `17:00`. The priority and title stay as they were.
 
 #### Scenario: Remove a due time
 - **GIVEN** the local date is Tuesday 24 November 2026

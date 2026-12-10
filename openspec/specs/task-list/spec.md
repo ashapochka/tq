@@ -297,3 +297,11 @@ While another program holds a write lock on a task database that an earlier run 
 - **WHEN** the user runs `tq list --done` while the lock is still held
 - **THEN** the command prints one task line, for task 1 "first"
 - **AND** exits with status 0 before the lock is released
+
+#### Scenario: Listing the bin view while another program writes
+- **GIVEN** the user has added `tq add first`
+- **AND** the user has run `tq rm 1`
+- **AND** another program holds a write lock on the task database and keeps it for longer than five seconds
+- **WHEN** the user runs `tq list --bin` while the lock is still held
+- **THEN** the command prints one task line, for task 1 "first"
+- **AND** exits with status 0 before the lock is released

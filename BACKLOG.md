@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-193 Clarify six spec wordings of the 2026-12-10 spec review
-- kind: spec
-- trigger: the change clarify-spec-wording (wave 19, right after regroup-spec-requirements)
-- estimate: small, $5-12, 20-40 min; check each against tq's behavior on a throwaway data directory first; F-01 (`25/11` and the day/month rule) and F-02 (`feb 29` without a year) may add a due-expressions scenario each, F-05 a `list --bin` lock scenario, each with its Gherkin and test; F-06 to F-08 are wording only (task-rescheduling, task-purge)
-- origin: spec-review 2026-12-10 (`docs/reviews/spec-review/2026-12-10-all.md`), F-01, F-02, F-05, F-06, F-07 and F-08, accepted by the user
-- why: a test engineer could write a test from these wordings that disagrees with the code, or none at all
-- added: 2026-12-10
-
 ### B-167 tdd-red-green: a short method for finding a defect's cause when it is not plain
 - kind: tooling
 - trigger: the change add-root-cause-method (wave 19 of the grooming plan of 2026-12-09)
@@ -226,6 +218,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-10
 
 ## Done
+
+### B-193 Clarify six spec wordings of the 2026-12-10 spec review
+- kind: spec
+- trigger: the change clarify-spec-wording (wave 19, right after regroup-spec-requirements)
+- estimate: small, $5-12, 20-40 min; check each against tq's behavior on a throwaway data directory first; F-01 (`25/11` and the day/month rule) and F-02 (`feb 29` without a year) may add a due-expressions scenario each, F-05 a `list --bin` lock scenario, each with its Gherkin and test; F-06 to F-08 are wording only (task-rescheduling, task-purge)
+- origin: spec-review 2026-12-10 (`docs/reviews/spec-review/2026-12-10-all.md`), F-01, F-02, F-05, F-06, F-07 and F-08, accepted by the user
+- why: a test engineer could write a test from these wordings that disagrees with the code, or none at all
+- added: 2026-12-10
+- closed: change 2026-12-10-clarify-spec-wording
+- commits: 04ef225ca3e0ca22674ca2341084bd1705313fe5
+- date: 2026-12-10
 
 ### B-170 Give each spec requirement one home: the unknown-ID message, the upgrade guarantees, the closed pipe
 - kind: spec

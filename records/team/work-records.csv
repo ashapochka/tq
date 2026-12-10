@@ -1205,6 +1205,7 @@ a37ec3b8a06ebc341,2026-12-10,kpis-missing-change-hint,devops-engineer,B-187,,,sc
 a38108dc0f802faa7,2026-12-10,guard-accepts-picked-run,prompt-auditor,B-188,,F-01:minor F-02:minor F-03:minor,,yes
 a3821a4fbce8b37de,2026-12-10,clarify-spec-wording,prompt-auditor,B-193,,F-01:minor,,yes
 a3b7c09d295b4cc4b,2026-12-10,regroup-spec-requirements,code-reviewer,B-170 B-132 B-192,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
+a3f341f1a4f19f489,2026-12-10,clarify-spec-wording,drafter,B-193,,,openspec/changes/clarify-spec-wording/acceptance.md,yes
 a3fbcf0eeebc28f2a,2026-12-10,add-code-metrics,devops-engineer,B-186,3.2,,scripts/team/team_lib/metrics_backfill.py,yes
 a428939bda7843b2c,2026-12-10,regroup-spec-requirements,qa-engineer,B-170 B-132 B-192,,,qa/LOG.md qa/scenarios/75-regroup-spec-requirements.md qa/scratch/probe-id-help.md qa/scratch/probe-watch-dir.md qa/scratch/probe-watch-noenter.md,yes
 a446a13a2a817a5ee,2026-12-10,red-accepts-passing-only,test-engineer,B-171,,,tests/tooling/unit/test_flow.py,yes

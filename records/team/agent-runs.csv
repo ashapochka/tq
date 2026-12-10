@@ -1262,7 +1262,7 @@ b3d57694-0786-4936-84ef-11f492855b97,2026-12-09,session,lead,claude-opus-5-5,hig
 c0090dbb-09d9-44ed-ac98-ba4d6dbdbfee,2026-12-09,session,lead,claude-opus-5-5,high,75,170,0,172997,10375362,42497,0,4.309668
 56b4a94e-36d4-4c44-8cba-72e3b9f78612,2026-12-10,session,lead,claude-opus-5-5,high,294,676,0,638293,64420445,205969,0,22.112517
 6dc32c8d-39e7-419d-a545-591b4792cea9,2026-12-10,session,lead,claude-opus-5-5,high,159,354,0,314583,33706970,93284,0,11.125154
-9aaf3c1e-876e-4c83-a8ce-d3de947e7a27,2026-12-10,session,lead,claude-opus-5-5,high,223,478,0,482841,48453696,142003,0,16.395439
+9aaf3c1e-876e-4c83-a8ce-d3de947e7a27,2026-12-10,session,lead,claude-opus-5-5,high,232,498,0,498620,50109121,147132,0,16.955416
 a03cffb1bf305dae2,2026-12-10,add-code-metrics,drafter,claude-sonnet-5-5,medium,12,24,46447,0,378515,6375,0,0.217767
 a0905dda5cbc9dcc5,2026-12-10,add-code-metrics,solution-architect,claude-opus-5-5,medium,21,46,112405,0,1804409,17627,0,1.275631
 a0a421ae7d1bc253d,2026-12-10,kpis-missing-change-hint,devops-engineer,claude-sonnet-5-5,medium,7,14,30174,0,179029,2669,0,0.120056
@@ -1281,6 +1281,7 @@ a37ec3b8a06ebc341,2026-12-10,kpis-missing-change-hint,devops-engineer,claude-son
 a38108dc0f802faa7,2026-12-10,guard-accepts-picked-run,prompt-auditor,claude-opus-5-5,high,20,40,53472,0,819288,14260,0,0.716578
 a3821a4fbce8b37de,2026-12-10,clarify-spec-wording,prompt-auditor,claude-opus-5-5,high,5,10,33396,0,111812,3317,0,0.255722
 a3b7c09d295b4cc4b,2026-12-10,regroup-spec-requirements,code-reviewer,claude-opus-5-5,high,18,38,84114,0,1044123,14917,0,0.927887
+a3f341f1a4f19f489,2026-12-10,clarify-spec-wording,drafter,claude-sonnet-5-5,medium,3,6,28512,0,45489,4949,0,0.125331
 a3fbcf0eeebc28f2a,2026-12-10,add-code-metrics,devops-engineer,claude-sonnet-5-5,medium,6,12,17797,0,118489,2012,0,0.076485
 a428939bda7843b2c,2026-12-10,regroup-spec-requirements,qa-engineer,claude-haiku-5-5,high,34,68,97769,0,2107862,30851,0,0.048732
 a446a13a2a817a5ee,2026-12-10,red-accepts-passing-only,test-engineer,claude-sonnet-5-5,low,4,10,17202,0,64092,1324,0,0.062674
