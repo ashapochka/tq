@@ -138,8 +138,8 @@ unchanged. Each one below is called by something in the core.
    - the test runner's `pythonpath` holding the same four folders, its layer markers and
      its rule that any warning fails the run;
    - the development dependencies the core uses: `pytest`, `pytest-xdist`, `pytest-cov`,
-     `ruff`, `mypy`, and for the notebook `nbclient`, `ipykernel` and `matplotlib`, added
-     with the package manager.
+     `ruff`, `mypy`, for the notebook `nbclient`, `ipykernel` and `matplotlib`, and for the
+     code metrics `radon` (ADR-44), added with the package manager.
 4. **Project instructions and conventions (map: project instructions, conventions).** Write
    this project's own: its gates, its workflow (the lifecycle, the rituals, the notices), its
    safety rules. Keep a target file that exists and merge the team's sections into it.

@@ -3,11 +3,12 @@
 The agent team's analytics, as an executable Jupyter notebook (B-114, ADR-33).
 
 - `team-analytics.ipynb`: the KPIs and the outliers, then costs, work, estimates, team time
-  and suite time, sixteen charts, in six sections. It reads only committed records: from
-  `records/team/`, the cost ledger (`agent-runs.csv`), the work records
-  (`work-records.csv`), the time records (`agent-times.csv`, `lead-calls.csv`), the suite
-  times (`test-times.csv`, `qa-times.csv`) and the defects record (`defects.csv`, which the
-  harvest copies from `qa/DEFECTS.md`); from `docs/team/`, the estimates record
+  and suite time, then the code metrics, seventeen charts, in seven sections. It reads only
+  committed records: from `records/team/`, the cost ledger (`agent-runs.csv`), the work
+  records (`work-records.csv`), the time records (`agent-times.csv`, `lead-calls.csv`), the
+  suite times (`test-times.csv`, `qa-times.csv`), the defects record (`defects.csv`, which the
+  harvest copies from `qa/DEFECTS.md`) and the code metrics record (`code-metrics.csv`,
+  written at every CLOSE, ADR-44); from `docs/team/`, the estimates record
   (`estimates.md`) and the KPI record (`kpis.md`, the KPIs' targets and each role's time
   box; B-117). `scripts/team/team_lib/records.py` names both folders (ADR-38).
 

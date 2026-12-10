@@ -82,7 +82,9 @@ def citation_problems(text: str, keys: set[str]) -> list[str]:
 
 
 BACKTICKED_TOKEN = re.compile(r"`([^`\n]+)`")
-ALWAYS_NAMEABLE = ("STRUCTURE.md", "docs/team/profile.md")
+# Tooling-fixed names: Python packaging (PEP 518) and coverage.py fix where pyproject.toml lives,
+# so a copy of the core cannot lay it out differently (ADR-39 rule 9).
+ALWAYS_NAMEABLE = ("STRUCTURE.md", "docs/team/profile.md", "pyproject.toml")
 RECORDS_WITH_ENTRIES = ("lessons record", "estimates record")
 
 

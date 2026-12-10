@@ -62,6 +62,8 @@ than the map describes, and may have no description. Each path has one entry.
 | suite times | many | the suites' times, measured at retros |
 | run records | one | the folder of the run records, which the scripts read from here; a copy starts it empty (ADR-38) |
 | retros covered | one | the archives the retros covered |
+| code metrics record | one | the code metrics: one dated row per area per run (ADR-44) |
+| metric areas | many | the folders the code metrics measure, one row each (ADR-44) |
 | retro material | one | each retro's own material, such as R-07's charts |
 | team core | many | the files and folders a copy of the core carries (ADR-38) |
 | domain skills | one | a project's domain skills, adapter, read by the core agents that cite the key (ADR-40) |
@@ -97,6 +99,7 @@ roles are agents listed in `docs/team/roster.md`.
 | How long each agent run and each Lead gate, QA and check command took | `records/team/agent-times.csv`, `records/team/lead-calls.csv` (from the session transcripts) | `scripts/team/agent_costs.py harvest` |
 | Which change each defect got past, for the KPIs | `records/team/defects.csv` (from `qa/DEFECTS.md`) | `scripts/team/agent_costs.py harvest` |
 | The team's KPIs, their targets and each role's time box | `docs/team/kpis.md` (B-117) | the Lead (targets and boxes at retros) |
+| The size, complexity and coverage counts of the code, per area | `records/team/code-metrics.csv` | `scripts/team/code_metrics.py`, at every CLOSE (ADR-44) |
 | How long each test and each QA scenario takes, run alone | `records/team/test-times.csv`, `records/team/qa-times.csv` | `scripts/suite_times.py`, at retros |
 | The team's analytics: charts of the records above | `notebooks/team-analytics.ipynb`, committed with its outputs (ADR-33) | `scripts/team/run_notebooks.py`, at retros |
 | Retros and tier changes | `records/team/retro-log.md`, with `records/team/.retro` | the Lead |
@@ -109,7 +112,7 @@ roles are agents listed in `docs/team/roster.md`.
 
 ## Product
 
-- `src/`: the Python source.
+- `src/` (key: metric areas): the Python source.
 - `src/tq/` (key: source): the `tq` package, layered `cli` → `service` → `domain` / `storage` (ADR-04); its tree is in `README.md`. `src/tq/config.toml` is the one place for the version, the names and the tuning values (ADR-22).
   - `src/tq/cli/` (key: user-visible text)
   - `src/tq/render/` (key: user-visible text)
@@ -153,7 +156,7 @@ roles are agents listed in `docs/team/roster.md`.
 
 ## Quality
 
-- `tests/` (key: tests): the automated tests, in five areas and three layers (ADR-05, ADR-18, ADR-36, ADR-39).
+- `tests/` (keys: tests, metric areas): the automated tests, in five areas and three layers (ADR-05, ADR-18, ADR-36, ADR-39).
 - `tests/product/`: the tests of the `tq` package, in all three layers.
 - `tests/tooling/`: the unit tests of the project's own scripts.
 - `tests/team/` (key: team core): the unit tests of the team core's scripts, which travel with the core (ADR-39): `tests/team/unit/` the tests, `tests/team/team_support/` the helpers only they use (imported as `team_support`), `tests/team/fixtures/` the fixtures only they read.
@@ -275,11 +278,12 @@ roles are agents listed in `docs/team/roster.md`.
   - `records/team/qa-times.csv` (key: suite times): how long each QA scenario takes, run alone (a suite time).
   - `records/team/retro-log.md` (keys: draft files, retro log): the retros' log.
   - `records/team/.retro` (key: retros covered): the archives the retros covered.
+  - `records/team/code-metrics.csv` (key: code metrics record): the code metrics, one dated row per area at every CLOSE and one per archived change before it, from radon and the gate's coverage data (ADR-44).
   - `records/team/retro/` (key: retro material): each retro's own material, such as R-07's charts, and from the first performance review each retro's performance review record (performance-review.md in its R-nn folder) (`team-retro`, step 6; checked by `tests/records/unit/test_performance_review_records.py`).
 
 ## Tooling
 
-- `scripts/` (key: scripts): project tools, held to the same gates as the product. The guard scripts are the Lead's; the rest, the check scripts among them, are the devops engineer's lane (ADR-31).
+- `scripts/` (keys: scripts, metric areas): project tools, held to the same gates as the product. The guard scripts are the Lead's; the rest, the check scripts among them, are the devops engineer's lane (ADR-31).
 - `scripts/qa_run.py` (key: watched at G2): the QA runner; every scenario gets a throwaway data directory.
 - `scripts/qa_lib/` (key: watched at G2): the QA runner's library, with the builders of old database versions
   (`scripts/qa_lib/old_database.py`) that the upgrade tests use too, and the fake clock
@@ -297,6 +301,7 @@ roles are agents listed in `docs/team/roster.md`.
   - `scripts/team/team_lib/` (key: watched at G2): the team tools' library, standard library only (ADR-33): transcripts (and the transcripts harvest does not read, for its warnings), prices, ledger, work records with their grammar and report cells, the harvest, the time records, the records folder, the estimates record, the estimate bias (`scripts/team/team_lib/estimate_bias.py`), the notebook's chart data (analysis, time analysis), the KPIs (the KPI record's reader, the measures, the outliers and one change's lines; `scripts/team/team_lib/kpis.py` is the module callers import; the per-role KPIs, `scripts/team/team_lib/role_kpis.py`, with the Reviews tables' counts, `scripts/team/team_lib/review_counts.py`), the performance review's condenser (`scripts/team/team_lib/trajectory.py`) and sample (`scripts/team/team_lib/sampler.py`, with the Lead's phase stretches in `scripts/team/team_lib/stretches.py`), the Lead's transcript measures (`scripts/team/team_lib/lead_measures.py` for the `measures` report, `scripts/team/team_lib/lead_phases.py` for its table of the Lead's calls and cost per phase, and `scripts/team/team_lib/lead_work.py` for one transcript line and the background work), and the shared CSV file helper.
   - `scripts/team/team_lib/__init__.py` (keys: check scripts, watched at G2): the package's marker; a check input, since importing the map reader runs it.
   - `scripts/team/team_lib/repo_map.py` (keys: check scripts, watched at G2): the reader of this map's keys (ADR-37); a check input, since it gives the G2 report its watched paths.
+  - `scripts/team/code_metrics.py` (key: watched at G2): the code metrics command: one dated row per area at every CLOSE from radon and the gate's coverage data, and the backfill from git history (ADR-44); its library is `scripts/team/team_lib/metrics_tools.py` (running the tools and their refusals), `scripts/team/team_lib/code_metrics.py` (radon's figures), `scripts/team/team_lib/metrics_coverage.py` (the coverage counts and the refusals of stale or partial data), `scripts/team/team_lib/metrics_record.py` (the record's row), `scripts/team/team_lib/metrics_compare.py` (the printed comparison), `scripts/team/team_lib/metrics_backfill.py` and `scripts/team/team_lib/metrics_analysis.py` (the notebook's chart data).
   - `scripts/team/run_notebooks.py` (key: watched at G2): runs the notebooks with nbclient, fails on a cell error or a stderr output, and writes them with their run metadata cleaned (ADR-33).
   - `scripts/team/team_charts.py`: the notebook's bar charts; the one module that imports matplotlib (ADR-33).
   - `scripts/team/copy_core.py` (key: watched at G2): the core copy command: copies the `team core` files git tracks into another project, writes its profile and map skeletons, starts its run records and domain skills folder, and marks the carried estimates with a `copy boundary` row (ADR-41).

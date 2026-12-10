@@ -79,3 +79,4 @@ rewritten.
 | [ADR-41](decisions/41-core-copy-command.md) | A core command copies the team core by its map key, writes the adapter's skeletons from the source's own map and profile, and marks where the carried estimates rows end with a `copy boundary` row that the one estimates reader honours | accepted | 2026-12-07 |
 | [ADR-42](decisions/42-phase-guard.md) | A hook, the phase guard, holds each lifecycle step until the Lead has read its phase file in the session and the gate before it has passed; only the user's own prompt lifts it | accepted | 2026-12-08 |
 | [ADR-43](decisions/43-qa-exact-clock.md) | The QA runner can pin its own install's wall clock to an exact instant with `@clock`; the clock then runs at the real rate | accepted | 2026-12-09 |
+| [ADR-44](decisions/44-code-metrics-tools.md) | Code metrics come from radon's JSON reports and from coverage.py's JSON report of the gate's own data file, one dated row per area at every CLOSE | accepted | 2026-12-10 |

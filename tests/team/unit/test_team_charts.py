@@ -1,7 +1,9 @@
 """Tests of the chart helper (D9): the returned figures are read, never compared as images."""
 
+import math
 import re
 from collections.abc import Iterator
+from itertools import pairwise
 
 import matplotlib.pyplot as plt
 import pytest
@@ -9,6 +11,7 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 
 import team_charts
+from team_lib import metrics_analysis
 
 
 @pytest.fixture(autouse=True)
@@ -210,6 +213,251 @@ def test_ranges_has_a_legend_of_the_estimate_range_and_the_actual() -> None:
 def test_ranges_sizes_the_figure_to_the_number_of_labels() -> None:
     fig = make_ranges()
     assert tuple(fig.get_size_inches()) == pytest.approx((8, 1.2 + 0.35 * 2))
+
+
+# --- trends (ADR-44: the code metrics over the runs) -----------------------------------------
+
+LABELS = ["alpha", "beta", "gamma"]
+PANELS = [
+    (
+        "Code lines",
+        "lines",
+        [
+            ("src", "src", False, [10.0, 12.0, 15.0]),
+            ("scripts", "scripts", False, [None, 3.0, 4.0]),
+        ],
+    ),
+    ("Statements", "count", [("src", "src", False, [100.0, 110.0, 120.0])]),
+]
+
+
+def line_values(ax: Axes) -> dict[str, list[float]]:
+    """Per legend label, the y data of the line (NaN where the value was a gap)."""
+    return {str(line.get_label()): [float(y) for y in line.get_ydata()] for line in ax.lines}
+
+
+def test_trends_returns_a_figure_with_one_axes_per_panel_titled_in_order() -> None:
+    fig = team_charts.trends("Code metrics", LABELS, PANELS)
+
+    assert isinstance(fig, Figure)
+    assert [ax.get_title() for ax in fig.axes] == ["Code lines", "Statements"]
+    assert [ax.get_ylabel() for ax in fig.axes] == ["lines", "count"]
+
+
+def test_trends_draws_a_line_per_label_with_its_values() -> None:
+    fig = team_charts.trends("Code metrics", LABELS, PANELS)
+
+    first, second = fig.axes
+    assert line_values(first)["src"] == [10.0, 12.0, 15.0]
+    assert line_values(second) == {"src": [100.0, 110.0, 120.0]}
+
+
+def test_trends_leaves_a_gap_where_the_value_is_none() -> None:
+    fig = team_charts.trends("Code metrics", LABELS, PANELS)
+
+    values = line_values(fig.axes[0])["scripts"]
+    assert math.isnan(values[0])
+    assert values[1:] == [3.0, 4.0]
+
+
+def test_trends_has_one_x_position_per_label_and_names_them() -> None:
+    fig = team_charts.trends("Code metrics", LABELS, PANELS)
+    fig.canvas.draw()
+
+    for ax in fig.axes:
+        assert list(ax.lines[0].get_xdata()) == [0, 1, 2]
+    shown = [text.get_text() for text in fig.axes[-1].get_xticklabels()]
+    assert shown == LABELS
+
+
+def test_trends_has_the_title_and_a_legend_of_the_lines() -> None:
+    fig = team_charts.trends("Code metrics", LABELS, PANELS)
+
+    assert fig.get_suptitle() == "Code metrics"
+    legend = fig.axes[0].get_legend()
+    assert legend is not None
+    assert sorted(text.get_text() for text in legend.get_texts()) == ["scripts", "src"]
+
+
+def test_trends_does_not_raise_for_one_run() -> None:
+    panels = [("Code lines", "lines", [("src", "src", False, [7.0])])]
+    fig = team_charts.trends("Code metrics", ["only"], panels)
+
+    (ax,) = fig.axes
+    assert line_values(ax) == {"src": [7.0]}
+
+
+def test_trends_keeps_a_panel_with_no_line_with_a_no_data_text_and_no_legend() -> None:
+    panels = [
+        ("Code lines", "lines", [("src", "src", False, [10.0, 12.0, 15.0])]),
+        ("Coverage", "percent", []),
+    ]
+
+    fig = team_charts.trends("Code metrics", LABELS, panels)
+
+    full, empty = fig.axes
+    assert empty.get_title() == "Coverage"
+    assert empty.get_ylabel() == "percent"
+    assert empty.get_legend() is None
+    assert [text.get_text() for text in empty.texts] == ["no data yet"]
+    assert full.get_legend() is not None
+    assert list(full.texts) == []
+
+
+MANY = 82
+
+
+def many_runs_figure() -> Figure:
+    labels = [f"change-{n}" for n in range(MANY)]
+    panels = [("Code lines", "lines", [("src", "src", False, [float(n) for n in range(MANY)])])]
+    fig = team_charts.trends("Code metrics", labels, panels)
+    fig.canvas.draw()
+    return fig
+
+
+def test_trends_labels_exactly_20_major_ticks_of_82_runs_with_the_first_and_newest() -> None:
+    # Guard for code review F-05: the count is a literal, not the constant under test.
+    ax = many_runs_figure().axes[-1]
+
+    named = {
+        int(tick): text.get_text()
+        for tick, text in zip(ax.get_xticks(), ax.get_xticklabels(), strict=True)
+        if text.get_text()
+    }
+    assert len(named) == 20
+    assert named[0] == "change-0"
+    assert named[MANY - 1] == f"change-{MANY - 1}"
+
+
+def test_trends_spaces_the_labelled_ticks_of_82_runs_evenly() -> None:
+    ax = many_runs_figure().axes[-1]
+
+    ticks = sorted(
+        int(t) for t, x in zip(ax.get_xticks(), ax.get_xticklabels(), strict=True) if x.get_text()
+    )
+    gaps = [b - a for a, b in pairwise(ticks)]
+    assert len(ticks) == 20
+    assert max(gaps) - min(gaps) <= 1
+
+
+def test_trends_gives_every_one_of_82_runs_a_minor_tick() -> None:
+    ax = many_runs_figure().axes[-1]
+
+    assert sorted(int(t) for t in ax.xaxis.get_minorticklocs()) == list(range(MANY))
+
+
+def test_trends_titles_the_x_axis_change_oldest_first() -> None:
+    fig = team_charts.trends("Code metrics", LABELS, PANELS)
+
+    assert fig.axes[-1].get_xlabel() == "change, oldest first"
+
+
+def test_trends_colours_a_line_by_its_group_in_first_seen_order_and_dashes_by_its_flag() -> None:
+    # The groups are not the labels' first words, so a reading of the label fails.
+    values = [1.0, 2.0, 3.0]
+    panels = [
+        (
+            "A",
+            "u",
+            [("x one", "g-src", False, values), ("y one", "g-tests", False, values)],
+        ),
+        (
+            "B",
+            "u",
+            [("z two", "g-scripts", True, values), ("y two", "g-tests", True, values)],
+        ),
+        (
+            "C",
+            "u",
+            [("x three", "g-src", False, values), ("x four", "g-src", True, values)],
+        ),
+    ]
+
+    fig = team_charts.trends("Code metrics", LABELS, panels)
+
+    colours = {
+        str(line.get_label()): (str(line.get_color()), line.get_linestyle())
+        for ax in fig.axes
+        for line in ax.lines
+    }
+    assert colours["x one"][0] == colours["x three"][0] == colours["x four"][0]
+    assert colours["y one"][0] == colours["y two"][0]
+    assert [colours[k][0] for k in ("x one", "y one", "z two")] == ["C0", "C1", "C2"]
+    dashed = {label for label, (_, style) in colours.items() if style == "--"}
+    assert dashed == {"z two", "y two", "x four"}
+
+
+def test_trends_colours_the_lines_of_a_group_alike_across_panels() -> None:
+    panels = [
+        (
+            "A",
+            "u",
+            [
+                ("src mean", "src", False, [1.0, 2.0, 3.0]),
+                ("tests mean", "tests", False, [1.0, 2.0, 3.0]),
+            ],
+        ),
+        (
+            "B",
+            "u",
+            [
+                ("scripts max", "scripts", True, [1.0, 2.0, 3.0]),
+                ("tests max", "tests", True, [1.0, 2.0, 3.0]),
+            ],
+        ),
+        (
+            "C",
+            "u",
+            [
+                ("src statements", "src", False, [1.0, 2.0, 3.0]),
+                ("src branches", "src", True, [1.0, 2.0, 3.0]),
+            ],
+        ),
+    ]
+
+    fig = team_charts.trends("Code metrics", LABELS, panels)
+
+    colours = {
+        str(line.get_label()): (str(line.get_color()), line.get_linestyle())
+        for ax in fig.axes
+        for line in ax.lines
+    }
+    assert colours["src mean"][0] == colours["src statements"][0] == colours["src branches"][0]
+    assert colours["tests mean"][0] == colours["tests max"][0]
+    assert [colours[k][0] for k in ("src mean", "tests mean", "scripts max")] == [
+        "C0",
+        "C1",
+        "C2",
+    ]
+    dashed = {label for label, (_, style) in colours.items() if style == "--"}
+    assert dashed == {"scripts max", "tests max", "src branches"}
+
+
+def test_trends_draws_no_y_ticks_in_a_panel_with_no_line() -> None:
+    panels = [
+        ("Code lines", "lines", [("src", "src", False, [10.0, 12.0, 15.0])]),
+        ("Coverage", "percent", []),
+    ]
+
+    fig = team_charts.trends("Code metrics", LABELS, panels)
+
+    full, empty = fig.axes
+    assert len(full.get_yticks()) > 0
+    assert len(empty.get_yticks()) == 0
+    assert empty.get_title() == "Coverage"
+    assert [text.get_text() for text in empty.texts] == ["no data yet"]
+
+
+def test_trends_of_no_runs_draws_four_no_data_panels_and_writes_nothing_to_stderr(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    # Guard for code review F-06: it covers the empty-record case of the notebook.
+    fig = team_charts.trends("Code metrics", [], metrics_analysis.code_metric_panels([]))
+    fig.canvas.draw()
+
+    assert len(fig.axes) == 4
+    assert all([t.get_text() for t in ax.texts] == ["no data yet"] for ax in fig.axes)
+    assert capsys.readouterr().err == ""
 
 
 # --- no rows (H1: a copy's estimates list is empty until its first archive) ----------

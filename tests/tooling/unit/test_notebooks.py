@@ -18,7 +18,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 NOTEBOOKS = REPO_ROOT / "notebooks"
 NOTEBOOK = NOTEBOOKS / "team-analytics.ipynb"
 SNAPSHOT = REPO_ROOT / "tests" / "team" / "fixtures" / "team-records"
-CHARTS = 16
+CHARTS = 17
 
 
 @dataclass
@@ -114,7 +114,7 @@ def test_the_notebook_runs_on_the_snapshot_with_exit_zero(snapshot_run: Run) -> 
     assert snapshot_run.code == 0, snapshot_run.text
 
 
-def test_the_written_copy_holds_sixteen_charts(snapshot_run: Run) -> None:
+def test_the_written_copy_holds_seventeen_charts(snapshot_run: Run) -> None:
     images = [
         output
         for cell in snapshot_run.written.get("cells", [])

@@ -99,6 +99,8 @@ EXPECTED_KEYS = {
     "notebook test fixtures": "many",
     "kernel tests": "many",
     "watched at G2": "many",
+    "code metrics record": "one",
+    "metric areas": "many",
 }
 
 
@@ -279,6 +281,7 @@ RUN_RECORD_KEYS = (
     "retro log",
     "retros covered",
     "retro material",
+    "code metrics record",
 )
 
 

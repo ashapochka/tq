@@ -179,6 +179,27 @@ def test_copy_core_writes_run_records_by_kind(tmp_path: Path, target: Path) -> N
     assert not (records / "retro").exists()
 
 
+METRICS_HEADER = "time,change,source,commit,area,files"
+
+
+def test_copy_core_writes_the_code_metrics_record_as_its_header_alone(
+    tmp_path: Path, target: Path
+) -> None:
+    # Passes before the code changes: `_other_files` already writes any tracked CSV of the run
+    # records folder as its header line (design D3), which this test pins for the new record.
+    source = make_source(tmp_path)
+    _write(
+        source, "records/team/code-metrics.csv", METRICS_HEADER + "\n2026-12-10,x,record,a,src,2\n"
+    )
+    git(source, "add", "-A")
+    git(source, "commit", "-m", "metrics")
+
+    core_copy.copy_core(source, target, False, TODAY)
+
+    copied = target / "records/team/code-metrics.csv"
+    assert copied.read_text().splitlines() == [METRICS_HEADER]
+
+
 def test_copy_core_domain_skills_gets_only_the_readme(tmp_path: Path, target: Path) -> None:
     source = make_source(tmp_path)
 
@@ -360,6 +381,42 @@ def test_map_skeleton_carries_keys_entries_and_lists_the_rest() -> None:
     ]
     assert "`src/`" not in text
     assert "`deploy/`" not in text
+
+
+METRICS_MAP = """# Map
+
+## Keys
+
+| Key | Count | What it is |
+|---|---|---|
+| team core | many | the core |
+| code metrics record | one | the code metrics record |
+| metric areas | many | the folders the code metrics measure |
+
+## Entries
+
+- `core/` (key: team core): the core code.
+- `records/team/code-metrics.csv` (key: code metrics record): the code metrics.
+- `src/` (key: metric areas): the code.
+- `tests/` (key: metric areas): the tests.
+"""
+
+
+def test_map_skeleton_carries_the_metrics_record_and_lists_the_metric_areas() -> None:
+    # Passes before the code changes (design D3): the skeleton carries the entries of written
+    # paths and lists every key without a carried entry from the keys table.
+    written = ["core/", "records/team/code-metrics.csv"]
+
+    text = skeletons.map_skeleton(METRICS_MAP, written)
+
+    assert (
+        "- `records/team/code-metrics.csv` (key: code metrics record): the code metrics."
+        in text.splitlines()
+    )
+    assert _section(text, "To fill in") == [
+        "- metric areas (many): the folders the code metrics measure"
+    ]
+    assert "`src/`" not in text
 
 
 FOLDER_MAP = """# Map

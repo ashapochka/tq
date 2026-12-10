@@ -730,3 +730,11 @@ Format, checked by `tests/records/unit/test_team_docs.py`:
   - core: `.claude/skills/change-lifecycle/SKILL.md` (Rituals, the retro row; 6. LEARN)
   - core: `.claude/skills/team-retro/SKILL.md` (when it is due; step 6, the performance review)
   - core: `scripts/team/team_lib/estimate_bias.py` (`WINDOW = 10`, the KPI table's and `bias`'s window)
+
+## L-75 A tool the stack evaluator picks is tried on the project, beside its fallback, before the proposal relies on it
+- kind: user-correction
+- status: applied
+- since: 2026-12-10, the PROPOSE of add-code-metrics (B-186)
+- evidence: the stack evaluator recommended radon with medium confidence (last release 2023-03, documented to Python 3.12) and a spike; asked to choose, the user answered: "option 1 but doublecheck with its fallback on the actual runs to determine if it works ok. also you may look at the non-python options for these tools, which can be installed locally or system wide. The reliable quality of metrics with reasonable speed of execution is a priority"; the trial (a scratchpad agent, 6.5 min) ran six tools on the whole tree and on two old trees against a count of our own, and found what the desk comparison could not: scc's blank lines far off, tokei's newest release without a binary, radon's output not byte-stable, and the project's complexity gate counting far less than the standard definition; to reproduce on a new project: when a change adopts a tool, run the pick and its fallback on the project in the scratchpad before the proposal is drafted, and measure whether the trial changed the pick or the design
+- applied in:
+  - core: `.claude/skills/change-lifecycle/SKILL.md` (1. INTAKE and PROPOSE, step 2 in its `propose.md`: a tool the change adopts)

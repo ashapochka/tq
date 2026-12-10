@@ -16,6 +16,7 @@ WIDTH_INCHES = 8
 BASE_HEIGHT_INCHES = 1.2
 HEIGHT_PER_LABEL_INCHES = 0.35
 MAX_LABEL_CHARS = 60
+MAX_TREND_TICKS = 20
 
 
 def _cut(label: str) -> str:
@@ -88,6 +89,63 @@ def bars(
     if legend:
         _legend(ax)
     return _finish(fig, note)
+
+
+def _labelled_positions(count: int) -> list[int]:
+    """At most ``MAX_TREND_TICKS`` evenly spaced positions of ``count``, first and last included."""
+    shown = min(count, MAX_TREND_TICKS)
+    step = (count - 1) / max(shown - 1, 1)
+    return [round(n * step) for n in range(shown)]
+
+
+def trends(
+    title: str,
+    labels: Sequence[str],
+    panels: Sequence[tuple[str, str, Sequence[tuple[str, str, bool, Sequence[float | None]]]]],
+) -> Figure:
+    """Draw one line chart per panel over the runs; a ``None`` value leaves a gap.
+
+    Args:
+        title: The figure's title.
+        labels: One name per run, shown under the last chart at the run's position.
+        panels: ``(title, unit, lines)`` tuples, drawn top to bottom; a line is a
+            ``(label, group, dashed, values)`` tuple with one value per run.
+
+    A line's colour is its group's, the groups taking ``C0``, ``C1``, ... in the order
+    they are first seen across the panels; a dashed line is drawn ``--``, the others
+    solid. The label is only the legend's text.
+    """
+    positions = range(len(labels))
+    fig, axes = plt.subplots(
+        len(panels), 1, sharex=True, squeeze=False, figsize=(WIDTH_INCHES, 2.6 * len(panels) + 1)
+    )
+    colours: dict[str, str] = {}  # group -> its colour, first seen first
+    for ax, (panel_title, unit, lines) in zip(axes[:, 0], panels, strict=True):
+        for label, group, dashed, values in lines:
+            ax.plot(
+                positions,
+                [float("nan") if v is None else v for v in values],
+                label=label,
+                color=colours.setdefault(group, f"C{len(colours)}"),
+                linestyle="--" if dashed else "-",
+            )
+        ax.set_title(panel_title)
+        ax.set_ylabel(unit)
+        if lines:
+            _legend(ax)
+        else:
+            ax.set_yticks([])
+            ax.text(0.5, 0.5, "no data yet", ha="center", va="center", transform=ax.transAxes)
+    last = axes[-1, 0]
+    # Every run has a minor tick, also where a major tick stands; few of them are named.
+    last.xaxis.remove_overlapping_locs = False
+    last.set_xticks(positions, minor=True)
+    named = _labelled_positions(len(labels))
+    last.set_xticks(named, labels=[_cut(labels[n]) for n in named], rotation=60, ha="right")
+    last.set_xlabel("change, oldest first")
+    fig.suptitle(title)
+    fig.tight_layout()
+    return fig
 
 
 def ranges(title: str, rows: Sequence[tuple[str, float, float, float]], unit: str) -> Figure:

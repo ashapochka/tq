@@ -20,15 +20,21 @@ L-73.` (The picked run, below). Then, without a further request:
    request before CLOSE): each backlog item moved to Done, each defect it fixed, each
    register entry it closed (map: backlog, defect log, risk register) (L-30). A fixed defect QA has not verified also
    gets `deferred: B-nn`, naming a new backlog item that mentions the defect, triggered by the next QA run. One `drafter` run does this step's backlog part and steps 3 and 5 together;
-   start it only after you have archived (this step), harvested (step 3) and decided step
-   5's placements and revised estimates. It writes the `commits` lines in the backlog
+   start it only after you have archived (this step), harvested and written the code
+   metrics rows (step 3), and decided step 5's placements and revised estimates. It writes the `commits` lines in the backlog
    from the hash you give it; the defect log's and the risk register's `commits` lines
    stay with you (outside its lane).
 3. Harvest with the agent costs script (profile: Scripts), and have the `drafter` append
    the change's row to the estimates record (map: estimates record), with its Kind: read
    it from the change's plan row before step 5 moves a finished wave to the Done table
    (which has no Kind column), or, for a change without a plan row (a fast-lane fix), set
-   it by `effort-estimation`'s rule, and give it in the drafter's brief.
+   it by `effort-estimation`'s rule, and give it in the drafter's brief. Write the change's
+   code metrics rows yourself, after the archive: the code metrics command (profile:
+   Scripts) with `record --change <change-name>`. When it refuses about the coverage data
+   (no coverage data, data older than a file, or partial data; its message says so), run
+   the gate command (plain, profile: Scripts) and run it again; never give `--no-coverage`
+   at CLOSE. Give the user its printed comparison, unchanged, in a code block in the CLOSE
+   report.
 4. Record in the lessons record every workflow correction the user gave during this change
    that is not there yet (ADR-20), with its rule placed as Starting a change says (ADR-30).
    Audit each skill this edits as Starting a change says (ADR-30 rule 4).
@@ -44,7 +50,8 @@ L-73.` (The picked run, below). Then, without a further request:
    this plan" to the latest day's entries (git keeps the older ones); and it keeps the
    backlog's open items in the plan's order, the planned ones wave by wave and row by
    row, then the parked ones, then those not yet placed.
-6. Commit the archive, the ledger, the work records, the estimates record, the lessons
+6. Commit the archive, the ledger, the work records, the code metrics record
+   (map: code metrics record), the estimates record, the lessons
    record with any skill step 4 edited, the work plan and the `commits` lines of step 2 (backlog, defect log, risk
    register) together.
 

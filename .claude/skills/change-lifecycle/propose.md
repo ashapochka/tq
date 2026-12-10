@@ -112,6 +112,13 @@ Reply with the numbers (1, or 1,3,4), or "go" for <default number>. Several run 
    Before that interview, probe the product on a throwaway data directory (profile:
    Running safely) for each question its behavior can answer, and ask only what it does
    not answer (L-62).
+   When the change adopts a tool, run `/stack` now, then try its pick and the next-ranked
+   option of its options table (or the one the user names) on the project before step 3's
+   drafts rely on either: a scratchpad agent (Starting agents) installs both outside the
+   project's build files (a one-off run with the package manager, profile: Build and
+   environment, or a binary in the scratchpad), runs both on the real tree,
+   and compares their results with a check of its own (a count by hand for a measuring
+   tool), their speed and their errors (L-75).
 3. Write the proposal, delta specs, design and tasks (the `openspec-propose` workflow),
    writing scenarios as `spec-writing` describes. The `drafter` drafts them (Starting
    agents, L-61) from your decisions: the intent, the interview answers, each requirement
@@ -142,7 +149,8 @@ Reply with the numbers (1, or 1,3,4), or "go" for <default number>. Several run 
    (step 2), start the `subject-matter-expert` in mode `spec` with the delta specs' paths beside it. Triage
    both reports by the findings policy and fix what is in scope; a new feature the expert
    proposes goes to the backlog.
-6. If the change makes a decision that outlives it, run `/architect decide <question>`.
+6. If the change makes a decision that outlives it, other than a tool's choice (step 2's
+   `/stack` records that), run `/architect decide <question>`.
 7. End with the **G1 brief**, and stop:
 
 ```

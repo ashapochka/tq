@@ -26,7 +26,7 @@ Rituals), or when the user asks.
    possible escape, quoted, from the `acceptance.md` of each change since the last retro
    (step 2), the KPI and
    outlier tables, the kernel tests' sum (below), the skill line counts (step 5), and each
-   due trial's measure from the session transcripts (step 4) and both tables of `measures` (the sessions, and the Lead's calls and cost per phase), and the `bias` output. You read the notebook's charts
+   due trial's measure from the session transcripts (step 4) and both tables of `measures` (the sessions, and the Lead's calls and cost per phase), the `bias` output, and per area the first and the last code metrics row of the window (map: code metrics record; the rows since the last retro's date) with the change between them in `code`, `functions`, `cc_mean`, `cc_max`, `mi_mean`, `statements` and `branches` (ADR-44; a column blank in either row has no change and is returned as `n/a`). You read the notebook's charts, its code metrics section among them,
    and judge the figures. The commands: `report --since <date of last retro>` and `work --since <same date>` of the
    agent costs script (profile: Scripts). Then `measures --since <date of last retro>`
    for the trials' transcript measures: the Lead's waits, silent stretches and stale

@@ -578,3 +578,14 @@ says `without a commit` in its mitigation and needs no commits line.
 - owner: Lead
 - review: at the first review cycle's record
 - links: B-156
+
+## RK-52 The unmaintained metrics tool breaks on a newer Python and the trend loses its method
+- status: open
+- likelihood: medium
+- impact: low
+- since: 2026-12-10, add-code-metrics
+- statement: If radon, with no release since 2023-03, fails or warns on a Python the project moves to, then the code metrics stop at CLOSE or change their method, for the retro, whose trends lose comparability across that step.
+- mitigation: reduce: the trial of 2026-12-10 ran radon on 3.11, 3.13 and 3.14 without error; each row records the Python, radon and coverage versions, so a step from an upgrade shows; ADR-44 names the fallback (lizard and pygount) and its trigger
+- owner: Lead
+- review: at each Python upgrade of the project's environment, and at each retro
+- links: B-186, ADR-44
