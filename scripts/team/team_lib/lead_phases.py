@@ -161,10 +161,10 @@ def merge(rows: list[PhaseRow]) -> list[PhaseRow]:
     return _ordered(totals)
 
 
-def change_total(rows: list[PhaseRow], change: str) -> tuple[float, int]:
-    """Return the cost of the rows of one change and how many of them have no price (counted 0)."""
+def change_total(rows: list[PhaseRow], change: str) -> tuple[float, int, int]:
+    """Return one change's cost, its rows without a price (counted 0), and its rows."""
     own = [row for row in rows if row.change == change]
-    return sum(row.cost or 0.0 for row in own), sum(1 for row in own if row.cost is None)
+    return sum(row.cost or 0.0 for row in own), sum(1 for row in own if row.cost is None), len(own)
 
 
 def format_phase_table(rows: list[PhaseRow]) -> str:

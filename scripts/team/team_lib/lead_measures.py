@@ -173,8 +173,8 @@ def format_table(rows: list[SessionMeasures]) -> str:
 
 def change_cost(
     project: Path, session: str, change: str, prices: dict[str, ModelPrice], rules: Rules
-) -> tuple[float, int] | None:
-    """Return one change's cost in a session and its unpriced rows; None without a transcript."""
+) -> tuple[float, int, int] | None:
+    """Return one change's cost, unpriced rows and rows in a session; None without a transcript."""
     lines = read_lines(project / f"{session}.jsonl")
     rows = phase_rows(lines, prices, rules, PhaseState())
     return change_total(rows, change) if lines else None

@@ -120,9 +120,14 @@ def kpis_action(args: argparse.Namespace) -> int:
         )
         session = whole
     else:
-        session, unpriced = own
+        session, unpriced, change_rows = own
         note = ""
-        if unpriced:
+        if not change_rows:
+            note = (
+                f"; the session never names {args.change}: check the change name, "
+                "or give the session that worked on it with --run"
+            )
+        elif unpriced:
             rows = "1 phase row" if unpriced == 1 else f"{unpriced} phase rows"
             note = f"; {rows} with an unpriced response counted as $0"
         print(

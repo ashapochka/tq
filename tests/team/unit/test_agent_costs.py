@@ -19,6 +19,7 @@ import agent_costs as script
 import agent_kpis
 from team_lib import csvfile, ledger, pricing, records, times, transcripts, unread, work
 from team_lib.kpi_measure import show
+from team_support.lead_lines import use
 from team_support.transcript_files import (
     REPO,
     add_headless,
@@ -1675,6 +1676,44 @@ def test_kpis_names_the_phase_rows_counted_as_zero_for_an_unpriced_response(
     assert out[1] == (
         "Lead: $0.00, this change's part of session 0a1b2c3d ($12.30 in all); "
         "1 phase row with an unpriced response counted as $0"
+    )
+
+
+def test_kpis_names_two_unpriced_phase_rows_of_the_change(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Covers the plural wording: a G1 notice splits the change into two phases."""
+    args = kpis_home(tmp_path, session=LONG_SESSION)
+    g1 = response("m2", "mystery", inp=1_000_000)
+    message = g1["message"]
+    assert isinstance(message, dict)
+    command = "uv run python scripts/team/notify.py send --title 'G1: chg' --text 'done'"
+    message["content"] = [use("c-g1", "Bash", command=command)]
+    lines = [
+        priced_call("m1", "[chg] explore", 1_000_000, model="mystery"),
+        g1,
+        priced_call("m3", "[chg] build", 1_000_000, model="mystery"),
+    ]
+    add_session(tmp_path / "home", LONG_SESSION, lines)
+    assert script.main(["kpis", *args, "--g1", "2026-12-03T10:00Z"]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert out[1] == (
+        "Lead: $0.00, this change's part of session 0a1b2c3d ($12.30 in all); "
+        "2 phase rows with an unpriced response counted as $0"
+    )
+
+
+def test_kpis_hints_when_the_session_never_names_the_change(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = kpis_home(tmp_path, session=LONG_SESSION)
+    add_session(tmp_path / "home", LONG_SESSION, [priced_call("m2", "[other] explore", 3_000_000)])
+    assert script.main(["kpis", *args, "--g1", "2026-12-03T10:00Z"]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert out[1] == (
+        "Lead: $0.00, this change's part of session 0a1b2c3d ($12.30 in all); "
+        "the session never names chg: check the change name, "
+        "or give the session that worked on it with --run"
     )
 
 

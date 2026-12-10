@@ -316,9 +316,9 @@ def test_change_total_sums_only_the_named_change_and_counts_the_unpriced_rows() 
         PhaseRow("a", "CLOSE", 1, 2.0),
         PhaseRow("b", "G2", 1, None),
     ]
-    assert lead_phases.change_total(rows, "a") == (3.5, 1)
-    assert lead_phases.change_total(rows, "b") == (9.0, 1)
-    assert lead_phases.change_total(rows, "c") == (0.0, 0)
+    assert lead_phases.change_total(rows, "a") == (3.5, 1, 3)
+    assert lead_phases.change_total(rows, "b") == (9.0, 1, 2)
+    assert lead_phases.change_total(rows, "c") == (0.0, 0, 0)
 
 
 def test_the_total_line_counts_the_rows_without_a_price() -> None:

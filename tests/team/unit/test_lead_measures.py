@@ -451,7 +451,7 @@ def _session_of_two_changes(project: Path) -> None:
     )
 
 
-def _change_cost(project: Path, session: str, change: str) -> tuple[float, int] | None:
+def _change_cost(project: Path, session: str, change: str) -> tuple[float, int, int] | None:
     prices = pricing.load_prices(prices_file(project))
     rules = kinds.kind_rules({"workflow tasks": "steps.py"})
     return lead_measures.change_cost(project, session, change, prices, rules)
@@ -459,13 +459,13 @@ def _change_cost(project: Path, session: str, change: str) -> tuple[float, int] 
 
 def test_change_cost_sums_only_the_rows_of_the_named_change(tmp_path: Path) -> None:
     _session_of_two_changes(tmp_path)
-    assert _change_cost(tmp_path, "sess", "alpha") == (pytest.approx(8.0), 0)
-    assert _change_cost(tmp_path, "sess", "beta") == (pytest.approx(12.0), 0)
+    assert _change_cost(tmp_path, "sess", "alpha") == (pytest.approx(8.0), 0, 1)
+    assert _change_cost(tmp_path, "sess", "beta") == (pytest.approx(12.0), 0, 1)
 
 
 def test_change_cost_of_a_change_without_a_row_is_zero(tmp_path: Path) -> None:
     _session_of_two_changes(tmp_path)
-    assert _change_cost(tmp_path, "sess", "gamma") == (0.0, 0)
+    assert _change_cost(tmp_path, "sess", "gamma") == (0.0, 0, 0)
 
 
 def test_change_cost_counts_an_unpriced_row_as_zero_and_reports_it(tmp_path: Path) -> None:
@@ -476,8 +476,8 @@ def test_change_cost_counts_an_unpriced_row_as_zero_and_reports_it(tmp_path: Pat
             priced_call("m2", "[beta] explore", 3_000_000),
         ],
     )
-    assert _change_cost(tmp_path, "sess", "alpha") == (0.0, 1)
-    assert _change_cost(tmp_path, "sess", "beta") == (pytest.approx(12.0), 0)
+    assert _change_cost(tmp_path, "sess", "alpha") == (0.0, 1, 1)
+    assert _change_cost(tmp_path, "sess", "beta") == (pytest.approx(12.0), 0, 1)
 
 
 def test_change_cost_of_a_missing_transcript_is_none(tmp_path: Path) -> None:
