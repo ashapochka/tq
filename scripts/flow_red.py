@@ -1,4 +1,5 @@
-"""The red-run judge of the workflow script (ADR-23, RK-07).
+"""The red task of the workflow script: its steps, the lane-fingerprint step it shares with green,
+its id check and the red-run judge (ADR-23, RK-07).
 
 It reads the short summary that ``pytest -rA`` prints: one ``OUTCOME test-id - message`` line
 per test. For a module that fails at import it also reads the message line of its
@@ -11,8 +12,10 @@ import re
 from collections.abc import Sequence
 from pathlib import Path
 
-from flow_steps import TAIL, Judge, Step, Verdict
+from flow_qa import PY
+from flow_steps import TAIL, Judge, Step, Verdict, exit_zero
 
+FINGERPRINT = (*PY, "scripts/lane_fingerprint.py")
 RED_ARGV = ("uv", "run", "pytest", "-q", "-rA", "--continue-on-collection-errors")
 RED_ENV = (("COLUMNS", "250"),)  # pytest cuts summary lines to the terminal width
 # An id is a run of non-space characters, or one whose bracketed parameter part may hold
@@ -23,9 +26,35 @@ OUTCOME = re.compile(r"^(PASSED|FAILED|ERROR|SKIPPED|XFAIL|XPASS) (\S*\[.*?\]|\S
 COLLECTING = re.compile(r"^_+ ERROR collecting (\S+) _+$")
 
 
+def fingerprint_step(action: str, lane: str, folder: str) -> Step:
+    """Check or save a lane's fingerprint in ``folder``."""
+    return Step(f"fingerprint {action} {lane}", (*FINGERPRINT, action, lane, folder), exit_zero)
+
+
 def red_step(ids: Sequence[str], passing: Sequence[str]) -> Step:
     """The red run: ``RED_ARGV`` with every id (``ids`` then ``passing``)."""
     return Step("red run", (*RED_ARGV, *ids, *passing), red_judge(ids, passing), RED_ENV)
+
+
+def red_steps(
+    test_fp: str, maker_fp: str, ids: Sequence[str], passing: Sequence[str], lane: str = "code"
+) -> tuple[Step, ...]:
+    """Check the test lane, run the red tests, save the next maker's lane (fingerprint folders)."""
+    return (
+        fingerprint_step("check", "test", test_fp),
+        red_step(ids, passing),
+        fingerprint_step("save", lane, maker_fp),
+    )
+
+
+def id_problem(ids: Sequence[str], passing: Sequence[str]) -> str | None:
+    """What is wrong with the ids of a red run (a message), or None when they are usable."""
+    bad = [value for value in (*ids, *passing) if value != value.strip() or not value]
+    if bad:
+        return f"an empty id, or one with spaces at its ends: '{bad[0]}'"
+    if not ids and not passing:
+        return "red needs at least one id or --passing id"
+    return None
 
 
 def covers(given: str, test_id: str) -> bool:

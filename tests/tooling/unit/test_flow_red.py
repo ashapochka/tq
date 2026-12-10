@@ -47,6 +47,20 @@ def test_the_detail_lines_follow_the_order_pytest_printed() -> None:
     assert norm(verdict.details) == [f"FAILED {Y} b", f"FAILED {X} a"]
 
 
+def test_a_run_of_passing_ids_only_is_as_expected_when_they_pass() -> None:
+    step = red_step([], [Y])
+    assert step.argv == (*RED_ARGV, Y)
+    verdict = step.judge(0, f"{SUMMARY}PASSED {Y}\n")
+    assert verdict.ok
+    assert verdict.summary == "1 of 1 tests as expected"
+
+
+def test_a_failure_of_the_only_listed_pass_is_unexpected() -> None:
+    verdict = red_judge([], [Y])(1, f"{SUMMARY}FAILED {Y} - boom\n")
+    assert not verdict.ok
+    assert verdict.summary == "0 of 1 tests as expected"
+
+
 def test_a_pass_that_is_not_listed_is_unexpected() -> None:
     verdict = red_judge([X], [])(0, f"{SUMMARY}PASSED {X}\n")
     assert not verdict.ok

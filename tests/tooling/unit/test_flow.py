@@ -646,6 +646,36 @@ def test_main_runs_the_red_task_with_the_red_ids_and_the_added_environment(tmp_p
     assert runner.calls[1][1]["env"]["COLUMNS"] == "250"
 
 
+def test_main_red_reads_ids_after_an_option_in_the_order_given(tmp_path: Path) -> None:
+    # Guard for the refactor: passes on 3.13; 3.11 rejected ids after an option.
+    def reply(argv: tuple[str, ...]) -> Reply:
+        if argv[: len(RED_ARGV)] == RED_ARGV:
+            return 1, "FAILED c::t\nFAILED a::t\nFAILED b::t\nPASSED p::t\n"
+        return 0, ""
+
+    runner = FakeRunner(reply)
+    args = ["--logs", str(tmp_path), "red", "tests", "src", "c::t"]
+    args += ["--lane", "ops", "a::t", "--passing", "p::t", "b::t"]
+    assert main(args, runner) == 0
+    assert runner.argvs[1] == (*RED_ARGV, "c::t", "a::t", "b::t", "p::t")
+
+
+@pytest.mark.parametrize(
+    ("task", "leftover"),
+    [
+        pytest.param(["red", "tfp", "mfp", "a::t", "--bogus"], "--bogus", id="red-unknown-option"),
+        pytest.param(["green", "fp", "extra"], "extra", id="green-extra-argument"),
+    ],
+)
+def test_main_exits_two_on_an_unrecognized_argument(
+    task: list[str], leftover: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    runner = FakeRunner()
+    assert status_of(task, runner) == 2
+    assert runner.calls == []
+    assert f"unrecognized arguments: {leftover}" in capsys.readouterr().err
+
+
 def test_main_exits_one_when_a_red_test_passes(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -861,9 +891,15 @@ def test_main_exits_two_on_a_usage_error(argv: list[str]) -> None:
 def test_red_reads_its_ids_and_passing_ids_from_an_at_file(tmp_path: Path) -> None:
     listing = tmp_path / "ids.txt"
     listing.write_text("tests/a.py::t[= -1-w]\n--passing=tests/b.py::u[a b]\n", encoding="utf-8")
-    args = flow._parser().parse_args(["red", "tfp", "mfp", f"@{listing}"])
-    assert args.ids == ["tests/a.py::t[= -1-w]"]
-    assert args.passing == ["tests/b.py::u[a b]"]
+
+    def reply(argv: tuple[str, ...]) -> Reply:
+        if argv[: len(RED_ARGV)] == RED_ARGV:
+            return 1, "FAILED tests/a.py::t[= -1-w] - x\nPASSED tests/b.py::u[a b]\n"
+        return 0, ""
+
+    runner = FakeRunner(reply)
+    assert main(["--logs", str(tmp_path), "red", "tfp", "mfp", f"@{listing}"], runner) == 0
+    assert runner.argvs[1] == (*RED_ARGV, "tests/a.py::t[= -1-w]", "tests/b.py::u[a b]")
 
 
 @pytest.mark.parametrize(
@@ -900,6 +936,36 @@ def test_main_accepts_an_id_with_spaces_inside(tmp_path: Path) -> None:
     runner = FakeRunner(reply)
     args = ["--logs", str(tmp_path), "red", "tests", "src", "tests/a.py::t[a b]"]
     assert main(args, runner) == 0
+
+
+def passing_only_reply(argv: tuple[str, ...]) -> Reply:
+    if argv[: len(RED_ARGV)] == RED_ARGV:
+        return 0, "==== short test summary info ====\nPASSED p::t\n"
+    return 0, ""
+
+
+def test_main_accepts_a_run_with_only_passing_ids(tmp_path: Path) -> None:
+    runner = FakeRunner(passing_only_reply)
+    args = ["--logs", str(tmp_path), "red", "tests", "src", "--passing", "p::t"]
+    assert main(args, runner) == 0
+    assert (*RED_ARGV, "p::t") in runner.argvs
+
+
+def test_main_accepts_an_at_file_with_only_passing_lines(tmp_path: Path) -> None:
+    listing = tmp_path / "ids.txt"
+    listing.write_text("--passing=p::t\n", encoding="utf-8")
+    runner = FakeRunner(passing_only_reply)
+    assert main(["--logs", str(tmp_path), "red", "tests", "src", f"@{listing}"], runner) == 0
+    assert (*RED_ARGV, "p::t") in runner.argvs
+
+
+def test_main_refuses_a_red_run_with_neither_id_nor_passing_id(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    runner = FakeRunner()
+    assert main(["--logs", str(tmp_path), "red", "tests", "src"], runner) == 2
+    assert "flow: red needs at least one id or --passing id" in capsys.readouterr().err
+    assert runner.calls == []
 
 
 def test_another_task_keeps_an_at_sign_as_a_plain_argument() -> None:

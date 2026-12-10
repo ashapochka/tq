@@ -327,7 +327,7 @@ roles are agents listed in `docs/team/roster.md`.
 - `scripts/guard_search.py` (key: guard scripts): the one read-only search command a maker or the QA agent may run (ADR-19, L-41). Guard role: part of the maker guard, the QA guard's qa-bash mode and the draft guard's bash mode.
 - `scripts/flow.py` (keys: check scripts, watched at G2): the workflow tasks: the lifecycle's scripted steps as named sequences, one call each (ADR-23).
 - `scripts/flow_steps.py` (keys: check scripts, watched at G2): running a task's steps in order, judging each result, and the one-line-per-step report.
-- `scripts/flow_red.py` (keys: check scripts, watched at G2): the red step: reads pytest's summary and expects each red test to fail (ADR-19).
+- `scripts/flow_red.py` (keys: check scripts, watched at G2): the red task: its steps, the lane-fingerprint step it shares with green, its id check, and the red step, which reads pytest's summary and expects each red test to fail (ADR-19).
 - `scripts/flow_qa.py` (keys: check scripts, watched at G2): the workflow tasks that run the QA pack: `fixes`, `qa-start` and `qa-end` (ADR-23, ADR-28).
 
 ## Configuration

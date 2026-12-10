@@ -2,7 +2,8 @@
 
 Usage: ``uv run python scripts/flow.py [--logs DIR] <task> ...``
 
-    red <test-fp-dir> <maker-fp-dir> [--lane code|ops] [--passing ID]... ID...  (or @FILE)
+    red <test-fp-dir> <maker-fp-dir> [--lane code|ops] [--passing ID]... [ID...]
+        (or @FILE; at least one ID or --passing ID)
     green <maker-fp-dir> [--lane code|ops] [--save-test TEST-FP-DIR]
     verify <base> <out-dir>
     fixes <snapshot> <out> [--since REV]
@@ -33,7 +34,7 @@ from flow_qa import (
     qa_end_steps,
     qa_start_steps,
 )
-from flow_red import red_step
+from flow_red import fingerprint_step, id_problem, red_steps
 from flow_steps import (
     Runner,
     Step,
@@ -49,30 +50,14 @@ from flow_steps import (
 
 # The names moved to flow_qa stay importable from here (re-exports, not the whole API).
 __all__ = ["DEFECT_CHECK", "QA_RUN", "fixes_steps", "main", "qa_end_steps", "qa_start_steps"]
-FINGERPRINT = (*PY, "scripts/lane_fingerprint.py")
 COSTS = (*PY, "scripts/team/agent_costs.py")
 UNTRACKED = ("git", "ls-files", "--others", "--exclude-standard")
 
 
-def _fingerprint(action: str, lane: str, folder: str) -> Step:
-    return Step(f"fingerprint {action} {lane}", (*FINGERPRINT, action, lane, folder), exit_zero)
-
-
-def red_steps(
-    test_fp: str, maker_fp: str, ids: Sequence[str], passing: Sequence[str], lane: str = "code"
-) -> tuple[Step, ...]:
-    """Check the test lane, run the red tests, save the next maker's lane (fingerprint folders)."""
-    return (
-        _fingerprint("check", "test", test_fp),
-        red_step(ids, passing),
-        _fingerprint("save", lane, maker_fp),
-    )
-
-
 def green_steps(maker_fp: str, save_test: str | None, lane: str = "code") -> tuple[Step, ...]:
     """Check the maker's lane, run the gates, and optionally save the test lane."""
-    steps = (_fingerprint("check", lane, maker_fp), Step("gates", CHANGED_GATES, exit_zero))
-    return steps + ((_fingerprint("save", "test", save_test),) if save_test else ())
+    steps = (fingerprint_step("check", lane, maker_fp), Step("gates", CHANGED_GATES, exit_zero))
+    return steps + ((fingerprint_step("save", "test", save_test),) if save_test else ())
 
 
 def verify_steps(base: str, out_dir: str) -> tuple[Step, ...]:
@@ -117,13 +102,15 @@ def _parser() -> argparse.ArgumentParser:
     sub = {name: tasks.add_parser(name) for name in positionals}
     # Only red reads arguments from a file (``@FILE``, one argument a line): its id list is long.
     sub["red"].fromfile_prefix_chars = "@"
+    # The ids are the leftovers of parse_known_args, so argparse cannot show them itself.
+    red_usage = "%(prog)s TEST_FP MAKER_FP [--lane code|ops] [--passing ID]... [ID...] (or @FILE)"
+    sub["red"].usage = red_usage
     for name, arguments in positionals.items():
         for argument in arguments:
             sub[name].add_argument(argument)
     for name in ("red", "green"):
         sub[name].add_argument("--lane", choices=("code", "ops"), default="code")
     sub["red"].add_argument("--passing", action="append", default=[])
-    sub["red"].add_argument("ids", nargs="+")
     sub["green"].add_argument("--save-test")
     scope = sub["qa-start"].add_mutually_exclusive_group()
     scope.add_argument("--all", action="store_true")
@@ -180,12 +167,18 @@ def _report_steps(args: argparse.Namespace) -> tuple[Step, ...] | None:
 
 def main(argv: Sequence[str] | None = None, runner: Runner = subprocess.run) -> int:
     """Run the task, print the report, and return the exit status."""
-    args = _parser().parse_args(argv)
-    if args.task == "red":
-        bad = [value for value in (*args.ids, *args.passing) if value != value.strip() or not value]
-        if bad:
-            print(f"flow: an empty id, or one with spaces at its ends: '{bad[0]}'", file=sys.stderr)
-            return 2
+    parser = _parser()
+    args, leftover = parser.parse_known_args(argv)
+    # The red ids are the leftovers, not a ``*`` positional: argparse before 3.12 rejects
+    # a ``*`` positional that follows an option (bpo-15112).
+    refused = [value for value in leftover if args.task != "red" or value.startswith("-")]
+    if refused:
+        parser.error(f"unrecognized arguments: {' '.join(refused)}")
+    args.ids = leftover
+    problem = id_problem(args.ids, args.passing) if args.task == "red" else None
+    if problem:
+        print(f"flow: {problem}", file=sys.stderr)
+        return 2
     steps = _steps(args, runner)
     if steps is None:
         return 2
