@@ -25,9 +25,81 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
+### B-198 Accept a year-first date written with dots, `2027.01.31`
+- kind: feature
+- trigger: the change accept-dotted-year-dates (wave 21 of the grooming plan of 2026-12-11), or a user or a QA pass meets the general refusal after typing a year-first date with dots, or B-197 is groomed (both touch the numeric date rules), whichever comes first
+- estimate: small, $3-7, 15-30 min; `YYYY.MM.DD` read as `YYYY-MM-DD` beside the `-` and `/` forms, the due-expressions requirement "Additional numeric date and separator forms" and "A due expression in no accepted form is refused" (its `2027.01.31` sentence and scenario) changed, with their Gherkin, unit tests, QA scenarios and README line
+- origin: subject-matter-expert, demo mode, explain-numeric-date-refusal (2026-12-11), F-02 (and F-01, the surprise it answers)
+- why: the refusal of `03.04.2026` now says a numeric date must start with a four-digit year; a user who follows it with dots, as many European users write dates, gets the general list of accepted forms instead, which does not say the separator was the problem; a date that starts with a four-digit year reads one way only, so accepting dots brings back no guessing (`2027/01/31` is already accepted). The user chose at the grooming of 2026-12-11 to accept it (a trailing dot and the spaced form `2027. 01. 31.` stay refused); the change replaces the scenario 'Year-first date with dots is in no accepted form'.
+- added: 2026-12-11
+
+### B-199 Let the lane guards accept a leading `rtk` on a command they already allow
+- kind: tooling
+- trigger: the change accept-rtk-prefix (wave 22 of the grooming plan of 2026-12-11), or the next maker, QA or drafter run whose own check the Lead must run because the rewritten command was denied, whichever comes first
+- estimate: small, $3-8, 10-20 min; the maker guard (`scripts/guard_makers.py`, matching by leading words) and the QA check (`scripts/claude_guard.py`, `_check_qa_bash`) strip one leading `rtk` before matching, as `scripts/team/team_lib/kinds.py` `_WRAPPER` does; `rtk` subcommands such as `recall` stay denied; a test per lane for an allowed prefixed form and a refused one
+- origin: retro R-12 performance review, test-engineer F-03, devops-engineer F-03, qa-engineer F-03, lead F-05 and the Lead's self-evaluation
+- why: a hook rewrites a maker's pytest or ruff command with an `rtk` prefix and the lane hook then denies the rewritten form: five maker or drafter runs in three changes (red-accepts-passing-only, place-show-and-watch-scenarios, raise-python-floor x3) could not run their own checks and the Lead ran them; the QA engineer's allowed read-only commands failed the same way in about 8 calls over 2 of 3 sampled runs; `scripts/guard_makers.py` matches by leading words (lines 88-97) and `scripts/claude_guard.py` has no `rtk` case. It widens what a guard accepts, so it waits for the user's go-ahead (L-02). The user gave the go-ahead at the grooming of 2026-12-11.
+- added: 2026-12-11
+
+### B-206 Time a resumed agent run by its working stretches, not from its first call to its last
+- kind: tooling
+- trigger: the change time-resumed-runs (wave 22 of the grooming plan of 2026-12-11), or the next retro whose overrun table holds a resumed run, whichever comes first
+- estimate: small, $3-7, 15-25 min; the agent times harvest (`scripts/team/agent_costs.py` and its library) and its tests
+- origin: retro R-12 outlier review
+- why: the drafter's 55.78-minute overrun on R-11's day was a resumed run with about 44 minutes of waiting between briefs (gather.md); the time-box KPI counts the wait as work
+- added: 2026-12-11
+
+### B-200 The test engineer names the wrong result each assertion rules out
+- kind: tooling
+- trigger: the change apply-retro-12-proposals (wave 23 of the grooming plan of 2026-12-11), or the next test-weakness finding of major severity against the test lane, whichever comes first
+- estimate: small, $3-6, 10-15 min; `.claude/agents/test-engineer.md` step 2 (a third kind that passes by design; `rules out <wrong result>` per test; rewritten tests list each old case), its denied-commands table row for the `rtk` form and a `Not run` report line
+- origin: retro R-12 performance review, test-engineer F-01 (major) and F-02
+- why: three major test-weakness findings in 3 of the window's 10 changes (place-show-and-watch-scenarios F-01: the running-watch check ran at 08:59, before any task was due; add-code-metrics F-03: `logical`, `mi_mean`, `mi_min` and the complexity mean could not fail; review-test-parametrization F-01: the pilot dropped the only empty-spec case), each found by the code review and a Lead-run mutation pass, none by the red check; the subject's self-evaluation reads none of them as its own
+- added: 2026-12-11
+
+### B-201 The devops engineer's denied forms, who confirms red, and the size limit
+- kind: tooling
+- trigger: the change apply-retro-12-proposals (wave 23 of the grooming plan of 2026-12-11), or the next devops run that hits a denied form or the size-limit test, whichever comes first
+- estimate: small, $3-6, 10-20 min; `.claude/agents/devops-engineer.md` table rows and step 1 (made to agree with `tdd-red-green`), the 200-line limit stated in `docs/team/profile.md`
+- origin: retro R-12 performance review, devops-engineer F-01, F-02, F-04
+- why: in the two long add-code-metrics runs about 9 calls went to denied forms (a heredoc edit, a semicolon, `uv run python -m`, `rtk recall`) and 3 to searches outside the repository; step 1 says to confirm red but in 3 of 3 sampled runs no test ran before the first edit, because `tdd-red-green` says the Lead confirms red; the 200-line limit (`MAX_MODULE_LINES`) is stated nowhere a maker reads, and one run failed the size-limit test, which cost 3 calls and a gate rerun
+- added: 2026-12-11
+
+### B-202 The QA engineer reads a failing new scenario back, and reads a pinned message against its input
+- kind: tooling
+- trigger: the change apply-retro-12-proposals (wave 23 of the grooming plan of 2026-12-11), or the next QA run that edits a scenario it just wrote more than once, whichever comes first
+- estimate: small, $2-5, 5-10 min; `.claude/agents/qa-engineer.md` step 4
+- origin: retro R-12 performance review, qa-engineer F-01, F-02
+- why: in abf719b350739b00d a Write left a stray closing-tag line, the runner failed QA-245 six times and the agent made three blind edits before reading the file (about 17 calls, 1.3 of the run's 3.4 min); QA-240 pinned the `25/11` refusal, untrue for that input, and only the code review's F-05 caught it, which took a whole change (explain-numeric-date-refusal)
+- added: 2026-12-11
+
+### B-203 The code reviewer's profile read, and assertions that tell neighbours apart
+- kind: tooling
+- trigger: the change apply-retro-12-proposals (wave 23 of the grooming plan of 2026-12-11), or the next weak-assertion finding found outside a change review, whichever comes first
+- estimate: small, $2-5, 5-15 min; `.claude/agents/code-reviewer.md:22` and `.claude/skills/review-checklist/SKILL.md` Tests
+- origin: retro R-12 performance review, code-reviewer F-01, F-02
+- why: none of 3 sampled runs read `docs/team/profile.md`, which the agent file lists first (no loss here, the project instructions repeat its reviewer line); guard tests checked only that a denial mentions "gates", so a wrong-lane reason passed all 3,830 tests (CR-A-F01, major), found by a dedicated test audit and not by the checklist question "Can each new assertion fail?"
+- added: 2026-12-11
+
+### B-204 Four checker and drafter lines from R-12
+- kind: tooling
+- trigger: the change apply-retro-12-proposals (wave 23 of the grooming plan of 2026-12-11), or the next run of any of the four whose report shows the same gap, whichever comes first
+- estimate: small, $3-7, 10-20 min; the spec reviewer's delta reading steps (`.claude/agents/spec-reviewer.md`), "a message is true for every input that reaches it" (`cli-ux-heuristics`), a step a guard hook denies as an unfollowable step (`prompt-audit`), the drafter's search tools and record reads (`.claude/agents/drafter.md`)
+- origin: retro R-12 performance review, spec-reviewer F-01, ux-reviewer F-01, prompt-auditor F-01, drafter F-01
+- why: the delta review aec5a48c43a780f18 read four touched main specs in full (about 74k characters) and none of the other 11; the `25/11` refusal, untrue for that input, entered the product on 2026-12-02 and stayed until a code review; the choose-what-to-start audit opened no guard script and B-188 stopped the first picked run at its first archive; the drafter made no Grep or Glob call in two runs, had four denied Bash searches in one, and read a 135,890-byte record file whole after grepping its rows
+- added: 2026-12-11
+
+### B-205 The Lead's edits, timers, process findings and small acceptance reports
+- kind: tooling
+- trigger: the change apply-retro-12-proposals (wave 23 of the grooming plan of 2026-12-11), or the next session with a shell-edit failure, a timer longer than its box, or a process finding seen a second time, whichever comes first
+- estimate: small, $4-9, 15-30 min; `change-lifecycle` `SKILL.md` (L-20's reason, queued edits kept as old/new pairs, ticks with Edit), `accept.md` (every process finding takes a class; the Lead may write a small report's sections, checking each count), `agents.md` (a timer is the role's box, one per distinct box, stopped with TaskStop), and `team-retro` step 1's gathering (test-weakness findings counted against the maker whose tests they name)
+- origin: retro R-12 performance review, lead F-01 to F-04, and the test-engineer compare's "Seen in passing"
+- why: session 62deaec2 had 0 Edit calls in 156 and about 20 shell edits, one patch stopping partway (call 102); box timers of 1200 s and 900 s for 10-minute boxes, and 36 of the window's 42 stale timers in one session that stopped them by pattern kill; the `rtk` conflict was recorded as a process finding with no class and recurred in raise-python-floor x3; the Lead's own acceptance report for add-code-metrics had wrong counts; the gathering's "Makers: no findings" leaves out the test-weakness findings that the acceptance reports hold against the test lane
+- added: 2026-12-11
+
 ### B-172 Add a security architect who enforces a secure development lifecycle
 - kind: tooling
-- trigger: the change add-security-architect (wave 21 of the grooming plan of 2026-12-09), at the latest before B-166 (the product's first network access and first secret) or B-142 (outside contributions through CI) is proposed, whichever comes first
+- trigger: the change add-security-architect (wave 24 of the grooming plan of 2026-12-11), at the latest before B-166 (the product's first network access and first secret) or B-142 (outside contributions through CI) is proposed, whichever comes first
 - estimate: large, $20-40, 55-110 min; a new checker agent (`security-architect`) and its skill (the standards and lists it works from, threat modeling, how it reports through findings-format), the review ritual in the process skill with its trigger, a security review record and its test, the first review of the whole project, each written evals first with skill-authoring; comparable B-156 (a new agent and a new ritual). Each review then costs its own run, to be measured at the first one
 - origin: the user, 2026-12-09
 - why: the user's words: a security architect "whose responsibility would be to regularly review the state of security and privacy on the project, find the vulnerabilities and advise on their fixes, work with different security and privacy standards and best practices as well as well known lists of vulnerabilities, perform exercises to find potential security glitches in the code, data, agent's rituals and definitions, etc. the primary intent is to enforce secure SDLC and harden the product in the process of development and delivery". Today security is one line of the code reviewer's checklist (`review-checklist`), and no one reviews the data (the real database, file permissions, what the records and the public repository expose) or the team itself (agent definitions, hooks, skills, prompts that read untrusted text). Open at PROPOSE: which standards and lists it works from (for example OWASP ASVS and Top 10, the OWASP Top 10 for LLM applications, CWE Top 25, NIST SSDF, a privacy method such as LINDDUN); the cadence (every N archives, before a change that adds a network, secret or dependency, or both) and how it relates to the retro and to B-156's performance review; what an exercise is (a threat model, an abuse-case session, a red-team pass on the agents' prompts and hooks) and what it may run safely (never the real database); whether it may block a change at G2 or only advises; its tier; whether a dependency or secret scanner joins the gates
@@ -131,18 +203,10 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-197 Let the user set a numeric date order, so `25/11` is read rather than refused
 - kind: feature
-- trigger: the user reports hitting the numeric-date refusal repeatedly, or asks for day-first (or month-first) date entry
-- estimate: medium, $8-16, 30-60 min; a setting for the order (day-first or month-first), its place among tq's settings (an ADR-22 question), the due-expressions requirement "Refuse numeric dates without a four-digit year first" changed to read such dates when the setting is given, the resolved date shown back as `add` and `when` already do, and its specs, tests and README; widened by half (little to count)
+- trigger: parked at the grooming of 2026-12-11 (answer 4a): the user asks for day-first or month-first date entry, or another feature needs a user settings file first; it would be tq's first user setting, so re-estimate it then
+- estimate: medium, $8-16, 30-60 min; a setting for the order (day-first or month-first), its place among tq's settings (an ADR-22 question), the due-expressions requirement "Refuse numeric dates without a four-digit year first" changed to read such dates when the setting is given, the resolved date shown back as `add` and `when` already do, and its specs, tests and README; widened by half (little to count); medium-high when placed: the first user setting (expert, grooming of 2026-12-11)
 - origin: subject-matter-expert, spec mode, explain-numeric-date-refusal (2026-12-11), F-02
 - why: tq refuses day-first and month-first numeric dates for every user, so a user who always types `25/11` pays for it on every add; Taskwarrior reads typed dates by a date-format setting and dateparser has a date-order setting, while refusing stays the right default (no guessing). Weigh with it the demo check's F-03 (explain-numeric-date-refusal, 2026-12-11): when a refused date has one possible reading (`25/11`, where 25 is no month), show that reading as the suggested rewrite (`nov 25`) instead of the fixed example; it is no guess, but it would bring back a message per case
-- added: 2026-12-11
-
-### B-198 Accept a year-first date written with dots, `2027.01.31`
-- kind: feature
-- trigger: a user or a QA pass meets the general refusal after typing a year-first date with dots, or B-197 is groomed (both touch the numeric date rules), whichever comes first
-- estimate: small, $3-7, 15-30 min; `YYYY.MM.DD` read as `YYYY-MM-DD` beside the `-` and `/` forms, the due-expressions requirement "Additional numeric date and separator forms" and "A due expression in no accepted form is refused" (its `2027.01.31` sentence and scenario) changed, with their Gherkin, unit tests, QA scenarios and README line
-- origin: subject-matter-expert, demo mode, explain-numeric-date-refusal (2026-12-11), F-02 (and F-01, the surprise it answers)
-- why: the refusal of `03.04.2026` now says a numeric date must start with a four-digit year; a user who follows it with dots, as many European users write dates, gets the general list of accepted forms instead, which does not say the separator was the problem; a date that starts with a four-digit year reads one way only, so accepting dots brings back no guessing (`2027/01/31` is already accepted)
 - added: 2026-12-11
 
 ## Done

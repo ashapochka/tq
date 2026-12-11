@@ -1101,7 +1101,8 @@ small part of a session's context; the rise follows the longer sessions (916d917
 picked run of five changes, 510 calls), and team-retro and tdd-red-green load once per
 retro or per maker run.
 
-`skill-doctor`: not run.
+`skill-doctor`: not run (the user ran `/skill-doctor` at the grooming, but its report
+was not pasted with the answer).
 
 **Process findings:** 42 stale timers over 18 sessions (R-11: 7 over 12), 36 of them in one
 session (62deaec2); 1 silent stretch of 8.7 min (70ef5c2f); 17 agent runs without a work
