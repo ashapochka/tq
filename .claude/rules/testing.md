@@ -58,7 +58,10 @@ installed `tq` run as a subprocess). Shared steps and helpers are in
   once, failing when the text is absent; the team core's tests keep their inline idiom,
   ADR-39).
 - Every spec `#### Scenario:` (ADR-18) has a Gherkin `Scenario:` (or `Scenario Outline:`) of the same name.
-  `scripts/check_traceability.py` fails otherwise. Names are unique project-wide.
+  `scripts/check_traceability.py` fails otherwise, but for a main-spec scenario whose
+  requirement a checked change's delta of the same capability lists under `## REMOVED
+  Requirements` (a started change, or any live change with `--all`; ADR-45). Names are
+  unique project-wide.
 - Write the test first and see it fail for the right reason. A scenario whose
   THEN is only a negative passes before the code exists: add a positive line.
 - Never edit a scenario or feature to make a test pass.

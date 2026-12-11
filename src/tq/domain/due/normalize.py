@@ -2,8 +2,9 @@
 
 import re
 
-# A "T" between a year-first date and a time, as in 2027-03-05T14:00 (after lowercasing).
-_DATE_TIME_JOINER = re.compile(r"(\d{4}[-/]\d{2}[-/]\d{2})t(?=\d)")
+# A "T" between a year-first date and a time, as in 2027-03-05T14:00 or 2027.03.05T14:00
+# (after lowercasing).
+_DATE_TIME_JOINER = re.compile(r"(\d{4}[-/.]\d{2}[-/.]\d{2})t(?=\d)")
 
 
 # A clock word and the separate am/pm after it, as in "5 pm" or "5:30 pm". The lookarounds

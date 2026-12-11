@@ -83,12 +83,28 @@ def test_month_and_day_that_do_not_exist_are_a_value_error(words: list[str]) -> 
 # --- year-first numeric dates ----------------------------------------------
 
 
-@pytest.mark.parametrize("word", ["2026-11-25", "2026/11/25"])
-def test_year_first_dates_with_dashes_or_slashes(word: str) -> None:
+@pytest.mark.parametrize("word", ["2026-11-25", "2026/11/25", "2026.11.25"])
+def test_year_first_dates_with_any_one_separator(word: str) -> None:
     assert one(word) == FixedDate(date(2026, 11, 25))
 
 
-@pytest.mark.parametrize("word", ["2026-13-45", "2026-02-30", "2026-00-10", "2026/11/31"])
+@pytest.mark.parametrize(
+    "word",
+    [
+        pytest.param("2027.1.31", id="one-digit-month"),
+        pytest.param("2027.01-31", id="dot-then-dash"),
+        pytest.param("2027/01.31", id="slash-then-dot"),
+        pytest.param("2027.01", id="year-and-month-only"),
+        pytest.param("2027.01.31.", id="trailing-dot"),
+    ],
+)
+def test_dotted_year_first_forms_outside_the_rules_read_as_no_date(word: str) -> None:
+    assert parse_date_part([word], TODAY) == (None, [word])
+
+
+@pytest.mark.parametrize(
+    "word", ["2026-13-45", "2026-02-30", "2026-00-10", "2026/11/31", "2027.02.30"]
+)
 def test_year_first_dates_that_do_not_exist_are_a_value_error(word: str) -> None:
     with pytest.raises(ValueError, match=r"day|month"):
         parse_date_part([word], TODAY)
@@ -98,7 +114,18 @@ def test_year_first_dates_that_do_not_exist_are_a_value_error(word: str) -> None
 
 
 @pytest.mark.parametrize(
-    "word", ["3/4", "03.04.2026", "11-25", "5-3", "31.12", "1/2/26", "25/11/2026"]
+    "word",
+    [
+        "3/4",
+        "03.04.2026",
+        "11-25",
+        "5-3",
+        "31.12",
+        "1/2/26",
+        "25/11/2026",
+        "31.01.2027",
+        "27.01.31",
+    ],
 )
 def test_numeric_dates_without_a_four_digit_year_first_are_refused(word: str) -> None:
     with pytest.raises(AmbiguousDueError) as caught:

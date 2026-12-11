@@ -57,6 +57,11 @@ def utc(*args: int) -> datetime:
         ("jan 5", utc(2027, 1, 5, 9, 0)),
         ("mar 3 2028 14:00", utc(2028, 3, 3, 14, 0)),
         ("2027/03/05 14:00", utc(2027, 3, 5, 14, 0)),
+        ("2027.03.05 14:00", utc(2027, 3, 5, 14, 0)),
+        ("2027.03.05T14:00", utc(2027, 3, 5, 14, 0)),
+        ("2027.03.05 9:30", utc(2027, 3, 5, 9, 30)),
+        ("2027.03.05 5pm", utc(2027, 3, 5, 17, 0)),
+        ("2027.03.05", utc(2027, 3, 5, 9, 0)),
         ("2027-03-05T14:00", utc(2027, 3, 5, 14, 0)),
         ("2027-03-05 9:30", utc(2027, 3, 5, 9, 30)),
         ("2027-03-05", utc(2027, 3, 5, 9, 0)),
@@ -119,6 +124,29 @@ def test_text_that_is_not_fully_understood_lists_the_accepted_forms(text: str) -
 @pytest.mark.parametrize(
     "text",
     [
+        pytest.param("2027.01.31.", id="trailing-dot"),
+        pytest.param("2027. 01. 31", id="spaces-after-dots"),
+        pytest.param("2027.03-05 14:00", id="mixed-separators"),
+        pytest.param("2027.1.31", id="one-digit-month"),
+        pytest.param("2027.01", id="year-and-month-only"),
+    ],
+)
+def test_dotted_year_first_forms_outside_the_rules_are_unrecognized(text: str) -> None:
+    with pytest.raises(UnrecognizedDueError) as caught:
+        parse_due(text, TUESDAY_8AM)
+    assert str(caught.value).startswith(f"Unrecognized due time '{text}'. Use ")
+    assert ACCEPTED_FORMS_HELP in str(caught.value)
+
+
+def test_the_accepted_forms_text_names_the_dotted_year_first_form() -> None:
+    assert ACCEPTED_FORMS_HELP.startswith(
+        "YYYY-MM-DD HH:MM or YYYY.MM.DD HH:MM (for example 2026-11-25 09:00), "
+    )
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
         pytest.param("13pm", id="hour-13-with-pm"),
         pytest.param("13 pm", id="hour-13-with-spaced-pm"),
         pytest.param("2026-13-45 25:99", id="month-13-and-time-25-99"),
@@ -126,6 +154,7 @@ def test_text_that_is_not_fully_understood_lists_the_accepted_forms(text: str) -
         pytest.param("dec 32", id="dec-32"),
         pytest.param("2026-02-30", id="feb-30-iso"),
         pytest.param("2026-02-30 10:00", id="feb-30-iso-with-time"),
+        pytest.param("2027.02.30", id="feb-30-dotted"),
     ],
 )
 def test_a_date_or_time_that_does_not_exist_says_so_and_lists_the_forms(text: str) -> None:

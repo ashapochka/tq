@@ -209,6 +209,22 @@ items: which change each one goes to, in what order, and which are parked.
 - why: tq refuses day-first and month-first numeric dates for every user, so a user who always types `25/11` pays for it on every add; Taskwarrior reads typed dates by a date-format setting and dateparser has a date-order setting, while refusing stays the right default (no guessing). Weigh with it the demo check's F-03 (explain-numeric-date-refusal, 2026-12-11): when a refused date has one possible reading (`25/11`, where 25 is no month), show that reading as the suggested rewrite (`nov 25`) instead of the fixed example; it is no guess, but it would bring back a message per case
 - added: 2026-12-11
 
+### B-207 Accept the Hungarian year-first date, `2027. 01. 31.`, with its trailing dot and spaces
+- kind: feature
+- trigger: a user or a QA pass types a year-first date with a trailing dot or spaces after its dots, or tq gains a locale setting (B-197), whichever comes first
+- estimate: small, $4-9, 15-30 min; the due-expressions requirement "A due expression in no accepted form is refused with the forms listed" changed to read `YYYY. MM. DD.` and `YYYY.MM.DD.` (a user decision, since the grooming of 2026-12-11 chose to refuse both), the reader of year-first dates and the normalizer, with their Gherkin, unit tests, QA scenarios and README line
+- origin: subject-matter-expert, spec mode, accept-dotted-year-dates (2026-12-11), F-01
+- why: Hungary writes numeric dates as `yyyy. mm. dd.`, with a dot and a space after each part, so the two forms accept-dotted-year-dates refuses are exactly the Hungarian way; they read one way only, like `2027.01.31`; such a user is refused with the general list, which now shows `YYYY.MM.DD HH:MM` but does not say the trailing dot or the spaces were the problem; the Korean form `2027. 1. 31.` (CLDR's short pattern) needs this item and B-208 together, so a grooming weighs them as one (expert, demo mode, accept-dotted-year-dates, F-01)
+- added: 2026-12-11
+
+### B-208 Accept a one-digit month and day in year-first numeric dates, `2027.1.31`, `2027-1-31`, `2027/1/31`
+- kind: feature
+- trigger: a refusal of such a date shows up in QA or in use, or B-207 is taken up (both widen the same reader), whichever comes first
+- estimate: small, $4-9, 15-30 min; the due-expressions requirements on year-first dates changed to allow one or two digits for the month and day with each of the three separators, the reader of year-first dates, with their Gherkin, unit tests, QA scenarios and README line
+- origin: subject-matter-expert, spec mode, accept-dotted-year-dates (2026-12-11), F-02
+- why: the casual dotted form in China, Korea and Mongolia leaves out leading zeros, so `2027.1.31` is how those writers most often type the date accept-dotted-year-dates now accepts; a year-first date reads one way only whatever its digits, and the due times already accept a one-digit hour; the Korean form `2027. 1. 31.` needs this item and B-207 together (expert, demo mode, accept-dotted-year-dates, F-01)
+- added: 2026-12-11
+
 ## Done
 
 ### B-190 Check the scripts on the Python floor the project names

@@ -33,11 +33,11 @@ options:
   -h, --help            show this help message and exit
   --due WORD [WORD ...]
                         the new due time; all following words up to the next
-                        option are read: YYYY-MM-DD HH:MM (for example
-                        2026-11-25 09:00), a day or date with an optional time
-                        (tomorrow 9am, fri 17:30, nov 25, 25 nov 10:00), +30m,
-                        +2h, +1d, +1h30m, in 2 hours, or HH:MM; or none to
-                        remove the due time
+                        option are read: YYYY-MM-DD HH:MM or YYYY.MM.DD HH:MM
+                        (for example 2026-11-25 09:00), a day or date with an
+                        optional time (tomorrow 9am, fri 17:30, nov 25, 25 nov
+                        10:00), +30m, +2h, +1d, +1h30m, in 2 hours, or HH:MM;
+                        or none to remove the due time
 [exit 0]
 $ tq list
 #1  -  -  buy milk

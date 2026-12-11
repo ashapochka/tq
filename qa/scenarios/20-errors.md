@@ -13,13 +13,13 @@ $ tq add call --due +0m
 ! tq: The due time <ANY> is in the past or now. It must be in the future.
 [exit 1]
 $ tq add report --due blah blah
-! tq: Unrecognized due time 'blah blah'. Use YYYY-MM-DD HH:MM (for example 2026-11-25 09:00), a day or date with an optional time (tomorrow 9am, fri 17:30, nov 25, 25 nov 10:00), +30m, +2h, +1d, +1h30m, in 2 hours, or HH:MM.
+! tq: Unrecognized due time 'blah blah'. Use YYYY-MM-DD HH:MM or YYYY.MM.DD HH:MM (for example 2026-11-25 09:00), a day or date with an optional time (tomorrow 9am, fri 17:30, nov 25, 25 nov 10:00), +30m, +2h, +1d, +1h30m, in 2 hours, or HH:MM.
 [exit 1]
 $ tq add call --due 9
 ! tq: Unrecognized due time '9'. Use <ANY>
 [exit 1]
 $ tq add report --due 2026-13-45 25:99
-! tq: '2026-13-45 25:99' is not a real date and time. Use YYYY-MM-DD HH:MM (for example 2026-11-25 09:00), a day or date with an optional time (tomorrow 9am, fri 17:30, nov 25, 25 nov 10:00), +30m, +2h, +1d, +1h30m, in 2 hours, or HH:MM.
+! tq: '2026-13-45 25:99' is not a real date and time. Use YYYY-MM-DD HH:MM or YYYY.MM.DD HH:MM (for example 2026-11-25 09:00), a day or date with an optional time (tomorrow 9am, fri 17:30, nov 25, 25 nov 10:00), +30m, +2h, +1d, +1h30m, in 2 hours, or HH:MM.
 [exit 1]
 $ tq add report --due 3/4 10:00
 ! tq: '3/4' is refused: a numeric date must start with a four-digit year. Write YYYY-MM-DD or a month name, for example 2027-01-31 or jan 31.
@@ -34,7 +34,7 @@ $ tq add --due tomorrow 9am call dentist
 ! tq: Unrecognized due time 'tomorrow 9am call dentist'. <ANY> If the rest is your title, put the title first, or write -- after the due time.
 [exit 1]
 $ tq add report --due 24:00
-! tq: '24:00' is not a real date and time. Use YYYY-MM-DD HH:MM (for example 2026-11-25 09:00), a day or date with an optional time (tomorrow 9am, fri 17:30, nov 25, 25 nov 10:00), +30m, +2h, +1d, +1h30m, in 2 hours, or HH:MM.
+! tq: '24:00' is not a real date and time. Use YYYY-MM-DD HH:MM or YYYY.MM.DD HH:MM (for example 2026-11-25 09:00), a day or date with an optional time (tomorrow 9am, fri 17:30, nov 25, 25 nov 10:00), +30m, +2h, +1d, +1h30m, in 2 hours, or HH:MM.
 [exit 1]
 $ tq add report --due lundi
 ! tq: Unrecognized due time 'lundi'. <ANY>
@@ -59,7 +59,7 @@ $ tq when blah blah
 ! tq: Unrecognized due time 'blah blah'. <ANY>
 [exit 1]
 $ tq when 2099-02-29
-! tq: '2099-02-29' is not a real date and time. Use YYYY-MM-DD HH:MM (for example 2026-11-25 09:00), a day or date with an optional time (tomorrow 9am, fri 17:30, nov 25, 25 nov 10:00), +30m, +2h, +1d, +1h30m, in 2 hours, or HH:MM.
+! tq: '2099-02-29' is not a real date and time. Use YYYY-MM-DD HH:MM or YYYY.MM.DD HH:MM (for example 2026-11-25 09:00), a day or date with an optional time (tomorrow 9am, fri 17:30, nov 25, 25 nov 10:00), +30m, +2h, +1d, +1h30m, in 2 hours, or HH:MM.
 [exit 1]
 $ tq when
 ! usage: tq when [-h] words [words ...]

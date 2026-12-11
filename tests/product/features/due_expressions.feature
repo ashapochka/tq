@@ -62,17 +62,30 @@ Feature: Due expressions
     Then no task is created
     And the command prints the error `tq: The due time 2020-01-01 09:00 is in the past or now. It must be in the future.` and exits with status 1
 
-  # Requirement: A due expression in no accepted form is refused
+  # Requirement: A due expression in no accepted form is refused with the forms listed
 
   Scenario: Free-text due time
     When the user runs `tq add write report --due blah blah`
     Then no task is created
     And the command prints an error listing the accepted forms and exits with status 1
 
-  Scenario: Year-first date with dots is in no accepted form
-    When the user runs `tq add review --due 2027.01.31`
+  Scenario: Year-first date with a trailing dot is in no accepted form
+    When the user runs `tq add review --due 2027.01.31.`
     Then no task is created
-    And the command prints an error that starts `tq: Unrecognized due time '2027.01.31'.` and exits with status 1
+    And the command prints an error that starts `tq: Unrecognized due time '2027.01.31.'.` and names the form `YYYY.MM.DD HH:MM`
+    And exits with status 1
+
+  Scenario: Year-first date with spaces after its dots is in no accepted form
+    When the user runs `tq add review --due 2027. 01. 31`
+    Then no task is created
+    And the command prints an error that starts `tq: Unrecognized due time '2027. 01. 31'.`
+    And exits with status 1
+
+  Scenario: Year-first date with mixed separators is in no accepted form
+    When the user runs `tq add review --due "2027.03-05 14:00"`
+    Then no task is created
+    And the command prints an error that starts `tq: Unrecognized due time '2027.03-05 14:00'.` and lists the accepted forms
+    And exits with status 1
 
   # Requirement: Named days as dates
 
@@ -206,6 +219,21 @@ Feature: Due expressions
     Given the local date is Tuesday 24 November 2026
     When the user runs `tq add visa --due "2027-03-05 9:30"`
     Then the task is created with a due time of 5 March 2027 at 09:30
+
+  Scenario: Dot separated year-first date
+    Given the local date is Tuesday 24 November 2026
+    When the user runs `tq add visa --due "2027.03.05 14:00"`
+    Then the task is created with a due time of 5 March 2027 at 14:00
+
+  Scenario: Dot separated year-first date joined to its time by T
+    Given the local date is Tuesday 24 November 2026
+    When the user runs `tq add visa --due 2027.03.05T14:00`
+    Then the task is created with a due time of 5 March 2027 at 14:00
+
+  Scenario: Dot separated year-first date without a time
+    Given the local date is Tuesday 24 November 2026
+    When the user runs `tq add review --due 2027.01.31`
+    Then the task is created with a due time of 31 January 2027 at 09:00
 
   # Requirement: 12-hour and named times of day
 

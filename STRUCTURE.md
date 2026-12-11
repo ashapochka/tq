@@ -315,7 +315,7 @@ roles are agents listed in `docs/team/roster.md`.
 - `scripts/architecture_candidates.py` (key: watched at G2): what the architect should look at, and the structural trigger for a review.
 - `scripts/arch_lib/` (key: watched at G2): its library.
 - `scripts/spec_review_candidates.py` (key: watched at G2): what the spec reviewer should look at.
-- `scripts/check_traceability.py` (keys: check scripts, watched at G2): the gate that every spec scenario has a Gherkin scenario.
+- `scripts/check_traceability.py` (keys: check scripts, watched at G2): the gate that every spec scenario has a Gherkin scenario, but for one a started change removes (ADR-45).
 - `scripts/claude_guard.py` (key: guard scripts): the agents' hook guard: the QA lanes, and the entry for the maker lanes. Guard role: the router of the hook guard's modes (QA, maker, draft); all of them use the shell rules in `scripts/guard_shell.py`.
 - `scripts/guard_makers.py` (key: guard scripts): the hook guard's maker lanes: writes, gates and Bash per lane (ADR-19, ADR-31). Guard role: the maker guard, with `scripts/guard_moves.py`, `scripts/guard_search.py` and, for the ops-bash mode, `scripts/guard_ops.py`.
 - `scripts/guard_ops.py` (key: guard scripts): the devops engineer's own commands: sync, lock, dev dependencies, the reinstall and `ps` (ADR-31). Guard role: the maker guard's ops-bash mode.

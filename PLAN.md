@@ -5,11 +5,11 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## At a glance
 
-- **In progress:** none.
-- **Next:** accept-dotted-year-dates (wave 21).
+- **In progress:** accept-dotted-year-dates; then accept-rtk-prefix, time-resumed-runs (a run chosen on 2026-12-11).
+- **Next:** none.
 - **To do:** 5 changes, $43-92 and 140-275 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 13 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191, B-197), each until its own condition (see Parked). **Not yet placed:** none.
+- **Parked:** 13 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191, B-197), each until its own condition (see Parked). **Not yet placed:** B-207, B-208.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it). On
@@ -43,7 +43,7 @@ Product first (L-46). The user chose to accept the dotted form at the grooming o
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 73 | accept-dotted-year-dates | B-198 | next | small | other | 3-7 | 15-30 | `2027.01.31` is read like `2027-01-31` and `2027/01/31`; a trailing dot and the spaced form `2027. 01. 31.` stay refused |
+| 73 | accept-dotted-year-dates | B-198 | in progress (2026-12-11) | small | other | 4-9 | 20-35 | `2027.01.31` is read like `2027-01-31` and `2027/01/31`; a trailing dot and the spaced form `2027. 01. 31.` stay refused |
 
 ## Wave 22: guard and timing fixes (light lane)
 
@@ -88,7 +88,8 @@ Large harness work last, as approved at the grooming of 2026-12-09.
 
 ## Not yet placed
 
-None.
+- B-207 Accept the Hungarian year-first date, `2027. 01. 31.`, with its trailing dot and spaces (small, $4-9, 15-30 min)
+- B-208 Accept a one-digit month and day in year-first numeric dates (small, $4-9, 15-30 min)
 
 ## Changes to this plan
 
@@ -107,6 +108,7 @@ Older entries are in the git history of this file.
 - 2026-12-11, offload-light-lane-verify done (094d7a9), the run's fourth change; wave 19 is done and moves to Done; raise-python-floor starts (the run's last, light lane). No backlog item added; B-197 and B-198 still wait unplaced (2 items).
 - 2026-12-11, raise-python-floor done in the light lane (ef5def8), the run's last change; wave 20 is done and moves to Done; the run of five ends; add-security-architect is next (wave 21). No backlog item added; B-197 and B-198 still wait unplaced (2 items). The retro is due (10 archives not covered) and runs next, ending with a grooming.
 - 2026-12-11, grooming after retro R-12 (approved): B-199 to B-206 from the retro placed in waves 22 and 23, B-198 first as the product change, B-172 moved to wave 24, B-197 parked; the user's answers: widen the guards for a leading `rtk` (1a), the spec reviewer's tier stays opus/medium (2a), accept the dotted year-first date and refuse a trailing dot and the spaced form (3a), park B-197 (4a).
+- 2026-12-11, a run chosen: accept-dotted-year-dates, accept-rtk-prefix, time-resumed-runs (waves 21 and 22). accept-dotted-year-dates starts.
 
 ## Done
 

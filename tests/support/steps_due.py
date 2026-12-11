@@ -177,6 +177,22 @@ def _then_error_starts_and_lists_formats(world: World, start: str) -> None:
     assert ACCEPTED_FORMS_HELP in world.stderr, world.stderr
 
 
+@then(parsers.re(r"the command prints an error that starts `(?P<start>[^`]+)`$"))
+def _then_error_starts(world: World, start: str) -> None:
+    assert world.stderr.startswith(start), world.stderr
+
+
+@then(
+    parsers.re(
+        r"the command prints an error that starts `(?P<start>[^`]+)` and names the form "
+        r"`(?P<form>[^`]+)`$"
+    )
+)
+def _then_error_starts_and_names_form(world: World, start: str, form: str) -> None:
+    assert world.stderr.startswith(start + " "), world.stderr
+    assert form in world.stderr, world.stderr
+
+
 @then(
     parsers.re(
         r"the command prints an error that ends with `(?P<tail>[^`]+)` and exits with status "

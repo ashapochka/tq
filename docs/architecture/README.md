@@ -80,3 +80,4 @@ rewritten.
 | [ADR-42](decisions/42-phase-guard.md) | A hook, the phase guard, holds each lifecycle step until the Lead has read its phase file in the session and the gate before it has passed; only the user's own prompt lifts it | accepted | 2026-12-08 |
 | [ADR-43](decisions/43-qa-exact-clock.md) | The QA runner can pin its own install's wall clock to an exact instant with `@clock`; the clock then runs at the real rate | accepted | 2026-12-09 |
 | [ADR-44](decisions/44-code-metrics-tools.md) | Code metrics come from radon's JSON reports and from coverage.py's JSON report of the gate's own data file, one dated row per area at every CLOSE | accepted | 2026-12-10 |
+| [ADR-45](decisions/45-traceability-during-removal.md) | The traceability gate skips a main-spec scenario whose requirement a checked live change removes | accepted | 2026-12-11 |

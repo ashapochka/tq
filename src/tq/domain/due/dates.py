@@ -3,7 +3,7 @@
 A date can be given as a day word (``today``, ``tomorrow``), a weekday name
 (``fri``, ``friday``), a month name with a day (``nov 25``, ``25 nov``, optionally
 followed by a four-digit year), or a year-first number (``2026-11-25``,
-``2026/11/25``).
+``2026/11/25``, ``2026.11.25``).
 
 Numeric dates that do not start with a four-digit year (``3/4``, ``03.04.2026``,
 ``11-25``) are refused rather than guessed.
@@ -50,7 +50,7 @@ _WEEKDAYS = {
     "thurs": 3,
 }
 
-_YEAR_FIRST = re.compile(r"(\d{4})([-/])(\d{2})\2(\d{2})")
+_YEAR_FIRST = re.compile(r"(\d{4})([-/.])(\d{2})\2(\d{2})")
 _NUMERIC_WITHOUT_YEAR_FIRST = re.compile(r"\d{1,2}[/.-]\d{1,2}(?:[/.-]\d{2,4})?")
 _DAY_NUMBER = re.compile(r"\d{1,2}")
 _YEAR = re.compile(r"\d{4}")
