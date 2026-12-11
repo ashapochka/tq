@@ -9,6 +9,7 @@ real ``powershell.exe``: every notification step puts only the fake one (or noth
 
 import contextlib
 import io
+import os
 import shlex
 import sqlite3
 import sys
@@ -23,7 +24,7 @@ import pytest
 from pytest_bdd import given, parsers, then, when
 
 from support.fake_powershell import install_fake_powershell, shown_notifications
-from support.steps_failures import Surroundings, _run_into_pipe
+from support.steps_failures import Surroundings, _read_one_line_then_close, _run_into_pipe
 from support.world import World
 from tq.domain.errors import TqError
 
@@ -45,6 +46,7 @@ class Reminders:
     scheduled: list[Scheduled] = field(default_factory=list)
     toast_log: Path | None = None
     elapsed_seconds: float = 0.0
+    stopped_at: datetime | None = None
     race: list[tuple[int, str, str]] = field(default_factory=list)  # code, stdout, stderr
 
 
@@ -302,6 +304,74 @@ def _when_watch_reader_gone(world: World) -> None:
     _run_into_pipe(world, ["watch", "--once"], read_first_line=False)
 
 
+class _CountingPipeOutput(io.TextIOWrapper):
+    """A line-buffered pipe end that counts the lines written to it."""
+
+    lines = 0
+
+    def write(self, text: str, /) -> int:
+        self.lines += text.count("\n")
+        return super().write(text)
+
+
+@when(
+    parsers.re(
+        r"the user runs `tq watch` and the program reading its output closes the pipe after "
+        r"the first reminder line$"
+    )
+)
+def _when_running_watch_reader_goes_away(world: World, reminders: Reminders) -> None:
+    from tq.cli import exits
+    from tq.cli.watch import run_watch  # late, so a missing module fails this step
+
+    read_end, write_end = os.pipe()
+    reader = threading.Thread(target=_read_one_line_then_close, args=(read_end,))
+    reader.start()
+    stdout = _CountingPipeOutput(io.FileIO(write_end, "w"), encoding="utf-8", line_buffering=True)
+    fake_now = [world.now]
+    sleeps = [0]
+
+    def clock() -> datetime:
+        return fake_now[0]
+
+    def sleep(seconds: float) -> None:
+        # The reader has the first reminder line and has closed before the next check writes.
+        if stdout.lines:
+            reader.join(timeout=10)
+        fake_now[0] += timedelta(seconds=seconds)
+        reminders.stopped_at = fake_now[0]
+        sleeps[0] += 1
+        if sleeps[0] > 100:  # a watch that never ends must fail, not hang
+            raise KeyboardInterrupt
+
+    err = io.StringIO()
+    with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(err):
+        code = exits.finish(
+            lambda: run_watch([], world.now, world.settings, clock, sleep),
+            stdout,
+            world.settings.command,
+        )
+    reader.join(timeout=10)
+    with contextlib.suppress(OSError):  # the buffer may still hold text for the closed pipe
+        stdout.close()
+    world.exit_code, world.stdout, world.stderr = code, "", err.getvalue()
+    world.exit_codes.append(code)
+    # The user's next check happens when the watch stopped (naive local, as wall_clock holds it).
+    world.wall_clock = fake_now[0].astimezone().replace(tzinfo=None)
+
+
+@then(
+    parsers.re(
+        r"the command exits with status 141 at the (?P<hour>\d{2}):(?P<minute>\d{2}) check, "
+        r"its next reminder$"
+    )
+)
+def _then_exits_141_at_check(world: World, reminders: Reminders, hour: str, minute: str) -> None:
+    assert world.exit_code == 141, world.stderr
+    assert reminders.stopped_at is not None
+    assert reminders.stopped_at.astimezone().strftime("%H:%M:%S") == f"{hour}:{minute}:00"
+
+
 # --- Then: what a command printed --------------------------------------------
 
 
@@ -339,6 +409,12 @@ def _then_stderr_holds_only_line(world: World, line: str) -> None:
     # Ctrl-C adds an empty line (D5); an empty line is not text.
     texts = [text for text in world.stderr.splitlines() if text.strip()]
     assert texts == [line], world.stderr
+
+
+@then(parsers.re(r"standard error holds only the line `(?P<line>[^`]+)`$"))
+def _then_stderr_is_exactly_line(world: World, line: str) -> None:
+    # No Ctrl-C here, so not even an empty line may follow (compare "and no other text").
+    assert world.stderr == line + "\n", world.stderr
 
 
 @then(parsers.re(r"standard error holds the line `(?P<line>[^`]+)` exactly once$"))
