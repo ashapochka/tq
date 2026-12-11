@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-209 Classify a call with `rtk` after `uv run` by the command it wraps
-- kind: tooling
-- trigger: the change classify-wrapped-calls (wave 24 of the grooming plan of 2026-12-11), or the next retro (its measures read the Lead's call kinds), or the next change to `scripts/team/team_lib/kinds.py`, whichever comes first
-- estimate: small, $2-5, 10-20 min; `_simple_commands` in `scripts/team/team_lib/kinds.py` also drops an `rtk` or `rtk bypass` right after `uv run`, as `without_rtk` in `scripts/guard_shell.py` does, with a unit test per kind rule that meets it (pytest, ruff)
-- origin: the Lead, accept-rtk-prefix (2026-12-11), from a probe of the `rtk` hook
-- why: the hook writes `uv run pytest ...` as `uv run rtk pytest ...` and `uv run ruff ...` as `uv run rtk ruff ...`; `_WRAPPER` drops only a leading `rtk`, so these calls miss the pytest and ruff kinds in the Lead's call measures and the cost split's labels
-- added: 2026-12-11
-
 ### B-200 The test engineer names the wrong result each assertion rules out
 - kind: tooling
 - trigger: the change apply-retro-12-proposals (wave 25 of the grooming plan of 2026-12-11), or the next test-weakness finding of major severity against the test lane, whichever comes first
@@ -79,6 +71,14 @@ items: which change each one goes to, in what order, and which are parked.
 - estimate: small, $4-9, 15-30 min; `change-lifecycle` `SKILL.md` (L-20's reason, queued edits kept as old/new pairs, ticks with Edit), `accept.md` (every process finding takes a class; the Lead may write a small report's sections, checking each count), `agents.md` (a timer is the role's box, one per distinct box, stopped with TaskStop), and `team-retro` step 1's gathering (test-weakness findings counted against the maker whose tests they name)
 - origin: retro R-12 performance review, lead F-01 to F-04, and the test-engineer compare's "Seen in passing"
 - why: session 62deaec2 had 0 Edit calls in 156 and about 20 shell edits, one patch stopping partway (call 102); box timers of 1200 s and 900 s for 10-minute boxes, and 36 of the window's 42 stale timers in one session that stopped them by pattern kill; the `rtk` conflict was recorded as a process finding with no class and recurred in raise-python-floor x3; the Lead's own acceptance report for add-code-metrics had wrong counts; the gathering's "Makers: no findings" leaves out the test-weakness findings that the acceptance reports hold against the test lane
+- added: 2026-12-11
+
+### B-212 A G1 notice in a picked run holds BUILD until the user's "apply"
+- kind: tooling
+- trigger: the change apply-retro-12-proposals (it edits the Lead's lifecycle lines, B-205), or the next picked run whose Lead sends a G1 notice, whichever comes first
+- estimate: small, $2-5, 10-20 min; either one line in `change-lifecycle` (`propose.md` step 7: in a picked run the Lead sends no G1 notice) or the phase guard's record step skipping the `g1` mark while the session's run is set, with a test
+- origin: the Lead, accept-one-digit-date-parts (2026-12-11), a process finding
+- why: in the run chosen on 2026-12-11 the Lead sent a `G1: accept-one-digit-date-parts` notice after passing G1 under L-73; the guard recorded a G1 and held the test engineer until the user typed "apply", so the unattended run stopped once for the user
 - added: 2026-12-11
 
 ### B-172 Add a security architect who enforces a secure development lifecycle
@@ -217,15 +217,18 @@ items: which change each one goes to, in what order, and which are parked.
 - why: `tq add demo --due "2027-03-05 9:5"` is refused and then told that the rest may be a title, though the user quoted the whole value as the due time; the hint points the wrong way; older than accept-one-digit-date-parts
 - added: 2026-12-11
 
-### B-212 A G1 notice in a picked run holds BUILD until the user's "apply"
-- kind: tooling
-- trigger: the change apply-retro-12-proposals (it edits the Lead's lifecycle lines, B-205), or the next picked run whose Lead sends a G1 notice, whichever comes first
-- estimate: small, $2-5, 10-20 min; either one line in `change-lifecycle` (`propose.md` step 7: in a picked run the Lead sends no G1 notice) or the phase guard's record step skipping the `g1` mark while the session's run is set, with a test
-- origin: the Lead, accept-one-digit-date-parts (2026-12-11), a process finding
-- why: in the run chosen on 2026-12-11 the Lead sent a `G1: accept-one-digit-date-parts` notice after passing G1 under L-73; the guard recorded a G1 and held the test engineer until the user typed "apply", so the unattended run stopped once for the user
-- added: 2026-12-11
-
 ## Done
+
+### B-209 Classify a call with `rtk` after `uv run` by the command it wraps
+- kind: tooling
+- trigger: the change classify-wrapped-calls (wave 24 of the grooming plan of 2026-12-11), or the next retro (its measures read the Lead's call kinds), or the next change to `scripts/team/team_lib/kinds.py`, whichever comes first
+- estimate: small, $2-5, 10-20 min; `_simple_commands` in `scripts/team/team_lib/kinds.py` also drops an `rtk` or `rtk bypass` right after `uv run`, as `without_rtk` in `scripts/guard_shell.py` does, with a unit test per kind rule that meets it (pytest, ruff)
+- origin: the Lead, accept-rtk-prefix (2026-12-11), from a probe of the `rtk` hook
+- why: the hook writes `uv run pytest ...` as `uv run rtk pytest ...` and `uv run ruff ...` as `uv run rtk ruff ...`; `_WRAPPER` drops only a leading `rtk`, so these calls miss the pytest and ruff kinds in the Lead's call measures and the cost split's labels (there is no ruff kind rule, so a wrapped ruff call stays without a kind, as an unwrapped one does)
+- added: 2026-12-11
+- closed: dropped: done in the light lane as classify-wrapped-calls, not through an OpenSpec change; its fix is the commit below
+- commits: e38c1951139ca1ab3408868d4cfd9120a6206f03
+- date: 2026-12-11
 
 ### B-208 Accept a one-digit month and day in year-first numeric dates, `2027.1.31`, `2027-1-31`, `2027/1/31`
 - kind: feature
