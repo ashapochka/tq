@@ -42,7 +42,13 @@ too slow and too loose (L-52).
 ## Reproduce minimally
 
 Before logging, shrink the repro to the fewest steps and the smallest input that still
-shows the problem. Run it twice. Note what you did not check.
+shows the problem: drop half of the steps or the input, keep the half that still fails,
+and halve again; when neither half fails alone, the problem needs parts of both, so drop
+smaller pieces. Run the shrunk repro twice. For a repro that fails in only some runs, a
+half counts as passing only after enough runs for the failure's rate (at 1 in 4, about
+10), and the repro is logged with how often it failed in how many runs, written in its
+repro (such as "fails 3 of 10 runs"), so whoever fixes it knows when a fix has worked.
+Note what you did not check.
 
 ## Writing a defect
 
