@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-190 Check the scripts on the Python floor the project names
-- kind: tooling
-- trigger: the change raise-python-floor (wave 20 of the grooming plan of 2026-12-10), or the next fix whose code behaves differently on Python 3.11 and the gate's Python, whichever comes first
-- estimate: small, $2-4, 10-15 min; the user chose at the grooming of 2026-12-10 to raise the floor: `requires-python = ">=3.13"`, mypy's `python_version = "3.13"`, a dated line in ADR-22, and the README's install line if it names a Python; comparables B-171's review round
-- origin: red-accepts-passing-only (B-171), code-reviewer F-01, 2026-12-10
-- why: `requires-python = ">=3.11"` (ADR-22) and mypy checks against 3.11, but every gate runs on the `.venv`'s 3.13; B-171's first fix (`nargs="*"`) passed the full gate and broke `flow.py red` on 3.11 (argparse's bpo-15112: ids after an option rejected), found only by review and a run on 3.11.18
-- added: 2026-12-10
-
 ### B-172 Add a security architect who enforces a secure development lifecycle
 - kind: tooling
 - trigger: the change add-security-architect (wave 21 of the grooming plan of 2026-12-09), at the latest before B-166 (the product's first network access and first secret) or B-142 (outside contributions through CI) is proposed, whichever comes first
@@ -154,6 +146,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-11
 
 ## Done
+
+### B-190 Check the scripts on the Python floor the project names
+- kind: tooling
+- trigger: the change raise-python-floor (wave 20 of the grooming plan of 2026-12-10), or the next fix whose code behaves differently on Python 3.11 and the gate's Python, whichever comes first
+- estimate: small, $2-4, 10-15 min; the user chose at the grooming of 2026-12-10 to raise the floor: `requires-python = ">=3.13"`, mypy's `python_version = "3.13"`, a dated line in ADR-22, and the README's install line if it names a Python; comparables B-171's review round
+- origin: red-accepts-passing-only (B-171), code-reviewer F-01, 2026-12-10
+- why: `requires-python = ">=3.11"` (ADR-22) and mypy checks against 3.11, but every gate runs on the `.venv`'s 3.13; B-171's first fix (`nargs="*"`) passed the full gate and broke `flow.py red` on 3.11 (argparse's bpo-15112: ids after an option rejected), found only by review and a run on 3.11.18
+- added: 2026-12-10
+- closed: dropped: done in the light lane as raise-python-floor, not through an OpenSpec change; its fix is the commit below
+- commits: ef5def8f7832f5ce9329d8e47c7f9f415b3b59b7
+- date: 2026-12-11
 
 ### B-178 Take the light lane's VERIFY work off the Lead
 - kind: tooling

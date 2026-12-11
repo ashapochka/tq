@@ -1,13 +1,13 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-11, at the CLOSE of offload-light-lane-verify.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-11, at the CLOSE of raise-python-floor.
 
 ## At a glance
 
-- **In progress:** raise-python-floor (the last of a run chosen on 2026-12-11).
+- **In progress:** none (the run chosen on 2026-12-11 is done).
 - **Next:** add-security-architect (wave 21).
-- **To do:** 2 changes, $22-44 and 65-125 minutes from G1 to G2, PROPOSE not included.
+- **To do:** 1 change, $20-40 and 55-110 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 12 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191), each until its own condition (see Parked). **Not yet placed:** 2 items (B-197, B-198).
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
@@ -37,26 +37,13 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - The plan stays readable at a glance (L-48): the summary above, and only the latest
   changes to the plan below.
 
-## Wave 20: test tidying
-
-The order was approved at the grooming of 2026-12-09, after review-test-parametrization: the user chose the light lane for these test-only changes; each dropped row has its proving mutation in docs/reviews/test-suite/2026-12-09-cuts.md. A light-lane wave: a small tooling fix with no product behavior and no spec skips PROPOSE, G1 and QA. The grooming of 2026-12-10 added B-189 and B-190 to the light lane.
-
-| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
-|---|---|---|---|---|---|---|---|---|
-| 75 | tidy-team-times-tests | B-180 | done (2026-12-11, 9a6efba) | small | other | 4-8 | 15-25 | The team-times tests drop the command-kind rows that `test_kinds.py` already holds and share their setup |
-| 76 | merge-equal-steps | B-181 | done (2026-12-11, fba7e49) | small | other | 3-6 | 10-20 | Gherkin step functions with equal bodies share one function; every step text stays |
-| 77 | tidy-records-tests | B-182 | done (2026-12-11, 08fc09e) | small | other | 3-6 | 10-20 | The records tests share one `broken()` helper that fails a row whose edit changed nothing |
-| 78 | tidy-due-tests | B-183 | done (2026-12-11, 415208b) | small | other | 2-5 | 10-20 | The due-date tests merge near-copies into their tables |
-| 85 | fix-notebook-kernel-flake | B-189 | done (2026-12-11, ecc8882) | small | other | 2-5 | 15-30 | The notebook runner's kernel tests survive a parallel full gate |
-| 86 | raise-python-floor | B-190 | in progress (2026-12-11) | small | other | 2-4 | 10-15 | The Python floor rises to 3.13, the gate's Python: `requires-python` and mypy's target, with an ADR-22 note |
-
 ## Wave 21: the security architect
 
 The order was approved at the grooming of 2026-12-09: large harness work last, and before B-166 or B-142 is proposed (its own trigger).
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 73 | add-security-architect | B-172 | planned | large | team | 20-40 | 55-110 | A security architect reviews the project's security and privacy on a cadence and enforces a secure development lifecycle |
+| 73 | add-security-architect | B-172 | next | large | team | 20-40 | 55-110 | A security architect reviews the project's security and privacy on a cadence and enforces a secure development lifecycle |
 
 ## Parked
 
@@ -95,6 +82,7 @@ Older entries are in the git history of this file.
 - 2026-12-11, place-show-and-watch-scenarios done (b142683), the run's second change; add-root-cause-method starts. No backlog item added; B-197 and B-198 still wait unplaced (2 items).
 - 2026-12-11, add-root-cause-method done (510b4ab), the run's third change; offload-light-lane-verify starts. No backlog item added; B-197 and B-198 still wait unplaced (2 items).
 - 2026-12-11, offload-light-lane-verify done (094d7a9), the run's fourth change; wave 19 is done and moves to Done; raise-python-floor starts (the run's last, light lane). No backlog item added; B-197 and B-198 still wait unplaced (2 items).
+- 2026-12-11, raise-python-floor done in the light lane (ef5def8), the run's last change; wave 20 is done and moves to Done; the run of five ends; add-security-architect is next (wave 21). No backlog item added; B-197 and B-198 still wait unplaced (2 items). The retro is due (10 archives not covered) and runs next, ending with a grooming.
 
 ## Done
 
@@ -186,3 +174,9 @@ Older entries are in the git history of this file.
 | place-show-and-watch-scenarios | 2026-12-11 | b142683 | B-194, B-195 |
 | add-root-cause-method | 2026-12-11 | 510b4ab | B-167 |
 | offload-light-lane-verify | 2026-12-11 | 094d7a9 | B-178 |
+| tidy-team-times-tests | 2026-12-11 | 9a6efba | B-180 |
+| merge-equal-steps | 2026-12-11 | fba7e49 | B-181 |
+| tidy-records-tests | 2026-12-11 | 08fc09e | B-182 |
+| tidy-due-tests | 2026-12-11 | 415208b | B-183 |
+| fix-notebook-kernel-flake | 2026-12-11 | ecc8882 | B-189 |
+| raise-python-floor | 2026-12-11 | ef5def8 | B-190 |
