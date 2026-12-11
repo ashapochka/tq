@@ -65,14 +65,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the Lead's share in other changes has never met its 40% target; at R-11 the light-lane fixes spent most of the Lead's cost in VERIFY (write-qa-log-heading 104 calls, $4.61 of its $5.85 session; settle-guard-prompt-words 78 calls, $3.79; split-lead-share-kpi 55 calls, $3.03), and the ledger shows no mutation-runner run for them: the light lane skips VERIFY's phase file, so the Lead ran the reviewer's mutations and the fix rounds in its own context
 - added: 2026-12-09
 
-### B-189 Make the notebook-runner kernel tests survive a parallel full gate
-- kind: tooling
-- trigger: the change fix-notebook-kernel-flake (wave 20 of the grooming plan of 2026-12-10), or the next full gate that fails on a `test_run_notebooks*` test with "Kernel died before replying to kernel_info", whichever comes first
-- estimate: small, $2-5, 15-30 min; find why a kernel start dies under `--numprocesses=auto` (a start timeout, a shared runtime folder or port), then fix the test harness or the runner's start; comparables the earlier kernel-test fixes in the estimates record
-- origin: VERIFY of add-performance-review, 2026-12-09 (the Lead's gate runs)
-- why: `tests/team/unit/test_run_notebooks_stderr.py::test_a_stderr_output_is_named_with_its_first_line` and a `test_run_notebooks` kernel test each failed once in a full parallel gate run ("cannot start the kernel: Kernel died before replying to kernel_info") and passed alone and on the rerun; a flaky gate costs a rerun and hides a real failure. Seen again on 2026-12-10 (guard-accepts-picked-run's first full gate): `test_run_notebooks_options.py`'s `test_no_name_runs_every_notebook_of_the_folder_in_sorted_order` and `test_a_relative_records_folder_reaches_the_kernel_as_an_absolute_path`, the same message; the next two full gates passed, so its trigger has fired and the next grooming places it. Seen again on 2026-12-10 (kpis-missing-change-hint's `--changed` gate, pytest 317 s against about 30 s): `test_run_notebooks_stderr.py`'s `test_the_font_cache_message_is_dropped_and_not_a_failure` and `test_the_summary_counts_the_failed_notebooks_and_the_exit_is_one`, a new message, "cannot start the kernel: Kernel didn't respond in 300 seconds" (a start that hung the whole kernel timeout); the next full gate passed. Seen again on 2026-12-10 (regroup-spec-requirements' `fixes` gate): every test passed, but coverage missed `scripts/team/team_lib/review_counts.py:86` (a change with no `acceptance.md`), a line only the team-analytics notebook's kernel run reaches; the next plain gate passed at 100%. A unit test for that branch would end the gate's dependence on the kernel's coverage. Seen again on 2026-12-10 (the grooming's gate after clarify-spec-wording): the same `review_counts.py:86` miss, 99.98%; the rerun passed at 100%.
-- added: 2026-12-09
-
 ### B-190 Check the scripts on the Python floor the project names
 - kind: tooling
 - trigger: the change raise-python-floor (wave 20 of the grooming plan of 2026-12-10), or the next fix whose code behaves differently on Python 3.11 and the gate's Python, whichever comes first
@@ -186,6 +178,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-10
 
 ## Done
+
+### B-189 Make the notebook-runner kernel tests survive a parallel full gate
+- kind: tooling
+- trigger: the change fix-notebook-kernel-flake (wave 20 of the grooming plan of 2026-12-10), or the next full gate that fails on a `test_run_notebooks*` test with "Kernel died before replying to kernel_info", whichever comes first
+- estimate: small, $2-5, 15-30 min; find why a kernel start dies under `--numprocesses=auto` (a start timeout, a shared runtime folder or port), then fix the test harness or the runner's start; comparables the earlier kernel-test fixes in the estimates record
+- origin: VERIFY of add-performance-review, 2026-12-09 (the Lead's gate runs)
+- why: `tests/team/unit/test_run_notebooks_stderr.py::test_a_stderr_output_is_named_with_its_first_line` and a `test_run_notebooks` kernel test each failed once in a full parallel gate run ("cannot start the kernel: Kernel died before replying to kernel_info") and passed alone and on the rerun; a flaky gate costs a rerun and hides a real failure. Seen again on 2026-12-10 (guard-accepts-picked-run's first full gate): `test_run_notebooks_options.py`'s `test_no_name_runs_every_notebook_of_the_folder_in_sorted_order` and `test_a_relative_records_folder_reaches_the_kernel_as_an_absolute_path`, the same message; the next two full gates passed, so its trigger has fired and the next grooming places it. Seen again on 2026-12-10 (kpis-missing-change-hint's `--changed` gate, pytest 317 s against about 30 s): `test_run_notebooks_stderr.py`'s `test_the_font_cache_message_is_dropped_and_not_a_failure` and `test_the_summary_counts_the_failed_notebooks_and_the_exit_is_one`, a new message, "cannot start the kernel: Kernel didn't respond in 300 seconds" (a start that hung the whole kernel timeout); the next full gate passed. Seen again on 2026-12-10 (regroup-spec-requirements' `fixes` gate): every test passed, but coverage missed `scripts/team/team_lib/review_counts.py:86` (a change with no `acceptance.md`), a line only the team-analytics notebook's kernel run reaches; the next plain gate passed at 100%. A unit test for that branch would end the gate's dependence on the kernel's coverage. Seen again on 2026-12-10 (the grooming's gate after clarify-spec-wording): the same `review_counts.py:86` miss, 99.98%; the rerun passed at 100%.
+- added: 2026-12-09
+- closed: dropped: done in the light lane as fix-notebook-kernel-flake, not through an OpenSpec change; its fix is the commit below (no single cause proven; the kernel tests take turns under an fcntl lock in the system temp folder, at no measurable gate cost; a unit test now reaches review_counts.py:86)
+- commits: ecc88826c21fe7cecac866aa0b7310bf9a6ad8af
+- date: 2026-12-11
 
 ### B-183 Tidy the due-time tests
 - kind: tooling

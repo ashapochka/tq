@@ -5,14 +5,16 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## At a glance
 
-- **In progress:** fix-notebook-kernel-flake, the last of a run chosen on 2026-12-11 (tidy-team-times-tests, merge-equal-steps, tidy-records-tests and tidy-due-tests done).
-- **Next:** explain-numeric-date-refusal (wave 19), after the run.
-- **To do:** 7 changes, $40-84 and 130-255 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** none (the chosen run of 2026-12-11 is done: tidy-team-times-tests, merge-equal-steps, tidy-records-tests, tidy-due-tests and fix-notebook-kernel-flake).
+- **Next:** explain-numeric-date-refusal (wave 19).
+- **To do:** 6 changes, $38-79 and 115-225 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 12 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191), each until its own condition (see Parked). **Not yet placed:** none.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
-  for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it).
+  for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it). On
+  2026-12-11 the same run took 75-95 s from mid-run on, at HEAD too (a load on the
+  machine, not a change; the first gates that day took 39-41 s).
   The kernel tests sum to 21.7 s at R-11 (-5.4 s since R-10). A narrowed run (`run_gates.py --changed`, ADR-36) takes about 25 s for product only,
   30 s for tooling only and 5 s for records only. The
   QA pack (`qa-end`, `fixes`) takes 126-130 s, inside QS-11's 150 s (ADR-32).
@@ -43,7 +45,7 @@ The order was approved at the grooming of 2026-12-09, after retro R-11: the orde
 |---|---|---|---|---|---|---|---|---|
 | 69 | regroup-spec-requirements | B-170, B-132, B-192 | done (2026-12-10, dce8aef) | small | other | 5-11 | 15-30 | Each moved requirement gets one home |
 | 82 | clarify-spec-wording | B-193 | done (2026-12-10, 04ef225) | small | other | 5-12 | 20-40 | Six spec wordings a test could read two ways get one meaning, checked against tq's behavior |
-| 83 | explain-numeric-date-refusal | B-196 | planned | small | other | 3-7 | 15-30 | The error for a numeric date without its year first states tq's rule, true for `25/11` too, with an example no refused input can be read as |
+| 83 | explain-numeric-date-refusal | B-196 | next | small | other | 3-7 | 15-30 | The error for a numeric date without its year first states tq's rule, true for `25/11` too, with an example no refused input can be read as |
 | 84 | place-show-and-watch-scenarios | B-194, B-195 | planned | small | other | 4-10 | 20-40 | The ID form's unknown-ID scenario sits under the requirement that states it, and a running `tq watch` whose reader goes away has a scenario |
 | 70 | add-root-cause-method | B-167 | planned | small | team | 5-10 | 5-10 | `tdd-red-green` gets a short method for finding a defect's cause; `exploratory-testing` shrinks repros by halves |
 | 71 | offload-light-lane-verify | B-178 | planned | small | team | 4-8 | 10-20 | The light lane runs the reviewer's mutations on the sonnet runner and sends its fix rounds to the maker, off the Lead |
@@ -59,7 +61,7 @@ The order was approved at the grooming of 2026-12-09, after review-test-parametr
 | 76 | merge-equal-steps | B-181 | done (2026-12-11, fba7e49) | small | other | 3-6 | 10-20 | Gherkin step functions with equal bodies share one function; every step text stays |
 | 77 | tidy-records-tests | B-182 | done (2026-12-11, 08fc09e) | small | other | 3-6 | 10-20 | The records tests share one `broken()` helper that fails a row whose edit changed nothing |
 | 78 | tidy-due-tests | B-183 | done (2026-12-11, 415208b) | small | other | 2-5 | 10-20 | The due-date tests merge near-copies into their tables |
-| 85 | fix-notebook-kernel-flake | B-189 | in progress (2026-12-11) | small | other | 2-5 | 15-30 | The notebook runner's kernel tests survive a parallel full gate |
+| 85 | fix-notebook-kernel-flake | B-189 | done (2026-12-11, ecc8882) | small | other | 2-5 | 15-30 | The notebook runner's kernel tests survive a parallel full gate |
 | 86 | raise-python-floor | B-190 | planned | small | other | 2-4 | 10-15 | The Python floor rises to 3.13, the gate's Python: `requires-python` and mypy's target, with an ADR-22 note |
 
 ## Wave 21: the security architect
@@ -111,6 +113,7 @@ Older entries are in the git history of this file.
 - 2026-12-11, merge-equal-steps done in the light lane (fba7e49); tidy-records-tests starts.
 - 2026-12-11, tidy-records-tests done in the light lane (08fc09e); tidy-due-tests starts.
 - 2026-12-11, tidy-due-tests done in the light lane (415208b); fix-notebook-kernel-flake starts, the run's last.
+- 2026-12-11, fix-notebook-kernel-flake done in the light lane (ecc8882), the chosen run's last change; explain-numeric-date-refusal is next. No ritual is due (6 archives since the last retro, 2 since the last whole-spec review, nothing unplaced).
 
 ## Done
 
