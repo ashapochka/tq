@@ -1,13 +1,13 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-11, at the grooming after the run of three changes.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-11, at the CLOSE of accept-one-digit-date-parts (the run of four's first change).
 
 ## At a glance
 
-- **In progress:** accept-one-digit-date-parts; then classify-wrapped-calls, apply-retro-12-proposals, add-security-architect (a run chosen on 2026-12-11).
+- **In progress:** classify-wrapped-calls; then apply-retro-12-proposals, add-security-architect (a run chosen on 2026-12-11).
 - **Next:** none.
-- **To do:** 4 changes, $41-87 and 130-255 minutes from G1 to G2, PROPOSE not included.
+- **To do:** 3 changes, $36-75 and 110-220 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 14 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191, B-197, B-207), each until its own condition (see Parked). **Not yet placed:** B-210, B-211, B-212.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
@@ -37,21 +37,13 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - The plan stays readable at a glance (L-48): the summary above, and only the latest
   changes to the plan below.
 
-## Wave 23: one-digit date parts
-
-Product first (L-46); it reverses no decision and matches the one-digit hour already accepted.
-
-| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
-|---|---|---|---|---|---|---|---|---|
-| 76 | accept-one-digit-date-parts | B-208 | in progress (2026-12-11) | small | other | 5-12 | 20-35 | A one-digit month and day after a four-digit year is read: `2027.1.31`, `2027-1-31`, `2027/1/31`; dates without a four-digit year first stay refused |
-
 ## Wave 24: wrapped calls (light lane)
 
 Before the next retro reads the Lead's call kinds.
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 77 | classify-wrapped-calls | B-209 | planned | small | team | 2-5 | 10-20 | The cost tools file a call written `uv run rtk pytest` or `uv run rtk ruff` under the kind of the command it wraps |
+| 77 | classify-wrapped-calls | B-209 | in progress (2026-12-11) | small | team | 2-5 | 10-20 | The cost tools file a call written `uv run rtk pytest` or `uv run rtk ruff` under the kind of the command it wraps |
 
 ## Wave 25: the R-12 performance review's proposals
 
@@ -115,6 +107,7 @@ Older entries are in the git history of this file.
 - 2026-12-11, time-resumed-runs done (5d64624) in the light lane; wave 22 done; the run ends. apply-retro-12-proposals is next. B-207, B-208 and B-209 wait unplaced (3 items: a grooming is due).
 - 2026-12-11, grooming after the run (B-207, B-208, B-209 unplaced): B-208 placed as accept-one-digit-date-parts (wave 23, estimate raised from $4-9 after accept-dotted-year-dates cost $15.45); B-209 as classify-wrapped-calls (wave 24, light lane); B-207 parked: the user kept the decision of 2026-12-11 to refuse the spaced Hungarian form (the expert agreed).
 - 2026-12-11, a run chosen: accept-one-digit-date-parts, classify-wrapped-calls, apply-retro-12-proposals, add-security-architect (waves 23 to 26). Its interview: no spending cap; push each change as it closes; mixed digit widths accepted (`2027-01-5`); the forms list says "leading zeros optional" with the example `2027.1.31 9:00`; the security architect works from OWASP ASVS, the OWASP Top 10, CWE Top 25, the OWASP Top 10 for LLM applications, NIST SSDF and LINDDUN, reviews at every retro and before a change that adds network access, a secret or a dependency, runs read-only exercises and throwaway-database probes, holds a change's G2 on a blocker (the phase guard refuses the archive), sits at opus / medium, and brings a secret scanner into the gates (`/stack` picks it; tracked files at every gate, the whole history once at the first review). accept-one-digit-date-parts starts.
+- 2026-12-11, accept-one-digit-date-parts done (8c48984), the run's first change; wave 23 done. classify-wrapped-calls starts. It added B-210, B-211 and B-212, which wait unplaced (3 items: a grooming falls due after the run).
 
 ## Done
 
@@ -215,3 +208,4 @@ Older entries are in the git history of this file.
 | accept-dotted-year-dates | 2026-12-11 | 7324647 | B-198 |
 | accept-rtk-prefix | 2026-12-11 | 53bfeab | B-199 |
 | time-resumed-runs | 2026-12-11 | 5d64624 | B-206 |
+| accept-one-digit-date-parts | 2026-12-11 | 8c48984 | B-208 |

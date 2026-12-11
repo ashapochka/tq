@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-208 Accept a one-digit month and day in year-first numeric dates, `2027.1.31`, `2027-1-31`, `2027/1/31`
-- kind: feature
-- trigger: the change accept-one-digit-date-parts (wave 23 of the grooming plan of 2026-12-11), or a refusal of such a date shows up in QA or in use, or B-207 is taken up (both widen the same reader), whichever comes first
-- estimate: small, $5-12, 20-35 min; the due-expressions requirements on year-first dates changed to allow one or two digits for the month and day with each of the three separators, the reader of year-first dates, with their Gherkin, unit tests, QA scenarios and README line
-- origin: subject-matter-expert, spec mode, accept-dotted-year-dates (2026-12-11), F-02
-- why: the casual dotted form in China, Korea and Mongolia leaves out leading zeros, so `2027.1.31` is how those writers most often type the date accept-dotted-year-dates now accepts; a year-first date reads one way only whatever its digits, and the due times already accept a one-digit hour; the Korean form `2027. 1. 31.` needs this item and B-207 together (expert, demo mode, accept-dotted-year-dates, F-01)
-- added: 2026-12-11
-
 ### B-209 Classify a call with `rtk` after `uv run` by the command it wraps
 - kind: tooling
 - trigger: the change classify-wrapped-calls (wave 24 of the grooming plan of 2026-12-11), or the next retro (its measures read the Lead's call kinds), or the next change to `scripts/team/team_lib/kinds.py`, whichever comes first
@@ -234,6 +226,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-11
 
 ## Done
+
+### B-208 Accept a one-digit month and day in year-first numeric dates, `2027.1.31`, `2027-1-31`, `2027/1/31`
+- kind: feature
+- trigger: the change accept-one-digit-date-parts (wave 23 of the grooming plan of 2026-12-11), or a refusal of such a date shows up in QA or in use, or B-207 is taken up (both widen the same reader), whichever comes first
+- estimate: small, $5-12, 20-35 min; the due-expressions requirements on year-first dates changed to allow one or two digits for the month and day with each of the three separators, the reader of year-first dates, with their Gherkin, unit tests, QA scenarios and README line
+- origin: subject-matter-expert, spec mode, accept-dotted-year-dates (2026-12-11), F-02
+- why: the casual dotted form in China, Korea and Mongolia leaves out leading zeros, so `2027.1.31` is how those writers most often type the date accept-dotted-year-dates now accepts; a year-first date reads one way only whatever its digits, and the due times already accept a one-digit hour; the Korean form `2027. 1. 31.` needs this item and B-207 together (expert, demo mode, accept-dotted-year-dates, F-01)
+- added: 2026-12-11
+- closed: change 2026-12-11-accept-one-digit-date-parts
+- commits: 8c4898403afc0bfabff22fbc1261c6de8923b7e2
+- date: 2026-12-11
 
 ### B-206 Time a resumed agent run by its working stretches, not from its first call to its last
 - kind: tooling
