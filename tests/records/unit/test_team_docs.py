@@ -16,6 +16,7 @@ from pathlib import Path
 import pytest
 
 from support.lessons_checks import FIELDS_MESSAGE, last_retro_number, lessons_problems
+from support.samples import broken
 from support.team_files import (
     AGENTS,
     ROOT,
@@ -172,7 +173,7 @@ def test_nested_hook_keys_are_not_top_level_keys() -> None:
     ],
 )
 def test_a_bad_agent_frontmatter_is_reported(change: tuple[str, str], expected: str) -> None:
-    problems = agent_problems("x", GOOD_AGENT.replace(*change))
+    problems = agent_problems("x", broken(GOOD_AGENT, *change))
     assert any(expected in p for p in problems), problems
 
 
@@ -532,8 +533,7 @@ BAD_ESTIMATES = [
 def test_each_estimates_rule_has_a_sample_that_breaks_it(
     change: tuple[str, str], expected: str
 ) -> None:
-    assert change[0] in GOOD_ESTIMATES
-    problems = estimates_problems(GOOD_ESTIMATES.replace(*change, 1), SAMPLE_ARCHIVED)
+    problems = estimates_problems(broken(GOOD_ESTIMATES, *change), SAMPLE_ARCHIVED)
     assert any(expected in p for p in problems), problems
 
 
@@ -549,7 +549,7 @@ def test_a_date_that_is_not_a_date_gives_exactly_one_problem(
 ) -> None:
     # Boundary guard (D8): each `_is_date(day)` guard in `_row_problems` keeps the other
     # two row rules quiet. Mutation: drop either guard and an extra problem appears.
-    problems = estimates_problems(GOOD_ESTIMATES.replace(*change, 1), SAMPLE_ARCHIVED)
+    problems = estimates_problems(broken(GOOD_ESTIMATES, *change), SAMPLE_ARCHIVED)
     assert problems == [f"{name}: Archived must be a date"]
 
 
@@ -976,8 +976,7 @@ SINCE = "- since: 2026-11-27, R-02\n- evidence: more"
 def test_each_lessons_rule_has_a_sample_that_breaks_it(
     lessons_root: Path, change: tuple[str, str], expected: str
 ) -> None:
-    assert change[0] in GOOD_LESSONS
-    text = GOOD_LESSONS.replace(*change)
+    text = broken(GOOD_LESSONS, *change)
     problems = lessons_problems(text, 2, lessons_root, instructions=INSTRUCTIONS)
     assert any(expected in p for p in problems), problems
 

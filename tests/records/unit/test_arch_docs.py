@@ -17,6 +17,7 @@ import pytest
 
 from support.adr_checks import FIELD, Adr, check_references, parse_adr
 from support.commit_hashes import CommitExists, commits_problem, git_commit_exists
+from support.samples import broken
 
 ROOT = Path(__file__).resolve().parents[3]
 DOCS = ROOT / "docs" / "architecture"
@@ -526,8 +527,7 @@ def test_well_formed_quality_scenarios_have_no_problems() -> None:
 def test_each_quality_scenario_rule_has_a_sample_that_breaks_it(
     change: tuple[str, str], expected: str
 ) -> None:
-    assert change[0] in GOOD_QS
-    problems = check_quality_scenarios(GOOD_QS.replace(*change, 1))
+    problems = check_quality_scenarios(broken(GOOD_QS, *change))
     assert any(expected in p for p in problems), problems
 
 
@@ -596,8 +596,7 @@ def test_an_empty_register_and_a_well_formed_one_have_no_problems() -> None:
 def test_each_register_rule_has_a_sample_that_breaks_it(
     change: tuple[str, str], expected: str
 ) -> None:
-    assert change[0] in GOOD_REGISTER
-    problems = check_register(GOOD_REGISTER.replace(*change, 1), RISK_LINKS)
+    problems = check_register(broken(GOOD_REGISTER, *change), RISK_LINKS)
     assert any(expected in p for p in problems), problems
 
 

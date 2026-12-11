@@ -12,6 +12,8 @@ from pathlib import Path
 
 import pytest
 
+from support.samples import broken
+
 ROOT = Path(__file__).resolve().parents[3]
 ACCEPTED = ROOT / "openspec" / "spec-review-accepted.md"
 REPORTS = ROOT / "docs" / "reviews" / "spec-review"
@@ -211,17 +213,12 @@ def root(tmp_path: Path) -> Path:
     return tmp_path
 
 
-def broken(old: str, new: str) -> str:
-    assert old in GOOD_LIST
-    return GOOD_LIST.replace(old, new, 1)
-
-
 def test_a_good_list_has_no_problems(root: Path) -> None:
     assert accepted_problems(GOOD_LIST + "\n" + SECOND_ENTRY, root) == []
 
 
 def test_a_whole_spec_entry_may_quote_any_text_of_the_spec(root: Path) -> None:
-    text = broken("requirement: Add a note", "requirement: whole spec").replace(
+    text = broken(GOOD_LIST, "requirement: Add a note", "requirement: whole spec").replace(
         "SHALL store a note", "keep a pinned note first"
     )
     assert accepted_problems(text, root) == []
@@ -241,7 +238,7 @@ def test_text_without_entries_has_no_problems(root: Path) -> None:
     ],
 )
 def test_a_malformed_entry_heading_is_found(root: Path, heading: str) -> None:
-    problems = accepted_problems(broken("### A-01 Storage wording", heading), root)
+    problems = accepted_problems(broken(GOOD_LIST, "### A-01 Storage wording", heading), root)
     assert problems == [f"{heading}: the heading must be '### A-nn <title>'"]
 
 
@@ -255,7 +252,7 @@ def test_a_malformed_entry_heading_is_found(root: Path, heading: str) -> None:
     ],
 )
 def test_a_wrong_entry_number_is_found(root: Path, old: str, new: str, name: str) -> None:
-    problems = accepted_problems(broken(old, new), root)
+    problems = accepted_problems(broken(GOOD_LIST, old, new), root)
     assert problems == [f"{name}: entries are numbered A-01, A-02 ... in order, found {name}"]
 
 
@@ -281,7 +278,7 @@ def test_a_spec_value_that_is_not_an_existing_spec_file_is_found(root: Path, val
     other = root / "other" / "spec.md"
     other.parent.mkdir()
     other.write_text(SPEC, encoding="utf-8")
-    problems = accepted_problems(broken("`openspec/specs/demo/spec.md`", value), root)
+    problems = accepted_problems(broken(GOOD_LIST, "`openspec/specs/demo/spec.md`", value), root)
     assert problems == [SPEC_PROBLEM]
 
 
@@ -326,7 +323,7 @@ def test_a_spec_value_that_is_not_an_existing_spec_file_is_found(root: Path, val
     ],
 )
 def test_a_broken_entry_is_found(root: Path, old: str, new: str, problem: str) -> None:
-    assert accepted_problems(broken(old, new), root) == [problem]
+    assert accepted_problems(broken(GOOD_LIST, old, new), root) == [problem]
 
 
 @pytest.mark.parametrize(
@@ -337,7 +334,7 @@ def test_a_broken_entry_is_found(root: Path, old: str, new: str, problem: str) -
     ],
 )
 def test_a_list_without_the_entries_heading_is_found(root: Path, old: str, new: str) -> None:
-    problems = accepted_problems(broken(old, new), root)
+    problems = accepted_problems(broken(GOOD_LIST, old, new), root)
     assert problems == ["the heading '## Entries' is required"]
 
 
@@ -404,8 +401,7 @@ HEADINGS_PROBLEM = f"{GOOD_NAME}: headings '## Report' then '## Decisions' are r
 
 
 def changed(old: str, new: str) -> str:
-    assert old in GOOD_REPORT
-    return GOOD_REPORT.replace(old, new, 1)
+    return broken(GOOD_REPORT, old, new)
 
 
 def test_a_good_report_has_no_problems() -> None:

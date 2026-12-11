@@ -10,6 +10,8 @@ from pathlib import Path
 
 import pytest
 
+from support.samples import broken
+
 ROOT = Path(__file__).resolve().parents[3]
 ITEM = re.compile(r"B-\d+")
 WAVE_HEADING = re.compile(r"^## Wave \d+: ")
@@ -147,17 +149,11 @@ CLOSED = {"B-01", "B-02"}
 
 
 def swap(old: str, new: str) -> str:
-    assert old in GOOD_PLAN
-    return GOOD_PLAN.replace(old, new, 1)
+    return broken(GOOD_PLAN, old, new)
 
 
 def test_a_good_plan_has_no_problems() -> None:
     assert plan_problems(GOOD_PLAN, OPEN, CLOSED) == []
-
-
-def test_next_is_also_a_status_that_counts() -> None:
-    plan = swap("in progress (2026-11-27)", "next")
-    assert plan_problems(plan, OPEN, CLOSED) == []
 
 
 def test_an_open_item_missing_from_the_plan_is_found() -> None:
@@ -203,16 +199,39 @@ def test_only_the_first_item_of_a_bullet_counts_and_done_rows_do_not() -> None:
     assert plan_problems(GOOD_PLAN, {"B-02"}, set()) == ["B-02 is open but not in the plan"]
 
 
-def test_a_second_item_named_on_a_bullets_first_line_is_not_counted() -> None:
-    # Covers `ITEM.findall(line)[:1]` in `_plan_ids`. Mutation: drop the `[:1]`.
-    plan = swap("- B-08 (a thing)", "- B-08 (a thing, see B-03)")
-    assert plan_problems(plan, OPEN, CLOSED) == []
-
-
-def test_the_done_table_at_the_end_is_not_part_of_the_plan() -> None:
-    plan = swap(
-        "| old-change | 2026-11-27 | abc1234 | B-01, B-02 |", "| old-change | x | y | B-05 |"
-    )
+@pytest.mark.parametrize(
+    "plan",
+    [
+        pytest.param(
+            swap("in progress (2026-11-27)", "next"), id="next is also a status that counts"
+        ),
+        pytest.param(
+            # Covers `ITEM.findall(line)[:1]` in `_plan_ids`. Mutation: drop the `[:1]`.
+            swap("- B-08 (a thing)", "- B-08 (a thing, see B-03)"),
+            id="a second item named on a bullet's first line is not counted",
+        ),
+        pytest.param(
+            swap(
+                "| old-change | 2026-11-27 | abc1234 | B-01, B-02 |",
+                "| old-change | x | y | B-05 |",
+            ),
+            id="the done table at the end is not part of the plan",
+        ),
+        pytest.param(
+            swap("planned | small", "next-ish | small"),
+            id="a status that only starts like next does not count",
+        ),
+        pytest.param(
+            swap("## Done\n", "## Done\n\n| 9 | x | B-99 | next | y |\n"),
+            id="rows outside the wave tables are not the plan",
+        ),
+        pytest.param(
+            swap(f"| {DASH} | {DASH} | {DASH} | {DASH} |", "| huge | maybe | 9-1 | soon |"),
+            id="a done row may hold anything in the estimate cells",
+        ),
+    ],
+)
+def test_an_edit_that_breaks_no_rule_has_no_problems(plan: str) -> None:
     assert plan_problems(plan, OPEN, CLOSED) == []
 
 
@@ -221,11 +240,25 @@ def test_a_closed_item_in_a_planned_row_is_found() -> None:
     assert plan_problems(plan, OPEN, CLOSED) == ["B-01 is closed but still in the plan"]
 
 
-@pytest.mark.parametrize("status", ["planned", "done (2026-11-27, abc1234)"])
-def test_no_next_change_is_found(status: str) -> None:
-    plan = swap("in progress (2026-11-27)", status)
-    found = plan_problems(plan, OPEN if status == "planned" else OPEN - {"B-03", "B-04"}, CLOSED)
-    assert found[-1] == "0 changes are next or in progress; exactly one must be"
+@pytest.mark.parametrize(
+    ("plan", "open_ids"),
+    [
+        pytest.param(swap("in progress (2026-11-27)", "planned"), OPEN, id="the row is planned"),
+        pytest.param(
+            # A done row's estimate cells hold dashes, which only a done row may.
+            swap(
+                "in progress (2026-11-27) | medium | team | 12-22 | 25-50",
+                f"done (2026-11-27, abc1234) | {DASH} | {DASH} | {DASH} | {DASH}",
+            ),
+            OPEN - {"B-03", "B-04"},
+            id="the row is done, with dashes for its estimate",
+        ),
+    ],
+)
+def test_no_next_change_is_found(plan: str, open_ids: set[str]) -> None:
+    assert plan_problems(plan, open_ids, CLOSED) == [
+        "0 changes are next or in progress; exactly one must be"
+    ]
 
 
 def test_two_next_changes_are_found() -> None:
@@ -233,16 +266,6 @@ def test_two_next_changes_are_found() -> None:
     assert plan_problems(plan, OPEN, CLOSED) == [
         "2 changes are next or in progress; exactly one must be"
     ]
-
-
-def test_a_status_that_only_starts_like_next_does_not_count() -> None:
-    plan = swap("planned | small", "next-ish | small")
-    assert plan_problems(plan, OPEN, CLOSED) == []
-
-
-def test_rows_outside_the_wave_tables_are_not_the_plan() -> None:
-    plan = swap("## Done\n", "## Done\n\n| 9 | x | B-99 | next | y |\n")
-    assert plan_problems(plan, OPEN, CLOSED) == []
 
 
 @pytest.mark.parametrize(
@@ -267,11 +290,6 @@ def test_a_row_not_done_needs_a_size_a_cost_and_a_time(old: str, new: str) -> No
 def test_a_row_not_done_needs_a_kind_of_team_or_other(kind: str) -> None:
     plan = swap("| small | other |", f"| small | {kind} |")
     assert plan_problems(plan, OPEN, CLOSED) == ["later-change: kind missing or not team or other"]
-
-
-def test_a_done_row_may_hold_anything_in_the_estimate_cells() -> None:
-    plan = swap(f"| {DASH} | {DASH} | {DASH} | {DASH} |", "| huge | maybe | 9-1 | soon |")
-    assert plan_problems(plan, OPEN, CLOSED) == []
 
 
 def test_a_wave_table_with_another_header_is_found_once_per_table() -> None:
