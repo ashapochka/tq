@@ -1348,7 +1348,7 @@ aff502acfc7ec4f30,2026-12-10,add-code-metrics,test-engineer,claude-sonnet-5-5,lo
 d70b453a-819e-4e94-90cf-2e653fe5d3bc,2026-12-10,session,lead,claude-opus-5-5,high,3,6,0,68645,99557,672,0,0.582535
 fe243713-2e59-40b8-b47e-5a4e6306b8c9,2026-12-10,session,lead,claude-opus-5-5,high,91,192,0,205201,14074417,56897,0,5.595199
 42bc8fe0-485c-48f9-a5a8-bf6d00f223a5,2026-12-11,session,lead,claude-opus-5-5,high,146,346,0,303896,27960707,92429,0,9.873273
-916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,session,lead,claude-opus-5-5,high,114,264,0,271435,19698894,69710,0,7.506515
+916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,session,lead,claude-opus-5-5,high,118,272,0,280521,20814674,75718,0,7.922551
 a0135a0f235399407,2026-12-11,explain-numeric-date-refusal,drafter,claude-sonnet-5-5,medium,8,20,45105,0,213775,8582,0,0.220000
 a092ff74c3564d0f5,2026-12-11,explain-numeric-date-refusal,test-engineer,claude-sonnet-5-5,low,9,20,36719,0,238713,5042,0,0.166129
 a1347151b39844c33,2026-12-11,fix-notebook-kernel-flake,test-engineer,claude-sonnet-5-5,low,5,10,24615,0,87975,1748,0,0.087835

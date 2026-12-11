@@ -280,8 +280,8 @@ The system SHALL ignore letter case, extra whitespace and the filler word `at` i
 - **WHEN** the user runs `tq add review --due fri@5pm`
 - **THEN** the task is created with a due time of Friday at 17:00
 
-### Requirement: Reject ambiguous numeric dates
-The system SHALL reject a numeric date that does not start with a four-digit year (such as `3/4`, `25/11`, `03.04.2026` or `11-25`), since it does not guess the order of its day and month, with exit status 1, and SHALL NOT change the task database. The error SHALL suggest an unambiguous form.
+### Requirement: Refuse numeric dates that do not start with a four-digit year
+The system SHALL refuse a numeric date that does not start with a four-digit year (such as `25/11` or `26-11-25`), without guessing its order, change nothing, exit with status 1 and print to standard error the single line `tq: '<date>' is refused: a numeric date must start with a four-digit year. Write YYYY-MM-DD or a month name, for example <example> or jan 31.`, not the accepted forms' list; `<date>` is the date as typed, without a time, and `<example>` the next 31 January after today.
 
 #### Scenario: Slash date with unknown order
 - **WHEN** the user runs `tq add review --due 3/4 10:00`
@@ -299,9 +299,23 @@ The system SHALL reject a numeric date that does not start with a four-digit yea
 - **AND** the command prints an error suggesting `YYYY-MM-DD` or a month name and exits with status 1
 
 #### Scenario: Day above twelve in a numeric date refused
+- **GIVEN** the local date is Tuesday 24 November 2026
 - **WHEN** the user runs `tq add review --due 25/11 10:00`
 - **THEN** no task is created
-- **AND** the command prints an error that starts `tq: '25/11' could be day-month or month-day.` and exits with status 1
+- **AND** standard error is the line `tq: '25/11' is refused: a numeric date must start with a four-digit year. Write YYYY-MM-DD or a month name, for example 2027-01-31 or jan 31.`
+- **AND** the command exits with status 1
+
+#### Scenario: Two-digit year first refused
+- **WHEN** the user runs `tq add review --due 26-11-25`
+- **THEN** no task is created
+- **AND** the command prints an error that starts `tq: '26-11-25' is refused: a numeric date must start with a four-digit year.` and exits with status 1
+
+#### Scenario: Refusal example moves to the next year on 31 January
+- **GIVEN** the local date is Sunday 31 January 2027
+- **WHEN** the user runs `tq add review --due 3/4`
+- **THEN** no task is created
+- **AND** standard error is the line `tq: '3/4' is refused: a numeric date must start with a four-digit year. Write YYYY-MM-DD or a month name, for example 2028-01-31 or jan 31.`
+- **AND** the command exits with status 1
 
 ### Requirement: A time skipped by a daylight-saving change moves forward
 The system SHALL read a local time that does not exist, because the clocks move forward over it that night, as the time the same distance after the change, and SHALL show that time in the confirmation.
@@ -380,12 +394,17 @@ The system SHALL read a local time that happens twice, because the clocks move b
 - **THEN** the due column of the task reads `Sun 31 Oct 2027 00:30`
 
 ### Requirement: A due expression in no accepted form is refused
-The system SHALL reject a due expression that matches none of the accepted forms, with an error that lists the accepted forms and exit status 1, and SHALL NOT change the task database.
+The system SHALL reject a due expression that matches none of the accepted forms, with an error that lists the accepted forms and exit status 1, and SHALL NOT change the task database. A year-first date written with dots, such as `2027.01.31`, is in no accepted form.
 
 #### Scenario: Free-text due time
 - **WHEN** the user runs `tq add write report --due blah blah`
 - **THEN** no task is created
 - **AND** the command prints an error listing the accepted forms and exits with status 1
+
+#### Scenario: Year-first date with dots is in no accepted form
+- **WHEN** the user runs `tq add review --due 2027.01.31`
+- **THEN** no task is created
+- **AND** the command prints an error that starts `tq: Unrecognized due time '2027.01.31'.` and exits with status 1
 
 ### Requirement: An unknown time zone is reported
 When the `TZ` environment variable names neither a time zone the system knows nor a rule with an offset (such as `EST5EDT` or `UTC-3`), the system SHALL print the warning line `tq: warning: TZ is '<value>', which is not a known time zone; times are read and shown in UTC.` on standard error before anything else, and SHALL go on with the command, reading and showing times in UTC, with the exit status the command has without the warning.

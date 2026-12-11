@@ -3547,6 +3547,7 @@ toolu_01XZNXzXF8dmvKb6ko815jvr,6dc32c8d-39e7-419d-a545-591b4792cea9,2026-12-10,s
 toolu_01XsxTMU7mSNXtupNG6qcLGt,9aaf3c1e-876e-4c83-a8ce-d3de947e7a27,2026-12-10,clarify-spec-wording,targeted tests,2026-12-10T18:05:41.367Z,0.5,foreground
 toolu_01YDorNvjGqepn5ae1TwQh5r,56b4a94e-36d4-4c44-8cba-72e3b9f78612,2026-12-10,add-code-metrics,targeted tests,2026-12-10T16:37:57.504Z,1.4,foreground
 toolu_01YUsNRHR3Vxqkzr3oyiAuC2,6dc32c8d-39e7-419d-a545-591b4792cea9,2026-12-10,kpis-missing-change-hint,cost report,2026-12-10T13:52:38.993Z,0.5,foreground
+toolu_011oVkgbApLeXcuB8bUtR9P2,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,cost report,2026-12-11T09:21:36.404Z,,foreground
 toolu_011xxXNbj8SqM5z5FomveXWK,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,review diff,2026-12-11T08:51:34.333Z,0.4,foreground
 toolu_011zhvmEzhjRuYdwjMBTyuMT,42bc8fe0-485c-48f9-a5a8-bf6d00f223a5,2026-12-11,tidy-due-tests,gates,2026-12-11T08:18:54.584Z,64.3,foreground
 toolu_012yaNzcCaHyDv2rTTHLP9JS,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,gates,2026-12-11T09:06:45.285Z,30.3,foreground
@@ -3580,6 +3581,7 @@ toolu_01L6Syz5Yn3LxbuYVY9SQost,42bc8fe0-485c-48f9-a5a8-bf6d00f223a5,2026-12-11,m
 toolu_01MWJknvWEjibJ1YeiyE7Wnn,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,targeted tests,2026-12-11T09:14:29.392Z,2.0,foreground
 toolu_01MZg61vdt6rM5CcWDCwsDmL,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,openspec,2026-12-11T09:03:56.108Z,1.1,foreground
 toolu_01NNzmwuaEprV1WHZCUrVfVo,42bc8fe0-485c-48f9-a5a8-bf6d00f223a5,2026-12-11,tidy-records-tests,targeted tests,2026-12-11T08:10:31.902Z,3.5,foreground
+toolu_01Qa5fFyx8twUJJEqEYbrRvJ,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,commit,2026-12-11T09:21:28.906Z,0.3,foreground
 toolu_01QfB2FPY3c2XiWKRddms8kY,42bc8fe0-485c-48f9-a5a8-bf6d00f223a5,2026-12-11,fix-notebook-kernel-flake,targeted tests,2026-12-11T08:38:45.339Z,0.4,foreground
 toolu_01RMNSbjv1dhvtarJ6737rou,42bc8fe0-485c-48f9-a5a8-bf6d00f223a5,2026-12-11,tidy-due-tests,targeted tests,2026-12-11T08:21:40.762Z,0.4,foreground
 toolu_01RPByYvSqBjUYvEjTrUAWc6,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,openspec,2026-12-11T08:54:53.245Z,0.7,foreground
@@ -3588,4 +3590,4 @@ toolu_01WdbBMSe69d23aG2Ls6Ahwi,42bc8fe0-485c-48f9-a5a8-bf6d00f223a5,2026-12-11,m
 toolu_01WxKzUGfnmvLHWGnvazbyni,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,gates,2026-12-11T08:58:54.230Z,31.0,foreground
 toolu_01XEa6MCjPDmzmdStmRktEsG,42bc8fe0-485c-48f9-a5a8-bf6d00f223a5,2026-12-11,fix-notebook-kernel-flake,cost report,2026-12-11T08:39:26.561Z,0.6,foreground
 toolu_01YTY593dwtRJ6yiPYwfoNYP,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,qa pass,2026-12-11T09:01:20.180Z,64.5,foreground
-toolu_01YUzM1ZQrXwQBATZYHwzzj6,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,cost report,2026-12-11T09:20:21.324Z,,foreground
+toolu_01YUzM1ZQrXwQBATZYHwzzj6,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,cost report,2026-12-11T09:20:21.324Z,21.2,foreground

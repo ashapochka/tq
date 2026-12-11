@@ -25,30 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-197 Let the user set a numeric date order, so `25/11` is read rather than refused
-- kind: feature
-- trigger: the user reports hitting the numeric-date refusal repeatedly, or asks for day-first (or month-first) date entry
-- estimate: medium, $8-16, 30-60 min; a setting for the order (day-first or month-first), its place among tq's settings (an ADR-22 question), the due-expressions requirement "Refuse numeric dates without a four-digit year first" changed to read such dates when the setting is given, the resolved date shown back as `add` and `when` already do, and its specs, tests and README; widened by half (little to count)
-- origin: subject-matter-expert, spec mode, explain-numeric-date-refusal (2026-12-11), F-02
-- why: tq refuses day-first and month-first numeric dates for every user, so a user who always types `25/11` pays for it on every add; Taskwarrior reads typed dates by a date-format setting and dateparser has a date-order setting, while refusing stays the right default (no guessing). Weigh with it the demo check's F-03 (explain-numeric-date-refusal, 2026-12-11): when a refused date has one possible reading (`25/11`, where 25 is no month), show that reading as the suggested rewrite (`nov 25`) instead of the fixed example; it is no guess, but it would bring back a message per case
-- added: 2026-12-11
-
-### B-198 Accept a year-first date written with dots, `2027.01.31`
-- kind: feature
-- trigger: a user or a QA pass meets the general refusal after typing a year-first date with dots, or B-197 is groomed (both touch the numeric date rules), whichever comes first
-- estimate: small, $3-7, 15-30 min; `YYYY.MM.DD` read as `YYYY-MM-DD` beside the `-` and `/` forms, the due-expressions requirement "Additional numeric date and separator forms" and "A due expression in no accepted form is refused" (its `2027.01.31` sentence and scenario) changed, with their Gherkin, unit tests, QA scenarios and README line
-- origin: subject-matter-expert, demo mode, explain-numeric-date-refusal (2026-12-11), F-02 (and F-01, the surprise it answers)
-- why: the refusal of `03.04.2026` now says a numeric date must start with a four-digit year; a user who follows it with dots, as many European users write dates, gets the general list of accepted forms instead, which does not say the separator was the problem; a date that starts with a four-digit year reads one way only, so accepting dots brings back no guessing (`2027/01/31` is already accepted)
-- added: 2026-12-11
-
-### B-196 Say why a numeric date like `25/11` is refused, without calling it ambiguous
-- kind: spec
-- trigger: the change explain-numeric-date-refusal (wave 19 of the grooming plan of 2026-12-10), or the next change that touches due-expressions' refusals or their messages, whichever comes first
-- estimate: small, $3-7, 15-30 min; a new error text in due-expressions' "Reject ambiguous numeric dates" (and its name), its four scenarios and their Gherkin, the message at `src/tq/domain/due/dates.py`, the QA scenarios QA-024 and QA-240, and the README line; one message for every case, stating the rule (the expert's consult at the grooming of 2026-12-10), with an example no refused input can be read as, for example `tq: '25/11': a numeric date needs its year first. Write YYYY-MM-DD or a month name, for example 2027-01-31 or jan 31.` (today's `2026-04-03 or apr 3` reads as one guess at `3/4`); the UX reviewer sets the final wording
-- origin: code review of clarify-spec-wording (2026-12-10), F-05
-- why: tq refuses every numeric date that does not start with a four-digit year, but its error says the date "could be day-month or month-day", which is untrue for `25/11` (25 is no month); the README now says such dates are refused even where only one order makes sense
-- added: 2026-12-10
-
 ### B-194 Give the ID form's unknown-ID scenario the requirement that states it
 - kind: spec
 - trigger: the change place-show-and-watch-scenarios (wave 19 of the grooming plan of 2026-12-10), or the next change that modifies task-show's "Show tasks by ID" or "An unknown ID in the task ID form is named without leading zeros" for another reason, whichever comes first
@@ -193,7 +169,34 @@ items: which change each one goes to, in what order, and which are parked.
 - why: ruff's C901 (cap 8) counts no comprehensions, boolean operators, ternaries or asserts and folds nested functions into their parent, so a function under the cap can have a radon complexity of 27 (`scripts/team/team_lib/lead_measures.py`, `measure_session`); the code metrics' trend shows whether the gap matters
 - added: 2026-12-10
 
+### B-197 Let the user set a numeric date order, so `25/11` is read rather than refused
+- kind: feature
+- trigger: the user reports hitting the numeric-date refusal repeatedly, or asks for day-first (or month-first) date entry
+- estimate: medium, $8-16, 30-60 min; a setting for the order (day-first or month-first), its place among tq's settings (an ADR-22 question), the due-expressions requirement "Refuse numeric dates without a four-digit year first" changed to read such dates when the setting is given, the resolved date shown back as `add` and `when` already do, and its specs, tests and README; widened by half (little to count)
+- origin: subject-matter-expert, spec mode, explain-numeric-date-refusal (2026-12-11), F-02
+- why: tq refuses day-first and month-first numeric dates for every user, so a user who always types `25/11` pays for it on every add; Taskwarrior reads typed dates by a date-format setting and dateparser has a date-order setting, while refusing stays the right default (no guessing). Weigh with it the demo check's F-03 (explain-numeric-date-refusal, 2026-12-11): when a refused date has one possible reading (`25/11`, where 25 is no month), show that reading as the suggested rewrite (`nov 25`) instead of the fixed example; it is no guess, but it would bring back a message per case
+- added: 2026-12-11
+
+### B-198 Accept a year-first date written with dots, `2027.01.31`
+- kind: feature
+- trigger: a user or a QA pass meets the general refusal after typing a year-first date with dots, or B-197 is groomed (both touch the numeric date rules), whichever comes first
+- estimate: small, $3-7, 15-30 min; `YYYY.MM.DD` read as `YYYY-MM-DD` beside the `-` and `/` forms, the due-expressions requirement "Additional numeric date and separator forms" and "A due expression in no accepted form is refused" (its `2027.01.31` sentence and scenario) changed, with their Gherkin, unit tests, QA scenarios and README line
+- origin: subject-matter-expert, demo mode, explain-numeric-date-refusal (2026-12-11), F-02 (and F-01, the surprise it answers)
+- why: the refusal of `03.04.2026` now says a numeric date must start with a four-digit year; a user who follows it with dots, as many European users write dates, gets the general list of accepted forms instead, which does not say the separator was the problem; a date that starts with a four-digit year reads one way only, so accepting dots brings back no guessing (`2027/01/31` is already accepted)
+- added: 2026-12-11
+
 ## Done
+
+### B-196 Say why a numeric date like `25/11` is refused, without calling it ambiguous
+- kind: spec
+- trigger: the change explain-numeric-date-refusal (wave 19 of the grooming plan of 2026-12-10), or the next change that touches due-expressions' refusals or their messages, whichever comes first
+- estimate: small, $3-7, 15-30 min; a new error text in due-expressions' "Reject ambiguous numeric dates" (and its name), its four scenarios and their Gherkin, the message at `src/tq/domain/due/dates.py`, the QA scenarios QA-024 and QA-240, and the README line; one message for every case, stating the rule (the expert's consult at the grooming of 2026-12-10), with an example no refused input can be read as, for example `tq: '25/11': a numeric date needs its year first. Write YYYY-MM-DD or a month name, for example 2027-01-31 or jan 31.` (today's `2026-04-03 or apr 3` reads as one guess at `3/4`); the UX reviewer sets the final wording
+- origin: code review of clarify-spec-wording (2026-12-10), F-05
+- why: tq refuses every numeric date that does not start with a four-digit year, but its error says the date "could be day-month or month-day", which is untrue for `25/11` (25 is no month); the README now says such dates are refused even where only one order makes sense
+- added: 2026-12-10
+- closed: change 2026-12-11-explain-numeric-date-refusal
+- commits: 53facc5b7b89c7a560e3d5282fd34807f7c953b8
+- date: 2026-12-11
 
 ### B-189 Make the notebook-runner kernel tests survive a parallel full gate
 - kind: tooling

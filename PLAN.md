@@ -1,13 +1,13 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-10, at the grooming after clarify-spec-wording.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-11, at the CLOSE of explain-numeric-date-refusal.
 
 ## At a glance
 
-- **In progress:** explain-numeric-date-refusal; then place-show-and-watch-scenarios, add-root-cause-method, offload-light-lane-verify, raise-python-floor (a run chosen on 2026-12-11).
-- **Next:** place-show-and-watch-scenarios (wave 19), after the run's first change.
-- **To do:** 6 changes, $38-79 and 115-225 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** place-show-and-watch-scenarios; then add-root-cause-method, offload-light-lane-verify, raise-python-floor (a run chosen on 2026-12-11).
+- **Next:** add-root-cause-method (wave 19).
+- **To do:** 5 changes, $35-72 and 100-195 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 12 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191), each until its own condition (see Parked). **Not yet placed:** 2 items (B-197, B-198).
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
@@ -45,8 +45,8 @@ The order was approved at the grooming of 2026-12-09, after retro R-11: the orde
 |---|---|---|---|---|---|---|---|---|
 | 69 | regroup-spec-requirements | B-170, B-132, B-192 | done (2026-12-10, dce8aef) | small | other | 5-11 | 15-30 | Each moved requirement gets one home |
 | 82 | clarify-spec-wording | B-193 | done (2026-12-10, 04ef225) | small | other | 5-12 | 20-40 | Six spec wordings a test could read two ways get one meaning, checked against tq's behavior |
-| 83 | explain-numeric-date-refusal | B-196 | in progress (2026-12-11) | medium | other | 7-13 | 20-40 | The error for a numeric date without its year first states tq's rule, true for `25/11` too, with an example no refused input can be read as |
-| 84 | place-show-and-watch-scenarios | B-194, B-195 | planned | small | other | 4-10 | 20-40 | The ID form's unknown-ID scenario sits under the requirement that states it, and a running `tq watch` whose reader goes away has a scenario |
+| 83 | explain-numeric-date-refusal | B-196 | done (2026-12-11, 53facc5) | medium | other | 7-13 | 20-40 | The error for a numeric date without its year first states tq's rule, true for `25/11` too, with an example no refused input can be read as |
+| 84 | place-show-and-watch-scenarios | B-194, B-195 | in progress (2026-12-11) | small | other | 4-10 | 20-40 | The ID form's unknown-ID scenario sits under the requirement that states it, and a running `tq watch` whose reader goes away has a scenario |
 | 70 | add-root-cause-method | B-167 | planned | small | team | 5-10 | 5-10 | `tdd-red-green` gets a short method for finding a defect's cause; `exploratory-testing` shrinks repros by halves |
 | 71 | offload-light-lane-verify | B-178 | planned | small | team | 4-8 | 10-20 | The light lane runs the reviewer's mutations on the sonnet runner and sends its fix rounds to the maker, off the Lead |
 | 72 | review-test-parametrization | B-165 | done (2026-12-09, 2722b05) | medium | other | 9-21 | 20-30 | A review of the tests for data-driven parametrization, with a proposal and one pilot file rewritten |
@@ -98,17 +98,6 @@ The order was approved at the grooming of 2026-12-09: large harness work last, a
 
 Older entries are in the git history of this file.
 
-- 2026-12-10, guard-accepts-picked-run done in the light lane (4ef6017); red-accepts-passing-only is next. B-189's trigger fired at its first full gate (the notebook kernel tests' flake again): it waits unplaced for the next grooming.
-- 2026-12-10, a run chosen: red-accepts-passing-only, show-qa-fail-diff, fix-watch-e2e-timeout, kpis-missing-change-hint. red-accepts-passing-only done in the light lane (053abfb); B-190 (no gate runs on the Python floor) waits unplaced for the next grooming.
-- 2026-12-10, show-qa-fail-diff done in the light lane (4eadbe4); fix-watch-e2e-timeout starts.
-- 2026-12-10, fix-watch-e2e-timeout done in the light lane (20745dd); kpis-missing-change-hint starts.
-- 2026-12-10, kpis-missing-change-hint done in the light lane (51db9e2), the run's last; wave 17 is done and its rows moved to the Done table; add-code-metrics is next. B-189 seen again (a kernel start that hung 300 s).
-- 2026-12-10, add-code-metrics done (f7a6652); wave 18 is done and its rows moved to the Done table; regroup-spec-requirements is next.
-- 2026-12-10, the whole-spec review (`docs/reviews/spec-review/2026-12-10-all.md`): F-03, F-04 and F-09 join regroup-spec-requirements as B-192 (its estimate revised to $5-11, 15-30 min); the other six become clarify-spec-wording (B-193), placed right after it. The user's choice.
-- 2026-12-10, a run chosen: regroup-spec-requirements, then clarify-spec-wording. The spec review of regroup-spec-requirements defers F-03 (B-194) and F-06 (B-195); they wait unplaced, so 4 items wait and a grooming falls due after the run.
-- 2026-12-10, regroup-spec-requirements done (dce8aef); clarify-spec-wording is next, the run's second change. B-189 seen again (a coverage miss in a full gate).
-- 2026-12-10, clarify-spec-wording done (04ef225), the chosen run's last change; B-196 (the `25/11` error message, from its code review) waits unplaced; a grooming is due.
-- 2026-12-10, grooming after the chosen run: B-196 (product) placed first in wave 19, B-194 and B-195 together after it; B-189 and B-190 added to wave 20's light lane. The user chose to raise the Python floor to 3.13 (B-190) rather than add a gate step on 3.11.
 - 2026-12-11, a run chosen: tidy-team-times-tests, merge-equal-steps, tidy-records-tests, tidy-due-tests, fix-notebook-kernel-flake (wave 20's light lane). Its interview: no spending cap; push each change as it closes; B-189's fallback, when no single cause shows, is to serialize the kernel tests. explain-numeric-date-refusal goes back to `planned` until the run ends.
 - 2026-12-11, tidy-team-times-tests done in the light lane (9a6efba); merge-equal-steps starts.
 - 2026-12-11, merge-equal-steps done in the light lane (fba7e49); tidy-records-tests starts.
@@ -116,6 +105,7 @@ Older entries are in the git history of this file.
 - 2026-12-11, tidy-due-tests done in the light lane (415208b); fix-notebook-kernel-flake starts, the run's last.
 - 2026-12-11, fix-notebook-kernel-flake done in the light lane (ecc8882), the chosen run's last change; explain-numeric-date-refusal is next. No ritual is due (6 archives since the last retro, 2 since the last whole-spec review, nothing unplaced).
 - 2026-12-11, a run chosen: explain-numeric-date-refusal, place-show-and-watch-scenarios, add-root-cause-method, offload-light-lane-verify, raise-python-floor. Its interview: no spending cap; push each change as it closes; B-196's example is the next 31 January, computed; B-195's scenario states today's behavior. explain-numeric-date-refusal starts. Its expert's spec check proposes B-197 (a numeric date order setting) and its demo check B-198 (year-first dates with dots): both wait unplaced.
+- 2026-12-11, explain-numeric-date-refusal done (53facc5), the run's first change; place-show-and-watch-scenarios starts. B-197 and B-198 wait unplaced (2 items; a grooming falls due at 3).
 
 ## Done
 
