@@ -65,14 +65,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the Lead's share in other changes has never met its 40% target; at R-11 the light-lane fixes spent most of the Lead's cost in VERIFY (write-qa-log-heading 104 calls, $4.61 of its $5.85 session; settle-guard-prompt-words 78 calls, $3.79; split-lead-share-kpi 55 calls, $3.03), and the ledger shows no mutation-runner run for them: the light lane skips VERIFY's phase file, so the Lead ran the reviewer's mutations and the fix rounds in its own context
 - added: 2026-12-09
 
-### B-180 Tidy the team-times tests
-- kind: tooling
-- trigger: the change tidy-team-times-tests (wave 20 of the grooming plan of 2026-12-09)
-- estimate: small, $4-8, 15-25 min; about 165 lines fewer
-- origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-2)
-- why: CR-C-F01 (move 25 `kind_of` rows to `test_kinds.py`, drop 43), CR-C-F02 and F03 helpers
-- added: 2026-12-09
-
 ### B-181 Merge Gherkin step functions that have equal bodies
 - kind: tooling
 - trigger: the change merge-equal-steps (wave 20 of the grooming plan of 2026-12-09)
@@ -218,6 +210,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-10
 
 ## Done
+
+### B-180 Tidy the team-times tests
+- kind: tooling
+- trigger: the change tidy-team-times-tests (wave 20 of the grooming plan of 2026-12-09)
+- estimate: small, $4-8, 15-25 min; about 165 lines fewer
+- origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-2)
+- why: CR-C-F01 (move 25 `kind_of` rows to `test_kinds.py`, drop 43), CR-C-F02 and F03 helpers
+- added: 2026-12-09
+- closed: dropped: done in the light lane as tidy-team-times-tests, not through an OpenSpec change; its fix is the commit below (the `kind_of` rows moved to `test_kinds.py` or dropped with their mutations, the team-times setup shared, a separator row added)
+- commits: 9a6efba4bdde29a84612972f2f173cd42a229780
+- date: 2026-12-11
 
 ### B-193 Clarify six spec wordings of the 2026-12-10 spec review
 - kind: spec

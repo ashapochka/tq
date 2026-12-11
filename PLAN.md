@@ -5,9 +5,9 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## At a glance
 
-- **In progress:** none (the chosen run of 2026-12-10 is done: regroup-spec-requirements and clarify-spec-wording).
-- **Next:** explain-numeric-date-refusal (wave 19).
-- **To do:** 11 changes, $52-109 and 175-340 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** merge-equal-steps; then tidy-records-tests, tidy-due-tests, fix-notebook-kernel-flake (a run chosen on 2026-12-11; tidy-team-times-tests done).
+- **Next:** explain-numeric-date-refusal (wave 19), after the run.
+- **To do:** 10 changes, $48-101 and 160-315 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 12 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191), each until its own condition (see Parked). **Not yet placed:** none.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
@@ -43,7 +43,7 @@ The order was approved at the grooming of 2026-12-09, after retro R-11: the orde
 |---|---|---|---|---|---|---|---|---|
 | 69 | regroup-spec-requirements | B-170, B-132, B-192 | done (2026-12-10, dce8aef) | small | other | 5-11 | 15-30 | Each moved requirement gets one home |
 | 82 | clarify-spec-wording | B-193 | done (2026-12-10, 04ef225) | small | other | 5-12 | 20-40 | Six spec wordings a test could read two ways get one meaning, checked against tq's behavior |
-| 83 | explain-numeric-date-refusal | B-196 | next | small | other | 3-7 | 15-30 | The error for a numeric date without its year first states tq's rule, true for `25/11` too, with an example no refused input can be read as |
+| 83 | explain-numeric-date-refusal | B-196 | planned | small | other | 3-7 | 15-30 | The error for a numeric date without its year first states tq's rule, true for `25/11` too, with an example no refused input can be read as |
 | 84 | place-show-and-watch-scenarios | B-194, B-195 | planned | small | other | 4-10 | 20-40 | The ID form's unknown-ID scenario sits under the requirement that states it, and a running `tq watch` whose reader goes away has a scenario |
 | 70 | add-root-cause-method | B-167 | planned | small | team | 5-10 | 5-10 | `tdd-red-green` gets a short method for finding a defect's cause; `exploratory-testing` shrinks repros by halves |
 | 71 | offload-light-lane-verify | B-178 | planned | small | team | 4-8 | 10-20 | The light lane runs the reviewer's mutations on the sonnet runner and sends its fix rounds to the maker, off the Lead |
@@ -55,8 +55,8 @@ The order was approved at the grooming of 2026-12-09, after review-test-parametr
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 75 | tidy-team-times-tests | B-180 | planned | small | other | 4-8 | 15-25 | The team-times tests drop the command-kind rows that `test_kinds.py` already holds and share their setup |
-| 76 | merge-equal-steps | B-181 | planned | small | other | 3-6 | 10-20 | Gherkin step functions with equal bodies share one function; every step text stays |
+| 75 | tidy-team-times-tests | B-180 | done (2026-12-11, 9a6efba) | small | other | 4-8 | 15-25 | The team-times tests drop the command-kind rows that `test_kinds.py` already holds and share their setup |
+| 76 | merge-equal-steps | B-181 | in progress (2026-12-11) | small | other | 3-6 | 10-20 | Gherkin step functions with equal bodies share one function; every step text stays |
 | 77 | tidy-records-tests | B-182 | planned | small | other | 3-6 | 10-20 | The records tests share one `broken()` helper that fails a row whose edit changed nothing |
 | 78 | tidy-due-tests | B-183 | planned | small | other | 2-5 | 10-20 | The due-date tests merge near-copies into their tables |
 | 85 | fix-notebook-kernel-flake | B-189 | planned | small | other | 2-5 | 15-30 | The notebook runner's kernel tests survive a parallel full gate |
@@ -106,6 +106,8 @@ Older entries are in the git history of this file.
 - 2026-12-10, regroup-spec-requirements done (dce8aef); clarify-spec-wording is next, the run's second change. B-189 seen again (a coverage miss in a full gate).
 - 2026-12-10, clarify-spec-wording done (04ef225), the chosen run's last change; B-196 (the `25/11` error message, from its code review) waits unplaced; a grooming is due.
 - 2026-12-10, grooming after the chosen run: B-196 (product) placed first in wave 19, B-194 and B-195 together after it; B-189 and B-190 added to wave 20's light lane. The user chose to raise the Python floor to 3.13 (B-190) rather than add a gate step on 3.11.
+- 2026-12-11, a run chosen: tidy-team-times-tests, merge-equal-steps, tidy-records-tests, tidy-due-tests, fix-notebook-kernel-flake (wave 20's light lane). Its interview: no spending cap; push each change as it closes; B-189's fallback, when no single cause shows, is to serialize the kernel tests. explain-numeric-date-refusal goes back to `planned` until the run ends.
+- 2026-12-11, tidy-team-times-tests done in the light lane (9a6efba); merge-equal-steps starts.
 
 ## Done
 
