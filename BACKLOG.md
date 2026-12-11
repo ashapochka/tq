@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-178 Take the light lane's VERIFY work off the Lead
-- kind: tooling
-- trigger: the change offload-light-lane-verify (wave 19 of the grooming plan of 2026-12-09)
-- estimate: small, $4-8, 10-20 min; the light lane's code review mutations run on VERIFY's sonnet worktree runner (offload-verify-checks, B-161) and its fix rounds go to the lane's maker in one run, written into the light-lane rule of the process skill with a prompt audit; comparables offload-verify-checks and add-root-cause-method
-- origin: retro R-11, 2026-12-09
-- why: the Lead's share in other changes has never met its 40% target; at R-11 the light-lane fixes spent most of the Lead's cost in VERIFY (write-qa-log-heading 104 calls, $4.61 of its $5.85 session; settle-guard-prompt-words 78 calls, $3.79; split-lead-share-kpi 55 calls, $3.03), and the ledger shows no mutation-runner run for them: the light lane skips VERIFY's phase file, so the Lead ran the reviewer's mutations and the fix rounds in its own context
-- added: 2026-12-09
-
 ### B-190 Check the scripts on the Python floor the project names
 - kind: tooling
 - trigger: the change raise-python-floor (wave 20 of the grooming plan of 2026-12-10), or the next fix whose code behaves differently on Python 3.11 and the gate's Python, whichever comes first
@@ -162,6 +154,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-11
 
 ## Done
+
+### B-178 Take the light lane's VERIFY work off the Lead
+- kind: tooling
+- trigger: the change offload-light-lane-verify (wave 19 of the grooming plan of 2026-12-09)
+- estimate: small, $4-8, 10-20 min; the light lane's code review mutations run on VERIFY's sonnet worktree runner (offload-verify-checks, B-161) and its fix rounds go to the lane's maker in one run, written into the light-lane rule of the process skill with a prompt audit; comparables offload-verify-checks and add-root-cause-method
+- origin: retro R-11, 2026-12-09
+- why: the Lead's share in other changes has never met its 40% target; at R-11 the light-lane fixes spent most of the Lead's cost in VERIFY (write-qa-log-heading 104 calls, $4.61 of its $5.85 session; settle-guard-prompt-words 78 calls, $3.79; split-lead-share-kpi 55 calls, $3.03), and the ledger shows no mutation-runner run for them: the light lane skips VERIFY's phase file, so the Lead ran the reviewer's mutations and the fix rounds in its own context
+- added: 2026-12-09
+- closed: change 2026-12-11-offload-light-lane-verify
+- commits: 094d7a9d9ec7833aa318e7ab71d8226ec00b6519
+- date: 2026-12-11
 
 ### B-167 tdd-red-green: a short method for finding a defect's cause when it is not plain
 - kind: tooling

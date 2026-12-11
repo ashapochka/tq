@@ -1298,14 +1298,18 @@ a6677d9aad76dad1b,2026-12-11,add-root-cause-method,general-purpose,2026-12-11T09
 a673e929abd2060fe,2026-12-11,explain-numeric-date-refusal,software-engineer,2026-12-11T09:15:07.435Z,2026-12-11T09:16:00.380Z,0.88
 a6b52a88e4550b7f8,2026-12-11,place-show-and-watch-scenarios,test-engineer,2026-12-11T09:45:33.233Z,2026-12-11T09:45:54.262Z,0.35
 a6c7727a9bdcef4c0,2026-12-11,explain-numeric-date-refusal,code-reviewer,2026-12-11T09:07:48.574Z,2026-12-11T09:08:35.574Z,0.78
+a70a022e7982120da,2026-12-11,offload-light-lane-verify,code-reviewer,2026-12-11T10:14:01.757Z,2026-12-11T10:15:27.052Z,1.42
 a7333b4bc49a6b0ec,2026-12-11,place-show-and-watch-scenarios,test-engineer,2026-12-11T09:42:34.039Z,2026-12-11T09:43:14.977Z,0.68
 a74f43c469e2125d2,2026-12-11,tidy-team-times-tests,test-engineer,2026-12-11T07:43:15.744Z,2026-12-11T07:46:12.867Z,2.95
+a758de926a55f1f8c,2026-12-11,add-root-cause-method,drafter,2026-12-11T10:09:48.331Z,2026-12-11T10:10:29.613Z,0.69
+a783f030164c07c89,2026-12-11,offload-light-lane-verify,prompt-auditor,2026-12-11T10:14:01.742Z,2026-12-11T10:15:47.024Z,1.75
 a798c345b9d687b4a,2026-12-11,merge-equal-steps,test-engineer,2026-12-11T07:58:28.875Z,2026-12-11T07:58:42.527Z,0.23
 a7ab7e4a4bbe2058e,2026-12-11,tidy-due-tests,code-reviewer,2026-12-11T08:14:54.294Z,2026-12-11T08:17:58.483Z,3.07
 a7cd6f4c02d1a09f5,2026-12-11,add-root-cause-method,general-purpose,2026-12-11T10:02:16.384Z,2026-12-11T10:02:27.141Z,0.18
 a7fb48cc77cb48fb9,2026-12-11,add-root-cause-method,general-purpose,2026-12-11T09:55:17.272Z,2026-12-11T09:55:27.215Z,0.17
 a809caa41ae96d6dc,2026-12-11,fix-notebook-kernel-flake,general-purpose,2026-12-11T08:38:04.533Z,2026-12-11T08:38:35.118Z,0.51
 a8391c680693d3b28,2026-12-11,add-root-cause-method,general-purpose,2026-12-11T10:02:16.397Z,2026-12-11T10:02:30.826Z,0.24
+a83f60a3e3a654c06,2026-12-11,offload-light-lane-verify,code-reviewer,2026-12-11T10:18:07.721Z,2026-12-11T10:19:00.351Z,0.88
 a933ddcd1c0b8b521,2026-12-11,explain-numeric-date-refusal,spec-reviewer,2026-12-11T08:53:36.935Z,2026-12-11T08:54:29.291Z,0.87
 a946e579839922695,2026-12-11,tidy-due-tests,test-engineer,2026-12-11T08:11:00.905Z,2026-12-11T08:12:45.756Z,1.75
 a9a17a73bdbf23241,2026-12-11,place-show-and-watch-scenarios,test-engineer,2026-12-11T09:30:17.766Z,2026-12-11T09:31:45.483Z,1.46
@@ -1320,6 +1324,7 @@ aad42982cf6129bce,2026-12-11,add-root-cause-method,general-purpose,2026-12-11T09
 aae6b44e65576539a,2026-12-11,fix-notebook-kernel-flake,general-purpose,2026-12-11T08:11:21.180Z,2026-12-11T08:19:10.490Z,7.82
 ab2d89e7756c1918a,2026-12-11,place-show-and-watch-scenarios,code-reviewer,2026-12-11T09:43:46.845Z,2026-12-11T09:44:35.089Z,0.80
 ab38c49ce41dfc0ed,2026-12-11,explain-numeric-date-refusal,general-purpose,2026-12-11T09:07:48.550Z,2026-12-11T09:08:10.997Z,0.37
+abb154b9adad15c55,2026-12-11,offload-light-lane-verify,qa-engineer,2026-12-11T10:14:09.024Z,2026-12-11T10:14:49.546Z,0.68
 abf719b350739b00d,2026-12-11,place-show-and-watch-scenarios,qa-engineer,2026-12-11T09:36:11.360Z,2026-12-11T09:39:35.288Z,3.40
 ac00e1a2621b22b33,2026-12-11,tidy-team-times-tests,general-purpose,2026-12-11T07:51:40.254Z,2026-12-11T07:52:14.355Z,0.57
 ac3e4bb719918ad4f,2026-12-11,tidy-due-tests,general-purpose,2026-12-11T08:14:54.311Z,2026-12-11T08:17:37.838Z,2.73
@@ -1336,5 +1341,7 @@ ae1fe21aad08ce146,2026-12-11,tidy-team-times-tests,general-purpose,2026-12-11T07
 ae42d8e675841bedd,2026-12-11,add-root-cause-method,general-purpose,2026-12-11T09:54:50.161Z,2026-12-11T09:54:59.562Z,0.16
 ae7d8abd236ad0788,2026-12-11,explain-numeric-date-refusal,subject-matter-expert,2026-12-11T09:07:48.600Z,2026-12-11T09:08:46.638Z,0.97
 af6138698ff0c42f9,2026-12-11,explain-numeric-date-refusal,drafter,2026-12-11T09:22:19.665Z,2026-12-11T09:23:22.595Z,1.05
+af70d8057d0048e51,2026-12-11,offload-light-lane-verify,prompt-auditor,2026-12-11T10:18:07.706Z,2026-12-11T10:19:01.367Z,0.89
+af9d492808ae0fbda,2026-12-11,offload-light-lane-verify,drafter,2026-12-11T10:11:19.697Z,2026-12-11T10:11:52.270Z,0.54
 afd6fc016f5b4d5a0,2026-12-11,place-show-and-watch-scenarios,general-purpose,2026-12-11T09:43:46.858Z,2026-12-11T09:44:29.118Z,0.70
 afd7601a9f12023fb,2026-12-11,tidy-team-times-tests,code-reviewer,2026-12-11T07:47:32.671Z,2026-12-11T07:49:46.195Z,2.23

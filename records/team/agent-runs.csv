@@ -1348,7 +1348,7 @@ aff502acfc7ec4f30,2026-12-10,add-code-metrics,test-engineer,claude-sonnet-5-5,lo
 d70b453a-819e-4e94-90cf-2e653fe5d3bc,2026-12-10,session,lead,claude-opus-5-5,high,3,6,0,68645,99557,672,0,0.582535
 fe243713-2e59-40b8-b47e-5a4e6306b8c9,2026-12-10,session,lead,claude-opus-5-5,high,91,192,0,205201,14074417,56897,0,5.595199
 42bc8fe0-485c-48f9-a5a8-bf6d00f223a5,2026-12-11,session,lead,claude-opus-5-5,high,146,346,0,303896,27960707,92429,0,9.873273
-916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,session,lead,claude-opus-5-5,high,252,582,0,584777,52852469,168456,0,18.620158
+916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,session,lead,claude-opus-5-5,high,288,670,0,640302,63028266,191714,0,21.565029
 a0135a0f235399407,2026-12-11,explain-numeric-date-refusal,drafter,claude-sonnet-5-5,medium,8,20,45105,0,213775,8582,0,0.220000
 a0455b3df88804e92,2026-12-11,place-show-and-watch-scenarios,spec-reviewer,claude-opus-5-5,medium,5,10,34453,0,104951,7041,0,0.334115
 a092ff74c3564d0f5,2026-12-11,explain-numeric-date-refusal,test-engineer,claude-sonnet-5-5,low,9,20,36719,0,238713,5042,0,0.166129
@@ -1378,14 +1378,18 @@ a6677d9aad76dad1b,2026-12-11,add-root-cause-method,general-purpose,claude-sonnet
 a673e929abd2060fe,2026-12-11,explain-numeric-date-refusal,software-engineer,claude-sonnet-5-5,medium,7,14,20997,0,135465,1133,0,0.077397
 a6b52a88e4550b7f8,2026-12-11,place-show-and-watch-scenarios,test-engineer,claude-sonnet-5-5,low,6,12,19355,0,115935,1672,0,0.076725
 a6c7727a9bdcef4c0,2026-12-11,explain-numeric-date-refusal,code-reviewer,claude-opus-5-5,high,7,18,40163,0,174048,4691,0,0.329517
+a70a022e7982120da,2026-12-11,offload-light-lane-verify,code-reviewer,claude-opus-5-5,high,9,18,35600,0,213970,8579,0,0.392446
 a7333b4bc49a6b0ec,2026-12-11,place-show-and-watch-scenarios,test-engineer,claude-sonnet-5-5,low,9,20,30772,0,201255,3463,0,0.131725
 a74f43c469e2125d2,2026-12-11,tidy-team-times-tests,test-engineer,claude-sonnet-5-5,low,18,36,56871,0,792917,15059,0,0.372131
+a758de926a55f1f8c,2026-12-11,add-root-cause-method,drafter,claude-sonnet-5-5,medium,6,12,36172,0,127093,4983,0,0.152993
+a783f030164c07c89,2026-12-11,offload-light-lane-verify,prompt-auditor,claude-opus-5-5,high,10,20,44657,0,317588,10922,0,0.505323
 a798c345b9d687b4a,2026-12-11,merge-equal-steps,test-engineer,claude-sonnet-5-5,low,4,10,16875,0,63306,1209,0,0.060628
 a7ab7e4a4bbe2058e,2026-12-11,tidy-due-tests,code-reviewer,claude-opus-5-5,high,12,26,65589,0,522571,19032,0,0.813203
 a7cd6f4c02d1a09f5,2026-12-11,add-root-cause-method,general-purpose,claude-sonnet-5-5,medium,3,6,34932,0,59544,1011,0,0.103406
 a7fb48cc77cb48fb9,2026-12-11,add-root-cause-method,general-purpose,claude-sonnet-5-5,medium,2,4,20048,0,38919,1037,0,0.064390
 a809caa41ae96d6dc,2026-12-11,fix-notebook-kernel-flake,general-purpose,claude-sonnet-5-5,medium,7,14,22977,0,208954,2667,0,0.105036
 a8391c680693d3b28,2026-12-11,add-root-cause-method,general-purpose,claude-sonnet-5-5,medium,2,4,34146,0,25628,1075,0,0.098686
+a83f60a3e3a654c06,2026-12-11,offload-light-lane-verify,code-reviewer,claude-opus-5-5,high,4,8,26921,0,73407,5385,0,0.257018
 a933ddcd1c0b8b521,2026-12-11,explain-numeric-date-refusal,spec-reviewer,claude-opus-5-5,medium,4,8,29667,0,65683,5271,0,0.266924
 a946e579839922695,2026-12-11,tidy-due-tests,test-engineer,claude-sonnet-5-5,low,13,30,49755,0,522645,11721,0,0.293922
 a9a17a73bdbf23241,2026-12-11,place-show-and-watch-scenarios,test-engineer,claude-sonnet-5-5,low,16,36,45924,0,570031,7731,0,0.249195
@@ -1400,6 +1404,7 @@ aad42982cf6129bce,2026-12-11,add-root-cause-method,general-purpose,claude-sonnet
 aae6b44e65576539a,2026-12-11,fix-notebook-kernel-flake,general-purpose,claude-sonnet-5-5,medium,21,42,49963,0,964876,13172,0,0.353199
 ab2d89e7756c1918a,2026-12-11,place-show-and-watch-scenarios,code-reviewer,claude-opus-5-5,high,6,14,34931,0,135244,4730,0,0.296360
 ab38c49ce41dfc0ed,2026-12-11,explain-numeric-date-refusal,general-purpose,claude-sonnet-5-5,medium,4,8,35501,0,93229,1958,0,0.117671
+abb154b9adad15c55,2026-12-11,offload-light-lane-verify,qa-engineer,claude-haiku-5-5,high,7,14,87658,0,353162,8418,0,0.018699
 abf719b350739b00d,2026-12-11,place-show-and-watch-scenarios,qa-engineer,claude-haiku-5-5,high,43,86,115213,0,3568782,35562,0,0.162478
 ac00e1a2621b22b33,2026-12-11,tidy-team-times-tests,general-purpose,claude-sonnet-5-5,medium,6,12,24497,0,173896,3879,0,0.117446
 ac3e4bb719918ad4f,2026-12-11,tidy-due-tests,general-purpose,claude-sonnet-5-5,medium,19,40,37203,0,756976,9445,0,0.263235
@@ -1416,5 +1421,7 @@ ae1fe21aad08ce146,2026-12-11,tidy-team-times-tests,general-purpose,claude-sonnet
 ae42d8e675841bedd,2026-12-11,add-root-cause-method,general-purpose,claude-sonnet-5-5,medium,2,4,20013,0,38909,844,0,0.062371
 ae7d8abd236ad0788,2026-12-11,explain-numeric-date-refusal,subject-matter-expert,claude-opus-5-5,medium,7,16,27675,0,124218,5117,0,0.265623
 af6138698ff0c42f9,2026-12-11,explain-numeric-date-refusal,drafter,claude-sonnet-5-5,medium,8,16,57058,0,308716,9370,0,0.267249
+af70d8057d0048e51,2026-12-11,offload-light-lane-verify,prompt-auditor,claude-opus-5-5,high,5,12,28990,0,99906,5375,0,0.272479
+af9d492808ae0fbda,2026-12-11,offload-light-lane-verify,drafter,claude-sonnet-5-5,medium,7,14,24463,0,140627,4485,0,0.120098
 afd6fc016f5b4d5a0,2026-12-11,place-show-and-watch-scenarios,general-purpose,claude-sonnet-5-5,medium,4,8,36097,0,94600,2689,0,0.126609
 afd7601a9f12023fb,2026-12-11,tidy-team-times-tests,code-reviewer,claude-opus-5-5,high,7,16,59241,0,264346,14250,0,0.634138

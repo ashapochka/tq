@@ -1,13 +1,13 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-11, at the CLOSE of add-root-cause-method.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-11, at the CLOSE of offload-light-lane-verify.
 
 ## At a glance
 
-- **In progress:** offload-light-lane-verify; then raise-python-floor (a run chosen on 2026-12-11).
-- **Next:** raise-python-floor (wave 20).
-- **To do:** 3 changes, $26-52 and 75-145 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** raise-python-floor (the last of a run chosen on 2026-12-11).
+- **Next:** add-security-architect (wave 21).
+- **To do:** 2 changes, $22-44 and 65-125 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 12 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191), each until its own condition (see Parked). **Not yet placed:** 2 items (B-197, B-198).
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
@@ -37,20 +37,6 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - The plan stays readable at a glance (L-48): the summary above, and only the latest
   changes to the plan below.
 
-## Wave 19: spec moves, the debugging method, the light lane's checks and the test review
-
-The order was approved at the grooming of 2026-12-09, after retro R-11: the order approved on 2026-12-08 is kept; B-178 follows the other skill edit. The grooming of 2026-12-10 put the product change B-196 first, then the two spec gaps B-194 and B-195.
-
-| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
-|---|---|---|---|---|---|---|---|---|
-| 69 | regroup-spec-requirements | B-170, B-132, B-192 | done (2026-12-10, dce8aef) | small | other | 5-11 | 15-30 | Each moved requirement gets one home |
-| 82 | clarify-spec-wording | B-193 | done (2026-12-10, 04ef225) | small | other | 5-12 | 20-40 | Six spec wordings a test could read two ways get one meaning, checked against tq's behavior |
-| 83 | explain-numeric-date-refusal | B-196 | done (2026-12-11, 53facc5) | medium | other | 7-13 | 20-40 | The error for a numeric date without its year first states tq's rule, true for `25/11` too, with an example no refused input can be read as |
-| 84 | place-show-and-watch-scenarios | B-194, B-195 | done (2026-12-11, b142683) | small | other | 4-10 | 20-40 | The ID form's unknown-ID scenario sits under the requirement that states it, and a running `tq watch` whose reader goes away has a scenario |
-| 70 | add-root-cause-method | B-167 | done (2026-12-11, 510b4ab) | small | team | 5-10 | 15-30 | `tdd-red-green` gets a short method for finding a defect's cause; `exploratory-testing` shrinks repros by halves |
-| 71 | offload-light-lane-verify | B-178 | in progress (2026-12-11) | small | team | 4-8 | 10-20 | The light lane runs the reviewer's mutations on the sonnet runner and sends its fix rounds to the maker, off the Lead |
-| 72 | review-test-parametrization | B-165 | done (2026-12-09, 2722b05) | medium | other | 9-21 | 20-30 | A review of the tests for data-driven parametrization, with a proposal and one pilot file rewritten |
-
 ## Wave 20: test tidying
 
 The order was approved at the grooming of 2026-12-09, after review-test-parametrization: the user chose the light lane for these test-only changes; each dropped row has its proving mutation in docs/reviews/test-suite/2026-12-09-cuts.md. A light-lane wave: a small tooling fix with no product behavior and no spec skips PROPOSE, G1 and QA. The grooming of 2026-12-10 added B-189 and B-190 to the light lane.
@@ -62,7 +48,7 @@ The order was approved at the grooming of 2026-12-09, after review-test-parametr
 | 77 | tidy-records-tests | B-182 | done (2026-12-11, 08fc09e) | small | other | 3-6 | 10-20 | The records tests share one `broken()` helper that fails a row whose edit changed nothing |
 | 78 | tidy-due-tests | B-183 | done (2026-12-11, 415208b) | small | other | 2-5 | 10-20 | The due-date tests merge near-copies into their tables |
 | 85 | fix-notebook-kernel-flake | B-189 | done (2026-12-11, ecc8882) | small | other | 2-5 | 15-30 | The notebook runner's kernel tests survive a parallel full gate |
-| 86 | raise-python-floor | B-190 | planned | small | other | 2-4 | 10-15 | The Python floor rises to 3.13, the gate's Python: `requires-python` and mypy's target, with an ADR-22 note |
+| 86 | raise-python-floor | B-190 | in progress (2026-12-11) | small | other | 2-4 | 10-15 | The Python floor rises to 3.13, the gate's Python: `requires-python` and mypy's target, with an ADR-22 note |
 
 ## Wave 21: the security architect
 
@@ -108,6 +94,7 @@ Older entries are in the git history of this file.
 - 2026-12-11, explain-numeric-date-refusal done (53facc5), the run's first change; place-show-and-watch-scenarios starts. B-197 and B-198 wait unplaced (2 items; a grooming falls due at 3).
 - 2026-12-11, place-show-and-watch-scenarios done (b142683), the run's second change; add-root-cause-method starts. No backlog item added; B-197 and B-198 still wait unplaced (2 items).
 - 2026-12-11, add-root-cause-method done (510b4ab), the run's third change; offload-light-lane-verify starts. No backlog item added; B-197 and B-198 still wait unplaced (2 items).
+- 2026-12-11, offload-light-lane-verify done (094d7a9), the run's fourth change; wave 19 is done and moves to Done; raise-python-floor starts (the run's last, light lane). No backlog item added; B-197 and B-198 still wait unplaced (2 items).
 
 ## Done
 
@@ -192,3 +179,10 @@ Older entries are in the git history of this file.
 | fix-watch-e2e-timeout | 2026-12-10 | 20745dd | B-176 |
 | kpis-missing-change-hint | 2026-12-10 | 51db9e2 | B-187 |
 | add-code-metrics | 2026-12-10 | f7a6652 | B-186 |
+| review-test-parametrization | 2026-12-09 | 2722b05 | B-165 |
+| regroup-spec-requirements | 2026-12-10 | dce8aef | B-170, B-132, B-192 |
+| clarify-spec-wording | 2026-12-10 | 04ef225 | B-193 |
+| explain-numeric-date-refusal | 2026-12-11 | 53facc5 | B-196 |
+| place-show-and-watch-scenarios | 2026-12-11 | b142683 | B-194, B-195 |
+| add-root-cause-method | 2026-12-11 | 510b4ab | B-167 |
+| offload-light-lane-verify | 2026-12-11 | 094d7a9 | B-178 |
