@@ -28,7 +28,7 @@ from pathlib import Path
 from guard_draft import DRAFT_MODES, DRAFT_REASONS, draft_allows
 from guard_makers import MAKER_MODES, REASONS, maker_allows
 from guard_search import SEARCH_REASON, is_read_only_search
-from guard_shell import SHELL_OPERATORS, is_read_only_git
+from guard_shell import SHELL_OPERATORS, is_read_only_git, without_rtk
 
 UNKNOWN_MODE_REASON = (
     "The guard has no mode by this name, so it asks; check the mode the hook's command names."
@@ -94,7 +94,9 @@ def _fail_safe(mode: str) -> Decision:
 
 
 def _check_qa_bash(command: object) -> Decision:
-    """Allow the QA runner (no ``--tq``, explore files under qa/), read-only git, or one search."""
+    """Allow the QA runner (no ``--tq``, explore files under qa/), read-only git, or one search,
+    also with one ``rtk`` or ``rtk bypass`` at its start or right after ``uv run``."""
+    command = without_rtk(command)
     if is_read_only_search(command):
         return Decision("allow", "a read-only search")
     if not isinstance(command, str) or SHELL_OPERATORS & set(command):

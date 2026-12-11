@@ -98,6 +98,61 @@ def test_the_qa_agent_may_run_one_read_only_search() -> None:
     assert decide("qa-bash", bash("grep -rn 'x|y' qa"), PROJECT).kind == "allow"
 
 
+@pytest.mark.parametrize(
+    "command",
+    [
+        "rtk uv run python scripts/qa_run.py --check-log",
+        "rtk bypass git status",
+        "rtk grep -rn x qa",
+    ],
+)
+def test_the_qa_agent_may_run_a_command_with_an_rtk_prefix(command: str) -> None:
+    assert decide("qa-bash", bash(command), PROJECT).kind == "allow", command
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "rtk recall foo",
+        "rtk proxy uv run pytest",
+        "rtk",
+        "rtk bypass",
+        "rtk rtk git status",
+        "rtk bypass rtk git status",
+        "echo rtk git status",
+        "RTK git status",
+        "rtk uv run python scripts/qa_run.py --tq x",
+        "rtk git status | tail -5",
+        "rtk grep -rn x qa --pre=rm",
+        "rtk grep x tests --hostname-bin=sh",
+        "git rtk status",
+        "rtkgit status",
+    ],
+)
+def test_the_qa_agent_is_denied_a_wrong_rtk_prefix(command: str) -> None:
+    assert decide("qa-bash", bash(command), PROJECT).kind == "deny", command
+
+
+def test_the_qa_agent_may_run_rtk_after_uv_run() -> None:
+    command = "uv run rtk python scripts/qa_run.py --check-log"
+    assert decide("qa-bash", bash(command), PROJECT).kind == "allow"
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "uv run rtk",
+        "uv run rtk recall foo",
+        "uv run rtk rtk python scripts/qa_run.py --check-log",
+        "uv run rtk python scripts/qa_run.py --check-log | tail -5",
+        "rtk uv run rtk python scripts/qa_run.py --check-log",
+        "uv run rtk python scripts/qa_run.py --tq x",
+    ],
+)
+def test_the_qa_agent_is_denied_a_wrong_rtk_after_uv_run(command: str) -> None:
+    assert decide("qa-bash", bash(command), PROJECT).kind == "deny", command
+
+
 def test_the_qa_agent_deny_reason_ends_with_the_search_text() -> None:
     reason = decide("qa-bash", bash("grep a | head"), PROJECT).reason
     assert reason.endswith(f"; or {SEARCH_REASON}.")

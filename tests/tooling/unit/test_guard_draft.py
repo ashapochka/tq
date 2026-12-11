@@ -184,6 +184,12 @@ def test_draft_allows_denies_another_mode() -> None:
         "openspec validate --all --strict --json",
         "openspec validate --changes --specs --archived --report --type change",
         "openspec validate --concurrency 2 --no-interactive",
+        "rtk git status --short",
+        "rtk bypass git status --short",
+        "rtk grep -rn 'a|b' openspec",
+        "rtk bypass openspec list --specs --json",
+        f"rtk {AGENT_COSTS} report",
+        f"rtk bypass {AGENT_COSTS} bias",
     ],
 )
 def test_the_drafter_may_run_these_commands(command: str) -> None:
@@ -225,9 +231,44 @@ def test_the_drafter_may_run_these_commands(command: str) -> None:
         "grep a | head",
         "git log 'unclosed",
         "",
+        "rtk recall foo",
+        "rtk proxy git status",
+        "rtk",
+        "rtk bypass",
+        "rtk rtk git status",
+        "rtk bypass rtk git status",
+        "echo rtk git status",
+        "RTK git status",
+        "rtk git status | tail -5",
+        "rtk bypass git commit -m x",
+        "rtk sed -i s/a/b/ PLAN.md",
+        "rtk grep -rn x qa --pre=rm",
+        "rtk grep x tests --hostname-bin=sh",
+        "git rtk status",
+        "rtkgit status",
     ],
 )
 def test_the_drafter_may_not_run_these_commands(command: str) -> None:
+    assert not draft_command_allowed(command), command
+
+
+def test_the_drafter_may_run_rtk_after_uv_run() -> None:
+    command = "uv run rtk python scripts/team/agent_costs.py report"
+    assert draft_command_allowed(command), command
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "uv run rtk",
+        "uv run rtk recall foo",
+        "uv run rtk rtk python scripts/team/agent_costs.py report",
+        "uv run rtk pytest tests | tail -5",
+        "rtk uv run rtk python scripts/team/agent_costs.py report",
+        "uv run rtk pytest",
+    ],
+)
+def test_the_drafter_may_not_run_rtk_after_uv_run(command: str) -> None:
     assert not draft_command_allowed(command), command
 
 

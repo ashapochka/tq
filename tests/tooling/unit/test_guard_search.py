@@ -25,6 +25,7 @@ def test_the_search_commands_and_reason_are_the_designed_text() -> None:
         "tail -n 5 x",
         "tail --lines=5 x",
         "wc -l x",
+        "grep -x foo tests",
     ],
 )
 def test_a_read_only_search_is_allowed(command: str) -> None:
@@ -66,6 +67,15 @@ def test_a_read_only_search_is_allowed(command: str) -> None:
         "find . -fprint0 f",
         "find . -fprintf f x",
         "find . -fls f",
+        # 3b: options that run a program (ripgrep, fd)
+        "grep -rn x qa --pre=rm",
+        "grep --pre sh x tests",
+        "grep x tests --hostname-bin=sh",
+        "grep x --pre-glob=a tests",
+        "find tests -x rm",
+        "find tests -X rm",
+        "find tests --exec rm",
+        "find tests --exec-batch rm",
         # 4: tail that waits
         "tail -f x",
         "tail -F x",

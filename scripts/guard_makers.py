@@ -6,11 +6,11 @@ Six modes, routed here by ``claude_guard.decide``, two for each maker:
   (under ``tests/``), the software engineer (under ``src/tq/``) and the devops engineer
   (under ``scripts/`` except the guard scripts, plus ``pyproject.toml`` and ``uv.lock``).
 * ``test-bash``, ``code-bash``, ``ops-bash``: each maker's Bash. Only the gates, each with an
-  allow-list of reading options (selection, verbosity, reporting to the terminal), the gate
-  command plain or with ``--changed`` (ADR-36), read-only ``git``, and moves, deletes and
-  ruff's fixes and formatting on paths inside the maker's own lane (``path_in_lane``), without
-  shell operators; or one read-only search (``guard_search``, L-41). The devops engineer also
-  has its own commands (``guard_ops``). Any other option is denied, whatever its spelling.
+  allow-list of reading options, the gate command plain or with ``--changed`` (ADR-36),
+  read-only ``git``, and moves, deletes and ruff's fixes and formatting on paths inside the
+  maker's own lane (``path_in_lane``), without shell operators; or one read-only search
+  (``guard_search``, L-41); the devops engineer's own commands (``guard_ops``). Any other
+  option is denied. One ``rtk`` at the start or after ``uv run`` is dropped first (B-199).
 
 Roots are written here, not read from the map, whose keys grant no path (ADR-17, ADR-37).
 Hooks catch accidents, but pytest runs the makers' code: the lane fingerprint is the check.
@@ -24,7 +24,7 @@ from pathlib import Path
 from guard_moves import move_allowed, path_in_lane, shadows_a_module
 from guard_ops import OPS_COMMANDS, ops_command_allowed
 from guard_search import SEARCH_REASON, is_read_only_search
-from guard_shell import SHELL_OPERATORS, is_read_only_git
+from guard_shell import SHELL_OPERATORS, is_read_only_git, without_rtk
 
 MAKER_MODES = ("test-write", "code-write", "ops-write", "test-bash", "code-bash", "ops-bash")
 TEST_ROOTS = ("tests",)
@@ -122,7 +122,7 @@ def maker_allows(mode: str, tool_input: dict[str, object], project: Path) -> boo
     roots, protected, files = LANES[lane]
     if kind == "write":
         return _inside(tool_input.get("file_path"), project, roots, protected, files)
-    command = tool_input.get("command")
+    command = without_rtk(tool_input.get("command"))
     if is_read_only_search(command):
         return True  # reading crosses no lane (L-41)
     return _command_allowed(command, project, roots, protected, lane == "ops")

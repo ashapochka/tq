@@ -204,6 +204,95 @@ def test_every_maker_may_list_files_and_collect_tests(mode: str, command: str) -
     assert kind(mode, bash(command)) == "allow", command
 
 
+# --- the rtk prefix a hook may put before a command ------------------------------
+
+RTK_PREFIXES = ["rtk ", "rtk bypass "]
+RTK_ALLOWED = [
+    "uv run pytest tests/unit/test_x.py -q",
+    "uv run ruff check --no-cache",
+    "uv run python scripts/run_gates.py --changed",
+    "git status --short",
+    "grep -rn x tests",
+]
+
+
+@pytest.mark.parametrize("command", RTK_ALLOWED)
+@pytest.mark.parametrize("prefix", RTK_PREFIXES)
+@pytest.mark.parametrize("mode", BASH_MODES)
+def test_a_maker_command_with_an_rtk_prefix_is_judged_without_it(
+    mode: str, prefix: str, command: str
+) -> None:
+    assert kind(mode, bash(prefix + command)) == "allow", prefix + command
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "rtk recall foo",
+        "rtk proxy uv run pytest",
+        "rtk",
+        "rtk bypass",
+        "rtk rtk git status",
+        "rtk bypass rtk git status",
+        "echo rtk git status",
+        "RTK git status",
+        "rtk uv run pytest tests | tail -5",
+        "rtk sed -i s/a/b/ x",
+        "rtk grep -rn x qa --pre=rm",
+        "rtk grep x tests --hostname-bin=sh",
+        "git rtk status",
+        "rtkgit status",
+    ],
+)
+@pytest.mark.parametrize("mode", BASH_MODES)
+def test_a_maker_is_denied_a_wrong_rtk_prefix(mode: str, command: str) -> None:
+    assert kind(mode, bash(command)) == "deny", command
+
+
+def test_an_rtk_argument_is_not_stripped_from_a_format_command() -> None:
+    # the shell would format ./rtk, outside the lane
+    assert kind("test-bash", bash("uv run ruff format rtk tests/x.py")) == "deny"
+
+
+def test_the_lane_check_still_applies_after_the_rtk_strip() -> None:
+    command = "rtk uv run ruff format tests/x.py"
+    assert kind("test-bash", bash(command)) == "allow"
+    assert kind("code-bash", bash(command)) == "deny"
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "uv run rtk pytest tests/unit/test_x.py -q",
+        "uv run rtk ruff check --no-cache",
+        "uv run rtk ruff format --check --no-cache",
+        "uv run rtk mypy",
+        "uv run rtk bypass pytest tests/unit/test_x.py -q",
+    ],
+)
+@pytest.mark.parametrize("mode", BASH_MODES)
+def test_a_maker_command_with_rtk_after_uv_run_is_judged_without_it(
+    mode: str, command: str
+) -> None:
+    assert kind(mode, bash(command)) == "allow", command
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "uv run rtk",
+        "uv run rtk recall foo",
+        "uv run rtk rtk pytest",
+        "uv run rtk pytest tests | tail -5",
+        "rtk uv run rtk pytest tests/x.py -q",
+        "uv run rtk ruff format --no-cache /etc/x.py",
+    ],
+)
+@pytest.mark.parametrize("mode", BASH_MODES)
+def test_a_maker_is_denied_a_wrong_rtk_after_uv_run(mode: str, command: str) -> None:
+    assert kind(mode, bash(command)) == "deny", command
+
+
 def test_a_file_listing_with_a_shell_operator_stays_denied() -> None:
     assert kind("test-bash", bash("git ls-files tests > x")) == "deny"
 

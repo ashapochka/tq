@@ -13,7 +13,7 @@ import shlex
 from pathlib import Path
 
 from guard_search import SEARCH_REASON, is_read_only_search
-from guard_shell import SHELL_OPERATORS, is_read_only_git
+from guard_shell import SHELL_OPERATORS, is_read_only_git, without_rtk
 
 DRAFT_MODES = ("draft-write", "draft-bash")
 DRAFT_ROOTS = ("openspec/changes",)
@@ -111,7 +111,9 @@ def draft_path_allowed(file_path: object, project: Path) -> bool:
 
 def draft_command_allowed(command: object) -> bool:
     """True for one read-only search, read-only git, or one of ``_FORMS`` with only its
-    options, as one plain command."""
+    options, as one plain command, also with one ``rtk`` or ``rtk bypass`` at its start or
+    right after ``uv run``."""
+    command = without_rtk(command)
     if is_read_only_search(command):
         return True  # reading crosses no lane (L-41)
     if not isinstance(command, str) or SHELL_OPERATORS & set(command):

@@ -21,9 +21,13 @@ SEARCH_REASON = (
     "tail without -f, wc), with shell characters only inside single quotes"
 )
 _SINGLE_QUOTED = re.compile(r"'[^']*'")
+# GNU find's actions, then fd's exec options (an `rtk find` may one day run fd; B-199).
 _FIND_ACTIONS = frozenset(
     {"-exec", "-execdir", "-ok", "-okdir", "-delete", "-fprint", "-fprint0", "-fprintf", "-fls"}
+    | {"-x", "-X", "--exec", "--exec-batch"}
 )
+# ripgrep's options that run a program (an `rtk grep` may one day run ripgrep; B-199).
+_GREP_RUNNERS = ("--pre", "--hostname-bin")
 
 
 def is_read_only_search(command: object) -> bool:
@@ -38,6 +42,8 @@ def is_read_only_search(command: object) -> bool:
         return False
     if words[0] == "find":
         return not _FIND_ACTIONS & set(words)
+    if words[0] == "grep":
+        return not any(word.startswith(_GREP_RUNNERS) for word in words[1:])
     if words[0] == "tail":
         return not any(_follows(word) for word in words[1:])
     return True
