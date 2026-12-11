@@ -5,9 +5,9 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## At a glance
 
-- **In progress:** time-resumed-runs, the last of a run chosen on 2026-12-11.
-- **Next:** none.
-- **To do:** 3 changes, $36-75 and 110-220 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** none.
+- **Next:** apply-retro-12-proposals (wave 23).
+- **To do:** 2 changes, $33-68 and 95-195 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 13 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191, B-197), each until its own condition (see Parked). **Not yet placed:** B-207, B-208, B-209.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
@@ -37,20 +37,11 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - The plan stays readable at a glance (L-48): the summary above, and only the latest
   changes to the plan below.
 
-## Wave 22: guard and timing fixes (light lane)
-
-The user gave the go-ahead to widen the guards at the grooming of 2026-12-11 (answer 1a); placed early because every refused maker check costs Lead calls.
-
-| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
-|---|---|---|---|---|---|---|---|---|
-| 74 | accept-rtk-prefix | B-199 | done (2026-12-11, 53bfeab) | small | team | 3-8 | 10-20 | The lane guards judge a command with one leading `rtk` as the command without it; `rtk` subcommands such as `recall` stay refused |
-| 75 | time-resumed-runs | B-206 | in progress (2026-12-11) | small | other | 3-7 | 15-25 | A resumed agent run is timed by its working stretches |
-
 ## Wave 23: the R-12 performance review's proposals
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 76 | apply-retro-12-proposals | B-200, B-201, B-202, B-203, B-204, B-205 | planned | medium | team | 14-30 | 45-90 | The agent-file and skill lines the R-12 review accepted (test, devops, QA, code-review, spec and UX reviewers, the prompt auditor, the drafter, and the Lead's lifecycle rules) |
+| 76 | apply-retro-12-proposals | B-200, B-201, B-202, B-203, B-204, B-205 | next | medium | team | 14-30 | 45-90 | The agent-file and skill lines the R-12 review accepted (test, devops, QA, code-review, spec and UX reviewers, the prompt auditor, the drafter, and the Lead's lifecycle rules) |
 
 ## Wave 24: the security architect
 
@@ -104,6 +95,7 @@ Older entries are in the git history of this file.
 - 2026-12-11, a run chosen: accept-dotted-year-dates, accept-rtk-prefix, time-resumed-runs (waves 21 and 22). accept-dotted-year-dates starts.
 - 2026-12-11, accept-dotted-year-dates done (7324647); wave 21 done. accept-rtk-prefix starts.
 - 2026-12-11, accept-rtk-prefix done (53bfeab) in the light lane; it added B-209 (unplaced: B-207, B-208, B-209, so a grooming falls due after the run). time-resumed-runs starts, the run's last.
+- 2026-12-11, time-resumed-runs done (5d64624) in the light lane; wave 22 done; the run ends. apply-retro-12-proposals is next. B-207, B-208 and B-209 wait unplaced (3 items: a grooming is due).
 
 ## Done
 
@@ -202,3 +194,5 @@ Older entries are in the git history of this file.
 | fix-notebook-kernel-flake | 2026-12-11 | ecc8882 | B-189 |
 | raise-python-floor | 2026-12-11 | ef5def8 | B-190 |
 | accept-dotted-year-dates | 2026-12-11 | 7324647 | B-198 |
+| accept-rtk-prefix | 2026-12-11 | 53bfeab | B-199 |
+| time-resumed-runs | 2026-12-11 | 5d64624 | B-206 |

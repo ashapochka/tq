@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-206 Time a resumed agent run by its working stretches, not from its first call to its last
-- kind: tooling
-- trigger: the change time-resumed-runs (wave 22 of the grooming plan of 2026-12-11), or the next retro whose overrun table holds a resumed run, whichever comes first
-- estimate: small, $3-7, 15-25 min; the agent times harvest (`scripts/team/agent_costs.py` and its library) and its tests
-- origin: retro R-12 outlier review
-- why: the drafter's 55.78-minute overrun on R-11's day was a resumed run with about 44 minutes of waiting between briefs (gather.md); the time-box KPI counts the wait as work
-- added: 2026-12-11
-
 ### B-200 The test engineer names the wrong result each assertion rules out
 - kind: tooling
 - trigger: the change apply-retro-12-proposals (wave 23 of the grooming plan of 2026-12-11), or the next test-weakness finding of major severity against the test lane, whichever comes first
@@ -218,6 +210,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-11
 
 ## Done
+
+### B-206 Time a resumed agent run by its working stretches, not from its first call to its last
+- kind: tooling
+- trigger: the change time-resumed-runs (wave 22 of the grooming plan of 2026-12-11), or the next retro whose overrun table holds a resumed run, whichever comes first
+- estimate: small, $3-7, 15-25 min; the agent times harvest (`scripts/team/agent_costs.py` and its library) and its tests
+- origin: retro R-12 outlier review
+- why: the drafter's 55.78-minute overrun on R-11's day was a resumed run with about 44 minutes of waiting between briefs (gather.md); the time-box KPI counts the wait as work
+- added: 2026-12-11
+- closed: dropped: done in the light lane as time-resumed-runs, not through an OpenSpec change; its fix is the commit below
+- commits: 5d6462492746fdb0a1583a4a24da1977ce3d54c1
+- date: 2026-12-11
 
 ### B-199 Let the lane guards accept a leading `rtk` on a command they already allow
 - kind: tooling
