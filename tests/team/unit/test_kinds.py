@@ -127,6 +127,7 @@ def test_kind_of_names_each_kind_with_the_profiles_names(command: str, kind: str
         pytest.param("echo scripts/team/costs.py", id="echo-script"),
         pytest.param("uv run python scripts/gates.py", id="another-gate-script"),
         pytest.param("uv run python scripts/tasks.py fixes add-x", id="another-task-script"),
+        pytest.param("uv run rtk rtk pytest tests/x.py", id="uv-run-second-rtk"),
         pytest.param("ls", id="plain-ls"),
         pytest.param("qa-start add-x", id="task-word-alone"),
         pytest.param(
@@ -147,6 +148,13 @@ def test_kind_of_a_command_that_only_mentions_a_script_or_names_another_has_none
     assert kind_of(command) is None
 
 
+def test_simple_commands_drops_a_wrapped_rtk_but_keeps_the_uv_run_before_it() -> None:
+    assert kinds._simple_commands("X=1 uv run rtk bypass pytest a | tail") == [
+        "uv run pytest a",
+        "tail",
+    ]
+
+
 @pytest.mark.parametrize(
     ("command", "kind"),
     [
@@ -156,6 +164,20 @@ def test_kind_of_a_command_that_only_mentions_a_script_or_names_another_has_none
         pytest.param("rtk openspec validate --all --strict", "openspec", id="rtk-openspec"),
         pytest.param(
             "rtk bypass uv tool install --reinstall .", "install", id="rtk-bypass-install"
+        ),
+        pytest.param(
+            "uv run rtk pytest tests/unit/x.py -q", "targeted tests", id="uv-run-rtk-pytest"
+        ),
+        pytest.param(
+            "uv run rtk bypass pytest tests/unit/x.py -q",
+            "targeted tests",
+            id="uv-run-rtk-bypass-pytest",
+        ),
+        pytest.param("uv run rtk python scripts/check_all.py", "gates", id="uv-run-rtk-gates"),
+        pytest.param(
+            "uv run rtk bypass python scripts/wf.py qa-end D --since HEAD",
+            "qa pack",
+            id="uv-run-rtk-bypass-qa-pack",
         ),
         pytest.param("S=1 git commit -m m", "commit", id="assignment-before-commit"),
         pytest.param("cd /p && git commit -m x", "commit", id="commit-after-and"),

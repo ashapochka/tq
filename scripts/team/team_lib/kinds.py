@@ -11,7 +11,7 @@ from pathlib import Path
 
 _SEPARATORS = re.compile(r"&&|\|\||[;|\n]")
 _ASSIGNMENTS = re.compile(r"^(\w+=\S*\s+)+")
-_WRAPPER = re.compile(r"^rtk\s+(bypass\s+)?")
+_WRAPPER = re.compile(r"^(uv run\s+)?rtk\s+(bypass\s+)?")
 _RUNNER = re.compile(r"^(uv run\s+)?((python3?|\S*/python3?)\s+)?")
 _RUNS_PYTEST = re.compile(r"(uv run\s+)?(pytest|(python3?|\S*/python3?)\s+-m\s+pytest)(\s|$)")
 
@@ -19,10 +19,11 @@ _RUNS_PYTEST = re.compile(r"(uv run\s+)?(pytest|(python3?|\S*/python3?)\s+-m\s+p
 def _simple_commands(command: str) -> list[str]:
     """Split a command at ``;``, ``&&``, ``||``, ``|`` and line ends.
 
-    Each simple command loses its VAR=value words and a leading ``rtk`` or ``rtk bypass``.
+    Each simple command loses its VAR=value words and one ``rtk`` or ``rtk bypass``, at its
+    start or right after ``uv run`` (the ``uv run`` stays).
     """
     pieces = (piece.strip() for piece in _SEPARATORS.split(command))
-    return [_WRAPPER.sub("", _ASSIGNMENTS.sub("", piece)) for piece in pieces]
+    return [_WRAPPER.sub(r"\1", _ASSIGNMENTS.sub("", piece), count=1) for piece in pieces]
 
 
 def _runs_pytest(command: str) -> bool:
