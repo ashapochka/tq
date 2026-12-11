@@ -1,13 +1,13 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-11, at the CLOSE of explain-numeric-date-refusal.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-11, at the CLOSE of place-show-and-watch-scenarios.
 
 ## At a glance
 
-- **In progress:** place-show-and-watch-scenarios; then add-root-cause-method, offload-light-lane-verify, raise-python-floor (a run chosen on 2026-12-11).
-- **Next:** add-root-cause-method (wave 19).
-- **To do:** 5 changes, $35-72 and 100-195 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** add-root-cause-method; then offload-light-lane-verify, raise-python-floor (a run chosen on 2026-12-11).
+- **Next:** offload-light-lane-verify (wave 19).
+- **To do:** 4 changes, $31-62 and 80-155 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 12 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191), each until its own condition (see Parked). **Not yet placed:** 2 items (B-197, B-198).
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
@@ -46,8 +46,8 @@ The order was approved at the grooming of 2026-12-09, after retro R-11: the orde
 | 69 | regroup-spec-requirements | B-170, B-132, B-192 | done (2026-12-10, dce8aef) | small | other | 5-11 | 15-30 | Each moved requirement gets one home |
 | 82 | clarify-spec-wording | B-193 | done (2026-12-10, 04ef225) | small | other | 5-12 | 20-40 | Six spec wordings a test could read two ways get one meaning, checked against tq's behavior |
 | 83 | explain-numeric-date-refusal | B-196 | done (2026-12-11, 53facc5) | medium | other | 7-13 | 20-40 | The error for a numeric date without its year first states tq's rule, true for `25/11` too, with an example no refused input can be read as |
-| 84 | place-show-and-watch-scenarios | B-194, B-195 | in progress (2026-12-11) | small | other | 4-10 | 20-40 | The ID form's unknown-ID scenario sits under the requirement that states it, and a running `tq watch` whose reader goes away has a scenario |
-| 70 | add-root-cause-method | B-167 | planned | small | team | 5-10 | 5-10 | `tdd-red-green` gets a short method for finding a defect's cause; `exploratory-testing` shrinks repros by halves |
+| 84 | place-show-and-watch-scenarios | B-194, B-195 | done (2026-12-11, b142683) | small | other | 4-10 | 20-40 | The ID form's unknown-ID scenario sits under the requirement that states it, and a running `tq watch` whose reader goes away has a scenario |
+| 70 | add-root-cause-method | B-167 | in progress (2026-12-11) | small | team | 5-10 | 5-10 | `tdd-red-green` gets a short method for finding a defect's cause; `exploratory-testing` shrinks repros by halves |
 | 71 | offload-light-lane-verify | B-178 | planned | small | team | 4-8 | 10-20 | The light lane runs the reviewer's mutations on the sonnet runner and sends its fix rounds to the maker, off the Lead |
 | 72 | review-test-parametrization | B-165 | done (2026-12-09, 2722b05) | medium | other | 9-21 | 20-30 | A review of the tests for data-driven parametrization, with a proposal and one pilot file rewritten |
 
@@ -106,6 +106,7 @@ Older entries are in the git history of this file.
 - 2026-12-11, fix-notebook-kernel-flake done in the light lane (ecc8882), the chosen run's last change; explain-numeric-date-refusal is next. No ritual is due (6 archives since the last retro, 2 since the last whole-spec review, nothing unplaced).
 - 2026-12-11, a run chosen: explain-numeric-date-refusal, place-show-and-watch-scenarios, add-root-cause-method, offload-light-lane-verify, raise-python-floor. Its interview: no spending cap; push each change as it closes; B-196's example is the next 31 January, computed; B-195's scenario states today's behavior. explain-numeric-date-refusal starts. Its expert's spec check proposes B-197 (a numeric date order setting) and its demo check B-198 (year-first dates with dots): both wait unplaced.
 - 2026-12-11, explain-numeric-date-refusal done (53facc5), the run's first change; place-show-and-watch-scenarios starts. B-197 and B-198 wait unplaced (2 items; a grooming falls due at 3).
+- 2026-12-11, place-show-and-watch-scenarios done (b142683), the run's second change; add-root-cause-method starts. No backlog item added; B-197 and B-198 still wait unplaced (2 items).
 
 ## Done
 

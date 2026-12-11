@@ -95,3 +95,4 @@ step 2).
 | 2026-12-10-regroup-spec-requirements | 2026-12-10 | small | other | 2 | 26 | 5-11 | 10.69 | 15-30 | 19 |
 | 2026-12-10-clarify-spec-wording | 2026-12-10 | small | other | 2 | 25 | 5-12 | 9.50 | 20-40 | 19 |
 | 2026-12-11-explain-numeric-date-refusal | 2026-12-11 | medium | other | 2 | 15 | 7-13 | 10.78 | 20-40 | 25 |
+| 2026-12-11-place-show-and-watch-scenarios | 2026-12-11 | small | other | 1 | 5 | 4-10 | 7.08 | 20-40 | 20 |

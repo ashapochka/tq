@@ -7,7 +7,7 @@ Defines the task ID form `tq <ID>...`: showing tasks by ID whatever their state,
 ## Requirements
 
 ### Requirement: Show tasks by ID
-The system SHALL read a command whose first word is a task ID, `3` or `#3`, as the task ID form: task IDs, then optionally `--due` (task-rescheduling). Without `--due`, it SHALL print the named tasks on standard output, one line per task in the order first given, a repeated ID once, change nothing, and exit with status 0. Its only options SHALL be `--due`, besides `--help` and `-h` as program-help says; any other word after the IDs is a usage error, exit status 2.
+The system SHALL read a command whose first word is a task ID, `3` or `#3`, as the task ID form: task IDs, then optionally `--due` (task-rescheduling). Without `--due`, it SHALL print each named task's line on standard output, in the order first given, repeats once, change nothing and exit 0; with an unknown ID it prints none and refuses as "An unknown ID in the task ID form is named without leading zeros" says. A word after the IDs other than `--due`, `--help` or `-h` is a usage error, exit 2.
 
 #### Scenario: Show a task by its ID
 - **GIVEN** the local date is Tuesday 24 November 2026

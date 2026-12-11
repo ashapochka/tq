@@ -25,22 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-194 Give the ID form's unknown-ID scenario the requirement that states it
-- kind: spec
-- trigger: the change place-show-and-watch-scenarios (wave 19 of the grooming plan of 2026-12-10), or the next change that modifies task-show's "Show tasks by ID" or "An unknown ID in the task ID form is named without leading zeros" for another reason, whichever comes first
-- estimate: small, $2-5, 10-20 min; OpenSpec refuses a MODIFIED block that drops a scenario, so the move needs "Show tasks by ID" REMOVED and ADDED again, or its text to name the unknown-ID refusal within the 500 characters of `--strict`; with the Gherkin comment in `task_show.feature`
-- origin: spec-review 2026-12-10 (`docs/reviews/spec-review/2026-12-10-regroup-spec-requirements.md`), F-03
-- why: "Unknown ID refused by the ID form" sits under "Show tasks by ID", whose text says nothing of unknown IDs, while "An unknown ID in the task ID form is named without leading zeros" owns that message; task-rescheduling's pointer "as task-show says" so has two places to land, and an edit to one can drift from the other
-- added: 2026-12-10
-
-### B-195 A scenario for a running `tq watch` whose reader goes away
-- kind: spec
-- trigger: the change place-show-and-watch-scenarios (wave 19 of the grooming plan of 2026-12-10), or the next change that touches `watch`'s loop or its output, whichever comes first
-- estimate: small, $3-7, 15-30 min; a scenario under task-reminders' "A watch cut off by a closed pipe has counted its reminders" with its Gherkin and test; the loop notices a closed pipe only at its next write, so the scenario must say when (a second reminder, or the next check's output), checked against tq first
-- origin: spec-review 2026-12-10 (`docs/reviews/spec-review/2026-12-10-regroup-spec-requirements.md`), F-06
-- why: the requirement covers `watch`, but its one scenario runs `tq watch --once`; a user who pipes the running `tq watch` into `head` and quits it meets a path no scenario checks
-- added: 2026-12-10
-
 ### B-167 tdd-red-green: a short method for finding a defect's cause when it is not plain
 - kind: tooling
 - trigger: the change add-root-cause-method (wave 19 of the grooming plan of 2026-12-09)
@@ -186,6 +170,28 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-11
 
 ## Done
+
+### B-194 Give the ID form's unknown-ID scenario the requirement that states it
+- kind: spec
+- trigger: the change place-show-and-watch-scenarios (wave 19 of the grooming plan of 2026-12-10), or the next change that modifies task-show's "Show tasks by ID" or "An unknown ID in the task ID form is named without leading zeros" for another reason, whichever comes first
+- estimate: small, $2-5, 10-20 min; OpenSpec refuses a MODIFIED block that drops a scenario, so the move needs "Show tasks by ID" REMOVED and ADDED again, or its text to name the unknown-ID refusal within the 500 characters of `--strict`; with the Gherkin comment in `task_show.feature`
+- origin: spec-review 2026-12-10 (`docs/reviews/spec-review/2026-12-10-regroup-spec-requirements.md`), F-03
+- why: "Unknown ID refused by the ID form" sits under "Show tasks by ID", whose text says nothing of unknown IDs, while "An unknown ID in the task ID form is named without leading zeros" owns that message; task-rescheduling's pointer "as task-show says" so has two places to land, and an edit to one can drift from the other
+- added: 2026-12-10
+- closed: change 2026-12-11-place-show-and-watch-scenarios
+- commits: b142683064261e21a6a8c9ec891479f72629eb4d
+- date: 2026-12-11
+
+### B-195 A scenario for a running `tq watch` whose reader goes away
+- kind: spec
+- trigger: the change place-show-and-watch-scenarios (wave 19 of the grooming plan of 2026-12-10), or the next change that touches `watch`'s loop or its output, whichever comes first
+- estimate: small, $3-7, 15-30 min; a scenario under task-reminders' "A watch cut off by a closed pipe has counted its reminders" with its Gherkin and test; the loop notices a closed pipe only at its next write, so the scenario must say when (a second reminder, or the next check's output), checked against tq first
+- origin: spec-review 2026-12-10 (`docs/reviews/spec-review/2026-12-10-regroup-spec-requirements.md`), F-06
+- why: the requirement covers `watch`, but its one scenario runs `tq watch --once`; a user who pipes the running `tq watch` into `head` and quits it meets a path no scenario checks
+- added: 2026-12-10
+- closed: change 2026-12-11-place-show-and-watch-scenarios
+- commits: b142683064261e21a6a8c9ec891479f72629eb4d
+- date: 2026-12-11
 
 ### B-196 Say why a numeric date like `25/11` is refused, without calling it ambiguous
 - kind: spec
