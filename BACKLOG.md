@@ -25,9 +25,25 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
+### B-208 Accept a one-digit month and day in year-first numeric dates, `2027.1.31`, `2027-1-31`, `2027/1/31`
+- kind: feature
+- trigger: the change accept-one-digit-date-parts (wave 23 of the grooming plan of 2026-12-11), or a refusal of such a date shows up in QA or in use, or B-207 is taken up (both widen the same reader), whichever comes first
+- estimate: small, $5-12, 20-35 min; the due-expressions requirements on year-first dates changed to allow one or two digits for the month and day with each of the three separators, the reader of year-first dates, with their Gherkin, unit tests, QA scenarios and README line
+- origin: subject-matter-expert, spec mode, accept-dotted-year-dates (2026-12-11), F-02
+- why: the casual dotted form in China, Korea and Mongolia leaves out leading zeros, so `2027.1.31` is how those writers most often type the date accept-dotted-year-dates now accepts; a year-first date reads one way only whatever its digits, and the due times already accept a one-digit hour; the Korean form `2027. 1. 31.` needs this item and B-207 together (expert, demo mode, accept-dotted-year-dates, F-01)
+- added: 2026-12-11
+
+### B-209 Classify a call with `rtk` after `uv run` by the command it wraps
+- kind: tooling
+- trigger: the change classify-wrapped-calls (wave 24 of the grooming plan of 2026-12-11), or the next retro (its measures read the Lead's call kinds), or the next change to `scripts/team/team_lib/kinds.py`, whichever comes first
+- estimate: small, $2-5, 10-20 min; `_simple_commands` in `scripts/team/team_lib/kinds.py` also drops an `rtk` or `rtk bypass` right after `uv run`, as `without_rtk` in `scripts/guard_shell.py` does, with a unit test per kind rule that meets it (pytest, ruff)
+- origin: the Lead, accept-rtk-prefix (2026-12-11), from a probe of the `rtk` hook
+- why: the hook writes `uv run pytest ...` as `uv run rtk pytest ...` and `uv run ruff ...` as `uv run rtk ruff ...`; `_WRAPPER` drops only a leading `rtk`, so these calls miss the pytest and ruff kinds in the Lead's call measures and the cost split's labels
+- added: 2026-12-11
+
 ### B-200 The test engineer names the wrong result each assertion rules out
 - kind: tooling
-- trigger: the change apply-retro-12-proposals (wave 23 of the grooming plan of 2026-12-11), or the next test-weakness finding of major severity against the test lane, whichever comes first
+- trigger: the change apply-retro-12-proposals (wave 25 of the grooming plan of 2026-12-11), or the next test-weakness finding of major severity against the test lane, whichever comes first
 - estimate: small, $3-6, 10-15 min; `.claude/agents/test-engineer.md` step 2 (a third kind that passes by design; `rules out <wrong result>` per test; rewritten tests list each old case), its denied-commands table row for the `rtk` form and a `Not run` report line
 - origin: retro R-12 performance review, test-engineer F-01 (major) and F-02
 - why: three major test-weakness findings in 3 of the window's 10 changes (place-show-and-watch-scenarios F-01: the running-watch check ran at 08:59, before any task was due; add-code-metrics F-03: `logical`, `mi_mean`, `mi_min` and the complexity mean could not fail; review-test-parametrization F-01: the pilot dropped the only empty-spec case), each found by the code review and a Lead-run mutation pass, none by the red check; the subject's self-evaluation reads none of them as its own
@@ -35,7 +51,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-201 The devops engineer's denied forms, who confirms red, and the size limit
 - kind: tooling
-- trigger: the change apply-retro-12-proposals (wave 23 of the grooming plan of 2026-12-11), or the next devops run that hits a denied form or the size-limit test, whichever comes first
+- trigger: the change apply-retro-12-proposals (wave 25 of the grooming plan of 2026-12-11), or the next devops run that hits a denied form or the size-limit test, whichever comes first
 - estimate: small, $3-6, 10-20 min; `.claude/agents/devops-engineer.md` table rows and step 1 (made to agree with `tdd-red-green`), the 200-line limit stated in `docs/team/profile.md`
 - origin: retro R-12 performance review, devops-engineer F-01, F-02, F-04
 - why: in the two long add-code-metrics runs about 9 calls went to denied forms (a heredoc edit, a semicolon, `uv run python -m`, `rtk recall`) and 3 to searches outside the repository; step 1 says to confirm red but in 3 of 3 sampled runs no test ran before the first edit, because `tdd-red-green` says the Lead confirms red; the 200-line limit (`MAX_MODULE_LINES`) is stated nowhere a maker reads, and one run failed the size-limit test, which cost 3 calls and a gate rerun
@@ -43,7 +59,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-202 The QA engineer reads a failing new scenario back, and reads a pinned message against its input
 - kind: tooling
-- trigger: the change apply-retro-12-proposals (wave 23 of the grooming plan of 2026-12-11), or the next QA run that edits a scenario it just wrote more than once, whichever comes first
+- trigger: the change apply-retro-12-proposals (wave 25 of the grooming plan of 2026-12-11), or the next QA run that edits a scenario it just wrote more than once, whichever comes first
 - estimate: small, $2-5, 5-10 min; `.claude/agents/qa-engineer.md` step 4
 - origin: retro R-12 performance review, qa-engineer F-01, F-02
 - why: in abf719b350739b00d a Write left a stray closing-tag line, the runner failed QA-245 six times and the agent made three blind edits before reading the file (about 17 calls, 1.3 of the run's 3.4 min); QA-240 pinned the `25/11` refusal, untrue for that input, and only the code review's F-05 caught it, which took a whole change (explain-numeric-date-refusal)
@@ -51,7 +67,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-203 The code reviewer's profile read, and assertions that tell neighbours apart
 - kind: tooling
-- trigger: the change apply-retro-12-proposals (wave 23 of the grooming plan of 2026-12-11), or the next weak-assertion finding found outside a change review, whichever comes first
+- trigger: the change apply-retro-12-proposals (wave 25 of the grooming plan of 2026-12-11), or the next weak-assertion finding found outside a change review, whichever comes first
 - estimate: small, $2-5, 5-15 min; `.claude/agents/code-reviewer.md:22` and `.claude/skills/review-checklist/SKILL.md` Tests
 - origin: retro R-12 performance review, code-reviewer F-01, F-02
 - why: none of 3 sampled runs read `docs/team/profile.md`, which the agent file lists first (no loss here, the project instructions repeat its reviewer line); guard tests checked only that a denial mentions "gates", so a wrong-lane reason passed all 3,830 tests (CR-A-F01, major), found by a dedicated test audit and not by the checklist question "Can each new assertion fail?"
@@ -59,7 +75,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-204 Four checker and drafter lines from R-12
 - kind: tooling
-- trigger: the change apply-retro-12-proposals (wave 23 of the grooming plan of 2026-12-11), or the next run of any of the four whose report shows the same gap, whichever comes first
+- trigger: the change apply-retro-12-proposals (wave 25 of the grooming plan of 2026-12-11), or the next run of any of the four whose report shows the same gap, whichever comes first
 - estimate: small, $3-7, 10-20 min; the spec reviewer's delta reading steps (`.claude/agents/spec-reviewer.md`), "a message is true for every input that reaches it" (`cli-ux-heuristics`), a step a guard hook denies as an unfollowable step (`prompt-audit`), the drafter's search tools and record reads (`.claude/agents/drafter.md`)
 - origin: retro R-12 performance review, spec-reviewer F-01, ux-reviewer F-01, prompt-auditor F-01, drafter F-01
 - why: the delta review aec5a48c43a780f18 read four touched main specs in full (about 74k characters) and none of the other 11; the `25/11` refusal, untrue for that input, entered the product on 2026-12-02 and stayed until a code review; the choose-what-to-start audit opened no guard script and B-188 stopped the first picked run at its first archive; the drafter made no Grep or Glob call in two runs, had four denied Bash searches in one, and read a 135,890-byte record file whole after grepping its rows
@@ -67,7 +83,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-205 The Lead's edits, timers, process findings and small acceptance reports
 - kind: tooling
-- trigger: the change apply-retro-12-proposals (wave 23 of the grooming plan of 2026-12-11), or the next session with a shell-edit failure, a timer longer than its box, or a process finding seen a second time, whichever comes first
+- trigger: the change apply-retro-12-proposals (wave 25 of the grooming plan of 2026-12-11), or the next session with a shell-edit failure, a timer longer than its box, or a process finding seen a second time, whichever comes first
 - estimate: small, $4-9, 15-30 min; `change-lifecycle` `SKILL.md` (L-20's reason, queued edits kept as old/new pairs, ticks with Edit), `accept.md` (every process finding takes a class; the Lead may write a small report's sections, checking each count), `agents.md` (a timer is the role's box, one per distinct box, stopped with TaskStop), and `team-retro` step 1's gathering (test-weakness findings counted against the maker whose tests they name)
 - origin: retro R-12 performance review, lead F-01 to F-04, and the test-engineer compare's "Seen in passing"
 - why: session 62deaec2 had 0 Edit calls in 156 and about 20 shell edits, one patch stopping partway (call 102); box timers of 1200 s and 900 s for 10-minute boxes, and 36 of the window's 42 stale timers in one session that stopped them by pattern kill; the `rtk` conflict was recorded as a process finding with no class and recurred in raise-python-floor x3; the Lead's own acceptance report for add-code-metrics had wrong counts; the gathering's "Makers: no findings" leaves out the test-weakness findings that the acceptance reports hold against the test lane
@@ -75,7 +91,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-172 Add a security architect who enforces a secure development lifecycle
 - kind: tooling
-- trigger: the change add-security-architect (wave 24 of the grooming plan of 2026-12-11), at the latest before B-166 (the product's first network access and first secret) or B-142 (outside contributions through CI) is proposed, whichever comes first
+- trigger: the change add-security-architect (wave 26 of the grooming plan of 2026-12-11), at the latest before B-166 (the product's first network access and first secret) or B-142 (outside contributions through CI) is proposed, whichever comes first
 - estimate: large, $20-40, 55-110 min; a new checker agent (`security-architect`) and its skill (the standards and lists it works from, threat modeling, how it reports through findings-format), the review ritual in the process skill with its trigger, a security review record and its test, the first review of the whole project, each written evals first with skill-authoring; comparable B-156 (a new agent and a new ritual). Each review then costs its own run, to be measured at the first one
 - origin: the user, 2026-12-09
 - why: the user's words: a security architect "whose responsibility would be to regularly review the state of security and privacy on the project, find the vulnerabilities and advise on their fixes, work with different security and privacy standards and best practices as well as well known lists of vulnerabilities, perform exercises to find potential security glitches in the code, data, agent's rituals and definitions, etc. the primary intent is to enforce secure SDLC and harden the product in the process of development and delivery". Today security is one line of the code reviewer's checklist (`review-checklist`), and no one reviews the data (the real database, file permissions, what the records and the public repository expose) or the team itself (agent definitions, hooks, skills, prompts that read untrusted text). Open at PROPOSE: which standards and lists it works from (for example OWASP ASVS and Top 10, the OWASP Top 10 for LLM applications, CWE Top 25, NIST SSDF, a privacy method such as LINDDUN); the cadence (every N archives, before a change that adds a network, secret or dependency, or both) and how it relates to the retro and to B-156's performance review; what an exercise is (a threat model, an abuse-case session, a red-team pass on the agents' prompts and hooks) and what it may run safely (never the real database); whether it may block a change at G2 or only advises; its tier; whether a dependency or secret scanner joins the gates
@@ -187,26 +203,10 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-207 Accept the Hungarian year-first date, `2027. 01. 31.`, with its trailing dot and spaces
 - kind: feature
-- trigger: a user or a QA pass types a year-first date with a trailing dot or spaces after its dots, or tq gains a locale setting (B-197), whichever comes first
+- trigger: parked at the grooming plan of 2026-12-11: the user lifts the decision of 2026-12-11 (answer 3a) to refuse the spaced form, a real user or a QA pass types it, or tq gains a date-format setting (B-197); then merged into one change with any open B-208 work, since only the two together read the Korean `2027. 1. 31.`
 - estimate: small, $4-9, 15-30 min; the due-expressions requirement "A due expression in no accepted form is refused with the forms listed" changed to read `YYYY. MM. DD.` and `YYYY.MM.DD.` (a user decision, since the grooming of 2026-12-11 chose to refuse both), the reader of year-first dates and the normalizer, with their Gherkin, unit tests, QA scenarios and README line
 - origin: subject-matter-expert, spec mode, accept-dotted-year-dates (2026-12-11), F-01
 - why: Hungary writes numeric dates as `yyyy. mm. dd.`, with a dot and a space after each part, so the two forms accept-dotted-year-dates refuses are exactly the Hungarian way; they read one way only, like `2027.01.31`; such a user is refused with the general list, which now shows `YYYY.MM.DD HH:MM` but does not say the trailing dot or the spaces were the problem; the Korean form `2027. 1. 31.` (CLDR's short pattern) needs this item and B-208 together, so a grooming weighs them as one (expert, demo mode, accept-dotted-year-dates, F-01)
-- added: 2026-12-11
-
-### B-208 Accept a one-digit month and day in year-first numeric dates, `2027.1.31`, `2027-1-31`, `2027/1/31`
-- kind: feature
-- trigger: a refusal of such a date shows up in QA or in use, or B-207 is taken up (both widen the same reader), whichever comes first
-- estimate: small, $4-9, 15-30 min; the due-expressions requirements on year-first dates changed to allow one or two digits for the month and day with each of the three separators, the reader of year-first dates, with their Gherkin, unit tests, QA scenarios and README line
-- origin: subject-matter-expert, spec mode, accept-dotted-year-dates (2026-12-11), F-02
-- why: the casual dotted form in China, Korea and Mongolia leaves out leading zeros, so `2027.1.31` is how those writers most often type the date accept-dotted-year-dates now accepts; a year-first date reads one way only whatever its digits, and the due times already accept a one-digit hour; the Korean form `2027. 1. 31.` needs this item and B-207 together (expert, demo mode, accept-dotted-year-dates, F-01)
-- added: 2026-12-11
-
-### B-209 Classify a call with `rtk` after `uv run` by the command it wraps
-- kind: tooling
-- trigger: the next retro (its measures read the Lead's call kinds), or the next change to `scripts/team/team_lib/kinds.py`, whichever comes first
-- estimate: small, $2-5, 10-20 min; `_simple_commands` in `scripts/team/team_lib/kinds.py` also drops an `rtk` or `rtk bypass` right after `uv run`, as `without_rtk` in `scripts/guard_shell.py` does, with a unit test per kind rule that meets it (pytest, ruff)
-- origin: the Lead, accept-rtk-prefix (2026-12-11), from a probe of the `rtk` hook
-- why: the hook writes `uv run pytest ...` as `uv run rtk pytest ...` and `uv run ruff ...` as `uv run rtk ruff ...`; `_WRAPPER` drops only a leading `rtk`, so these calls miss the pytest and ruff kinds in the Lead's call measures and the cost split's labels
 - added: 2026-12-11
 
 ## Done

@@ -1,15 +1,15 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-11, at the grooming after retro R-12.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-11, at the grooming after the run of three changes.
 
 ## At a glance
 
 - **In progress:** none.
-- **Next:** apply-retro-12-proposals (wave 23).
-- **To do:** 2 changes, $33-68 and 95-195 minutes from G1 to G2, PROPOSE not included.
+- **Next:** accept-one-digit-date-parts (wave 23).
+- **To do:** 4 changes, $41-87 and 130-255 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 13 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191, B-197), each until its own condition (see Parked). **Not yet placed:** B-207, B-208, B-209.
+- **Parked:** 14 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191, B-197, B-207), each until its own condition (see Parked). **Not yet placed:** none.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it). On
@@ -37,19 +37,35 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - The plan stays readable at a glance (L-48): the summary above, and only the latest
   changes to the plan below.
 
-## Wave 23: the R-12 performance review's proposals
+## Wave 23: one-digit date parts
+
+Product first (L-46); it reverses no decision and matches the one-digit hour already accepted.
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 76 | apply-retro-12-proposals | B-200, B-201, B-202, B-203, B-204, B-205 | next | medium | team | 14-30 | 45-90 | The agent-file and skill lines the R-12 review accepted (test, devops, QA, code-review, spec and UX reviewers, the prompt auditor, the drafter, and the Lead's lifecycle rules) |
+| 76 | accept-one-digit-date-parts | B-208 | next | small | other | 5-12 | 20-35 | A one-digit month and day after a four-digit year is read: `2027.1.31`, `2027-1-31`, `2027/1/31`; dates without a four-digit year first stay refused |
 
-## Wave 24: the security architect
+## Wave 24: wrapped calls (light lane)
+
+Before the next retro reads the Lead's call kinds.
+
+| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|---|
+| 77 | classify-wrapped-calls | B-209 | planned | small | team | 2-5 | 10-20 | The cost tools file a call written `uv run rtk pytest` or `uv run rtk ruff` under the kind of the command it wraps |
+
+## Wave 25: the R-12 performance review's proposals
+
+| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|---|
+| 78 | apply-retro-12-proposals | B-200, B-201, B-202, B-203, B-204, B-205 | planned | medium | team | 14-30 | 45-90 | The agent-file and skill lines the R-12 review accepted (test, devops, QA, code-review, spec and UX reviewers, the prompt auditor, the drafter, and the Lead's lifecycle rules) |
+
+## Wave 26: the security architect
 
 Large harness work last, as approved at the grooming of 2026-12-09.
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 77 | add-security-architect | B-172 | planned | large | team | 20-40 | 55-110 | A security architect reviews the project's security and privacy on a cadence and enforces a secure development lifecycle |
+| 79 | add-security-architect | B-172 | planned | large | team | 20-40 | 55-110 | A security architect reviews the project's security and privacy on a cadence and enforces a secure development lifecycle |
 
 ## Parked
 
@@ -68,12 +84,11 @@ Large harness work last, as approved at the grooming of 2026-12-09.
 | B-185 | An ids fitness test for the parametrized tests (P-8) | a failing test id in a gate log cannot be traced to its row without reading the table (small, $3-6, 15-30 min) |
 | B-191 | Weigh a complexity cap by the standard definition beside ruff's C901 | the first retro whose window holds 10 or more code metrics rows written at CLOSE (small, $3-7, 10-25 min) |
 | B-197 | Let the user set a numeric date order, so `25/11` is read rather than refused | the user asks for day-first or month-first date entry, or another feature needs a user settings file first (the user at the grooming of 2026-12-11, answer 4a); it would be tq's first user setting, so re-estimate it then |
+| B-207 | Accept the Hungarian year-first date, `2027. 01. 31.` | the user lifts the decision of 2026-12-11 (answer 3a) to refuse the spaced form, a real user or a QA pass types it, or tq gains a date-format setting (B-197); then merged into one change with any open B-208 work, since only the two together read the Korean `2027. 1. 31.` |
 
 ## Not yet placed
 
-- B-207 Accept the Hungarian year-first date, `2027. 01. 31.`, with its trailing dot and spaces (small, $4-9, 15-30 min)
-- B-208 Accept a one-digit month and day in year-first numeric dates (small, $4-9, 15-30 min)
-- B-209 Classify a call with `rtk` after `uv run` by the command it wraps (small, $2-5, 10-20 min)
+None.
 
 ## Changes to this plan
 
@@ -96,6 +111,7 @@ Older entries are in the git history of this file.
 - 2026-12-11, accept-dotted-year-dates done (7324647); wave 21 done. accept-rtk-prefix starts.
 - 2026-12-11, accept-rtk-prefix done (53bfeab) in the light lane; it added B-209 (unplaced: B-207, B-208, B-209, so a grooming falls due after the run). time-resumed-runs starts, the run's last.
 - 2026-12-11, time-resumed-runs done (5d64624) in the light lane; wave 22 done; the run ends. apply-retro-12-proposals is next. B-207, B-208 and B-209 wait unplaced (3 items: a grooming is due).
+- 2026-12-11, grooming after the run (B-207, B-208, B-209 unplaced): B-208 placed as accept-one-digit-date-parts (wave 23, estimate raised from $4-9 after accept-dotted-year-dates cost $15.45); B-209 as classify-wrapped-calls (wave 24, light lane); B-207 parked: the user kept the decision of 2026-12-11 to refuse the spaced Hungarian form (the expert agreed).
 
 ## Done
 
