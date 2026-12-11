@@ -226,7 +226,7 @@ items: which change each one goes to, in what order, and which are parked.
 - origin: retro R-12 performance review, test-engineer F-03, devops-engineer F-03, qa-engineer F-03, lead F-05 and the Lead's self-evaluation
 - why: a hook rewrites a maker's pytest or ruff command with an `rtk` prefix and the lane hook then denies the rewritten form: five maker or drafter runs in three changes (red-accepts-passing-only, place-show-and-watch-scenarios, raise-python-floor x3) could not run their own checks and the Lead ran them; the QA engineer's allowed read-only commands failed the same way in about 8 calls over 2 of 3 sampled runs; `scripts/guard_makers.py` matches by leading words (lines 88-97) and `scripts/claude_guard.py` has no `rtk` case. It widens what a guard accepts, so it waits for the user's go-ahead (L-02). The user gave the go-ahead at the grooming of 2026-12-11.
 - added: 2026-12-11
-- closed: light lane accept-rtk-prefix; built for all three guards (makers, QA, drafter), an `rtk` or `rtk bypass` at the start or right after `uv run` (the hook writes `uv run rtk pytest`), with the search check hardened against ripgrep's and fd's options that run a program
+- closed: dropped: done in the light lane as accept-rtk-prefix, not through an OpenSpec change; its fix is the commit below, built for all three guards (makers, QA, drafter), an `rtk` or `rtk bypass` at the start or right after `uv run` (the hook writes `uv run rtk pytest`), with the search check hardened against ripgrep's and fd's options that run a program
 - commits: 53bfeab566cc0042ec115e38623464f60b90bb9d
 - date: 2026-12-11
 
