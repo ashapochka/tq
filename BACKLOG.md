@@ -65,14 +65,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the Lead's share in other changes has never met its 40% target; at R-11 the light-lane fixes spent most of the Lead's cost in VERIFY (write-qa-log-heading 104 calls, $4.61 of its $5.85 session; settle-guard-prompt-words 78 calls, $3.79; split-lead-share-kpi 55 calls, $3.03), and the ledger shows no mutation-runner run for them: the light lane skips VERIFY's phase file, so the Lead ran the reviewer's mutations and the fix rounds in its own context
 - added: 2026-12-09
 
-### B-181 Merge Gherkin step functions that have equal bodies
-- kind: tooling
-- trigger: the change merge-equal-steps (wave 20 of the grooming plan of 2026-12-09)
-- estimate: small, $3-6, 10-20 min; about 50 lines fewer, 47 step functions to about 20
-- origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-3)
-- why: AR-F03: Gherkin step functions with equal bodies share one function with stacked decorators, every step text kept
-- added: 2026-12-09
-
 ### B-182 Tidy the records tests with one broken-sample helper
 - kind: tooling
 - trigger: the change tidy-records-tests (wave 20 of the grooming plan of 2026-12-09)
@@ -210,6 +202,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-10
 
 ## Done
+
+### B-181 Merge Gherkin step functions that have equal bodies
+- kind: tooling
+- trigger: the change merge-equal-steps (wave 20 of the grooming plan of 2026-12-09)
+- estimate: small, $3-6, 10-20 min; about 50 lines fewer, 47 step functions to about 20
+- origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-3)
+- why: AR-F03: Gherkin step functions with equal bodies share one function with stacked decorators, every step text kept
+- added: 2026-12-09
+- closed: dropped: done in the light lane as merge-equal-steps, not through an OpenSpec change; its fix is the commit below (16 of the 20 groups merged, 297 step functions to 274; the other four groups differ in a value and stay apart: the empty-input steps, the past and usage status steps, the escape steps of `done` and `list`, and the not-a-database and busy steps, so a later suite review need not count them again)
+- commits: fba7e491fecc0546af15fea71a816465f4f0f120
+- date: 2026-12-11
 
 ### B-180 Tidy the team-times tests
 - kind: tooling

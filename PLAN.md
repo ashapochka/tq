@@ -5,9 +5,9 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## At a glance
 
-- **In progress:** merge-equal-steps; then tidy-records-tests, tidy-due-tests, fix-notebook-kernel-flake (a run chosen on 2026-12-11; tidy-team-times-tests done).
+- **In progress:** tidy-records-tests; then tidy-due-tests, fix-notebook-kernel-flake (a run chosen on 2026-12-11; tidy-team-times-tests and merge-equal-steps done).
 - **Next:** explain-numeric-date-refusal (wave 19), after the run.
-- **To do:** 10 changes, $48-101 and 160-315 minutes from G1 to G2, PROPOSE not included.
+- **To do:** 9 changes, $45-95 and 150-295 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 12 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191), each until its own condition (see Parked). **Not yet placed:** none.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
@@ -56,8 +56,8 @@ The order was approved at the grooming of 2026-12-09, after review-test-parametr
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
 | 75 | tidy-team-times-tests | B-180 | done (2026-12-11, 9a6efba) | small | other | 4-8 | 15-25 | The team-times tests drop the command-kind rows that `test_kinds.py` already holds and share their setup |
-| 76 | merge-equal-steps | B-181 | in progress (2026-12-11) | small | other | 3-6 | 10-20 | Gherkin step functions with equal bodies share one function; every step text stays |
-| 77 | tidy-records-tests | B-182 | planned | small | other | 3-6 | 10-20 | The records tests share one `broken()` helper that fails a row whose edit changed nothing |
+| 76 | merge-equal-steps | B-181 | done (2026-12-11, fba7e49) | small | other | 3-6 | 10-20 | Gherkin step functions with equal bodies share one function; every step text stays |
+| 77 | tidy-records-tests | B-182 | in progress (2026-12-11) | small | other | 3-6 | 10-20 | The records tests share one `broken()` helper that fails a row whose edit changed nothing |
 | 78 | tidy-due-tests | B-183 | planned | small | other | 2-5 | 10-20 | The due-date tests merge near-copies into their tables |
 | 85 | fix-notebook-kernel-flake | B-189 | planned | small | other | 2-5 | 15-30 | The notebook runner's kernel tests survive a parallel full gate |
 | 86 | raise-python-floor | B-190 | planned | small | other | 2-4 | 10-15 | The Python floor rises to 3.13, the gate's Python: `requires-python` and mypy's target, with an ADR-22 note |
@@ -108,6 +108,7 @@ Older entries are in the git history of this file.
 - 2026-12-10, grooming after the chosen run: B-196 (product) placed first in wave 19, B-194 and B-195 together after it; B-189 and B-190 added to wave 20's light lane. The user chose to raise the Python floor to 3.13 (B-190) rather than add a gate step on 3.11.
 - 2026-12-11, a run chosen: tidy-team-times-tests, merge-equal-steps, tidy-records-tests, tidy-due-tests, fix-notebook-kernel-flake (wave 20's light lane). Its interview: no spending cap; push each change as it closes; B-189's fallback, when no single cause shows, is to serialize the kernel tests. explain-numeric-date-refusal goes back to `planned` until the run ends.
 - 2026-12-11, tidy-team-times-tests done in the light lane (9a6efba); merge-equal-steps starts.
+- 2026-12-11, merge-equal-steps done in the light lane (fba7e49); tidy-records-tests starts.
 
 ## Done
 
