@@ -35,6 +35,10 @@ ORDER = [
 ]  # fmt: skip
 
 
+def kind_of(command: str) -> str | None:
+    return kinds.kind_of(command, kinds.kind_rules(NAMES))
+
+
 def test_the_labels_and_the_kinds_they_serve() -> None:
     assert kinds.SCRIPT_LABELS == {
         "workflow tasks": (
@@ -103,27 +107,105 @@ def test_the_rules_come_in_the_order_of_the_kinds() -> None:
         ("rtk uv run python scripts/check_all.py", "gates"),
         ("rtk git commit -m x", "commit"),
         ("python3 /repo/scripts/check_all.py", "gates"),
+        pytest.param(
+            "uv run python scripts/qa/probe.py --check-defects", "qa pass", id="probe-without-all"
+        ),
+        pytest.param(
+            "git commit -m 'run check_all.py first'", "commit", id="commit-message-names-script"
+        ),
     ],
 )
 def test_kind_of_names_each_kind_with_the_profiles_names(command: str, kind: str) -> None:
-    assert kinds.kind_of(command, kinds.kind_rules(NAMES)) == kind
+    assert kind_of(command) == kind
 
 
 @pytest.mark.parametrize(
     "command",
     [
-        "grep -n check_all.py README.md",
-        "cat scripts/wf.py",
-        "echo scripts/team/costs.py",
-        "uv run python scripts/gates.py",
-        "uv run python scripts/tasks.py fixes add-x",
-        "ls",
+        pytest.param("grep -n check_all.py README.md", id="grep-script"),
+        pytest.param("cat scripts/wf.py", id="cat-script"),
+        pytest.param("echo scripts/team/costs.py", id="echo-script"),
+        pytest.param("uv run python scripts/gates.py", id="another-gate-script"),
+        pytest.param("uv run python scripts/tasks.py fixes add-x", id="another-task-script"),
+        pytest.param("ls", id="plain-ls"),
+        pytest.param("qa-start add-x", id="task-word-alone"),
+        pytest.param(
+            "uv run python scripts/notify.py send --text 'wf.py fixes ran'", id="script-in-text"
+        ),
+        pytest.param("echo uv tool install", id="echo-install"),
+        pytest.param("cat openspec/changes/x/tasks.md", id="cat-openspec-path"),
+        pytest.param("grep -n openspec CLAUDE.md", id="grep-openspec"),
+        pytest.param("grep -n pytest pyproject.toml", id="grep-pytest"),
+        pytest.param("uv run python scripts/x.py --pytest", id="pytest-as-option"),
+        pytest.param("git status", id="other-git-command"),
+        pytest.param("", id="empty-command"),
     ],
 )
 def test_kind_of_a_command_that_only_mentions_a_script_or_names_another_has_none(
     command: str,
 ) -> None:
-    assert kinds.kind_of(command, kinds.kind_rules(NAMES)) is None
+    assert kind_of(command) is None
+
+
+@pytest.mark.parametrize(
+    ("command", "kind"),
+    [
+        pytest.param(
+            "rtk bypass uv run pytest tests/unit/x.py -q", "targeted tests", id="rtk-bypass-pytest"
+        ),
+        pytest.param("rtk openspec validate --all --strict", "openspec", id="rtk-openspec"),
+        pytest.param(
+            "rtk bypass uv tool install --reinstall .", "install", id="rtk-bypass-install"
+        ),
+        pytest.param("S=1 git commit -m m", "commit", id="assignment-before-commit"),
+        pytest.param("cd /p && git commit -m x", "commit", id="commit-after-and"),
+        pytest.param(
+            ".venv/bin/python scripts/wf.py fixes S OUT", "fixes", id="venv-python-script"
+        ),
+    ],
+)
+def test_kind_of_reads_a_wrapper_an_assignment_or_a_runner_in_front(
+    command: str, kind: str
+) -> None:
+    assert kind_of(command) == kind
+
+
+@pytest.mark.parametrize(
+    ("command", "kind"),
+    [
+        pytest.param(
+            "uv run pytest && python scripts/wf.py fixes c", "fixes", id="script-before-pytest"
+        ),
+        pytest.param("uv run pytest; openspec list", "targeted tests", id="pytest-before-openspec"),
+    ],
+)
+def test_kind_of_takes_the_first_rule_that_matches(command: str, kind: str) -> None:
+    assert kind_of(command) == kind
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        pytest.param("ls x; openspec validate y", id="after-semicolon"),
+        pytest.param("cd /p && openspec archive z", id="after-and"),
+        pytest.param("S=1 openspec list", id="after-assignment"),
+    ],
+)
+def test_kind_of_openspec_matches_a_simple_command_that_starts_with_it(command: str) -> None:
+    assert kind_of(command) == "openspec"
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        pytest.param("pytest -q", id="bare-pytest"),
+        pytest.param("uv run python -m pytest x", id="uv-python-m-pytest"),
+        pytest.param(".venv/bin/python -m pytest x", id="venv-python-m-pytest"),
+        pytest.param("ls && uv run pytest y | tail -3", id="pytest-after-and"),
+    ],
+)
+def test_kind_of_targeted_tests_matches_a_simple_command_that_runs_pytest(command: str) -> None:
+    assert kind_of(command) == "targeted tests"
 
 
 def test_a_kind_whose_scripts_are_all_missing_has_no_rule() -> None:
