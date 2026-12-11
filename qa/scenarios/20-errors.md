@@ -4,7 +4,8 @@ Mistakes a user makes: each should be one clear line, a non-zero exit status, an
 change to the stored tasks. Written in R-01 from the specs and the README.
 
 ## QA-024 Refused due times print one line and add nothing [due, add, errors]
-- origin: R-01, charter "Fat-finger day"; specs task-capture (past, zero offset, unrecognized, impossible, ambiguous, bare hour, swallowed title)
+- origin: R-01, charter "Fat-finger day"; specs task-capture (past, zero offset, unrecognized, impossible, ambiguous, bare hour, swallowed title); the refusal lines of the numeric dates follow explain-numeric-date-refusal (B-196), with the clock pinned so the example's year is fixed
+@clock 2026-11-24 09:00
 $ tq add report --due 2020-01-01 09:00
 ! tq: The due time 2020-01-01 09:00 is in the past or now. It must be in the future.
 [exit 1]
@@ -21,13 +22,13 @@ $ tq add report --due 2026-13-45 25:99
 ! tq: '2026-13-45 25:99' is not a real date and time. Use YYYY-MM-DD HH:MM (for example 2026-11-25 09:00), a day or date with an optional time (tomorrow 9am, fri 17:30, nov 25, 25 nov 10:00), +30m, +2h, +1d, +1h30m, in 2 hours, or HH:MM.
 [exit 1]
 $ tq add report --due 3/4 10:00
-! tq: '3/4' could be day-month or month-day. Write the date as YYYY-MM-DD, or use a month name, for example 2026-04-03 or apr 3.
+! tq: '3/4' is refused: a numeric date must start with a four-digit year. Write YYYY-MM-DD or a month name, for example 2027-01-31 or jan 31.
 [exit 1]
 $ tq add report --due 03.04.2026
-! tq: '03.04.2026' could be day-month or month-day. <ANY>
+! tq: '03.04.2026' is refused: a numeric date must start with a four-digit year. Write YYYY-MM-DD or a month name, for example 2027-01-31 or jan 31.
 [exit 1]
 $ tq add report --due 11-25
-! tq: '11-25' could be day-month or month-day. <ANY>
+! tq: '11-25' is refused: a numeric date must start with a four-digit year. Write YYYY-MM-DD or a month name, for example 2027-01-31 or jan 31.
 [exit 1]
 $ tq add --due tomorrow 9am call dentist
 ! tq: Unrecognized due time 'tomorrow 9am call dentist'. <ANY> If the rest is your title, put the title first, or write -- after the due time.
@@ -46,9 +47,10 @@ $ tq list
 No tasks.
 
 ## QA-025 when refuses exactly what add refuses, and adds nothing [when, errors]
-- origin: R-01; specs due-preview (same errors as add)
+- origin: R-01; specs due-preview (same errors as add); the refusal line follows explain-numeric-date-refusal (B-196), with the clock pinned so the example's year is fixed
+@clock 2026-11-24 09:00
 $ tq when 3/4 10:00
-! tq: '3/4' could be day-month or month-day. Write the date as YYYY-MM-DD, or use a month name, for example 2026-04-03 or apr 3.
+! tq: '3/4' is refused: a numeric date must start with a four-digit year. Write YYYY-MM-DD or a month name, for example 2027-01-31 or jan 31.
 [exit 1]
 $ tq when 2020-01-01 09:00
 ! tq: The due time 2020-01-01 09:00 is in the past or now. It must be in the future.

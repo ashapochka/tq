@@ -5,7 +5,7 @@ A date can be given as a day word (``today``, ``tomorrow``), a weekday name
 followed by a four-digit year), or a year-first number (``2026-11-25``,
 ``2026/11/25``).
 
-Numeric dates whose day and month order cannot be known (``3/4``, ``03.04.2026``,
+Numeric dates that do not start with a four-digit year (``3/4``, ``03.04.2026``,
 ``11-25``) are refused rather than guessed.
 
 Reading a date does not decide *which* day it is when the text leaves that open
@@ -51,7 +51,7 @@ _WEEKDAYS = {
 }
 
 _YEAR_FIRST = re.compile(r"(\d{4})([-/])(\d{2})\2(\d{2})")
-_AMBIGUOUS = re.compile(r"\d{1,2}[/.-]\d{1,2}(?:[/.-]\d{2,4})?")
+_NUMERIC_WITHOUT_YEAR_FIRST = re.compile(r"\d{1,2}[/.-]\d{1,2}(?:[/.-]\d{2,4})?")
 _DAY_NUMBER = re.compile(r"\d{1,2}")
 _YEAR = re.compile(r"\d{4}")
 _LEAP_YEAR = 2024  # a year in which every month-and-day pair exists
@@ -98,8 +98,8 @@ def parse_date_part(words: list[str], today: date) -> tuple[DateSpec | None, lis
         unchanged, if the text does not start with a date.
 
     Raises:
-        AmbiguousDueError: If the first word is a numeric date whose day and
-            month order cannot be known.
+        AmbiguousDueError: If the first word is a numeric date that does not
+            start with a four-digit year.
         ValueError: If the words name a date that does not exist, such as
             ``feb 30`` or ``2026-13-45``.
     """
@@ -108,12 +108,22 @@ def parse_date_part(words: list[str], today: date) -> tuple[DateSpec | None, lis
     first = words[0]
     if (parsed := _single_word_date(first, today)) is not None:
         return parsed, words[1:]
-    if _AMBIGUOUS.fullmatch(first):
+    if _NUMERIC_WITHOUT_YEAR_FIRST.fullmatch(first):
+        example = _next_31_january(today)
         raise AmbiguousDueError(
-            f"{quoted(first)} could be day-month or month-day. Write the date as YYYY-MM-DD, "
-            "or use a month name, for example 2026-04-03 or apr 3."
+            f"{quoted(first)} is refused: a numeric date must start with a four-digit year. "
+            f"Write YYYY-MM-DD or a month name, for example {example.isoformat()} or jan 31."
         )
     return _month_name_date(words)
+
+
+def _next_31_january(today: date) -> date:
+    """Return the first 31 January strictly after today, as an example that is always accepted.
+
+    A same-day example would be refused as past after the default time.
+    """
+    this_year = date(today.year, 1, 31)
+    return this_year if today < this_year else date(today.year + 1, 1, 31)
 
 
 def _single_word_date(word: str, today: date) -> DateSpec | None:

@@ -1235,8 +1235,11 @@ a9edbae9d59ebfad9,2026-12-10,add-code-metrics,test-engineer,B-186,2.2,F-01:minor
 aa1a3d63004fcc0e0,2026-12-10,add-code-metrics,test-engineer,B-186,4.2,,tests/tooling/unit/test_notebooks.py,yes
 aa4182ffa942f1000,2026-12-10,regroup-spec-requirements,drafter,B-170 B-132 B-192,,,openspec/changes/regroup-spec-requirements/design.md openspec/changes/regroup-spec-requirements/proposal.md openspec/changes/regroup-spec-requirements/specs/due-expressions/spec.md openspec/changes/regroup-spec-requirements/specs/failure-reporting/spec.md openspec/changes/regroup-spec-requirements/specs/program-help/spec.md openspec/changes/regroup-spec-requirements/specs/task-completion/spec.md openspec/changes/regroup-spec-requirements/specs/task-priority/spec.md openspec/changes/regroup-spec-requirements/specs/task-reminders/spec.md openspec/changes/regroup-spec-requirements/specs/task-rescheduling/spec.md openspec/changes/regroup-spec-requirements/specs/task-show/spec.md openspec/changes/regroup-spec-requirements/specs/task-storage/spec.md openspec/changes/regroup-spec-requirements/tasks.md,yes
 aa479994179ae3120,2026-12-10,add-code-metrics,devops-engineer,B-186,3.2,,scripts/team/code_metrics.py scripts/team/team_charts.py scripts/team/team_lib/metrics_analysis.py scripts/team/team_lib/metrics_backfill.py,yes
+aa47ac0fc3746b142,2026-12-10,adhoc,drafter,,,,BACKLOG.md PLAN.md,yes
 aa710ef07d53d570f,2026-12-10,add-code-metrics,qa-engineer,B-186,,,qa/LOG.md,yes
+aa959506e265f1a31,2026-12-10,adhoc,subject-matter-expert,,,,,yes
 aab559005186218da,2026-12-10,kpis-missing-change-hint,code-reviewer,B-187,,F-01:minor F-02:minor,,yes
+aab7050408de77f16,2026-12-10,clarify-spec-wording,drafter,B-193,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
 aae027b0f78d2fe38,2026-12-10,guard-accepts-picked-run,test-engineer,,,,tests/tooling/unit/test_guard_phase.py,missing
 aae544c3a33ab278f,2026-12-10,red-accepts-passing-only,devops-engineer,B-171,,F-01:major,scripts/flow.py scripts/flow_red.py,yes
 ac06122cf218be94d,2026-12-10,red-accepts-passing-only,code-reviewer,B-171,,F-01:minor F-02:minor F-03:minor,,yes
@@ -1266,3 +1269,45 @@ af7beacebcab213a4,2026-12-10,add-code-metrics,solution-architect,B-186,,F-01:min
 af804014a6279c176,2026-12-10,regroup-spec-requirements,drafter,B-170 B-132 B-192,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
 afc355eaef9d59133,2026-12-10,add-code-metrics,test-engineer,B-186,,F-01:minor,tests/team/fixtures/metrics-tree/scripts/tool.py tests/team/fixtures/metrics-tree/tests/notes.py tests/team/team_support/metrics_tree.py tests/team/unit/test_code_metrics_command.py tests/team/unit/test_code_metrics_measure.py tests/team/unit/test_metrics_backfill.py tests/team/unit/test_metrics_record.py,yes
 aff502acfc7ec4f30,2026-12-10,add-code-metrics,test-engineer,B-186,,,tests/shared/unit/test_team_adoption_shared.py tests/team/unit/test_metrics_analysis.py tests/team/unit/test_team_charts.py,yes
+a0135a0f235399407,2026-12-11,explain-numeric-date-refusal,drafter,B-196,1.1 1.2 2.1 2.2,,openspec/changes/explain-numeric-date-refusal/design.md openspec/changes/explain-numeric-date-refusal/proposal.md openspec/changes/explain-numeric-date-refusal/specs/due-expressions/spec.md openspec/changes/explain-numeric-date-refusal/tasks.md,yes
+a092ff74c3564d0f5,2026-12-11,explain-numeric-date-refusal,test-engineer,B-196,1,,tests/product/features/due_expressions.feature tests/product/unit/domain/due/test_dates.py tests/product/unit/domain/due/test_parse_due.py,yes
+a1347151b39844c33,2026-12-11,fix-notebook-kernel-flake,test-engineer,B-189,,,tests/team/team_support/notebook_runs.py tests/team/unit/test_role_kpis.py,yes
+a15f63d2a8441c83e,2026-12-11,tidy-records-tests,general-purpose,B-182,,,,yes
+a22b7582293f5fe7a,2026-12-11,tidy-due-tests,general-purpose,B-183,,,,yes
+a254ca1d780e97459,2026-12-11,merge-equal-steps,code-reviewer,B-181,,F-01:minor,,yes
+a36040c2dd9b3290b,2026-12-11,tidy-records-tests,test-engineer,B-182,,,tests/records/unit/test_plan.py tests/records/unit/test_spec_review_records.py tests/support/samples.py,yes
+a3873831299e292e6,2026-12-11,explain-numeric-date-refusal,test-engineer,B-196,,,tests/product/unit/test_service.py,yes
+a3da40e4a94a52d1b,2026-12-11,explain-numeric-date-refusal,qa-engineer,B-196,2.2,,qa/LOG.md qa/scenarios/20-errors.md qa/scenarios/76-clarify-spec-wording.md qa/scenarios/77-explain-numeric-date-refusal.md qa/scratch/r72-probe.md,yes
+a3ee8328e20e4ed14,2026-12-11,tidy-team-times-tests,test-engineer,B-180,,,tests/team/unit/test_kinds.py tests/team/unit/test_team_times.py,yes
+a423b0976350d22d0,2026-12-11,explain-numeric-date-refusal,subject-matter-expert,B-196,,,,yes
+a47b1be17f9aefa62,2026-12-11,explain-numeric-date-refusal,ux-reviewer,B-196,,,,yes
+a48e4b24d090af808,2026-12-11,explain-numeric-date-refusal,test-engineer,B-196,1.1,,tests/product/features/due_expressions.feature tests/product/unit/domain/due/test_dates.py tests/product/unit/domain/due/test_parse_due.py,yes
+a54ac2c4e692cf7da,2026-12-11,tidy-records-tests,general-purpose,B-182,,,,yes
+a5746b3c2a0e933ae,2026-12-11,fix-notebook-kernel-flake,test-engineer,B-189,,,tests/team/team_support/notebook_runs.py tests/team/unit/test_role_kpis.py tests/tooling/unit/test_notebooks.py,yes
+a5a4e935ef79a0c80,2026-12-11,merge-equal-steps,general-purpose,B-181,,,,yes
+a65aae58bb9f86790,2026-12-11,tidy-records-tests,test-engineer,B-182,,,tests/records/unit/test_arch_docs.py tests/records/unit/test_plan.py tests/records/unit/test_spec_review_records.py tests/records/unit/test_structure_map.py tests/records/unit/test_team_docs.py tests/support/samples.py,yes
+a673e929abd2060fe,2026-12-11,explain-numeric-date-refusal,software-engineer,B-196,,,src/tq/domain/due/__init__.py,yes
+a6c7727a9bdcef4c0,2026-12-11,explain-numeric-date-refusal,code-reviewer,B-196,,F-01:minor,,yes
+a74f43c469e2125d2,2026-12-11,tidy-team-times-tests,test-engineer,B-180,,,tests/team/unit/test_kinds.py tests/team/unit/test_team_times.py,yes
+a798c345b9d687b4a,2026-12-11,merge-equal-steps,test-engineer,B-181,,,tests/support/steps_by_id.py tests/support/steps_lifecycle.py tests/support/steps_list.py,yes
+a7ab7e4a4bbe2058e,2026-12-11,tidy-due-tests,code-reviewer,B-183,,F-01:minor F-02:minor F-03:minor,,yes
+a809caa41ae96d6dc,2026-12-11,fix-notebook-kernel-flake,general-purpose,B-189,,,,yes
+a933ddcd1c0b8b521,2026-12-11,explain-numeric-date-refusal,spec-reviewer,B-196,,F-01:minor F-02:minor,,yes
+a946e579839922695,2026-12-11,tidy-due-tests,test-engineer,B-183,,,tests/product/e2e/test_failures_e2e.py tests/product/unit/domain/due/test_normalize.py tests/product/unit/domain/due/test_parse_due.py tests/shared/unit/test_test_areas.py,yes
+aa4207e4c1286184f,2026-12-11,merge-equal-steps,test-engineer,B-181,,,tests/support/steps_by_id.py tests/support/steps_capture.py tests/support/steps_command_line.py tests/support/steps_common.py tests/support/steps_due.py tests/support/steps_failures.py tests/support/steps_lifecycle.py tests/support/steps_list.py tests/support/steps_priority.py tests/support/steps_purge.py tests/support/steps_reminders.py,yes
+aa7f9985035333b16,2026-12-11,explain-numeric-date-refusal,ux-reviewer,B-196,,F-01:minor F-02:minor,,yes
+aaa640a175bbbe83c,2026-12-11,explain-numeric-date-refusal,software-engineer,B-196,1,,src/tq/domain/due/dates.py,yes
+aab00280f98c97ad6,2026-12-11,fix-notebook-kernel-flake,general-purpose,B-189,,,,yes
+aae6b44e65576539a,2026-12-11,fix-notebook-kernel-flake,general-purpose,B-189,,,,yes
+ab38c49ce41dfc0ed,2026-12-11,explain-numeric-date-refusal,general-purpose,B-196,,,,yes
+ac00e1a2621b22b33,2026-12-11,tidy-team-times-tests,general-purpose,B-180,,,,yes
+ac3e4bb719918ad4f,2026-12-11,tidy-due-tests,general-purpose,B-183,,,,yes
+ac5913f173c424a7a,2026-12-11,explain-numeric-date-refusal,code-reviewer,B-196,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,,yes
+acb0fc8a766579d62,2026-12-11,tidy-due-tests,test-engineer,B-183,,,tests/product/e2e/test_failures_e2e.py tests/product/unit/domain/due/test_parse_due.py,yes
+aceefde0b86b5d0c4,2026-12-11,explain-numeric-date-refusal,subject-matter-expert,B-196,,F-01:minor F-02:minor,,yes
+ad489624d1f5a8bd9,2026-12-11,tidy-records-tests,code-reviewer,B-182,,F-01:minor F-02:minor F-03:minor,,yes
+adb1598cd0ed3422d,2026-12-11,explain-numeric-date-refusal,software-engineer,B-196,1.2,,src/tq/domain/due/dates.py src/tq/domain/errors.py,yes
+adcc817886554e038,2026-12-11,fix-notebook-kernel-flake,code-reviewer,B-189,,F-01:minor F-02:minor F-03:minor,,yes
+ae1fe21aad08ce146,2026-12-11,tidy-team-times-tests,general-purpose,B-180,,,,yes
+ae7d8abd236ad0788,2026-12-11,explain-numeric-date-refusal,subject-matter-expert,B-196,,F-01:minor F-02:minor F-03:minor,,yes
+afd7601a9f12023fb,2026-12-11,tidy-team-times-tests,code-reviewer,B-180,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes

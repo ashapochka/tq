@@ -94,22 +94,36 @@ def test_year_first_dates_that_do_not_exist_are_a_value_error(word: str) -> None
         parse_date_part([word], TODAY)
 
 
-# --- ambiguous numeric dates -----------------------------------------------
+# --- numeric dates that do not start with a four-digit year ----------------
 
 
 @pytest.mark.parametrize(
     "word", ["3/4", "03.04.2026", "11-25", "5-3", "31.12", "1/2/26", "25/11/2026"]
 )
-def test_numeric_dates_with_unknown_order_are_refused(word: str) -> None:
+def test_numeric_dates_without_a_four_digit_year_first_are_refused(word: str) -> None:
     with pytest.raises(AmbiguousDueError) as caught:
         parse_date_part([word], TODAY)
-    message = str(caught.value)
-    assert message.startswith(f"'{word}' could be day-month or month-day.")
-    assert "YYYY-MM-DD" in message
-    assert "month name" in message
+    assert str(caught.value) == (
+        f"'{word}' is refused: a numeric date must start with a four-digit year. "
+        "Write YYYY-MM-DD or a month name, for example 2027-01-31 or jan 31."
+    )
 
 
-def test_the_ambiguity_error_is_a_due_time_error() -> None:
+@pytest.mark.parametrize(
+    ("today", "example"),
+    [
+        pytest.param(date(2027, 1, 30), "2027-01-31", id="day-before-31-january"),
+        pytest.param(date(2027, 1, 31), "2028-01-31", id="on-31-january"),
+        pytest.param(date(2026, 11, 24), "2027-01-31", id="late-in-the-year"),
+    ],
+)
+def test_refusal_example_is_the_next_31_january(today: date, example: str) -> None:
+    with pytest.raises(AmbiguousDueError) as caught:
+        parse_date_part(["3/4"], today)
+    assert f"for example {example} or jan 31." in str(caught.value)
+
+
+def test_the_numeric_date_refusal_is_a_due_time_error() -> None:
     assert issubclass(AmbiguousDueError, DueTimeError)
 
 

@@ -54,8 +54,8 @@ def parse_due(text: str, now: datetime, settings: Settings) -> datetime:
 
     Raises:
         ValueError: If ``now`` is not timezone-aware (a programming error).
-        AmbiguousDueError: If the text has a numeric date whose day and month
-            order cannot be known, such as ``3/4``.
+        AmbiguousDueError: If the text starts with a numeric date that does not
+            start with a four-digit year, such as ``25/11``.
         UnrecognizedDueError: If some or all of the text is not in any accepted form.
         DueTimeError: If the text is not an accepted form, is not a real date
             or time, is too far away to represent, or is not after ``now``.

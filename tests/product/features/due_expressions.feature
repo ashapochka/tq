@@ -69,6 +69,11 @@ Feature: Due expressions
     Then no task is created
     And the command prints an error listing the accepted forms and exits with status 1
 
+  Scenario: Year-first date with dots is in no accepted form
+    When the user runs `tq add review --due 2027.01.31`
+    Then no task is created
+    And the command prints an error that starts `tq: Unrecognized due time '2027.01.31'.` and exits with status 1
+
   # Requirement: Named days as dates
 
   Scenario: Tomorrow with a time
@@ -275,7 +280,7 @@ Feature: Due expressions
     When the user runs `tq add review --due fri@5pm`
     Then the task is created with a due time of Friday at 17:00
 
-  # Requirement: Reject ambiguous numeric dates
+  # Requirement: Refuse numeric dates that do not start with a four-digit year
 
   Scenario: Slash date with unknown order
     When the user runs `tq add review --due 3/4 10:00`
@@ -293,9 +298,23 @@ Feature: Due expressions
     And the command prints an error suggesting `YYYY-MM-DD` or a month name and exits with status 1
 
   Scenario: Day above twelve in a numeric date refused
+    Given the local date is Tuesday 24 November 2026
     When the user runs `tq add review --due 25/11 10:00`
     Then no task is created
-    And the command prints an error that starts `tq: '25/11' could be day-month or month-day.` and exits with status 1
+    And standard error is the line `tq: '25/11' is refused: a numeric date must start with a four-digit year. Write YYYY-MM-DD or a month name, for example 2027-01-31 or jan 31.`
+    And the command exits with status 1
+
+  Scenario: Two-digit year first refused
+    When the user runs `tq add review --due 26-11-25`
+    Then no task is created
+    And the command prints an error that starts `tq: '26-11-25' is refused: a numeric date must start with a four-digit year.` and exits with status 1
+
+  Scenario: Refusal example moves to the next year on 31 January
+    Given the local date is Sunday 31 January 2027
+    When the user runs `tq add review --due 3/4`
+    Then no task is created
+    And standard error is the line `tq: '3/4' is refused: a numeric date must start with a four-digit year. Write YYYY-MM-DD or a month name, for example 2028-01-31 or jan 31.`
+    And the command exits with status 1
 
   # Requirement: A time skipped by a daylight-saving change moves forward
 

@@ -291,7 +291,7 @@ def test_no_hint_when_a_valid_prefix_is_followed_by_a_different_kind_of_error(
     assert "--" not in str(caught.value)
 
 
-def test_an_ambiguous_date_keeps_its_own_message(service: TaskService) -> None:
+def test_a_numeric_date_refusal_keeps_its_own_message(service: TaskService) -> None:
     with pytest.raises(AmbiguousDueError, match="month name"):
         add(service, "x", "3/4 10:00", NOW)
 

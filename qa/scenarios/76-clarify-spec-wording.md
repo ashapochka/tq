@@ -33,9 +33,10 @@ $ tq list
 No tasks.
 
 ## QA-240 A slash date with a day above twelve is refused, and nothing is added [due, add, errors]
-- origin: specs due-expressions (requirement "Reject ambiguous numeric dates", scenario "Day above twelve in a numeric date refused", added by clarify-spec-wording from F-01 of the whole-spec review of 2026-12-10, B-193); README (numeric dates without a leading year, which names `25/11`). QA-024 covers `3/4 10:00`, `03.04.2026` and `11-25`, but no slash date whose day is above twelve
+- origin: specs due-expressions (requirement "Reject ambiguous numeric dates", scenario "Day above twelve in a numeric date refused", added by clarify-spec-wording from F-01 of the whole-spec review of 2026-12-10, B-193); README (numeric dates without a leading year, which names `25/11`). QA-024 covers `3/4 10:00`, `03.04.2026` and `11-25`, but no slash date whose day is above twelve; the refusal line follows explain-numeric-date-refusal (B-196), with the clock pinned so the example's year is fixed
+@clock 2026-11-24 09:00
 $ tq add review --due 25/11 10:00
-! tq: '25/11' could be day-month or month-day. <ANY>
+! tq: '25/11' is refused: a numeric date must start with a four-digit year. Write YYYY-MM-DD or a month name, for example 2027-01-31 or jan 31.
 [exit 1]
 $ tq list
 No tasks.

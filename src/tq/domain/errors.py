@@ -61,7 +61,7 @@ class DueTooFarError(DueTimeError):
 
 
 class AmbiguousDueError(DueTimeError):
-    """A numeric date whose day and month order cannot be known, such as ``3/4``."""
+    """A numeric date that does not start with a four-digit year, such as ``25/11``."""
 
 
 class InvalidPriorityError(TqError):

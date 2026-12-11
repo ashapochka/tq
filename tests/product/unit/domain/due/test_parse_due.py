@@ -96,9 +96,14 @@ def test_the_result_is_always_utc_and_aware() -> None:
 
 
 @pytest.mark.parametrize("text", ["3/4 10:00", "03.04.2026", "11-25", "5-3", "31.12"])
-def test_ambiguous_numeric_dates_are_refused_with_a_suggestion(text: str) -> None:
-    with pytest.raises(AmbiguousDueError, match="month name"):
+def test_numeric_dates_without_a_year_first_are_refused_with_a_suggestion(text: str) -> None:
+    word = text.split()[0]
+    with pytest.raises(AmbiguousDueError) as caught:
         parse_due(text, TUESDAY_8AM)
+    assert str(caught.value).startswith(
+        f"'{word}' is refused: a numeric date must start with a four-digit year."
+    )
+    assert "month name" in str(caught.value)
 
 
 @pytest.mark.parametrize(

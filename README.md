@@ -111,9 +111,10 @@ the error says which words were understood as the due time.
   night in much of Europe) moves forward by the length of the jump; the
   confirmation shows the time used.
 - Due times must be before **31 Dec 9999**.
-- **Numeric dates without a leading year are refused, not guessed:** `3/4`, `25/11`,
-  `03.04.2026` and `11-25` are all refused, even where only one order makes sense. Write
-  `2026-04-03` or `apr 3`.
+- **Numeric dates that do not start with a four-digit year are refused, not guessed:**
+  `3/4`, `25/11`, `03.04.2026`, `11-25` and `26-11-25` are all refused, even where only one
+  order makes sense. Write the date as `YYYY-MM-DD` or with a month name, for example
+  `jan 31`.
 - A **bare hour** such as `9` is not a time. Write `9am` or `9:00`.
 - Only English day and month names are understood.
 
@@ -394,7 +395,7 @@ src/tq/
       __init__.py          parse_due(), longest_valid_prefix(), the accepted-forms help text
       normalize.py         lowercase, spaces, "@", the filler word "at"
       offsets.py           +30m, +1h30m, +1w, in 2 hours
-      dates.py             today/tomorrow, weekdays, month names, year-first dates, ambiguity check
+      dates.py             today/tomorrow, weekdays, month names, year-first dates, refusal of other numeric dates
       times.py             17:30, 9:30, 9am, 5:30pm, noon, midnight
       resolve.py           combines date and time against "now"; the 09:00 default; "must be in the future"
     errors.py            TqError and the input and task errors (storage errors live in storage, ADR-16)
