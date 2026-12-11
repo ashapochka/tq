@@ -12,7 +12,7 @@ from typing import Any
 import pytest
 
 import run_notebooks
-from team_support.notebook_runs import markdown_outputs
+from team_support.notebook_runs import markdown_outputs, one_kernel_at_a_time
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 NOTEBOOKS = REPO_ROOT / "notebooks"
@@ -33,7 +33,11 @@ def snapshot_run(tmp_path_factory: pytest.TempPathFactory) -> Run:
     """Run the notebook once on the snapshot into a temporary folder."""
     out = tmp_path_factory.mktemp("notebooks-out")
     printed = io.StringIO()
-    with contextlib.redirect_stdout(printed), contextlib.redirect_stderr(printed):
+    with (
+        contextlib.redirect_stdout(printed),
+        contextlib.redirect_stderr(printed),
+        one_kernel_at_a_time(),
+    ):
         code = run_notebooks.main(["--records", str(SNAPSHOT), "--out", str(out), "team-analytics"])
     written: dict[str, Any] = {}
     if (out / NOTEBOOK.name).exists():

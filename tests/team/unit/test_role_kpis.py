@@ -170,6 +170,15 @@ def test_a_reviews_row_with_fewer_cells_than_its_header_is_refused(tmp_path: Pat
         review_counts.read_reviews(tmp_path, [est("x")])
 
 
+def test_a_change_without_an_acceptance_record_is_skipped_and_the_next_is_read(
+    tmp_path: Path,
+) -> None:
+    acceptance_file(tmp_path, f"## Reviews\n\n{REVIEWS_HEAD}| code-reviewer | opus | 3 | 1 |\n")
+    assert review_counts.read_reviews(tmp_path, [est("missing"), est("x")]) == {
+        "x": [("code-reviewer", 3, 1)]
+    }
+
+
 def test_findings_counts_of_a_record_without_a_reviews_table_is_empty() -> None:
     assert (
         review_counts.findings_counts("# Acceptance\n\n## Summary\n\n| a | b |\n|---|---|\n") == []

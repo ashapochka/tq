@@ -99,3 +99,6 @@ installed `tq` run as a subprocess). Shared steps and helpers are in
 - Tests run on parallel workers in the gate (ADR-36): a test owns its files under
   `tmp_path` and bounds a wait by a handshake, not by how fast the machine is. A test that
   fails at random under workers is fixed, never rerun or retried by a plugin (RK-17).
+  One exception: `team_support.notebook_runs.one_kernel_at_a_time()` holds a lock file in
+  the system temp folder, shared on purpose by every worker and every test session on the
+  machine, so that notebook kernels start one at a time (B-189).
