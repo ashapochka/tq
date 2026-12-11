@@ -25,62 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-200 The test engineer names the wrong result each assertion rules out
-- kind: tooling
-- trigger: the change apply-retro-12-proposals (wave 25 of the grooming plan of 2026-12-11), or the next test-weakness finding of major severity against the test lane, whichever comes first
-- estimate: small, $3-6, 10-15 min; `.claude/agents/test-engineer.md` step 2 (a third kind that passes by design; `rules out <wrong result>` per test; rewritten tests list each old case), its denied-commands table row for the `rtk` form and a `Not run` report line
-- origin: retro R-12 performance review, test-engineer F-01 (major) and F-02
-- why: three major test-weakness findings in 3 of the window's 10 changes (place-show-and-watch-scenarios F-01: the running-watch check ran at 08:59, before any task was due; add-code-metrics F-03: `logical`, `mi_mean`, `mi_min` and the complexity mean could not fail; review-test-parametrization F-01: the pilot dropped the only empty-spec case), each found by the code review and a Lead-run mutation pass, none by the red check; the subject's self-evaluation reads none of them as its own
-- added: 2026-12-11
-
-### B-201 The devops engineer's denied forms, who confirms red, and the size limit
-- kind: tooling
-- trigger: the change apply-retro-12-proposals (wave 25 of the grooming plan of 2026-12-11), or the next devops run that hits a denied form or the size-limit test, whichever comes first
-- estimate: small, $3-6, 10-20 min; `.claude/agents/devops-engineer.md` table rows and step 1 (made to agree with `tdd-red-green`), the 200-line limit stated in `docs/team/profile.md`
-- origin: retro R-12 performance review, devops-engineer F-01, F-02, F-04
-- why: in the two long add-code-metrics runs about 9 calls went to denied forms (a heredoc edit, a semicolon, `uv run python -m`, `rtk recall`) and 3 to searches outside the repository; step 1 says to confirm red but in 3 of 3 sampled runs no test ran before the first edit, because `tdd-red-green` says the Lead confirms red; the 200-line limit (`MAX_MODULE_LINES`) is stated nowhere a maker reads, and one run failed the size-limit test, which cost 3 calls and a gate rerun
-- added: 2026-12-11
-
-### B-202 The QA engineer reads a failing new scenario back, and reads a pinned message against its input
-- kind: tooling
-- trigger: the change apply-retro-12-proposals (wave 25 of the grooming plan of 2026-12-11), or the next QA run that edits a scenario it just wrote more than once, whichever comes first
-- estimate: small, $2-5, 5-10 min; `.claude/agents/qa-engineer.md` step 4
-- origin: retro R-12 performance review, qa-engineer F-01, F-02
-- why: in abf719b350739b00d a Write left a stray closing-tag line, the runner failed QA-245 six times and the agent made three blind edits before reading the file (about 17 calls, 1.3 of the run's 3.4 min); QA-240 pinned the `25/11` refusal, untrue for that input, and only the code review's F-05 caught it, which took a whole change (explain-numeric-date-refusal)
-- added: 2026-12-11
-
-### B-203 The code reviewer's profile read, and assertions that tell neighbours apart
-- kind: tooling
-- trigger: the change apply-retro-12-proposals (wave 25 of the grooming plan of 2026-12-11), or the next weak-assertion finding found outside a change review, whichever comes first
-- estimate: small, $2-5, 5-15 min; `.claude/agents/code-reviewer.md:22` and `.claude/skills/review-checklist/SKILL.md` Tests
-- origin: retro R-12 performance review, code-reviewer F-01, F-02
-- why: none of 3 sampled runs read `docs/team/profile.md`, which the agent file lists first (no loss here, the project instructions repeat its reviewer line); guard tests checked only that a denial mentions "gates", so a wrong-lane reason passed all 3,830 tests (CR-A-F01, major), found by a dedicated test audit and not by the checklist question "Can each new assertion fail?"
-- added: 2026-12-11
-
-### B-204 Four checker and drafter lines from R-12
-- kind: tooling
-- trigger: the change apply-retro-12-proposals (wave 25 of the grooming plan of 2026-12-11), or the next run of any of the four whose report shows the same gap, whichever comes first
-- estimate: small, $3-7, 10-20 min; the spec reviewer's delta reading steps (`.claude/agents/spec-reviewer.md`), "a message is true for every input that reaches it" (`cli-ux-heuristics`), a step a guard hook denies as an unfollowable step (`prompt-audit`), the drafter's search tools and record reads (`.claude/agents/drafter.md`)
-- origin: retro R-12 performance review, spec-reviewer F-01, ux-reviewer F-01, prompt-auditor F-01, drafter F-01
-- why: the delta review aec5a48c43a780f18 read four touched main specs in full (about 74k characters) and none of the other 11; the `25/11` refusal, untrue for that input, entered the product on 2026-12-02 and stayed until a code review; the choose-what-to-start audit opened no guard script and B-188 stopped the first picked run at its first archive; the drafter made no Grep or Glob call in two runs, had four denied Bash searches in one, and read a 135,890-byte record file whole after grepping its rows
-- added: 2026-12-11
-
-### B-205 The Lead's edits, timers, process findings and small acceptance reports
-- kind: tooling
-- trigger: the change apply-retro-12-proposals (wave 25 of the grooming plan of 2026-12-11), or the next session with a shell-edit failure, a timer longer than its box, or a process finding seen a second time, whichever comes first
-- estimate: small, $4-9, 15-30 min; `change-lifecycle` `SKILL.md` (L-20's reason, queued edits kept as old/new pairs, ticks with Edit), `accept.md` (every process finding takes a class; the Lead may write a small report's sections, checking each count), `agents.md` (a timer is the role's box, one per distinct box, stopped with TaskStop), and `team-retro` step 1's gathering (test-weakness findings counted against the maker whose tests they name)
-- origin: retro R-12 performance review, lead F-01 to F-04, and the test-engineer compare's "Seen in passing"
-- why: session 62deaec2 had 0 Edit calls in 156 and about 20 shell edits, one patch stopping partway (call 102); box timers of 1200 s and 900 s for 10-minute boxes, and 36 of the window's 42 stale timers in one session that stopped them by pattern kill; the `rtk` conflict was recorded as a process finding with no class and recurred in raise-python-floor x3; the Lead's own acceptance report for add-code-metrics had wrong counts; the gathering's "Makers: no findings" leaves out the test-weakness findings that the acceptance reports hold against the test lane
-- added: 2026-12-11
-
-### B-212 A G1 notice in a picked run holds BUILD until the user's "apply"
-- kind: tooling
-- trigger: the change apply-retro-12-proposals (it edits the Lead's lifecycle lines, B-205), or the next picked run whose Lead sends a G1 notice, whichever comes first
-- estimate: small, $2-5, 10-20 min; either one line in `change-lifecycle` (`propose.md` step 7: in a picked run the Lead sends no G1 notice) or the phase guard's record step skipping the `g1` mark while the session's run is set, with a test
-- origin: the Lead, accept-one-digit-date-parts (2026-12-11), a process finding
-- why: in the run chosen on 2026-12-11 the Lead sent a `G1: accept-one-digit-date-parts` notice after passing G1 under L-73; the guard recorded a G1 and held the test engineer until the user typed "apply", so the unattended run stopped once for the user
-- added: 2026-12-11
-
 ### B-172 Add a security architect who enforces a secure development lifecycle
 - kind: tooling
 - trigger: the change add-security-architect (wave 26 of the grooming plan of 2026-12-11), at the latest before B-166 (the product's first network access and first secret) or B-142 (outside contributions through CI) is proposed, whichever comes first
@@ -218,6 +162,83 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-11
 
 ## Done
+
+### B-200 The test engineer names the wrong result each assertion rules out
+- kind: tooling
+- trigger: the change apply-retro-12-proposals (wave 25 of the grooming plan of 2026-12-11), or the next test-weakness finding of major severity against the test lane, whichever comes first
+- estimate: small, $3-6, 10-15 min; `.claude/agents/test-engineer.md` step 2 (a third kind that passes by design; `rules out <wrong result>` per test; rewritten tests list each old case), its denied-commands table row for the `rtk` form and a `Not run` report line
+- origin: retro R-12 performance review, test-engineer F-01 (major) and F-02
+- why: three major test-weakness findings in 3 of the window's 10 changes (place-show-and-watch-scenarios F-01: the running-watch check ran at 08:59, before any task was due; add-code-metrics F-03: `logical`, `mi_mean`, `mi_min` and the complexity mean could not fail; review-test-parametrization F-01: the pilot dropped the only empty-spec case), each found by the code review and a Lead-run mutation pass, none by the red check; the subject's self-evaluation reads none of them as its own
+- added: 2026-12-11
+- closed: change 2026-12-11-apply-retro-12-proposals
+- commits: 3824dc286148f01bdf3ba6e6dbd5b2c22126e2c5
+- date: 2026-12-11
+
+### B-201 The devops engineer's denied forms, who confirms red, and the size limit
+- kind: tooling
+- trigger: the change apply-retro-12-proposals (wave 25 of the grooming plan of 2026-12-11), or the next devops run that hits a denied form or the size-limit test, whichever comes first
+- estimate: small, $3-6, 10-20 min; `.claude/agents/devops-engineer.md` table rows and step 1 (made to agree with `tdd-red-green`), the 200-line limit stated in `docs/team/profile.md`
+- origin: retro R-12 performance review, devops-engineer F-01, F-02, F-04
+- why: in the two long add-code-metrics runs about 9 calls went to denied forms (a heredoc edit, a semicolon, `uv run python -m`, `rtk recall`) and 3 to searches outside the repository; step 1 says to confirm red but in 3 of 3 sampled runs no test ran before the first edit, because `tdd-red-green` says the Lead confirms red; the 200-line limit (`MAX_MODULE_LINES`) is stated nowhere a maker reads, and one run failed the size-limit test, which cost 3 calls and a gate rerun
+- added: 2026-12-11
+- closed: change 2026-12-11-apply-retro-12-proposals
+- commits: 3824dc286148f01bdf3ba6e6dbd5b2c22126e2c5
+- date: 2026-12-11
+
+### B-202 The QA engineer reads a failing new scenario back, and reads a pinned message against its input
+- kind: tooling
+- trigger: the change apply-retro-12-proposals (wave 25 of the grooming plan of 2026-12-11), or the next QA run that edits a scenario it just wrote more than once, whichever comes first
+- estimate: small, $2-5, 5-10 min; `.claude/agents/qa-engineer.md` step 4
+- origin: retro R-12 performance review, qa-engineer F-01, F-02
+- why: in abf719b350739b00d a Write left a stray closing-tag line, the runner failed QA-245 six times and the agent made three blind edits before reading the file (about 17 calls, 1.3 of the run's 3.4 min); QA-240 pinned the `25/11` refusal, untrue for that input, and only the code review's F-05 caught it, which took a whole change (explain-numeric-date-refusal)
+- added: 2026-12-11
+- closed: change 2026-12-11-apply-retro-12-proposals
+- commits: 3824dc286148f01bdf3ba6e6dbd5b2c22126e2c5
+- date: 2026-12-11
+
+### B-203 The code reviewer's profile read, and assertions that tell neighbours apart
+- kind: tooling
+- trigger: the change apply-retro-12-proposals (wave 25 of the grooming plan of 2026-12-11), or the next weak-assertion finding found outside a change review, whichever comes first
+- estimate: small, $2-5, 5-15 min; `.claude/agents/code-reviewer.md:22` and `.claude/skills/review-checklist/SKILL.md` Tests
+- origin: retro R-12 performance review, code-reviewer F-01, F-02
+- why: none of 3 sampled runs read `docs/team/profile.md`, which the agent file lists first (no loss here, the project instructions repeat its reviewer line); guard tests checked only that a denial mentions "gates", so a wrong-lane reason passed all 3,830 tests (CR-A-F01, major), found by a dedicated test audit and not by the checklist question "Can each new assertion fail?"
+- added: 2026-12-11
+- closed: change 2026-12-11-apply-retro-12-proposals
+- commits: 3824dc286148f01bdf3ba6e6dbd5b2c22126e2c5
+- date: 2026-12-11
+
+### B-204 Four checker and drafter lines from R-12
+- kind: tooling
+- trigger: the change apply-retro-12-proposals (wave 25 of the grooming plan of 2026-12-11), or the next run of any of the four whose report shows the same gap, whichever comes first
+- estimate: small, $3-7, 10-20 min; the spec reviewer's delta reading steps (`.claude/agents/spec-reviewer.md`), "a message is true for every input that reaches it" (`cli-ux-heuristics`), a step a guard hook denies as an unfollowable step (`prompt-audit`), the drafter's search tools and record reads (`.claude/agents/drafter.md`)
+- origin: retro R-12 performance review, spec-reviewer F-01, ux-reviewer F-01, prompt-auditor F-01, drafter F-01
+- why: the delta review aec5a48c43a780f18 read four touched main specs in full (about 74k characters) and none of the other 11; the `25/11` refusal, untrue for that input, entered the product on 2026-12-02 and stayed until a code review; the choose-what-to-start audit opened no guard script and B-188 stopped the first picked run at its first archive; the drafter made no Grep or Glob call in two runs, had four denied Bash searches in one, and read a 135,890-byte record file whole after grepping its rows
+- added: 2026-12-11
+- closed: change 2026-12-11-apply-retro-12-proposals
+- commits: 3824dc286148f01bdf3ba6e6dbd5b2c22126e2c5
+- date: 2026-12-11
+
+### B-205 The Lead's edits, timers, process findings and small acceptance reports
+- kind: tooling
+- trigger: the change apply-retro-12-proposals (wave 25 of the grooming plan of 2026-12-11), or the next session with a shell-edit failure, a timer longer than its box, or a process finding seen a second time, whichever comes first
+- estimate: small, $4-9, 15-30 min; `change-lifecycle` `SKILL.md` (L-20's reason, queued edits kept as old/new pairs, ticks with Edit), `accept.md` (every process finding takes a class; the Lead may write a small report's sections, checking each count), `agents.md` (a timer is the role's box, one per distinct box, stopped with TaskStop), and `team-retro` step 1's gathering (test-weakness findings counted against the maker whose tests they name)
+- origin: retro R-12 performance review, lead F-01 to F-04, and the test-engineer compare's "Seen in passing"
+- why: session 62deaec2 had 0 Edit calls in 156 and about 20 shell edits, one patch stopping partway (call 102); box timers of 1200 s and 900 s for 10-minute boxes, and 36 of the window's 42 stale timers in one session that stopped them by pattern kill; the `rtk` conflict was recorded as a process finding with no class and recurred in raise-python-floor x3; the Lead's own acceptance report for add-code-metrics had wrong counts; the gathering's "Makers: no findings" leaves out the test-weakness findings that the acceptance reports hold against the test lane
+- added: 2026-12-11
+- closed: change 2026-12-11-apply-retro-12-proposals
+- commits: 3824dc286148f01bdf3ba6e6dbd5b2c22126e2c5
+- date: 2026-12-11
+
+### B-212 A G1 notice in a picked run holds BUILD until the user's "apply"
+- kind: tooling
+- trigger: the change apply-retro-12-proposals (it edits the Lead's lifecycle lines, B-205), or the next picked run whose Lead sends a G1 notice, whichever comes first
+- estimate: small, $2-5, 10-20 min; either one line in `change-lifecycle` (`propose.md` step 7: in a picked run the Lead sends no G1 notice) or the phase guard's record step skipping the `g1` mark while the session's run is set, with a test
+- origin: the Lead, accept-one-digit-date-parts (2026-12-11), a process finding
+- why: in the run chosen on 2026-12-11 the Lead sent a `G1: accept-one-digit-date-parts` notice after passing G1 under L-73; the guard recorded a G1 and held the test engineer until the user typed "apply", so the unattended run stopped once for the user
+- added: 2026-12-11
+- closed: change 2026-12-11-apply-retro-12-proposals
+- commits: 3824dc286148f01bdf3ba6e6dbd5b2c22126e2c5
+- date: 2026-12-11
 
 ### B-209 Classify a call with `rtk` after `uv run` by the command it wraps
 - kind: tooling

@@ -1281,6 +1281,7 @@ a1347151b39844c33,2026-12-11,fix-notebook-kernel-flake,test-engineer,B-189,,,tes
 a1500fb80c21c3c79,2026-12-11,retro-12,performance-reviewer,,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,,yes
 a15549e18e604dc90,2026-12-11,add-root-cause-method,prompt-auditor,B-167,,F-01:major F-02:minor F-03:minor,,yes
 a15f63d2a8441c83e,2026-12-11,tidy-records-tests,general-purpose,B-182,,,,yes
+a182577ae7b6a4bbc,2026-12-11,add-security-architect,stack-evaluator,B-172,,,,yes
 a1832874591555993,2026-12-11,accept-one-digit-date-parts,software-engineer,B-208,1.2,,src/tq/domain/due/__init__.py src/tq/domain/due/dates.py src/tq/domain/due/normalize.py,yes
 a1f0e80a12515283d,2026-12-11,accept-one-digit-date-parts,spec-reviewer,B-208,,F-01:major F-02:minor,,yes
 a1f0fc931b46f7fcf,2026-12-11,accept-one-digit-date-parts,test-engineer,B-208,1.1,,tests/product/unit/domain/due/test_dates.py tests/product/unit/domain/due/test_parse_due.py,yes
@@ -1300,11 +1301,13 @@ a3527501e3ee7b481,2026-12-11,retro-12,performance-reviewer,,,F-01:major F-02:min
 a36040c2dd9b3290b,2026-12-11,tidy-records-tests,test-engineer,B-182,,,tests/records/unit/test_plan.py tests/records/unit/test_spec_review_records.py tests/support/samples.py,yes
 a3873831299e292e6,2026-12-11,explain-numeric-date-refusal,test-engineer,B-196,,,tests/product/unit/test_service.py,yes
 a3c2bb2d44c1564eb,2026-12-11,retro-12,qa-engineer,,,,,yes
+a3c7258cd0839a100,2026-12-11,apply-retro-12-proposals,drafter,B-200 B-201 B-202 B-203 B-204 B-205 B-212,,,openspec/changes/apply-retro-12-proposals/design.md openspec/changes/apply-retro-12-proposals/proposal.md openspec/changes/apply-retro-12-proposals/tasks.md,yes
 a3ce329d44192c001,2026-12-11,accept-dotted-year-dates,software-engineer,B-198,1.2,F-01:minor,src/tq/domain/due/__init__.py src/tq/domain/due/dates.py src/tq/domain/due/normalize.py,yes
 a3da40e4a94a52d1b,2026-12-11,explain-numeric-date-refusal,qa-engineer,B-196,2.2,,qa/LOG.md qa/scenarios/20-errors.md qa/scenarios/76-clarify-spec-wording.md qa/scenarios/77-explain-numeric-date-refusal.md qa/scratch/r72-probe.md,yes
 a3ee8328e20e4ed14,2026-12-11,tidy-team-times-tests,test-engineer,B-180,,,tests/team/unit/test_kinds.py tests/team/unit/test_team_times.py,yes
 a3f241d85cbf618ad,2026-12-11,accept-rtk-prefix,general-purpose,B-199,,,,yes
 a3ff3d6a9fcca25b9,2026-12-11,raise-python-floor,code-reviewer,B-190,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor,,yes
+a41252d0cb18a2feb,2026-12-11,apply-retro-12-proposals,drafter,B-200 B-201 B-202 B-203 B-204 B-205 B-212,,,openspec/changes/apply-retro-12-proposals/design.md,yes
 a41d951fe1b0798ae,2026-12-11,accept-one-digit-date-parts,drafter,B-208,,,openspec/changes/accept-one-digit-date-parts/acceptance.md,yes
 a423b0976350d22d0,2026-12-11,explain-numeric-date-refusal,subject-matter-expert,B-196,,,,yes
 a47b1be17f9aefa62,2026-12-11,explain-numeric-date-refusal,ux-reviewer,B-196,,,,yes
@@ -1312,11 +1315,13 @@ a489b4b09aa32edb0,2026-12-11,accept-dotted-year-dates,drafter,B-198,,,BACKLOG.md
 a48e4b24d090af808,2026-12-11,explain-numeric-date-refusal,test-engineer,B-196,1.1,,tests/product/features/due_expressions.feature tests/product/unit/domain/due/test_dates.py tests/product/unit/domain/due/test_parse_due.py,yes
 a4ad4e8b19e8d4640,2026-12-11,accept-one-digit-date-parts,code-reviewer,B-208,,F-01:minor F-02:minor,,yes
 a4ad9b5a0b6e42db9,2026-12-11,retro-12,performance-reviewer,,,F-01:minor,,yes
+a4bddd3fe70825e98,2026-12-11,apply-retro-12-proposals,general-purpose,B-204,,,,yes
 a4c60dd3c5ca00d46,2026-12-11,place-show-and-watch-scenarios,drafter,B-194 B-195,,,openspec/changes/place-show-and-watch-scenarios/design.md openspec/changes/place-show-and-watch-scenarios/proposal.md openspec/changes/place-show-and-watch-scenarios/specs/task-reminders/spec.md openspec/changes/place-show-and-watch-scenarios/specs/task-show/spec.md openspec/changes/place-show-and-watch-scenarios/tasks.md,yes
 a4ee100625e7495a0,2026-12-11,retro-12,performance-reviewer,,,F-01:minor,,yes
 a4f8a13b3b28244ff,2026-12-11,raise-python-floor,general-purpose,B-190,,,,yes
 a5137320d1c9b098b,2026-12-11,retro-12,drafter,,,,,yes
 a530664c6b08fe226,2026-12-11,raise-python-floor,test-engineer,B-190,,,tests/shared/unit/test_configuration_copies.py tests/team/fixtures/notebooks/broken.ipynb,yes
+a5332132ce0beb243,2026-12-11,apply-retro-12-proposals,prompt-auditor,B-200 B-201 B-202 B-203 B-204 B-205 B-212,,F-01:minor,,yes
 a53ea42f0b6095706,2026-12-11,accept-one-digit-date-parts,subject-matter-expert,B-208,,,,yes
 a540843c42ede1cfb,2026-12-11,time-resumed-runs,devops-engineer,B-206,,,scripts/team/team_lib/times.py,yes
 a54a9c00242e8c43a,2026-12-11,accept-one-digit-date-parts,general-purpose,B-208,,,,yes
@@ -1334,6 +1339,7 @@ a65949454f207b7fc,2026-12-11,retro-12,test-engineer,,,,,yes
 a65aae58bb9f86790,2026-12-11,tidy-records-tests,test-engineer,B-182,,,tests/records/unit/test_arch_docs.py tests/records/unit/test_plan.py tests/records/unit/test_spec_review_records.py tests/records/unit/test_structure_map.py tests/records/unit/test_team_docs.py tests/support/samples.py,yes
 a6677d9aad76dad1b,2026-12-11,add-root-cause-method,general-purpose,,,,,missing
 a673e929abd2060fe,2026-12-11,explain-numeric-date-refusal,software-engineer,B-196,,,src/tq/domain/due/__init__.py,yes
+a6741483bf23c10bf,2026-12-11,classify-wrapped-calls,devops-engineer,B-209,,,scripts/team/team_lib/kinds.py,yes
 a69db2b8441bba2f7,2026-12-11,accept-dotted-year-dates,drafter,B-198,,,openspec/changes/accept-dotted-year-dates/design.md openspec/changes/accept-dotted-year-dates/proposal.md openspec/changes/accept-dotted-year-dates/specs/due-expressions/spec.md openspec/changes/accept-dotted-year-dates/tasks.md,yes
 a6a18d7fdaed71c72,2026-12-11,accept-rtk-prefix,test-engineer,B-199,,,tests/tooling/unit/test_claude_guard.py tests/tooling/unit/test_guard_draft.py tests/tooling/unit/test_guard_makers.py,yes
 a6b52a88e4550b7f8,2026-12-11,place-show-and-watch-scenarios,test-engineer,B-195,1,,tests/support/steps_reminders.py,yes
@@ -1373,6 +1379,7 @@ a9a17a73bdbf23241,2026-12-11,place-show-and-watch-scenarios,test-engineer,B-195,
 a9a425733b5f91e7b,2026-12-11,add-root-cause-method,general-purpose,,,,,missing
 a9d7685f90305cb95,2026-12-11,accept-rtk-prefix,code-reviewer,,,,,missing
 a9dda445cfc54722e,2026-12-11,add-root-cause-method,general-purpose,,,,,missing
+a9e2c7827093e7732,2026-12-11,apply-retro-12-proposals,drafter,B-200 B-201 B-202 B-203 B-204 B-205 B-212,,,openspec/changes/apply-retro-12-proposals/acceptance.md,yes
 aa338b44b157e8ea0,2026-12-11,add-root-cause-method,general-purpose,,,,,missing
 aa4207e4c1286184f,2026-12-11,merge-equal-steps,test-engineer,B-181,,,tests/support/steps_by_id.py tests/support/steps_capture.py tests/support/steps_command_line.py tests/support/steps_common.py tests/support/steps_due.py tests/support/steps_failures.py tests/support/steps_lifecycle.py tests/support/steps_list.py tests/support/steps_priority.py tests/support/steps_purge.py tests/support/steps_reminders.py,yes
 aa4dcb04228d34f23,2026-12-11,time-resumed-runs,devops-engineer,B-206,,,scripts/team/team_lib/times.py,yes
@@ -1385,14 +1392,18 @@ aad42982cf6129bce,2026-12-11,add-root-cause-method,general-purpose,,,,,missing
 aae6b44e65576539a,2026-12-11,fix-notebook-kernel-flake,general-purpose,B-189,,,,yes
 ab2d89e7756c1918a,2026-12-11,place-show-and-watch-scenarios,code-reviewer,B-194 B-195,,F-01:minor,,yes
 ab38c49ce41dfc0ed,2026-12-11,explain-numeric-date-refusal,general-purpose,B-196,,,,yes
+ab3914126924de906,2026-12-11,classify-wrapped-calls,code-reviewer,B-209,,F-01:minor F-02:minor,,yes
 ab50227f75497a9a1,2026-12-11,accept-dotted-year-dates,test-engineer,B-198,3.1,,tests/tooling/unit/test_traceability.py,yes
 ab59394a3859adddd,2026-12-11,adhoc,subject-matter-expert,,,,,yes
 ab6ae048117fbfafb,2026-12-11,retro-12,devops-engineer,,,,,yes
+ab818a5d249f020fa,2026-12-11,accept-one-digit-date-parts,drafter,B-208,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
+ab99e9137a793b5d8,2026-12-11,classify-wrapped-calls,general-purpose,B-209,,,,yes
 abb154b9adad15c55,2026-12-11,offload-light-lane-verify,qa-engineer,B-178,2.3,,qa/LOG.md,yes
 abb6f7bbc3ca26d17,2026-12-11,raise-python-floor,test-engineer,B-190,,,tests/team/fixtures/notebooks/broken.ipynb,yes
 abedb606c66ff5c76,2026-12-11,raise-python-floor,drafter,B-190,,,BACKLOG.md PLAN.md,yes
 abf719b350739b00d,2026-12-11,place-show-and-watch-scenarios,qa-engineer,B-194 B-195,,,qa/LOG.md qa/scenarios/78-place-show-and-watch-scenarios.md qa/scratch/r73-check.md qa/scratch/r73-probe.md,yes
 ac00e1a2621b22b33,2026-12-11,tidy-team-times-tests,general-purpose,B-180,,,,yes
+ac0e5c4bb7d1ab289,2026-12-11,apply-retro-12-proposals,general-purpose,B-204,,F-01:major F-02:major F-03:major F-04:major F-05:major F-06:major F-07:major F-08:major F-09:major F-10:major F-11:minor F-12:minor F-13:minor F-14:minor F-15:minor F-16:minor,,yes
 ac3e4bb719918ad4f,2026-12-11,tidy-due-tests,general-purpose,B-183,,,,yes
 ac5913f173c424a7a,2026-12-11,explain-numeric-date-refusal,code-reviewer,B-196,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,,yes
 ac73c57528d6b338d,2026-12-11,accept-dotted-year-dates,code-reviewer,B-198,,F-01:minor F-02:minor F-03:minor,,yes
@@ -1411,15 +1422,19 @@ adcc817886554e038,2026-12-11,fix-notebook-kernel-flake,code-reviewer,B-189,,F-01
 adea3bc867f216a4e,2026-12-11,retro-12,spec-reviewer,,,,,yes
 adf51d8fa19cf4473,2026-12-11,accept-one-digit-date-parts,subject-matter-expert,B-208,,F-01:minor F-02:minor,,yes
 adf81dc7e15930ab4,2026-12-11,adhoc,drafter,,,,,yes
+ae10af2aefad5717b,2026-12-11,apply-retro-12-proposals,prompt-auditor,B-200 B-201 B-202 B-203 B-204 B-205 B-212,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor,,yes
 ae1fe21aad08ce146,2026-12-11,tidy-team-times-tests,general-purpose,B-180,,,,yes
+ae33259c458365f23,2026-12-11,classify-wrapped-calls,test-engineer,B-209,,,tests/team/unit/test_kinds.py,yes
 ae42d8e675841bedd,2026-12-11,add-root-cause-method,general-purpose,,,,,missing
 ae7d8abd236ad0788,2026-12-11,explain-numeric-date-refusal,subject-matter-expert,B-196,,F-01:minor F-02:minor F-03:minor,,yes
 aee2e4429d6754d54,2026-12-11,retro-12,ux-reviewer,,,,,yes
 af01a006b1229bb2b,2026-12-11,accept-dotted-year-dates,subject-matter-expert,B-198,,F-01:minor,,yes
+af5ff82440a970d69,2026-12-11,apply-retro-12-proposals,qa-engineer,B-200 B-201 B-202 B-203 B-204 B-205 B-212,,,qa/LOG.md,yes
 af6138698ff0c42f9,2026-12-11,explain-numeric-date-refusal,drafter,B-196,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
 af70d8057d0048e51,2026-12-11,offload-light-lane-verify,prompt-auditor,B-178,,F-01:minor,,yes
 af7fb4720c396bf1a,2026-12-11,accept-dotted-year-dates,prompt-auditor,B-198,,F-01:minor,,yes
 af9d492808ae0fbda,2026-12-11,offload-light-lane-verify,drafter,B-178,,,openspec/changes/offload-light-lane-verify/design.md openspec/changes/offload-light-lane-verify/proposal.md openspec/changes/offload-light-lane-verify/tasks.md,yes
+afa8f96892c53727f,2026-12-11,classify-wrapped-calls,test-engineer,B-209,,,tests/team/unit/test_kinds.py,yes
 afb57a81b830831fc,2026-12-11,adhoc,drafter,,,,BACKLOG.md PLAN.md,yes
 afd6fc016f5b4d5a0,2026-12-11,place-show-and-watch-scenarios,general-purpose,B-194 B-195,,,,yes
 afd7601a9f12023fb,2026-12-11,tidy-team-times-tests,code-reviewer,B-180,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes

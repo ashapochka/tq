@@ -1,13 +1,13 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-11, at the close of classify-wrapped-calls (the run of four's second change).
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-11, at the CLOSE of apply-retro-12-proposals (the run of four's third change).
 
 ## At a glance
 
-- **In progress:** apply-retro-12-proposals; then add-security-architect (a run chosen on 2026-12-11).
+- **In progress:** add-security-architect, the last of a run chosen on 2026-12-11.
 - **Next:** none.
-- **To do:** 2 changes, $36-75 and 110-220 minutes from G1 to G2, PROPOSE not included.
+- **To do:** 1 change, $20-40 and 55-110 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 14 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191, B-197, B-207), each until its own condition (see Parked). **Not yet placed:** B-210, B-211.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
@@ -37,19 +37,13 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - The plan stays readable at a glance (L-48): the summary above, and only the latest
   changes to the plan below.
 
-## Wave 25: the R-12 performance review's proposals
-
-| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
-|---|---|---|---|---|---|---|---|---|
-| 78 | apply-retro-12-proposals | B-200, B-201, B-202, B-203, B-204, B-205, B-212 | in progress (2026-12-11) | medium | team | 16-35 | 55-110 | The agent-file and skill lines the R-12 review accepted (test, devops, QA, code-review, spec and UX reviewers, the prompt auditor, the drafter, and the Lead's lifecycle rules), and no G1 notice in a picked run |
-
 ## Wave 26: the security architect
 
 Large harness work last, as approved at the grooming of 2026-12-09.
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 79 | add-security-architect | B-172 | planned | large | team | 20-40 | 55-110 | A security architect reviews the project's security and privacy on a cadence and enforces a secure development lifecycle |
+| 79 | add-security-architect | B-172 | in progress (2026-12-11) | large | team | 20-40 | 55-110 | A security architect reviews the project's security and privacy on a cadence and enforces a secure development lifecycle |
 
 ## Parked
 
@@ -100,6 +94,7 @@ Older entries are in the git history of this file.
 - 2026-12-11, a run chosen: accept-one-digit-date-parts, classify-wrapped-calls, apply-retro-12-proposals, add-security-architect (waves 23 to 26). Its interview: no spending cap; push each change as it closes; mixed digit widths accepted (`2027-01-5`); the forms list says "leading zeros optional" with the example `2027.1.31 9:00`; the security architect works from OWASP ASVS, the OWASP Top 10, CWE Top 25, the OWASP Top 10 for LLM applications, NIST SSDF and LINDDUN, reviews at every retro and before a change that adds network access, a secret or a dependency, runs read-only exercises and throwaway-database probes, holds a change's G2 on a blocker (the phase guard refuses the archive), sits at opus / medium, and brings a secret scanner into the gates (`/stack` picks it; tracked files at every gate, the whole history once at the first review). accept-one-digit-date-parts starts.
 - 2026-12-11, accept-one-digit-date-parts done (8c48984), the run's first change; wave 23 done. classify-wrapped-calls starts. It added B-210, B-211 and B-212, which wait unplaced (3 items: a grooming falls due after the run).
 - 2026-12-11, classify-wrapped-calls done (e38c195) in the light lane, the run's second change; wave 24 done. B-212 placed in apply-retro-12-proposals (its trigger names it; it edits the same lifecycle lines as B-205), whose estimate rises from $14-30 and 45-90 min to $16-35 and 55-110 min. apply-retro-12-proposals starts. B-210 and B-211 wait unplaced.
+- 2026-12-11, apply-retro-12-proposals done (3824dc2), the run's third change; wave 25 done. add-security-architect starts, the run's last.
 
 ## Done
 
@@ -202,3 +197,4 @@ Older entries are in the git history of this file.
 | time-resumed-runs | 2026-12-11 | 5d64624 | B-206 |
 | accept-one-digit-date-parts | 2026-12-11 | 8c48984 | B-208 |
 | classify-wrapped-calls | 2026-12-11 | e38c195 | B-209 |
+| apply-retro-12-proposals | 2026-12-11 | 3824dc2 | B-200, B-201, B-202, B-203, B-204, B-205, B-212 |

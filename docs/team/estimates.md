@@ -100,3 +100,4 @@ step 2).
 | 2026-12-11-offload-light-lane-verify | 2026-12-11 | small | team | 1 | 2 | 4-8 | 3.47 | 10-20 | 13 |
 | 2026-12-11-accept-dotted-year-dates | 2026-12-11 | small | other | 3 | 23 | 4-9 | 15.45 | 20-35 | 30 |
 | 2026-12-11-accept-one-digit-date-parts | 2026-12-11 | small | other | 2 | 22 | 5-12 | 11.04 | 20-35 | 23 |
+| 2026-12-11-apply-retro-12-proposals | 2026-12-11 | medium | team | 2 | 0 | 16-35 | 9.54 | 55-110 | 20 |

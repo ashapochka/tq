@@ -1870,6 +1870,7 @@ toolu_01J9KvaAWfbkggSV1yHWPok1,92c4cae1-ddac-4b39-9c8a-84d89b2cd5b7,2026-12-02,p
 toolu_01J9gPbqwote1WLUZqxmLnqd,29cb768d-b800-42bd-a894-aa4842b0c70e,2026-12-02,fix-red-and-guard-commands,gates,2026-12-02T19:56:59.872Z,35.6,foreground
 toolu_01JEPvojuXQXRtV96bf3kRzy,79bf5d1d-d523-422a-85c4-6bf04667e3e5,2026-12-02,build-notifier,targeted tests,2026-12-02T14:37:07.981Z,1.5,foreground
 toolu_01JLyG6n8YgVGtWj4xjy7ZtH,92c4cae1-ddac-4b39-9c8a-84d89b2cd5b7,2026-12-02,polish-task-id-form,red check,2026-12-02T07:24:17.020Z,1.0,foreground
+toolu_01JMeWAur7HTU4MFAtQqgNmK,5501cce1-0d45-484c-9b4d-791d6a1b553d,2026-12-02,lessons-into-skills,targeted tests,2026-12-02T18:06:50.512Z,0.8,foreground
 toolu_01JNmebBBacNy3sVhM2kFte7,92c4cae1-ddac-4b39-9c8a-84d89b2cd5b7,2026-12-02,close-spec-gaps,openspec,2026-12-02T06:49:45.248Z,0.7,foreground
 toolu_01JX9Rb1Jo4KA9npNMQZfh7B,3606a8f0-71f0-48f0-a68c-119f8e6488e4,2026-12-02,add-devops-engineer,gates,2026-12-02T19:03:01.404Z,0.2,foreground
 toolu_01JcWfXj4U3GkycbQsffyCbh,353ca562-859f-47ad-832b-799d9c19dbcd,2026-12-02,choose-notification-channel,gates,2026-12-02T11:10:26.552Z,30.9,foreground
@@ -3550,9 +3551,12 @@ toolu_01YUsNRHR3Vxqkzr3oyiAuC2,6dc32c8d-39e7-419d-a545-591b4792cea9,2026-12-10,k
 toolu_011BgSrjYzMPJVfnUusfiCNf,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,raise-python-floor,commit,2026-12-11T10:46:25.284Z,0.2,foreground
 toolu_011FLKfQQK2JYNz3EcjTAPXZ,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,raise-python-floor,gates,2026-12-11T10:29:58.042Z,89.4,foreground
 toolu_011G3DdkfnXdbyYK5m4ias2d,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,accept-one-digit-date-parts,fixes,2026-12-11T15:23:01.134Z,221.8,foreground
+toolu_011NfWouQev5HNZ8xEwdgidE,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,accept-one-digit-date-parts,review diff,2026-12-11T15:30:00.941Z,0.4,foreground
 toolu_011oVkgbApLeXcuB8bUtR9P2,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,cost report,2026-12-11T09:21:36.404Z,21.4,foreground
 toolu_011xxXNbj8SqM5z5FomveXWK,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,review diff,2026-12-11T08:51:34.333Z,0.4,foreground
 toolu_011zhvmEzhjRuYdwjMBTyuMT,42bc8fe0-485c-48f9-a5a8-bf6d00f223a5,2026-12-11,tidy-due-tests,gates,2026-12-11T08:18:54.584Z,64.3,foreground
+toolu_0127uLn2Pa187CKggCLYwtqh,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,apply-retro-12-proposals,review diff,2026-12-11T16:01:54.748Z,0.4,foreground
+toolu_0129MpkmTN1dkXoy1AepmeVj,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,apply-retro-12-proposals,openspec,2026-12-11T16:12:58.431Z,1.2,foreground
 toolu_012CY6BC5KVxytpHo4gfGKEa,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,accept-one-digit-date-parts,commit,2026-12-11T15:29:27.648Z,0.2,foreground
 toolu_012Fmf6ySkHkL4WWZcTngrY6,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,raise-python-floor,gates,2026-12-11T10:44:08.942Z,50.6,foreground
 toolu_012VUTrRPFL8EyhMWoLDUZWp,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,accept-dotted-year-dates,commit,2026-12-11T12:41:41.559Z,0.3,foreground
@@ -3570,6 +3574,7 @@ toolu_013feWjxjHVviwcUieS27TYV,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,a
 toolu_013g6RMFN91EMMzygVNMHss4,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,time-resumed-runs,gates,2026-12-11T13:29:25.676Z,88.2,foreground
 toolu_0145Ec5akBb8ypMGzUz9k8kY,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,red check,2026-12-11T09:05:21.005Z,2.8,foreground
 toolu_0146WkDjco5XHuub5GhZpqcS,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,accept-one-digit-date-parts,review diff,2026-12-11T15:28:01.721Z,0.4,foreground
+toolu_014UntGpmMMdWqZcFtqz6ZCa,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,apply-retro-12-proposals,cost report,2026-12-11T16:13:02.211Z,,foreground
 toolu_014zFw4wamkp6MHvN2qZAHAg,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,review diff,2026-12-11T08:53:08.269Z,0.3,foreground
 toolu_0154iMPGSnnAQMfoahjtG3vs,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,accept-rtk-prefix,targeted tests,2026-12-11T12:46:09.156Z,4.1,foreground
 toolu_0157XegnmTgTEFG9iMD8Z8w8,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,accept-rtk-prefix,review diff,2026-12-11T12:49:55.691Z,0.3,foreground
@@ -3578,24 +3583,31 @@ toolu_015MRxGq4xLjEQuoesuUraZC,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,a
 toolu_015dXi9gMpm8QEsUPXByfvZp,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,raise-python-floor,red check,2026-12-11T10:41:09.108Z,1.0,foreground
 toolu_015rq8kErgT6b6R8pMXsarvv,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,targeted tests,2026-12-11T08:56:01.705Z,1.0,foreground
 toolu_015u95GbTPHAsdpUGXpE7VHX,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,place-show-and-watch-scenarios,qa pack,2026-12-11T09:39:42.832Z,143.8,foreground
+toolu_016EhGVVyj5yytvUjNdNaFMo,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,classify-wrapped-calls,gates,2026-12-11T15:35:41.529Z,81.4,foreground
 toolu_016cdFGmUDeTX7K7ATaBvqMw,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,openspec,2026-12-11T08:53:26.958Z,1.2,foreground
 toolu_016di5iJJKwKoZfeJFWjrd4S,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,openspec,2026-12-11T08:55:02.241Z,0.8,foreground
 toolu_016gav5RfRYW9NijR69Hu3sT,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,add-root-cause-method,review diff,2026-12-11T09:57:27.667Z,0.3,foreground
+toolu_016i3KmmiEFoYaPkdu5Nvz6E,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,apply-retro-12-proposals,gates,2026-12-11T16:09:20.716Z,99.5,foreground
 toolu_0177uQwvicZdRdnmcAn6AhPw,42bc8fe0-485c-48f9-a5a8-bf6d00f223a5,2026-12-11,fix-notebook-kernel-flake,targeted tests,2026-12-11T08:27:18.597Z,0.2,foreground
+toolu_017ARWKwvD4KEdzBFtDnap5p,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,apply-retro-12-proposals,qa pack,2026-12-11T15:58:35.729Z,157.8,foreground
 toolu_017XP5pdU3KATRsTtTMa6nGn,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,retro-12,commit,2026-12-11T11:17:41.227Z,0.2,foreground
 toolu_017hxc8VigX1UUhR4DGtMZVY,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,time-resumed-runs,targeted tests,2026-12-11T13:03:02.422Z,1.4,foreground
 toolu_017pi3c59TinR97fdUY85LSY,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,red check,2026-12-11T08:57:35.572Z,2.8,foreground
 toolu_0184PxQ7xLdJ8eLich5pccdG,42bc8fe0-485c-48f9-a5a8-bf6d00f223a5,2026-12-11,tidy-records-tests,gates,2026-12-11T08:07:33.946Z,90.1,foreground
+toolu_0188eRaccvYVfRjZ4hXCvPEJ,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,apply-retro-12-proposals,targeted tests,2026-12-11T15:55:54.408Z,1.4,foreground
 toolu_0188jBdFzRuXW6HRS2NFKyXm,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,add-root-cause-method,cost report,2026-12-11T10:09:07.516Z,27.9,foreground
+toolu_018E8ydsrgdVHMcXimzAiVp4,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,apply-retro-12-proposals,review diff,2026-12-11T16:11:53.446Z,0.4,foreground
 toolu_018XY2FtMZSnCSFGoQr62nMN,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,review diff,2026-12-11T08:59:40.326Z,83.2,foreground
 toolu_018YUadL2yfgrtfpYQVNS3vz,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,place-show-and-watch-scenarios,targeted tests,2026-12-11T09:52:37.771Z,2.3,foreground
 toolu_018ZUJHMXihsgEaTpyCwLipn,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,raise-python-floor,commit,2026-12-11T10:45:12.555Z,0.2,foreground
+toolu_018fiTdstx1egm1nRThquZ4i,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,accept-one-digit-date-parts,commit,2026-12-11T15:32:49.160Z,0.3,foreground
 toolu_018nQycv12K22YRJWPgfVAvd,42bc8fe0-485c-48f9-a5a8-bf6d00f223a5,2026-12-11,tidy-team-times-tests,targeted tests,2026-12-11T07:52:26.981Z,0.1,foreground
 toolu_019AmfHF8RN52Az6HFUwmuzu,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,offload-light-lane-verify,cost report,2026-12-11T10:24:13.149Z,27.0,foreground
 toolu_019G7bPLQtMQHrZXXGizbkAE,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,accept-one-digit-date-parts,openspec,2026-12-11T15:29:29.455Z,0.8,foreground
 toolu_019GUomKdqf7M9U2SwUnG5eo,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,time-resumed-runs,review diff,2026-12-11T13:28:01.921Z,0.6,foreground
 toolu_019HA5LinNVTJKTSCDRPA6BM,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,place-show-and-watch-scenarios,openspec,2026-12-11T09:28:06.949Z,1.1,foreground
 toolu_019LJJCHHww4kocgQVEznWMm,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,add-root-cause-method,review diff,2026-12-11T10:09:41.141Z,7.1,foreground
+toolu_019LjujgJLda6sg6JGGVHPEa,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,apply-retro-12-proposals,qa pass,2026-12-11T15:57:57.407Z,2.3,foreground
 toolu_019a5wLRJToQcqswEdwgHf1X,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,accept-dotted-year-dates,review diff,2026-12-11T12:06:21.199Z,0.5,foreground
 toolu_019pxgQsyAGKoX3zqML4niWU,42bc8fe0-485c-48f9-a5a8-bf6d00f223a5,2026-12-11,merge-equal-steps,gates,2026-12-11T07:58:47.781Z,39.9,foreground
 toolu_019x7EDytutcTpdGXTDS69bE,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,accept-dotted-year-dates,targeted tests,2026-12-11T12:33:30.098Z,0.8,foreground
@@ -3604,7 +3616,7 @@ toolu_01A3jUAzBMJ36qF1G8a8Z3i6,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,e
 toolu_01AKnrppuno2M8P2uwHPfpGh,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,gates,2026-12-11T09:16:05.040Z,251.5,foreground
 toolu_01AQTwQX9jHmiz6mPER4XjN6,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,retro-12,cost report,2026-12-11T11:10:41.068Z,15.7,foreground
 toolu_01Ae1v5QnmoBxRqgJcuWkMQN,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,raise-python-floor,red check,2026-12-11T10:26:30.989Z,1.9,foreground
-toolu_01ArwKPjQ8ojijLutB2fBSDB,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,accept-one-digit-date-parts,cost report,2026-12-11T15:29:33.629Z,,foreground
+toolu_01ArwKPjQ8ojijLutB2fBSDB,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,accept-one-digit-date-parts,cost report,2026-12-11T15:29:33.629Z,20.3,foreground
 toolu_01AyqxY7wNTsDfmtqQPHVhnU,42bc8fe0-485c-48f9-a5a8-bf6d00f223a5,2026-12-11,tidy-team-times-tests,gates,2026-12-11T07:50:48.833Z,40.4,foreground
 toolu_01BN5xDc8uCcokZ843tGqG8m,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,raise-python-floor,targeted tests,2026-12-11T10:43:07.991Z,11.7,foreground
 toolu_01BPDUL5ws5M1JZMq5RSsSxJ,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,raise-python-floor,review diff,2026-12-11T10:45:27.635Z,0.2,foreground
@@ -3616,20 +3628,26 @@ toolu_01CbqN6fQv7PcS9CTZEbAVSv,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,a
 toolu_01CfJyXqnYRm51mJqGDSiUhU,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,accept-dotted-year-dates,review diff,2026-12-11T12:42:27.461Z,0.3,foreground
 toolu_01CgS2y2SGZ77gnKSDuRiLgL,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,openspec,2026-12-11T08:53:18.715Z,1.1,foreground
 toolu_01Ciru7EnnMGuqs8MafTwgZd,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,offload-light-lane-verify,openspec,2026-12-11T10:11:55.372Z,0.8,foreground
+toolu_01Ct6dekMdMSj41KZGYHNF77,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,classify-wrapped-calls,review diff,2026-12-11T15:37:04.539Z,97.5,foreground
 toolu_01DDPCxn3SGvbYUWzvwHHzv4,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,accept-dotted-year-dates,red check,2026-12-11T12:18:52.196Z,1.5,foreground
 toolu_01DJpi9AWVAHyxQ6VoL3CBZ6,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,accept-dotted-year-dates,review diff,2026-12-11T12:43:28.675Z,2.4,foreground
 toolu_01DQwxqDr92AbuAue8sxHScS,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,time-resumed-runs,review diff,2026-12-11T13:28:04.582Z,0.9,foreground
 toolu_01DTEtRvf298bimu4UY53XfX,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,time-resumed-runs,gates,2026-12-11T13:11:45.398Z,56.8,foreground
 toolu_01Dfg254DLGSfZ6FKvRHFPt7,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,qa pass,2026-12-11T09:07:24.705Z,130.2,background
+toolu_01DgaD1496Ydg5UJu9nfb7yC,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,classify-wrapped-calls,targeted tests,2026-12-11T15:44:27.704Z,2.8,foreground
 toolu_01DhuaNzU3YSBMXYpBiBMnBA,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,place-show-and-watch-scenarios,cost report,2026-12-11T09:51:00.147Z,20.4,foreground
 toolu_01Dk5zKsSHPsT2XBwML7suf3,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,red check,2026-12-11T09:15:00.649Z,1.5,foreground
+toolu_01Dm7gZ1RpjqMWgGb8jL4WWq,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,classify-wrapped-calls,commit,2026-12-11T15:43:41.242Z,0.3,foreground
 toolu_01DrEHBQyHvvdU3FyBJyYo9r,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,accept-dotted-year-dates,cost report,2026-12-11T12:41:58.233Z,18.5,foreground
 toolu_01DrRMXBYXpNWXBB6Wkj9RBQ,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,accept-dotted-year-dates,red check,2026-12-11T12:13:10.010Z,1.5,foreground
+toolu_01DtezoVZLKmdja4o8AKKTTb,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,apply-retro-12-proposals,gates,2026-12-11T15:53:56.462Z,97.1,foreground
 toolu_01DvUXwxMJvt8ncLCcoHcr4A,42bc8fe0-485c-48f9-a5a8-bf6d00f223a5,2026-12-11,fix-notebook-kernel-flake,targeted tests,2026-12-11T08:39:05.089Z,3.9,foreground
 toolu_01E84R5y6qbdgi8sPxD9xcVo,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,accept-dotted-year-dates,review diff,2026-12-11T12:30:31.669Z,0.4,foreground
 toolu_01EAk2xz8GseDkYeGWXxco3x,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,offload-light-lane-verify,review diff,2026-12-11T10:24:45.666Z,8.1,foreground
 toolu_01ERxByo1QJRQdsvV6JqivnY,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,add-root-cause-method,qa pass,2026-12-11T09:57:38.246Z,1.4,foreground
+toolu_01EU662ow6EfaR7jdsuzdic6,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,apply-retro-12-proposals,openspec,2026-12-11T16:05:04.987Z,1.1,foreground
 toolu_01EYnycbM9VKEV33xGp4Tsgz,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,raise-python-floor,review diff,2026-12-11T10:46:18.236Z,1.6,foreground
+toolu_01EfmH5NHcf9zVwMHrfwAzow,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,classify-wrapped-calls,targeted tests,2026-12-11T15:44:34.659Z,3.1,foreground
 toolu_01Eu9wvvU4xUPr7NYjtsVFQZ,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,offload-light-lane-verify,cost report,2026-12-11T10:19:18.129Z,268.2,foreground
 toolu_01Exui6opCKELCk33zLmicCE,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,qa pack,2026-12-11T09:11:44.547Z,145.4,foreground
 toolu_01EzXdFJPmYoi2N1RKg5J2Da,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,openspec,2026-12-11T09:22:48.216Z,0.8,foreground
@@ -3652,8 +3670,13 @@ toolu_01HNJe9z83rsDeY3Z3K2nM2b,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,p
 toolu_01HZRdrDZBfYcgpQu8YQNE5v,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,time-resumed-runs,commit,2026-12-11T13:30:58.513Z,0.3,foreground
 toolu_01HfQYPEHa2xL5Xrmc5xNFxL,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,accept-dotted-year-dates,targeted tests,2026-12-11T12:33:27.353Z,1.1,foreground
 toolu_01HktviN1XckSiyqUth6ejVX,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,accept-dotted-year-dates,gates,2026-12-11T12:38:27.454Z,49.7,foreground
+toolu_01HmXerDkneP3FPqqfosbk47,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,apply-retro-12-proposals,review diff,2026-12-11T16:04:56.772Z,2.0,foreground
 toolu_01JDSaWDRtW4oaGMCSFVy7Ei,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,time-resumed-runs,commit,2026-12-11T13:13:36.550Z,0.2,foreground
 toolu_01JSe1aMf19xnd95gT8vWusw,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,retro-12,review diff,2026-12-11T11:26:37.275Z,0.4,foreground
+toolu_01JWUzYsG2iJvVh9ZsEDRg6e,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,apply-retro-12-proposals,cost report,2026-12-11T16:11:03.512Z,27.5,foreground
+toolu_01JeVTV55fCvZWYfXjYxyoJJ,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,apply-retro-12-proposals,review diff,2026-12-11T15:56:06.207Z,93.8,foreground
+toolu_01K7man1V3tPmDUQaJKBYiFA,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,apply-retro-12-proposals,openspec,2026-12-11T15:52:15.922Z,1.0,foreground
+toolu_01KG2zmBfa4SmtfyuUDaKjbp,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,apply-retro-12-proposals,targeted tests,2026-12-11T15:55:36.714Z,0.8,foreground
 toolu_01KGM9Cvn2rbEhR8gPNrR6FU,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,accept-dotted-year-dates,gates,2026-12-11T12:15:39.871Z,54.8,foreground
 toolu_01KHSRLMPvWs4L7XuTvmtp3N,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,time-resumed-runs,commit,2026-12-11T13:14:41.946Z,0.2,foreground
 toolu_01Kpm7MfZmV4NxwLjcqQLSNP,42bc8fe0-485c-48f9-a5a8-bf6d00f223a5,2026-12-11,tidy-due-tests,targeted tests,2026-12-11T08:21:58.019Z,3.5,foreground
@@ -3661,6 +3684,7 @@ toolu_01KtGCuTeyN2NwedEUMsYV1S,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,a
 toolu_01KxryS6XS9xvVb3yU2hwL3n,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,offload-light-lane-verify,targeted tests,2026-12-11T10:25:38.530Z,3.2,foreground
 toolu_01L5rAQZEGiCeMZeM6s1myqf,42bc8fe0-485c-48f9-a5a8-bf6d00f223a5,2026-12-11,tidy-team-times-tests,targeted tests,2026-12-11T07:42:56.167Z,0.9,foreground
 toolu_01L6Syz5Yn3LxbuYVY9SQost,42bc8fe0-485c-48f9-a5a8-bf6d00f223a5,2026-12-11,merge-equal-steps,targeted tests,2026-12-11T08:00:21.382Z,0.3,foreground
+toolu_01LLrviqeuDBbmjp6T7zYc3P,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,classify-wrapped-calls,gates,2026-12-11T15:41:56.333Z,64.3,foreground
 toolu_01MC71SGM85vBMHctgUfpBvj,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,accept-dotted-year-dates,review diff,2026-12-11T12:07:59.023Z,0.3,foreground
 toolu_01ML1iBfGkjoRGGQZs4HWt8R,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,review diff,2026-12-11T09:23:26.369Z,3.2,foreground
 toolu_01MLpcG9MwMgmeBdgGoet5cZ,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,accept-dotted-year-dates,review diff,2026-12-11T12:40:15.810Z,0.6,foreground
@@ -3681,23 +3705,27 @@ toolu_01PV9Dr9k6HkooWSh6pKhvrJ,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,r
 toolu_01PcAsoohoYqmULUDX5dCRLE,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,accept-rtk-prefix,gates,2026-12-11T12:56:01.431Z,55.9,foreground
 toolu_01Q7SKZoibKsoXnU9hqVgTii,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,openspec,2026-12-11T09:23:01.018Z,0.8,foreground
 toolu_01Q9JHi36CPtcro6qXaEgEL3,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,accept-rtk-prefix,targeted tests,2026-12-11T12:48:49.704Z,4.1,foreground
+toolu_01QDbrjWAPwK4dmmbf3oRbTk,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,accept-one-digit-date-parts,gates,2026-12-11T15:31:04.809Z,100.5,foreground
 toolu_01QGuQUhKT7jAMQq8ZhC4tW8,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,place-show-and-watch-scenarios,openspec,2026-12-11T09:50:56.124Z,1.0,foreground
 toolu_01Qa5fFyx8twUJJEqEYbrRvJ,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,commit,2026-12-11T09:21:28.906Z,0.3,foreground
 toolu_01QfB2FPY3c2XiWKRddms8kY,42bc8fe0-485c-48f9-a5a8-bf6d00f223a5,2026-12-11,fix-notebook-kernel-flake,targeted tests,2026-12-11T08:38:45.339Z,0.4,foreground
 toolu_01QjLTtgwWehMxKHJhvmrmx8,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,time-resumed-runs,commit,2026-12-11T13:06:26.113Z,2.8,foreground
 toolu_01QnthiJnwZdk4HWXAwaJJNV,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,accept-dotted-year-dates,targeted tests,2026-12-11T12:15:10.746Z,0.7,foreground
 toolu_01QxFgMeL3AZCVHL5T1jV1Gp,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,time-resumed-runs,review diff,2026-12-11T13:29:22.413Z,0.4,foreground
+toolu_01R25YW2zc12VaNbY7FkfTyd,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,apply-retro-12-proposals,targeted tests,2026-12-11T15:55:39.682Z,0.8,foreground
 toolu_01RBBUc8ZRxsg6TQ9ksefnC1,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,accept-rtk-prefix,gates,2026-12-11T12:58:25.003Z,50.2,foreground
 toolu_01RMNSbjv1dhvtarJ6737rou,42bc8fe0-485c-48f9-a5a8-bf6d00f223a5,2026-12-11,tidy-due-tests,targeted tests,2026-12-11T08:21:40.762Z,0.4,foreground
 toolu_01RPByYvSqBjUYvEjTrUAWc6,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,openspec,2026-12-11T08:54:53.245Z,0.7,foreground
 toolu_01RdwPG17D7sQ6yiHpnpJCgx,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,time-resumed-runs,gates,2026-12-11T13:05:26.787Z,53.8,foreground
 toolu_01S5a8xUCpHz8Z9dLByH8m2X,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,add-root-cause-method,review diff,2026-12-11T09:53:45.195Z,0.3,foreground
+toolu_01S7xo1MJbUGfBBKgSDNed7R,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,apply-retro-12-proposals,review diff,2026-12-11T15:45:45.486Z,0.4,foreground
 toolu_01SQ7VCVamRprAi2RuuhAgND,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,accept-rtk-prefix,targeted tests,2026-12-11T12:45:45.373Z,3.9,foreground
 toolu_01SRjzj5jdUtj3mRsRUJRGS2,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,accept-one-digit-date-parts,qa pass,2026-12-11T15:15:04.965Z,64.7,foreground
 toolu_01SWoEdp96MsztB5bE9Ese3G,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,accept-one-digit-date-parts,red check,2026-12-11T15:09:00.566Z,1.7,foreground
 toolu_01ShTYNrBXKjWd4rERpavHNN,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,accept-one-digit-date-parts,cost report,2026-12-11T15:27:21.397Z,23.0,foreground
 toolu_01SheGBAFtyYuP4qiVsHoDFF,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,accept-dotted-year-dates,fixes,2026-12-11T12:33:38.827Z,186.5,background
 toolu_01SkJXxQPwynxDW6S4558yry,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,accept-rtk-prefix,gates,2026-12-11T12:46:15.274Z,55.1,foreground
+toolu_01SmpnZg48KYGhkuRWzHFrdY,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,apply-retro-12-proposals,review diff,2026-12-11T15:57:42.591Z,0.5,foreground
 toolu_01TKyMvKyGYytLpqQGw7JfQT,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,accept-dotted-year-dates,fixes,2026-12-11T12:32:25.827Z,53.6,background
 toolu_01TN8YKfQdoViJxdxPRV4gSz,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,place-show-and-watch-scenarios,review diff,2026-12-11T09:24:24.135Z,0.3,foreground
 toolu_01TZr8EZMoCGuYFg69VfxMxE,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,place-show-and-watch-scenarios,red check,2026-12-11T09:43:19.885Z,1.3,foreground
@@ -3714,6 +3742,7 @@ toolu_01VX7CiQftRbWUPY2vha6res,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,a
 toolu_01VwVjoc4Jy8Nsz5z94H323b,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,accept-dotted-year-dates,gates,2026-12-11T12:20:41.602Z,54.0,foreground
 toolu_01VxwbkhdbwkjXAfoQFNvwNU,42bc8fe0-485c-48f9-a5a8-bf6d00f223a5,2026-12-11,tidy-team-times-tests,commit,2026-12-11T07:52:53.752Z,0.3,foreground
 toolu_01VzBmbpZyCaQvVk2nyaH3MX,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,retro-12,gates,2026-12-11T11:29:57.941Z,53.7,foreground
+toolu_01W4eq3t6R9Y3R35S8bw2Mtf,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,classify-wrapped-calls,commit,2026-12-11T15:44:41.483Z,0.3,foreground
 toolu_01W9QjGiYfu2RyKcjMtLca8e,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,place-show-and-watch-scenarios,openspec,2026-12-11T09:26:21.907Z,5.3,foreground
 toolu_01WTb6sz1JJiV8c7NJWPPm48,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,place-show-and-watch-scenarios,review diff,2026-12-11T09:43:26.667Z,0.3,foreground
 toolu_01WXK8BucBmpGBp7zyNxj2xR,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,accept-rtk-prefix,targeted tests,2026-12-11T13:01:08.039Z,2.1,foreground
@@ -3726,6 +3755,7 @@ toolu_01WxKzUGfnmvLHWGnvazbyni,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,e
 toolu_01WzvQXQdG9e1fBHots7SV9Q,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,accept-one-digit-date-parts,targeted tests,2026-12-11T15:08:46.146Z,0.7,foreground
 toolu_01X72su1cAbWXCRJZbPjVr34,bb3699fe-d3b1-4997-9e4a-12e969b81a83,2026-12-11,accept-rtk-prefix,gates,2026-12-11T12:49:00.574Z,53.4,foreground
 toolu_01XEa6MCjPDmzmdStmRktEsG,42bc8fe0-485c-48f9-a5a8-bf6d00f223a5,2026-12-11,fix-notebook-kernel-flake,cost report,2026-12-11T08:39:26.561Z,0.6,foreground
+toolu_01XEvNpfUf3miMZTuF84S6Ru,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,classify-wrapped-calls,red check,2026-12-11T15:33:41.601Z,1.6,foreground
 toolu_01XLxndULShw3gAK8J1NRE3n,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,accept-one-digit-date-parts,openspec,2026-12-11T15:05:30.918Z,1.2,foreground
 toolu_01XgCJAn29DC4FKQTE2D2ZfE,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,offload-light-lane-verify,review diff,2026-12-11T10:17:54.840Z,0.9,foreground
 toolu_01XsnfXuZ1CS1etSzSEPbk69,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,accept-one-digit-date-parts,targeted tests,2026-12-11T15:22:24.257Z,2.2,foreground
