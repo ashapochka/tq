@@ -5,11 +5,11 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## At a glance
 
-- **In progress:** accept-rtk-prefix; then time-resumed-runs (a run chosen on 2026-12-11).
+- **In progress:** time-resumed-runs, the last of a run chosen on 2026-12-11.
 - **Next:** none.
-- **To do:** 4 changes, $39-83 and 120-240 minutes from G1 to G2, PROPOSE not included.
+- **To do:** 3 changes, $36-75 and 110-220 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 13 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191, B-197), each until its own condition (see Parked). **Not yet placed:** B-207, B-208.
+- **Parked:** 13 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191, B-197), each until its own condition (see Parked). **Not yet placed:** B-207, B-208, B-209.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it). On
@@ -43,8 +43,8 @@ The user gave the go-ahead to widen the guards at the grooming of 2026-12-11 (an
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 74 | accept-rtk-prefix | B-199 | in progress (2026-12-11) | small | team | 3-8 | 10-20 | The lane guards judge a command with one leading `rtk` as the command without it; `rtk` subcommands such as `recall` stay refused |
-| 75 | time-resumed-runs | B-206 | planned | small | other | 3-7 | 15-25 | A resumed agent run is timed by its working stretches |
+| 74 | accept-rtk-prefix | B-199 | done (2026-12-11, 53bfeab) | small | team | 3-8 | 10-20 | The lane guards judge a command with one leading `rtk` as the command without it; `rtk` subcommands such as `recall` stay refused |
+| 75 | time-resumed-runs | B-206 | in progress (2026-12-11) | small | other | 3-7 | 15-25 | A resumed agent run is timed by its working stretches |
 
 ## Wave 23: the R-12 performance review's proposals
 
@@ -82,6 +82,7 @@ Large harness work last, as approved at the grooming of 2026-12-09.
 
 - B-207 Accept the Hungarian year-first date, `2027. 01. 31.`, with its trailing dot and spaces (small, $4-9, 15-30 min)
 - B-208 Accept a one-digit month and day in year-first numeric dates (small, $4-9, 15-30 min)
+- B-209 Classify a call with `rtk` after `uv run` by the command it wraps (small, $2-5, 10-20 min)
 
 ## Changes to this plan
 
@@ -102,6 +103,7 @@ Older entries are in the git history of this file.
 - 2026-12-11, grooming after retro R-12 (approved): B-199 to B-206 from the retro placed in waves 22 and 23, B-198 first as the product change, B-172 moved to wave 24, B-197 parked; the user's answers: widen the guards for a leading `rtk` (1a), the spec reviewer's tier stays opus/medium (2a), accept the dotted year-first date and refuse a trailing dot and the spaced form (3a), park B-197 (4a).
 - 2026-12-11, a run chosen: accept-dotted-year-dates, accept-rtk-prefix, time-resumed-runs (waves 21 and 22). accept-dotted-year-dates starts.
 - 2026-12-11, accept-dotted-year-dates done (7324647); wave 21 done. accept-rtk-prefix starts.
+- 2026-12-11, accept-rtk-prefix done (53bfeab) in the light lane; it added B-209 (unplaced: B-207, B-208, B-209, so a grooming falls due after the run). time-resumed-runs starts, the run's last.
 
 ## Done
 

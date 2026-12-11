@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-199 Let the lane guards accept a leading `rtk` on a command they already allow
-- kind: tooling
-- trigger: the change accept-rtk-prefix (wave 22 of the grooming plan of 2026-12-11), or the next maker, QA or drafter run whose own check the Lead must run because the rewritten command was denied, whichever comes first
-- estimate: small, $3-8, 10-20 min; the maker guard (`scripts/guard_makers.py`, matching by leading words) and the QA check (`scripts/claude_guard.py`, `_check_qa_bash`) strip one leading `rtk` before matching, as `scripts/team/team_lib/kinds.py` `_WRAPPER` does; `rtk` subcommands such as `recall` stay denied; a test per lane for an allowed prefixed form and a refused one
-- origin: retro R-12 performance review, test-engineer F-03, devops-engineer F-03, qa-engineer F-03, lead F-05 and the Lead's self-evaluation
-- why: a hook rewrites a maker's pytest or ruff command with an `rtk` prefix and the lane hook then denies the rewritten form: five maker or drafter runs in three changes (red-accepts-passing-only, place-show-and-watch-scenarios, raise-python-floor x3) could not run their own checks and the Lead ran them; the QA engineer's allowed read-only commands failed the same way in about 8 calls over 2 of 3 sampled runs; `scripts/guard_makers.py` matches by leading words (lines 88-97) and `scripts/claude_guard.py` has no `rtk` case. It widens what a guard accepts, so it waits for the user's go-ahead (L-02). The user gave the go-ahead at the grooming of 2026-12-11.
-- added: 2026-12-11
-
 ### B-206 Time a resumed agent run by its working stretches, not from its first call to its last
 - kind: tooling
 - trigger: the change time-resumed-runs (wave 22 of the grooming plan of 2026-12-11), or the next retro whose overrun table holds a resumed run, whichever comes first
@@ -217,7 +209,26 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the casual dotted form in China, Korea and Mongolia leaves out leading zeros, so `2027.1.31` is how those writers most often type the date accept-dotted-year-dates now accepts; a year-first date reads one way only whatever its digits, and the due times already accept a one-digit hour; the Korean form `2027. 1. 31.` needs this item and B-207 together (expert, demo mode, accept-dotted-year-dates, F-01)
 - added: 2026-12-11
 
+### B-209 Classify a call with `rtk` after `uv run` by the command it wraps
+- kind: tooling
+- trigger: the next retro (its measures read the Lead's call kinds), or the next change to `scripts/team/team_lib/kinds.py`, whichever comes first
+- estimate: small, $2-5, 10-20 min; `_simple_commands` in `scripts/team/team_lib/kinds.py` also drops an `rtk` or `rtk bypass` right after `uv run`, as `without_rtk` in `scripts/guard_shell.py` does, with a unit test per kind rule that meets it (pytest, ruff)
+- origin: the Lead, accept-rtk-prefix (2026-12-11), from a probe of the `rtk` hook
+- why: the hook writes `uv run pytest ...` as `uv run rtk pytest ...` and `uv run ruff ...` as `uv run rtk ruff ...`; `_WRAPPER` drops only a leading `rtk`, so these calls miss the pytest and ruff kinds in the Lead's call measures and the cost split's labels
+- added: 2026-12-11
+
 ## Done
+
+### B-199 Let the lane guards accept a leading `rtk` on a command they already allow
+- kind: tooling
+- trigger: the change accept-rtk-prefix (wave 22 of the grooming plan of 2026-12-11), or the next maker, QA or drafter run whose own check the Lead must run because the rewritten command was denied, whichever comes first
+- estimate: small, $3-8, 10-20 min; the maker guard (`scripts/guard_makers.py`, matching by leading words) and the QA check (`scripts/claude_guard.py`, `_check_qa_bash`) strip one leading `rtk` before matching, as `scripts/team/team_lib/kinds.py` `_WRAPPER` does; `rtk` subcommands such as `recall` stay denied; a test per lane for an allowed prefixed form and a refused one
+- origin: retro R-12 performance review, test-engineer F-03, devops-engineer F-03, qa-engineer F-03, lead F-05 and the Lead's self-evaluation
+- why: a hook rewrites a maker's pytest or ruff command with an `rtk` prefix and the lane hook then denies the rewritten form: five maker or drafter runs in three changes (red-accepts-passing-only, place-show-and-watch-scenarios, raise-python-floor x3) could not run their own checks and the Lead ran them; the QA engineer's allowed read-only commands failed the same way in about 8 calls over 2 of 3 sampled runs; `scripts/guard_makers.py` matches by leading words (lines 88-97) and `scripts/claude_guard.py` has no `rtk` case. It widens what a guard accepts, so it waits for the user's go-ahead (L-02). The user gave the go-ahead at the grooming of 2026-12-11.
+- added: 2026-12-11
+- closed: light lane accept-rtk-prefix; built for all three guards (makers, QA, drafter), an `rtk` or `rtk bypass` at the start or right after `uv run` (the hook writes `uv run rtk pytest`), with the search check hardened against ripgrep's and fd's options that run a program
+- commits: 53bfeab566cc0042ec115e38623464f60b90bb9d
+- date: 2026-12-11
 
 ### B-198 Accept a year-first date written with dots, `2027.01.31`
 - kind: feature
