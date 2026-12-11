@@ -127,20 +127,44 @@ def test_text_that_is_not_fully_understood_lists_the_accepted_forms(text: str) -
         pytest.param("2027.01.31.", id="trailing-dot"),
         pytest.param("2027. 01. 31", id="spaces-after-dots"),
         pytest.param("2027.03-05 14:00", id="mixed-separators"),
-        pytest.param("2027.1.31", id="one-digit-month"),
         pytest.param("2027.01", id="year-and-month-only"),
+        pytest.param("2027-1", id="year-and-one-digit-month-only"),
+        pytest.param("2027-001-31", id="three-digit-month"),
+        pytest.param("2027-01-031", id="three-digit-day"),
     ],
 )
-def test_dotted_year_first_forms_outside_the_rules_are_unrecognized(text: str) -> None:
+def test_year_first_forms_outside_the_rules_are_unrecognized(text: str) -> None:
     with pytest.raises(UnrecognizedDueError) as caught:
         parse_due(text, TUESDAY_8AM)
     assert str(caught.value).startswith(f"Unrecognized due time '{text}'. Use ")
     assert ACCEPTED_FORMS_HELP in str(caught.value)
 
 
-def test_the_accepted_forms_text_names_the_dotted_year_first_form() -> None:
+def test_a_one_digit_minute_is_unrecognized() -> None:
+    text = "2027-03-05 9:5"
+    with pytest.raises(UnrecognizedDueError) as caught:
+        parse_due(text, TUESDAY_8AM)
+    assert str(caught.value).startswith(f"Unrecognized due time '{text}'. Use ")
+    assert ACCEPTED_FORMS_HELP in str(caught.value)
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        pytest.param("2027.1.31", utc(2027, 1, 31, 9, 0), id="dot-one-digit-month"),
+        pytest.param("2027-01-5", utc(2027, 1, 5, 9, 0), id="mixed-widths"),
+        pytest.param("2027.1.31 9:00", utc(2027, 1, 31, 9, 0), id="one-digit-parts-and-hour"),
+        pytest.param("2027-3-5T9:30", utc(2027, 3, 5, 9, 30), id="one-digit-parts-joined-by-t"),
+    ],
+)
+def test_year_first_dates_with_one_digit_parts_are_read(text: str, expected: datetime) -> None:
+    assert parse_due(text, TUESDAY_8AM) == expected
+
+
+def test_the_accepted_forms_text_says_leading_zeros_are_optional() -> None:
     assert ACCEPTED_FORMS_HELP.startswith(
-        "YYYY-MM-DD HH:MM or YYYY.MM.DD HH:MM (for example 2026-11-25 09:00), "
+        "YYYY-MM-DD HH:MM or YYYY.MM.DD HH:MM, leading zeros optional "
+        "(for example 2026-11-25 09:00 or 2027.1.31 9:00), "
     )
 
 
@@ -155,6 +179,8 @@ def test_the_accepted_forms_text_names_the_dotted_year_first_form() -> None:
         pytest.param("2026-02-30", id="feb-30-iso"),
         pytest.param("2026-02-30 10:00", id="feb-30-iso-with-time"),
         pytest.param("2027.02.30", id="feb-30-dotted"),
+        pytest.param("2027-2-30", id="feb-30-one-digit"),
+        pytest.param("2027-1-0", id="day-0-one-digit"),
     ],
 )
 def test_a_date_or_time_that_does_not_exist_says_so_and_lists_the_forms(text: str) -> None:

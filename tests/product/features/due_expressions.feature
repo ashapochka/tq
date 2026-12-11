@@ -87,6 +87,29 @@ Feature: Due expressions
     And the command prints an error that starts `tq: Unrecognized due time '2027.03-05 14:00'.` and lists the accepted forms
     And exits with status 1
 
+  Scenario: Year-first date with a three-digit part is in no accepted form
+    When the user runs `tq add review --due 2027-001-31`
+    Then no task is created
+    And the command prints an error that starts `tq: Unrecognized due time '2027-001-31'.` and lists the accepted forms
+    And exits with status 1
+
+  Scenario: Year-first date with only a year and a month is in no accepted form
+    When the user runs `tq add review --due 2027-1`
+    Then no task is created
+    And the command prints an error that starts `tq: Unrecognized due time '2027-1'.` and lists the accepted forms
+    And exits with status 1
+
+  Scenario: Time with a one-digit minute is in no accepted form
+    When the user runs `tq add call --due "2027-03-05 9:5"`
+    Then no task is created
+    And the command prints an error that starts `tq: Unrecognized due time '2027-03-05 9:5'.` and lists the accepted forms
+    And exits with status 1
+
+  Scenario: The accepted forms say leading zeros are optional
+    When the user runs `tq add review --due blah`
+    Then the command prints an error that contains `YYYY-MM-DD HH:MM or YYYY.MM.DD HH:MM, leading zeros optional (for example 2026-11-25 09:00 or 2027.1.31 9:00)`
+    And exits with status 1
+
   # Requirement: Named days as dates
 
   Scenario: Tomorrow with a time
@@ -234,6 +257,26 @@ Feature: Due expressions
     Given the local date is Tuesday 24 November 2026
     When the user runs `tq add review --due 2027.01.31`
     Then the task is created with a due time of 31 January 2027 at 09:00
+
+  Scenario: Year-first date with a one-digit month and day
+    Given the local date is Tuesday 24 November 2026
+    When the user runs each of `tq add review --due 2027.1.31`, `tq add review --due 2027-1-31` and `tq add review --due 2027/1/31`
+    Then each creates a task with a due time of 31 January 2027 at 09:00
+
+  Scenario: Year-first date with mixed digit widths
+    Given the local date is Tuesday 24 November 2026
+    When the user runs each of `tq add visa --due 2027-01-5` and `tq add visa --due 2027-1-05`
+    Then each creates a task with a due time of 5 January 2027 at 09:00
+
+  Scenario: Year-first date with one-digit parts and a time after a space
+    Given the local date is Tuesday 24 November 2026
+    When the user runs each of `tq add visa --due "2027/1/31 09:00"` and `tq add visa --due "2027.1.31 9:00"`
+    Then each creates a task with a due time of 31 January 2027 at 09:00
+
+  Scenario: One-digit year-first date joined to its time by T
+    Given the local date is Tuesday 24 November 2026
+    When the user runs `tq add visa --due 2027-3-5T9:30`
+    Then the task is created with a due time of 5 March 2027 at 09:30
 
   # Requirement: 12-hour and named times of day
 
@@ -395,6 +438,12 @@ Feature: Due expressions
     Then no task is created
     And the command prints an error that starts `tq: '2026-13-45 25:99' is not a real date and time.` and lists the accepted forms
     And exits with status 1
+
+  Scenario: One-digit date outside the calendar refused with the accepted forms
+    When the user runs each of `tq add call --due 2027-2-30`, `tq add call --due 2027-13-1`, `tq add call --due 2027-0-5` and `tq add call --due 2027-1-0`
+    Then each prints an error that starts `tq: '<value>' is not a real date and time.`, with `<value>` being `2027-2-30`, `2027-13-1`, `2027-0-5` and `2027-1-0` respectively, and lists the accepted forms
+    And each exits with status 1
+    And `tq list` prints `No tasks.`
 
   # Requirement: How a due time is written
 

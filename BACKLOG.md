@@ -209,6 +209,30 @@ items: which change each one goes to, in what order, and which are parked.
 - why: Hungary writes numeric dates as `yyyy. mm. dd.`, with a dot and a space after each part, so the two forms accept-dotted-year-dates refuses are exactly the Hungarian way; they read one way only, like `2027.01.31`; such a user is refused with the general list, which now shows `YYYY.MM.DD HH:MM` but does not say the trailing dot or the spaces were the problem; the Korean form `2027. 1. 31.` (CLDR's short pattern) needs this item and B-208 together, so a grooming weighs them as one (expert, demo mode, accept-dotted-year-dates, F-01)
 - added: 2026-12-11
 
+### B-210 Accept a one-digit minute, `9:5` as 09:05
+- kind: feature
+- trigger: a user or a QA pass types a one-digit minute and is refused, or the user keeps the broad "leading zeros optional" wording at G2 of accept-one-digit-date-parts and wants the behavior to match it, whichever comes first
+- estimate: small, $4-9, 15-30 min; the due-expressions requirement "Additional numeric date and separator forms" gains a one-digit minute, the scenario "Time with a one-digit minute is in no accepted form" turns into an accepted one, the clock pattern of the time reader, with their Gherkin, unit tests, QA scenario and the README's minute bullet; same shape as accept-one-digit-date-parts
+- origin: subject-matter-expert, demo mode, accept-one-digit-date-parts (2026-12-11), F-02
+- why: the forms list now says "leading zeros optional" right after `HH:MM`, and Taskwarrior's `n` date-format letter takes a minute of one or two digits, so a user may type `9:5`; no standard needs it (ISO 8601 and RFC 3339 use two digits) and `9:5` could be misread as 9:50, so tq refuses it today
+- added: 2026-12-11
+
+### B-211 The title hint after a refused due text that was one quoted word
+- kind: code
+- trigger: the next change to the due-text hints in `cli` or to `longest_valid_prefix`, or a QA pass or a user meets the hint on a quoted due value, whichever comes first
+- estimate: small, $3-7, 15-30 min; the hint "Only '<prefix>' reads as a due time. If the rest is your title, put the title first, or write -- after the due time." left out when the user quoted the whole due value as one argument, with its scenario, Gherkin and unit test
+- origin: subject-matter-expert, demo mode, accept-one-digit-date-parts (2026-12-11), seen in passing
+- why: `tq add demo --due "2027-03-05 9:5"` is refused and then told that the rest may be a title, though the user quoted the whole value as the due time; the hint points the wrong way; older than accept-one-digit-date-parts
+- added: 2026-12-11
+
+### B-212 A G1 notice in a picked run holds BUILD until the user's "apply"
+- kind: tooling
+- trigger: the change apply-retro-12-proposals (it edits the Lead's lifecycle lines, B-205), or the next picked run whose Lead sends a G1 notice, whichever comes first
+- estimate: small, $2-5, 10-20 min; either one line in `change-lifecycle` (`propose.md` step 7: in a picked run the Lead sends no G1 notice) or the phase guard's record step skipping the `g1` mark while the session's run is set, with a test
+- origin: the Lead, accept-one-digit-date-parts (2026-12-11), a process finding
+- why: in the run chosen on 2026-12-11 the Lead sent a `G1: accept-one-digit-date-parts` notice after passing G1 under L-73; the guard recorded a G1 and held the test engineer until the user typed "apply", so the unattended run stopped once for the user
+- added: 2026-12-11
+
 ## Done
 
 ### B-206 Time a resumed agent run by its working stretches, not from its first call to its last

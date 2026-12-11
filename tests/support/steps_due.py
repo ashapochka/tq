@@ -83,6 +83,18 @@ def _then_due_time_of(world: World, phrase: str) -> None:
     assert _single_task(world)["due_utc"] == int(expected.timestamp())
 
 
+@then(parsers.re(r"each creates a task with a due time of (?P<phrase>.+)$"))
+def _then_each_creates_task_due(world: World, each_command: list[CommandRun], phrase: str) -> None:
+    expected = int(expected_due(phrase, world.wall_clock.date()).timestamp())
+    assert [run.code for run in each_command] == [0] * len(each_command), each_command
+    assert [task["due_utc"] for task in world.tasks()] == [expected] * len(each_command)
+
+
+@then(parsers.re(r"the command prints an error that contains `(?P<text>[^`]+)`$"))
+def _then_error_contains(world: World, text: str) -> None:
+    assert text in world.stderr, world.stderr
+
+
 @then(parsers.re(r'a task titled "(?P<title>[^"]+)" is created with a due time of (?P<phrase>.+)$'))
 def _then_titled_task_due_time_of(world: World, title: str, phrase: str) -> None:
     expected = expected_due(phrase, world.wall_clock.date())

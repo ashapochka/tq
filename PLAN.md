@@ -5,11 +5,11 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## At a glance
 
-- **In progress:** none.
-- **Next:** accept-one-digit-date-parts (wave 23).
+- **In progress:** accept-one-digit-date-parts; then classify-wrapped-calls, apply-retro-12-proposals, add-security-architect (a run chosen on 2026-12-11).
+- **Next:** none.
 - **To do:** 4 changes, $41-87 and 130-255 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 14 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191, B-197, B-207), each until its own condition (see Parked). **Not yet placed:** none.
+- **Parked:** 14 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191, B-197, B-207), each until its own condition (see Parked). **Not yet placed:** B-210, B-211, B-212.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it). On
@@ -43,7 +43,7 @@ Product first (L-46); it reverses no decision and matches the one-digit hour alr
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 76 | accept-one-digit-date-parts | B-208 | next | small | other | 5-12 | 20-35 | A one-digit month and day after a four-digit year is read: `2027.1.31`, `2027-1-31`, `2027/1/31`; dates without a four-digit year first stay refused |
+| 76 | accept-one-digit-date-parts | B-208 | in progress (2026-12-11) | small | other | 5-12 | 20-35 | A one-digit month and day after a four-digit year is read: `2027.1.31`, `2027-1-31`, `2027/1/31`; dates without a four-digit year first stay refused |
 
 ## Wave 24: wrapped calls (light lane)
 
@@ -88,7 +88,9 @@ Large harness work last, as approved at the grooming of 2026-12-09.
 
 ## Not yet placed
 
-None.
+- B-210 Accept a one-digit minute, `9:5` as 09:05 (small, $4-9, 15-30 min)
+- B-211 The title hint after a refused due text that was one quoted word (small, $3-7, 15-30 min)
+- B-212 A G1 notice in a picked run holds BUILD until the user's "apply" (small, $2-5, 10-20 min)
 
 ## Changes to this plan
 
@@ -112,6 +114,7 @@ Older entries are in the git history of this file.
 - 2026-12-11, accept-rtk-prefix done (53bfeab) in the light lane; it added B-209 (unplaced: B-207, B-208, B-209, so a grooming falls due after the run). time-resumed-runs starts, the run's last.
 - 2026-12-11, time-resumed-runs done (5d64624) in the light lane; wave 22 done; the run ends. apply-retro-12-proposals is next. B-207, B-208 and B-209 wait unplaced (3 items: a grooming is due).
 - 2026-12-11, grooming after the run (B-207, B-208, B-209 unplaced): B-208 placed as accept-one-digit-date-parts (wave 23, estimate raised from $4-9 after accept-dotted-year-dates cost $15.45); B-209 as classify-wrapped-calls (wave 24, light lane); B-207 parked: the user kept the decision of 2026-12-11 to refuse the spaced Hungarian form (the expert agreed).
+- 2026-12-11, a run chosen: accept-one-digit-date-parts, classify-wrapped-calls, apply-retro-12-proposals, add-security-architect (waves 23 to 26). Its interview: no spending cap; push each change as it closes; mixed digit widths accepted (`2027-01-5`); the forms list says "leading zeros optional" with the example `2027.1.31 9:00`; the security architect works from OWASP ASVS, the OWASP Top 10, CWE Top 25, the OWASP Top 10 for LLM applications, NIST SSDF and LINDDUN, reviews at every retro and before a change that adds network access, a secret or a dependency, runs read-only exercises and throwaway-database probes, holds a change's G2 on a blocker (the phase guard refuses the archive), sits at opus / medium, and brings a secret scanner into the gates (`/stack` picks it; tracked files at every gate, the whole history once at the first review). accept-one-digit-date-parts starts.
 
 ## Done
 

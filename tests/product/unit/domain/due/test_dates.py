@@ -91,15 +91,47 @@ def test_year_first_dates_with_any_one_separator(word: str) -> None:
 @pytest.mark.parametrize(
     "word",
     [
-        pytest.param("2027.1.31", id="one-digit-month"),
         pytest.param("2027.01-31", id="dot-then-dash"),
         pytest.param("2027/01.31", id="slash-then-dot"),
         pytest.param("2027.01", id="year-and-month-only"),
         pytest.param("2027.01.31.", id="trailing-dot"),
+        pytest.param("2027-1", id="year-and-one-digit-month-only"),
+        pytest.param("2027-001-31", id="three-digit-month"),
+        pytest.param("2027-01-031", id="three-digit-day"),
+        pytest.param("2027-1.31", id="one-digit-parts-mixed-separators"),
     ],
 )
-def test_dotted_year_first_forms_outside_the_rules_read_as_no_date(word: str) -> None:
+def test_year_first_forms_outside_the_rules_read_as_no_date(word: str) -> None:
     assert parse_date_part([word], TODAY) == (None, [word])
+
+
+@pytest.mark.parametrize(
+    ("word", "expected"),
+    [
+        pytest.param("2027.1.31", date(2027, 1, 31), id="dot-one-digit-month"),
+        pytest.param("2027-1-31", date(2027, 1, 31), id="dash-one-digit-month"),
+        pytest.param("2027/1/31", date(2027, 1, 31), id="slash-one-digit-month"),
+        pytest.param("2027-3-5", date(2027, 3, 5), id="one-digit-month-and-day"),
+        pytest.param("2027-01-5", date(2027, 1, 5), id="two-digit-month-one-digit-day"),
+        pytest.param("2027-1-05", date(2027, 1, 5), id="one-digit-month-two-digit-day"),
+    ],
+)
+def test_year_first_month_and_day_take_one_or_two_digits(word: str, expected: date) -> None:
+    assert one(word) == FixedDate(expected)
+
+
+@pytest.mark.parametrize(
+    "word",
+    [
+        pytest.param("2027-2-30", id="feb-30"),
+        pytest.param("2027-13-1", id="month-13"),
+        pytest.param("2027-0-5", id="month-0"),
+        pytest.param("2027-1-0", id="day-0"),
+    ],
+)
+def test_one_digit_year_first_dates_that_do_not_exist_are_a_value_error(word: str) -> None:
+    with pytest.raises(ValueError, match=r"day|month"):
+        parse_date_part([word], TODAY)
 
 
 @pytest.mark.parametrize(

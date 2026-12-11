@@ -91,7 +91,7 @@ the error says which words were understood as the due time.
 |---|---|
 | `tomorrow`, `today`, `fri`, `friday` | that day; a weekday means the next such day (today if the time is still ahead) |
 | `nov 25`, `25 nov`, `nov 25 2027` | that date; without a year, the next time it comes round |
-| `2026-11-25`, `2026/11/25`, `2026.11.25` | that date, year first |
+| `2026-11-25`, `2026/11/25`, `2026.11.25`, `2027.1.31` | that date, year first; leading zeros are optional in the month and the day |
 | `9am`, `5:30pm`, `5 pm`, `17:30`, `9:30`, `noon`, `midnight` | that time of day (`12am` is midnight, `12pm` is noon) |
 | a date and a time together | `tomorrow 9am`, `fri 17:30`, `dec 15 10:00`, `fri@5pm`, `2026-11-25 09:00`, `2026-11-25T09:00` |
 | `+30m`, `+2h`, `+1d`, `+1w`, `+1h30m`, `in 2 hours` | that long from now (days and weeks keep the clock time across daylight-saving changes) |
@@ -115,10 +115,11 @@ the error says which words were understood as the due time.
   `3/4`, `25/11`, `03.04.2026`, `11-25` and `26-11-25` are all refused, even where only one
   order makes sense. Write the date as `YYYY-MM-DD` or with a month name, for example
   `jan 31`.
-- A year-first date with a **trailing dot**, **spaces after its dots** or **mixed
-  separators** (`2026.11.25.`, `2026. 11. 25`, `2026.11-25`) is refused. Write
-  `2026.11.25`.
+- A year-first date with a **trailing dot**, **spaces after its dots**, **mixed
+  separators** or a **three-digit month or day** (`2026.11.25.`, `2026. 11. 25`,
+  `2026.11-25`, `2026-011-25`) is refused. Write `2026.11.25`.
 - A **bare hour** such as `9` is not a time. Write `9am` or `9:00`.
+- A **minute** always takes two digits: `9:5` is refused. Write `9:05`.
 - Only English day and month names are understood.
 
 `tq when` takes the same words and prints how they would be read, without

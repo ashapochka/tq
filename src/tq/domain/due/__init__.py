@@ -28,7 +28,8 @@ _LIMIT = date(9999, 12, 31)
 """The first local date that is too far away: due times must be before it."""
 
 ACCEPTED_FORMS_HELP = (
-    "YYYY-MM-DD HH:MM or YYYY.MM.DD HH:MM (for example 2026-11-25 09:00), "
+    "YYYY-MM-DD HH:MM or YYYY.MM.DD HH:MM, leading zeros optional "
+    "(for example 2026-11-25 09:00 or 2027.1.31 9:00), "
     "a day or date with an optional time "
     "(tomorrow 9am, fri 17:30, nov 25, 25 nov 10:00), +30m, +2h, +1d, +1h30m, in 2 hours, "
     "or HH:MM"
