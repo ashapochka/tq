@@ -1,9 +1,9 @@
 """Time records derived from the run transcripts: how long agents and Lead calls took.
 
 Two records, both written by ``agent_costs.py harvest``: one row per agent run
-(first to last timestamp of its transcript) and one row per Lead Bash call of a
-known kind. A transcript line that is not JSON, or has no timestamp, is skipped:
-the format is Claude Code's own and may change.
+(first to last timestamp of its transcript, less each wait before a resume
+prompt) and one row per Lead Bash call of a known kind. A transcript line that is not
+JSON, or has no timestamp, is skipped: the format is Claude Code's own and may change.
 """
 
 import json
@@ -51,9 +51,42 @@ def _seconds(start: str, end: str) -> float:
     return (datetime.fromisoformat(end) - datetime.fromisoformat(start)).total_seconds()
 
 
+def _is_prompt(record: dict[str, Any]) -> bool:
+    """Tell whether a line is a prompt sent to the agent, not a tool result or its own notice."""
+    if record.get("type") != "user":
+        return False
+    message = record.get("message")
+    content = message.get("content") if isinstance(message, dict) else None
+    text: object
+    if isinstance(content, str):
+        text = content
+    elif isinstance(content, list):
+        if any(isinstance(block, dict) and block.get("type") == "tool_result" for block in content):
+            return False
+        first = content[0] if content else None
+        text = first.get("text") if isinstance(first, dict) else None
+    else:
+        return False
+    return not (isinstance(text, str) and text.startswith("[SYSTEM NOTIFICATION"))
+
+
 def agent_time(file: TranscriptFile) -> Row | None:
-    """Return the time row of an agent run, or None when no line has a timestamp."""
-    stamps = [s for _, record in _lines(file.path) if (s := _stamp(record))]
+    """Return the time row of an agent run, or None when no line has a timestamp.
+
+    The minutes leave out each wait: the time before a prompt that comes after
+    the run's first assistant line (the agent was resumed, not working).
+    """
+    stamps: list[str] = []
+    waited = 0.0
+    worked = False
+    for _, record in _lines(file.path):
+        stamp = _stamp(record)
+        if stamp is None:
+            continue
+        if worked and _is_prompt(record):
+            waited += _seconds(stamps[-1], stamp)
+        worked = worked or record.get("type") == "assistant"
+        stamps.append(stamp)
     if not stamps:
         return None
     start, end = stamps[0], stamps[-1]
@@ -64,7 +97,7 @@ def agent_time(file: TranscriptFile) -> Row | None:
         "agent": file.agent,
         "start": start,
         "end": end,
-        "minutes": f"{_seconds(start, end) / 60:.2f}",
+        "minutes": f"{(_seconds(start, end) - waited) / 60:.2f}",
     }
 
 

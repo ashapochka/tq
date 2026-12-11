@@ -18,6 +18,7 @@ from team_support.transcript_files import (
     call_result,
     notification,
     queued_notification,
+    text_block,
     write_jsonl,
 )
 
@@ -100,6 +101,133 @@ def test_agent_time_runs_from_the_first_to_the_last_timestamp(tmp_path: Path) ->
         "end": at("10:30:00.000"),
         "minutes": "30.00",
     }
+
+
+def prompt(clock: str, content: object = "Next task: do it") -> dict[str, object]:
+    """A user line that holds a prompt: a string, or a list of blocks, with no tool result."""
+    return {"type": "user", "timestamp": at(clock), "message": {"content": content}}
+
+
+def worked(clock: str) -> dict[str, object]:
+    return {
+        "type": "assistant",
+        "timestamp": at(clock),
+        "message": {"content": [text_block("working")]},
+    }
+
+
+def minutes_of(tmp_path: Path, records: list[object]) -> str:
+    row = agent_row(tmp_path, records)
+    assert row is not None
+    return row["minutes"]
+
+
+def test_agent_time_leaves_out_the_wait_before_a_resume_prompt(tmp_path: Path) -> None:
+    records = [
+        prompt("10:00:00.000", "the brief"),
+        worked("10:01:00.000"),
+        call_result("h1", at("10:02:00.000")),
+        prompt("10:46:00.000", "The coordinator sent a message while you were working: go"),
+        worked("10:52:00.000"),
+    ]
+    row = agent_row(tmp_path, records)
+    assert row is not None
+    assert (row["start"], row["end"], row["minutes"]) == (
+        at("10:00:00.000"),
+        at("10:52:00.000"),
+        "8.00",
+    )
+
+
+def test_agent_time_leaves_out_every_wait_of_several_resumptions(tmp_path: Path) -> None:
+    records = [
+        prompt("10:00:00.000", "the brief"),
+        worked("10:01:00.000"),
+        call_result("h1", at("10:02:00.000")),
+        prompt("10:46:00.000"),
+        worked("10:52:00.000"),
+        call_result("h2", at("10:53:00.000")),
+        prompt("11:53:00.000"),
+        worked("11:58:00.000"),
+    ]
+    assert minutes_of(tmp_path, records) == "14.00"
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        pytest.param([{"type": "text", "text": "Next task: do it"}], id="text blocks"),
+        pytest.param([], id="no blocks"),
+    ],
+)
+def test_agent_time_takes_a_resume_prompt_of_blocks_like_a_string(
+    tmp_path: Path, content: list[object]
+) -> None:
+    records = [
+        prompt("10:00:00.000", "the brief"),
+        worked("10:01:00.000"),
+        call_result("h1", at("10:02:00.000")),
+        prompt("10:46:00.000", content),
+        worked("10:52:00.000"),
+    ]
+    assert minutes_of(tmp_path, records) == "8.00"
+
+
+def test_agent_time_skips_a_bad_timestamp_when_it_finds_the_line_before_a_resume(
+    tmp_path: Path,
+) -> None:
+    records = [
+        prompt("10:00:00.000", "the brief"),
+        worked("10:01:00.000"),
+        call_result("h1", at("10:02:00.000")),
+        stamped(BAD),
+        prompt("10:46:00.000"),
+        worked("10:52:00.000"),
+    ]
+    assert minutes_of(tmp_path, records) == "8.00"
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        pytest.param("[SYSTEM NOTIFICATION: background task done]", id="string"),
+        pytest.param(
+            [{"type": "text", "text": "[SYSTEM NOTIFICATION: background task done]"}],
+            id="text blocks",
+        ),
+    ],
+)
+def test_agent_time_counts_the_wait_before_a_system_notification(
+    tmp_path: Path, content: object
+) -> None:
+    records = [
+        prompt("10:00:00.000", "the brief"),
+        worked("10:01:00.000"),
+        call_result("h1", at("10:02:00.000")),
+        prompt("10:30:00.000", content),
+        worked("10:31:00.000"),
+    ]
+    assert minutes_of(tmp_path, records) == "31.00"
+
+
+def test_agent_time_does_not_split_at_a_tool_result(tmp_path: Path) -> None:
+    records = [
+        prompt("10:00:00.000", "the brief"),
+        worked("10:01:00.000"),
+        call_result("h1", at("10:30:00.000")),
+    ]
+    assert minutes_of(tmp_path, records) == "30.00"
+
+
+def test_agent_time_does_not_split_at_prompts_before_the_first_assistant_line(
+    tmp_path: Path,
+) -> None:
+    records = [
+        prompt("10:00:00.000", "the brief"),
+        prompt("10:01:00.000", "a skill load"),
+        worked("10:02:00.000"),
+    ]
+    assert minutes_of(tmp_path, records) == "2.00"
 
 
 def test_agent_time_skips_a_line_whose_timestamp_is_not_a_time(tmp_path: Path) -> None:
