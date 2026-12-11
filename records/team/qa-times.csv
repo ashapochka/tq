@@ -1,231 +1,241 @@
 id,title,areas,seconds,outcome
-QA-001,An empty database lists nothing,list smoke,0.08,PASS
-QA-002,Add and list a task,add list smoke,0.10,PASS
+QA-001,An empty database lists nothing,list smoke,0.07,PASS
+QA-002,Add and list a task,add list smoke,0.09,PASS
 QA-003,The help lists every command,args smoke,0.05,PASS
-QA-004,Priority is shown and ordered,add list priority,0.15,PASS
-QA-005,A due time in a later year shows its year,add due when,0.10,PASS
-QA-006,Done tasks leave the list and keep a record,done list,0.21,PASS
-QA-007,Remove and restore round trip,list restore rm,0.25,PASS
-QA-008,An unknown ID is refused and changes nothing,done errors,0.15,PASS
-QA-009,Text that is not an ID is a usage error,args errors,0.05,PASS
-QA-010,A version 2 database is upgraded on first use,storage upgrade,0.10,PASS
-QA-011,A version 1 database is upgraded on first use,storage upgrade,0.10,PASS
-QA-012,Several commands at once all succeed,concurrency done,0.31,PASS
-QA-013,"Morning triage: mixed priorities and due times, then finish some",add done due list priority,0.56,PASS
-QA-014,"Weekly cleanup: bin a done task and a stale one, restore by mistake, fix it",done list restore rm,0.82,PASS
-QA-015,"Restore keeps priority and due time, and IDs are never reused",add list restore rm,0.30,PASS
-QA-016,Every documented absolute due form reads the same moment,add due when,0.70,PASS
-QA-017,Relative and named due forms are accepted,add due when,0.90,PASS
-QA-018,"Leap days, year end and the year rule",due when,0.30,PASS
-QA-019,"Titles are kept as typed: Unicode, quotes, punctuation, leading dash",add list,0.35,PASS
+QA-004,Priority is shown and ordered,add list priority,0.13,PASS
+QA-005,A due time in a later year shows its year,add due when,0.09,PASS
+QA-006,Done tasks leave the list and keep a record,done list,0.17,PASS
+QA-007,Remove and restore round trip,list restore rm,0.21,PASS
+QA-008,An unknown ID is refused and changes nothing,done errors,0.13,PASS
+QA-009,Text that is not an ID is a usage error,args errors,0.04,PASS
+QA-010,A version 2 database is upgraded on first use,storage upgrade,0.09,PASS
+QA-011,A version 1 database is upgraded on first use,storage upgrade,0.09,PASS
+QA-012,Several commands at once all succeed,concurrency done,0.26,PASS
+QA-013,"Morning triage: mixed priorities and due times, then finish some",add done due list priority,0.46,PASS
+QA-014,"Weekly cleanup: bin a done task and a stale one, restore by mistake, fix it",done list restore rm,0.67,PASS
+QA-015,"Restore keeps priority and due time, and IDs are never reused",add list restore rm,0.24,PASS
+QA-016,Every documented absolute due form reads the same moment,add due when,0.58,PASS
+QA-017,Relative and named due forms are accepted,add due when,0.76,PASS
+QA-018,"Leap days, year end and the year rule",due when,0.24,PASS
+QA-019,"Titles are kept as typed: Unicode, quotes, punctuation, leading dash",add list,0.30,PASS
 QA-020,The Title prompt reads the line as typed,add,0.13,PASS
-QA-021,Every priority spelling is accepted,add list priority,0.53,PASS
+QA-021,Every priority spelling is accepted,add list priority,0.46,PASS
 QA-022,"Each list view says when it is empty, and listing changes nothing",list,0.36,PASS
-QA-023,"Several IDs in one command, with repeats and both ID forms",args done restore rm,0.37,PASS
-QA-090,Travel: a due time added in one time zone is read in others as the same moment,add due list,0.27,PASS
-QA-024,Refused due times print one line and add nothing,add due errors,0.59,PASS
-QA-025,"when refuses exactly what add refuses, and adds nothing",errors when,0.27,PASS
-QA-026,Refused priorities list the accepted values and add nothing,errors priority,0.31,PASS
-QA-027,"Empty titles are refused, typed or at the prompt",add errors,0.27,PASS
-QA-028,Usage mistakes are refused with a usage line,args errors list,0.49,PASS
+QA-023,"Several IDs in one command, with repeats and both ID forms",args done restore rm,0.34,PASS
+QA-090,Travel: a due time added in one time zone is read in others as the same moment,add due list,0.25,PASS
+QA-024,Refused due times print one line and add nothing,add due errors,0.54,PASS
+QA-025,"when refuses exactly what add refuses, and adds nothing",errors when,0.25,PASS
+QA-026,Refused priorities list the accepted values and add nothing,errors priority,0.29,PASS
+QA-027,"Empty titles are refused, typed or at the prompt",add errors,0.25,PASS
+QA-028,Usage mistakes are refused with a usage line,args errors list,0.45,PASS
 QA-029,Malformed IDs are usage errors and change nothing,args done errors rm,0.31,PASS
-QA-030,"One unknown or binned ID makes rm, restore and done change nothing",done errors restore rm,0.49,PASS
-QA-031,A task ID beyond 64 bits is refused with one line,args done errors restore rm,0.23,PASS
+QA-030,"One unknown or binned ID makes rm, restore and done change nothing",done errors restore rm,0.47,PASS
+QA-031,A task ID beyond 64 bits is refused with one line,args done errors restore rm,0.21,PASS
 QA-032,The largest 64-bit ID is an ordinary unknown ID,args done errors,0.04,PASS
-QA-033,"The day before 31 Dec 9999 can be previewed, and that day is too far",due errors when,0.08,PASS
-QA-034,A due value that starts with a dash is reported as an unrecognized due time,due errors when,0.13,PASS
-QA-035,list refuses an abbreviated view option,args errors list,0.09,PASS
-QA-036,Upgrade day from version 1: every command works on the old tasks,done list restore rm storage upgrade,0.45,PASS
-QA-037,"Upgrade day from version 2: old tasks can be binned, restored and finished",done list restore rm storage upgrade,0.31,PASS
-QA-038,A new empty database lists nothing and numbers from 1,add list storage,0.13,PASS
+QA-033,"The day before 31 Dec 9999 can be previewed, and that day is too far",due errors when,0.09,PASS
+QA-034,A due value that starts with a dash is reported as an unrecognized due time,due errors when,0.12,PASS
+QA-035,list refuses an abbreviated view option,args errors list,0.08,PASS
+QA-036,Upgrade day from version 1: every command works on the old tasks,done list restore rm storage upgrade,0.41,PASS
+QA-037,"Upgrade day from version 2: old tasks can be binned, restored and finished",done list restore rm storage upgrade,0.29,PASS
+QA-038,A new empty database lists nothing and numbers from 1,add list storage,0.12,PASS
 QA-039,Eight adds at once all succeed with distinct IDs,add concurrency,0.16,PASS
-QA-040,done on the same task from four terminals is harmless,concurrency done,0.18,PASS
-QA-041,"add, done, rm and restore at once each apply",add concurrency done restore rm,0.36,PASS
+QA-040,done on the same task from four terminals is harmless,concurrency done,0.17,PASS
+QA-041,"add, done, rm and restore at once each apply",add concurrency done restore rm,0.35,PASS
 QA-042,The first use of a version 1 database from several terminals at once,concurrency storage upgrade,0.09,PASS
-QA-052,"Sixteen mixed commands at once all succeed, none ends in a busy error",add concurrency done list rm storage,0.24,PASS
-QA-043,"A read-only data directory gives a one-line error, not a traceback",errors storage,0.27,PASS
+QA-052,"Sixteen mixed commands at once all succeed, none ends in a busy error",add concurrency done list rm storage,0.25,PASS
+QA-043,"A read-only data directory gives a one-line error, not a traceback",errors storage,0.26,PASS
 QA-044,A data directory that cannot be created gives a one-line error,errors storage,0.09,PASS
-QA-045,"A corrupt database file gives a one-line error, not a traceback",errors storage,0.18,PASS
-QA-053,An old database in a read-only data directory gives the one-line write error,errors storage upgrade,0.13,PASS
-QA-054,A corrupt database in a read-only data directory is still called not a database,errors storage,0.09,PASS
-QA-080,A new database in a read-only data directory gives the one-line write error for every command,errors storage,0.31,PASS
+QA-045,"A corrupt database file gives a one-line error, not a traceback",errors storage,0.17,PASS
+QA-053,An old database in a read-only data directory gives the one-line write error,errors storage upgrade,0.12,PASS
+QA-054,A corrupt database in a read-only data directory is still called not a database,errors storage,0.08,PASS
+QA-080,A new database in a read-only data directory gives the one-line write error for every command,errors storage,0.29,PASS
 QA-081,Mistakes in an add command are reported before a read-only data directory is written,args errors storage,0.17,PASS
 QA-082,A closed output pipe does not hide the write error of a read-only data directory,errors storage,0.13,PASS
-QA-083,A write lock held past the busy timeout gives a one-line busy error,concurrency errors storage,3.07,PASS
-QA-084,A zero-byte database file is an empty database,add list storage,0.15,PASS
-QA-085,A database from a newer tq is refused by a one-line error that names the file,errors storage upgrade,0.15,PASS
-QA-086,A folder where the database file should be gives a one-line error that names the file,errors storage,0.15,PASS
-QA-087,A write left in the write-ahead log is read back by the next command,add list storage,0.20,PASS
-QA-088,A data location under /mnt is refused by add and by list,add errors list storage,0.10,PASS
-QA-089,Mistakes typed to add under /mnt are reported before the refusal,add errors storage,0.14,PASS
-QA-091,"An add killed while it waits for a lock stores nothing, and later adds work",add concurrency storage,3.26,PASS
-QA-131,"A database from a newer tq is refused by every changing command and view, naming the file",done errors list restore rm storage,0.30,PASS
-QA-132,A folder where the database file should be is named by every command that uses the database,done errors list purge restore rm storage undo,0.35,PASS
-QA-133,An empty database file shows the empty views and refuses an unknown task,done list storage,0.20,PASS
-QA-134,Every view of the task list shows the saved tasks while another program holds the write lock,concurrency list storage,12.22,PASS
-QA-135,Every changing command waits for the write lock and then reports the busy database,concurrency done errors purge restore rm storage undo,15.34,PASS
-QA-136,"The first use of an old database waits for the write lock, then upgrades it",concurrency list storage upgrade,3.09,PASS
-QA-137,"An empty database file is created under the write lock, so a reader waits for it",concurrency list storage,3.07,PASS
-QA-138,A data location under /mnt is named by done and by the quick check,done errors storage watch,0.10,PASS
-QA-139,A data location under /mnt is refused by every other changing command and view,errors list purge restore rm storage undo,0.33,PASS
-QA-140,"Writes and reads that overlap in time all succeed, and the tasks are saved in order",add concurrency list,0.34,PASS
+QA-083,A write lock held past the busy timeout gives a one-line busy error,concurrency errors storage,3.06,PASS
+QA-084,A zero-byte database file is an empty database,add list storage,0.12,PASS
+QA-085,A database from a newer tq is refused by a one-line error that names the file,errors storage upgrade,0.13,PASS
+QA-086,A folder where the database file should be gives a one-line error that names the file,errors storage,0.13,PASS
+QA-087,A write left in the write-ahead log is read back by the next command,add list storage,0.18,PASS
+QA-088,A data location under /mnt is refused by add and by list,add errors list storage,0.08,PASS
+QA-089,Mistakes typed to add under /mnt are reported before the refusal,add errors storage,0.12,PASS
+QA-091,"An add killed while it waits for a lock stores nothing, and later adds work",add concurrency storage,3.21,PASS
+QA-131,"A database from a newer tq is refused by every changing command and view, naming the file",done errors list restore rm storage,0.26,PASS
+QA-132,A folder where the database file should be is named by every command that uses the database,done errors list purge restore rm storage undo,0.28,PASS
+QA-133,An empty database file shows the empty views and refuses an unknown task,done list storage,0.16,PASS
+QA-134,Every view of the task list shows the saved tasks while another program holds the write lock,concurrency list storage,12.17,PASS
+QA-135,Every changing command waits for the write lock and then reports the busy database,concurrency done errors purge restore rm storage undo,15.21,PASS
+QA-136,"The first use of an old database waits for the write lock, then upgrades it",concurrency list storage upgrade,3.05,PASS
+QA-137,"An empty database file is created under the write lock, so a reader waits for it",concurrency list storage,3.05,PASS
+QA-138,A data location under /mnt is named by done and by the quick check,done errors storage watch,0.08,PASS
+QA-139,A data location under /mnt is refused by every other changing command and view,errors list purge restore rm storage undo,0.25,PASS
+QA-140,"Writes and reads that overlap in time all succeed, and the tasks are saved in order",add concurrency list,0.22,PASS
 QA-149,A database from a newer tq is refused at once while another program holds the write lock,add concurrency errors list storage,6.00,PASS
 QA-150,A quick check on a newer database under a write lock names the file at once,concurrency errors storage watch,3.00,PASS
-QA-151,A quick check in a data folder that cannot be written gives the one-line write error,errors storage watch,0.06,PASS
+QA-151,A quick check in a data folder that cannot be written gives the one-line write error,errors storage watch,0.05,PASS
 QA-152,A mistake typed to add is reported at once under a write lock on a newer database,add concurrency errors storage,3.00,PASS
-QA-155,"A data location under /mnt is refused by add before the title prompt, so no title is asked for",add errors storage,0.07,PASS
-QA-156,"Task IDs under /mnt are refused, not looked up",done errors rm storage,0.10,PASS
-QA-176,A damaged task database is reported by every command that reads or changes tasks,add done errors list purge rm storage undo,0.36,PASS
-QA-177,"A damaged task database is reported by the quick check and by the watch loop, before any start line",errors storage watch,0.16,PASS
-QA-178,"A data location that cannot be entered is reported by list, add, done and both watch checks",add done errors list storage watch,0.30,PASS
-QA-179,"A data location that is a link to /mnt is refused by list, add, done and the quick check, naming both paths",add done errors list storage watch,0.19,PASS
-QA-046,"A very long list of IDs gives a clean error, not a traceback",done errors,0.39,PASS
-QA-047,A closed output pipe is not an error,errors list,0.10,PASS
-QA-048,"A closed output pipe still applies done, rm and restore",done list restore rm,0.40,PASS
-QA-049,A closed output pipe does not hide an error message,done errors,0.15,PASS
-QA-050,Exactly 1000 IDs pass the limit and meet the ordinary unknown-ID error,done errors restore rm,0.26,PASS
-QA-051,An ID of more than 4300 digits is an unknown ID,args done errors restore rm,0.16,PASS
-QA-055,Standard input is given to the next command only,add errors,0.15,PASS
-QA-056,A closed output applies to the next command only,add errors list,0.25,PASS
-QA-092,"A tab and a backslash typed at the prompt are kept, and the tab becomes a space",add list,0.17,PASS
-QA-093,A whitespace-only answer at the title prompt is refused,add errors,0.10,PASS
-QA-153,"A task is marked overdue once its due time has passed, a done task never is",add done due list real-clock,65.33,PASS
-QA-154,"Equal priority and due time are listed by ID, and the earlier due time comes first",due list priority,0.18,PASS
-QA-057,"Help for every command prints usage, exits 0 and changes nothing",add args done list restore rm when,0.35,PASS
-QA-058,"Every changing command reports a corrupt database once, and when needs no database",add done errors list restore rm storage when,0.26,PASS
-QA-059,"Repeated done, rm and restore say so, one line per ID in the order given",done list restore rm,0.52,PASS
-QA-060,"Unknown IDs are named, whichever position and command, and nothing changes",done errors list restore rm,0.35,PASS
-QA-061,when and add give the same error when due words swallow other words; only add names the -- separator,add due errors when,0.26,PASS
+QA-155,"A data location under /mnt is refused by add before the title prompt, so no title is asked for",add errors storage,0.06,PASS
+QA-156,"Task IDs under /mnt are refused, not looked up",done errors rm storage,0.08,PASS
+QA-176,A damaged task database is reported by every command that reads or changes tasks,add done errors list purge rm storage undo,0.31,PASS
+QA-177,"A damaged task database is reported by the quick check and by the watch loop, before any start line",errors storage watch,0.12,PASS
+QA-178,"A data location that cannot be entered is reported by list, add, done and both watch checks",add done errors list storage watch,0.25,PASS
+QA-179,"A data location that is a link to /mnt is refused by list, add, done and the quick check, naming both paths",add done errors list storage watch,0.16,PASS
+QA-046,"A very long list of IDs gives a clean error, not a traceback",done errors,0.32,PASS
+QA-047,A closed output pipe is not an error,errors list,0.08,PASS
+QA-048,"A closed output pipe still applies done, rm and restore",done list restore rm,0.33,PASS
+QA-049,A closed output pipe does not hide an error message,done errors,0.12,PASS
+QA-050,Exactly 1000 IDs pass the limit and meet the ordinary unknown-ID error,done errors restore rm,0.22,PASS
+QA-051,An ID of more than 4300 digits is an unknown ID,args done errors restore rm,0.13,PASS
+QA-055,Standard input is given to the next command only,add errors,0.12,PASS
+QA-056,A closed output applies to the next command only,add errors list,0.20,PASS
+QA-092,"A tab and a backslash typed at the prompt are kept, and the tab becomes a space",add list,0.12,PASS
+QA-093,A whitespace-only answer at the title prompt is refused,add errors,0.08,PASS
+QA-153,"A task is marked overdue once its due time has passed, a done task never is",add done due list real-clock,65.32,PASS
+QA-154,"Equal priority and due time are listed by ID, and the earlier due time comes first",due list priority,0.16,PASS
+QA-057,"Help for every command prints usage, exits 0 and changes nothing",add args done list restore rm when,0.33,PASS
+QA-058,"Every changing command reports a corrupt database once, and when needs no database",add done errors list restore rm storage when,0.24,PASS
+QA-059,"Repeated done, rm and restore say so, one line per ID in the order given",done list restore rm,0.49,PASS
+QA-060,"Unknown IDs are named, whichever position and command, and nothing changes",done errors list restore rm,0.34,PASS
+QA-061,when and add give the same error when due words swallow other words; only add names the -- separator,add due errors when,0.25,PASS
 QA-180,A version option with a word after it is a usage error,args errors,0.08,PASS
 QA-181,"An unknown option or command in the place of a command is refused, changing nothing",args errors list,0.20,PASS
-QA-182,tq --help and tq -h print the help on standard output and exit 0,args,0.09,PASS
-QA-183,when given an option is a usage error that ends with the due-time hint,args errors when,0.09,PASS
+QA-182,tq --help and tq -h print the help on standard output and exit 0,args,0.08,PASS
+QA-183,when given an option is a usage error that ends with the due-time hint,args errors when,0.08,PASS
 QA-184,"A priority number with a leading zero is read, and zero is refused",add errors priority,0.13,PASS
-QA-185,"A -p with no value, or a dash word after it, is a usage error that ends with the priority hint",add args errors priority,0.18,PASS
-QA-186,"Several tasks in the bin, or not in it, are named by one hint each",done errors list purge rm undo,0.32,PASS
-QA-187,add's title prompt ended with no text stores nothing and says a title is required,add errors,0.18,PASS
+QA-185,"A -p with no value, or a dash word after it, is a usage error that ends with the priority hint",add args errors priority,0.17,PASS
+QA-186,"Several tasks in the bin, or not in it, are named by one hint each",done errors list purge rm undo,0.29,PASS
+QA-187,add's title prompt ended with no text stores nothing and says a title is required,add errors,0.17,PASS
 QA-188,A purge answer with spaces around yes erases at a terminal,purge,0.18,PASS
-QA-193,"A piped title is added, and the prompt's line is ended on standard error",add list,0.09,PASS
-QA-194,"An empty piped title: the error starts on its own line, and nothing is added",add errors list,0.09,PASS
-QA-195,An apostrophe in an unknown priority is quoted in single quotes,add errors priority,0.09,PASS
-QA-196,An apostrophe in a task ID is quoted in single quotes for done,done errors list,0.13,PASS
-QA-197,An apostrophe in a due time is quoted in single quotes,add due errors,0.09,PASS
-QA-198,An abbreviated option is refused with status 2 for purge and watch,args errors purge watch,0.22,PASS
-QA-189,"A task ID as the first word shows the task in any state, with its marks",args done errors list rm,0.69,PASS
-QA-190,"Reschedule gives active tasks a new due time or none, and refuses the rest, changing nothing",add args done due errors list rm,0.95,PASS
+QA-193,"A piped title is added, and the prompt's line is ended on standard error",add list,0.08,PASS
+QA-194,"An empty piped title: the error starts on its own line, and nothing is added",add errors list,0.08,PASS
+QA-195,An apostrophe in an unknown priority is quoted in single quotes,add errors priority,0.08,PASS
+QA-196,An apostrophe in a task ID is quoted in single quotes for done,done errors list,0.12,PASS
+QA-197,An apostrophe in a due time is quoted in single quotes,add due errors,0.08,PASS
+QA-198,An abbreviated option is refused with status 2 for purge and watch,args errors purge watch,0.20,PASS
+QA-189,"A task ID as the first word shows the task in any state, with its marks",args done errors list rm,0.68,PASS
+QA-190,"Reschedule gives active tasks a new due time or none, and refuses the rest, changing nothing",add args done due errors list rm,0.89,PASS
 QA-191,"A task reminded before a reschedule is reminded again at its new due time, and not before",due watch,0.26,PASS
-QA-192,"Dup copies a task in any state as a new active task, with a due time only if given",add args done due errors list rm,0.85,PASS
-QA-199,"A command name after one ID is hinted, and the task stays active",args done errors list,0.18,PASS
-QA-200,"A duplicate after one ID is hinted, with its due words in order",add args errors list,0.14,PASS
-QA-201,The hint keeps the other words in order and quotes them for the shell,args errors list rm,0.23,PASS
-QA-202,A word that takes no task IDs gets the usage error alone,args errors list,0.23,PASS
-QA-203,An apostrophe in a value given to --done is quoted in single quotes,args errors list,0.09,PASS
-QA-204,Showing a task answers at once while another program holds the write lock,args concurrency list,6.15,PASS
-QA-205,"Purge lists its task and asks at once while another program holds the write lock, and an answer of n erases nothing",concurrency errors purge rm storage,3.21,PASS
-QA-206,A due time repeated by a daylight-saving change is its first instant,add due list,0.10,PASS
-QA-207,"A past date without a time of day is refused, and nothing is stored",add due errors when,0.15,PASS
-QA-208,"Several unknown IDs are named in one line, each once, in the order first given",args done errors purge restore rm undo,0.49,PASS
-QA-209,"Unknown IDs are refused before the tasks in the bin, and purge checks them before the tasks not in the bin",done errors purge undo,0.44,PASS
-QA-210,A refusal for unknown IDs prints nothing on standard output,errors list rm,0.25,PASS
-QA-211,"list and add refuse an unknown or conflicting option with status 2, and change nothing",add args errors list,0.24,PASS
-QA-212,"A command that uses no tasks, and a mistake typed to add, create no data location",add args errors storage when,0.24,PASS
-QA-062,tq --version prints the version and exits 0,args,0.05,PASS
-QA-063,am and pm may follow a space,add due when,0.29,PASS
-QA-064,A repeated --due or -p keeps the last value,add due priority,0.25,PASS
-QA-065,A due time in a daylight-saving gap moves forward,add due when,0.19,PASS
-QA-066,"Due times stop before 31 December 9999, on add too",add due errors when,0.29,PASS
-QA-067,A title word like -5 stays a title; other dash words need --,add args errors,0.24,PASS
-QA-068,Abbreviated and unknown long options of add are refused,add args errors,0.24,PASS
-QA-069,Control characters in a title become spaces,add errors,0.24,PASS
-QA-070,An unknown TZ gives one warning line and the command goes on in UTC,errors list when,0.16,PASS
-QA-071,A TZ written as an offset rule is not warned about,errors when,0.10,PASS
-QA-072,"add reports a bad title, priority or due value before it uses the database",add errors storage,0.24,PASS
-QA-073,"add with its output closed stores the task, title prompt included, and the title prompt is not stopped",add errors list,0.19,PASS
-QA-074,An ID with leading zeros is named without them,args done errors restore rm,0.20,PASS
-QA-075,today with a time of day that has passed is refused,add due errors when,0.14,PASS
-QA-076,An unknown TZ warns beside the version line,args errors,0.05,PASS
-QA-077,"A priority written attached to -p is refused with the title hint and the priority hint, as the README says",add args errors,0.20,PASS
-QA-078,A path-like TZ is an unknown zone and warns,errors list,0.06,PASS
-QA-079,"The task-ID limit is 1000: 1000 pass, 1001 are refused before anything changes",args done errors restore rm,0.26,PASS
-QA-213,"A due option with no due words is a usage error with status 2, and stores nothing",add args due errors list,0.19,PASS
-QA-214,"Task ID form: an unknown ID is named without leading zeros, with or without --due",args due errors,0.30,PASS
-QA-215,"Rescheduling names a task in the bin before a done task, and an unknown ID before both, and changes nothing",args done due errors list rm,0.44,PASS
-QA-216,A closed output pipe on dup still stores the copy,add args errors list,0.14,PASS
-QA-217,A closed output pipe on a reschedule with --due still stores the new due time,args due errors list,0.15,PASS
-QA-218,"midnight as a due word is the next midnight, tomorrow at 00:00",add due list when,0.19,PASS
-QA-219,Help words after the separator of add are a title,add args list,0.14,PASS
-QA-220,"A due expression with title words on both sides is refused, and nothing is stored",add due errors list,0.10,PASS
-QA-221,A data location that cannot be entered is refused by add before the title prompt,add errors storage,0.10,PASS
-QA-222,"Several unknown IDs given to the bare ID form are named in one line, with and without --due",args due errors list,0.20,PASS
-QA-223,A task ID given 1001 times counts towards the limit of the bare ID form,args due errors list,0.15,PASS
-QA-224,A task whose due time was removed is not reminded by a quick check,due list watch,0.25,PASS
-QA-225,"A quick check creates no data location, and plain watch tries to create it",errors storage watch,0.09,PASS
-QA-226,"The bare ID form refuses an ID of 4400 digits, alone and with --due",args due errors list,0.25,PASS
-QA-227,"dup refuses ID 0, leading zeros, a 20-digit ID and an ID of 4400 digits, and adds nothing",add args errors list,0.35,PASS
-QA-228,"A due time with other words after it is refused by the ID form and by dup, with no title advice",args due errors list,0.24,PASS
+QA-192,"Dup copies a task in any state as a new active task, with a due time only if given",add args done due errors list rm,0.80,PASS
+QA-199,"A command name after one ID is hinted, and the task stays active",args done errors list,0.17,PASS
+QA-200,"A duplicate after one ID is hinted, with its due words in order",add args errors list,0.12,PASS
+QA-201,The hint keeps the other words in order and quotes them for the shell,args errors list rm,0.21,PASS
+QA-202,A word that takes no task IDs gets the usage error alone,args errors list,0.21,PASS
+QA-203,An apostrophe in a value given to --done is quoted in single quotes,args errors list,0.08,PASS
+QA-204,Showing a task answers at once while another program holds the write lock,args concurrency list,6.16,PASS
+QA-205,"Purge lists its task and asks at once while another program holds the write lock, and an answer of n erases nothing",concurrency errors purge rm storage,3.17,PASS
+QA-206,A due time repeated by a daylight-saving change is its first instant,add due list,0.08,PASS
+QA-207,"A past date without a time of day is refused, and nothing is stored",add due errors when,0.13,PASS
+QA-208,"Several unknown IDs are named in one line, each once, in the order first given",args done errors purge restore rm undo,0.40,PASS
+QA-209,"Unknown IDs are refused before the tasks in the bin, and purge checks them before the tasks not in the bin",done errors purge undo,0.36,PASS
+QA-210,A refusal for unknown IDs prints nothing on standard output,errors list rm,0.20,PASS
+QA-211,"list and add refuse an unknown or conflicting option with status 2, and change nothing",add args errors list,0.20,PASS
+QA-212,"A command that uses no tasks, and a mistake typed to add, create no data location",add args errors storage when,0.20,PASS
+QA-062,tq --version prints the version and exits 0,args,0.04,PASS
+QA-063,am and pm may follow a space,add due when,0.24,PASS
+QA-064,A repeated --due or -p keeps the last value,add due priority,0.20,PASS
+QA-065,A due time in a daylight-saving gap moves forward,add due when,0.16,PASS
+QA-066,"Due times stop before 31 December 9999, on add too",add due errors when,0.24,PASS
+QA-067,A title word like -5 stays a title; other dash words need --,add args errors,0.20,PASS
+QA-068,Abbreviated and unknown long options of add are refused,add args errors,0.20,PASS
+QA-069,Control characters in a title become spaces,add errors,0.20,PASS
+QA-070,An unknown TZ gives one warning line and the command goes on in UTC,errors list when,0.14,PASS
+QA-071,A TZ written as an offset rule is not warned about,errors when,0.08,PASS
+QA-072,"add reports a bad title, priority or due value before it uses the database",add errors storage,0.20,PASS
+QA-073,"add with its output closed stores the task, title prompt included, and the title prompt is not stopped",add errors list,0.16,PASS
+QA-074,An ID with leading zeros is named without them,args done errors restore rm,0.16,PASS
+QA-075,today with a time of day that has passed is refused,add due errors when,0.12,PASS
+QA-076,An unknown TZ warns beside the version line,args errors,0.04,PASS
+QA-077,"A priority written attached to -p is refused with the title hint and the priority hint, as the README says",add args errors,0.16,PASS
+QA-078,A path-like TZ is an unknown zone and warns,errors list,0.05,PASS
+QA-079,"The task-ID limit is 1000: 1000 pass, 1001 are refused before anything changes",args done errors restore rm,0.21,PASS
+QA-213,"A due option with no due words is a usage error with status 2, and stores nothing",add args due errors list,0.16,PASS
+QA-214,"Task ID form: an unknown ID is named without leading zeros, with or without --due",args due errors,0.24,PASS
+QA-215,"Rescheduling names a task in the bin before a done task, and an unknown ID before both, and changes nothing",args done due errors list rm,0.36,PASS
+QA-216,A closed output pipe on dup still stores the copy,add args errors list,0.12,PASS
+QA-217,A closed output pipe on a reschedule with --due still stores the new due time,args due errors list,0.12,PASS
+QA-218,"midnight as a due word is the next midnight, tomorrow at 00:00",add due list when,0.16,PASS
+QA-219,Help words after the separator of add are a title,add args list,0.12,PASS
+QA-220,"A due expression with title words on both sides is refused, and nothing is stored",add due errors list,0.08,PASS
+QA-221,A data location that cannot be entered is refused by add before the title prompt,add errors storage,0.08,PASS
+QA-222,"Several unknown IDs given to the bare ID form are named in one line, with and without --due",args due errors list,0.16,PASS
+QA-223,A task ID given 1001 times counts towards the limit of the bare ID form,args due errors list,0.12,PASS
+QA-224,A task whose due time was removed is not reminded by a quick check,due list watch,0.20,PASS
+QA-225,"A quick check creates no data location, and plain watch tries to create it",errors storage watch,0.08,PASS
+QA-226,"The bare ID form refuses an ID of 4400 digits, alone and with --due",args due errors list,0.20,PASS
+QA-227,"dup refuses ID 0, leading zeros, a 20-digit ID and an ID of 4400 digits, and adds nothing",add args errors list,0.28,PASS
+QA-228,"A due time with other words after it is refused by the ID form and by dup, with no title advice",args due errors list,0.22,PASS
 QA-229,A repeated --due in dup keeps the last value,add args due errors,0.14,PASS
-QA-230,A task in the bin past its due time is shown without the overdue mark,args due list rm,0.19,PASS
-QA-231,"purge with no ID, or with --all and an ID, refused as a usage error without --yes",args errors list purge,0.29,PASS
-QA-232,"purge refuses an unknown ID, a task not in the bin, and an empty bin without waiting for a write lock",args concurrency errors purge,9.18,PASS
-QA-233,today as a due time is 09:00 at 08:59 and refused at exactly 09:00,add due errors list when,0.38,PASS
-QA-234,midnight read at 08:00 is tomorrow at 00:00,add due list when,0.20,PASS
-QA-235,"watch --once reminds a task at exactly its due time, and only once",add due watch,0.21,PASS
-QA-094,Undo gives a done task back with its priority and due time,done list restore rm undo,0.35,PASS
-QA-095,Undo of a task that is not done is harmless and says so,list undo,0.15,PASS
-QA-096,Undo refuses a task in the bin and changes nothing,done list rm undo,0.30,PASS
-QA-097,"Undo of several tasks: each done task undone, each other task named, in the order given",done list undo,0.34,PASS
-QA-098,"Undo: an unknown ID changes nothing, ID 0 and leading zeros are unknown, a repeated ID counts once",args errors undo,0.34,PASS
-QA-099,"Undo and purge refuse text that is not an ID, and a missing ID, as usage errors",args errors purge undo,0.24,PASS
-QA-100,Undo and purge refuse 1001 IDs and pass exactly 1000 to the ID check,args errors purge undo,0.44,PASS
-QA-101,"Purge --yes erases the named bin tasks once each, in the order given",list purge rm,0.29,PASS
-QA-102,Purge --yes --all erases the whole bin and keeps the active tasks; an empty bin says so,list purge rm,0.29,PASS
-QA-103,"Purge without --yes and without a terminal erases nothing, even when a piped answer says yes",errors purge,0.29,PASS
-QA-104,Purge checks an unknown ID and a task not in the bin before the terminal,errors purge,0.19,PASS
-QA-105,Purge refuses the whole command when one named task is not in the bin,list purge rm,0.29,PASS
-QA-106,"Purge of an empty bin says so, with or without --yes and without a terminal",list purge,0.20,PASS
-QA-107,"Purge names an unknown ID of any size, with leading zeros and 0, and changes nothing",args errors purge,0.34,PASS
-QA-108,A purged task is gone for good and its ID is not given again,add purge restore rm,0.34,PASS
-QA-109,Undo and purge with a closed output pipe still apply the change,errors purge undo,0.38,PASS
-QA-110,Undo and purge on a corrupt database name the file and change nothing,errors purge storage undo,0.14,PASS
-QA-111,Undo and purge in a read-only folder with an existing database give one error line,errors purge storage undo,0.10,PASS
-QA-112,"A priority written attached to -p is refused by add, with the title hint",add args errors,0.24,PASS
-QA-113,"One ID written in several spellings counts once for done, undo, rm and purge",done purge rm undo,0.29,PASS
-QA-114,Undo and purge keep a Unicode title whole in their lines,done purge rm undo,0.24,PASS
-QA-116,"Four undo commands for one done task at once all exit 0, and the task ends active",concurrency done list undo,0.26,PASS
-QA-117,"Two purges of one bin task at once: each exits 0 or 1, and the bin ends empty",concurrency list purge rm,0.25,PASS
-QA-115,Undo and purge refuse a newer database and name the file (QA-085 covers the other commands),errors purge storage undo,0.10,PASS
-QA-157,Purge at a terminal: y erases the task after the question,purge,0.21,PASS
-QA-158,Purge at a terminal: Yes in capitals erases,purge,0.20,PASS
-QA-159,Purge at a terminal: n declines and keeps the task,errors purge,0.19,PASS
-QA-160,Purge at a terminal: an empty answer and Ctrl-D each decline,errors purge,0.28,PASS
+QA-230,A task in the bin past its due time is shown without the overdue mark,args due list rm,0.17,PASS
+QA-231,"purge with no ID, or with --all and an ID, refused as a usage error without --yes",args errors list purge,0.24,PASS
+QA-232,"purge refuses an unknown ID, a task not in the bin, and an empty bin without waiting for a write lock",args concurrency errors purge,9.13,PASS
+QA-233,today as a due time is 09:00 at 08:59 and refused at exactly 09:00,add due errors list when,0.32,PASS
+QA-234,midnight read at 08:00 is tomorrow at 00:00,add due list when,0.16,PASS
+QA-235,"watch --once reminds a task at exactly its due time, and only once",add due watch,0.18,PASS
+QA-236,"An unknown TZ is warned about before a due-time error, which still exits 1",due errors when,0.05,PASS
+QA-237,The short help of the task ID form prints its usage and no task line,add args list,0.17,PASS
+QA-238,"feb 29 without a year is the next leap day, from a clock in 2026 or 2027",add due when,0.12,PASS
+QA-239,"A month-name date that is not on the calendar is refused, and nothing is added",add due errors,0.12,PASS
+QA-240,"A slash date with a day above twelve is refused, and nothing is added",add due errors,0.08,PASS
+QA-241,list --bin prints the bin's tasks and does not wait for a write lock held by another program,concurrency list rm,3.19,PASS
+QA-242,On 31 January the refusal example is the next year's 31 January,add due errors,0.08,PASS
+QA-243,"A date that starts with a two-digit year is refused, and nothing is added",add due errors,0.08,PASS
+QA-244,"A quick check of two due tasks whose output is closed stops quietly, and counts both as given",errors watch,0.18,PASS
+QA-245,The task ID form with a known and an unknown ID refuses the whole command and shows nothing,args errors list,0.13,PASS
+QA-094,Undo gives a done task back with its priority and due time,done list restore rm undo,0.29,PASS
+QA-095,Undo of a task that is not done is harmless and says so,list undo,0.12,PASS
+QA-096,Undo refuses a task in the bin and changes nothing,done list rm undo,0.25,PASS
+QA-097,"Undo of several tasks: each done task undone, each other task named, in the order given",done list undo,0.29,PASS
+QA-098,"Undo: an unknown ID changes nothing, ID 0 and leading zeros are unknown, a repeated ID counts once",args errors undo,0.29,PASS
+QA-099,"Undo and purge refuse text that is not an ID, and a missing ID, as usage errors",args errors purge undo,0.20,PASS
+QA-100,Undo and purge refuse 1001 IDs and pass exactly 1000 to the ID check,args errors purge undo,0.38,PASS
+QA-101,"Purge --yes erases the named bin tasks once each, in the order given",list purge rm,0.25,PASS
+QA-102,Purge --yes --all erases the whole bin and keeps the active tasks; an empty bin says so,list purge rm,0.25,PASS
+QA-103,"Purge without --yes and without a terminal erases nothing, even when a piped answer says yes",errors purge,0.26,PASS
+QA-104,Purge checks an unknown ID and a task not in the bin before the terminal,errors purge,0.21,PASS
+QA-105,Purge refuses the whole command when one named task is not in the bin,list purge rm,0.25,PASS
+QA-106,"Purge of an empty bin says so, with or without --yes and without a terminal",list purge,0.17,PASS
+QA-107,"Purge names an unknown ID of any size, with leading zeros and 0, and changes nothing",args errors purge,0.29,PASS
+QA-108,A purged task is gone for good and its ID is not given again,add purge restore rm,0.30,PASS
+QA-109,Undo and purge with a closed output pipe still apply the change,errors purge undo,0.34,PASS
+QA-110,Undo and purge on a corrupt database name the file and change nothing,errors purge storage undo,0.13,PASS
+QA-111,Undo and purge in a read-only folder with an existing database give one error line,errors purge storage undo,0.08,PASS
+QA-112,"A priority written attached to -p is refused by add, with the title hint",add args errors,0.21,PASS
+QA-113,"One ID written in several spellings counts once for done, undo, rm and purge",done purge rm undo,0.25,PASS
+QA-114,Undo and purge keep a Unicode title whole in their lines,done purge rm undo,0.21,PASS
+QA-116,"Four undo commands for one done task at once all exit 0, and the task ends active",concurrency done list undo,0.23,PASS
+QA-117,"Two purges of one bin task at once: each exits 0 or 1, and the bin ends empty",concurrency list purge rm,0.21,PASS
+QA-115,Undo and purge refuse a newer database and name the file (QA-085 covers the other commands),errors purge storage undo,0.09,PASS
+QA-157,Purge at a terminal: y erases the task after the question,purge,0.17,PASS
+QA-158,Purge at a terminal: Yes in capitals erases,purge,0.17,PASS
+QA-159,Purge at a terminal: n declines and keeps the task,errors purge,0.17,PASS
+QA-160,Purge at a terminal: an empty answer and Ctrl-D each decline,errors purge,0.26,PASS
 QA-161,"Purge at a terminal: an answer that is not y or yes declines, even when it starts with y",errors purge,0.17,PASS
-QA-162,Purge at a terminal: Ctrl-C at the question erases nothing and exits 130,errors purge,1.18,PASS
-QA-163,Purge --all at a terminal: y erases the one task in the bin,purge,0.20,PASS
-QA-164,Purge --all at a terminal: n keeps the task,errors purge,0.21,PASS
-QA-165,"Purge at a terminal refuses an unknown ID, a task not in the bin and 1001 IDs before the question",args errors purge,0.42,PASS
-QA-166,Purge at a terminal of exactly 1000 tasks in the bin: y erases all of them,args purge,0.24,PASS
-QA-167,Purge at a terminal of exactly 1000 tasks in the bin: n keeps all of them,args errors purge,0.25,PASS
-QA-168,Purge --all at a terminal of 1000 tasks in the bin erases them all,args purge,0.24,PASS
-QA-169,"Purge --yes of exactly 1000 IDs erases them, and a second purge finds none",args purge,0.27,PASS
-QA-170,Undo of exactly 1000 done tasks puts all of them back on the list,done list undo,0.24,PASS
-QA-171,Undo with a 4400-digit ID gives the unknown-ID error and changes nothing,args errors undo,0.21,PASS
-QA-172,"Purge --yes with a 4400-digit ID refuses the whole command, bin task kept",args errors purge,0.20,PASS
-QA-173,Purge at a terminal with a 4400-digit ID is refused before the question,args errors purge,0.20,PASS
-QA-118,Watch help names its options,args watch,0.05,PASS
-QA-119,"Watch refuses words it does not know, abbreviations included",args errors watch,0.10,PASS
-QA-120,A quick check with nothing due prints nothing,due watch,0.15,PASS
-QA-121,A quick check with no database yet prints nothing,storage watch,0.10,PASS
-QA-122,A quick check reports a file that is not a task database,errors storage watch,0.06,PASS
-QA-123,A quick check on a newer database reports it,errors storage watch,0.05,PASS
-QA-124,The watch loop reports a newer database by name,errors storage watch,0.05,PASS
-QA-125,A quick check under /mnt gives one error line,errors storage watch,0.05,PASS
+QA-162,Purge at a terminal: Ctrl-C at the question erases nothing and exits 130,errors purge,1.15,PASS
+QA-163,Purge --all at a terminal: y erases the one task in the bin,purge,0.18,PASS
+QA-164,Purge --all at a terminal: n keeps the task,errors purge,0.18,PASS
+QA-165,"Purge at a terminal refuses an unknown ID, a task not in the bin and 1001 IDs before the question",args errors purge,0.33,PASS
+QA-166,Purge at a terminal of exactly 1000 tasks in the bin: y erases all of them,args purge,0.20,PASS
+QA-167,Purge at a terminal of exactly 1000 tasks in the bin: n keeps all of them,args errors purge,0.20,PASS
+QA-168,Purge --all at a terminal of 1000 tasks in the bin erases them all,args purge,0.20,PASS
+QA-169,"Purge --yes of exactly 1000 IDs erases them, and a second purge finds none",args purge,0.23,PASS
+QA-170,Undo of exactly 1000 done tasks puts all of them back on the list,done list undo,0.19,PASS
+QA-171,Undo with a 4400-digit ID gives the unknown-ID error and changes nothing,args errors undo,0.17,PASS
+QA-172,"Purge --yes with a 4400-digit ID refuses the whole command, bin task kept",args errors purge,0.17,PASS
+QA-173,Purge at a terminal with a 4400-digit ID is refused before the question,args errors purge,0.17,PASS
+QA-118,Watch help names its options,args watch,0.04,PASS
+QA-119,"Watch refuses words it does not know, abbreviations included",args errors watch,0.08,PASS
+QA-120,A quick check with nothing due prints nothing,due watch,0.13,PASS
+QA-121,A quick check with no database yet prints nothing,storage watch,0.08,PASS
+QA-122,A quick check reports a file that is not a task database,errors storage watch,0.04,PASS
+QA-123,A quick check on a newer database reports it,errors storage watch,0.04,PASS
+QA-124,The watch loop reports a newer database by name,errors storage watch,0.04,PASS
+QA-125,A quick check under /mnt gives one error line,errors storage watch,0.04,PASS
 QA-126,Ctrl-C stops the watch loop with status 0,args watch,1.02,PASS
-QA-127,"The watch loop reminds each due task once, in due order",due real-clock watch,75.53,PASS
-QA-128,"A quick check waits out a busy database, then reminds each task once",due storage watch,4.79,PASS
-QA-129,"A quick check whose output is closed stops quietly, and its reminders count as given",errors watch,0.25,PASS
-QA-130,A quick check with --toast and nothing due shows no notification,errors watch,0.21,PASS
-QA-146,The watch loop on a folder where the database file should be refuses at start,errors storage watch,0.05,PASS
-QA-147,The watch loop on a text file that is not a database refuses at start,errors storage watch,0.05,PASS
-QA-148,The watch loop under /mnt refuses at start,errors storage watch,0.05,PASS
-QA-174,"A quick check with --toast prints the due tasks, and its notification succeeds",due watch,0.35,PASS
-QA-175,A quick check with --toast whose notification fails prints one line and still prints the reminder,errors watch,0.24,PASS
+QA-127,"The watch loop reminds each due task once, in due order",due real-clock watch,75.46,PASS
+QA-128,"A quick check waits out a busy database, then reminds each task once",due storage watch,4.66,PASS
+QA-129,"A quick check whose output is closed stops quietly, and its reminders count as given",errors watch,0.22,PASS
+QA-130,A quick check with --toast and nothing due shows no notification,errors watch,0.19,PASS
+QA-146,The watch loop on a folder where the database file should be refuses at start,errors storage watch,0.04,PASS
+QA-147,The watch loop on a text file that is not a database refuses at start,errors storage watch,0.04,PASS
+QA-148,The watch loop under /mnt refuses at start,errors storage watch,0.04,PASS
+QA-174,"A quick check with --toast prints the due tasks, and its notification succeeds",due watch,0.31,PASS
+QA-175,A quick check with --toast whose notification fails prints one line and still prints the reminder,errors watch,0.21,PASS

@@ -982,3 +982,131 @@ arrive (its hand-back pointed to a message that was not sent) and was sent again
 
 **To the grooming:** B-163 (its trigger fired), B-176, B-177 and B-178 under "Not yet
 placed"; the `/skill-doctor` request.
+
+## R-12 2026-12-11 | changes: add-performance-review, review-test-parametrization, tidy-guard-tests, add-code-metrics, clarify-spec-wording, regroup-spec-requirements, add-root-cause-method, explain-numeric-date-refusal, offload-light-lane-verify, place-show-and-watch-scenarios | rows: 334
+
+Ten archived changes since R-11, plus the light-lane fixes charge-own-session-share,
+guard-accepts-picked-run, red-accepts-passing-only, show-qa-fail-diff, fix-watch-e2e-timeout,
+kpis-missing-change-hint, tidy-team-times-tests, merge-equal-steps, tidy-records-tests,
+tidy-due-tests, fix-notebook-kernel-flake and raise-python-floor (gather.md gives no commits).
+The ledger rows are 334: the 316 agent runs and 18 Lead sessions of `report --since
+2026-12-09`. That window also holds R-11's own day (choose-what-to-start,
+close-spec-review-findings-4, improve-user-interviews, qa-exact-clock and R-11's drafter),
+which R-11 covered. Costs are list-price equivalents.
+
+| Agent | Model | Effort | Runs | Tokens | Cost | Per run |
+|---|---|---|---|---|---|---|
+| claude-code-guide | haiku | medium | 1 | 96,770 | 0.01 | 0.01 |
+| code-reviewer | opus | high | 42 | 29,668,799 | 31.81 | 0.76 |
+| devops-engineer | sonnet | medium | 33 | 32,252,862 | 10.27 | 0.31 |
+| drafter | sonnet | medium | 46 | 29,483,247 | 14.71 | 0.32 |
+| general-purpose | sonnet | medium | 48 | 12,301,330 | 7.77 | 0.16 |
+| lead | opus | high | 18 | 591,367,413 | 206.32 | 11.46 |
+| prompt-auditor | opus | high | 27 | 14,278,903 | 15.83 | 0.59 |
+| qa-engineer | haiku | high | 13 | 14,384,662 | 0.63 | 0.05 |
+| software-engineer | sonnet | medium | 3 | 567,573 | 0.29 | 0.10 |
+| solution-architect | opus | medium | 4 | 4,439,429 | 3.92 | 0.98 |
+| spec-reviewer | opus | medium | 5 | 1,299,103 | 2.90 | 0.58 |
+| stack-evaluator | opus | high | 2 | 2,681,186 | 2.11 | 1.06 |
+| subject-matter-expert | opus | medium | 4 | 1,257,672 | 1.49 | 0.37 |
+| test-engineer | sonnet | low | 79 | 40,567,163 | 18.58 | 0.24 |
+| ux-reviewer | opus | medium | 9 | 1,943,766 | 3.07 | 0.34 |
+
+Total 319.70 over 334 runs.
+
+KPIs, as the notebook shows them (newest window 67-76: 4 met, 3 not met, 1 without data):
+
+| KPI | Target | 47-56 | 57-66 | 67-76 (newest) |
+|---|---|---:|---:|---:|
+| Turnaround | ≥ 80% | 100% ✓ | 80% ✓ | **70% ✗** |
+| Cost per change | ≥ 90% | 100% ✓ | **40% ✗** | **80% ✗** |
+| Escaped defects | 0 defects | - | - | - |
+| QA pack time | ≤ 150 s | 96 s ✓ | 94 s ✓ | 120 s ✓ |
+| QA engineer time | ≤ 20 min | 17.7 min ✓ | 4.5 min ✓ | 3.4 min ✓ |
+| Lead's share of cost in team changes | ≤ 70% | 59% ✓ | **77% ✗** | 53% ✓ |
+| Lead's share of cost in other changes | ≤ 40% | **55% ✗** | **61% ✗** | **55% ✗** |
+| Time-box overruns | ≤ 10% | 0% ✓ | 1% ✓ | 0% ✓ |
+
+Newest window 67-76: turnaround 70% and cost per change 80% not met, the Lead's share in
+other changes 55% not met in any window; the rest met; escaped defects no data.
+
+**Bias** (`bias`):
+
+| Changes | Cost below | Cost inside | Cost above | Cost ratio | Time below | Time inside | Time above | Time ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1-6 | 0 | 0 | 0 | - | 0 | 0 | 0 | - |
+| 7-16 | 1 | 5 | 1 | 0.85 | 5 | 1 | 1 | 0.50 |
+| 17-26 | 7 | 2 | 1 | 0.63 | 2 | 5 | 3 | 0.83 |
+| 27-36 | 5 | 5 | 0 | 0.69 | 1 | 7 | 2 | 1.06 |
+| 37-46 | 5 | 5 | 0 | 0.68 | 8 | 2 | 0 | 0.46 |
+| 47-56 | 6 | 4 | 0 | 0.66 | 8 | 2 | 0 | 0.43 |
+| 57-66 | 2 | 2 | 6 | 1.50 | 4 | 4 | 2 | 0.80 |
+| 67-76 | 1 | 7 | 2 | 1.14 | 2 | 5 | 3 | 0.86 |
+
+Cost correction: none (the two newest windows' ratios, 1.50 and 1.14, are not both below
+0.80 or both above 1.25).
+Time correction: none (the two newest windows' ratios, 0.80 and 0.86, are not both below
+0.80 or both above 1.25).
+
+The `Correction` line stays cost x0.66, time x0.50 (no correction printed).
+
+**Time boxes (L-40).** Two overruns, both on R-11's day: the prompt auditor's 10.72 min
+against 10 (a 9-minute gap with no tool call between calls 9 and 10; work about 1.5 min;
+R-11 already counted it) and the drafter's 55.78 min against `other`'s 20 (R-11's gathering
+drafter, a resumed run: about 44 minutes waiting between briefs, about 11 minutes of work).
+The boxes stay at 10 minutes and `other` at 20.
+
+**Outliers.**
+- The drafter's 55.78 min is the resumed run's clock, which counts the wait between briefs
+  as work: fix placed, **B-206**.
+- Turnaround 70% (not met) and cost per change 80% (not met), read against the acceptance
+  reports and the estimates record: turnaround missed in 3 of 10, add-performance-review
+  (70 min against 15-55), add-code-metrics (78 against 25-50) and review-test-parametrization
+  (37 against 20-30); cost per change missed in 2 of 10, the window's two large changes,
+  add-performance-review ($39.44 against $17-28) and add-code-metrics ($36.02 against
+  $9-26), both of 47 counted drivers. `bias` prints no correction
+  for the window, so no item beyond the estimate rule already in `effort-estimation`.
+- The Lead's share in other changes, 55% (not met in any window): no new item beyond B-205
+  and B-199, which act on it (the Lead's shell edits, timers and reports; the makers' checks
+  the Lead runs when the rewritten command is denied).
+
+**Suite times:** 6,538 rows, 124.6 s (end-to-end 15.1, behavior 3.4, unit 85.3); the QA
+pack 240 rows, 265.0 s.
+
+**Kernel tests' sum: 23.7 s** (8 files), against 21.7 s at R-11: +2.0 s, inside the 5 s bar,
+not escalated.
+
+**Code metrics** (first to last row of the window): src code +4, functions +1; tests code
++4641, functions +463, mi_mean +0.37; scripts code +1472, functions +108, cc_mean +0.08;
+other columns n/a.
+
+**Tier changes: none.** The spec reviewer qualifies for a step down (all 24 accepted
+findings minor, nothing escaped), but opus/medium down one step is sonnet/high, which
+breaks the guardrail that every checker stays on opus or above: escalated to the user at
+the grooming, with the recommendation that it stays.
+
+**The performance review.** Subjects: code-reviewer, devops-engineer, drafter, lead,
+prompt-auditor, qa-engineer, spec-reviewer, test-engineer, ux-reviewer. Its cost $10.78 in
+17 agent runs (performance-reviewer 9 runs $8.77; self-evaluations $2.01; `report
+--change retro-12`). Its items: B-199 to B-205. The record is
+`records/team/retro/R-12/performance-review.md`.
+
+**Lessons.** L-73 and L-74: their evidence is extended with R-12's measures. No new lesson.
+
+**Skill sizes:** change-lifecycle's core grew from 204 to 221 lines, its phase files from
+706 to 733; effort-estimation 101 to 108; team-retro 112 to 155; exploratory-testing 63 to
+69; tdd-red-green 50 to 98; performance-review 81 (new); the rest unchanged. No split:
+the Lead's cost per session rose from $8.62 to $11.46, but the core's 17 more lines are a
+small part of a session's context; the rise follows the longer sessions (916d917a, a
+picked run of five changes, 510 calls), and team-retro and tdd-red-green load once per
+retro or per maker run.
+
+`skill-doctor`: not run.
+
+**Process findings:** 42 stale timers over 18 sessions (R-11: 7 over 12), 36 of them in one
+session (62deaec2); 1 silent stretch of 8.7 min (70ef5c2f); 17 agent runs without a work
+record (the `work` footer).
+
+**To the grooming:** B-199 to B-206 under "Not yet placed" (with B-197 and B-198: 10 items);
+the spec reviewer's tier question. This retro ends with the grooming of 2026-12-11; its
+plan brief waits for the user.
