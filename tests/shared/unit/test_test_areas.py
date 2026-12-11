@@ -299,7 +299,6 @@ def test_a_team_script_importing_tq_or_a_flat_module_is_found(tmp_path: Path) ->
 
 
 def test_the_real_team_scripts_do_not_read_tq_or_the_adapter() -> None:
-    # Red until group 3 of move-team-scripts: agent_kpis.py imports qa_lib.
     assert (SCRIPTS / CORE_FOLDER).is_dir(), "scripts/team/ does not exist yet"
     offenders = team_script_offenders(SCRIPTS)
     assert not offenders, "the team core reads the adapter:\n" + "\n".join(offenders)

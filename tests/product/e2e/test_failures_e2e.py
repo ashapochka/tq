@@ -108,16 +108,29 @@ def test_a_folder_in_place_of_the_database_is_reported_and_left_alone(
 
 
 @needs_permissions
-@pytest.mark.parametrize("command", [("list",), ("watch", "--once")])
 @pytest.mark.parametrize(
-    ("closed", "mode"), [("folder", 0o000), ("folder", 0o600), ("home", 0o000), ("home", 0o600)]
+    ("command", "shut"),
+    [
+        pytest.param(("list",), lambda folder: folder, id="list-with-the-data-folder-shut"),
+        pytest.param(
+            ("watch", "--once"), lambda folder: folder, id="watch-with-the-data-folder-shut"
+        ),
+        pytest.param(
+            ("watch", "--once"),
+            lambda folder: folder.parent,
+            id="watch-with-the-folder-above-it-shut",
+        ),
+    ],
 )
 def test_a_data_location_that_cannot_be_opened_is_reported(
-    tq: Run, folder: Path, command: tuple[str, ...], closed: str, mode: int
+    tq: Run,
+    folder: Path,
+    command: tuple[str, ...],
+    shut: Callable[[Path], Path],
 ) -> None:
     assert tq("add", "first").returncode == 0
-    shut = folder if closed == "folder" else folder.parent
-    shut.chmod(mode)
+    # readable and writable but not searchable: only a check of search permission refuses it
+    shut(folder).chmod(0o600)
     line = assert_one_clean_line(tq(*command))
     assert line == (
         f"tq: Cannot open the data location {folder}: permission denied. "

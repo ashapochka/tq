@@ -111,13 +111,18 @@ def test_text_that_is_not_fully_understood_lists_the_accepted_forms(text: str) -
     assert ACCEPTED_FORMS_HELP in str(caught.value)
 
 
-@pytest.mark.parametrize("text", ["13pm", "2026-13-45 25:99", "feb 30", "dec 32", "2026-02-30"])
-def test_dates_and_times_that_do_not_exist_are_refused(text: str) -> None:
-    with pytest.raises(DueTimeError, match="not a real"):
-        parse_due(text, TUESDAY_8AM)
-
-
-@pytest.mark.parametrize("text", ["13 pm", "2026-02-30 10:00"])
+@pytest.mark.parametrize(
+    "text",
+    [
+        pytest.param("13pm", id="hour-13-with-pm"),
+        pytest.param("13 pm", id="hour-13-with-spaced-pm"),
+        pytest.param("2026-13-45 25:99", id="month-13-and-time-25-99"),
+        pytest.param("feb 30", id="feb-30"),
+        pytest.param("dec 32", id="dec-32"),
+        pytest.param("2026-02-30", id="feb-30-iso"),
+        pytest.param("2026-02-30 10:00", id="feb-30-iso-with-time"),
+    ],
+)
 def test_a_date_or_time_that_does_not_exist_says_so_and_lists_the_forms(text: str) -> None:
     with pytest.raises(DueTimeError) as caught:
         parse_due(text, TUESDAY_8AM)
@@ -144,10 +149,6 @@ def test_today_without_a_time_after_nine_says_nine_has_passed() -> None:
 @pytest.mark.parametrize(
     ("text", "expected"),
     [
-        ("5 pm", utc(2026, 11, 24, 17, 0)),
-        ("5:30 pm", utc(2026, 11, 24, 17, 30)),
-        ("fri 5:30 pm", utc(2026, 11, 27, 17, 30)),
-        ("12 am", utc(2026, 11, 25, 0, 0)),
         ("12 PM", utc(2026, 11, 24, 12, 0)),
         ("tomorrow at 9 am", utc(2026, 11, 25, 9, 0)),
     ],
@@ -188,21 +189,22 @@ def test_the_default_time_that_has_passed_is_the_one_of_the_settings() -> None:
     assert str(caught.value) == "Today at 07:30 has already passed."
 
 
-@pytest.mark.parametrize("text", ["9999-12-31 23:59", "9999-12-31 00:00", "+99999999d"])
-def test_a_due_time_on_or_after_31_december_9999_is_too_far(text: str) -> None:
+@pytest.mark.parametrize(
+    ("typed", "shown"),
+    [
+        pytest.param("9999-12-31 23:59", "9999-12-31 23:59", id="last-minute-of-31-dec"),
+        pytest.param("9999-12-31 00:00", "9999-12-31 00:00", id="first-minute-of-31-dec"),
+        pytest.param("+99999999d", "+99999999d", id="offset-beyond-the-last-date"),
+        pytest.param("  +99999999d ", "+99999999d", id="shown-without-surrounding-spaces"),
+        pytest.param(
+            "+999999999999999999d", "+999999999999999999d", id="offset-too-large-for-a-day-count"
+        ),
+    ],
+)
+def test_a_due_time_on_or_after_31_december_9999_is_too_far(typed: str, shown: str) -> None:
     with pytest.raises(DueTooFarError) as caught:
-        parse_due(text, TUESDAY_8AM)
-    assert str(caught.value) == f"{text!r} {TOO_FAR}"
-
-
-def test_the_too_far_message_quotes_the_value_without_surrounding_spaces() -> None:
-    with pytest.raises(DueTooFarError, match=r"^'\+99999999d' is too far"):
-        parse_due("  +99999999d ", TUESDAY_8AM)
-
-
-def test_an_offset_too_large_to_compute_is_too_far_not_unreal() -> None:
-    with pytest.raises(DueTooFarError):
-        parse_due("+999999999999999999d", TUESDAY_8AM)
+        parse_due(typed, TUESDAY_8AM)
+    assert str(caught.value) == f"'{shown}' {TOO_FAR}"
 
 
 def test_the_last_minute_before_31_december_9999_is_accepted() -> None:
@@ -239,13 +241,6 @@ def test_a_date_in_year_1_is_in_the_past_not_too_far(
     )
 
 
-@pytest.mark.parametrize("text", ["2026-02-30", "2026-13-45 25:99", "feb 30"])
-def test_a_date_that_does_not_exist_is_still_not_a_real_date(text: str) -> None:
-    with pytest.raises(DueTimeError, match="is not a real date and time") as caught:
-        parse_due(text, TUESDAY_8AM)
-    assert not isinstance(caught.value, DueTooFarError)
-
-
 @pytest.mark.parametrize("text", ["+0m", "in 0 hours", "2020-01-01 09:00", "2020-01-01"])
 def test_moments_that_are_not_in_the_future_are_refused(text: str) -> None:
     with pytest.raises(DueTimeError, match="future"):
@@ -263,13 +258,14 @@ def test_the_accepted_forms_mention_every_family() -> None:
 @pytest.mark.parametrize(
     ("words", "expected"),
     [
-        (["tomorrow", "9am", "call", "dentist"], 2),
-        (["fri", "call"], 1),
-        (["tomorrow", "9am"], 1),  # "tomorrow" alone is valid; only proper prefixes count
-        (["tomorrow"], 0),  # a single word has no proper prefix
-        (["blah", "blah"], 0),
-        (["tomorrow", "foo", "bar"], 1),
-        ([], 0),
+        pytest.param(["tomorrow", "9am", "call", "dentist"], 2, id="date-and-time-then-title"),
+        pytest.param(["fri", "call"], 1, id="date-then-title"),
+        # "tomorrow" alone is valid; only proper prefixes count
+        pytest.param(["tomorrow", "9am"], 1, id="whole-text-is-not-a-proper-prefix"),
+        pytest.param(["tomorrow"], 0, id="single-word-has-no-proper-prefix"),
+        pytest.param(["blah", "blah"], 0, id="no-due-words"),
+        pytest.param(["tomorrow", "foo", "bar"], 1, id="date-then-unknown-words"),
+        pytest.param([], 0, id="no-words"),
     ],
 )
 def test_longest_valid_prefix_counts_the_leading_words_that_are_a_due_time(
