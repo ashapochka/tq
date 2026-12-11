@@ -11,7 +11,10 @@ the change and feeds the retro. Show it, and stop. Save to the session scratchpa
 log, the `report` task's output, the reviewers' reports and your triage list. The
 `drafter` drafts from them the sections Gates, Reviews, Findings, Maker edits to watched paths and Team cost (its brief gives the design's estimate
 ranges and your cause for each KPI not met); you write Outcome, Demo, Decisions for you and Tier changes, and
-check the rest against the saved outputs:
+check the rest against the saved outputs. When the change's plan row is sized small, you
+may write every section yourself, without a drafter run, checking each count (the gate
+lines, the QA results, the `report` task's tables) against the saved output it comes
+from:
 
 ```
 # Acceptance: <change-name>
@@ -34,7 +37,10 @@ product change, VERIFY's Demo transcript, recorded again after any fix that chan
 ## Findings
 <the findings format, one line each; dismissed ones with a reason; then one line on the
 watchdog and the failed notices (Starting a change, Notices); then each reinstall of the
-product command a devops run made, with its reason (ADR-31 rule 7), or "Reinstalls: none">
+product command a devops run made, with its reason (ADR-31 rule 7), or "Reinstalls: none";
+every process finding names where it went (beside its `findings-format` class): a new
+backlog item (its ID), a line under Decisions for you, or the ID of the existing item it
+repeats>
 
 ## Maker edits to watched paths
 <the `report` task's two watched-paths steps (map: watched at G2): changed files

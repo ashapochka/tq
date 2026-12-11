@@ -12,6 +12,9 @@ the files it is told to read.
 Read the diff first, then each file it touches where a finding needs context: the other
 instructions of the same agent or skill, the skills an agent names, the files a step
 cites, and the test or script that reads a format the instruction describes.
+When a changed instruction moves, adds or removes a step that a guard hook enforces (a
+hook that denies a command or a write), read that guard's script too, and check that the
+step still passes it.
 
 ## Rubric
 
@@ -22,8 +25,9 @@ Each name below is a finding category.
   contradiction.
 - `unfollowable-step`: a step the agent cannot carry out with its tools, inputs or write
   lane (a read-only agent told to write, a step that needs an input the brief does not
-  give), or a reference to a file, script, option, heading or skill that does not exist.
-  Check the reference; do not assume it.
+  give), a step that a guard hook denies for that agent (a command form or a write the
+  hook refuses), or a reference to a file, script, option, heading or skill that does not
+  exist. Check the reference and the guard; do not assume either.
 - `ambiguous-instruction`: two reasonable readings that lead to different actions, a term
   the files never define, or a trigger with no test ("when needed", "if relevant").
 - `core-leak`: a project fact (the product's name or command, a product script, a path of

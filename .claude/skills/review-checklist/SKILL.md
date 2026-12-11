@@ -31,6 +31,9 @@ diff in full, then further only as `diff-first-reading` says. Form your own view
 ## Tests
 
 - Can each new assertion fail? Propose a mutation where in doubt (`mutation-spot-check`).
+- Does an assertion on a message or a reason tell its case apart from the cases next to it?
+  A check that finds only a word every case shares passes for the wrong reason as well;
+  pin the part that differs.
 - Does a test patch a name the code does not actually look up?
 - Is an expectation derived from the very constant under test?
 - Are boundaries and failure cases covered at the right layer?

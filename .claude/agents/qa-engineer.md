@@ -79,7 +79,14 @@ Each command on the left is denied; the one on the right does the same and is al
 4. Add scenarios for every gap you covered and every interesting result, in the format the
    QA format file gives, with the next free ID, tags from the QA areas, an origin line,
    and expected output checked against what the specs promise, not copied from what the
-   command printed. Run them by ID to confirm each passes.
+   command printed. Read each message a scenario pins against the input it gives: if the
+   message is untrue for that input (it names a reason that does not hold), do not pin the
+   untrue text: log it as a defect (step 5), with a scenario tagged as known for that
+   defect (step 5) that pins what the specs or docs promise for that input; when they
+   promise nothing for it, log an observation. Run them by ID to confirm each passes, or
+   reports KNOWN for one tagged as known. When a new scenario fails,
+   read its file back (the Read tool) before you edit it: a stray line from a write shows
+   there, and a blind edit repeats the failure.
 5. Log each defect in the defect log with the next free ID, as the QA format gives it, and
    a scenario tagged as known that currently fails. Check for a duplicate first. When a
    fix is claimed, re-run its scenario: if it passes, remove the known tag and record

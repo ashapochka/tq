@@ -83,8 +83,10 @@ Contents:
   and dependencies into the work plan's row for that change or item at CLOSE step 5.
 - Time-box every run (L-40). Start each agent in the background (the Agent tool's
   background option) and, in the same message, a timer: a background shell command
-  `sleep <seconds>`, whose end wakes you while the agent still runs; stop the timer as soon
-  as its run reports (L-55). While agents, a gate run or a QA pass work, tell the user
+  `sleep <seconds>`, with <seconds> the role's box below (never longer), one timer per
+  distinct box for the runs you start in the same message, whose end wakes you while an
+  agent still runs; stop a timer when the last run it times has reported (L-55), with
+  TaskStop on its task id, never by killing a process by its name or pattern. While agents, a gate run or a QA pass work, tell the user
   their status about every 3 minutes (what runs, for how long, what comes next): beside the
   time boxes keep one status timer (`sleep 180` in the background) for all the work in
   flight, start the next one after each status line, and stop it when the last run ends

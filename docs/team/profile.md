@@ -61,6 +61,7 @@ engineer; the scripts except the guard scripts, and the build files, for the dev
 - package manager: `uv`; dependencies are declared in `pyproject.toml` and locked in `uv.lock`
 - runtime dependencies: none, the standard library only (ADR-01; a fitness test in `tests/shared/unit/test_architecture_rules.py`)
 - dev dependencies: the `dev` group, changed with `uv add --dev NAME` and `uv remove --dev NAME`
+- module size limit: 200 lines for each module of the source (map: source) and each script (map: scripts), set as `MAX_MODULE_LINES` in `tests/shared/unit/test_architecture.py` and checked there by `test_modules_stay_within_the_size_limit` and `test_scripts_stay_within_the_size_limit`; the gate fails above it, so split a module by job before it grows past
 - sync: `uv sync`, the first gate
 - install the product command from a checkout: `uv tool install --reinstall .` (it replaces the user's own `tq`; only on the brief's allowance, ADR-31)
 - platform: WSL (Linux under Windows)

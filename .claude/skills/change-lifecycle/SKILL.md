@@ -116,8 +116,11 @@ name the unpushed commits in the closing notice and leave the push to the user.
   session's first-call context; above about 50,000 tokens, look at what the session loads
   before any work and report it at G2. Do not change settings, hooks or permissions unless
   the user asks (L-02).
-- Edit files with the file tools, not shell heredocs: a guard may ask the user about a
-  command it cannot read, and every question makes the team wait (L-20).
+- Edit files with the file tools (Edit, Write), not shell heredocs or scripted patches
+  (L-20). Two reasons: a guard may ask the user about a command it cannot read, and every
+  question makes the team wait; and a scripted patch can stop partway and leave a file
+  half-edited. Queue an edit as an old/new pair (the exact old text, the new text), apply
+  each with Edit, and tick a task with Edit too, not with a script.
 - A project that has not adopted the team yet, or one that re-copies its core, starts with
   `team-adoption`, not with a change.
 - Write or edit a skill, an agent or a command file with `skill-authoring`; a new or

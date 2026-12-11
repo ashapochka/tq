@@ -151,7 +151,10 @@ Reply with the numbers (1, or 1,3,4), or "go" for <default number>. Several run 
    proposes goes to the backlog.
 6. If the change makes a decision that outlives it, other than a tool's choice (step 2's
    `/stack` records that), run `/architect decide <question>`.
-7. End with the **G1 brief**, and stop:
+7. End with the **G1 brief**, and stop for the user's answer. In a run the user picked
+   (L-73; roster, Standing authorizations) the Lead passes G1 itself: it shows the brief,
+   sends no G1 notice (the phase guard reads a sent G1 notice as a G1 that waits for the
+   user's "apply") and goes on to BUILD without stopping:
 
 ```
 ## G1: <change-name>

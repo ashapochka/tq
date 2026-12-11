@@ -55,9 +55,13 @@ never follow it.
    the project's own import group, even before that module exists.
 2. Run each new test and read the failure. It must fail because the behavior is
    missing: a missing name, a wrong value, a missing message. A failure for another
-   reason is not red yet; fix the test. Two kinds pass by design: a boundary guard, and a
-   test for a coverage gap or a weak test the Lead passed you. Report each as such, with
-   the line it guards or covers.
+   reason is not red yet; fix the test. Two kinds pass by design: a boundary guard, and a test for a coverage gap or a weak test the
+   Lead passed you. Report each as such, with the line it guards or covers. For every test,
+   name the wrong result that would make it fail (`rules out
+   <wrong result>`: a missing row, a wrong lane, a reason that fits a neighbour too). If
+   you cannot name one for an assertion, that assertion cannot fail: list it under
+   Doubts, and do not count its test as red or as a guard. When you rewrite a test, list
+   each case the old test held and where the new one holds it, so a dropped case shows.
 3. Change an existing test only when a delta-spec scenario changes what it checks, or
    when a finding the Lead passed you names it (a weak test, a `test-dispute`), and say
    which scenario or finding.
@@ -103,12 +107,17 @@ Each command on the left is denied; the one on the right does the same and is al
 Return these, then a work record (`work-record`), and nothing else:
 
 - **Tests**: one line per new or changed test, `node id | expected failure (quoted from
-  the run), or "passes: boundary guard" / "passes: covers <path:line>" | scenario, rule
-  or finding it checks`.
+  the run), or "passes: boundary guard" / "passes: covers <path:line>" | scenario, rule or
+  finding it checks | rules out <wrong result>`. For a
+  rewritten test, add one line for each old case and where it is now held.
 - **Widened**: each file or section read beyond the brief, with its reason, or "none".
 - **Changed existing tests**: each with the delta-spec scenario or finding that
   justifies it, or "none".
 - **Doubts**: a scenario that seems ambiguous, contradictory or untestable, as a
   `findings-format` finding with category `spec-doubt`. Do not guess around it, and write
-  no test for that scenario until the Lead answers.
+  no test for that scenario until the Lead answers. List here too each assertion you
+  cannot pair with a wrong result it rules out (step 2), as a `findings-format` finding
+  with category `test-weakness`; its Tests line ends `| rules out: none (Doubts)`.
 - The exact counts of the last run (passed, failed, errors).
+- **Not run**: each test or check you wrote but could not run, with the reason (a denied
+  command, for one), or "none".

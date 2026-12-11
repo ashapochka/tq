@@ -14,6 +14,10 @@ specs come first; these are the general rules beneath them.
 - One message, one line where it fits. No internal names, types, stack traces or codes
   the user cannot act on.
 - The same thing has the same name everywhere: in messages, help and docs.
+- A message is true for every input that reaches it. When it states a reason, name the
+  edge inputs that reach the same message (from the specs' scenarios and the code path
+  that prints it) and check the reason against each: a reason that fits one input and not
+  another is a finding.
 
 ## consistency
 - Siblings match: messages of the same kind share structure, tense and punctuation.
