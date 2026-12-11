@@ -121,6 +121,7 @@ roles are agents listed in `docs/team/roster.md`.
   - `src/tq/storage/failures.py` (key: user-visible text)
 - `pyproject.toml` (keys: build files, watched at G2): the package (its version taken from `src/tq/config.toml`), its dev tools, and the gate settings (ruff, strict mypy on `src/` and `scripts/`, pytest, 100% branch coverage, ADR-18).
 - `uv.lock` (key: build files): the locked dependency versions (managed by `uv`, never edited by hand).
+- `.python-version`: the Python `uv` builds the environment with, the gate's Python; it equals the floor in `pyproject.toml` (ADR-22).
 - `README.md` (keys: user-visible text, user docs and package tree): the user docs: install, commands, examples, the package tree.
 
 ## Behavior and changes (OpenSpec)

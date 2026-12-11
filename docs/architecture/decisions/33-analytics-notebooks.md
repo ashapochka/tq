@@ -108,7 +108,8 @@ turnaround 1; the most is 40).
   3 runs each), which the user accepted; more than 5 s of further growth goes to the user,
   and B-123 cuts the kernel starts.
 - The virtual environment grows by about 170 MB (matplotlib, numpy, the kernel stack); the
-  lock holds an older numpy for Python 3.11.
+  lock held an older numpy for Python 3.11 (until 2026-12-11, when the floor rose to 3.13
+  and `uv lock` dropped the markers below 3.13: raise-python-floor, B-190).
 - One notebook starts one kernel in the gate, not one per topic; a failing cell holds back
   the whole refresh, which the gate's run on the snapshot catches first.
 - The reviewer reads notebook cells as JSON, and each chart as one long changed line at a

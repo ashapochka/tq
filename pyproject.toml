@@ -3,7 +3,7 @@ name = "tq"
 dynamic = ["version"]  # from src/tq/config.toml, the one place that names it (ADR-22)
 description = "A minimalist command-line task tracker."
 readme = "README.md"
-requires-python = ">=3.11"  # tomllib reads the configuration file (ADR-22)
+requires-python = ">=3.13"  # the Python of the gate; tomllib needs 3.11 (ADR-22)
 dependencies = []
 
 [project.scripts]
@@ -57,7 +57,7 @@ convention = "google"
 [tool.mypy]
 strict = true
 untyped_calls_exclude = ["nbformat"]  # nbformat's functions have no annotations (ADR-33)
-python_version = "3.11"  # check against the floor in requires-python (ADR-22)
+python_version = "3.13"  # check against the floor in requires-python (ADR-22)
 files = ["src", "scripts"]
 mypy_path = "scripts/team"  # the team core is the second flat import root (ADR-39)
 

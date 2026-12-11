@@ -68,9 +68,8 @@ def _rows_at(root: Path, change: ArchivedChange, areas: Sequence[str]) -> list[M
         archive = Path(folder) / "tree.tar"
         _git(root, "archive", "--format=tar", "-o", str(archive), change.commit, "--", *present)
         with tarfile.open(archive) as tar:
-            # The data filter exists from Python 3.11.4 (the floor is 3.11); 3.14 has it by default.
-            tar.extraction_filter = getattr(tarfile, "data_filter", None)
-            tar.extractall(tree)
+            # 3.14 uses the data filter by default; 3.13 needs it named.
+            tar.extractall(tree, filter="data")
         figures = code_metrics.measure_areas(tree, present)
     return [metrics_record.make_row(stamp, area, figures[area], None) for area in present]
 

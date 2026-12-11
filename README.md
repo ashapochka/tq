@@ -5,7 +5,7 @@ under `~/.local/share/tq/` (or `$XDG_DATA_HOME/tq/` when that is an absolute pat
 empty or relative `XDG_DATA_HOME` is ignored).
 Keep that location on the Linux filesystem, not under `/mnt` (where WSL mounts Windows
 drives, such as `/mnt/c`), directly or through a symbolic link: the Windows mounts have
-weaker file locking and `tq` refuses to use them. `tq` needs Python 3.11 or newer.
+weaker file locking and `tq` refuses to use them. `tq` needs Python 3.13 or newer.
 
 Install with [uv](https://docs.astral.sh/uv/), from GitHub:
 

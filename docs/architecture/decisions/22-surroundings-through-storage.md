@@ -1,4 +1,4 @@
-# ADR-22 Only storage reads the process's surroundings; the configuration is one packaged file read into a Settings value; Python 3.11 is the floor
+# ADR-22 Only storage reads the process's surroundings; the configuration is one packaged file read into a Settings value; Python 3.13 is the floor
 - status: accepted
 - date: 2026-11-27
 - origin: route-external-reads-through-storage
@@ -83,7 +83,7 @@
    `--version` included. The command prints one line that names the file and exits with
    status 1 (`failure-reporting`). There are no built-in default values.
 8. **Python 3.11 is the floor** (`requires-python = ">=3.11"`), so the standard library
-   reads TOML. ADR-01's standard-library-only rule is unchanged.
+   reads TOML (raised to 3.13 on 2026-12-11; see the dated lines at the end). ADR-01's standard-library-only rule is unchanged.
 9. **Fitness test.** `tests/shared/unit/test_architecture_rules.py` asserts that no module of `tq`
    outside `tq.storage`:
    - imports `os`, `pathlib`, `zoneinfo`, `importlib`, `tomllib`, `configparser`, `shutil`
@@ -160,3 +160,8 @@ domain (B-01), and any user-level configuration file, which would need its own d
   only module that imports `subprocess` (rule 8).
 - 2026-12-10: rule 7's one line for a missing or damaged file is specified in program-help,
   no longer in failure-reporting (regroup-spec-requirements, B-132).
+- 2026-12-11: rule 8's floor rises to 3.13 (`requires-python = ">=3.13"`, mypy's
+  `python_version = "3.13"`), the Python every gate runs on: code that broke on 3.11 had
+  passed the full gate (B-171), and a test now finds a floor below the gate's Python. The
+  user chose it at the grooming of 2026-12-10; `tomllib`, rule 8's reason, still holds
+  (raise-python-floor, B-190).

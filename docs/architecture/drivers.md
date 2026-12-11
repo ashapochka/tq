@@ -231,7 +231,8 @@ has not been confirmed says "assumed".
 
 - Runtime uses the Python standard library only; development tools are not
   runtime dependencies (add-task-command).
-- Python 3.11 or newer (`pyproject.toml`; raised from 3.10 for `tomllib`, ADR-22).
+- Python 3.13 or newer (`pyproject.toml`; raised from 3.10 for `tomllib`, then to 3.13,
+  the Python the gates run on, ADR-22).
 - Runs mainly under WSL; the data file must be on the Linux filesystem, not under
   `/mnt` (add-task-command).
 - One user, one machine, one local SQLite file (add-task-command, add-task-list).

@@ -12,6 +12,7 @@ import ast
 import copy
 import re
 import subprocess
+import sys
 import tomllib
 from collections.abc import Callable
 from pathlib import Path
@@ -157,15 +158,24 @@ def test_pyproject_takes_the_version_from_the_configuration_file() -> None:
 # --- mypy checks against the floor of requires-python (design D12.10) ------------------
 
 
-def mypy_floor_problems(pyproject: dict[str, Any]) -> list[str]:
-    """What is wrong when mypy's ``python_version`` is not the floor of ``requires-python``."""
+def requires_python_floor(pyproject: dict[str, Any]) -> str | None:
+    """The major.minor of the ``>=`` floor of ``requires-python``, or None when it has none."""
     requires = pyproject.get("project", {}).get("requires-python", "")
     floor = re.fullmatch(r">=(\d+\.\d+)(?:\.\d+)?", requires)
+    return None if floor is None else floor.group(1)
+
+
+NOT_A_FLOOR = "requires-python is not a '>=major.minor' floor"
+
+
+def mypy_floor_problems(pyproject: dict[str, Any]) -> list[str]:
+    """What is wrong when mypy's ``python_version`` is not the floor of ``requires-python``."""
+    floor = requires_python_floor(pyproject)
     if floor is None:
-        return [f"requires-python is {requires!r}, which is not a '>=major.minor' floor"]
+        return [NOT_A_FLOOR]
     python_version = pyproject.get("tool", {}).get("mypy", {}).get("python_version")
-    if python_version != floor.group(1):
-        return [f"tool.mypy.python_version is {python_version!r}, not {floor.group(1)!r}"]
+    if python_version != floor:
+        return [f"tool.mypy.python_version is {python_version!r}, not {floor!r}"]
     return []
 
 
@@ -200,6 +210,42 @@ def test_a_mypy_version_equal_to_the_floor_has_no_problem() -> None:
 def test_mypy_checks_against_the_python_floor_of_the_project() -> None:
     pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text())
     assert mypy_floor_problems(pyproject) == []
+
+
+# --- the floor of requires-python is the Python of the gate (ADR-22, B-190) -------------
+
+
+def running_python_floor_problems(pyproject: dict[str, Any], running: tuple[int, int]) -> list[str]:
+    """What is wrong when the floor of ``requires-python`` is not the running Python."""
+    floor = requires_python_floor(pyproject)
+    if floor is None:
+        return [NOT_A_FLOOR]
+    version = f"{running[0]}.{running[1]}"
+    if floor != version:
+        return [f"requires-python floor is {floor!r}, not the running {version!r}"]
+    return []
+
+
+@pytest.mark.parametrize(
+    "requires",
+    [">=3.11", ">=3.14", "~=3.13", ""],
+    ids=["floor below", "floor above", "not a floor", "no requires-python"],
+)
+def test_a_floor_that_is_not_the_running_python_is_found(requires: str) -> None:
+    pyproject = {"project": {"requires-python": requires}}
+    assert running_python_floor_problems(pyproject, (3, 13)) != []
+
+
+@pytest.mark.parametrize("requires", [">=3.13", ">=3.13.2"], ids=["minor", "patch"])
+def test_a_floor_equal_to_the_running_python_has_no_problem(requires: str) -> None:
+    pyproject = {"project": {"requires-python": requires}}
+    assert running_python_floor_problems(pyproject, (3, 13)) == []
+
+
+def test_the_python_floor_of_the_project_is_the_python_of_the_gate() -> None:
+    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text())
+    running = (sys.version_info.major, sys.version_info.minor)
+    assert running_python_floor_problems(pyproject, running) == []
 
 
 # --- the version is written literally nowhere else ------------------------------------

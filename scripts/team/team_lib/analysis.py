@@ -5,12 +5,10 @@ labels come largest first unless a function says otherwise.
 """
 
 from collections import defaultdict
-from typing import TypeVar
 
 from .csvfile import Row
 from .estimates import Estimate
 
-_T = TypeVar("_T")
 DAY_LEGEND = ["Lead sessions", "agents"]
 RECORD_STATES = ("yes", "missing", "malformed")
 SEVERITIES = ("blocker", "major", "minor", "nit")
@@ -21,7 +19,7 @@ def ranked(totals: dict[str, float]) -> list[tuple[str, float]]:
     return sorted(totals.items(), key=lambda item: (-item[1], item[0]))
 
 
-def _last(items: list[_T], last: int) -> list[_T]:
+def _last[T](items: list[T], last: int) -> list[T]:
     return items[max(len(items) - last, 0) :]
 
 

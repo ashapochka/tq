@@ -57,7 +57,7 @@ rewritten.
 | [ADR-19](decisions/19-maker-lanes.md) | Two maker agents build in separate write lanes, and the Lead confirms red and checks the other lane between them | accepted | 2026-11-27 |
 | [ADR-20](decisions/20-lessons-record.md) | What the team learns is kept in one core record, with its evidence and where it is applied, and the retro keeps it current | accepted | 2026-11-27 |
 | [ADR-21](decisions/21-architect-method-records.md) | The architect keeps quality scenarios and a risk register, and reads its method skills by mode | accepted | 2026-11-27 |
-| [ADR-22](decisions/22-surroundings-through-storage.md) | Only storage reads the process's surroundings; the configuration is one packaged file read into a Settings value; Python 3.11 is the floor | accepted | 2026-11-27 |
+| [ADR-22](decisions/22-surroundings-through-storage.md) | Only storage reads the process's surroundings; the configuration is one packaged file read into a Settings value; Python 3.13 is the floor | accepted | 2026-11-27 |
 | [ADR-23](decisions/23-workflow-engine.md) | The workflow's scripted steps run as named tasks in one repository script; the Lead still starts the agents | accepted | 2026-11-28 |
 | [ADR-24](decisions/24-purge-from-bin.md) | Purge erases tasks in the bin for good, after a question or --yes; IDs are never reused and rm still moves to the bin | accepted | 2026-11-29 |
 | [ADR-25](decisions/25-command-texts-in-cli.md) | A command's own parser and texts may live in its `cli` module; texts shared by several commands stay in `render` | accepted | 2026-11-29 |

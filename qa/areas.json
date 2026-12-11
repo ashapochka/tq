@@ -27,6 +27,7 @@
     "src/tq/storage/**": ["storage", "undo", "purge", "done", "rm", "restore"],
     "pyproject.toml": [],
     "uv.lock": [],
+    ".python-version": [],
     "scripts/**": [],
     "scripts/qa_lib/clock_shim.py": ["real-clock"],
     "tests/**": [],

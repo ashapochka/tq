@@ -5,9 +5,6 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
-from typing import TypeVar
-
-T = TypeVar("T")
 
 HEADER = [
     "Change", "Archived", "Size", "Kind", "Groups", "Files",
@@ -41,7 +38,7 @@ class Estimate:
     kind: str | None = None  # team or other; None when not recorded
 
 
-def _value(cell: str, number: str, convert: Callable[[str], T]) -> T | None:
+def _value[T](cell: str, number: str, convert: Callable[[str], T]) -> T | None:
     if cell in DASHES:
         return None
     if not re.fullmatch(number, cell):
@@ -49,7 +46,7 @@ def _value(cell: str, number: str, convert: Callable[[str], T]) -> T | None:
     return convert(cell)
 
 
-def _span(cell: str, number: str, convert: Callable[[str], T]) -> tuple[T | None, T | None]:
+def _span[T](cell: str, number: str, convert: Callable[[str], T]) -> tuple[T | None, T | None]:
     if cell in DASHES:
         return None, None
     found = re.fullmatch(f"({number}){RANGE_DASH}({number})", cell)
