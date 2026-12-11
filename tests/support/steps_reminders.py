@@ -9,7 +9,6 @@ real ``powershell.exe``: every notification step puts only the fake one (or noth
 
 import contextlib
 import io
-import re
 import shlex
 import sqlite3
 import sys
@@ -119,18 +118,6 @@ def _notifications(reminders: Reminders) -> list[tuple[str, list[str]]]:
 )
 def _given_time_with_seconds(world: World, hour: str, minute: str, second: str) -> None:
     world.wall_clock = _moment_of_day(world, hour, minute, second)
-
-
-@given(parsers.re(r"the user has added (?P<commands>`[^`]+`(?:, then `[^`]+`)+)$"))
-def _given_added_one_after_another(world: World, commands: str) -> None:
-    for command in re.findall(r"`([^`]+)`", commands):
-        assert world.run_command_line(command) == 0, world.stderr
-
-
-@given(parsers.re(r"the user has run (?P<commands>`[^`]+`(?: and `[^`]+`)+)$"))
-def _given_ran_several(world: World, commands: str) -> None:
-    for command in re.findall(r"`([^`]+)`", commands):
-        assert world.run_command_line(command) == 0, world.stderr
 
 
 @given(
@@ -357,11 +344,6 @@ def _then_stderr_holds_only_line(world: World, line: str) -> None:
 @then(parsers.re(r"standard error holds the line `(?P<line>[^`]+)` exactly once$"))
 def _then_stderr_holds_line_once(world: World, line: str) -> None:
     assert world.stderr.splitlines().count(line) == 1, world.stderr
-
-
-@then(parsers.re(r"standard error holds exactly the line `(?P<line>[^`]+)`$"))
-def _then_stderr_is_exactly_line(world: World, line: str) -> None:
-    assert world.stderr == line + "\n"
 
 
 @then(

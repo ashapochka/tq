@@ -28,11 +28,6 @@ def _given_lock_with_unsaved_task(world: World, surroundings: Surroundings, titl
     lock.execute("INSERT INTO tasks (title, created_utc) VALUES (?, 0)", (title,))
 
 
-@when(parsers.re(r"the user runs `(?P<command>[^`]+)` while the lock is still held$"))
-def _when_run_while_locked(world: World, command: str) -> None:
-    world.run_command_line(command)
-
-
 @then(
     parsers.re(r'the command prints the line `(?P<line>[^`]+)` and no line with "(?P<word>[^"]+)"$')
 )
@@ -76,18 +71,9 @@ def _titles_in_listed_order(world: World) -> list[str]:
 
 
 @given(parsers.re(r"the user has added `(?P<command>[^`]+)`$"))
-def _given_added_by_command(world: World, command: str) -> None:
+@given(parsers.re(r"the user has run `(?P<command>[^`]+)`$"))
+def _given_ran_command(world: World, command: str) -> None:
     assert world.run_command_line(command) == 0, world.stderr
-
-
-@given(parsers.re(r'the user has added the task titled "(?P<title>[^"]+)"$'))
-def _given_added_with_title(world: World, title: str) -> None:
-    assert world.run(["add", title]) == 0, world.stderr
-
-
-@given(parsers.re(r"the local time is now (?P<hour>\d{2}):(?P<minute>\d{2})$"))
-def _given_time_moves_to(world: World, hour: str, minute: str) -> None:
-    world.wall_clock = world.wall_clock.replace(hour=int(hour), minute=int(minute))
 
 
 @given(parsers.re(r"the local time is now a week later$"))

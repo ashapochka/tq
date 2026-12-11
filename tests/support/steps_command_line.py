@@ -105,6 +105,11 @@ def _when_run_without_due_option(world: World, command: str) -> None:
         r'"Title:" prompt$'
     )
 )
+@when(
+    parsers.re(
+        r"the user runs `tq add` with no title words and the line `(?P<line>[^`]+)` piped into it$"
+    )
+)
 def _when_title_entered(world: World, line: str) -> None:
     world.run(["add"], stdin_text=line + "\n")
 
@@ -119,15 +124,6 @@ def _when_title_entered_at_terminal(world: World, line: str) -> None:
     # The terminal's echo of the Enter key is the terminal's, not the program's standard error:
     # so this input is a terminal that answers a line without printing anything itself.
     world.run(["add"], stdin=TerminalInput(line, echo=False))
-
-
-@when(
-    parsers.re(
-        r"the user runs `tq add` with no title words and the line `(?P<line>[^`]+)` piped into it$"
-    )
-)
-def _when_title_piped(world: World, line: str) -> None:
-    world.run(["add"], stdin_text=line + "\n")
 
 
 @when(parsers.re(r"the user runs `tq add` with no title words and an empty line piped into it$"))
@@ -262,6 +258,7 @@ def _then_usage_error_naming(world: World, word: str) -> None:
 
 
 @then(parsers.re(r"standard output is the line `(?P<line>[^`]+)`$"))
+@then(parsers.re(r"standard output holds exactly the line `(?P<line>[^`]+)`$"))
 def _then_stdout_is_line(world: World, line: str) -> None:
     assert world.stdout == line + "\n", world.stdout
 
@@ -422,6 +419,7 @@ def _then_each_stderr_is_line_with_word(
 
 
 @then(parsers.re(r"each exits with status (?P<code>\d+)$"))
+@then(parsers.re(r"each command exits with status (?P<code>\d+)$"))
 def _then_each_exits_with_status(each_command: list[CommandRun], code: str) -> None:
     assert [run.code for run in each_command] == [int(code)] * len(each_command), each_command
 
@@ -483,11 +481,6 @@ def _when_user_runs_two_adds(world: World, first: str, second: str) -> list[Comm
 )
 def _then_each_stdout_line(each_command: list[CommandRun], first: str, second: str) -> None:
     assert [run.stdout for run in each_command] == [first + "\n", second + "\n"], each_command
-
-
-@then(parsers.re(r"each command exits with status (?P<code>\d+)$"))
-def _then_each_command_exits(each_command: list[CommandRun], code: str) -> None:
-    assert [run.code for run in each_command] == [int(code)] * len(each_command), each_command
 
 
 @then(parsers.re(r"`tq list` shows the tasks `(?P<first>[^`]+)` and `(?P<second>[^`]+)`$"))

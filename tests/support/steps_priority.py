@@ -4,10 +4,9 @@ import re
 import sqlite3
 from datetime import timedelta
 
-from pytest_bdd import given, parsers, then, when
+from pytest_bdd import given, parsers, then
 
 from qa_lib.old_database import EARLIER_TITLES, build_version_1_database
-from support import crash_writer
 from support.command_run import CommandRun
 from support.world import World
 
@@ -33,16 +32,6 @@ def _schema_version(world: World) -> int:
 @given(parsers.re(r"a task database created before priorities existed that contains two tasks$"))
 def _given_old_database(world: World) -> None:
     build_version_1_database(world.db_path)
-
-
-@when(
-    parsers.re(
-        r"`tq add call dentist -p high` is interrupted while it opens that database "
-        r"for the first time$"
-    )
-)
-def _when_upgrade_interrupted(world: World) -> None:
-    crash_writer.kill_migration_midway()
 
 
 # --- Then: the stored priority ---------------------------------------------

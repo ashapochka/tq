@@ -30,14 +30,24 @@ def world(data_home: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[World]:
 
 
 @given(parsers.re(r"the local time is (?P<hour>\d{2}):(?P<minute>\d{2})$"))
+@given(parsers.re(r"the local time is now (?P<hour>\d{2}):(?P<minute>\d{2})$"))
 def _given_local_time(world: World, hour: str, minute: str) -> None:
     world.wall_clock = world.wall_clock.replace(hour=int(hour), minute=int(minute))
 
 
-@given(parsers.re(r"the local time zone is UTC\+03:00$"))
-def _given_time_zone(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
-    # POSIX zone names have inverted signs: Etc/GMT-3 is UTC+03:00.
-    set_time_zone(monkeypatch, "Etc/GMT-3")
+# The zone each step text names. POSIX zone names have inverted signs: Etc/GMT-3 is UTC+03:00.
+TIME_ZONES = {
+    "UTC+03:00": "Etc/GMT-3",
+    "UTC+01:00": "Etc/GMT-1",
+    "UTC+00:00": "UTC",
+    "Europe/Berlin": "Europe/Berlin",
+}
+
+
+@given(parsers.re(r"the local time zone is (?P<zone>UTC\+03:00|Europe/Berlin)$"))
+@when(parsers.re(r"the local time zone changes to (?P<zone>UTC\+01:00|UTC\+00:00)$"))
+def _set_time_zone(world: World, monkeypatch: pytest.MonkeyPatch, zone: str) -> None:
+    set_time_zone(monkeypatch, TIME_ZONES[zone])
 
 
 @given(parsers.re(r"the data location is under `/mnt`$"))
@@ -56,17 +66,9 @@ def _given_no_data_location(world: World) -> None:
 # --- When ------------------------------------------------------------------
 
 
-@when(parsers.re(r"the local time zone changes to UTC\+01:00$"))
-def _when_time_zone_changes(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
-    set_time_zone(monkeypatch, "Etc/GMT-1")  # POSIX sign inversion: Etc/GMT-1 is UTC+01:00
-
-
-@when(parsers.re(r"the local time zone changes to UTC\+00:00$"))
-def _when_time_zone_changes_to_utc(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
-    set_time_zone(monkeypatch, "UTC")
-
-
 @when(parsers.re(r"the user runs `(?P<command>[^`]+)`$"))
+@when(parsers.re(r"the user then runs `(?P<command>[^`]+)`$"))
+@when(parsers.re(r"the user runs `(?P<command>[^`]+)` while the lock is still held$"))
 def _when_user_runs(world: World, command: str) -> None:
     world.run_command_line(command)
 

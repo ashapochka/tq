@@ -26,6 +26,11 @@ def _purge_argv(command: str) -> list[str]:
 
 
 @when(parsers.re(_PURGE + r" at a terminal and answers `(?P<answer>[^`]*)`$"))
+@when(
+    parsers.re(
+        _PURGE + r" at a terminal while the lock is still held, and answers `(?P<answer>[^`]*)`$"
+    )
+)
 def _when_answers(world: World, command: str, answer: str) -> None:
     world.run(_purge_argv(command), stdin=TerminalInput(answer))
 
@@ -46,6 +51,7 @@ def _when_answers_empty(world: World, command: str) -> None:
 
 
 @when(parsers.re(_PURGE + r" at a terminal and ends the input without answering$"))
+@when(parsers.re(_PURGE + r" at a terminal$"))
 def _when_ends_input(world: World, command: str) -> None:
     world.run(_purge_argv(command), stdin=TerminalInput(at_end=True))
 
@@ -53,20 +59,6 @@ def _when_ends_input(world: World, command: str) -> None:
 @when(parsers.re(_PURGE + r" at a terminal and presses Ctrl-C at the question$"))
 def _when_ctrl_c(world: World, command: str) -> None:
     world.run(_purge_argv(command), stdin=TerminalInput(interrupt=True))
-
-
-@when(
-    parsers.re(
-        _PURGE + r" at a terminal while the lock is still held, and answers `(?P<answer>[^`]*)`$"
-    )
-)
-def _when_answers_while_locked(world: World, command: str, answer: str) -> None:
-    world.run(_purge_argv(command), stdin=TerminalInput(answer))
-
-
-@when(parsers.re(_PURGE + r" at a terminal$"))
-def _when_at_terminal(world: World, command: str) -> None:
-    world.run(_purge_argv(command), stdin=TerminalInput(at_end=True))
 
 
 @when(parsers.re(_PURGE + r" with standard input that is not a terminal$"))

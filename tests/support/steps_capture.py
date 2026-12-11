@@ -143,6 +143,8 @@ def _when_two_run_together(world: World) -> None:
 
 
 @given(parsers.re(r'one task "(?P<title>[^"]+)" is stored$'))
+@given(parsers.re(r'the data location holds a task database with the task "(?P<title>[^"]+)"$'))
+@given(parsers.re(r'the user has added the task titled "(?P<title>[^"]+)"$'))
 def _given_one_task_stored(world: World, title: str) -> None:
     assert world.run(["add", title]) == 0, world.stderr
 

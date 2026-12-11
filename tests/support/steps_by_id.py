@@ -32,7 +32,9 @@ def _given_lock_with_unsaved_done(world: World, surroundings: Surroundings, numb
 
 
 @given(parsers.re(r"the user has run (?P<commands>`[^`]+`(?:, then `[^`]+`)+)$"))
-def _given_ran_one_after_another(world: World, commands: str) -> None:
+@given(parsers.re(r"the user has added (?P<commands>`[^`]+`(?:, then `[^`]+`)+)$"))
+@given(parsers.re(r"the user has run (?P<commands>`[^`]+`(?: and `[^`]+`)+)$"))
+def _given_ran_commands_in_turn(world: World, commands: str) -> None:
     for command in re.findall(r"`([^`]+)`", commands):
         assert world.run_command_line(command) == 0, world.stderr
 

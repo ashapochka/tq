@@ -133,12 +133,6 @@ def _given_not_a_database(world: World, surroundings: Surroundings) -> None:
     surroundings.file_before = NOT_A_DATABASE
 
 
-@given(parsers.re(r"the task database holds (?P<count>\d+) tasks$"))
-def _given_database_holds_tasks(world: World, count: str) -> None:
-    world.db_path.parent.mkdir(parents=True, exist_ok=True)
-    seed_active_tasks(world.db_path, int(count))
-
-
 @given(
     parsers.re(
         r"the beginning of the file is intact, but the part of the file that holds the tasks "
@@ -195,11 +189,6 @@ def _given_may_still_enter(world: World) -> None:
     assert os.access(world.db_path.parent, os.R_OK | os.X_OK)
 
 
-@given(parsers.re(r'the data location holds a task database with the task "(?P<title>[^"]+)"$'))
-def _given_location_with_task(world: World, title: str) -> None:
-    assert world.run(["add", title]) == 0, world.stderr
-
-
 @given(parsers.re(r"the data location holds a task database$"))
 def _given_location_with_database(world: World) -> None:
     assert world.run(["list"]) == 0, world.stderr
@@ -251,6 +240,7 @@ def _given_more_than_a_pipe(world: World) -> None:
 
 
 @given(parsers.re(r"(?P<count>\d+) active tasks(?: with IDs 1 to (?P=count))?$"))
+@given(parsers.re(r"the task database holds (?P<count>\d+) tasks$"))
 def _given_active_tasks(world: World, count: str) -> None:
     world.db_path.parent.mkdir(parents=True, exist_ok=True)
     seed_active_tasks(world.db_path, int(count))
@@ -424,17 +414,13 @@ def _when_list_reader_goes_away(world: World) -> None:
         r"program reading its output has already closed the pipe$"
     )
 )
-def _when_ids_reader_gone(world: World, words: str) -> None:
-    _run_into_pipe(world, words.split(), read_first_line=False)
-
-
 @when(
     parsers.re(
         r"the user runs `tq (?P<words>\d+ --due \+1h)` and the "
         r"program reading its output has already closed the pipe$"
     )
 )
-def _when_due_reader_gone(world: World, words: str) -> None:
+def _when_ids_reader_gone(world: World, words: str) -> None:
     _run_into_pipe(world, words.split(), read_first_line=False)
 
 
@@ -698,6 +684,7 @@ def _then_nothing_at_data_location(world: World) -> None:
 
 
 @then(parsers.re(r"standard error is the line `(?P<line>[^`]+)`$"))
+@then(parsers.re(r"standard error holds exactly the line `(?P<line>[^`]+)`$"))
 def _then_stderr_is_line(world: World, line: str) -> None:
     assert world.stderr == line + "\n"
 
@@ -705,11 +692,6 @@ def _then_stderr_is_line(world: World, line: str) -> None:
 @then(parsers.re(r"nothing is written to standard error$"))
 def _then_stderr_empty(world: World) -> None:
     assert world.stderr == ""
-
-
-@then(parsers.re(r"the command exits with status (?P<code>141)$"))
-def _then_exit_141(world: World, code: str) -> None:
-    assert world.exit_code == int(code)
 
 
 @then(parsers.re(r"`tq list(?P<view>| --done| --bin)` lists (?P<count>\d+) tasks$"))

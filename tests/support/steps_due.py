@@ -3,12 +3,11 @@
 import re
 from datetime import date, timedelta
 
-import pytest
 from pytest_bdd import given, parsers, then
 
 from support.command_run import CommandRun
 from support.expectations import MONTHS, WEEKDAYS, expected_due
-from support.world import World, set_time_zone
+from support.world import World
 from tq.domain.due import ACCEPTED_FORMS_HELP
 
 _WEEKDAY_PATTERN = "|".join(WEEKDAYS)
@@ -75,11 +74,6 @@ def _given_no_task_yet(world: World) -> None:
     assert world.tasks() == []
 
 
-@given(parsers.re(r"the local time zone is Europe/Berlin$"))
-def _given_berlin(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
-    set_time_zone(monkeypatch, "Europe/Berlin")
-
-
 # --- Then: the stored due time ---------------------------------------------
 
 
@@ -139,6 +133,7 @@ def _then_reports_error_line(world: World, line: str) -> None:
 
 
 @then(parsers.re(r"the command exits with status (?P<code>[1-9]\d*)$"))
+@then(parsers.re(r"exits with status (?P<code>[1-9]\d*)$"))
 def _then_exits_with_status(world: World, code: str) -> None:
     assert world.exit_code == int(code)
 
@@ -223,11 +218,6 @@ def _then_usage_error_naming_word_ending_in(world: World, word: str, line: str) 
     lines = world.stderr.splitlines()
     assert word in "\n".join(lines[:-1]), world.stderr
     assert lines[-1] == line, world.stderr
-
-
-@then(parsers.re(r"exits with status (?P<code>[1-9]\d*)$"))
-def _then_and_exits_with_status(world: World, code: str) -> None:
-    assert world.exit_code == int(code)
 
 
 @then(

@@ -12,11 +12,6 @@ from support.world import World
 # --- Given -------------------------------------------------------------------
 
 
-@given(parsers.re(r"the user has run `(?P<command>[^`]+)`$"))
-def _given_user_has_run(world: World, command: str) -> None:
-    assert world.run_command_line(command) == 0, world.stderr
-
-
 @given(
     parsers.re(
         r"a task database created before completion and removal existed that contains two tasks$"
@@ -29,13 +24,14 @@ def _given_version_2_database(world: World) -> None:
 # --- When --------------------------------------------------------------------
 
 
-@when(parsers.re(r"the user then runs `(?P<command>[^`]+)`$"))
-def _when_user_then_runs(world: World, command: str) -> None:
-    world.run_command_line(command)
-
-
 @when(parsers.re(r"`tq list` is interrupted while it opens that database for the first time$"))
-def _when_list_interrupted_while_opening(world: World) -> None:
+@when(
+    parsers.re(
+        r"`tq add call dentist -p high` is interrupted while it opens that database "
+        r"for the first time$"
+    )
+)
+def _when_interrupted_while_opening(world: World) -> None:
     crash_writer.kill_migration_midway()
 
 
@@ -85,11 +81,6 @@ def _then_prints_two_lines(world: World, one: str, two: str) -> None:
 def _then_prints_line_and_succeeds(world: World, line: str) -> None:
     assert world.exit_code == 0, world.stderr
     assert line in _lines(world), f"{line!r} not in {_lines(world)!r}"
-
-
-@then(parsers.re(r"standard output holds exactly the line `(?P<line>[^`]+)`$"))
-def _then_stdout_is_exactly_line(world: World, line: str) -> None:
-    assert world.stdout == line + "\n", world.stdout
 
 
 @then(
