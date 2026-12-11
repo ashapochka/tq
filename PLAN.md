@@ -5,9 +5,9 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## At a glance
 
-- **In progress:** tidy-due-tests; then fix-notebook-kernel-flake (a run chosen on 2026-12-11; tidy-team-times-tests, merge-equal-steps and tidy-records-tests done).
+- **In progress:** fix-notebook-kernel-flake, the last of a run chosen on 2026-12-11 (tidy-team-times-tests, merge-equal-steps, tidy-records-tests and tidy-due-tests done).
 - **Next:** explain-numeric-date-refusal (wave 19), after the run.
-- **To do:** 8 changes, $42-89 and 140-275 minutes from G1 to G2, PROPOSE not included.
+- **To do:** 7 changes, $40-84 and 130-255 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 12 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191), each until its own condition (see Parked). **Not yet placed:** none.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
@@ -58,8 +58,8 @@ The order was approved at the grooming of 2026-12-09, after review-test-parametr
 | 75 | tidy-team-times-tests | B-180 | done (2026-12-11, 9a6efba) | small | other | 4-8 | 15-25 | The team-times tests drop the command-kind rows that `test_kinds.py` already holds and share their setup |
 | 76 | merge-equal-steps | B-181 | done (2026-12-11, fba7e49) | small | other | 3-6 | 10-20 | Gherkin step functions with equal bodies share one function; every step text stays |
 | 77 | tidy-records-tests | B-182 | done (2026-12-11, 08fc09e) | small | other | 3-6 | 10-20 | The records tests share one `broken()` helper that fails a row whose edit changed nothing |
-| 78 | tidy-due-tests | B-183 | in progress (2026-12-11) | small | other | 2-5 | 10-20 | The due-date tests merge near-copies into their tables |
-| 85 | fix-notebook-kernel-flake | B-189 | planned | small | other | 2-5 | 15-30 | The notebook runner's kernel tests survive a parallel full gate |
+| 78 | tidy-due-tests | B-183 | done (2026-12-11, 415208b) | small | other | 2-5 | 10-20 | The due-date tests merge near-copies into their tables |
+| 85 | fix-notebook-kernel-flake | B-189 | in progress (2026-12-11) | small | other | 2-5 | 15-30 | The notebook runner's kernel tests survive a parallel full gate |
 | 86 | raise-python-floor | B-190 | planned | small | other | 2-4 | 10-15 | The Python floor rises to 3.13, the gate's Python: `requires-python` and mypy's target, with an ADR-22 note |
 
 ## Wave 21: the security architect
@@ -110,6 +110,7 @@ Older entries are in the git history of this file.
 - 2026-12-11, tidy-team-times-tests done in the light lane (9a6efba); merge-equal-steps starts.
 - 2026-12-11, merge-equal-steps done in the light lane (fba7e49); tidy-records-tests starts.
 - 2026-12-11, tidy-records-tests done in the light lane (08fc09e); tidy-due-tests starts.
+- 2026-12-11, tidy-due-tests done in the light lane (415208b); fix-notebook-kernel-flake starts, the run's last.
 
 ## Done
 

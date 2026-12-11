@@ -65,14 +65,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the Lead's share in other changes has never met its 40% target; at R-11 the light-lane fixes spent most of the Lead's cost in VERIFY (write-qa-log-heading 104 calls, $4.61 of its $5.85 session; settle-guard-prompt-words 78 calls, $3.79; split-lead-share-kpi 55 calls, $3.03), and the ledger shows no mutation-runner run for them: the light lane skips VERIFY's phase file, so the Lead ran the reviewer's mutations and the fix rounds in its own context
 - added: 2026-12-09
 
-### B-183 Tidy the due-time tests
-- kind: tooling
-- trigger: the change tidy-due-tests (wave 20 of the grooming plan of 2026-12-09)
-- estimate: small, $2-5, 10-20 min; about 25 lines and 3 to 11 cases fewer
-- origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-5)
-- why: CR-C-F04, F05, F07 and F08; CR-C-F06 and AR-F07 only with their mutations
-- added: 2026-12-09
-
 ### B-189 Make the notebook-runner kernel tests survive a parallel full gate
 - kind: tooling
 - trigger: the change fix-notebook-kernel-flake (wave 20 of the grooming plan of 2026-12-10), or the next full gate that fails on a `test_run_notebooks*` test with "Kernel died before replying to kernel_info", whichever comes first
@@ -194,6 +186,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-10
 
 ## Done
+
+### B-183 Tidy the due-time tests
+- kind: tooling
+- trigger: the change tidy-due-tests (wave 20 of the grooming plan of 2026-12-09)
+- estimate: small, $2-5, 10-20 min; about 25 lines and 3 to 11 cases fewer
+- origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-5)
+- why: CR-C-F04, F05, F07 and F08; CR-C-F06 and AR-F07 only with their mutations
+- added: 2026-12-09
+- closed: dropped: done in the light lane as tidy-due-tests, not through an OpenSpec change; its fix is the commit below (16 cases fewer: the due error tables merged with exact messages, 8 am/pm rows dropped with their mutations, and AR-F07's shut-folder e2e test cut from 8 runs to 3; the (watch, data folder shut) row stays, the only e2e row a missing search-permission check in `paths.py` fails)
+- commits: 415208b549a7953fdaf8069db454b30a224641bd
+- date: 2026-12-11
 
 ### B-182 Tidy the records tests with one broken-sample helper
 - kind: tooling
