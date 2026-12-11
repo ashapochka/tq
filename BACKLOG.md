@@ -65,14 +65,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the Lead's share in other changes has never met its 40% target; at R-11 the light-lane fixes spent most of the Lead's cost in VERIFY (write-qa-log-heading 104 calls, $4.61 of its $5.85 session; settle-guard-prompt-words 78 calls, $3.79; split-lead-share-kpi 55 calls, $3.03), and the ledger shows no mutation-runner run for them: the light lane skips VERIFY's phase file, so the Lead ran the reviewer's mutations and the fix rounds in its own context
 - added: 2026-12-09
 
-### B-182 Tidy the records tests with one broken-sample helper
-- kind: tooling
-- trigger: the change tidy-records-tests (wave 20 of the grooming plan of 2026-12-09)
-- estimate: small, $3-6, 10-20 min; about 25 lines fewer
-- origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-4)
-- why: CR-B-F05 to F07 and AR-F04's `broken()` helper in `tests/support/samples.py`, which fails a row whose replacement did not change the sample
-- added: 2026-12-09
-
 ### B-183 Tidy the due-time tests
 - kind: tooling
 - trigger: the change tidy-due-tests (wave 20 of the grooming plan of 2026-12-09)
@@ -202,6 +194,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-10
 
 ## Done
+
+### B-182 Tidy the records tests with one broken-sample helper
+- kind: tooling
+- trigger: the change tidy-records-tests (wave 20 of the grooming plan of 2026-12-09)
+- estimate: small, $3-6, 10-20 min; about 25 lines fewer
+- origin: review-test-parametrization (docs/reviews/test-suite/2026-12-09.md, P-4)
+- why: CR-B-F05 to F07 and AR-F04's `broken()` helper in `tests/support/samples.py`, which fails a row whose replacement did not change the sample
+- added: 2026-12-09
+- closed: dropped: done in the light lane as tidy-records-tests, not through an OpenSpec change; its fix is the commit below (the structure-map and plan tables merged with no drops, the no-next-change test asserting the whole list, `broken(good, old, new)` shared by the records tables; `test_configuration_copies.py` keeps its dict-editing `broken`)
+- commits: 08fc09e299aabc04684206c0a28fb0eb3a35c81d
+- date: 2026-12-11
 
 ### B-181 Merge Gherkin step functions that have equal bodies
 - kind: tooling
