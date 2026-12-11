@@ -77,9 +77,18 @@ engineer for scripts and build files, the software engineer for the source, or t
 for the guard scripts) with BUILD steps 1, 3 and 4 for a maker's run (for the devops
 engineer, `--lane ops` and the `checks.sums` check of step 3), the gate command passes with
 no options (the full gate, ADR-36; step 3's `--changed` run does not count), one
-`code-reviewer` run reviews the diff, its findings are fixed by the findings policy, and the
-Lead commits it, moves its backlog item to Done with the commit and marks the plan row
-done; when that row was the last of its wave not done, the Lead also tidies the plan and
+`code-reviewer` run reviews the diff, and its findings are fixed by the findings policy. That
+work runs outside the Lead's own context. The reviewer's proposed mutations run in one
+mutation run as `verify.md`'s Mutations bullet says (read that bullet before the run). The
+fixes go to the maker of each lane in one run per lane, with all the findings for that lane
+in one brief: BUILD steps 1 and 4 for every run, step 2 for the test engineer's (a fixed
+weak test is named with `--passing`) and step 3 for the software or devops engineer's.
+After the fixes, one more such mutation run proves each test fix by the mutation its
+finding proposes; it is the red check of step 2, in place of the mutation step 2 has the
+Lead run, and the reviewer does not run again. The Lead fixes
+only what no maker may write, through one `drafter` run when there are more than two such
+fixes, as `verify.md`'s triage paragraph says. Then the Lead commits it, moves its backlog
+item to Done with the commit and marks the plan row done; when that row was the last of its wave not done, the Lead also tidies the plan and
 the backlog as CLOSE step 5's last sentence says (L-67). It needs no acceptance report; the commit message lists the fix, the gates, the
 review's findings and each reinstall of the product command with its reason (ADR-31
 rule 7), or "Reinstalls: none" (the user's choice, 2026-11-29, L-46).
