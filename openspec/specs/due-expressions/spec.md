@@ -187,7 +187,7 @@ The system SHALL accept a month name (full or three-letter) with a day number in
 - **AND** exits with status 1
 
 ### Requirement: Additional numeric date and separator forms
-The system SHALL accept the date written as `YYYY/MM/DD`, the date and time joined by `T` as in `YYYY-MM-DDTHH:MM`, and an hour written with one digit.
+The system SHALL accept the date written as `YYYY/MM/DD` or `YYYY.MM.DD`, with the same separator between its parts, the date and time joined by `T` as in `YYYY-MM-DDTHH:MM`, and an hour written with one digit.
 
 #### Scenario: Slash separated year-first date
 - **GIVEN** the local date is Tuesday 24 November 2026
@@ -203,6 +203,21 @@ The system SHALL accept the date written as `YYYY/MM/DD`, the date and time join
 - **GIVEN** the local date is Tuesday 24 November 2026
 - **WHEN** the user runs `tq add visa --due "2027-03-05 9:30"`
 - **THEN** the task is created with a due time of 5 March 2027 at 09:30
+
+#### Scenario: Dot separated year-first date
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **WHEN** the user runs `tq add visa --due "2027.03.05 14:00"`
+- **THEN** the task is created with a due time of 5 March 2027 at 14:00
+
+#### Scenario: Dot separated year-first date joined to its time by T
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **WHEN** the user runs `tq add visa --due 2027.03.05T14:00`
+- **THEN** the task is created with a due time of 5 March 2027 at 14:00
+
+#### Scenario: Dot separated year-first date without a time
+- **GIVEN** the local date is Tuesday 24 November 2026
+- **WHEN** the user runs `tq add review --due 2027.01.31`
+- **THEN** the task is created with a due time of 31 January 2027 at 09:00
 
 ### Requirement: 12-hour and named times of day
 The system SHALL accept a time of day written with `am` or `pm`, joined to the time or after a space (such as `9am`, `5:30pm`, `5 pm` or `5:30 pm`), and the words `noon` and `midnight`, resolved to the next future occurrence like any other time of day, and SHALL reject a bare hour with no `am`, `pm` or minutes.
@@ -393,19 +408,6 @@ The system SHALL read a local time that happens twice, because the clocks move b
 - **AND** the user runs `tq list`
 - **THEN** the due column of the task reads `Sun 31 Oct 2027 00:30`
 
-### Requirement: A due expression in no accepted form is refused
-The system SHALL reject a due expression that matches none of the accepted forms, with an error that lists the accepted forms and exit status 1, and SHALL NOT change the task database. A year-first date written with dots, such as `2027.01.31`, is in no accepted form.
-
-#### Scenario: Free-text due time
-- **WHEN** the user runs `tq add write report --due blah blah`
-- **THEN** no task is created
-- **AND** the command prints an error listing the accepted forms and exits with status 1
-
-#### Scenario: Year-first date with dots is in no accepted form
-- **WHEN** the user runs `tq add review --due 2027.01.31`
-- **THEN** no task is created
-- **AND** the command prints an error that starts `tq: Unrecognized due time '2027.01.31'.` and exits with status 1
-
 ### Requirement: An unknown time zone is reported
 When the `TZ` environment variable names neither a time zone the system knows nor a rule with an offset (such as `EST5EDT` or `UTC-3`), the system SHALL print the warning line `tq: warning: TZ is '<value>', which is not a known time zone; times are read and shown in UTC.` on standard error before anything else, and SHALL go on with the command, reading and showing times in UTC, with the exit status the command has without the warning.
 
@@ -430,3 +432,29 @@ When the `TZ` environment variable names neither a time zone the system knows no
 - **WHEN** the user runs `tq when +1h`
 - **THEN** the command prints `Tue 24 Nov 12:00` and exits with status 0
 - **AND** nothing is written to standard error
+
+### Requirement: A due expression in no accepted form is refused with the forms listed
+The system SHALL reject a due expression that matches none of the accepted forms, with an error that lists the accepted forms, the year-first date with dots among them, and exit status 1, and SHALL NOT change the task database. A year-first date with a trailing dot, with spaces after its dots or with mixed separators is in no accepted form: a space after its dot is no whitespace to ignore.
+
+#### Scenario: Free-text due time
+- **WHEN** the user runs `tq add write report --due blah blah`
+- **THEN** no task is created
+- **AND** the command prints an error listing the accepted forms and exits with status 1
+
+#### Scenario: Year-first date with a trailing dot is in no accepted form
+- **WHEN** the user runs `tq add review --due 2027.01.31.`
+- **THEN** no task is created
+- **AND** the command prints an error that starts `tq: Unrecognized due time '2027.01.31.'.` and names the form `YYYY.MM.DD HH:MM`
+- **AND** exits with status 1
+
+#### Scenario: Year-first date with spaces after its dots is in no accepted form
+- **WHEN** the user runs `tq add review --due 2027. 01. 31`
+- **THEN** no task is created
+- **AND** the command prints an error that starts `tq: Unrecognized due time '2027. 01. 31'.`
+- **AND** exits with status 1
+
+#### Scenario: Year-first date with mixed separators is in no accepted form
+- **WHEN** the user runs `tq add review --due "2027.03-05 14:00"`
+- **THEN** no task is created
+- **AND** the command prints an error that starts `tq: Unrecognized due time '2027.03-05 14:00'.` and lists the accepted forms
+- **AND** exits with status 1

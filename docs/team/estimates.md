@@ -98,3 +98,4 @@ step 2).
 | 2026-12-11-place-show-and-watch-scenarios | 2026-12-11 | small | other | 1 | 5 | 4-10 | 7.08 | 20-40 | 20 |
 | 2026-12-11-add-root-cause-method | 2026-12-11 | small | team | 1 | 3 | 5-10 | 6.08 | 15-30 | 13 |
 | 2026-12-11-offload-light-lane-verify | 2026-12-11 | small | team | 1 | 2 | 4-8 | 3.47 | 10-20 | 13 |
+| 2026-12-11-accept-dotted-year-dates | 2026-12-11 | small | other | 3 | 23 | 4-9 | 15.45 | 20-35 | 30 |

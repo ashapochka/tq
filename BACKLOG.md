@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-198 Accept a year-first date written with dots, `2027.01.31`
-- kind: feature
-- trigger: the change accept-dotted-year-dates (wave 21 of the grooming plan of 2026-12-11), or a user or a QA pass meets the general refusal after typing a year-first date with dots, or B-197 is groomed (both touch the numeric date rules), whichever comes first
-- estimate: small, $3-7, 15-30 min; `YYYY.MM.DD` read as `YYYY-MM-DD` beside the `-` and `/` forms, the due-expressions requirement "Additional numeric date and separator forms" and "A due expression in no accepted form is refused" (its `2027.01.31` sentence and scenario) changed, with their Gherkin, unit tests, QA scenarios and README line
-- origin: subject-matter-expert, demo mode, explain-numeric-date-refusal (2026-12-11), F-02 (and F-01, the surprise it answers)
-- why: the refusal of `03.04.2026` now says a numeric date must start with a four-digit year; a user who follows it with dots, as many European users write dates, gets the general list of accepted forms instead, which does not say the separator was the problem; a date that starts with a four-digit year reads one way only, so accepting dots brings back no guessing (`2027/01/31` is already accepted). The user chose at the grooming of 2026-12-11 to accept it (a trailing dot and the spaced form `2027. 01. 31.` stay refused); the change replaces the scenario 'Year-first date with dots is in no accepted form'.
-- added: 2026-12-11
-
 ### B-199 Let the lane guards accept a leading `rtk` on a command they already allow
 - kind: tooling
 - trigger: the change accept-rtk-prefix (wave 22 of the grooming plan of 2026-12-11), or the next maker, QA or drafter run whose own check the Lead must run because the rewritten command was denied, whichever comes first
@@ -226,6 +218,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-11
 
 ## Done
+
+### B-198 Accept a year-first date written with dots, `2027.01.31`
+- kind: feature
+- trigger: the change accept-dotted-year-dates (wave 21 of the grooming plan of 2026-12-11), or a user or a QA pass meets the general refusal after typing a year-first date with dots, or B-197 is groomed (both touch the numeric date rules), whichever comes first
+- estimate: small, $3-7, 15-30 min; `YYYY.MM.DD` read as `YYYY-MM-DD` beside the `-` and `/` forms, the due-expressions requirement "Additional numeric date and separator forms" and "A due expression in no accepted form is refused" (its `2027.01.31` sentence and scenario) changed, with their Gherkin, unit tests, QA scenarios and README line
+- origin: subject-matter-expert, demo mode, explain-numeric-date-refusal (2026-12-11), F-02 (and F-01, the surprise it answers)
+- why: the refusal of `03.04.2026` now says a numeric date must start with a four-digit year; a user who follows it with dots, as many European users write dates, gets the general list of accepted forms instead, which does not say the separator was the problem; a date that starts with a four-digit year reads one way only, so accepting dots brings back no guessing (`2027/01/31` is already accepted). The user chose at the grooming of 2026-12-11 to accept it (a trailing dot and the spaced form `2027. 01. 31.` stay refused); the change replaces the scenario 'Year-first date with dots is in no accepted form'.
+- added: 2026-12-11
+- closed: change accept-dotted-year-dates
+- commits: 7324647245be0b2001b9375465cdd604ffbc849f
+- date: 2026-12-11
 
 ### B-190 Check the scripts on the Python floor the project names
 - kind: tooling
