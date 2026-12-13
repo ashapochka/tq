@@ -9,7 +9,7 @@ Contents:
 
 - Choosing what to start: the list, the answer, and a run of several picks
 - Steps 1 to 7: intent, expert and interview, the drafts, estimate and risks, the spec
-  review, a decision, the G1 brief
+  review and the focused security review, a decision, the G1 brief
 
 ## Choosing what to start
 
@@ -149,6 +149,17 @@ Reply with the numbers (1, or 1,3,4), or "go" for <default number>. Several run 
    (step 2), start the `subject-matter-expert` in mode `spec` with the delta specs' paths beside it. Triage
    both reports by the findings policy and fix what is in scope; a new feature the expert
    proposes goes to the backlog.
+   When the change adds a runtime or dev dependency, an outgoing connection or listening
+   socket, or a credential, token or secret file, start the `security-architect`, named
+   `[<change-name>] security review` as its record's run line gives, in mode
+   `focused` with the paths of the proposal, the design and the delta specs, and the backlog
+   line. When the report proposes probes, have a general-purpose agent on sonnet run them
+   as written, each on a throwaway data folder inside the session scratchpad and never on
+   the real data (profile: Running safely), with no network and no push; then continue the
+   `security-architect` run with their results (or start it again in the same mode with the
+   report's path and the results) and save that final report as the security review record
+   (`security-review`, The record), and write its Decisions lines after triage. Triage
+   it by the findings policy. A blocker holds G2 (the accept phase's Security blockers).
 6. If the change makes a decision that outlives it, other than a tool's choice (step 2's
    `/stack` records that), run `/architect decide <question>`.
 7. End with the **G1 brief**, and stop for the user's answer. In a run the user picked

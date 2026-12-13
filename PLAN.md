@@ -9,7 +9,7 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - **Next:** none.
 - **To do:** 1 change, $20-40 and 55-110 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 14 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191, B-197, B-207), each until its own condition (see Parked). **Not yet placed:** B-210, B-211.
+- **Parked:** 14 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191, B-197, B-207), each until its own condition (see Parked). **Not yet placed:** B-210, B-211, B-213.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it). On
@@ -43,7 +43,7 @@ Large harness work last, as approved at the grooming of 2026-12-09.
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 79 | add-security-architect | B-172 | in progress (2026-12-11) | large | team | 20-40 | 55-110 | A security architect reviews the project's security and privacy on a cadence and enforces a secure development lifecycle |
+| 79 | add-security-architect | B-172 | in progress (2026-12-11) | large | team | 25-45 | 55-110 | A security architect reviews the project's security and privacy on a cadence and enforces a secure development lifecycle |
 
 ## Parked
 
@@ -68,6 +68,7 @@ Large harness work last, as approved at the grooming of 2026-12-09.
 
 - B-210 Accept a one-digit minute, `9:5` as 09:05 (small, $4-9, 15-30 min)
 - B-211 The title hint after a refused due text that was one quoted word (small, $3-7, 15-30 min)
+- B-213 Home-folder paths in the committed review records (small, $2-5, 10-20 min)
 
 ## Changes to this plan
 

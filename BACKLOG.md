@@ -161,6 +161,14 @@ items: which change each one goes to, in what order, and which are parked.
 - why: `tq add demo --due "2027-03-05 9:5"` is refused and then told that the rest may be a title, though the user quoted the whole value as the due time; the hint points the wrong way; older than accept-one-digit-date-parts
 - added: 2026-12-11
 
+### B-213 Home-folder paths in the committed review records
+- kind: tooling
+- trigger: the next grooming, or the next full security review (the retro's step 7), whichever comes first
+- estimate: small, $2-5, 10-20 min; replace each home-folder path in `docs/reviews/` (about 12 in the spec-review records) with a path relative to the repository, and add a records test that refuses one
+- origin: security-architect, focused review of add-security-architect (2026-12-11), F-07
+- why: the repository is public, and a home-folder path names the user's account; new security records are written without one (the skill and the Lead's record step), but older spec-review records still hold them
+- added: 2026-12-11
+
 ## Done
 
 ### B-200 The test engineer names the wrong result each assertion rules out

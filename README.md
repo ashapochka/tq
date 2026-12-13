@@ -309,6 +309,7 @@ gate: all of them must pass before a change is considered done.
 | Lint | `uv run ruff check --no-cache` |
 | Formatting | `uv run ruff format --check --no-cache` |
 | Types (strict, `src/` and `scripts/`) | `uv run mypy` |
+| Secret scan (gitleaks over the files a commit could carry) | `uv run python scripts/secret_scan.py` |
 | All tests, with coverage (fails under 100% of `src/` and `scripts/`) | `uv run pytest --cov --numprocesses=auto --dist=loadfile` |
 | One layer of tests | `uv run pytest -m unit`, `-m behavior` or `-m e2e` |
 | Spec-to-test traceability | `uv run python scripts/check_traceability.py` |

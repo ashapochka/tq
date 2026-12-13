@@ -1,7 +1,6 @@
 """The maker agents' lanes (ADR-19, ADR-31): where each may write and which commands it may run.
 
 Six modes, routed here by ``claude_guard.decide``, two for each maker:
-
 * ``test-write``, ``code-write``, ``ops-write``: the Write and Edit of the test engineer
   (under ``tests/``), the software engineer (under ``src/tq/``) and the devops engineer
   (under ``scripts/`` except the guard scripts, plus ``pyproject.toml`` and ``uv.lock``).
@@ -41,6 +40,7 @@ PROTECTED_SCRIPTS = (
     "scripts/guard_draft.py",
     "scripts/guard_phase.py",
     "scripts/guard_phase_record.py",
+    "scripts/guard_phase_report.py",
     "scripts/guard_phase_steps.py",
     "scripts/guard_phase_words.py",
 )

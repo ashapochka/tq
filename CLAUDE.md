@@ -17,6 +17,8 @@ uv sync
 uv run ruff check --no-cache
 uv run ruff format --check --no-cache
 uv run mypy                    # src/ and scripts/, strict
+uv run python scripts/secret_scan.py
+                               # gitleaks over the files a commit could carry (ADR-46)
 uv run pytest --cov --numprocesses=auto --dist=loadfile
                                # parallel workers (ADR-36); fails under 100% branch
                                # coverage of src/ and scripts/

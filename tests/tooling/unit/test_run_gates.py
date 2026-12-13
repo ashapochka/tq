@@ -62,10 +62,20 @@ def test_the_gate_names_are_the_short_names_of_the_report() -> None:
         "ruff check",
         "ruff format --check",
         "mypy",
+        "secret scan",
         "pytest --cov",
         "traceability",
         "openspec validate",
     ]
+
+
+def test_the_secret_scan_gate_runs_the_script_after_mypy_and_before_pytest() -> None:
+    names = [gate.name for gate in GATES]
+    assert (
+        names.index("mypy") + 1 == names.index("secret scan") == names.index(run_gates.PYTEST) - 1
+    )
+    (gate,) = [gate for gate in GATES if gate.name == "secret scan"]
+    assert gate == Gate("secret scan", ("uv", "run", "python", "scripts/secret_scan.py"))
 
 
 def test_the_pytest_gate_runs_on_parallel_workers() -> None:
@@ -260,7 +270,7 @@ def test_only_pytest_gets_the_total_line() -> None:
 # --- report -----------------------------------------------------------------------
 
 
-def seven_ok() -> list[Result]:
+def all_ok() -> list[Result]:
     return [
         result(gate.name, "ok", 0.9 + number, f"line\n{gate.name} fine\n")
         for number, gate in enumerate(GATES)
@@ -268,10 +278,10 @@ def seven_ok() -> list[Result]:
 
 
 def test_the_report_has_one_line_per_gate_then_the_total(tmp_path: Path) -> None:
-    results = seven_ok()
+    results = all_ok()
     lines = report(results, tmp_path).splitlines()
-    assert len(lines) == 8
-    assert lines[-1] == f"7 of 7 gates passed. Logs: {tmp_path}"
+    assert len(lines) == len(GATES) + 1
+    assert lines[-1] == f"{len(GATES)} of {len(GATES)} gates passed. Logs: {tmp_path}"
     width = max(len(gate.name) for gate in GATES) + 2
     for line, found in zip(lines, results, strict=False):
         assert line.startswith("ok".ljust(5) + " " + found.gate.name.ljust(width)), line

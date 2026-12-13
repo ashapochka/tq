@@ -25,6 +25,7 @@ team has learned, with its evidence, is in `lessons.md` (ADR-20).
 | Prompt auditor | Contradictions, unfollowable steps, core leaks and format drift in the team's instructions | `prompt-auditor` agent |
 | Subject matter expert | How other products in the market solve a feature, the approaches and their pitfalls; findings on a product change's delta specs and demo | `subject-matter-expert` agent |
 | Performance reviewer | At each retro, each agent's and the Lead's performance from the evidence (KPIs, findings, escapes, condensed trajectories), blind first and then against the subject's self-evaluation; proposed changes to its file, skills or scripts | `performance-reviewer` agent |
+| Security architect | Security and privacy: a full review at every retro, a focused review at PROPOSE of a change that adds network access, a secret or a dependency; read-only; its blocker holds the change's G2 | `security-architect` agent |
 | Tech writer | Docs in sync with the code | Definition-of-done item |
 | Process coach | Retro on cost, value and escaped defects | The retro procedure in the skill |
 
@@ -51,33 +52,35 @@ report with a `work-record`, which the agent costs script's `harvest` collects (
 | `prompt-auditor` | `findings-format`, `prompt-audit`, `diff-first-reading`, `skill-authoring`, `work-record` |
 | `performance-reviewer` | `performance-review`, `findings-format`, `work-record`; the reviewed agents read `performance-review`'s `self-evaluation.md` by path in mode `self-evaluation`; read by path for each proposal's estimate: `effort-estimation` |
 | `subject-matter-expert` | `findings-format`, `work-record`; every domain skill (map: domain skills), read through the key, never named (ADR-40) |
+| `security-architect` | `findings-format`, `security-review`, `diff-first-reading`, `work-record` |
 
 ## RASI
 
 R does it, A is accountable (one per row), S supports, I is informed.
 
-| Activity | User | Lead | SpecRev | Arch | CodeRev | QA | TestEng | SwEng | DevOps | Drafter | UX | PromptAud | SME | PerfRev |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Intent, priority, scope | A | R | – | S | – | – | – | – | – | – | – | – | S | – |
-| Backlog hygiene | I | A | – | S | – | S | – | – | – | R | – | – | – | – |
-| Backlog grooming and the work plan's order | A | R | – | – | – | – | – | – | – | S | – | – | S | – |
-| Proposal and spec delta | I | A | – | S | – | – | – | – | – | R | – | – | S | – |
-| Spec quality review | I | A | R | – | – | – | – | – | – | – | – | – | S | – |
-| Technology or ADR decision | A | S | – | R | – | – | – | – | – | – | – | – | – | – |
-| Approve the proposal (G1) | A/R | S | I | I | – | – | – | – | – | – | – | – | – | – |
-| Red tests (scenarios, coverage gaps, review fixes) | I | A | – | – | – | – | R | I | – | – | – | – | – | – |
-| Code to green | I | A | – | S | – | – | S | R | – | – | – | – | – | – |
-| Scripts, build and environment to green | I | A | – | S | – | – | S | – | R | – | – | – | – | – |
-| Code review | I | A | – | – | R | – | – | – | – | – | – | – | – | – |
-| Wording and CLI review | I | A | – | – | – | – | – | – | – | – | R | – | – | – |
-| Prompt audit of instruction edits | I | A | – | – | – | – | – | – | – | – | – | R | – | – |
-| Structural check | I | A | – | R | – | – | – | – | – | – | – | – | – | – |
-| Exploratory QA and defects | I | A | – | – | – | R | – | – | – | – | – | – | – | – |
-| Triage of findings | S | A/R | S | S | S | S | S | S | S | – | S | S | S | – |
-| Accept the result (G2) | A/R | S | – | – | – | S | – | – | – | S | – | – | S | – |
-| Commit and archive | A | R | – | I | – | I | – | – | – | S | – | – | – | – |
-| Retro and tier changes | I | A/R | S | S | S | S | S | S | S | S | S | S | S | S |
-| Performance review of the agents and the Lead | I | A | S | S | S | S | S | S | S | S | S | S | S | R |
+| Activity | User | Lead | SpecRev | Arch | CodeRev | QA | TestEng | SwEng | DevOps | Drafter | UX | PromptAud | SME | PerfRev | SecArch |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Intent, priority, scope | A | R | – | S | – | – | – | – | – | – | – | – | S | – | – |
+| Backlog hygiene | I | A | – | S | – | S | – | – | – | R | – | – | – | – | – |
+| Backlog grooming and the work plan's order | A | R | – | – | – | – | – | – | – | S | – | – | S | – | – |
+| Proposal and spec delta | I | A | – | S | – | – | – | – | – | R | – | – | S | – | S |
+| Spec quality review | I | A | R | – | – | – | – | – | – | – | – | – | S | – | – |
+| Technology or ADR decision | A | S | – | R | – | – | – | – | – | – | – | – | – | – | – |
+| Approve the proposal (G1) | A/R | S | I | I | – | – | – | – | – | – | – | – | – | – | – |
+| Red tests (scenarios, coverage gaps, review fixes) | I | A | – | – | – | – | R | I | – | – | – | – | – | – | – |
+| Code to green | I | A | – | S | – | – | S | R | – | – | – | – | – | – | – |
+| Scripts, build and environment to green | I | A | – | S | – | – | S | – | R | – | – | – | – | – | – |
+| Code review | I | A | – | – | R | – | – | – | – | – | – | – | – | – | – |
+| Wording and CLI review | I | A | – | – | – | – | – | – | – | – | R | – | – | – | – |
+| Prompt audit of instruction edits | I | A | – | – | – | – | – | – | – | – | – | R | – | – | – |
+| Structural check | I | A | – | R | – | – | – | – | – | – | – | – | – | – | – |
+| Security review | I | A | – | – | – | – | – | – | – | – | – | – | – | – | R |
+| Exploratory QA and defects | I | A | – | – | – | R | – | – | – | – | – | – | – | – | – |
+| Triage of findings | S | A/R | S | S | S | S | S | S | S | – | S | S | S | – | S |
+| Accept the result (G2) | A/R | S | – | – | – | S | – | – | – | S | – | – | S | – | – |
+| Commit and archive | A | R | – | I | – | I | – | – | – | S | – | – | – | – | – |
+| Retro and tier changes | I | A/R | S | S | S | S | S | S | S | S | S | S | S | S | S |
+| Performance review of the agents and the Lead | I | A | S | S | S | S | S | S | S | S | S | S | S | R | S |
 
 ## Tiers
 
@@ -99,6 +102,7 @@ produces it. The Lead (main session) is set by the user; today opus / high.
 | `prompt-auditor` | checker | opus | high | – |
 | `subject-matter-expert` | checker | opus | medium | – |
 | `performance-reviewer` | checker | opus | high | – (approved with the proposal at the G1 of add-performance-review, 2026-12-09) |
+| `security-architect` | checker | opus | medium | – (the user's interview answer 9b, 2026-12-11) |
 
 ## Guardrails
 
@@ -255,4 +259,9 @@ no change, by picking several changes (L-73; `change-lifecycle`, Choosing what t
   (Choosing what to start) says.
 - A question that arises after the run's interview is handled as for the rest of wave 3
   above.
+- A change whose security review left an open blocker stops the run for the user: the Lead
+  writes no `Accepted by the Lead under L-73.` line, sends the `G2: <change-name>` notice
+  and waits until the blocker is fixed or the user waives it (add-security-architect, B-172).
+  The run stops there, so the authorization lapses (the last bullet below) and the run's
+  later changes start only on the user's answer.
 - The authorization lapses when the run's last change closes, or when the run stops.

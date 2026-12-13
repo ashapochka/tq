@@ -52,7 +52,7 @@ choice at the PROPOSE of add-performance-review, 2026-12-09).
 
 | Key | KPI | Measure | Unit | Target | Roles |
 |---|---|---|---|---|---|
-| findings-kept | Findings kept | the share of a checker's findings not dismissed | % | - | code-reviewer, prompt-auditor, ux-reviewer, spec-reviewer, solution-architect, stack-evaluator, subject-matter-expert, qa-engineer, performance-reviewer |
+| findings-kept | Findings kept | the share of a checker's findings not dismissed | % | - | code-reviewer, prompt-auditor, ux-reviewer, spec-reviewer, solution-architect, stack-evaluator, subject-matter-expert, qa-engineer, performance-reviewer, security-architect |
 | runs-per-group | Runs per task group | a maker's runs over the task groups it served | runs | - | test-engineer, software-engineer, devops-engineer |
 | role-overruns | Role overruns | a role's runs longer than its time box | % | - | every role |
 | cost-per-run | Cost per run | the median cost of a role's runs | $ | - | every role |

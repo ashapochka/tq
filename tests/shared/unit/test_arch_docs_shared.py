@@ -26,7 +26,12 @@ def _adrs() -> list[Adr]:
 def _reference_files() -> dict[str, str]:
     """Every file that may mention a decision, except the tests that use sample numbers."""
     paths = [ROOT / "CLAUDE.md", ROOT / "openspec" / "config.yaml", ROOT / "README.md"]
-    paths += sorted((ROOT / ".claude").rglob("*.md"))
+    # .claude/worktrees/ holds a mutation run's copy of the repository, ignored by git
+    paths += [
+        p
+        for p in sorted((ROOT / ".claude").rglob("*.md"))
+        if ".claude/worktrees/" not in p.as_posix()
+    ]
     paths += sorted(DOCS.rglob("*.md"))
     for key in (records.CARRIED_RECORDS_KEY, records.RUN_RECORDS_KEY):
         home = records.map_path(key, ROOT / "STRUCTURE.md")

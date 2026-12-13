@@ -34,7 +34,7 @@ Rituals), or when the user asks.
    timers, and its calls and read share; its second table, the Lead's calls and cost per
    phase of each change, shows where the Lead's share goes. Then `bias`, the estimate
    misses and the correction per window of the estimates record, returned as it prints them.
-   Ledger dates are UTC days; a run is dated by its last response. The agent reads the records your refresh wrote (ADR-33). You read the notebook's charts for the steps below; step 7
+   Ledger dates are UTC days; a run is dated by its last response. The agent reads the records your refresh wrote (ADR-33). You read the notebook's charts for the steps below; step 8
    commits what this step wrote. The suite times script's `tests` prints the seconds by layer and the kernel tests' sum (map: kernel tests) after it writes its record; give the agent those lines; it returns them with the kernel tests' sum of the last
    retro-log entry (map: retro log) and the growth between the two. A growth of more than
    5 s goes to the user
@@ -111,8 +111,8 @@ Rituals), or when the user asks.
    path of its saved `evaluate` report, and the self-evaluation's path): the reviewer
    judged blind first, so the self-evaluation cannot anchor it. Triage the proposals by the findings policy (`change-lifecycle`, Findings
    policy): each accepted one becomes a backlog item with a trigger and an estimate, left
-   under the plan's "Not yet placed" for step 8's grooming; a major proposal you would
-   dismiss goes to the user as one of the grooming brief's questions (step 8), with your
+   under the plan's "Not yet placed" for step 9's grooming; a major proposal you would
+   dismiss goes to the user as one of the grooming brief's questions (step 9), with your
    recommendation, and nothing else stops. Write the review record,
    `R-nn/performance-review.md` in the retro material folder (map: retro material), from a
    `drafter` draft (outside its lane, so it comes as text in its report): the first line
@@ -122,12 +122,24 @@ Rituals), or when the user asks.
    Proposals`, each proposal one list line `- <the change> (<file>; <estimate>) B-nn`, or
    for a subject with no accepted proposal the single line `- none (<why>)`, with no other
    heading inside a section (the records test of the retro material checks this form).
-   Check it before step 7 commits it: it may quote from a trajectory only what the skill
+   Check it before step 8 commits it: it may quote from a trajectory only what the skill
    allows. After the last of the review's runs, harvest again with a Bash call described
    `[adhoc] harvest`, which returns your own calls to the rituals (`change-lifecycle`,
    Starting a change), and take their cost from `report --change retro-nn` (profile:
    Scripts) for the retro-log entry.
-7. Have the `drafter` append `## R-nn YYYY-MM-DD | changes: <names> | rows: <n>` to
+7. Run the full security review (`security-review`). Start the `security-architect` in mode
+   `full`, named `[retro-nn] security review` (nn this retro's number), with the backlog
+   line `none`. When the report proposes probes, have a general-purpose agent on sonnet run
+   them as written, each on a throwaway data folder inside the session scratchpad and never
+   on the real data (profile: Running safely), with no network and no push; then continue
+   the `security-architect` run with their results (or start it again in the same mode with
+   the report's path and the results). Save that final report as the security review record
+   of scope `all` (`security-review`, The record), and write its Decisions lines after
+   triage. Triage its findings by the findings policy (`change-lifecycle`, Findings
+   policy). Each blocker becomes a backlog item whose text names it `security blocker
+   <record file> F-nn`, with a trigger and an estimate, left under the plan's "Not yet
+   placed"; step 9's grooming places it first in the plan.
+8. Have the `drafter` append `## R-nn YYYY-MM-DD | changes: <names> | rows: <n>` to
    the retro log (map: retro log)
    with the table, the KPI table as the notebook shows it (the output's Markdown), the `bias` output (step 1): its table and its two correction lines, the outliers reviewed with the
    backlog items placed (step 2), the kernel tests' sum (step 1), the performance review's subjects,
@@ -135,9 +147,9 @@ Rituals), or when the user asks.
    archives to the retros-covered record (map: retros covered) yourself (outside its lane), and report the tier changes in
    the next G2. Commit the
    retro-log entry, `.retro`, the lessons record, the roster, the KPI record when step 2
-   changed a time box, the review record (step 6), the estimates record (step 2's `Correction` line), the cost ledger and the work records (map: cost ledger, work records), the other records and the notebook step 1 wrote (map: time records, defects record, suite times, notebooks) and every agent and skill file the retro changed together,
+   changed a time box, the review record (step 6), the security review record (step 7), the estimates record (step 2's `Correction` line), the cost ledger and the work records (map: cost ledger, work records), the other records and the notebook step 1 wrote (map: time records, defects record, suite times, notebooks) and every agent and skill file the retro changed together,
    after the audit fixes of steps 4 and 5.
-8. Groom the backlog (`change-lifecycle`, section 7): a retro always ends with one.
+9. Groom the backlog (`change-lifecycle`, section 7): a retro always ends with one.
 
 ## Tier rules
 

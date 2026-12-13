@@ -42,6 +42,8 @@ In rough order of weight:
   (the profile, the map, the commands, the rules, the hook scripts and the specs); no core
   file names this project (ADR-17). It weighs with team turnaround, below every product
   attribute (L-46) (the user at lessons-into-skills' G1, B-121; separate-team-core).
+- **Private by default.** Secrets and the user's personal data stay on the machine and out
+  of the repository, logs and reports (RK-21, RK-41; add-security-architect).
 
 ## Quality scenarios
 
@@ -226,6 +228,17 @@ has not been confirmed says "assumed".
 - measure: every step in the guard's step table, in one hook call (about 0.03 s), checked on every gate run by the guard's tests
 - rating: M/M
 - origin: split-change-lifecycle (the architect's design review, F-07; accepted at its G2, 2026-12-08)
+
+### QS-17 A secret in a file a commit could carry fails the gate
+- attribute: private by default
+- source: a change
+- stimulus: a token-shaped secret is in a file a commit could carry
+- artifact: the secret scan gate (ADR-46)
+- environment: a gate run before the commit
+- response: the gate fails and names the path, the line and the rule, never the value
+- measure: a secret of a shape the scanner's rules know fails the gate, and a scan takes under 5 s (1.56 s on 2026-12-11, 1,341 files)
+- rating: H/L
+- origin: add-security-architect (B-172)
 
 ## Constraints
 

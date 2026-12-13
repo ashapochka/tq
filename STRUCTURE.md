@@ -34,6 +34,7 @@ than the map describes, and may have no description. Each path has one entry.
 | specs | one | the behavior contract |
 | spec-review accepted list | one | findings the user declined |
 | spec-review reports and calibration key | one | the spec-review reports and the calibration key |
+| security reviews | one | the security architect's review records and the decisions taken on them (B-172) |
 | changes in progress | one | the OpenSpec changes being worked |
 | archived changes | one | the archived changes, outside the drafter's lane |
 | backlog | one | the deferred work |
@@ -87,6 +88,7 @@ roles are agents listed in `docs/team/roster.md`.
 | Work in progress | `openspec/changes/<name>/` (proposal, design, tasks, delta specs, acceptance report) | the Lead |
 | Finished changes | `openspec/changes/archive/<date>-<name>/` (with an acceptance report since the lifecycle, ADR-15) | the Lead, at archive |
 | Architecture decisions | `docs/architecture/decisions/NN-*.md`, indexed in `docs/architecture/README.md` | the Lead, from the architect's drafts |
+| Security reviews | `docs/reviews/security/<date>-<scope>.md` | the Lead, from the security architect's report |
 | Quality scenarios | `docs/architecture/drivers.md` (`QS-nn`, ADR-21) | the Lead, in the change that needs one |
 | Risks that outlive a change | `docs/architecture/risks.md` (`RK-nn`, ADR-21) | the Lead, at PROPOSE and from accepted architecture reviews and audits |
 | Work to do later | `BACKLOG.md` | the Lead (open items have a trigger) |
@@ -142,6 +144,7 @@ roles are agents listed in `docs/team/roster.md`.
 - `docs/reviews/`: saved review reports.
   - `docs/reviews/spec-review/` (key: spec-review reports and calibration key): one file per spec-review report with the decisions taken on it, and `docs/reviews/spec-review/calibration-key.md`, the planted defects the calibration checks for (the /spec-review command). Checked by `tests/records/unit/test_spec_review_records.py`.
   - `docs/reviews/test-suite/`: one report per review of the test suite (its measurements, findings, ranked proposals and the decisions taken on them), with its appendix `<date>-cuts.md` (each proposed cut's remaining test and mutations; the change review-test-suite).
+  - `docs/reviews/security/` (key: security reviews): one file per security review (`<date>-<scope>.md`: the security architect's report and the decisions taken on each finding). Checked by `tests/records/unit/test_security_reviews.py` and `tests/shared/unit/test_security_reviews_shared.py`.
 - `docs/architecture/`: architecture records.
   - `docs/architecture/decisions/` (key: decisions): one ADR per file.
   - `docs/architecture/README.md` (key: decision index): the decision index.
@@ -181,6 +184,7 @@ roles are agents listed in `docs/team/roster.md`.
   - `tests/records/unit/test_plan.py` (key: watched at G2)
   - `tests/records/unit/test_spec_review_records.py` (key: watched at G2)
   - `tests/records/unit/test_qa_records.py` (key: watched at G2)
+  - `tests/records/unit/test_security_reviews.py` (key: watched at G2): the security review records' form.
 - `tests/shared/`: tests that read, import or run more than one area's files, or the whole repository (ADR-36 decision 6); they run with every test set: the architecture and coverage-gate fitness tests, the layout of the test folders and the area rule themselves, the secrets scan, and the `_shared` halves of tests that check a script against the real records.
   - `tests/shared/unit/test_architecture.py` (keys: architecture tests, watched at G2)
   - `tests/shared/unit/test_test_layout.py` (key: watched at G2)
@@ -190,6 +194,7 @@ roles are agents listed in `docs/team/roster.md`.
   - `tests/shared/unit/test_maker_lanes_shared.py` (key: watched at G2)
   - `tests/shared/unit/test_maker_commands_shared.py` (key: watched at G2)
   - `tests/shared/unit/test_traceability_shared.py` (key: watched at G2)
+  - `tests/shared/unit/test_security_reviews_shared.py` (key: watched at G2): every blocker of a focused security review has its line in the change's acceptance report.
   - `tests/shared/unit/test_arch_docs_shared.py` (key: watched at G2)
   - `tests/shared/unit/test_backlog_shared.py` (key: watched at G2)
   - `tests/shared/unit/test_qa_files_shared.py` (key: watched at G2)
@@ -208,6 +213,8 @@ roles are agents listed in `docs/team/roster.md`.
   - `tests/tooling/unit/test_guard_phase.py` (key: watched at G2)
   - `tests/tooling/unit/test_claude_guard.py` (key: watched at G2)
   - `tests/tooling/unit/test_traceability.py` (key: watched at G2)
+  - `tests/tooling/unit/test_secret_scan.py` (key: watched at G2)
+  - `tests/shared/unit/test_gitleaks_pin_shared.py` (key: watched at G2): the gitleaks wheel's pin matches the scanned release (ADR-46).
   - `tests/tooling/unit/test_qa_files.py` (key: watched at G2)
   - `tests/tooling/unit/test_run_gates.py` (key: watched at G2)
   - `tests/tooling/unit/test_lane_fingerprint.py` (key: watched at G2)
@@ -247,7 +254,7 @@ roles are agents listed in `docs/team/roster.md`.
 ## Team (agents and process)
 
 - `.claude/`: the Claude Code project setup.
-- `.claude/agents/` (key: team core): the agent definitions: code reviewer, spec reviewer, solution architect, stack evaluator, QA engineer, test engineer, software engineer, devops engineer, drafter, UX reviewer, prompt auditor, subject matter expert, performance reviewer (the reusable core, ADR-17). The four makers write in their own lanes: the test engineer the tests, the software engineer the source, the devops engineer the scripts except the guard scripts, and the build files, the drafter the draft files (ADR-19, ADR-31, ADR-34). The hooks of the makers and the QA engineer call the guard scripts, which are adapter (ADR-41).
+- `.claude/agents/` (key: team core): the agent definitions: code reviewer, spec reviewer, solution architect, stack evaluator, QA engineer, test engineer, software engineer, devops engineer, drafter, UX reviewer, prompt auditor, subject matter expert, performance reviewer, security architect (the reusable core, ADR-17). The four makers write in their own lanes: the test engineer the tests, the software engineer the source, the devops engineer the scripts except the guard scripts, and the build files, the drafter the draft files (ADR-19, ADR-31, ADR-34). The hooks of the makers and the QA engineer call the guard scripts, which are adapter (ADR-41).
 - `.claude/skills/` (key: team core): shared procedures, one folder each with a SKILL.md file, and any licence and notice files its sources need (`.claude/skills/skill-authoring/`); `.claude/skills/change-lifecycle/` is the team's process (ADR-15, ADR-19): a core SKILL.md that fits what a compaction keeps, and one file per phase beside it (agents, propose, build, verify, accept, close and groom), named in the core's Phase files table.
 - `.claude/commands/`: slash commands that start agents: /architect, /consult, /deliver, /qa, /spec-review and /stack.
 - `.claude/domain-skills/` (key: domain skills): this project's domain skills, the subject matter expert's sourced knowledge of the product's domain, one folder each with a SKILL.md file, and `README.md` with their form; the project's adapter, not the team core, so a copy of the core starts the folder with its README only (ADR-40).
@@ -316,6 +323,8 @@ roles are agents listed in `docs/team/roster.md`.
 - `scripts/arch_lib/` (key: watched at G2): its library.
 - `scripts/spec_review_candidates.py` (key: watched at G2): what the spec reviewer should look at.
 - `scripts/check_traceability.py` (keys: check scripts, watched at G2): the gate that every spec scenario has a Gherkin scenario, but for one a started change removes (ADR-45).
+- `scripts/secret_scan.py` (keys: check scripts, watched at G2): the secret scan gate: gitleaks, from a wheel whose hash `uv.lock` pins, run over the files a commit could carry after a check of the binary's sha256; `--history` scans every commit, once at the first security review (ADR-46, RK-53).
+- `scripts/secret_scan_files.py` (keys: check scripts, watched at G2): the secret scan's file work: the git listing of the files a commit could carry, the copy of that tree into a temporary folder (the ignore file of gitleaks at the top level is copied under another name, so it is scanned but not loaded) and the bare mirror clone for the history scan; a git failure ends the scan in exit 2 (ADR-46).
 - `scripts/claude_guard.py` (key: guard scripts): the agents' hook guard: the QA lanes, and the entry for the maker lanes. Guard role: the router of the hook guard's modes (QA, maker, draft); all of them use the shell rules in `scripts/guard_shell.py`.
 - `scripts/guard_makers.py` (key: guard scripts): the hook guard's maker lanes: writes, gates and Bash per lane (ADR-19, ADR-31). Guard role: the maker guard, with `scripts/guard_moves.py`, `scripts/guard_search.py` and, for the ops-bash mode, `scripts/guard_ops.py`.
 - `scripts/guard_ops.py` (key: guard scripts): the devops engineer's own commands: sync, lock, dev dependencies, the reinstall and `ps` (ADR-31). Guard role: the maker guard's ops-bash mode.
@@ -324,6 +333,7 @@ roles are agents listed in `docs/team/roster.md`.
 - `scripts/guard_phase_record.py` (key: guard scripts): the phase guard's state, outside the repository, and its record mode (ADR-42). Guard role: part of the phase guard.
 - `scripts/guard_phase_steps.py` (key: guard scripts): the phase guard's step table and command matching (ADR-42). Guard role: part of the phase guard.
 - `scripts/guard_phase_words.py` (key: guard scripts): the phase guard's prompt mode, the user's own words: whether a prompt says "accept" or "apply" (anywhere, but not in a question nor after a negation; ADR-42 rule 4, B-159), and whether it answers the start choice with several numbers, a picked run (L-73, B-188). Guard role: part of the phase guard.
+- `scripts/guard_phase_report.py` (key: guard scripts): the phase guard's reading of a change's acceptance report: the user's or the Lead's acceptance, and an open security blocker that holds CLOSE (ADR-42, B-172). Guard role: part of the phase guard.
 - `scripts/guard_shell.py` (key: guard scripts): the shell rules the guards share (shell operators, read-only git). Guard role: the rules every guard uses; the draft guard's bash mode also uses it.
 - `scripts/guard_moves.py` (key: guard scripts): which moves and deletes a maker may run in its own lane (ADR-19). Guard role: part of the maker guard.
 - `scripts/run_gates.py` (keys: check scripts, watched at G2): the gate command: every gate in one run, one summary line each (ADR-19); with `--changed`, pytest runs only the test sets the changed files select (ADR-36).

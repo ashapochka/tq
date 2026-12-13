@@ -32,7 +32,9 @@ answers. Read the records named below, not the code.
    Estimate every open item and every planned change (`effort-estimation`, L-39): set or
    revise each item's `estimate` line.
 5. **Order** the changes in waves. Put the product's changes before the harness's, and keep
-   harness work within a budget; prefer deleting a harness part to adding one (L-46). When
+   harness work within a budget; prefer deleting a harness part to adding one (L-46). A backlog item whose text names a
+   `security blocker` (`team-retro`, step 7) is placed first in the plan, ahead of
+   every other planned row, whatever its wave. When
    the plan places items for product changes (section 1, step 2), start the
    `subject-matter-expert` in mode `consult` with each item's ID, title and why, as the
    backlog states them, before the brief: carry what

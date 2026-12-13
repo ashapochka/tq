@@ -39,6 +39,8 @@ CHECK_SCRIPTS = {  # the map's check scripts (ADR-31), compared as a set
     "scripts/gate_sets.py",
     # core_path is imported by flow, qa_run, architecture_candidates, suite_times, review_diff (D2)
     "scripts/core_path.py",
+    "scripts/secret_scan.py",
+    "scripts/secret_scan_files.py",
     "scripts/team/team_lib/repo_map.py",
     "scripts/team/team_lib/__init__.py",
 }

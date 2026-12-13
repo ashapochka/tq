@@ -72,6 +72,7 @@ EXPECTED_KEYS = {
     "QA folder": "one",
     "QA scenarios": "one",
     "defect log": "one",
+    "security reviews": "one",
     "QA run log": "one",
     "QA format": "one",
     "QA charters and corner-case classes": "one",

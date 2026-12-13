@@ -26,6 +26,8 @@ CHECK_INPUTS = (
     "scripts/lane_ops.py",
     "scripts/gate_sets.py",
     "scripts/core_path.py",
+    "scripts/secret_scan.py",
+    "scripts/secret_scan_files.py",
     "scripts/team/team_lib/__init__.py",
     "scripts/team/team_lib/repo_map.py",
     "pyproject.toml",

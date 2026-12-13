@@ -28,6 +28,7 @@ import time
 from pathlib import Path
 
 import guard_phase_record as state
+import guard_phase_report as report
 import guard_phase_steps as steps
 import guard_phase_words as user_words
 
@@ -42,7 +43,6 @@ STATE_REASON = (
     "the guard off (L-69)."
 )
 SESSION_ID = re.compile(r"[A-Za-z0-9_-]+")
-RUN_ACCEPTANCE = "Accepted by the Lead under L-73."  # the last line of a picked run's report
 
 
 def check(held: list[steps.Step], session: state.State, project: Path) -> str:
@@ -85,29 +85,26 @@ def _gate(step: steps.Step, session: state.State, project: Path) -> str:
             "G2 waits for a passing verify task in this session, and the phase guard has none: "
             f"run the verify task (L-69). {LIFT}"
         )
-    if step.gate == "accepted" and not _accepted(step.change, session, project):
+    if step.gate == "accepted" and report.open_blocker(step.change, project):
+        return (
+            "CLOSE waits: acceptance.md lists an open security blocker (a line starting "
+            f'"{report.BLOCKER}"). Fix it, or ask the user to waive it, then rewrite the line.'
+        )
+    if step.gate == "accepted" and not report.accepted(step.change, session, project):
+        if report.waived_blocker(step.change, project):
+            return (
+                "CLOSE waits: acceptance.md lists a security blocker the user waived (a line "
+                f'starting "{report.WAIVED}"), so only the user\'s own "accept" opens CLOSE, '
+                f'not the line "{report.RUN_ACCEPTANCE}". Ask the user to accept.'
+            )
         return (
             f"CLOSE of {step.change} waits for its acceptance report "
             f'(openspec/changes/{step.change}/acceptance.md) and the user\'s "accept" to it in '
             "this session, or, in a run the user picked in this session, the report's last "
-            f'line "{RUN_ACCEPTANCE}", and the phase guard has neither (L-69, L-73). {LIFT}'
+            f'line "{report.RUN_ACCEPTANCE}", and the phase guard has neither (L-69, L-73). '
+            f"{LIFT}"
         )
     return ""
-
-
-def _accepted(change: str, session: state.State, project: Path) -> bool:
-    """True when the change's acceptance report exists and the user accepted it, or, in a
-    run the user picked (L-73), the report's last line is the Lead's acceptance."""
-    report = project / "openspec" / "changes" / change / "acceptance.md"
-    if not report.is_file():
-        return False
-    if session.get("accepted") == change:
-        return True
-    if session.get("run") is not True:
-        return False
-    text = report.read_text(encoding="utf-8", errors="replace")
-    lines = [line.strip() for line in text.splitlines() if line.strip()]
-    return lines[-1:] == [RUN_ACCEPTANCE]
 
 
 def _verified(session: state.State) -> bool:

@@ -356,6 +356,7 @@ def test_the_protected_scripts_are_exactly_these() -> None:
         "scripts/guard_draft.py",
         "scripts/guard_phase.py",
         "scripts/guard_phase_record.py",
+        "scripts/guard_phase_report.py",
         "scripts/guard_phase_steps.py",
         "scripts/guard_phase_words.py",
     )

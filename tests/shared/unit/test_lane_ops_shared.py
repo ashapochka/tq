@@ -12,7 +12,8 @@ from team_lib.repo_map import MAP_PATH, map_keys
 def test_check_inputs_are_the_maps_check_scripts_and_build_files() -> None:
     keys = map_keys((ROOT / MAP_PATH).read_text(encoding="utf-8"))
     checks = keys.get("check scripts", ())
-    assert len(checks) == 12
+    assert len(checks) == 14
+    assert "scripts/secret_scan_files.py" in checks
     assert "scripts/core_path.py" in checks
     assert "scripts/core_path.py" in CHECK_INPUTS
     for name in ("__init__.py", "repo_map.py"):

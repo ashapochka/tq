@@ -65,6 +65,15 @@
    The run lasts until the session's next answer to a start choice, which replaces it. The
    `prompt` mode moved from `guard_phase_record.py` into `guard_phase_words.py`, which now
    holds everything read from the user's words (the 200-line limit on a script).
+   Note of 2026-12-11 (add-security-architect, B-172): `openspec archive` is also refused
+   while a line of the change's `acceptance.md` starts with `Open security blocker:`, after
+   the user's "accept" and in a run with the L-73 line alike; the reading of the acceptance
+   report moved to a fifth module, `scripts/guard_phase_report.py`, in `PROTECTED_SCRIPTS`
+   like the others. The line may start with a list mark (`-`, `*`, `+` or `1.`) and bold marks
+   (`**`); a sentence that only mentions the phrase does not count. A waiver line
+   (`Security blocker waived by the user:`) opens CLOSE only on the user's own "accept",
+   never on the L-73 last line; the guard then refuses with a message that names the
+   waiver and says to ask the user to accept.
 3. **What counts as a read.** A Read by the main session (a payload without `agent_id`) of a
    phase file, with no `offset` and no `limit`: the reading rule's "in full".
 4. **Only the user lifts it.** `phase-guard off` and `phase-guard on`, "apply" and

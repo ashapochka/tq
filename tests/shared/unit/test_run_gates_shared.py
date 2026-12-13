@@ -21,5 +21,5 @@ def test_the_gates_equal_the_profile_gates_in_order() -> None:
         if (match := re.match(r"^- `([^`]+)`", line))
     ]
     assert [gate.argv for gate in GATES] == commands
-    assert len(GATES) == 7
+    assert len(GATES) == 8
     assert GATES[0].argv == ("uv", "sync")

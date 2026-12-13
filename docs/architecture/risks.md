@@ -243,7 +243,7 @@ says `without a commit` in its mitigation and needs no commits line.
 - impact: medium
 - since: 2026-12-02, choose-notification-channel
 - statement: If the bot token, the chat ID, the ping URL or a healthchecks.io API key reaches the repository, a transcript or a log, then whoever holds it can send the user messages in the team's name, read the briefs, or hide an outage from the user.
-- mitigation: reduce: ADR-27 keeps the token, chat ID, ping URL and healthchecks.io's full-access API key (it can change or delete the account's checks; ADR-29) in one TOML file, `$XDG_CONFIG_HOME/agent-team/notifier.toml` (default `~/.config`), mode `0600`, which the notifier refuses when any group or others bit is set or another user owns it, never on a command line, in an environment variable or in a log; the token sits in Telegram's request URL, so no error carries the URL and none chains to an exception that does; the `Notification` hook never forwards its message text, which can quote a command; the project settings deny the Read and Edit tools on the file's default path, which reduces accidental reads only, since a shell command is not covered; build-notifier tests that the notifier never echoes the token and that the repository holds no token-shaped string (`tests/shared/unit/test_no_secrets.py`), with `XDG_CONFIG_HOME` pinned in its fixtures
+- mitigation: reduce: ADR-27 keeps the token, chat ID, ping URL and healthchecks.io's full-access API key (it can change or delete the account's checks; ADR-29) in one TOML file, `$XDG_CONFIG_HOME/agent-team/notifier.toml` (default `~/.config`), mode `0600`, which the notifier refuses when any group or others bit is set or another user owns it, never on a command line, in an environment variable or in a log; the token sits in Telegram's request URL, so no error carries the URL and none chains to an exception that does; the `Notification` hook never forwards its message text, which can quote a command; the project settings deny the Read and Edit tools on the file's default path, which reduces accidental reads only, since a shell command is not covered; build-notifier tests that the notifier never echoes the token and that the repository holds no token-shaped string (`tests/shared/unit/test_no_secrets.py`), with `XDG_CONFIG_HOME` pinned in its fixtures; the secret scan gate (gitleaks over the files a commit could carry, ADR-46) fails on a token-shaped string before the commit, and the security architect's reviews (full at every retro, focused at PROPOSE of a change that adds network access, a secret or a dependency) read the flows that hold a secret
 - owner: Lead
 - review: at build-notifier's PROPOSE, and when the secret's home changes
 - links: ADR-27, ADR-29, B-109, B-112
@@ -464,7 +464,7 @@ says `without a commit` in its mitigation and needs no commits line.
 - impact: high
 - since: 2026-12-07, publish-on-github
 - statement: If a commit adds a secret or real task data while the repository is public on GitHub, then the next push publishes it beyond recall for the user.
-- mitigation: reduce: `.gitignore` covers the data files (`*.db`), `.env` and the local settings; the notifier secret lives outside the repository (ADR-27, RK-21); `tests/shared/unit/test_no_secrets.py` fails on a tracked file holding a Telegram bot token, a GitHub token, an Anthropic or OpenAI-style key, an AWS access key, a private key or a healthchecks.io ping URL (publish-on-github's D1 patterns); the code reviewer's security check reads each change's and each light-lane fix's diff, while the Lead's direct commits (rituals, records) rely on that test; every push waits for the user's request
+- mitigation: reduce: `.gitignore` covers the data files (`*.db`), `.env` and the local settings; the notifier secret lives outside the repository (ADR-27, RK-21); `tests/shared/unit/test_no_secrets.py` fails on a tracked file holding a Telegram bot token, a GitHub token, an Anthropic or OpenAI-style key, an AWS access key, a private key or a healthchecks.io ping URL (publish-on-github's D1 patterns); the code reviewer's security check reads each change's and each light-lane fix's diff, while the Lead's direct commits (rituals, records) rely on that test and on the secret scan gate (gitleaks over the files a commit could carry, ADR-46); the security architect's reviews (full at every retro, focused at PROPOSE of a change that adds network access, a secret or a dependency) read for a secret or personal data about to be committed; every push waits for the user's request
 - owner: Lead
 - review: when a change adds a configuration, credential or data file, or the notifier's secret home changes
 - links: ADR-27, B-113
@@ -589,3 +589,14 @@ says `without a commit` in its mitigation and needs no commits line.
 - owner: Lead
 - review: at each Python upgrade of the project's environment, and at each retro
 - links: B-186, ADR-44
+
+## RK-53 The third-party gitleaks wheel ships a changed binary or downloads one
+- status: open
+- likelihood: low
+- impact: high
+- since: 2026-12-11, add-security-architect
+- statement: If the `nogoo9-gitleaks` wheel, kept by one maintainer with no named author, ships a binary other than the official gitleaks release, or its wrapper downloads one, then every gate run executes untrusted code on the user's machine with access to the working tree.
+- mitigation: reduce: `uv.lock` pins the wheel's hash; the secret scan checks the bundled binary's sha256 against the official v8.30.1 release before every run and calls the binary directly, never the wrapper's console script; the spike of 2026-12-11 found the bundled binary byte-identical to the official one
+- owner: Lead
+- review: at a gitleaks upgrade, when upstream gitleaks publishes its own PyPI package, or at Betterleaks 1.0 (upstream gitleaks is feature-frozen)
+- links: B-172, ADR-46

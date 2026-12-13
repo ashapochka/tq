@@ -704,10 +704,11 @@ def test_a_call_naming_the_guards_state_is_denied_even_when_off(
 # --- the fitness tests of ADR-42 -----------------------------------------------------
 
 
-def test_adr_42_c_all_four_modules_are_protected() -> None:
-    assert guard_makers.PROTECTED_SCRIPTS[-4:] == (
+def test_adr_42_c_all_five_modules_are_protected() -> None:
+    assert guard_makers.PROTECTED_SCRIPTS[-5:] == (
         "scripts/guard_phase.py",
         "scripts/guard_phase_record.py",
+        "scripts/guard_phase_report.py",
         "scripts/guard_phase_steps.py",
         "scripts/guard_phase_words.py",
     )
@@ -1044,3 +1045,126 @@ def test_the_script_prints_nothing_for_input_that_is_not_json(tmp_path: Path) ->
         env=env,
     )
     assert (result.returncode, result.stdout) == (0, "")
+
+
+# --- an open security blocker holds CLOSE (add-security-architect, D7) ---------------
+
+SECURITY_DENIAL = (
+    "CLOSE waits: acceptance.md lists an open security blocker "
+    '(a line starting "Open security blocker:"). '
+    "Fix it, or ask the user to waive it, then rewrite the line."
+)
+RECORD_LINE = "docs/reviews/security/2026-12-11-c.md F-01: a leaked key"
+
+
+def accept_after_report(guard: Guard, text: str) -> None:
+    guard.read("close.md")
+    guard.touch(REPORT, text)
+    guard.bash_record(send("G2: c"))
+    guard.prompt("accept")
+
+
+def test_an_open_security_blocker_holds_archive_after_the_users_accept(guard: Guard) -> None:
+    accept_after_report(guard, f"report\n## Security\n\nOpen security blocker: {RECORD_LINE}\n")
+    assert guard.check(ARCHIVE) == SECURITY_DENIAL
+
+
+def test_an_open_security_blocker_holds_archive_in_a_picked_run(guard: Guard) -> None:
+    guard.read("close.md")
+    start_run(guard)
+    guard.touch(REPORT, f"report\nOpen security blocker: {RECORD_LINE}\n{MARKER}\n")
+    assert guard.check(ARCHIVE) == SECURITY_DENIAL
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        pytest.param(f"Security blocker fixed: {RECORD_LINE} (working-tree)", id="fixed"),
+        pytest.param(f"Security blocker waived by the user: {RECORD_LINE}", id="waived"),
+    ],
+)
+def test_a_settled_security_blocker_lets_archive_through(guard: Guard, line: str) -> None:
+    accept_after_report(guard, f"report\n## Security\n\n{line}\n")
+    assert guard.check(ARCHIVE) is None
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        pytest.param(f"- Open security blocker: {RECORD_LINE}", id="dash-list-item"),
+        pytest.param(f"* Open security blocker: {RECORD_LINE}", id="star-list-item"),
+        pytest.param(f"**Open security blocker:** {RECORD_LINE}", id="bold"),
+        pytest.param(f"+ Open security blocker: {RECORD_LINE}", id="plus-list-item"),
+        pytest.param(f"1. Open security blocker: {RECORD_LINE}", id="numbered-list-item"),
+        pytest.param(f"*   Open security blocker: {RECORD_LINE}", id="star-with-spaces"),
+    ],
+)
+def test_an_open_blocker_line_in_markdown_form_still_holds_archive(guard: Guard, line: str) -> None:
+    # rules out: a start-of-line match that a list mark or bold marks defeat (F-06)
+    accept_after_report(guard, f"report\n{line}\n")
+    assert guard.check(ARCHIVE) == SECURITY_DENIAL
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        pytest.param(f"Security blocker waived by the user: {RECORD_LINE}", id="plain"),
+        pytest.param(f"- Security blocker waived by the user: {RECORD_LINE}", id="list-item"),
+    ],
+)
+def test_a_waived_blocker_does_not_open_close_on_the_picked_run_line(
+    guard: Guard, line: str
+) -> None:
+    # rules out: the Lead's L-73 line opening CLOSE over a waiver only the user may give (F-01),
+    # and a denial that only repeats the generic CLOSE message (SA F-01, PA F-02)
+    guard.read("close.md")
+    start_run(guard)
+    guard.touch(REPORT, f"report\n{line}\n{MARKER}\n")
+    denial = guard.check(ARCHIVE)
+    assert denial is not None
+    assert denial != close_denial("c")
+    assert "Security blocker waived by the user:" in denial
+    assert "accept" in denial
+
+
+def test_a_mid_sentence_mention_of_the_blocker_phrase_does_not_hold_archive(guard: Guard) -> None:
+    # rules out: a substring match holding CLOSE for a line that only quotes the phrase (CR F-01)
+    text = "report\nThe guard refuses while a line reads Open security blocker: x\n"
+    accept_after_report(guard, text)
+    assert guard.check(ARCHIVE) is None
+
+
+def test_a_mid_sentence_mention_of_the_waiver_phrase_keeps_the_picked_run_path(
+    guard: Guard,
+) -> None:
+    # rules out: a substring match turning off the L-73 path for a quoted phrase (CR F-01)
+    guard.read("close.md")
+    start_run(guard)
+    text = f"report\nThe line Security blocker waived by the user: is the user's.\n{MARKER}\n"
+    guard.touch(REPORT, text)
+    assert guard.check(ARCHIVE) is None
+
+
+def test_a_bold_picked_run_line_does_not_open_close(guard: Guard) -> None:
+    # rules out: bold marks dropped from the L-73 last line too (CR F-04)
+    guard.read("close.md")
+    start_run(guard)
+    guard.touch(REPORT, f"report\n**{MARKER}**\n")
+    assert guard.check(ARCHIVE) == close_denial("c")
+
+
+def test_a_waived_blocker_opens_close_on_the_users_own_accept(guard: Guard) -> None:
+    # rules out: the waiver rule also refusing the user's own accept
+    guard.read("close.md")
+    start_run(guard)
+    guard.touch(REPORT, f"report\nSecurity blocker waived by the user: {RECORD_LINE}\n{MARKER}\n")
+    guard.bash_record(send("G2: c"))
+    guard.prompt("accept")
+    assert guard.check(ARCHIVE) is None
+
+
+def test_a_settled_security_blocker_lets_a_picked_run_archive(guard: Guard) -> None:
+    guard.read("close.md")
+    start_run(guard)
+    guard.touch(REPORT, f"report\nSecurity blocker fixed: {RECORD_LINE} (abc1234)\n{MARKER}\n")
+    assert guard.check(ARCHIVE) is None

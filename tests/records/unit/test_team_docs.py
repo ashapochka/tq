@@ -668,6 +668,7 @@ DIFF_FIRST_AGENTS = (
     "ux-reviewer",
     "solution-architect",
     "prompt-auditor",
+    "security-architect",
 )
 
 

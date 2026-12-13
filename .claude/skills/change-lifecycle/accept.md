@@ -4,6 +4,11 @@ Part of the `change-lifecycle` skill; read it before you write `acceptance.md`.
 Its `SKILL.md` holds the flow, Rituals, Starting a change and the findings policy,
 which hold here too.
 
+Contents:
+
+- The acceptance report: who drafts which section, and its template
+- Security blockers, and the last line of a run the user picked
+
 ## 4. G2: the acceptance report
 
 Write `acceptance.md` in the change's folder (map: changes in progress); it is archived with
@@ -42,6 +47,10 @@ every process finding names where it went (beside its `findings-format` class): 
 backlog item (its ID), a line under Decisions for you, or the ID of the existing item it
 repeats>
 
+## Security
+<only when the change had a security review: one line per blocker of its record, in the
+forms Security blockers (below) gives; with no review, leave the section out>
+
 ## Maker edits to watched paths
 <the `report` task's two watched-paths steps (map: watched at G2): changed files
 (`git diff --stat <base>`) and new ones (listed as new), or "None".
@@ -77,7 +86,26 @@ inside or outside its range; a fast-lane fix has no estimate and says so>
 Reply "accept", or say what to change.
 ```
 
-In a run the user picked (L-73; roster, Standing authorizations), do not stop: end the file
+**Security blockers.** Every blocker of the change's security review gets a line in
+`## Security`: while it is not fixed, `Open security blocker: <record file> F-nn: <title>`.
+`<title>` is the finding's category and a few words of its why, such as `CWE-532 token in
+a log`; `<record file>` is the record's file name alone, the name it was saved under (such as
+`<YYYY-MM-DD>-<scope>.md` or `<YYYY-MM-DD>-<scope>-r2.md`), with no folder and no backticks, since the records check compares it word for word. G2 lists it under "Decisions for you" with your recommendation: fix it
+(recommended), or the user waives it. Name the blocker there by its record file and F-nn,
+without the line's opening words. When it is fixed, rewrite the line as `Security blocker
+fixed: <record file> F-nn: <title> (<commit or working-tree>)`; when the user waives it, as
+`Security blocker waived by the user: <record file> F-nn: <title>`, and make that finding's
+line under the record's `## Decisions` read `F-nn: waived by the user` (when it still reads
+`Decisions pending.`, replace that with one line per finding as `security-review`, The
+record, gives); the records check wants the two to agree. In a run the user
+picked, an open blocker stops the run: write no L-73 line, send the `G2: <change-name>`
+notice and wait for the user. The phase guard refuses the archive while a line starting
+`Open security blocker:` remains (after an optional list mark such as `- ` or `1. `, and
+bold), even after an "accept". A waived blocker opens CLOSE only on the user's own "accept", never on the L-73
+line, so after a waiver ask the user to accept.
+
+In a run the user picked (L-73; roster, Standing authorizations) and with no open or waived
+security blocker, do not stop: end the file
 with the line `Accepted by the Lead under L-73.`, with nothing after it, since the phase
 guard opens CLOSE only on that last line (`SKILL.md`, Phase files); then go on to CLOSE.
 
