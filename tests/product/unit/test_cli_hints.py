@@ -47,6 +47,24 @@ def test_add_with_swallowed_title_words_advises_putting_the_title_first(run) -> 
     )
 
 
+def test_add_gives_no_title_advice_when_only_time_letters_and_digits_are_left(run) -> None:
+    result = run("add", "demo", "--due", "2027-03-05", "9:5", "PM")
+    assert result.code == 1
+    assert result.err == (
+        "tq: Unrecognized due time '2027-03-05 9:5 PM'. "
+        f"Use {ACCEPTED_FORMS_HELP}. Only '2027-03-05' reads as a due time.\n"
+    )
+
+
+def test_add_keeps_the_title_advice_when_a_word_with_letters_follows_a_number(run) -> None:
+    result = run("add", "--due", "tomorrow", "3", "copies")
+    assert result.code == 1
+    assert result.err == (
+        "tq: Unrecognized due time 'tomorrow 3 copies'. "
+        f"Use {ACCEPTED_FORMS_HELP}. Only 'tomorrow' reads as a due time. {TITLE_FIRST}\n"
+    )
+
+
 def test_when_with_more_words_than_a_due_time_gives_no_advice_about_a_title(run) -> None:
     result = run("when", "tomorrow", "9am", "call")
     assert result.code == 1

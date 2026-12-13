@@ -1465,16 +1465,40 @@ afd7601a9f12023fb,2026-12-11,tidy-team-times-tests,code-reviewer,B-180,,F-01:min
 afe93e97b2a04a9a2,2026-12-11,add-security-architect,test-engineer,B-172,,,tests/records/unit/test_security_reviews.py tests/tooling/unit/test_guard_makers.py tests/tooling/unit/test_guard_phase.py tests/tooling/unit/test_secret_scan.py,yes
 afece7071de4075d0,2026-12-11,accept-dotted-year-dates,subject-matter-expert,B-198,,F-01:minor F-02:minor,,yes
 a6d5bdfc873d0885a,2026-12-12,add-security-architect,test-engineer,B-172,,F-01:minor F-02:minor,tests/records/unit/test_security_reviews.py tests/shared/unit/test_gitleaks_pin_shared.py tests/shared/unit/test_lane_ops_shared.py tests/shared/unit/test_maker_lanes_shared.py tests/tooling/unit/test_guard_phase.py tests/tooling/unit/test_secret_scan.py,yes
+a016ca910faac8567,2026-12-13,refine-due-time-refusal,software-engineer,B-210 B-211,1,,src/tq/cli/capture.py src/tq/domain/due/__init__.py src/tq/domain/due/plain_words.py,yes
+a0498c0de98c9889e,2026-12-13,refine-due-time-refusal,solution-architect,B-210 B-211,,F-01:minor,,yes
+a060f4d7d7cd0b979,2026-12-13,refine-due-time-refusal,qa-engineer,B-210 B-211,2.2,,qa/LOG.md qa/scenarios/10-sessions.md qa/scenarios/20-errors.md qa/scenarios/75-regroup-spec-requirements.md qa/scenarios/79-accept-dotted-year-dates.md qa/scenarios/80-accept-one-digit-date-parts.md qa/scenarios/81-refine-due-time-refusal.md qa/scratch/refine-due-time-try.md,yes
+a06fe210b45ed48c3,2026-12-13,refine-due-time-refusal,code-reviewer,B-210 B-211,,F-01:minor F-02:minor F-03:minor F-04:minor,,yes
+a0e5cdfb1f3a598f9,2026-12-13,refine-due-time-refusal,general-purpose,B-210 B-211,,,,yes
 a0feae87e8dc9efdc,2026-12-13,add-security-architect,test-engineer,B-172,,,tests/records/unit/test_security_reviews.py tests/shared/unit/test_security_reviews_shared.py,yes
 a110cebb716344a38,2026-12-13,add-security-architect,devops-engineer,B-172,,,scripts/secret_scan.py scripts/secret_scan_files.py,yes
 a1c44ba6a9168b3e0,2026-12-13,add-security-architect,test-engineer,B-172,,,tests/shared/unit/test_security_reviews_shared.py,yes
+a1f7079941878d9db,2026-12-13,refine-due-time-refusal,spec-reviewer,B-210 B-211,,F-01:major F-02:major F-03:minor F-04:minor,,yes
+a2908ff220bcab6f7,2026-12-13,refine-due-time-refusal,ux-reviewer,B-210 B-211,,,,yes
 a3ea555a75f13fc61,2026-12-13,add-security-architect,code-reviewer,B-172,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
+a62803fe41e81e92e,2026-12-13,refine-due-time-refusal,general-purpose,B-211,,,,yes
 a66653c32a32fe995,2026-12-13,add-security-architect,drafter,B-172,,,openspec/changes/add-security-architect/acceptance.md,yes
 a6fe24088051f7de1,2026-12-13,add-security-architect,general-purpose,B-172,,,,yes
+a7d3e7882ad8cc0be,2026-12-13,refine-due-time-refusal,test-engineer,B-210 B-211,1.1 1.2 1.3 1.4,,tests/product/features/due_expressions.feature tests/product/features/task_capture.feature tests/product/unit/domain/due/test_parse_due.py tests/product/unit/domain/due/test_plain_words.py tests/product/unit/domain/test_errors_due.py tests/product/unit/test_cli_hints.py tests/product/unit/test_service.py,yes
+a7d62d453c21b007c,2026-12-13,refine-due-time-refusal,test-engineer,B-211,1,,tests/product/unit/domain/due/test_plain_words.py,yes
+a856bffb8c5bf333c,2026-12-13,refine-due-time-refusal,subject-matter-expert,B-210 B-211,,F-01:major F-02:minor F-03:minor,,yes
+a88c02dc49e4a4f2f,2026-12-13,refine-due-time-refusal,software-engineer,B-210 B-211,1.1 1.2 1.3 1.4,,src/tq/cli/capture.py src/tq/domain/due/__init__.py src/tq/domain/due/plain_words.py src/tq/domain/errors.py src/tq/service/due_text.py,yes
+a8e13bf689e843079,2026-12-13,refine-due-time-refusal,test-engineer,B-211,1,,,yes
+a9bfa1dbf9d61eaad,2026-12-13,adhoc,subject-matter-expert,,,,,yes
+aa234fddb803a44e2,2026-12-13,adhoc,drafter,,,,BACKLOG.md PLAN.md,yes
+aa3840239133fa924,2026-12-13,refine-due-time-refusal,test-engineer,B-210 B-211,1,,tests/product/features/due_expressions.feature tests/product/features/task_capture.feature tests/product/unit/domain/due/test_parse_due.py tests/product/unit/domain/due/test_plain_words.py tests/product/unit/test_service.py,yes
+aac0d64d986767b26,2026-12-13,refine-due-time-refusal,subject-matter-expert,B-210 B-211,,F-01:minor F-02:minor,,yes
+ab6acc9a3213ecd79,2026-12-13,refine-due-time-refusal,code-reviewer,B-210 B-211,,F-01:major F-02:minor F-03:minor F-04:minor,,yes
 ab9b736e6dd93ef4c,2026-12-13,add-security-architect,test-engineer,B-172,,,tests/shared/unit/test_arch_docs_shared.py tests/shared/unit/test_gitleaks_pin_shared.py tests/tooling/unit/test_secret_scan.py,yes
+ab9e716ad1723c579,2026-12-13,adhoc,spec-reviewer,,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
+abbea9496ab3d04e8,2026-12-13,refine-due-time-refusal,ux-reviewer,B-210 B-211,,F-01:minor F-02:minor,,yes
 ac05397b937bde42a,2026-12-13,add-security-architect,devops-engineer,B-172,,F-01:minor F-02:minor F-03:minor,scripts/lane_ops.py scripts/secret_scan.py scripts/secret_scan_files.py,yes
 ad9671eab2ec7c4c0,2026-12-13,add-security-architect,prompt-auditor,B-172,,F-01:major F-02:major F-03:minor,,yes
+adad5b56a58b49a6e,2026-12-13,refine-due-time-refusal,drafter,B-210 B-211,1.1 1.2 1.3 1.4 2.1 2.2 2.3,,openspec/changes/refine-due-time-refusal/design.md openspec/changes/refine-due-time-refusal/proposal.md openspec/changes/refine-due-time-refusal/specs/due-expressions/spec.md openspec/changes/refine-due-time-refusal/specs/task-capture/spec.md openspec/changes/refine-due-time-refusal/tasks.md,yes
 ae7c62e1f12acc591,2026-12-13,add-security-architect,test-engineer,,,,tests/records/unit/test_security_reviews.py tests/shared/unit/test_gitleaks_pin_shared.py tests/shared/unit/test_security_reviews_shared.py tests/tooling/unit/test_guard_phase.py tests/tooling/unit/test_secret_scan.py,missing
 ae80453eef714c1db,2026-12-13,add-security-architect,prompt-auditor,B-172,,F-01:minor F-02:minor,,yes
+aeb621dcd7a09843c,2026-12-13,add-security-architect,drafter,B-172,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
 aec990d021c49fe74,2026-12-13,add-security-architect,solution-architect,B-172,,F-07:major F-08:minor,,yes
 aed8b32a126bbc0a7,2026-12-13,add-security-architect,general-purpose,B-172,,,,yes
+aee3357765a2ab470,2026-12-13,refine-due-time-refusal,qa-engineer,B-210 B-211,,,qa/LOG.md qa/scenarios/10-sessions.md qa/scenarios/20-errors.md qa/scenarios/75-regroup-spec-requirements.md qa/scenarios/79-accept-dotted-year-dates.md qa/scenarios/80-accept-one-digit-date-parts.md qa/scenarios/81-refine-due-time-refusal.md,yes
+aeede55944e36fdad,2026-12-13,refine-due-time-refusal,subject-matter-expert,B-210 B-211,,F-01:major F-02:minor F-03:minor,,yes

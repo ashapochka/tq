@@ -403,6 +403,7 @@ src/tq/
       dates.py             today/tomorrow, weekdays, month names, year-first dates, refusal of other numeric dates
       times.py             17:30, 9:30, 9am, 5:30pm, noon, midnight
       resolve.py           combines date and time against "now"; the 09:00 default; "must be in the future"
+      plain_words.py       has_plain_word(): whether the words left after a due time hold a plain word (B-211)
     errors.py            TqError and the input and task errors (storage errors live in storage, ADR-16)
   storage/             PERSISTENCE: everything that touches the disk
     __init__.py          package marker

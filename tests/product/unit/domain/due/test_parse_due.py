@@ -163,8 +163,8 @@ def test_year_first_dates_with_one_digit_parts_are_read(text: str, expected: dat
 
 def test_the_accepted_forms_text_says_leading_zeros_are_optional() -> None:
     assert ACCEPTED_FORMS_HELP.startswith(
-        "YYYY-MM-DD HH:MM or YYYY.MM.DD HH:MM, leading zeros optional "
-        "(for example 2026-11-25 09:00 or 2027.1.31 9:00), "
+        "YYYY-MM-DD HH:MM or YYYY.MM.DD HH:MM, leading zeros optional in the month, day "
+        "and hour, not in the minute (for example 2026-11-25 09:00 or 2027.1.31 9:00), "
     )
 
 

@@ -9,7 +9,7 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - **Next:** investigate-google-calendar (wave 28), after it.
 - **To do:** 6 changes in 5 waves, $72-159 and 245-490 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 14 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-175, B-184, B-185, B-191, B-197, B-207, B-217), each until its own condition (see Parked). **Not yet placed:** none.
+- **Parked:** 16 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-175, B-184, B-185, B-191, B-197, B-207, B-217, B-218, B-219), each until its own condition (see Parked). **Not yet placed:** none.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it). On
@@ -87,7 +87,9 @@ Product first (L-46); it narrows the leading-zero wording and the title hint aft
 | B-191 | Weigh a complexity cap by the standard definition beside ruff's C901 | the first retro whose window holds 10 or more code metrics rows written at CLOSE (small, $3-7, 10-25 min) |
 | B-197 | Let the user set a numeric date order, so `25/11` is read rather than refused | the user asks for day-first or month-first date entry, or another feature needs a user settings file first (the user at the grooming of 2026-12-11, answer 4a); it would be tq's first user setting, so re-estimate it then |
 | B-207 | Accept the Hungarian year-first date, `2027. 01. 31.` | the user lifts the decision of 2026-12-11 (answer 3a) to refuse the spaced form, a real user or a QA pass types it, or tq gains a date-format setting (B-197); then merged into one change with any open B-208 work, since only the two together read the Korean `2027. 1. 31.` |
-| B-217 | No title advice after a due value given as one quoted argument | a user or a QA pass meets the title advice after a quoted due value the title-word rule does not catch (small, $3-7, 15-30 min) |
+| B-217 | No title advice after a due value given as one quoted argument | a user or a QA pass meets the title advice after a quoted due value the plain-word rule does not catch (small, $3-7, 15-30 min) |
+| B-218 | A partly read refusal names the first word that did not read, with the reason when known | a QA pass or the user reports a refusal whose broken part was hard to spot, or another change touches the partly read refusal (small, $4-9, 15-30 min) |
+| B-219 | Title advice for a title whose every word holds a digit, such as `1:1` or `Q4` | a user or a QA pass meets a refusal with no title advice for such a title, or a later change works on the title advice (small, $4-9, 15-30 min) |
 
 ## Not yet placed
 
@@ -98,7 +100,7 @@ None.
 Older entries are in the git history of this file.
 
 - 2026-12-13, grooming after the run of four: B-166 unparked at the user's request and split into an investigation (wave 28) and a first feature slice (B-215, wave 29) on the expert's advice (answer 1a); B-210 now keeps refusing `9:5` and narrows the forms text (answer 2a); B-211 by the rule "the rest reads as a broken date or time" (answer 3a); the whole-spec review's seven findings accepted as one change, B-216 (answer 4a). B-214 and B-213 go to light-lane wave 31.
-- 2026-12-13, PROPOSE of refine-due-time-refusal: B-217 parked (interview answer 3a), the expert's idea of no title advice after a quoted due value.
+- 2026-12-13, PROPOSE of refine-due-time-refusal: B-217 parked (interview answer 3a), the expert's idea of no title advice after a quoted due value; B-218 parked from the expert's spec check (F-03), a refusal that names the word that did not read; B-219 parked at VERIFY from the expert's demo check (F-01), title advice for digit-bearing titles.
 
 ## Done
 

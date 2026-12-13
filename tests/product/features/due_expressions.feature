@@ -107,7 +107,7 @@ Feature: Due expressions
 
   Scenario: The accepted forms say leading zeros are optional
     When the user runs `tq add review --due blah`
-    Then the command prints an error that contains `YYYY-MM-DD HH:MM or YYYY.MM.DD HH:MM, leading zeros optional (for example 2026-11-25 09:00 or 2027.1.31 9:00)`
+    Then the command prints an error that contains `YYYY-MM-DD HH:MM or YYYY.MM.DD HH:MM, leading zeros optional in the month, day and hour, not in the minute (for example 2026-11-25 09:00 or 2027.1.31 9:00)`
     And exits with status 1
 
   # Requirement: Named days as dates

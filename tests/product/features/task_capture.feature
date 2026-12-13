@@ -180,6 +180,38 @@ Feature: Task capture
     And the command prints an error listing the accepted forms that ends with `Only 'fri 5pm' reads as a due time. If the rest is your title, put the title first, or write -- after the due time.`
     And the command exits with status 1
 
+  # Requirement: Title advice only when a plain word is left
+
+  Scenario: A broken time after a date gets no title advice
+    When the user runs `tq add demo --due "2027-03-05 9:5"`
+    Then no task is created
+    And the command prints an error listing the accepted forms that ends with `Only '2027-03-05' reads as a due time.`
+    And the command exits with status 1
+
+  Scenario: A broken time with a separate PM gets no title advice
+    When the user runs `tq add demo --due 2027-03-05 9:5 PM`
+    Then no task is created
+    And the command prints an error listing the accepted forms that ends with `Only '2027-03-05' reads as a due time.`
+    And the command exits with status 1
+
+  Scenario: A broken time with a dotted p.m. gets no title advice
+    When the user runs `tq add demo --due 2027-03-05 9:5 p.m.`
+    Then no task is created
+    And the command prints an error listing the accepted forms that ends with `Only '2027-03-05' reads as a due time.`
+    And the command exits with status 1
+
+  Scenario: A broken time after at gets no title advice
+    When the user runs `tq add demo --due tomorrow at 9:5`
+    Then no task is created
+    And the command prints an error listing the accepted forms that ends with `Only 'tomorrow at' reads as a due time.`
+    And the command exits with status 1
+
+  Scenario: A title word after a number keeps the title advice
+    When the user runs `tq add --due tomorrow 3 copies`
+    Then no task is created
+    And the command prints an error listing the accepted forms that ends with `Only 'tomorrow' reads as a due time. If the rest is your title, put the title first, or write -- after the due time.`
+    And the command exits with status 1
+
   # Requirement: Confirmation names the interpreted due time
 
   Scenario: Weekday and date shown

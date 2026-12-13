@@ -35,11 +35,13 @@ class PartlyRecognizedDueError(UnrecognizedDueError):
 
     Attributes:
         understood: Those first words, as typed, joined by spaces.
+        rest: The words after them, as typed, joined by spaces.
     """
 
-    def __init__(self, message: str, understood: str) -> None:
-        """Keep the message and the words that did read as a due time."""
+    def __init__(self, message: str, understood: str, rest: str) -> None:
+        """Keep the message, the words that did read as a due time and the rest."""
         self.understood = understood
+        self.rest = rest
         super().__init__(message)
 
 

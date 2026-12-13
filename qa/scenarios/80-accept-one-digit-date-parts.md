@@ -25,7 +25,7 @@ $ tq list
 - origin: change accept-one-digit-date-parts, specs due-expressions (requirement "A date or time outside the calendar or the clock lists the accepted forms", scenario "One-digit date outside the calendar refused with the accepted forms"; `2027-2-30`)
 @clock 2026-11-24 09:00
 $ tq add x --due 2027-2-30
-! tq: '2027-2-30' is not a real date and time. Use YYYY-MM-DD HH:MM or YYYY.MM.DD HH:MM, leading zeros optional (for example 2026-11-25 09:00 or 2027.1.31 9:00), a day or date with an optional time (tomorrow 9am, fri 17:30, nov 25, 25 nov 10:00), +30m, +2h, +1d, +1h30m, in 2 hours, or HH:MM.
+! tq: '2027-2-30' is not a real date and time. Use YYYY-MM-DD HH:MM or YYYY.MM.DD HH:MM, leading zeros optional in the month, day and hour, not in the minute (for example 2026-11-25 09:00 or 2027.1.31 9:00), a day or date with an optional time (tomorrow 9am, fri 17:30, nov 25, 25 nov 10:00), +30m, +2h, +1d, +1h30m, in 2 hours, or HH:MM.
 [exit 1]
 $ tq list
 No tasks.
@@ -34,7 +34,7 @@ No tasks.
 - origin: change accept-one-digit-date-parts, specs due-expressions (requirement "A due expression in no accepted form is refused with the forms listed", scenario "Year-first date with a three-digit part is in no accepted form"; `2027-001-31`)
 @clock 2026-11-24 09:00
 $ tq add x --due 2027-001-31
-! tq: Unrecognized due time '2027-001-31'. Use YYYY-MM-DD HH:MM or YYYY.MM.DD HH:MM, leading zeros optional (for example 2026-11-25 09:00 or 2027.1.31 9:00), a day or date with an optional time (tomorrow 9am, fri 17:30, nov 25, 25 nov 10:00), +30m, +2h, +1d, +1h30m, in 2 hours, or HH:MM.
+! tq: Unrecognized due time '2027-001-31'. Use YYYY-MM-DD HH:MM or YYYY.MM.DD HH:MM, leading zeros optional in the month, day and hour, not in the minute (for example 2026-11-25 09:00 or 2027.1.31 9:00), a day or date with an optional time (tomorrow 9am, fri 17:30, nov 25, 25 nov 10:00), +30m, +2h, +1d, +1h30m, in 2 hours, or HH:MM.
 [exit 1]
 $ tq list
 No tasks.

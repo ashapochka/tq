@@ -24,6 +24,7 @@ from typing import TextIO
 from tq.cli.capture_parsers import read_add_arguments, read_when_words, split_at_double_dash
 from tq.cli.exits import EXIT_OK
 from tq.cli.prompts import ask
+from tq.domain.due.plain_words import has_plain_word
 from tq.domain.errors import DefaultTimePassedError, PartlyRecognizedDueError, TqError
 from tq.domain.priority import parse_priority
 from tq.domain.settings import Settings
@@ -54,6 +55,8 @@ def add_command(argv: list[str], stdin: TextIO, now: datetime, settings: Setting
         finally:
             service.close()
     except PartlyRecognizedDueError as error:
+        if not has_plain_word(error.rest.split()):
+            raise
         raise TqError(f"{error} {TITLE_FIRST_HINT}") from error
     except DefaultTimePassedError as error:
         example = format_add_example(settings.command, words, args.due or [])

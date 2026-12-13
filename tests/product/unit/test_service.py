@@ -239,6 +239,7 @@ def test_a_due_text_that_swallowed_the_title_words_names_the_part_that_was_under
         "Only 'tomorrow 9am' reads as a due time."
     )
     assert caught.value.understood == "tomorrow 9am"
+    assert caught.value.rest == "call dentist"
     assert isinstance(caught.value.__cause__, UnrecognizedDueError)
     assert stored_titles(db_path) == []
 
@@ -300,6 +301,12 @@ def test_check_due_text_gives_the_same_error_without_needing_a_store() -> None:
     with pytest.raises(PartlyRecognizedDueError, match="Only 'tomorrow 9am' reads as a due time"):
         check_due_text("tomorrow 9am call dentist", NOW, SETTINGS)
     assert check_due_text("fri 5pm", NOW, SETTINGS) == datetime(2026, 11, 27, 17, 0, tzinfo=UTC)
+
+
+def test_check_due_text_keeps_the_words_after_the_readable_run() -> None:
+    with pytest.raises(PartlyRecognizedDueError) as caught:
+        check_due_text("2027-03-05 9:5 PM", NOW, SETTINGS)
+    assert caught.value.rest == "9:5 PM"
 
 
 def test_check_due_text_reports_the_same_errors_as_add(service: TaskService) -> None:

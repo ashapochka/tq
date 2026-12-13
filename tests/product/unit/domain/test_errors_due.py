@@ -36,10 +36,11 @@ def test_the_partly_recognized_error_is_an_unrecognized_due_error() -> None:
     assert issubclass(PartlyRecognizedDueError, UnrecognizedDueError)
 
 
-def test_the_partly_recognized_error_keeps_its_message_and_the_understood_words() -> None:
-    error = PartlyRecognizedDueError("Unrecognized due time 'x y'. Only 'x' reads.", "x")
-    assert str(error) == "Unrecognized due time 'x y'. Only 'x' reads."
+def test_the_partly_recognized_error_keeps_its_message_the_understood_words_and_the_rest() -> None:
+    error = PartlyRecognizedDueError("Unrecognized due time 'x y z'. Only 'x' reads.", "x", "y z")
+    assert str(error) == "Unrecognized due time 'x y z'. Only 'x' reads."
     assert error.understood == "x"
+    assert error.rest == "y z"
 
 
 def test_the_too_far_error_is_a_due_time_error() -> None:

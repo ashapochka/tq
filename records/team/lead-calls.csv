@@ -3805,26 +3805,65 @@ toolu_01YaUVTU2jugkNXt7n2C7yuA,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-11,a
 toolu_01YarYXexDRtrqUWqtVANeDW,916d917a-8c09-4e45-87e0-413869ea64b5,2026-12-11,explain-numeric-date-refusal,openspec,2026-12-11T09:22:45.384Z,0.8,foreground
 toolu_015x6PpPiCc7TQVdJJ1KQwft,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-12,add-security-architect,red check,2026-12-12T08:31:21.752Z,1.6,foreground
 toolu_016t3UycbHrZFh9tf3FPpPX2,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-12,add-security-architect,red check,2026-12-12T08:31:26.511Z,2.8,foreground
+toolu_011BiNRN1K3MJsjHzuCstpjh,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,targeted tests,2026-12-13T13:50:51.246Z,1.0,foreground
+toolu_011LzNtv6M5onbxEAJeKEuEp,26dc4f63-7945-4849-8133-8f82cfe4b144,2026-12-13,refine-due-time-refusal,commit,2026-12-13T17:21:13.936Z,4.3,foreground
 toolu_011WQCjE34LTrcUvC5Z9fFxg,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,targeted tests,2026-12-13T13:47:12.483Z,1.3,foreground
 toolu_011sENB6dQyDAcLNhLC6kZv9,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,commit,2026-12-13T13:48:15.915Z,0.3,foreground
 toolu_012aVcDUhUY22jtT5Gq6LcGG,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,targeted tests,2026-12-13T13:12:31.693Z,6.2,foreground
 toolu_013KN5Efpq8eDNgXwstScMVs,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,targeted tests,2026-12-13T13:12:14.425Z,1.6,foreground
 toolu_014swqb8s42nY5qMDJVRzNGH,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,review diff,2026-12-13T13:18:43.623Z,0.4,foreground
 toolu_0158LoDF4Vx6a7e5tEupZcvH,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,review diff,2026-12-13T13:32:19.762Z,0.4,foreground
+toolu_015QCfK68fMEBLQXP7LhDZJy,26dc4f63-7945-4849-8133-8f82cfe4b144,2026-12-13,refine-due-time-refusal,gates,2026-12-13T17:45:10.262Z,31.1,foreground
 toolu_0166brpFMt6D3Ywac5rGqVch,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,fixes,2026-12-13T13:14:24.337Z,243.6,foreground
 toolu_017N6F7JREH6QiF3EYDpKNkr,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,targeted tests,2026-12-13T13:34:03.397Z,8.2,foreground
+toolu_017w7aBCgWou98Hq6zSAZ4Z9,26dc4f63-7945-4849-8133-8f82cfe4b144,2026-12-13,refine-due-time-refusal,red check,2026-12-13T17:43:48.321Z,1.2,foreground
+toolu_018fdnc9NLCKCqaXZB9oXxEM,26dc4f63-7945-4849-8133-8f82cfe4b144,2026-12-13,refine-due-time-refusal,review diff,2026-12-13T17:45:48.591Z,1.2,foreground
+toolu_019yXjjvWDTAGczaCMXFE3XM,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,targeted tests,2026-12-13T13:56:19.641Z,3.9,foreground
+toolu_01AwBmewQJHcmFpy6N2JtAy6,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,openspec,2026-12-13T13:52:20.268Z,1.1,foreground
+toolu_01BDGR21DSxzDJWozyW4XfgS,26dc4f63-7945-4849-8133-8f82cfe4b144,2026-12-13,refine-due-time-refusal,qa pass,2026-12-13T17:48:31.284Z,64.5,foreground
+toolu_01Bd5DGxtWjPEtPYCJVcwgJW,26dc4f63-7945-4849-8133-8f82cfe4b144,2026-12-13,refine-due-time-refusal,qa pack,2026-12-13T17:39:34.968Z,1.0,foreground
 toolu_01Bniun1Nyb4PQ38sR78V36G,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,red check,2026-12-13T13:24:27.775Z,1.9,foreground
+toolu_01C3J44Bo82cW3nhKkEbmnD6,26dc4f63-7945-4849-8133-8f82cfe4b144,2026-12-13,refine-due-time-refusal,openspec,2026-12-13T17:24:20.995Z,1.0,foreground
+toolu_01CvzMgieZRK6zHTyw2nEPfa,26dc4f63-7945-4849-8133-8f82cfe4b144,2026-12-13,refine-due-time-refusal,openspec,2026-12-13T17:42:36.670Z,1.8,foreground
 toolu_01EUNcxUgXn6M2WQCAckGqBV,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,targeted tests,2026-12-13T13:47:17.095Z,2.0,foreground
 toolu_01Fw4Kxw9wNS62sNc8hDs8uV,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,cost report,2026-12-13T13:31:28.195Z,24.4,foreground
 toolu_01GekUhYscs5eAEtynD4jE3g,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,targeted tests,2026-12-13T13:27:04.358Z,4.3,foreground
-toolu_01H3Lfq4Vr8rXwYkkam122vx,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,cost report,2026-12-13T13:48:32.578Z,,foreground
+toolu_01H3Lfq4Vr8rXwYkkam122vx,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,cost report,2026-12-13T13:48:32.578Z,28.3,foreground
+toolu_01JHpcgGwNSMdJrwfA1Pc8XK,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,commit,2026-12-13T17:01:52.842Z,0.3,foreground
+toolu_01K1kZCvbPbqFVBxQFceXrA7,26dc4f63-7945-4849-8133-8f82cfe4b144,2026-12-13,refine-due-time-refusal,gates,2026-12-13T17:30:32.028Z,33.3,foreground
+toolu_01Khw5fkjm6PVn6HzdoivexU,26dc4f63-7945-4849-8133-8f82cfe4b144,2026-12-13,refine-due-time-refusal,review diff,2026-12-13T17:17:51.677Z,0.4,foreground
+toolu_01L1nhwdsEsNr4C2xjCFiLcV,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,targeted tests,2026-12-13T13:51:24.347Z,9.5,foreground
 toolu_01L3eWZNb1njzPAzzzYCEV99,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,fixes,2026-12-13T13:39:17.712Z,103.8,foreground
 toolu_01LUygZyYqbKYKBjJCWrzMHa,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,fixes,2026-12-13T13:14:20.805Z,0.3,foreground
+toolu_01LccDcZEHCUQwGYUvFKPcBU,26dc4f63-7945-4849-8133-8f82cfe4b144,2026-12-13,refine-due-time-refusal,targeted tests,2026-12-13T17:21:07.513Z,1.9,foreground
+toolu_01Mr9ZVebEBLek3kECxzbPbL,26dc4f63-7945-4849-8133-8f82cfe4b144,2026-12-13,refine-due-time-refusal,review diff,2026-12-13T17:19:35.061Z,0.3,foreground
+toolu_01NCj3HiFsCUbu69EnsjAmzL,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,targeted tests,2026-12-13T13:55:59.252Z,4.4,foreground
+toolu_01NL2cWH1UnVVCPaVY5nZDYz,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,targeted tests,2026-12-13T13:51:36.865Z,0.7,foreground
+toolu_01NXVwUuRvsryBFveiHSTyQh,26dc4f63-7945-4849-8133-8f82cfe4b144,2026-12-13,refine-due-time-refusal,targeted tests,2026-12-13T17:24:41.524Z,1.6,foreground
+toolu_01NgMQBv6JUgnYT6wKbBsevc,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,targeted tests,2026-12-13T13:50:37.897Z,10.3,foreground
+toolu_01NsJYbDbNN85eQ1GHvALBNK,26dc4f63-7945-4849-8133-8f82cfe4b144,2026-12-13,refine-due-time-refusal,openspec,2026-12-13T17:20:34.682Z,0.9,foreground
+toolu_01PZaNFbEXHWKBRGqDJ43uhx,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,gates,2026-12-13T17:00:11.639Z,95.3,foreground
 toolu_01PmfeVaXgaiqoQJa4gDKJ9o,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,targeted tests,2026-12-13T13:14:10.110Z,1.7,foreground
+toolu_01Pmg9CbqTa3yQzH6R6EVrMq,26dc4f63-7945-4849-8133-8f82cfe4b144,2026-12-13,refine-due-time-refusal,openspec,2026-12-13T17:20:44.028Z,0.9,foreground
+toolu_01QF7nW2XV1gTmLcpKAG7Put,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,review diff,2026-12-13T17:00:00.217Z,0.3,foreground
+toolu_01QkFHK2zicFRc2oXq4Cfmo8,26dc4f63-7945-4849-8133-8f82cfe4b144,2026-12-13,refine-due-time-refusal,review diff,2026-12-13T17:31:49.069Z,93.0,foreground
+toolu_01QvpUundxoWeExP3Cng2DKM,26dc4f63-7945-4849-8133-8f82cfe4b144,2026-12-13,refine-due-time-refusal,fixes,2026-12-13T17:56:20.384Z,64.9,foreground
 toolu_01REBzUJeGvgbXb6pVSQ81QB,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,targeted tests,2026-12-13T13:22:43.312Z,3.0,foreground
+toolu_01RLBrSfeXxHY2CwJ493BEGi,26dc4f63-7945-4849-8133-8f82cfe4b144,2026-12-13,refine-due-time-refusal,openspec,2026-12-13T17:21:24.685Z,0.9,foreground
+toolu_01SaXVAKDaP8sS1VXWoqqAXC,26dc4f63-7945-4849-8133-8f82cfe4b144,2026-12-13,refine-due-time-refusal,openspec,2026-12-13T17:19:53.171Z,0.8,foreground
+toolu_01Swq71V2xnjU2zdpMnxD4fG,26dc4f63-7945-4849-8133-8f82cfe4b144,2026-12-13,refine-due-time-refusal,openspec,2026-12-13T17:24:14.869Z,2.0,foreground
 toolu_01SzTeJ35zfcnrdr7JAtJp3j,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,targeted tests,2026-12-13T13:47:55.348Z,7.9,foreground
+toolu_01T7GiXs3iJ3DGm9mGA3E9zB,26dc4f63-7945-4849-8133-8f82cfe4b144,2026-12-13,refine-due-time-refusal,qa pack,2026-12-13T17:39:39.464Z,25.8,foreground
 toolu_01TdTnyBcLpnqRuFPraMqsXr,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,fixes,2026-12-13T13:14:15.476Z,0.1,foreground
+toolu_01TfdGx5iAu2wrnMxhdLaGHs,26dc4f63-7945-4849-8133-8f82cfe4b144,2026-12-13,refine-due-time-refusal,qa pass,2026-12-13T17:33:39.437Z,138.5,foreground
+toolu_01U3w2QgQD6Sh4P7oixTna3n,26dc4f63-7945-4849-8133-8f82cfe4b144,2026-12-13,refine-due-time-refusal,red check,2026-12-13T17:28:52.789Z,1.8,foreground
+toolu_01Uf6wxvu5C5YGV3ctDugd3G,26dc4f63-7945-4849-8133-8f82cfe4b144,2026-12-13,refine-due-time-refusal,qa pack,2026-12-13T17:53:01.583Z,142.1,foreground
+toolu_01UnnCVbjZ1aNNExCXZCbvrk,26dc4f63-7945-4849-8133-8f82cfe4b144,2026-12-13,refine-due-time-refusal,targeted tests,2026-12-13T17:42:51.550Z,2.2,foreground
+toolu_01Ur4upvho3iw2ZK3P1HkADz,26dc4f63-7945-4849-8133-8f82cfe4b144,2026-12-13,refine-due-time-refusal,openspec,2026-12-13T17:20:37.893Z,0.8,foreground
 toolu_01VpgbWEjGxzKAPfYJXNzx8F,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,openspec,2026-12-13T13:48:19.685Z,0.9,foreground
 toolu_01WjkMhhyxpx6BK3LCKEp3bW,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,fixes,2026-12-13T13:42:36.514Z,242.2,foreground
+toolu_01XQ4eYr1H9Xb3kDGBRkvPQr,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,commit,2026-12-13T13:51:43.935Z,0.3,foreground
 toolu_01XUitU6Sk7eTu7c3gMEStAm,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,targeted tests,2026-12-13T13:42:31.890Z,1.3,foreground
+toolu_01XqdQZR2EetoZAhRKWivvmH,26dc4f63-7945-4849-8133-8f82cfe4b144,2026-12-13,refine-due-time-refusal,cost report,2026-12-13T18:00:32.576Z,,foreground
+toolu_01Y7VMQdiXnaFerWwzMEp3QX,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,review diff,2026-12-13T16:58:16.555Z,0.4,foreground
 toolu_01YYVKzHf9sEcxsZi4Y8XTFy,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,fixes,2026-12-13T13:27:13.145Z,245.0,foreground

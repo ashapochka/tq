@@ -187,10 +187,26 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-217 No title advice after a due value given as one quoted argument
 - kind: feature
-- trigger: parked at PROPOSE of refine-due-time-refusal (2026-12-13, interview answer 3a): a user or a QA pass meets the title advice after a quoted due value that the title-word rule does not catch, such as `--due "fri 5pm dentist"`
-- estimate: small, $3-7, 15-30 min; the task-capture requirement "Title advice only after a title word" gains the case of a due expression given as one quoted argument (one `--due` word that holds a space), `add` checks it beside the title-word test, with its scenario, Gherkin and unit test
+- trigger: parked at PROPOSE of refine-due-time-refusal (2026-12-13, interview answer 3a): a user or a QA pass meets the title advice after a quoted due value that the plain-word rule does not catch, such as `--due "fri 5pm dentist"`
+- estimate: small, $3-7, 15-30 min; the task-capture requirement "Title advice only when a plain word is left" gains the case of a due expression given as one quoted argument (one `--due` word that holds a space), `add` checks it beside the plain-word test, with its scenario, Gherkin and unit test
 - origin: subject-matter-expert, consult mode, refine-due-time-refusal (2026-12-13), F-02
-- why: a refused due text that came as one quoted argument cannot hold a misplaced title, since the user quoted it all as the due time, so the advice to put the title first points the wrong way whatever its words; the title-word rule (refine-due-time-refusal) still gives it for `--due "fri 5pm dentist"`; tq can see the quoting in the words `add` receives
+- why: a refused due text that came as one quoted argument cannot hold a misplaced title, since the user quoted it all as the due time, so the advice to put the title first points the wrong way whatever its words; the plain-word rule (refine-due-time-refusal) still gives it for `--due "fri 5pm dentist"`; tq can see the quoting in the words `add` receives
+- added: 2026-12-13
+
+### B-218 A partly read refusal names the first word that did not read, with the reason when known
+- kind: feature
+- trigger: parked at PROPOSE of refine-due-time-refusal (2026-12-13): a QA pass or the user reports a refusal whose broken part was hard to spot, or another change touches the partly read refusal
+- estimate: small, $4-9, 15-30 min; the due-expressions error of a partly read due text names the first word that did not read (`'9:5'`), with the reason when one is known (`the minute takes two digits`), with its scenarios, Gherkin, unit tests and QA scenarios
+- origin: subject-matter-expert, spec mode, refine-due-time-refusal (2026-12-13), F-03
+- why: with the title advice gone after a broken time, the refusal says what did read (`Only '2027-03-05' reads as a due time.`) but not which word failed or why; Todoist highlights the words it read so the user sees where reading stopped
+- added: 2026-12-13
+
+### B-219 Title advice for a title whose every word holds a digit, such as `1:1` or `Q4`
+- kind: feature
+- trigger: parked at VERIFY of refine-due-time-refusal (2026-12-13): a user or a QA pass meets a refusal with no title advice where the leftover words were a title made of digit-bearing words, such as `tq add --due fri 10am 1:1` or `--due fri Q4`, or a later change works on the due-word parsing or the title advice
+- estimate: small, $4-9, 15-30 min; a decision on how to tell a digit-bearing title word (`Q4`, `v2`, `2FA`, `1:1`) from the leftovers of a broken time (`T9:5Z`, `9:5pm`), the task-capture requirement "Title advice only when a plain word is left" changed to match, with its scenarios, Gherkin and unit tests; widened by half (the rule is a judgment)
+- origin: subject-matter-expert, demo mode, refine-due-time-refusal (2026-12-13), F-01
+- why: under the plain-word rule a title whose every word holds a digit gets no advice to put the title first, though the leftover words were the title; the old rule gave the advice there; Todoist keeps every word it does not read as the title
 - added: 2026-12-13
 
 ## Done

@@ -42,7 +42,9 @@ def check_due_text(due_text: str, now: datetime, settings: Settings) -> datetime
             raise
         prefix = " ".join(words[:understood])
         raise PartlyRecognizedDueError(
-            f"{error} Only {quoted(prefix)} reads as a due time.", prefix
+            f"{error} Only {quoted(prefix)} reads as a due time.",
+            prefix,
+            " ".join(words[understood:]),
         ) from error
 
 
