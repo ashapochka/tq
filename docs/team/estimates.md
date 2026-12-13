@@ -101,3 +101,4 @@ step 2).
 | 2026-12-11-accept-dotted-year-dates | 2026-12-11 | small | other | 3 | 23 | 4-9 | 15.45 | 20-35 | 30 |
 | 2026-12-11-accept-one-digit-date-parts | 2026-12-11 | small | other | 2 | 22 | 5-12 | 11.04 | 20-35 | 23 |
 | 2026-12-11-apply-retro-12-proposals | 2026-12-11 | medium | team | 2 | 0 | 16-35 | 9.54 | 55-110 | 20 |
+| 2026-12-13-add-security-architect | 2026-12-13 | large | team | 3 | 41 | 25-45 | 35.23 | 55-110 | 2702 |

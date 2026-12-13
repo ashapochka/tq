@@ -91,12 +91,12 @@ lane) and does groups 3 and 4. No delta specs (`skip_specs: true`).
 - [x] 4.2 The first focused security review of this change (the agent loaded mid-session, so no stand-in was needed), saved as
   `docs/reviews/security/2026-12-11-add-security-architect.md` (D5, D6), with its probes run
   by a scratchpad agent and its findings triaged by the findings policy and D7.
-- [ ] 4.3 A `prompt-auditor` pass on the new skill, the agent, `team-retro`, the roster and
+- [x] 4.3 A `prompt-auditor` pass on the new skill, the agent, `team-retro`, the roster and
   `kpis.md`, and the triaged findings.
-- [ ] 4.4 A `code-reviewer` pass on the scripts' diff (`secret_scan.py`, `run_gates.py`,
+- [x] 4.4 A `code-reviewer` pass on the scripts' diff (`secret_scan.py`, `run_gates.py`,
   `guard_phase.py`), and the triaged findings.
-- [ ] 4.5 Mutations of the new scripts and of the records checker (`mutation-spot-check`).
-- [ ] 4.6 `/qa add-security-architect`: a smoke of the gate and the guard, with an exact
+- [x] 4.5 Mutations of the new scripts and of the records checker (`mutation-spot-check`).
+- [x] 4.6 `/qa add-security-architect`: a smoke of the gate and the guard, with an exact
   report of its results (the product is unchanged).
-- [ ] 4.7 `/architect review add-security-architect` when
+- [x] 4.7 `/architect review add-security-architect` when
   `scripts/architecture_candidates.py` prints `TRIGGER`.

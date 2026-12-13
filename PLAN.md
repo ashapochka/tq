@@ -1,15 +1,15 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-11, at the CLOSE of apply-retro-12-proposals (the run of four's third change).
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-13, at the CLOSE of add-security-architect (the run of four's last change).
 
 ## At a glance
 
-- **In progress:** add-security-architect, the last of a run chosen on 2026-12-11.
-- **Next:** none.
-- **To do:** 1 change, $20-40 and 55-110 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** none; the run chosen on 2026-12-11 is done.
+- **Next:** none: no planned change is left, so a grooming is due (3 items wait unplaced); the user asked to place B-166 there.
+- **To do:** no planned change.
 - **Open defects:** none.
-- **Parked:** 14 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191, B-197, B-207), each until its own condition (see Parked). **Not yet placed:** B-210, B-211, B-213.
+- **Parked:** 14 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191, B-197, B-207), each until its own condition (see Parked). **Not yet placed:** B-210, B-211, B-213, B-214.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it). On
@@ -37,14 +37,6 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - The plan stays readable at a glance (L-48): the summary above, and only the latest
   changes to the plan below.
 
-## Wave 26: the security architect
-
-Large harness work last, as approved at the grooming of 2026-12-09.
-
-| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
-|---|---|---|---|---|---|---|---|---|
-| 79 | add-security-architect | B-172 | in progress (2026-12-11) | large | team | 25-45 | 55-110 | A security architect reviews the project's security and privacy on a cadence and enforces a secure development lifecycle |
-
 ## Parked
 
 | Item | What it is | Comes back when |
@@ -69,33 +61,13 @@ Large harness work last, as approved at the grooming of 2026-12-09.
 - B-210 Accept a one-digit minute, `9:5` as 09:05 (small, $4-9, 15-30 min)
 - B-211 The title hint after a refused due text that was one quoted word (small, $3-7, 15-30 min)
 - B-213 Home-folder paths in the committed review records (small, $2-5, 10-20 min)
+- B-214 The plan test refuses the plan a CLOSE writes when the last planned wave ends (small, $2-5, 10-20 min)
 
 ## Changes to this plan
 
 Older entries are in the git history of this file.
 
-- 2026-12-11, a run chosen: tidy-team-times-tests, merge-equal-steps, tidy-records-tests, tidy-due-tests, fix-notebook-kernel-flake (wave 20's light lane). Its interview: no spending cap; push each change as it closes; B-189's fallback, when no single cause shows, is to serialize the kernel tests. explain-numeric-date-refusal goes back to `planned` until the run ends.
-- 2026-12-11, tidy-team-times-tests done in the light lane (9a6efba); merge-equal-steps starts.
-- 2026-12-11, merge-equal-steps done in the light lane (fba7e49); tidy-records-tests starts.
-- 2026-12-11, tidy-records-tests done in the light lane (08fc09e); tidy-due-tests starts.
-- 2026-12-11, tidy-due-tests done in the light lane (415208b); fix-notebook-kernel-flake starts, the run's last.
-- 2026-12-11, fix-notebook-kernel-flake done in the light lane (ecc8882), the chosen run's last change; explain-numeric-date-refusal is next. No ritual is due (6 archives since the last retro, 2 since the last whole-spec review, nothing unplaced).
-- 2026-12-11, a run chosen: explain-numeric-date-refusal, place-show-and-watch-scenarios, add-root-cause-method, offload-light-lane-verify, raise-python-floor. Its interview: no spending cap; push each change as it closes; B-196's example is the next 31 January, computed; B-195's scenario states today's behavior. explain-numeric-date-refusal starts. Its expert's spec check proposes B-197 (a numeric date order setting) and its demo check B-198 (year-first dates with dots): both wait unplaced.
-- 2026-12-11, explain-numeric-date-refusal done (53facc5), the run's first change; place-show-and-watch-scenarios starts. B-197 and B-198 wait unplaced (2 items; a grooming falls due at 3).
-- 2026-12-11, place-show-and-watch-scenarios done (b142683), the run's second change; add-root-cause-method starts. No backlog item added; B-197 and B-198 still wait unplaced (2 items).
-- 2026-12-11, add-root-cause-method done (510b4ab), the run's third change; offload-light-lane-verify starts. No backlog item added; B-197 and B-198 still wait unplaced (2 items).
-- 2026-12-11, offload-light-lane-verify done (094d7a9), the run's fourth change; wave 19 is done and moves to Done; raise-python-floor starts (the run's last, light lane). No backlog item added; B-197 and B-198 still wait unplaced (2 items).
-- 2026-12-11, raise-python-floor done in the light lane (ef5def8), the run's last change; wave 20 is done and moves to Done; the run of five ends; add-security-architect is next (wave 21). No backlog item added; B-197 and B-198 still wait unplaced (2 items). The retro is due (10 archives not covered) and runs next, ending with a grooming.
-- 2026-12-11, grooming after retro R-12 (approved): B-199 to B-206 from the retro placed in waves 22 and 23, B-198 first as the product change, B-172 moved to wave 24, B-197 parked; the user's answers: widen the guards for a leading `rtk` (1a), the spec reviewer's tier stays opus/medium (2a), accept the dotted year-first date and refuse a trailing dot and the spaced form (3a), park B-197 (4a).
-- 2026-12-11, a run chosen: accept-dotted-year-dates, accept-rtk-prefix, time-resumed-runs (waves 21 and 22). accept-dotted-year-dates starts.
-- 2026-12-11, accept-dotted-year-dates done (7324647); wave 21 done. accept-rtk-prefix starts.
-- 2026-12-11, accept-rtk-prefix done (53bfeab) in the light lane; it added B-209 (unplaced: B-207, B-208, B-209, so a grooming falls due after the run). time-resumed-runs starts, the run's last.
-- 2026-12-11, time-resumed-runs done (5d64624) in the light lane; wave 22 done; the run ends. apply-retro-12-proposals is next. B-207, B-208 and B-209 wait unplaced (3 items: a grooming is due).
-- 2026-12-11, grooming after the run (B-207, B-208, B-209 unplaced): B-208 placed as accept-one-digit-date-parts (wave 23, estimate raised from $4-9 after accept-dotted-year-dates cost $15.45); B-209 as classify-wrapped-calls (wave 24, light lane); B-207 parked: the user kept the decision of 2026-12-11 to refuse the spaced Hungarian form (the expert agreed).
-- 2026-12-11, a run chosen: accept-one-digit-date-parts, classify-wrapped-calls, apply-retro-12-proposals, add-security-architect (waves 23 to 26). Its interview: no spending cap; push each change as it closes; mixed digit widths accepted (`2027-01-5`); the forms list says "leading zeros optional" with the example `2027.1.31 9:00`; the security architect works from OWASP ASVS, the OWASP Top 10, CWE Top 25, the OWASP Top 10 for LLM applications, NIST SSDF and LINDDUN, reviews at every retro and before a change that adds network access, a secret or a dependency, runs read-only exercises and throwaway-database probes, holds a change's G2 on a blocker (the phase guard refuses the archive), sits at opus / medium, and brings a secret scanner into the gates (`/stack` picks it; tracked files at every gate, the whole history once at the first review). accept-one-digit-date-parts starts.
-- 2026-12-11, accept-one-digit-date-parts done (8c48984), the run's first change; wave 23 done. classify-wrapped-calls starts. It added B-210, B-211 and B-212, which wait unplaced (3 items: a grooming falls due after the run).
-- 2026-12-11, classify-wrapped-calls done (e38c195) in the light lane, the run's second change; wave 24 done. B-212 placed in apply-retro-12-proposals (its trigger names it; it edits the same lifecycle lines as B-205), whose estimate rises from $14-30 and 45-90 min to $16-35 and 55-110 min. apply-retro-12-proposals starts. B-210 and B-211 wait unplaced.
-- 2026-12-11, apply-retro-12-proposals done (3824dc2), the run's third change; wave 25 done. add-security-architect starts, the run's last.
+- 2026-12-13, add-security-architect done (297df97), the last change of the run chosen on 2026-12-11 (all four done); wave 26 is done and moves to Done; the run ends. It added B-213, which waits unplaced with B-210 and B-211 (3 items). The plan has no planned change left, so a grooming is due; the user asked to place B-166 (Google Calendar integration) at it.
 
 ## Done
 
@@ -199,3 +171,4 @@ Older entries are in the git history of this file.
 | accept-one-digit-date-parts | 2026-12-11 | 8c48984 | B-208 |
 | classify-wrapped-calls | 2026-12-11 | e38c195 | B-209 |
 | apply-retro-12-proposals | 2026-12-11 | 3824dc2 | B-200, B-201, B-202, B-203, B-204, B-205, B-212 |
+| add-security-architect | 2026-12-13 | 297df97 | B-172 |
