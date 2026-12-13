@@ -185,6 +185,14 @@ items: which change each one goes to, in what order, and which are parked.
 - why: Hungary writes numeric dates as `yyyy. mm. dd.`, with a dot and a space after each part, so the two forms accept-dotted-year-dates refuses are exactly the Hungarian way; they read one way only, like `2027.01.31`; such a user is refused with the general list, which now shows `YYYY.MM.DD HH:MM` but does not say the trailing dot or the spaces were the problem; the Korean form `2027. 1. 31.` (CLDR's short pattern) needs this item and B-208 together, so a grooming weighs them as one (expert, demo mode, accept-dotted-year-dates, F-01)
 - added: 2026-12-11
 
+### B-217 No title advice after a due value given as one quoted argument
+- kind: feature
+- trigger: parked at PROPOSE of refine-due-time-refusal (2026-12-13, interview answer 3a): a user or a QA pass meets the title advice after a quoted due value that the title-word rule does not catch, such as `--due "fri 5pm dentist"`
+- estimate: small, $3-7, 15-30 min; the task-capture requirement "Title advice only after a title word" gains the case of a due expression given as one quoted argument (one `--due` word that holds a space), `add` checks it beside the title-word test, with its scenario, Gherkin and unit test
+- origin: subject-matter-expert, consult mode, refine-due-time-refusal (2026-12-13), F-02
+- why: a refused due text that came as one quoted argument cannot hold a misplaced title, since the user quoted it all as the due time, so the advice to put the title first points the wrong way whatever its words; the title-word rule (refine-due-time-refusal) still gives it for `--due "fri 5pm dentist"`; tq can see the quoting in the words `add` receives
+- added: 2026-12-13
+
 ## Done
 
 ### B-172 Add a security architect who enforces a secure development lifecycle
