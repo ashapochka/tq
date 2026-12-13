@@ -1,15 +1,15 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-13, at the CLOSE of add-security-architect (the run of four's last change).
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-13, at the grooming after the run of four.
 
 ## At a glance
 
-- **In progress:** none; the run chosen on 2026-12-11 is done.
-- **Next:** none: no planned change is left, so a grooming is due (3 items wait unplaced); the user asked to place B-166 there.
-- **To do:** no planned change.
+- **In progress:** none.
+- **Next:** refine-due-time-refusal (wave 27).
+- **To do:** 6 changes in 5 waves, $72-159 and 245-490 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 14 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-166, B-175, B-184, B-185, B-191, B-197, B-207), each until its own condition (see Parked). **Not yet placed:** B-210, B-211, B-213, B-214.
+- **Parked:** 13 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-175, B-184, B-185, B-191, B-197, B-207), each until its own condition (see Parked). **Not yet placed:** none.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it). On
@@ -37,6 +37,39 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - The plan stays readable at a glance (L-48): the summary above, and only the latest
   changes to the plan below.
 
+## Wave 27: the due-time refusal
+
+Product first (L-46); it narrows the leading-zero wording and the title hint after a refused due time.
+
+| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|---|
+| 80 | refine-due-time-refusal | B-211, B-210 | next | small | other | 6-14 | 25-50 | `9:5` stays refused, and the forms text says leading zeros are optional in the month, the day and the hour only; the title hint is left out when the rest of a refused due text reads as a broken date or time |
+
+## Wave 28: the Google Calendar investigation
+
+| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|---|
+| 81 | investigate-google-calendar | B-166 | planned | medium | other | 12-25 | 40-80 | An ADR on a Google Calendar integration (first network access and first secret) and the user's choices on its direction, date-only tasks and the OAuth client |
+
+## Wave 29: the Google Calendar feature
+
+| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|---|
+| 82 | connect-google-calendar | B-215 | planned | large | other | 40-90 | 120-240 | The first feature slice of the integration chosen in wave 28; re-estimated at the end of wave 28 |
+
+## Wave 30: spec coverage
+
+| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|---|
+| 83 | tighten-spec-coverage | B-216 | planned | medium | other | 10-20 | 40-80 | The seven findings of the whole-spec review of 2026-12-13: scenarios for the SHALL clauses no scenario tests, one rule reference fixed, one requirement moved, one phrase reworded |
+
+## Wave 31: plan test and review records (light lane)
+
+| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|---|
+| 84 | allow-plan-with-no-next | B-214 | planned | small | team | 2-5 | 10-20 | The plan test accepts the plan a CLOSE writes when the last planned wave ends |
+| 85 | keep-home-paths-out-of-reviews | B-213 | planned | small | team | 2-5 | 10-20 | No home-folder path in the committed review records, and a records test that refuses one |
+
 ## Parked
 
 | Item | What it is | Comes back when |
@@ -48,7 +81,6 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 | B-142 | Run the gates on GitHub Actions | the user asks, or the first outside pull request arrives |
 | B-157 | Decide which checks travel with the core | an adopting project's first gate run, or a second project adopts the core |
 | B-158 | Prune target files an earlier copy left | a re-copy leaves a removed core file behind in a target project |
-| B-166 | Integrate tq with the user's Google Calendar (expert, stack evaluator, architect and UX reviewer) | the user asks to prioritize it |
 | B-175 | QA scenarios for the other exact-time rules `@clock` can now pin | the next QA pass on a change that touches due times, rescheduling or the list's overdue marking (written there for about $1-3) |
 | B-184 | Write the unknown-ID refusals as two Scenario Outlines (a spec change; P-6) | a change touches ID parsing or adds a command that takes IDs (medium, $6-12, 20-40 min) |
 | B-185 | An ids fitness test for the parametrized tests (P-8) | a failing test id in a gate log cannot be traced to its row without reading the table (small, $3-6, 15-30 min) |
@@ -58,16 +90,13 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## Not yet placed
 
-- B-210 Accept a one-digit minute, `9:5` as 09:05 (small, $4-9, 15-30 min)
-- B-211 The title hint after a refused due text that was one quoted word (small, $3-7, 15-30 min)
-- B-213 Home-folder paths in the committed review records (small, $2-5, 10-20 min)
-- B-214 The plan test refuses the plan a CLOSE writes when the last planned wave ends (small, $2-5, 10-20 min)
+None.
 
 ## Changes to this plan
 
 Older entries are in the git history of this file.
 
-- 2026-12-13, add-security-architect done (297df97), the last change of the run chosen on 2026-12-11 (all four done); wave 26 is done and moves to Done; the run ends. It added B-213, which waits unplaced with B-210 and B-211 (3 items). The plan has no planned change left, so a grooming is due; the user asked to place B-166 (Google Calendar integration) at it.
+- 2026-12-13, grooming after the run of four: B-166 unparked at the user's request and split into an investigation (wave 28) and a first feature slice (B-215, wave 29) on the expert's advice (answer 1a); B-210 now keeps refusing `9:5` and narrows the forms text (answer 2a); B-211 by the rule "the rest reads as a broken date or time" (answer 3a); the whole-spec review's seven findings accepted as one change, B-216 (answer 4a). B-214 and B-213 go to light-lane wave 31.
 
 ## Done
 

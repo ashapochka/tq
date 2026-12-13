@@ -25,6 +25,62 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
+### B-211 The title hint after a refused due text that was one quoted word
+- kind: code
+- trigger: the change refine-due-time-refusal (wave 27 of the grooming plan of 2026-12-13), or the next change to the due-text hints in `cli` or to `longest_valid_prefix`, or a QA pass or a user meets the hint on a quoted due value, whichever comes first
+- estimate: small, $3-7, 15-30 min; the hint "Only '<prefix>' reads as a due time. If the rest is your title, put the title first, or write -- after the due time." is left out when the rest of the refused due text reads as a broken date or time (digits, `:` or `.`), e.g. `"2027-03-05 9:5"` or `"2027-03-05 9.05"`, and kept for `--due "tomorrow 9am call dentist"`; only `add` gives the hint; with its scenario, Gherkin and unit test
+- origin: subject-matter-expert, demo mode, accept-one-digit-date-parts (2026-12-11), seen in passing
+- why: `tq add demo --due "2027-03-05 9:5"` is refused and then told that the rest may be a title, though the user quoted the whole value as the due time; the hint points the wrong way; older than accept-one-digit-date-parts; the user chose the rule "the rest reads as a broken date or time" at the grooming of 2026-12-13 (answer 3a)
+- added: 2026-12-11
+
+### B-210 Say which parts of a due time may drop a leading zero, and keep refusing `9:5`
+- kind: feature
+- trigger: the change refine-due-time-refusal (wave 27 of the grooming plan of 2026-12-13)
+- estimate: small, $3-7, 15-30 min; the due-expressions scenario "The accepted forms say leading zeros are optional" and the error's forms text say leading zeros are optional in the month, the day and the hour only, matching the README's "A minute always takes two digits"; its Gherkin, unit test and QA scenario
+- origin: subject-matter-expert, demo mode, accept-one-digit-date-parts (2026-12-11), F-02
+- why: the forms list now says "leading zeros optional" right after `HH:MM`, and Taskwarrior's `n` date-format letter takes a minute of one or two digits, so a user may type `9:5`; no standard needs it (ISO 8601 and RFC 3339 use two digits) and `9:5` could be misread as 9:50, so tq refuses it today; the user chose at the grooming of 2026-12-13 (answer 2a) to keep refusing a one-digit minute (ISO 8601 and RFC 3339 use two digits; `9:5` may be meant as 9:50) and to narrow the wording instead
+- added: 2026-12-11
+
+### B-166 Investigate a Google Calendar integration and decide its direction
+- kind: feature
+- trigger: the change investigate-google-calendar (wave 28 of the grooming plan of 2026-12-13); the parked condition is fulfilled: the user asked to prioritize it at the grooming of 2026-12-13
+- estimate: medium, $12-25, 40-80 min; an investigation with no specs: the `subject-matter-expert`, the `stack-evaluator` (Google Calendar API, OAuth 2.0 with a loopback redirect and PKCE on the standard library, token storage, WSL's loopback), the `solution-architect` for the ADR (first network access and first secret against ADR-01) and the `security-architect`'s focused review at PROPOSE (network access, a secret, maybe a dependency); it ends with the ADR and the user's choices: the direction (a: push tasks to a tq-owned Google calendar, one way; b: show calendar events in tq, e.g. from the private iCal address with no OAuth; c: two-way sync), whether date-only tasks (shown at 09:00) are pushed, and whether the user accepts creating their own Google Cloud OAuth client (a client left in Testing loses its refresh token after 7 days)
+- origin: the user, 2026-12-08, during the unattended run of wave 12 (L-70)
+- why: the user's words: "investigate and implement integration of tq with my google calendar, use SME, stack researcher, solution architect, UX reviewer to approach this piece of work"; it would be the product's first network access and first secret, so it needs a decision record (ADR-01 keeps the runtime to the standard library); split at the grooming of 2026-12-13 on the subject-matter-expert's advice (answer 1a); the feature is B-215
+- added: 2026-12-08
+
+### B-215 Connect tq to Google Calendar: the first feature slice
+- kind: feature
+- trigger: the change connect-google-calendar (wave 29 of the grooming plan of 2026-12-13), after investigate-google-calendar's ADR
+- estimate: large, $40-90, 120-240 min; re-estimated at the end of investigate-google-calendar; scope if the user picks direction a: one-way push of open tasks with a due time into a tq-owned calendar under the narrow `calendar.app.created` scope; connect and disconnect commands; a rerun that does not duplicate events; done, remove, edit, purge and dup carried to the event; not two-way sync, recurrence, reminders on events or a calendar choice; the user docs cover the Google Cloud client setup
+- origin: subject-matter-expert, grooming consult (2026-12-13)
+- why: B-166's feature part, split off so the investigation's decisions come first
+- added: 2026-12-13
+
+### B-216 Tighten the specs' coverage: the whole-spec review of 2026-12-13
+- kind: spec
+- trigger: the change tighten-spec-coverage (wave 30 of the grooming plan of 2026-12-13)
+- estimate: medium, $10-20, 40-80 min; F-01 scenarios for `+30m`, `+2d`, `in 1 day`, `in 30 minutes`, `in 2 weeks`; F-02 a full month name (`December 15 10:00`); F-03 purge's limit and usage errors before the terminal refusal; F-04 `watch --toast --once`; F-05 task-storage's wait rule extended to a command that creates or upgrades the database (or the task-list and task-purge references reworded); F-06 the installed-file failure requirement moved from program-help to failure-reporting, scenario names kept; F-07 due-expressions' "keep it in a form" reworded as an observable outcome; each new scenario with its Gherkin
+- origin: spec review 2026-12-13 (docs/reviews/spec-review/2026-12-13-all.md), F-01 to F-07
+- why: the review found SHALL clauses no scenario tests, a reference to a rule that does not exist, one misplaced requirement and one storage-flavoured phrase; the user accepted all seven as one change (answer 4a)
+- added: 2026-12-13
+
+### B-214 The plan test refuses the plan a CLOSE writes when the last planned wave ends
+- kind: tooling
+- trigger: the change allow-plan-with-no-next (wave 31 of the grooming plan of 2026-12-13), or the next CLOSE that ends the plan's last planned wave, whichever comes first
+- estimate: small, $2-5, 10-20 min; `tests/records/unit/test_plan.py` accepts a plan with no `next` or in-progress change when it has no planned row left and its status lines say a grooming is due, with a breaking sample for a plan that has planned rows but no `next`
+- origin: the Lead, CLOSE of add-security-architect (2026-12-13)
+- why: CLOSE step 5 must mark the last row done and can mark nothing `next` when no planned row is left; `test_the_real_plan_holds_every_open_item_once_and_one_next_change` then fails until the grooming that is due anyway rewrites the plan, so the CLOSE commit leaves the records gate failing for that stretch
+- added: 2026-12-13
+
+### B-213 Home-folder paths in the committed review records
+- kind: tooling
+- trigger: the change keep-home-paths-out-of-reviews (wave 31 of the grooming plan of 2026-12-13), or the next full security review (the retro's step 7), whichever comes first
+- estimate: small, $2-5, 10-20 min; replace each home-folder path in `docs/reviews/` (about 12 in the spec-review records) with a path relative to the repository, and add a records test that refuses one
+- origin: security-architect, focused review of add-security-architect (2026-12-11), F-07
+- why: the repository is public, and a home-folder path names the user's account; new security records are written without one (the skill and the Lead's record step), but older spec-review records still hold them
+- added: 2026-12-11
+
 ### B-115 Answer the team from the phone: replies to a notice reach the Lead
 - kind: tooling
 - trigger: parked at the grooming plan of 2026-12-03: the user's request
@@ -81,14 +137,6 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the copy command never deletes a target file it does not write (ADR-41 rule 4), so a core file removed from the source stays in a project that copied it earlier
 - added: 2026-12-07
 
-### B-166 Integrate tq with the user's Google Calendar
-- kind: feature
-- trigger: the user asks to prioritize it; parked at the user's request on 2026-12-08 ("do not prioritize yet", L-49)
-- estimate: large, $26-60, 75-150 min; an investigation first (the `subject-matter-expert` on how task trackers sync with calendars, the `stack-evaluator` on the Google Calendar API, its sign-in (OAuth) and a standard-library client against ADR-01, the `solution-architect` for the decision record: network access, where the credentials live, one-way or two-way sync), then the feature with its specs and the `ux-reviewer` on its commands and messages; corrected by x0.66 and x0.50 (the estimates record's `Correction` line) from about $40-90 and 150-300 min, widened by half for little to count; the investigation may split it into two changes
-- origin: the user, 2026-12-08, during the unattended run of wave 12 (L-70)
-- why: the user's words: "investigate and implement integration of tq with my google calendar, use SME, stack researcher, solution architect, UX reviewer to approach this piece of work"; it would be the product's first network access and first secret, so it needs a decision record (ADR-01 keeps the runtime to the standard library)
-- added: 2026-12-08
-
 ### B-175 QA scenarios for the other exact-time rules `@clock` can now pin
 - kind: tooling
 - trigger: parked at the grooming of 2026-12-09: the next QA pass on a change that touches due times, rescheduling or the list's overdue marking
@@ -136,38 +184,6 @@ items: which change each one goes to, in what order, and which are parked.
 - origin: subject-matter-expert, spec mode, accept-dotted-year-dates (2026-12-11), F-01
 - why: Hungary writes numeric dates as `yyyy. mm. dd.`, with a dot and a space after each part, so the two forms accept-dotted-year-dates refuses are exactly the Hungarian way; they read one way only, like `2027.01.31`; such a user is refused with the general list, which now shows `YYYY.MM.DD HH:MM` but does not say the trailing dot or the spaces were the problem; the Korean form `2027. 1. 31.` (CLDR's short pattern) needs this item and B-208 together, so a grooming weighs them as one (expert, demo mode, accept-dotted-year-dates, F-01)
 - added: 2026-12-11
-
-### B-210 Accept a one-digit minute, `9:5` as 09:05
-- kind: feature
-- trigger: a user or a QA pass types a one-digit minute and is refused, or the user keeps the broad "leading zeros optional" wording at G2 of accept-one-digit-date-parts and wants the behavior to match it, whichever comes first
-- estimate: small, $4-9, 15-30 min; the due-expressions requirement "Additional numeric date and separator forms" gains a one-digit minute, the scenario "Time with a one-digit minute is in no accepted form" turns into an accepted one, the clock pattern of the time reader, with their Gherkin, unit tests, QA scenario and the README's minute bullet; same shape as accept-one-digit-date-parts
-- origin: subject-matter-expert, demo mode, accept-one-digit-date-parts (2026-12-11), F-02
-- why: the forms list now says "leading zeros optional" right after `HH:MM`, and Taskwarrior's `n` date-format letter takes a minute of one or two digits, so a user may type `9:5`; no standard needs it (ISO 8601 and RFC 3339 use two digits) and `9:5` could be misread as 9:50, so tq refuses it today
-- added: 2026-12-11
-
-### B-211 The title hint after a refused due text that was one quoted word
-- kind: code
-- trigger: the next change to the due-text hints in `cli` or to `longest_valid_prefix`, or a QA pass or a user meets the hint on a quoted due value, whichever comes first
-- estimate: small, $3-7, 15-30 min; the hint "Only '<prefix>' reads as a due time. If the rest is your title, put the title first, or write -- after the due time." left out when the user quoted the whole due value as one argument, with its scenario, Gherkin and unit test
-- origin: subject-matter-expert, demo mode, accept-one-digit-date-parts (2026-12-11), seen in passing
-- why: `tq add demo --due "2027-03-05 9:5"` is refused and then told that the rest may be a title, though the user quoted the whole value as the due time; the hint points the wrong way; older than accept-one-digit-date-parts
-- added: 2026-12-11
-
-### B-213 Home-folder paths in the committed review records
-- kind: tooling
-- trigger: the next grooming, or the next full security review (the retro's step 7), whichever comes first
-- estimate: small, $2-5, 10-20 min; replace each home-folder path in `docs/reviews/` (about 12 in the spec-review records) with a path relative to the repository, and add a records test that refuses one
-- origin: security-architect, focused review of add-security-architect (2026-12-11), F-07
-- why: the repository is public, and a home-folder path names the user's account; new security records are written without one (the skill and the Lead's record step), but older spec-review records still hold them
-- added: 2026-12-11
-
-### B-214 The plan test refuses the plan a CLOSE writes when the last planned wave ends
-- kind: tooling
-- trigger: the next grooming, or the next CLOSE that ends the plan's last planned wave, whichever comes first
-- estimate: small, $2-5, 10-20 min; `tests/records/unit/test_plan.py` accepts a plan with no `next` or in-progress change when it has no planned row left and its status lines say a grooming is due, with a breaking sample for a plan that has planned rows but no `next`
-- origin: the Lead, CLOSE of add-security-architect (2026-12-13)
-- why: CLOSE step 5 must mark the last row done and can mark nothing `next` when no planned row is left; `test_the_real_plan_holds_every_open_item_once_and_one_next_change` then fails until the grooming that is due anyway rewrites the plan, so the CLOSE commit leaves the records gate failing for that stretch
-- added: 2026-12-13
 
 ## Done
 
