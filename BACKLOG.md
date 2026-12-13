@@ -25,22 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-211 The title hint after a refused due text that was one quoted word
-- kind: code
-- trigger: the change refine-due-time-refusal (wave 27 of the grooming plan of 2026-12-13), or the next change to the due-text hints in `cli` or to `longest_valid_prefix`, or a QA pass or a user meets the hint on a quoted due value, whichever comes first
-- estimate: small, $3-7, 15-30 min; the hint "Only '<prefix>' reads as a due time. If the rest is your title, put the title first, or write -- after the due time." is left out when the rest of the refused due text reads as a broken date or time (digits, `:` or `.`), e.g. `"2027-03-05 9:5"` or `"2027-03-05 9.05"`, and kept for `--due "tomorrow 9am call dentist"`; only `add` gives the hint; with its scenario, Gherkin and unit test
-- origin: subject-matter-expert, demo mode, accept-one-digit-date-parts (2026-12-11), seen in passing
-- why: `tq add demo --due "2027-03-05 9:5"` is refused and then told that the rest may be a title, though the user quoted the whole value as the due time; the hint points the wrong way; older than accept-one-digit-date-parts; the user chose the rule "the rest reads as a broken date or time" at the grooming of 2026-12-13 (answer 3a)
-- added: 2026-12-11
-
-### B-210 Say which parts of a due time may drop a leading zero, and keep refusing `9:5`
-- kind: feature
-- trigger: the change refine-due-time-refusal (wave 27 of the grooming plan of 2026-12-13)
-- estimate: small, $3-7, 15-30 min; the due-expressions scenario "The accepted forms say leading zeros are optional" and the error's forms text say leading zeros are optional in the month, the day and the hour only, matching the README's "A minute always takes two digits"; its Gherkin, unit test and QA scenario
-- origin: subject-matter-expert, demo mode, accept-one-digit-date-parts (2026-12-11), F-02
-- why: the forms list now says "leading zeros optional" right after `HH:MM`, and Taskwarrior's `n` date-format letter takes a minute of one or two digits, so a user may type `9:5`; no standard needs it (ISO 8601 and RFC 3339 use two digits) and `9:5` could be misread as 9:50, so tq refuses it today; the user chose at the grooming of 2026-12-13 (answer 2a) to keep refusing a one-digit minute (ISO 8601 and RFC 3339 use two digits; `9:5` may be meant as 9:50) and to narrow the wording instead
-- added: 2026-12-11
-
 ### B-166 Investigate a Google Calendar integration and decide its direction
 - kind: feature
 - trigger: the change investigate-google-calendar (wave 28 of the grooming plan of 2026-12-13); the parked condition is fulfilled: the user asked to prioritize it at the grooming of 2026-12-13
@@ -210,6 +194,28 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-13
 
 ## Done
+
+### B-211 The title hint after a refused due text that was one quoted word
+- kind: code
+- trigger: the change refine-due-time-refusal (wave 27 of the grooming plan of 2026-12-13), or the next change to the due-text hints in `cli` or to `longest_valid_prefix`, or a QA pass or a user meets the hint on a quoted due value, whichever comes first
+- estimate: small, $3-7, 15-30 min; the hint "Only '<prefix>' reads as a due time. If the rest is your title, put the title first, or write -- after the due time." is left out when the rest of the refused due text reads as a broken date or time (digits, `:` or `.`), e.g. `"2027-03-05 9:5"` or `"2027-03-05 9.05"`, and kept for `--due "tomorrow 9am call dentist"`; only `add` gives the hint; with its scenario, Gherkin and unit test
+- origin: subject-matter-expert, demo mode, accept-one-digit-date-parts (2026-12-11), seen in passing
+- why: `tq add demo --due "2027-03-05 9:5"` is refused and then told that the rest may be a title, though the user quoted the whole value as the due time; the hint points the wrong way; older than accept-one-digit-date-parts; the user chose the rule "the rest reads as a broken date or time" at the grooming of 2026-12-13 (answer 3a)
+- added: 2026-12-11
+- closed: change refine-due-time-refusal
+- commits: c8c0ca8e796bae01838406cadc671345f71ec0e9
+- date: 2026-12-13
+
+### B-210 Say which parts of a due time may drop a leading zero, and keep refusing `9:5`
+- kind: feature
+- trigger: the change refine-due-time-refusal (wave 27 of the grooming plan of 2026-12-13)
+- estimate: small, $3-7, 15-30 min; the due-expressions scenario "The accepted forms say leading zeros are optional" and the error's forms text say leading zeros are optional in the month, the day and the hour only, matching the README's "A minute always takes two digits"; its Gherkin, unit test and QA scenario
+- origin: subject-matter-expert, demo mode, accept-one-digit-date-parts (2026-12-11), F-02
+- why: the forms list now says "leading zeros optional" right after `HH:MM`, and Taskwarrior's `n` date-format letter takes a minute of one or two digits, so a user may type `9:5`; no standard needs it (ISO 8601 and RFC 3339 use two digits) and `9:5` could be misread as 9:50, so tq refuses it today; the user chose at the grooming of 2026-12-13 (answer 2a) to keep refusing a one-digit minute (ISO 8601 and RFC 3339 use two digits; `9:5` may be meant as 9:50) and to narrow the wording instead
+- added: 2026-12-11
+- closed: change refine-due-time-refusal
+- commits: c8c0ca8e796bae01838406cadc671345f71ec0e9
+- date: 2026-12-13
 
 ### B-172 Add a security architect who enforces a secure development lifecycle
 - kind: tooling

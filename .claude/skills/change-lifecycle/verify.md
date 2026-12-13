@@ -33,7 +33,12 @@ Run these, in parallel where they do not depend on each other:
 - **Demo.** For a product change (section 1, step 2): once the `verify` task passes,
   record the demo that G2's Demo section shows, on a throwaway data directory (profile:
   Running safely), as a transcript in the session scratchpad: each command with its output
-  and exit status, and the date and time it ran. Start the `subject-matter-expert` in mode
+  and exit status, and the date and time it ran. Put the data directory's absolute path
+  inline in front of every product command, never in an `export` an earlier command must
+  reach (a failed `&&` link skips it, and the commands after a `;` run on the real data);
+  when the path comes from a variable, set it in the same Bash call and stop before the
+  first product command when it is empty or not an absolute path, since a variable set in
+  an earlier call may be gone (L-76). Start the `subject-matter-expert` in mode
   `demo` with the transcript's path. Its findings are triaged with the others; a new
   feature it proposes is classed backlog. When a later fix changes what the transcript
   shows, record it again before G2; the expert reruns only when its own finding changed

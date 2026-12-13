@@ -460,7 +460,7 @@ When the `TZ` environment variable names neither a time zone the system knows no
 - **AND** nothing is written to standard error
 
 ### Requirement: A due expression in no accepted form is refused with the forms listed
-The system SHALL reject a due expression that matches none of the accepted forms, with an error that lists the accepted forms, the year-first date with dots and the note that leading zeros are optional among them, and exit status 1, and SHALL NOT change the task database. A year-first date with a trailing dot, with spaces after its dots, with mixed separators or with a month or day of three or more digits is in no accepted form: a space after its dot is no whitespace to ignore.
+The system SHALL reject a due expression that matches none of the accepted forms, with an error that lists the accepted forms, among them the year-first date with dots and that only the month, day and hour may drop a leading zero, and exit status 1, and SHALL NOT change the task database. A year-first date with a trailing dot, with spaces after its dots, with mixed separators or with a month or day of three or more digits is in no accepted form: a space after its dot is no whitespace to ignore.
 
 #### Scenario: Free-text due time
 - **WHEN** the user runs `tq add write report --due blah blah`
@@ -505,5 +505,5 @@ The system SHALL reject a due expression that matches none of the accepted forms
 
 #### Scenario: The accepted forms say leading zeros are optional
 - **WHEN** the user runs `tq add review --due blah`
-- **THEN** the command prints an error that contains `YYYY-MM-DD HH:MM or YYYY.MM.DD HH:MM, leading zeros optional (for example 2026-11-25 09:00 or 2027.1.31 9:00)`
+- **THEN** the command prints an error that contains `YYYY-MM-DD HH:MM or YYYY.MM.DD HH:MM, leading zeros optional in the month, day and hour, not in the minute (for example 2026-11-25 09:00 or 2027.1.31 9:00)`
 - **AND** exits with status 1

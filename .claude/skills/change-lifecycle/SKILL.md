@@ -155,7 +155,10 @@ name the unpushed commits in the closing notice and leave the push to the user.
   next change in a new session), send a notice with the notifier (profile: Scripts): a
   title `<what>: <change-name>`, such as `G2: <change-name>` (outside a change,
   `<what>: adhoc`, such as `Grooming: adhoc`), and a brief of at most 5 lines, what you
-  need and your recommendation. Sending also stops the watchdog. When a request of the
+  need and your recommendation. Sending also stops the watchdog: when agents or a long run
+  still work after a notice (an escalation mid-run), start it again with a call made after
+  the send call returns, never beside it in one batch, since the send stops whatever
+  watchdog runs when it finishes (L-76). When a request of the
   user's starts work that runs without them (a go-ahead: G1's "apply", G2's "accept", a
   grooming's "approve", an answer to an escalation; the answer to the start choice, or a
   start that names the change; a fix to

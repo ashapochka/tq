@@ -65,7 +65,7 @@ The system SHALL assign each task an integer ID that is greater than every ID pr
 - **THEN** the first is assigned an ID and the second is assigned a strictly larger ID
 
 ### Requirement: Due expression spanning several words
-The system SHALL read all words after `--due`, up to the next option or a `--` separator, as one due expression, so that a due expression needs no quotes. `--due` with no due words SHALL be a usage error, exit status 2. A due expression in no accepted form whose leading words read as a due time SHALL get due-expressions' error, ending with a sentence naming the longest such run of words and saying to put the title first or write `--` after it, with or without title words before `--due`.
+The system SHALL read all words after `--due`, up to the next option or a `--` separator, as one due expression, so that a due expression needs no quotes. `--due` with no due words SHALL be a usage error, exit status 2. A due expression in no accepted form whose leading words read as a due time SHALL get due-expressions' error, ending with a sentence naming the longest such run of words, then any title advice (below), with or without title words before `--due`.
 
 #### Scenario: Due words after the title
 - **GIVEN** the local time is 08:00 on a Tuesday
@@ -246,3 +246,36 @@ When `add` refuses a due expression that names today without a time because the 
 - **WHEN** the user runs `tq add --due today -- -x go`
 - **THEN** the command prints `tq: Today at 09:00 has already passed. Give a time, for example: tq add --due today 17:00 -- -x go.`
 - **AND** exits with status 1
+
+### Requirement: Title advice only when a plain word is left
+`add` SHALL end the error of a due expression whose leading words read as a due time with the sentence `If the rest is your title, put the title first, or write -- after the due time.` only when the words after the longest such run hold a plain word: a word with a letter of any alphabet and no digit, other than `am`, `pm`, `a`, `p`, `z` or `utc` in any letter case, with or without dots. Otherwise the error SHALL end with the sentence naming that run.
+
+#### Scenario: A broken time after a date gets no title advice
+- **WHEN** the user runs `tq add demo --due "2027-03-05 9:5"`
+- **THEN** no task is created
+- **AND** the command prints an error listing the accepted forms that ends with `Only '2027-03-05' reads as a due time.`
+- **AND** the command exits with status 1
+
+#### Scenario: A broken time with a separate PM gets no title advice
+- **WHEN** the user runs `tq add demo --due 2027-03-05 9:5 PM`
+- **THEN** no task is created
+- **AND** the command prints an error listing the accepted forms that ends with `Only '2027-03-05' reads as a due time.`
+- **AND** the command exits with status 1
+
+#### Scenario: A broken time with a dotted p.m. gets no title advice
+- **WHEN** the user runs `tq add demo --due 2027-03-05 9:5 p.m.`
+- **THEN** no task is created
+- **AND** the command prints an error listing the accepted forms that ends with `Only '2027-03-05' reads as a due time.`
+- **AND** the command exits with status 1
+
+#### Scenario: A broken time after at gets no title advice
+- **WHEN** the user runs `tq add demo --due tomorrow at 9:5`
+- **THEN** no task is created
+- **AND** the command prints an error listing the accepted forms that ends with `Only 'tomorrow at' reads as a due time.`
+- **AND** the command exits with status 1
+
+#### Scenario: A title word after a number keeps the title advice
+- **WHEN** the user runs `tq add --due tomorrow 3 copies`
+- **THEN** no task is created
+- **AND** the command prints an error listing the accepted forms that ends with `Only 'tomorrow' reads as a due time. If the rest is your title, put the title first, or write -- after the due time.`
+- **AND** the command exits with status 1

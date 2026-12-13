@@ -1,13 +1,13 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-13, at the grooming after the run of four.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-13, at the CLOSE of refine-due-time-refusal.
 
 ## At a glance
 
-- **In progress:** refine-due-time-refusal (wave 27).
-- **Next:** investigate-google-calendar (wave 28), after it.
-- **To do:** 6 changes in 5 waves, $72-159 and 245-490 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** none.
+- **Next:** investigate-google-calendar (wave 28).
+- **To do:** 5 changes in 4 waves, $66-145 and 220-440 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 16 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-175, B-184, B-185, B-191, B-197, B-207, B-217, B-218, B-219), each until its own condition (see Parked). **Not yet placed:** none.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
@@ -37,19 +37,11 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - The plan stays readable at a glance (L-48): the summary above, and only the latest
   changes to the plan below.
 
-## Wave 27: the due-time refusal
-
-Product first (L-46); it narrows the leading-zero wording and the title hint after a refused due time.
-
-| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
-|---|---|---|---|---|---|---|---|---|
-| 80 | refine-due-time-refusal | B-211, B-210 | in progress (2026-12-13) | small | other | 6-14 | 25-50 | `9:5` stays refused, and the forms text says leading zeros are optional in the month, the day and the hour only; the title hint is left out when the rest of a refused due text reads as a broken date or time |
-
 ## Wave 28: the Google Calendar investigation
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 81 | investigate-google-calendar | B-166 | planned | medium | other | 12-25 | 40-80 | An ADR on a Google Calendar integration (first network access and first secret) and the user's choices on its direction, date-only tasks and the OAuth client |
+| 81 | investigate-google-calendar | B-166 | next | medium | other | 12-25 | 40-80 | An ADR on a Google Calendar integration (first network access and first secret) and the user's choices on its direction, date-only tasks and the OAuth client |
 
 ## Wave 29: the Google Calendar feature
 
@@ -99,6 +91,7 @@ None.
 
 Older entries are in the git history of this file.
 
+- 2026-12-13, CLOSE of refine-due-time-refusal: done (c8c0ca8), $15.19 against $6-14 (a second build and QA round after the user's answers at VERIFY), 34 min against 25-50; wave 27 moved to Done; investigate-google-calendar next.
 - 2026-12-13, grooming after the run of four: B-166 unparked at the user's request and split into an investigation (wave 28) and a first feature slice (B-215, wave 29) on the expert's advice (answer 1a); B-210 now keeps refusing `9:5` and narrows the forms text (answer 2a); B-211 by the rule "the rest reads as a broken date or time" (answer 3a); the whole-spec review's seven findings accepted as one change, B-216 (answer 4a). B-214 and B-213 go to light-lane wave 31.
 - 2026-12-13, PROPOSE of refine-due-time-refusal: B-217 parked (interview answer 3a), the expert's idea of no title advice after a quoted due value; B-218 parked from the expert's spec check (F-03), a refusal that names the word that did not read; B-219 parked at VERIFY from the expert's demo check (F-01), title advice for digit-bearing titles.
 
@@ -205,3 +198,4 @@ Older entries are in the git history of this file.
 | classify-wrapped-calls | 2026-12-11 | e38c195 | B-209 |
 | apply-retro-12-proposals | 2026-12-11 | 3824dc2 | B-200, B-201, B-202, B-203, B-204, B-205, B-212 |
 | add-security-architect | 2026-12-13 | 297df97 | B-172 |
+| refine-due-time-refusal | 2026-12-13 | c8c0ca8 | B-211, B-210 |
