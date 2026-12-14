@@ -20,8 +20,17 @@ checks the files match).
   `environ`, `environb` or `getenv`. The one allowance is `cli/exits.py`'s `os.open`,
   `os.devnull`, `os.dup2`, `os.close` and `os.O_WRONLY` (ADR-22 rule 4); the argument-less
   `.astimezone()` may appear only in `domain` and `render` (rule 3). Only
-  `storage/desktop.py` imports `subprocess`, in any layer (ADR-14 rule 8). Fitness tests in
-  `tests/shared/unit/test_architecture_rules.py` check all three.
+  `storage/desktop.py` imports `subprocess`, in any layer (ADR-14 rule 8). Only
+  `storage/google_http.py` imports `http.client` or `ssl`, and no module imports
+  `urllib.request` (ADR-49 rule 12). Only `storage/calendar_redirect.py` imports `socket`,
+  `select` or `selectors`, and no module of `src/tq` imports `http.server` or `socketserver`
+  (ADR-49 rule 2). Only `cli/calendar.py` imports `termios`, inside `flush_terminal`, to
+  drop a late paste (ADR-49 rule 3e). Random bytes for the sign-in come from `storage/calendar_random.py`
+  (`secrets`), beside `trace_file` (ADR-48). Fitness tests in
+  `tests/shared/unit/test_architecture_rules.py` check these, except two that review
+  checks: the sign-in's random bytes come from `calendar_random` (the test checks only that
+  `secrets` stays in storage), and the `termios` import sits inside `flush_terminal` (the
+  tests check which module imports it and that `tq list` and `tq watch --once` load none).
 - The values `src/tq/config.toml` holds are those ADR-22 rule 5 lists. They are loaded
   once per start by `cli.run` through `service.settings.load_settings()` into a frozen
   `Settings` (`domain/settings.py`) and passed down as arguments: a function or class that
@@ -39,6 +48,15 @@ checks the files match).
   It never imports `sqlite3` or `tq.storage`.
 - If a change needs a forbidden import, stop and raise it. Do not add it.
   `tests/shared/unit/test_architecture.py` enforces these rules.
+- The program's name comes from `Settings.command`: no string in `src/tq` names the program,
+  so a text that says `tq` (the calendar's name, a browser page, a message) is built with a
+  `program: str` argument (ADR-22 rules 5 and 6; `test_the_source_names_no_configured_value`
+  in `tests/shared/unit/test_configuration_copies.py`).
+- In `domain`, `service` and `storage`, no text names a command or an option: an error class
+  there builds the cause and carries a hint, and the command's `cli` module adds the hint
+  sentence, built there or by a `render` function (ADR-24 rule 7;
+  `test_the_layers_below_the_command_line_name_no_command_and_no_option` in
+  `tests/shared/unit/test_architecture_rules.py`).
 - A message that repeats a value (one the user typed, or the `TZ` value) quotes it with
   `quoted()` from `domain/quoting.py`. Outside that module no code uses `!r`, `repr(` or a
   value between hand-typed single quotes in an f-string; only `program` and `_APP_ID`, a

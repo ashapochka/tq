@@ -378,6 +378,7 @@ def test_a_message_that_names_the_program_is_not_found() -> None:
 def test_every_command_of_the_program_is_a_command_name() -> None:
     assert command_names() == [
         "add",
+        "calendar",
         "done",
         "dup",
         "list",
@@ -1028,6 +1029,30 @@ def test_the_service_reaches_storage_only_through_its_boundary() -> None:
     imported = {p.name: storage_names_imported(p.read_text()) for p in modules("service")}
     assert imported == {
         "__init__.py": {},
+        "calendar_connect.py": {
+            "tq.storage.calendar_client_file": {"read_client_file"},
+            "tq.storage.calendar_credentials": {
+                "Credentials",
+                "CredentialsDamagedError",
+                "CredentialsStore",
+                "credentials_store",
+            },
+            "tq.storage.calendar_random": {"random_text"},
+            "tq.storage.calendar_redirect": {"RedirectListener"},
+            "tq.storage.google_calendar": {"GoogleCalendar"},
+            "tq.storage.google_http": {"GoogleHttp"},
+            "tq.storage.google_oauth": {"AUTHORIZATION_ENDPOINT", "GoogleSignIn"},
+        },
+        "calendar_disconnect.py": {
+            "tq.storage.calendar_credentials": {
+                "Credentials",
+                "CredentialsStore",
+                "credentials_store",
+            },
+            "tq.storage.google_http": {"GoogleHttp"},
+            "tq.storage.google_oauth": {"GoogleSignIn"},
+        },
+        "calendar_sign_in.py": {"tq.storage.calendar_redirect": {"RedirectListener"}},
         "due_text.py": {},
         "new_task.py": {},
         "opening.py": {
@@ -1905,3 +1930,269 @@ def test_no_module_of_tq_names_a_tool_that_reads_source_files() -> None:
         str(path.relative_to(SRC)): source_reading_names(path.read_text()) for path in modules()
     }
     assert {name: names for name, names in found.items() if names} == {}
+
+
+# --- the network and the listener stay in their own modules (ADR-47, ADR-49) ------------
+
+
+def dotted_imports(source: str) -> set[str]:
+    """Every module an import names, dotted, wherever the import stands (``from a import b``
+    counts ``a`` and ``a.b``)."""
+    names: set[str] = set()
+    for node in ast.walk(tree(source)):
+        if isinstance(node, ast.Import):
+            names |= {alias.name for alias in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+            names.add(node.module)
+            names |= {f"{node.module}.{alias.name}" for alias in node.names}
+    return names
+
+
+def importers_of(wanted: set[str]) -> dict[str, set[str]]:
+    """The modules of ``src/tq`` that import any of ``wanted``, with the names they import."""
+    found = {
+        str(path.relative_to(SRC)): dotted_imports(path.read_text()) & wanted for path in modules()
+    }
+    return {name: names for name, names in found.items() if names}
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "import urllib.request",
+        "from urllib import request",
+        "from urllib.request import urlopen",
+        "def f():\n    import http.client",
+        "from http import client",
+    ],
+)
+def test_an_import_of_the_network_modules_is_found(source: str) -> None:
+    assert dotted_imports(source) & {"urllib.request", "http.client"}
+
+
+@pytest.mark.parametrize("source", ["import urllib.parse", "from http import HTTPStatus"])
+def test_an_import_of_a_pure_url_module_is_not_a_network_import(source: str) -> None:
+    assert not dotted_imports(source) & {"urllib.request", "http.client"}
+
+
+def test_only_the_google_http_module_imports_http_client() -> None:
+    """Passes (guard): rules out a second module that reaches the network (ADR-49 rule 12)."""
+    found = importers_of({"http.client"})
+    assert set(found) <= {"storage/google_http.py"}
+
+
+@pytest.mark.parametrize("source", ["import ssl", "from ssl import create_default_context"])
+def test_an_import_of_ssl_is_found(source: str) -> None:
+    """Rules out a checker that cannot see the import it is meant to limit."""
+    assert dotted_imports(source) & {"ssl"}
+
+
+def test_only_the_google_http_module_imports_ssl() -> None:
+    """Rules out a second module that builds a TLS context (ADR-49 rule 12)."""
+    assert set(importers_of({"ssl"})) <= {"storage/google_http.py"}
+
+
+def test_no_module_of_tq_imports_urllib_request() -> None:
+    """Rules out ``urllib.request``, google_http included (ADR-47 rule 2)."""
+    assert importers_of({"urllib.request"}) == {}
+
+
+def test_only_the_redirect_module_imports_socket_select_or_selectors() -> None:
+    """Passes (guard): rules out a second module that listens or waits on a socket (ADR-49)."""
+    found = importers_of({"socket", "select", "selectors"})
+    assert set(found) <= {"storage/calendar_redirect.py"}
+
+
+@pytest.mark.parametrize("source", ["import termios", "from termios import tcflush"])
+def test_an_import_of_termios_is_found(source: str) -> None:
+    """Rules out a checker that cannot see the import it is meant to limit."""
+    assert dotted_imports(source) & {"termios"}
+
+
+def test_only_the_calendar_command_imports_termios() -> None:
+    """Passes (guard): rules out a second module that touches the terminal (ADR-49 rule 3e)."""
+    assert set(importers_of({"termios"})) <= {"cli/calendar.py"}
+
+
+def test_no_module_of_tq_imports_a_server_module() -> None:
+    """Passes (guard): rules out ``http.server`` or ``socketserver`` in ``src/tq`` (ADR-49)."""
+    assert importers_of({"http.server", "socketserver"}) == {}
+
+
+@pytest.mark.parametrize(
+    "text", ["_create_unverified_context", "CERT_NONE", "check_hostname = False"]
+)
+def test_no_module_of_tq_switches_certificate_checks_off(text: str) -> None:
+    """Passes (guard): rules out a TLS context that does not verify the certificate."""
+    found = [str(path.relative_to(SRC)) for path in modules() if text in path.read_text()]
+    assert found == []
+
+
+NETWORK_PROBE = """
+import io, sys
+from datetime import datetime, timezone
+from tq import cli
+from tq.storage.configuration import ConfigurationFile
+
+settings = ConfigurationFile().read()
+code = cli.main(sys.argv[1:], io.StringIO(""), datetime.now(timezone.utc), settings)
+watched = {
+    "urllib.request", "http.client", "ssl", "socket", "select", "selectors", "termios", "hashlib"
+}
+loaded = sorted(n for n in sys.modules if n in watched or n.startswith("tq.storage.google_"))
+print(code, ",".join(loaded))
+"""
+
+
+def loaded_after(tmp_path: Path, argv: list[str]) -> list[str]:
+    """Run ``cli.main(argv)`` in a fresh interpreter: the network and listener modules loaded."""
+    env = without_trace_variable()
+    env |= {
+        "XDG_DATA_HOME": str(tmp_path / "data"),
+        "XDG_STATE_HOME": str(tmp_path / "state"),
+        "TZ": "UTC",
+    }
+    result = subprocess.run(
+        [sys.executable, "-c", NETWORK_PROBE, *argv],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, f"probe crashed: {result.stderr}"
+    code, _, loaded = result.stdout.strip().splitlines()[-1].partition(" ")
+    assert code == "0"
+    return [name for name in loaded.split(",") if name]
+
+
+@pytest.mark.parametrize(
+    "argv", [pytest.param(["list"], id="list"), pytest.param(["watch", "--once"], id="watch-once")]
+)
+def test_a_command_without_the_network_loads_no_network_module(
+    tmp_path: Path, argv: list[str]
+) -> None:
+    """Rules out an import of the network modules at the top of a module every command loads."""
+    names = [
+        n
+        for n in loaded_after(tmp_path, argv)
+        if n not in {"socket", "select", "selectors", "termios", "hashlib"}
+    ]
+    assert names == []
+
+
+@pytest.mark.parametrize(
+    "argv", [pytest.param(["list"], id="list"), pytest.param(["watch", "--once"], id="watch-once")]
+)
+def test_a_command_without_a_terminal_prompt_loads_no_termios(
+    tmp_path: Path, argv: list[str]
+) -> None:
+    """C2: rules out the top-level ``termios`` import every command pays (ADR-49 rule 3e)."""
+    assert "termios" not in loaded_after(tmp_path, argv)
+
+
+@pytest.mark.parametrize(
+    "argv", [pytest.param(["list"], id="list"), pytest.param(["watch", "--once"], id="watch-once")]
+)
+def test_a_command_without_a_sign_in_loads_no_hashlib(tmp_path: Path, argv: list[str]) -> None:
+    """QS-06, RK-01: rules out ``render/calendar_text`` importing ``calendar_auth`` (hashlib)."""
+    assert "hashlib" not in loaded_after(tmp_path, argv)
+
+
+@pytest.mark.parametrize(
+    "argv", [pytest.param(["list"], id="list"), pytest.param(["watch", "--once"], id="watch-once")]
+)
+def test_a_command_without_the_listener_loads_no_socket_module(
+    tmp_path: Path, argv: list[str]
+) -> None:
+    """Rules out an import of ``socket``, ``select`` or ``selectors`` that every command pays."""
+    names = [n for n in loaded_after(tmp_path, argv) if n in {"socket", "select", "selectors"}]
+    assert names == []
+
+
+# --- the calendar command loads its modules only when it runs (ADR-47 rule 9) ---------
+
+CALENDAR_PROBE = """
+import io, sys
+from datetime import datetime, timezone
+from tq import cli
+from tq.storage.configuration import ConfigurationFile
+
+settings = ConfigurationFile().read()
+code = cli.main(sys.argv[1:], io.StringIO(""), datetime.now(timezone.utc), settings)
+prefixes = ("tq.service.calendar_", "tq.storage.calendar_")
+print(code, ",".join(sorted(n for n in sys.modules if n.startswith(prefixes))))
+"""
+CALENDAR_CLI = SRC / "cli" / "calendar.py"
+
+
+def calendar_modules_loaded(tmp_path: Path, argv: list[str]) -> list[str]:
+    """Run ``cli.main(argv)`` in a fresh interpreter: the calendar service and storage modules
+    that are loaded afterwards."""
+    env = without_trace_variable()
+    env |= {
+        "XDG_DATA_HOME": str(tmp_path / "data"),
+        "XDG_STATE_HOME": str(tmp_path / "state"),
+        "TZ": "UTC",
+    }
+    result = subprocess.run(
+        [sys.executable, "-c", CALENDAR_PROBE, *argv],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, f"probe crashed: {result.stderr}"
+    return [
+        name for name in result.stdout.strip().splitlines()[-1].partition(" ")[2].split(",") if name
+    ]
+
+
+def toplevel_tq_imports(source: str) -> list[str]:
+    """The ``tq.service`` and ``tq.storage`` modules that a module imports outside any function."""
+    layers = ("tq.service", "tq.storage")
+    found: list[str] = []
+    for node in tree(source).body:  # the statements outside every function
+        if isinstance(node, ast.ImportFrom) and (node.module or "").startswith(layers):
+            found.append(node.module or "")
+        elif isinstance(node, ast.Import):
+            found += [a.name for a in node.names if a.name.startswith(layers)]
+    return found
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        pytest.param("from tq.service.calendar_connect import x", id="from-import"),
+        pytest.param("import tq.storage.calendar_credentials", id="plain-import"),
+    ],
+)
+def test_a_top_level_import_of_a_service_or_storage_module_is_found(source: str) -> None:
+    """Rules out a checker that cannot see the import it is meant to forbid."""
+    assert toplevel_tq_imports(source) != []
+
+
+def test_an_import_inside_a_function_is_not_a_top_level_import() -> None:
+    assert toplevel_tq_imports("def f():\n    from tq.service.calendar_connect import x") == []
+
+
+def test_the_calendar_command_imports_its_service_modules_only_inside_its_handler() -> None:
+    """Rules out a service or storage import at the top of ``cli/calendar.py`` (ADR-47 rule 9)."""
+    source = CALENDAR_CLI.read_text()
+    assert toplevel_tq_imports(source) == []
+    assert "tq.service.calendar_connect" in source  # the handler does import them
+
+
+@pytest.mark.parametrize(
+    "argv", [pytest.param(["list"], id="list"), pytest.param(["watch", "--once"], id="watch-once")]
+)
+def test_a_command_other_than_calendar_loads_no_calendar_module(
+    tmp_path: Path, argv: list[str]
+) -> None:
+    """Rules out a calendar import that every command pays at start-up."""
+    assert calendar_modules_loaded(tmp_path, argv) == []
+
+
+def test_the_calendar_command_does_load_its_modules(tmp_path: Path) -> None:
+    """Control: the probe sees a load, so an empty list above means nothing was loaded."""
+    loaded = calendar_modules_loaded(tmp_path, ["calendar", "disconnect"])
+    assert "tq.service.calendar_disconnect" in loaded

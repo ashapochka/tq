@@ -13,6 +13,7 @@ data_directory = "tq"           # the folder inside the XDG data and state homes
 database_file = "tq.db"         # the task database inside that folder
 trace_variable = "TQ_TRACE"     # the environment variable that switches the command trace on
 trace_file = "trace.jsonl"      # the trace file inside the state home's folder
+calendar_credentials_file = "google-calendar.json"  # the Google Calendar sign-in inside the data folder
 
 [tuning]
 busy_timeout_seconds = 5        # how long to wait for another program's write lock
@@ -22,3 +23,6 @@ watch_interval_seconds = 30           # how often tq watch checks for due tasks
 reminder_busy_timeout_seconds = 0.2   # how long a reminder check waits for a write lock
 toast_timeout_seconds = 10            # how long tq watch --toast waits for a notification
 trace_frames = 30                     # the most frames a crash's trace line keeps
+calendar_timeout_seconds = 10         # how long one request to Google waits
+calendar_sign_in_seconds = 300        # how long tq calendar connect waits for the sign-in
+calendar_max_read_bytes = 65536       # the most bytes read from the client file, a request head or a pasted line

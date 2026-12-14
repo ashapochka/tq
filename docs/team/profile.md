@@ -23,6 +23,7 @@ it names is an entry in the map. Detailed conventions stay in `CLAUDE.md` and
 - The test database is `~/.local/share/tq-test/tq/tq.db`, kept between sessions: `XDG_DATA_HOME=$HOME/.local/share/tq-test tq ...`.
 - For a clean experiment, use a throwaway data directory: `XDG_DATA_HOME=$(mktemp -d) tq ...`.
 - The QA engineer runs the product only through the QA runner (Scripts), which gives every scenario its own throwaway data directory; a hook enforces it.
+- The real data home also holds `google-calendar.json` once the user connects to Google Calendar (ADR-49). Agents never run `tq calendar connect` or `disconnect` (nor `sync`, when it exists) unless the user asks (the gate's tests and the QA runner, which run them on their own throwaway data homes with a fake client and no real sign-in, are not such a run), and never connect the test data home. Agents never read, print or copy `google-calendar.json` (nor a `.tmp` copy a crash leaves beside it) or a downloaded `client_secret*.json`, with any tool, unless the user asks: the deny rules in the project settings stop Read and Edit and the Bash commands that name them, but not a command that does not, so this rule is the protection (ADR-49 rule 9).
 
 ## Gates
 

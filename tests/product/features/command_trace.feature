@@ -214,3 +214,30 @@ Feature: Command trace
     And `TQ_TRACE` is the absolute path of a file in a folder that does not exist and the task database is busy for two checks
     When the user starts `tq watch` and it runs two checks and the user stops it
     Then standard error holds exactly one line starting `tq: warning: cannot write the trace file`
+
+  # Requirement: A calendar command's trace holds no secret, client file path or Google text
+
+  Scenario: A connect is traced without the client file's path
+    Given `TQ_TRACE` is `1` and a client file `desktop-client.json` for a desktop application
+    When the user runs `tq calendar connect --client-file <client file>` and the sign-in arrives
+    Then the trace line has `"cmd":"calendar"`, `"options":["--client-file"]`, `"words":2` and `"exit":0`
+    And the trace line does not contain the client file's path or its name
+
+  Scenario: A refused connect is traced in tq's own words
+    Given `TQ_TRACE` is `1`, a stored client, and the fake Google answers the sign-in code with `invalid_grant` and a description text
+    When the user runs `tq calendar connect` and the sign-in arrives
+    Then the trace line has `"exit":1` and an `error` whose `message` is `Google refused the sign-in code (invalid_grant), so tq is not connected. Run tq calendar connect again.`
+    And the `error` has no `cause`
+    And the description text appears nowhere in the trace file
+
+  Scenario: A calendar refusal without the network is traced with no cause
+    Given `TQ_TRACE` is `1`, a stored client, and the fake Google cannot be reached
+    When the user runs `tq calendar connect` and the sign-in arrives
+    Then the trace line has `"exit":1` and an `error` with a `kind` and the `message` `Google could not be reached (no network, or no answer within 10 seconds), so tq is not connected. Check the connection and run tq calendar connect again.`
+    And the `error` has no `cause`
+
+  Scenario: No secret of a sign-in reaches the trace
+    Given `TQ_TRACE` is `1`, a client file whose secret is a fake `GOCSPX-` value built at run time, and the fake Google issues a fake refresh token and checks a fake code and verifier
+    When the user runs `tq calendar connect --client-file <client file>`, completes the sign-in, and then runs `tq calendar disconnect`
+    Then the trace file holds a line for each command
+    And the fake client secret, the refresh token, the sign-in code and the verifier appear nowhere in the trace file

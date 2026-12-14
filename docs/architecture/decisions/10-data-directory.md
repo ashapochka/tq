@@ -35,3 +35,6 @@ No alternatives were recorded.
 - 2026-12-14: the folder name `tq` is also the folder inside the XDG state home, where
   `TQ_TRACE=1` writes the trace; an empty or relative `XDG_STATE_HOME` is ignored as
   `XDG_DATA_HOME` is (add-agent-logging, ADR-48).
+- 2026-12-14: the data folder also holds `google-calendar.json`, the Google Calendar
+  sign-in (owner-only, mode 600), once the user runs `tq calendar connect`
+  (connect-google-calendar, ADR-47, ADR-49).

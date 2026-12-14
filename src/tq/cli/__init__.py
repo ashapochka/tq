@@ -18,6 +18,7 @@ from datetime import UTC, datetime
 from typing import TextIO
 
 from tq.cli import exits
+from tq.cli.calendar import calendar_command
 from tq.cli.capture import add_command, when_command
 from tq.cli.changes import done_command, restore_command, rm_command, undo_command
 from tq.cli.command_summary import summarize_command
@@ -157,4 +158,5 @@ _COMMANDS: dict[str, Callable[[list[str], TextIO, datetime, Settings], int]] = {
     "restore": restore_command,
     "purge": purge_command,
     "watch": watch_command,
+    "calendar": calendar_command,
 }

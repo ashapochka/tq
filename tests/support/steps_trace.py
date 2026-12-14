@@ -17,9 +17,22 @@ from pathlib import Path
 import pytest
 from pytest_bdd import given, parsers, then, when
 
+from support.steps_calendar import (
+    BROWSER_CODE,
+    DESCRIPTION,
+    NEW_CLIENT,
+    NEW_REFRESH,
+    OLD_CLIENT,
+    SECRET_CLIENT,
+    Calendar,
+    closed_loopback_url,
+    installed,
+)
 from support.steps_failures import Surroundings, seed_active_tasks
 from support.world import World, set_time_zone
 from support.write_lock import take_write_lock
+from tq.storage import google_calendar, google_oauth
+from tq.storage.calendar_credentials import Credentials
 
 VARIABLE = "TQ_TRACE"
 UNKNOWN_VALUE = (
@@ -664,3 +677,130 @@ def _then_exit_follows(trace: Trace, world: World, event: str) -> None:
 def _then_one_line_with(trace: Trace, world: World, a: str, b: str) -> None:
     line = the_trace_line(trace, world)
     _assert_has(line, [a, b])
+
+
+# --- Calendar commands -------------------------------------------------------
+
+
+@given(
+    parsers.re(
+        r"`TQ_TRACE` is `1` and a client file `desktop-client\.json` for a desktop application$"
+    )
+)
+def _given_traced_client_file(
+    monkeypatch: pytest.MonkeyPatch, trace: Trace, calendar: Calendar
+) -> None:
+    calendar.write_client_file(installed(NEW_CLIENT))
+    _switch_on(monkeypatch, trace, "1")
+
+
+@given(
+    parsers.re(
+        r"`TQ_TRACE` is `1`, a stored client, and the fake Google answers the sign-in code with "
+        r"`invalid_grant` and a description text$"
+    )
+)
+def _given_traced_refused_code(
+    monkeypatch: pytest.MonkeyPatch, trace: Trace, calendar: Calendar
+) -> None:
+    calendar.store(Credentials(OLD_CLIENT, None, None))
+    body = json.dumps({"error": "invalid_grant", "error_description": DESCRIPTION})
+    calendar.google.route("POST", "/token", 400, body)
+    _switch_on(monkeypatch, trace, "1")
+
+
+@given(parsers.re(r"`TQ_TRACE` is `1`, a stored client, and the fake Google cannot be reached$"))
+def _given_traced_unreachable(
+    monkeypatch: pytest.MonkeyPatch, trace: Trace, calendar: Calendar
+) -> None:
+    calendar.store(Credentials(OLD_CLIENT, None, None))
+    closed = closed_loopback_url()
+    monkeypatch.setattr(google_oauth, "TOKEN_ENDPOINT", closed + "/token")
+    monkeypatch.setattr(google_oauth, "REVOKE_ENDPOINT", closed + "/revoke")
+    monkeypatch.setattr(google_calendar, "CALENDAR_API", closed + "/calendar/v3")
+    _switch_on(monkeypatch, trace, "1")
+
+
+@given(
+    parsers.re(
+        r"`TQ_TRACE` is `1`, a client file whose secret is a fake `GOCSPX-` value built at run "
+        r"time, and the fake Google issues a fake refresh token and checks a fake code and "
+        r"verifier$"
+    )
+)
+def _given_traced_secret_client(
+    monkeypatch: pytest.MonkeyPatch, trace: Trace, calendar: Calendar
+) -> None:
+    calendar.write_client_file(installed(SECRET_CLIENT))
+    _switch_on(monkeypatch, trace, "1")
+
+
+@then(parsers.re(r"the trace line does not contain the client file's path or its name$"))
+def _then_trace_lacks_client_file(trace: Trace, world: World, calendar: Calendar) -> None:
+    assert calendar.client_path is not None
+    line = the_trace_line(trace, world)
+    assert str(calendar.client_path) not in line, line
+    assert calendar.client_path.name not in line, line
+
+
+@then(
+    parsers.re(
+        r"the trace line has `(?P<first>[^`]+)` and an `error` whose `message` is "
+        r"`(?P<message>[^`]+)`$"
+    )
+)
+def _then_trace_error_message(trace: Trace, world: World, first: str, message: str) -> None:
+    line = the_trace_line(trace, world)
+    _assert_has(line, [first])
+    assert json.loads(line)["error"]["message"] == message
+
+
+@then(
+    parsers.re(
+        r"the trace line has `(?P<first>[^`]+)` and an `error` with a `kind` and the `message` "
+        r"`(?P<message>[^`]+)`$"
+    )
+)
+def _then_trace_error_kind_and_message(
+    trace: Trace, world: World, first: str, message: str
+) -> None:
+    line = the_trace_line(trace, world)
+    _assert_has(line, [first])
+    error = json.loads(line)["error"]
+    assert error["kind"] != ""
+    assert error["message"] == message
+
+
+@then(parsers.re(r"the `error` has no `cause`$"))
+def _then_error_without_cause(trace: Trace, world: World) -> None:
+    error = json.loads(the_trace_line(trace, world))["error"]
+    assert isinstance(error, dict)
+    assert "cause" not in error, error
+
+
+@then(parsers.re(r"the description text appears nowhere in the trace file$"))
+def _then_description_not_traced(trace: Trace, world: World) -> None:
+    text = trace_file(trace, world).read_text(encoding="utf-8")
+    assert text != ""
+    assert DESCRIPTION not in text
+
+
+@then(parsers.re(r"the trace file holds a line for each command$"))
+def _then_line_per_command(trace: Trace, world: World) -> None:
+    lines = parsed_lines(trace, world)
+    assert [line["cmd"] for line in lines] == ["calendar", "calendar"]
+    assert [line["exit"] for line in lines] == [0, 0]
+
+
+@then(
+    parsers.re(
+        r"the fake client secret, the refresh token, the sign-in code and the verifier appear "
+        r"nowhere in the trace file$"
+    )
+)
+def _then_no_secret_traced(trace: Trace, world: World, calendar: Calendar) -> None:
+    text = trace_file(trace, world).read_text(encoding="utf-8")
+    verifier = calendar.tokens()["code_verifier"][0]
+    for secret in (SECRET_CLIENT.client_secret, NEW_REFRESH, BROWSER_CODE, verifier):
+        assert secret, "a secret to look for is empty"
+        assert secret not in text

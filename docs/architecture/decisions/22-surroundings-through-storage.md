@@ -170,3 +170,9 @@ domain (B-01), and any user-level configuration file, which would need its own d
   (`trace_file.new_run_id()`); rule 9's import list gains `secrets`, `random` and `uuid`,
   and the trace's variable, file name and frame count join rule 5's configured values
   (add-agent-logging, ADR-48).
+- 2026-12-14: three new kinds of external read happen in storage only: the network
+  (`storage/google_http.py`), the downloaded client file (`storage/calendar_client_file.py`)
+  and the loopback listener (`storage/calendar_redirect.py`), beside ADR-47's credentials
+  file (`storage/calendar_credentials.py`). Rule 5's list gains `calendar_timeout_seconds`,
+  `calendar_sign_in_seconds`, `calendar_max_read_bytes` and the credentials file's name
+  (connect-google-calendar, ADR-47, ADR-49).

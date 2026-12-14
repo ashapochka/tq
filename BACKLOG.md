@@ -57,6 +57,46 @@ items: which change each one goes to, in what order, and which are parked.
 - why: `GIT_TRACE` and `GIT_TRACE2` take `true` and `false`; today tq warns and writes nothing, and the warning already names the fix
 - added: 2026-12-14
 
+### B-232 Reuse a reachable tq calendar on a first connect
+- kind: feature
+- trigger: a user ends up with two "tq" calendars, or the PROPOSE of the change sync-google-calendar
+- estimate: small, $4-9, 20-40 min; widened by half since its text names little to count (finding a calendar by name under `calendar.app.created` is unverified, ADR-47)
+- origin: the subject-matter expert's spec pass of connect-google-calendar, 2026-12-14
+- why: setting up again after a damaged or deleted credentials file creates a second "tq" calendar beside the old one, which keeps stale task titles
+- added: 2026-12-14
+
+### B-233 Split cli/calendar.py: the sign-in wait's terminal side
+- kind: code
+- trigger: the PROPOSE of the change sync-google-calendar (B-224)
+- estimate: small, $3-7, 15-30 min
+- origin: the architecture review of connect-google-calendar, F-05
+- why: the module is at about 199 of 200 lines and sync adds a subcommand; the rule that a command module imports only the shared cli modules needs a test change for a `cli/calendar_prompt.py`
+- added: 2026-12-14
+
+### B-234 A QA runner directive that writes a file in the scenario's throwaway folder
+- kind: tooling
+- trigger: the QA pass of the change sync-google-calendar, or when a QA brief needs a client or credentials file
+- estimate: small, $4-9, 20-40 min
+- origin: QA run R-85
+- why: the sign-in scenarios of calendar-connection cannot be QA'd black-box without a fake client file on disk; the behavior tests cover them
+- added: 2026-12-14
+
+### B-235 A read-only `tq calendar status`
+- kind: feature
+- trigger: when sync-google-calendar is proposed, or when the user does not know whether tq is still connected
+- estimate: small, $6-14, 30-60 min; shows connected or not, the calendar's name, and whether Google still accepts the sign-in (one token refresh), sending no task and changing nothing
+- origin: the subject-matter expert's demo review of connect-google-calendar, F-02 (2026-12-14)
+- why: while the Google app is in Testing status, the sign-in ends every 7 days, and today the only probe is `tq calendar disconnect`, which ends a live sign-in; `gh auth status` and `gcloud auth list` report without changing anything
+- added: 2026-12-14
+
+### B-236 Two connect texts: a stale pasted address asks again, and the program named once
+- kind: feature
+- trigger: before sync-google-calendar (the user's acceptance of connect-google-calendar, G2 item 3)
+- estimate: small, $5-10, 20-40 min; two scenarios of calendar-connection changed: "A pasted address from another sign-in is refused" (the code is refused and never sent, tq says the address belongs to an earlier sign-in, asks again and keeps waiting until the time limit), and the no-client refusal reads `tq: No Google client is set up yet. …` in place of `tq: tq has no Google client yet. …`
+- origin: the subject-matter expert's demo review of connect-google-calendar, F-01 and a seen-in-passing note (2026-12-14)
+- why: the browser path ignores a request with a wrong state and keeps waiting, but the same address pasted ends the connect, most likely from an error tab left open after a timed-out attempt; OAuth only requires the code to be refused (RFC 6749, 10.12); and "tq: tq" names the program twice
+- added: 2026-12-14
+
 ### B-224 Sync tq's tasks to Google Calendar: the one-way push
 - kind: feature
 - trigger: the change sync-google-calendar (wave 32 of the grooming plan of 2026-12-14)
@@ -241,12 +281,12 @@ items: which change each one goes to, in what order, and which are parked.
 - why: the expert's consult: direction b is a different feature from the push, an agenda in tq rather than tasks in the calendar
 - added: 2026-12-14
 
-### B-223 A smoother `tq calendar connect`: a loopback listener and opening the browser
+### B-223 A smoother `tq calendar connect`: opening the browser
 - kind: feature
-- trigger: the paste step of connect proves confusing in use or review, or the user asks to skip it
-- estimate: medium, $8-16, 30-60 min; a one-request `http.server` listener on `127.0.0.1` with its `log_message` silenced, the paste kept as the fallback when WSL's forwarding fails, and the link opened through `storage/desktop.py` with PowerShell's `Start-Process` (ADR-14 rule 8)
-- origin: ADR-47's Deferred table (investigate-google-calendar, 2026-12-14)
-- why: the paste flow saves 60 to 100 lines and works in every WSL networking mode, at the cost of one manual step and a "This site can't be reached" page that looks like a failure
+- trigger: the printed link proves awkward to open in use or review, or the user asks for it
+- estimate: small, $3-8, 15-30 min; the link opened through `storage/desktop.py` with PowerShell's `Start-Process` (ADR-14 rule 8). Narrowed by connect-google-calendar: the loopback listener, with the paste as its fallback, is built there (ADR-49), so the estimate drops it
+- origin: ADR-47's Deferred table (investigate-google-calendar, 2026-12-14); narrowed by ADR-49 (connect-google-calendar, 2026-12-14)
+- why: the link is printed and the user opens it by hand; opening it would save one manual step
 - added: 2026-12-14
 
 ### B-225 Sync the calendar by itself: on a timer or after each command

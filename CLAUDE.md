@@ -94,7 +94,13 @@ that runs `tq` names its data home in front: `XDG_DATA_HOME=$HOME/.local/share/t
 `XDG_DATA_HOME=$(mktemp -d) tq ...` for a throwaway one. The value must be an absolute
 path: `tq` uses the real data for an empty or relative value. Run `tq` against the real
 database only when the user asks: every command opens the file, and the first run after
-an upgrade changes its schema, even `tq list`.
+an upgrade changes its schema, even `tq list`. The real data home also holds
+`google-calendar.json` once the user connects: agents never run `tq calendar connect` or
+`disconnect` (nor `sync` later) unless the user asks (the gate's tests and the QA runner,
+on their own throwaway data homes with a fake client, are not such a run), and the test
+data home is never connected. Agents never read, print or copy any `google-calendar.json`, the
+real one or a test's (nor a `.tmp` copy a crash leaves), or a downloaded `client_secret*.json` unless the user asks: the settings'
+deny rules miss a command that does not name them (ADR-49 rule 9).
 
 ## Lessons learned
 

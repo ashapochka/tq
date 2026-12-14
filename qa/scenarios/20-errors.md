@@ -122,7 +122,7 @@ $ tq list
 No tasks.
 
 ## QA-028 Usage mistakes are refused with a usage line [args, errors, list]
-- origin: R-01, charter "Fat-finger day"; specs task-list (only a view option), task-completion and task-removal (no ID given); R-23, program-help (the command list names undo and purge); R-24, program-help (the command list names watch, add-task-notifications); R-32, program-help (the command list names dup and the task ID form, reschedule-and-duplicate; the two new lines are pinned as the program prints them)
+- origin: R-01, charter "Fat-finger day"; specs task-list (only a view option), task-completion and task-removal (no ID given); R-23, program-help (the command list names undo and purge); R-24, program-help (the command list names watch, add-task-notifications); R-32, program-help (the command list names dup and the task ID form, reschedule-and-duplicate; the two new lines are pinned as the program prints them); R-85, program-help (requirement "The command list names the calendar command": the calendar line is the spec's exact text)
 $ tq add buy milk
 added #1  buy milk
 $ tq frob
@@ -152,6 +152,7 @@ $ tq
 !   purge    erase tasks in the bin for good; asks first
 !   when     show how a due time would be read, without adding a task
 !   watch    remind you of tasks as they come due (--once for a shell prompt)
+!   calendar connect a Google calendar for your tasks, or disconnect it
 [exit 2]
 $ tq list soon
 ! usage: tq list [-h] [--done | --bin]

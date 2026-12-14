@@ -19,6 +19,7 @@ data_directory = "tqx-data"
 database_file = "tqx.db"
 trace_variable = "TQX_TRACE"
 trace_file = "tqx-trace.jsonl"
+calendar_credentials_file = "tqx-calendar.json"
 [tuning]
 busy_timeout_seconds = 3
 default_due_time = 08:15:00
@@ -27,6 +28,9 @@ watch_interval_seconds = 45
 reminder_busy_timeout_seconds = 0.5
 toast_timeout_seconds = 15
 trace_frames = 8
+calendar_timeout_seconds = 11
+calendar_sign_in_seconds = 222
+calendar_max_read_bytes = 3333
 """
 
 
@@ -50,6 +54,10 @@ def test_the_settings_are_the_values_of_the_configuration_file(
         trace_variable="TQX_TRACE",
         trace_file="tqx-trace.jsonl",
         trace_frames=8,
+        calendar_credentials_file="tqx-calendar.json",
+        calendar_timeout_seconds=11,
+        calendar_sign_in_seconds=222,
+        calendar_max_read_bytes=3333,
     )
 
 

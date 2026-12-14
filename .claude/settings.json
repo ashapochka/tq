@@ -2,7 +2,13 @@
   "permissions": {
     "deny": [
       "Read(~/.config/agent-team/notifier.toml)",
-      "Edit(~/.config/agent-team/notifier.toml)"
+      "Edit(~/.config/agent-team/notifier.toml)",
+      "Read(//**/google-calendar.json*)",
+      "Edit(//**/google-calendar.json*)",
+      "Read(//**/client_secret*.json)",
+      "Edit(//**/client_secret*.json)",
+      "Bash(*google-calendar.json*)",
+      "Bash(*client_secret*.json*)"
     ]
   },
   "hooks": {

@@ -16,7 +16,7 @@ $ tq list
 #1  -  -  buy milk
 
 ## QA-003 The help lists every command [smoke, args]
-- origin: seed; expectation extended by settle-add-and-due-behavior (program-help: the help lists --version) and by reopen-and-purge (program-help: the list names undo and purge) and by add-task-notifications (program-help: the list names watch) and by reschedule-and-duplicate (R-32; program-help: the list names dup and the task ID form; the wording of the two new lines is not in a spec, so it is pinned as the program prints it)
+- origin: seed; expectation extended by settle-add-and-due-behavior (program-help: the help lists --version) and by reopen-and-purge (program-help: the list names undo and purge) and by add-task-notifications (program-help: the list names watch) and by reschedule-and-duplicate (R-32; program-help: the list names dup and the task ID form; the wording of the two new lines is not in a spec, so it is pinned as the program prints it) and by connect-google-calendar (R-85; program-help, requirement "The command list names the calendar command": the calendar line is the spec's exact text, and it comes last, as the program prints it)
 $ tq --help
 usage: tq <command> [options]
 <BLANK>
@@ -38,6 +38,7 @@ commands:
   purge    erase tasks in the bin for good; asks first
   when     show how a due time would be read, without adding a task
   watch    remind you of tasks as they come due (--once for a shell prompt)
+  calendar connect a Google calendar for your tasks, or disconnect it
 
 ## QA-004 Priority is shown and ordered [priority, add, list]
 - origin: seed

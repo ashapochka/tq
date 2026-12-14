@@ -1,8 +1,10 @@
 """Shared pytest setup: layer markers and an isolated data directory."""
 
+import socket
 import time
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -21,7 +23,9 @@ pytest_plugins = [
     "support.steps_purge",
     "support.steps_reminders",
     "support.steps_by_id",
+    "support.steps_calendar",  # before steps_trace, which imports from it
     "support.steps_trace",
+    "support.steps_calendar_help",
     "support.cli_runner",
     "support.phase_guard",
 ]
@@ -85,6 +89,30 @@ def real_records_unchanged_in_session() -> Iterator[tuple[Path, Path]]:
     """
     with records_kept(TESTS.parent, during="the test session") as folders:
         yield folders
+
+
+def _is_loopback(host: object) -> bool:
+    """Whether ``host`` names this machine: 127.x.x.x, ::1 or ``localhost``."""
+    return isinstance(host, str) and (
+        host == "localhost" or host == "::1" or host.startswith("127.")
+    )
+
+
+@pytest.fixture(autouse=True)
+def no_outside_connections(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Refuse any ``socket.connect`` to an address that is not loopback (ADR-47 N-2).
+
+    A test that reaches the network fails at once, before any packet leaves. A connection
+    to this machine (a fake server on 127.0.0.1) and a Unix socket stay allowed.
+    """
+    real_connect = socket.socket.connect
+
+    def guarded(self: socket.socket, address: Any) -> None:
+        if isinstance(address, tuple) and not _is_loopback(address[0]):
+            raise AssertionError(f"a test may not connect outside this machine: {address[0]}")
+        real_connect(self, address)
+
+    monkeypatch.setattr(socket.socket, "connect", guarded)
 
 
 @pytest.fixture(autouse=True)

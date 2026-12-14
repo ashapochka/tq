@@ -303,6 +303,7 @@ has not been confirmed says "assumed".
   design assumes a personal task list on one machine (add-task-list). One exception: the
   outgoing HTTPS calls to Google's sign-in service and Calendar API that `tq calendar`
   makes when the user runs it (ADR-47; investigate-google-calendar). Nothing listens for a
-  connection, and no other command touches the network.
+  connection, except `tq calendar connect`'s one-request listener on `127.0.0.1`, closed
+  when connect ends (ADR-49). No other command touches the network.
 - Windows-native operation: the supported environment is Linux, including WSL.
 - A graphical interface.

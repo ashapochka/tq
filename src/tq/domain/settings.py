@@ -22,6 +22,11 @@ class Settings:
         trace_variable: The environment variable that switches the command trace on.
         trace_file: The trace file's name inside the state home's folder.
         trace_frames: The most frames a crash's traceback keeps in the trace.
+        calendar_credentials_file: The Google Calendar credentials file's name in the data folder.
+        calendar_timeout_seconds: How long one request to Google waits.
+        calendar_sign_in_seconds: How long ``calendar connect`` waits for the sign-in.
+        calendar_max_read_bytes: The most bytes read from the client file, a request head or
+            a pasted line.
     """
 
     version: str
@@ -37,3 +42,7 @@ class Settings:
     trace_variable: str
     trace_file: str
     trace_frames: int
+    calendar_credentials_file: str
+    calendar_timeout_seconds: int
+    calendar_sign_in_seconds: int
+    calendar_max_read_bytes: int

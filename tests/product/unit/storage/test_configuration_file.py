@@ -28,7 +28,17 @@ VALID: dict[str, str] = {
     "tuning.reminder_busy_timeout_seconds": "reminder_busy_timeout_seconds = 0.25",
     "tuning.toast_timeout_seconds": "toast_timeout_seconds = 4",
     "tuning.trace_frames": "trace_frames = 9",
+    "names.calendar_credentials_file": 'calendar_credentials_file = "tqx-calendar.json"',
+    "tuning.calendar_timeout_seconds": "calendar_timeout_seconds = 11",
+    "tuning.calendar_sign_in_seconds": "calendar_sign_in_seconds = 222",
+    "tuning.calendar_max_read_bytes": "calendar_max_read_bytes = 3333",
 }
+
+CALENDAR_WHOLE_KEYS = [
+    "calendar_timeout_seconds",
+    "calendar_sign_in_seconds",
+    "calendar_max_read_bytes",
+]
 
 NEW_TUNING_KEYS = [
     "watch_interval_seconds",
@@ -93,6 +103,37 @@ def test_a_valid_file_reads_into_settings(tmp_path: Path) -> None:
         trace_variable="TQX_TRACE",
         trace_file="tqx-trace.jsonl",
         trace_frames=9,
+        calendar_credentials_file="tqx-calendar.json",
+        calendar_timeout_seconds=11,
+        calendar_sign_in_seconds=222,
+        calendar_max_read_bytes=3333,
+    )
+
+
+@pytest.mark.parametrize("key", CALENDAR_WHOLE_KEYS)
+@pytest.mark.parametrize("line", ["= 0", "= -3", "= 1.5", '= "10"', "= true", "= false", "= []"])
+def test_a_calendar_tuning_value_that_is_not_a_whole_number_of_one_or_more_is_reported(
+    key: str, line: str, tmp_path: Path
+) -> None:
+    path = write(tmp_path, toml_text(**{f"tuning__{key}": f"{key} {line}"}))
+    assert problem_of(path) == message(path, f"tuning.{key} must be a whole number of 1 or more")
+
+
+@pytest.mark.parametrize("key", CALENDAR_WHOLE_KEYS)
+def test_a_calendar_tuning_value_of_exactly_one_is_accepted(key: str, tmp_path: Path) -> None:
+    path = write(tmp_path, toml_text(**{f"tuning__{key}": f"{key} = 1"}))
+    assert getattr(ConfigurationFile(path).read(), key) == 1
+
+
+@pytest.mark.parametrize("line", ['= ""', "= 5", "= true"])
+def test_a_calendar_credentials_name_that_is_not_text_with_content_is_reported(
+    line: str, tmp_path: Path
+) -> None:
+    path = write(
+        tmp_path, toml_text(names__calendar_credentials_file=f"calendar_credentials_file {line}")
+    )
+    assert problem_of(path) == message(
+        path, "names.calendar_credentials_file must be text that is not empty"
     )
 
 
@@ -208,6 +249,10 @@ def test_an_integer_too_long_to_convert_is_reported_as_not_valid_toml(tmp_path: 
         "tuning.reminder_busy_timeout_seconds",
         "tuning.toast_timeout_seconds",
         "tuning.trace_frames",
+        "names.calendar_credentials_file",
+        "tuning.calendar_timeout_seconds",
+        "tuning.calendar_sign_in_seconds",
+        "tuning.calendar_max_read_bytes",
     ],
 )
 def test_a_missing_key_is_named_with_its_table(key: str, tmp_path: Path) -> None:
@@ -340,6 +385,18 @@ def test_the_real_configuration_file_reads_into_the_expected_values() -> None:
     assert settings.trace_variable == values["names"]["trace_variable"]
     assert settings.trace_file == values["names"]["trace_file"]
     assert settings.trace_frames == values["tuning"]["trace_frames"]
+    assert settings.calendar_credentials_file == values["names"]["calendar_credentials_file"]
+    assert settings.calendar_timeout_seconds == values["tuning"]["calendar_timeout_seconds"]
+    assert settings.calendar_sign_in_seconds == values["tuning"]["calendar_sign_in_seconds"]
+    assert settings.calendar_max_read_bytes == values["tuning"]["calendar_max_read_bytes"]
+
+
+def test_the_real_configuration_file_holds_the_designed_calendar_values() -> None:
+    settings = ConfigurationFile().read()
+    assert settings.calendar_credentials_file == "google-calendar.json"
+    assert settings.calendar_timeout_seconds == 10
+    assert settings.calendar_sign_in_seconds == 300
+    assert settings.calendar_max_read_bytes == 65536
 
 
 def test_the_real_configuration_file_names_the_trace_as_the_design_says() -> None:

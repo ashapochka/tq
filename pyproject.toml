@@ -43,6 +43,11 @@ src = ["src", "tests", "tests/team", "scripts", "scripts/team"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "C4", "PT", "N", "RUF", "C901", "D"]
 
+[tool.ruff.lint.isort]
+# Name the package, so a test written before its module sorts its import as first-party
+# and does not change class when the module file appears.
+known-first-party = ["tq"]
+
 [tool.ruff.lint.mccabe]
 max-complexity = 8
 

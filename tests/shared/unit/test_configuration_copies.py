@@ -442,7 +442,8 @@ def docstring_ids(module: ast.Module) -> set[int]:
 
 def configured_strings(source: str, names: dict[str, str]) -> list[str]:
     """String constants (not docstrings) that name the command as a word, the data
-    directory, the database file or the version. ``names`` maps a kind to its value."""
+    directory, the database file, the calendar credentials file or the version. ``names``
+    maps a kind to its value."""
     module = ast.parse(source)
     skip = docstring_ids(module)
     found = []
@@ -457,6 +458,7 @@ def configured_strings(source: str, names: dict[str, str]) -> list[str]:
             word.search(text)
             or text == names["data_directory"]
             or names["database_file"] in text
+            or names["calendar_credentials_file"] in text
             or names["version"] in text
         ):
             found.append(text)
@@ -467,6 +469,7 @@ SAMPLE_NAMES = {
     "command": "tq",
     "data_directory": "tqdata",
     "database_file": "tq.db",
+    "calendar_credentials_file": "creds.json",
     "version": "4.5.6",
 }
 
@@ -479,6 +482,7 @@ SAMPLE_NAMES = {
         "x = 'tq: no such task'",
         "x = ('tqdata')",
         "x = 'files/tq.db'",
+        "x = 'dir/creds.json'",
         "x = 'version 4.5.6'",
         "def f():\n    '''Doc.'''\n    return 'tq'",
         "x = f'{y} tq is here'",
@@ -510,6 +514,7 @@ def test_the_source_names_no_configured_value() -> None:
         "command": settings.command,
         "data_directory": settings.data_directory,
         "database_file": settings.database_file,
+        "calendar_credentials_file": settings.calendar_credentials_file,
         "version": settings.version,
     }
     found = {

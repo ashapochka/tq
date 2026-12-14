@@ -31,7 +31,7 @@ $ tq list
 No tasks.
 
 ## QA-182 tq --help and tq -h print the help on standard output and exit 0 [args]
-- origin: R-31, polish-cli-wording (program-help, "Help is printed on standard output"; "Show the installed version" lists `--version`); R-32, reschedule-and-duplicate (program-help, "Help is printed on standard output": the list names `dup` and the task ID form). Only the usage line, the command names, the task ID form and the version option are pinned; the wording of each description is not in a spec
+- origin: R-31, polish-cli-wording (program-help, "Help is printed on standard output"; "Show the installed version" lists `--version`); R-32, reschedule-and-duplicate (program-help, "Help is printed on standard output": the list names `dup` and the task ID form); R-85, connect-google-calendar (program-help, "The command list names the calendar command": the `calendar` line is the spec's exact text; the subcommand help of `tq calendar` is pinned in QA-272 and QA-273 of `83-calendar-connection.md`). Only the usage line, the command names, the task ID form and the version option are pinned; the wording of each other description is not in a spec
 $ tq --help
 usage: tq <command> [options]
 ...
@@ -48,11 +48,13 @@ usage: tq <command> [options]
   purge <ANY>
   when <ANY>
   watch <ANY>
+  calendar connect a Google calendar for your tasks, or disconnect it
 [exit 0]
 $ tq -h
 usage: tq <command> [options]
 ...
   watch <ANY>
+  calendar connect a Google calendar for your tasks, or disconnect it
 [exit 0]
 
 ## QA-183 when given an option is a usage error that ends with the due-time hint [when, args, errors]

@@ -50,6 +50,7 @@ _RULES: list[tuple[str, str, Callable[[object], bool], str]] = [
     ("names", "database_file", _is_text, _TEXT),
     ("names", "trace_variable", _is_text, _TEXT),
     ("names", "trace_file", _is_text, _TEXT),
+    ("names", "calendar_credentials_file", _is_text, _TEXT),
     ("tuning", "busy_timeout_seconds", _is_positive_number, "must be a number above 0"),
     (
         "tuning",
@@ -67,6 +68,24 @@ _RULES: list[tuple[str, str, Callable[[object], bool], str]] = [
     ("tuning", "reminder_busy_timeout_seconds", _is_positive_number, "must be a number above 0"),
     ("tuning", "toast_timeout_seconds", _is_positive_number, "must be a number above 0"),
     ("tuning", "trace_frames", _is_positive_whole_number, "must be a whole number of 1 or more"),
+    (
+        "tuning",
+        "calendar_timeout_seconds",
+        _is_positive_whole_number,
+        "must be a whole number of 1 or more",
+    ),
+    (
+        "tuning",
+        "calendar_sign_in_seconds",
+        _is_positive_whole_number,
+        "must be a whole number of 1 or more",
+    ),
+    (
+        "tuning",
+        "calendar_max_read_bytes",
+        _is_positive_whole_number,
+        "must be a whole number of 1 or more",
+    ),
 ]
 
 
@@ -131,6 +150,10 @@ class ConfigurationFile:
             trace_variable=data["names"]["trace_variable"],
             trace_file=data["names"]["trace_file"],
             trace_frames=data["tuning"]["trace_frames"],
+            calendar_credentials_file=data["names"]["calendar_credentials_file"],
+            calendar_timeout_seconds=data["tuning"]["calendar_timeout_seconds"],
+            calendar_sign_in_seconds=data["tuning"]["calendar_sign_in_seconds"],
+            calendar_max_read_bytes=data["tuning"]["calendar_max_read_bytes"],
         )
 
     def _parse(self) -> dict[str, Any]:

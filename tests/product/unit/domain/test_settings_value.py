@@ -24,6 +24,10 @@ def make_settings() -> Settings:
         trace_variable="TQX_TRACE",
         trace_file="tqx-trace.jsonl",
         trace_frames=12,
+        calendar_credentials_file="tqx-calendar.json",
+        calendar_timeout_seconds=11,
+        calendar_sign_in_seconds=222,
+        calendar_max_read_bytes=3333,
     )
 
 
@@ -42,10 +46,21 @@ def test_settings_keep_every_value_they_are_given() -> None:
     assert settings.trace_variable == "TQX_TRACE"
     assert settings.trace_file == "tqx-trace.jsonl"
     assert settings.trace_frames == 12
+    assert settings.calendar_credentials_file == "tqx-calendar.json"
+    assert settings.calendar_timeout_seconds == 11
+    assert settings.calendar_sign_in_seconds == 222
+    assert settings.calendar_max_read_bytes == 3333
 
 
-def test_settings_have_exactly_the_thirteen_fields_of_the_configuration_file() -> None:
-    assert [field.name for field in fields(Settings)] == [
+def test_settings_have_exactly_the_seventeen_fields_of_the_configuration_file() -> None:
+    names = [field.name for field in fields(Settings)]
+    assert sorted(names[13:]) == [
+        "calendar_credentials_file",
+        "calendar_max_read_bytes",
+        "calendar_sign_in_seconds",
+        "calendar_timeout_seconds",
+    ]
+    assert names[:13] == [
         "version",
         "command",
         "data_directory",

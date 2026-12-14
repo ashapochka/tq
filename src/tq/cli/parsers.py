@@ -53,7 +53,8 @@ def top_parser(program: str) -> CommandParser:
             f"  restore  take tasks out of the bin\n"
             f"  purge    erase tasks in the bin for good; asks first\n"
             f"  when     show how a due time would be read, without adding a task\n"
-            f"  watch    remind you of tasks as they come due (--once for a shell prompt)"
+            f"  watch    remind you of tasks as they come due (--once for a shell prompt)\n"
+            f"  calendar connect a Google calendar for your tasks, or disconnect it"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )

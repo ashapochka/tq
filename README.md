@@ -19,7 +19,11 @@ version; run the same install command with `--reinstall` to update.
 The version, the names and a few tuning values (the default due time, the wait for a
 busy database, the most task IDs one command takes, how often `tq watch` checks, the
 shorter wait of its check for a busy database, how long `--toast` waits for a
-notification, and the trace's variable, file name and frame count) come from a configuration file that
+notification, the trace's variable, file name and frame count, the name of the Google
+Calendar credentials file, how long one request to Google waits (10 seconds), how long
+`tq calendar connect` waits for the sign-in (300 seconds) and the most bytes it reads
+from the client file, a browser request or a pasted address (65536)) come from a
+configuration file that
 is installed with `tq` (`src/tq/config.toml` in this repository) and read at every
 start. `<version>` below stands for the version it names.
 
@@ -51,6 +55,8 @@ tq list --bin                            # the tasks in the bin, latest first
 tq watch                                 # reminds you of each task when it comes due, until Ctrl-C
 tq watch --once                          # one quick check, for your shell prompt
 tq watch --toast                         # also shows a Windows notification (WSL)
+tq calendar connect --client-file PATH   # signs in to Google and creates the calendar "tq"
+tq calendar disconnect                   # ends the sign-in; tq keeps your Google client
 tq --version                             # the installed version: "tq <version>"
 tq                                       # with no command: the list of commands
 tq --help                                # the same list; tq add --help and the like for one command
@@ -329,6 +335,68 @@ trace before you share it. `tq watch` adds a line when it starts (not with `--on
 that failed (a busy database, a notification that could not be shown). A command that is
 killed leaves no line. The file is never trimmed; delete it when you no longer need it.
 
+**Google Calendar (`tq calendar connect` and `disconnect`).** `tq calendar connect` signs
+you in to Google and creates an empty calendar named `tq` in your Google account.
+`tq calendar disconnect` ends the sign-in. No task is sent yet: a later version will copy
+the titles and due times of your open tasks into that calendar, and edits made there will
+be overwritten. Google asks for a one-time setup first, because tq has no Google account
+of its own: you make a small Google Cloud project that only you use.
+
+*One-time setup in the Google Cloud console* (`console.cloud.google.com`):
+
+1. Create a project for tq alone, with a name of more than four letters. Do not reuse a
+   project that other programs use: ending tq's sign-in removes the whole project's
+   access, so the other programs would be signed out too. Google may show a free-trial
+   billing prompt; tq needs no billing, and you can skip or close it.
+2. Enable the Google Calendar API for the project.
+3. Set up the consent screen. Choose **External** (not Internal). Name the app `tq`, so
+   you find it under that name at `myaccount.google.com/permissions`. Add your own Google
+   account as a test user.
+4. Create a client of type **Desktop app**, and download its JSON file. tq refuses a Web
+   client's file.
+
+While the app is in **Testing** status, Google ends the sign-in every 7 days, so you
+connect again weekly. Moving the app to **In production** stops that, and needs no review
+by Google for your own use. In either status Google may show its "Google hasn't verified
+this app" screen at sign-in: choose **Advanced**, then go on to tq. This is expected for
+your own app.
+
+*Connecting.* Run the command in your own WSL terminal, never through Claude Code or the
+`!` prefix, and never paste the client file or its secret into a chat or an issue. Under
+WSL the download sits on the Windows drive:
+
+```
+tq calendar connect --client-file /mnt/c/Users/<you>/Downloads/client_secret_1234.json
+```
+
+tq prints a link. Open it in your browser and sign in. When the browser reaches a page
+that says `Signed in to tq. You can close this tab and return to the terminal.`, tq has
+the sign-in and goes on. If the browser shows an error page instead (that page comes from
+a small listener on `127.0.0.1` that tq runs only while it waits), paste the address from
+the browser's address bar into the terminal; whichever comes first wins. tq waits 5 minutes,
+and Ctrl-C ends the wait; nothing is saved when it ends that way. tq copies only the
+client's ID and secret into its own file and never keeps the path. You can then delete the
+download: if you lose the client, add a new secret to it in the console and download again.
+The next `tq calendar connect` needs no `--client-file`; give it again only to replace the
+client.
+
+If Google shows its own error page, tq cannot help from the terminal: `Error 403:
+access_denied` means your account is not a test user of the app; `deleted_client` means the
+client was deleted in the console; `redirect_uri_mismatch` means the client is not of type
+Desktop app. Fix it in the console and run `connect` again.
+
+*Disconnecting.* `tq calendar disconnect` asks Google to end the sign-in, then removes the
+token from tq's file; the calendar `tq` and anything in it stay in Google, so delete it
+there to remove the task titles. tq keeps your Google client, so connecting again needs no
+file. If Google cannot be reached, tq stays connected and says so; you can also remove tq's
+access yourself at `myaccount.google.com/permissions`.
+
+*The data folder now holds a secret.* The sign-in is kept in tq's Google Calendar
+credentials file, `google-calendar.json`, next to `tq.db`, readable by you only. Anyone
+with that file can change tq's calendar, so do not share the data folder whole (in a
+backup you publish, a bug report or a chat). If tq says the file is damaged,
+`tq calendar connect --client-file PATH` sets it up again.
+
 ## Development
 
 The project uses [uv](https://docs.astral.sh/uv/). Every check below is a hard
@@ -402,11 +470,13 @@ src/tq/
     schedule.py          the task ID form (show, reschedule with --due) and dup: one line per task
     purge.py             purge: its parser, the question, its texts and the command
     watch.py             watch: its parser, its texts and the loop that reminds of due tasks (--once, --toast)
+    calendar.py          calendar connect and disconnect: the parsers, the waiting prompt, the pasted line, the terminal flush and the hint added to a refusal (ADR-47, ADR-49)
   render/              PRESENTATION helpers: pure text builders (ADR-16); no printing
     __init__.py          package marker and the layer's docstring; re-exports nothing
     table.py             the task table, the task ID form's lines (format_task_lines) and format_due, and the empty-list lines
     results.py           the one-line results: format_confirmation, format_done, format_undone, format_removed, format_restored, format_rescheduled
     hints.py             the command-line hints, the version line and the time-zone and configuration warnings
+    calendar_text.py     the calendar texts: the intro, the prompts, the success and disconnect lines, and the hint sentence of each refusal
   service/             APPLICATION: the sequence of steps for each user action
     __init__.py          package marker and the layer's docstring; re-exports nothing
     tasks.py             TaskService: one method per user action
@@ -418,6 +488,9 @@ src/tq/
     settings.py          load_settings(): the configuration file, read once at every start
     time_zone.py         unknown_time_zone(), judge_time_zone(): a TZ value that names no known zone
     tracing.py           Tracer: the opt-in trace of one process; loads the line's formatter only when tracing is on (ADR-48)
+    calendar_sign_in.py  SignInWait: the wait for the browser or a pasted address, within the sign-in time limit (ADR-49)
+    calendar_connect.py  CalendarConnection: tq calendar connect, from the client to the credentials file, written last
+    calendar_disconnect.py  disconnect_calendar(): the sign-in revoked first, the client kept
   domain/              DOMAIN: rules that stay true whatever the storage or screen
     __init__.py          package marker
     settings.py          Settings: the configuration's values (frozen), passed down from cli.run
@@ -441,6 +514,9 @@ src/tq/
     errors.py            TqError and the input and task errors (storage errors live in storage, ADR-16)
     trace.py             trace_line(): a trace line from the command's summary and outcome, never its free text (ADR-48)
     command_summary.py   CommandSummary: what a trace keeps of a command line: its name, option names, task IDs and a count of its other words
+    calendar_auth.py     pkce_challenge(), authorization_url(), read_redirect_target(): the Google sign-in's pure parts (ADR-47, ADR-49)
+    calendar_client.py   OAuthClient and check_client_object(): a desktop client's ID and secret, nothing else of the file; the calendar's description; ConnectOutcome and DisconnectOutcome
+    calendar_errors.py   ClientFileError, NoClientError, SignInRefusedError, SignInTimeoutError: the sign-in's refusals in tq's own words
   storage/             PERSISTENCE: everything that touches the disk
     __init__.py          package marker
     paths.py             data_folder() (the unchecked path, for the trace), data_directory(), database_path(), database_location(); refuses /mnt and anything inside it, and a folder that cannot be opened
@@ -460,6 +536,14 @@ src/tq/
     task_changes.py      TaskChanges: complete(), undo_done(), remove(), restore(), reschedule(), bin_tasks(), purge() on the store's connection
     reminders.py         claim_due_tasks(): marks the due tasks not yet reminded; reads before it locks, creates nothing (ADR-14); clear_reminded()
     desktop.py           WindowsToast: a Windows notification through powershell.exe; the only module that starts a program (ADR-14)
+    calendar_credentials.py  CredentialsStore: the owner-only google-calendar.json, read without following links, replaced whole (ADR-47, ADR-49)
+    calendar_client_file.py  read_client_file(): the downloaded client file, read once and never kept (ADR-49)
+    calendar_random.py   random_text(): the sign-in's verifier, state and temporary names; the only module that imports secrets
+    google_http.py       GoogleHttp: one https request per call, no redirect followed, the answer read bounded; the only module that imports http.client (ADR-47, ADR-49)
+    google_oauth.py      GoogleSignIn: the code exchanged for a refresh token, and its revocation; Google's sign-in endpoints
+    google_calendar.py   GoogleCalendar: the calendar created, and whether the one tq used can still be reached
+    calendar_failures.py the network's and Google's refusals in tq's own words, each with the hint the cli adds
+    calendar_redirect.py RedirectListener: the one-request sign-in listener on 127.0.0.1, raced against the terminal by one select; the only module that imports socket and select (ADR-49)
 ```
 
 Dependency rules (checked by `tests/shared/unit/test_architecture.py`):

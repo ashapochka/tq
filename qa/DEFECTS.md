@@ -161,7 +161,7 @@ rules are in `qa/README.md`; `tests/shared/unit/test_qa_files_shared.py` checks 
 
 ### D-14 A word that starts with a dash is traced as an option name
 - severity: wrong
-- status: fixed
+- status: verified
 - found: working-tree
 - repro: `D=$(mktemp -d); XDG_DATA_HOME=$D tq add call mom; TQ_TRACE=/dev/stdout XDG_DATA_HOME=$D tq 1 --due -2d` (the trace line on standard output holds `"options":["--due","-2d"]` and `"words":0`); and `TQ_TRACE=/dev/stdout XDG_DATA_HOME=$(mktemp -d) tq add -pizza` (the trace line holds `"options":["-pizza"]`)
 - expected: outside an error's message, a trace line holds the option names only, never an option's value or a word typed in place of a command (openspec/changes/add-agent-logging/specs/command-trace/spec.md, requirement "A trace line names the command, its options, its task IDs and its exit status, never its free text"; README "Tracing for troubleshooting": "It never holds a title, an option's value or a word typed in place of a command"). So `tq 1 --due -2d` traces `"options":["--due"]`, `"ids":[1]` and `"words":1`, as `tq 3 --due fri` gives `"words":1` (the spec's scenario "The task ID form is traced as id"); `tq add -pizza` traces `"options":[]` with `"error":{"kind":"usage"}`. The refusal's message may quote `-2d`, as the README says a message can.
@@ -170,6 +170,6 @@ rules are in `qa/README.md`; `tests/shared/unit/test_qa_files_shared.py` checks 
 - also: QA-270 pins the second case (`tq add -pizza`)
 - fixed-in: add-agent-logging
 - commits: 332e788973c332254d4a367939f64cf8682449e4
-- deferred: B-230
 - escaped: none
+- verified: R-85 (2026-12-14, working tree, not yet committed, on the add-agent-logging fix): QA-269 and QA-270 pass by ID with no `@known` tag. The trace line of `tq 1 --due -2d` holds `"options":["--due"]` and `"words":1`, and `tq add -pizza` holds `"options":[]` with `"error":{"kind":"usage"}`
 - hypothesis (not checked in the code): the trace takes the option names from the raw words, every word that starts with a dash, not from the options the parser knows, so a value that starts with a dash is kept as an option name and is not counted as a word.

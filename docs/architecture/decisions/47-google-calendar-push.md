@@ -233,6 +233,7 @@ Non-risks:
   - a cancelled event is restored, not inserted again.
 - The README: the setup steps, what is sent, that tq overwrites edits, and that the data folder now holds a secret.
 - The user's choice (a settings change, answer 6a): the deny rules of rule 4.
+- 2026-12-14 (connect-google-calendar, ADR-49): rule 3's redirect bullet ("Nothing listens there") is replaced by a one-request loopback listener raced against the pasted address; rule 4's first bullet (the file's contents), its `disconnect` bullet (the file is rewritten without the token, not deleted) and its deny bullet (anchored patterns) are amended; rule 9's module lists are amended; rule 2's access mechanism (`http.client`, not `urllib.request`) is amended; Out of reach's "a loopback listener", T-2, N-1 and the Deferred row for B-223 are amended. ADR-49 states the new wording; the other rules stand.
 
 **The spike** (investigate-google-calendar, design D2; the user's console and terminal, a throwaway script in the session scratchpad, never committed, results from an allow-list only):
 

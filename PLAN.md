@@ -5,11 +5,11 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## At a glance
 
-- **In progress:** none.
-- **Next:** connect-google-calendar (wave 30).
-- **To do:** 6 changes in 5 waves, $59-131 and 222-455 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** connect-google-calendar (wave 30).
+- **Next:** add-trace-timing (wave 31), after it.
+- **To do:** 6 changes in 5 waves, $59-132 and 190-415 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 22 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-175, B-184, B-185, B-191, B-197, B-207, B-217, B-218, B-219, B-221, B-222, B-223, B-225, B-226, B-227), each until its own condition (see Parked). **Not yet placed:** none.
+- **Parked:** 22 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-175, B-184, B-185, B-191, B-197, B-207, B-217, B-218, B-219, B-221, B-222, B-223, B-225, B-226, B-227), each until its own condition (see Parked). **Not yet placed:** B-232, B-233, B-234, B-235, B-236 (5 items).
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it). On
@@ -41,7 +41,7 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 83 | connect-google-calendar | B-215, B-230 | next | medium | other | 16-37 | 62-125 | `tq calendar connect` and `disconnect` (ADR-47): OAuth with PKCE and a pasted redirect address, the owner-only credentials file, the deny rules and the README setup section; after it an empty "tq" calendar appears in Google; its QA run also verifies D-14's fix (B-230) |
+| 83 | connect-google-calendar | B-215, B-230 | in progress (2026-12-14) | large | other | 16-38 | 30-85 | `tq calendar connect` and `disconnect` (ADR-47, ADR-49): OAuth with PKCE, a one-request loopback listener with the pasted address as fallback, the client read once from `--client-file`, the owner-only credentials file, the deny rules and the README setup section; after it an empty "tq" calendar appears in Google; its QA run also verifies D-14's fix (B-230) |
 
 ## Wave 31: trace timing
 
@@ -97,7 +97,11 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## Not yet placed
 
-None.
+- B-232 (Reuse a reachable tq calendar on a first connect; small, $4-9, 20-40 min), added by the subject-matter expert's spec pass of connect-google-calendar, 2026-12-14.
+- B-233 (Split cli/calendar.py: the sign-in wait's terminal side; small, $3-7, 15-30 min), added by the architecture review of connect-google-calendar, F-05, 2026-12-14.
+- B-234 (A QA runner directive that writes a file in the scenario's throwaway folder; small, $4-9, 20-40 min), added by QA run R-85 of connect-google-calendar, 2026-12-14.
+- B-235 (A read-only `tq calendar status`; small, $6-14, 30-60 min), added by the subject-matter expert's demo review of connect-google-calendar, F-02, 2026-12-14.
+- B-236 (Two connect texts: a stale pasted address asks again, and the program named once; small, $5-10, 20-40 min), added at the user's acceptance of connect-google-calendar (G2 item 3), to come before sync-google-calendar, 2026-12-14.
 
 ## Changes to this plan
 
@@ -112,6 +116,8 @@ Older entries are in the git history of this file.
 - 2026-12-14, grooming (approved, answers 1a, 2a, 3a): add-agent-logging (B-220) placed first, narrowed to an opt-in trace file, before the calendar work so its network failures are traced; B-215 split into connect-google-calendar and sync-google-calendar (B-224), since its estimate ran past the largest change; B-221, B-222, B-223 and the new B-225 parked.
 - 2026-12-14, CLOSE of add-agent-logging: done (332e788); B-228, B-229 and B-230 added at G2 and CLOSE, left under Not yet placed (5 items: a grooming is due); connect-google-calendar next.
 - 2026-12-14, grooming after add-agent-logging (approved): B-230 into connect-google-calendar; B-231 split from B-226 and B-227 and planned with B-229 as add-trace-timing before sync, so the first sync failures are traced (subject-matter expert's consult); B-228 into tighten-spec-coverage; B-226 and B-227 parked; B-215 and B-224 gain a line on calendar error text in the trace.
+- 2026-12-14, INTAKE of connect-google-calendar: in progress; add-trace-timing next after it.
+- 2026-12-14, PROPOSE of connect-google-calendar: row 83 re-estimated as large, $16-38, 30-85 min (from medium, $16-37, 62-125 min), for the listener and the client file the interview added (ADR-49) and the scenarios the spec reviews added.
 
 ## Done
 

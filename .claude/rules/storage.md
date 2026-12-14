@@ -53,16 +53,26 @@ paths:
   `ConfigurationFile`, the data directory and task database through the database
   modules (`paths`, `connection`, and `failures` for its write-permission check), the state
   home through `Environment.state_home()`, and the trace file and random bytes for a trace's
-  run id through `trace_file` (ADR-48). A new kind of external read is a decision: raise it. A missing or damaged
+  run id through `trace_file` (ADR-48), the Google Calendar credentials file
+  (`google-calendar.json` in the data folder) through `calendar_credentials`, the downloaded
+  client file through `calendar_client_file`, the network through `google_http`, random bytes for the sign-in through
+  `calendar_random`, and the
+  sign-in redirect on `127.0.0.1` through `calendar_redirect` (ADR-47, ADR-49). A new kind of external read is a decision: raise it. A missing or damaged
   configuration file is a `ConfigurationError` (a `TqError`) naming the file and the
   problem.
 - Storage's boundary, what `service` imports (`TaskStore`, `paths.database_path`,
   `paths.database_location`, `reminders.claim_due_tasks`, `failures.DatabaseBusyError`,
   `desktop.WindowsToast`, `Environment`, `ZoneDatabase`, `ConfigurationFile`,
   `paths.data_folder`, `trace_file.trace_target` (and its `TraceTarget`), `append_line`, `new_run_id`, `TraceNotWrittenError`,
-  `TraceSettingError`;
+  `TraceSettingError`, `calendar_client_file.read_client_file`,
+  `calendar_credentials.Credentials`, `CredentialsStore`, `CredentialsDamagedError` and
+  `credentials_store`,
+  `calendar_random.random_text`, `calendar_redirect.RedirectListener`,
+  `google_calendar.GoogleCalendar`, `google_http.GoogleHttp`,
+  `google_oauth.GoogleSignIn` and `AUTHORIZATION_ENDPOINT`;
   `test_the_service_reaches_storage_only_through_its_boundary` holds the list), raises
-  `TqError` subclasses (`failures.py`), never `sqlite3` or `OSError`, and says so in its
+  `TqError` subclasses (`failures.py` for the database; the calendar's in `calendar_failures.py`
+  and beside their modules, never `failures.py`, ADR-47 rule 10), never `sqlite3` or `OSError`, and says so in its
   `Raises:` sections; each public method of `TaskStore` and of `TaskChanges` (which the
   service reaches only as `store.changes`), and `reminders.claim_due_tasks`, runs inside
   `reported_as_tq_errors`. `WindowsToast.show` also translates its `OSError`s by hand;

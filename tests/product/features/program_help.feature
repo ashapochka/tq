@@ -258,3 +258,25 @@ Feature: Program help
     Then standard error is one line that starts with `tq: `, names the configuration file, says that `project.version` is missing, and ends with `Reinstall tq.`
     And the command exits with status 1
     And nothing is created at the data location
+
+  # Requirement: The command list names the calendar command
+
+  Scenario: The command list names calendar
+    When the user runs each of `tq --help`, `tq calendar --help` and `tq calendar -h`
+    Then the standard output of `tq --help` holds the line `  calendar connect a Google calendar for your tasks, or disconnect it`
+    And the standard output of `tq calendar --help` and of `tq calendar -h` starts with `usage: tq calendar` and lists `connect [--client-file PATH]` and `disconnect`
+    And each exits with status 0
+
+  Scenario: Calendar without connect or disconnect is refused
+    When the user runs each of `tq calendar` and `tq calendar foo`
+    Then standard error of `tq calendar` is `tq: calendar needs connect or disconnect. Try 'tq calendar --help'.`
+    And standard error of `tq calendar foo` is `tq: unknown calendar command 'foo'. Try 'tq calendar --help'.`
+    And standard output of each is empty
+    And each exits with status 2
+
+  Scenario: A calendar connect with a missing or unknown option is refused
+    When the user runs each of `tq calendar connect --client-file` and `tq calendar connect --foo`
+    Then the last line of standard error of the first is `tq calendar connect: error: argument --client-file: expected one argument`
+    And the last line of standard error of the second is `tq calendar connect: error: unrecognized arguments: --foo`
+    And standard output of each is empty
+    And each exits with status 2

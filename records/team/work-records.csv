@@ -1504,57 +1504,108 @@ aec990d021c49fe74,2026-12-13,add-security-architect,solution-architect,B-172,,F-
 aed8b32a126bbc0a7,2026-12-13,add-security-architect,general-purpose,B-172,,,,yes
 aee3357765a2ab470,2026-12-13,refine-due-time-refusal,qa-engineer,B-210 B-211,,,qa/LOG.md qa/scenarios/10-sessions.md qa/scenarios/20-errors.md qa/scenarios/75-regroup-spec-requirements.md qa/scenarios/79-accept-dotted-year-dates.md qa/scenarios/80-accept-one-digit-date-parts.md qa/scenarios/81-refine-due-time-refusal.md,yes
 aeede55944e36fdad,2026-12-13,refine-due-time-refusal,subject-matter-expert,B-210 B-211,,F-01:major F-02:minor F-03:minor,,yes
+a020ca3be9c868995,2026-12-14,connect-google-calendar,subject-matter-expert,B-215,,F-01:minor F-02:minor F-03:minor,,yes
+a0521623e5fe28eb8,2026-12-14,connect-google-calendar,prompt-auditor,B-215,,F-01:minor F-02:minor,,yes
 a0964403c11e4549e,2026-12-14,add-agent-logging,test-engineer,B-220,1.3,,tests/shared/unit/test_architecture_rules.py,yes
+a0b5ea5c02d4b3bc1,2026-12-14,connect-google-calendar,test-engineer,B-215,8.2,,tests/product/unit/service/test_calendar_disconnect.py,yes
 a0bc68a48026bbc5f,2026-12-14,add-agent-logging,ux-reviewer,B-220,,,,yes
+a10b1aee4e72d8166,2026-12-14,connect-google-calendar,ux-reviewer,B-215,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
+a114387843742c8e1,2026-12-14,connect-google-calendar,general-purpose,B-215,,,,yes
 a1167569a2a455d71,2026-12-14,add-agent-logging,solution-architect,B-220,,F-01:minor F-02:minor,,yes
 a11956d1964cb2b88,2026-12-14,investigate-google-calendar,test-engineer,,,,tests/shared/unit/test_no_secrets.py tests/tooling/unit/test_secret_scan.py,missing
 a11bd774d549ff9f3,2026-12-14,investigate-google-calendar,code-reviewer,B-166,,F-08:minor,,yes
 a17430cf58eec45cd,2026-12-14,add-agent-logging,qa-engineer,B-220,,D-14:major,qa/DEFECTS.md qa/LOG.md qa/scenarios/82-command-trace.md qa/scratch/probe-trace-paths.md qa/scratch/probe-trace-stdout.md qa/scratch/probe-trace-watch.md,yes
+a1a35e61f11bde430,2026-12-14,connect-google-calendar,test-engineer,B-215,5.1 5.2 5.3,,tests/product/unit/service/test_calendar_connect.py tests/product/unit/service/test_calendar_disconnect.py tests/product/unit/service/test_calendar_sign_in.py tests/product/unit/storage/test_calendar_client_file.py tests/product/unit/storage/test_calendar_credentials.py tests/product/unit/storage/test_calendar_redirect.py tests/shared/unit/test_architecture_rules.py tests/support/calendar_fakes.py,yes
 a1dc77d864b205b49,2026-12-14,investigate-google-calendar,devops-engineer,B-166,1.4,,scripts/secret_scan.py,yes
+a2040402be8d2172e,2026-12-14,connect-google-calendar,spec-reviewer,B-215,,F-01:major F-02:major F-03:major F-04:major F-05:major F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor F-13:minor,,yes
 a243899ab8d5f985e,2026-12-14,add-agent-logging,ux-reviewer,B-220,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor,,yes
+a247a86b395b12b5e,2026-12-14,connect-google-calendar,test-engineer,B-215,8.2,,tests/shared/unit/test_configuration_copies.py,yes
 a2a80780db2abefb5,2026-12-14,investigate-google-calendar,drafter,B-166,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
 a2c6ccaf718d9a5d0,2026-12-14,add-agent-logging,subject-matter-expert,B-220,,F-01:major F-02:major F-03:major F-04:major F-05:minor F-06:minor,,yes
 a2c84f97b0a4f058b,2026-12-14,add-agent-logging,spec-reviewer,B-220,,F-01:major F-02:major F-03:major F-04:major F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor F-13:minor F-14:minor,,yes
 a3064941ce9edeaf9,2026-12-14,add-agent-logging,prompt-auditor,B-220,,,,yes
+a306ada55608b086f,2026-12-14,connect-google-calendar,drafter,B-215,,,BACKLOG.md PLAN.md openspec/changes/connect-google-calendar/design.md openspec/changes/connect-google-calendar/proposal.md openspec/changes/connect-google-calendar/specs/calendar-connection/spec.md openspec/changes/connect-google-calendar/specs/command-trace/spec.md openspec/changes/connect-google-calendar/specs/program-help/spec.md openspec/changes/connect-google-calendar/tasks.md,yes
 a32de3dcc73166386,2026-12-14,investigate-google-calendar,solution-architect,B-166,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor,,yes
 a332000a15dc89d6b,2026-12-14,add-agent-logging,drafter,B-220,1.3 1.4 2.1 2.2 3.1 3.2 3.3,,openspec/changes/add-agent-logging/design.md openspec/changes/add-agent-logging/proposal.md openspec/changes/add-agent-logging/specs/command-trace/spec.md openspec/changes/add-agent-logging/tasks.md,yes
+a3419891dc938fe91,2026-12-14,connect-google-calendar,general-purpose,B-215,,,,yes
 a3efaaab8b4a003b6,2026-12-14,add-agent-logging,test-engineer,B-220,1.1 1.2 1.3 1.4,F-01:major F-02:minor,tests/conftest.py tests/product/unit/domain/test_settings_value.py tests/product/unit/domain/test_trace.py tests/product/unit/service/test_load_settings.py tests/product/unit/storage/test_configuration_file.py tests/product/unit/storage/test_environment.py tests/product/unit/storage/test_trace_file.py,yes
+a42508ca23887f661,2026-12-14,connect-google-calendar,qa-engineer,B-215 B-230,,,qa/DEFECTS.md qa/LOG.md qa/areas.json qa/scenarios/00-seed.md qa/scenarios/20-errors.md qa/scenarios/65-wording.md qa/scenarios/83-calendar-connection.md qa/scratch/r85-calendar-probe.md qa/scratch/r85-calendar-probe2.md,yes
 a45239f1fc394400d,2026-12-14,add-agent-logging,code-reviewer,B-220,,F-01:major F-02:minor F-03:minor,,yes
+a4877bd90c5eba1a7,2026-12-14,connect-google-calendar,software-engineer,B-215,1.1 1.2,,src/tq/config.toml src/tq/domain/calendar_auth.py src/tq/domain/calendar_client.py src/tq/domain/calendar_errors.py src/tq/domain/settings.py src/tq/storage/configuration.py,yes
+a4c2d63048dc3f077,2026-12-14,connect-google-calendar,test-engineer,B-215,8.2,,tests/product/unit/cli/test_calendar.py tests/product/unit/domain/test_calendar_auth.py tests/product/unit/service/test_calendar_connect.py tests/product/unit/storage/test_calendar_credentials.py tests/product/unit/storage/test_google_calendar.py tests/product/unit/storage/test_google_oauth.py tests/shared/unit/test_architecture_rules.py,yes
 a4f8b3329d9398c2e,2026-12-14,add-agent-logging,test-engineer,B-220,2.1 2.2 2.3,,tests/product/unit/cli/test_exits.py tests/product/unit/cli/test_watch.py tests/product/unit/service/test_reminder_service.py tests/product/unit/service/test_tracing.py tests/shared/unit/test_architecture_rules.py,yes
 a53c0833c0b59d4ea,2026-12-14,investigate-google-calendar,subject-matter-expert,B-166,,,,yes
 a5515d695df6aa459,2026-12-14,add-agent-logging,code-reviewer,B-220,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor F-12:minor,,yes
+a56070770c9b66cd8,2026-12-14,connect-google-calendar,prompt-auditor,B-215,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 a595695efb3b33c66,2026-12-14,add-agent-logging,test-engineer,B-220,1.3 2.1,,tests/product/unit/cli/test_command_summary.py tests/product/unit/domain/test_trace.py tests/product/unit/service/test_tracing.py,yes
+a5e51d34feefc7827,2026-12-14,connect-google-calendar,software-engineer,B-215,5.1 5.2,F-01:major,src/tq/service/calendar_connect.py src/tq/service/calendar_disconnect.py src/tq/service/calendar_sign_in.py,yes
 a5ee7a1dbe9dba95d,2026-12-14,adhoc,drafter,,,,BACKLOG.md PLAN.md,yes
 a614323be8a7e3e6c,2026-12-14,add-agent-logging,test-engineer,B-220,,,tests/product/e2e/test_trace_e2e.py tests/product/features/command_trace.feature tests/support/steps_trace.py,yes
+a66792174c9b162fc,2026-12-14,connect-google-calendar,test-engineer,B-215,8.2,,tests/product/features/calendar_connection.feature tests/product/unit/cli/test_calendar.py tests/product/unit/domain/test_calendar_errors.py tests/product/unit/service/test_calendar_connect.py tests/product/unit/storage/test_calendar_client_file.py tests/product/unit/storage/test_calendar_credentials.py tests/product/unit/storage/test_calendar_redirect.py tests/product/unit/storage/test_google_http.py tests/shared/unit/test_architecture_rules.py tests/shared/unit/test_configuration_copies.py tests/support/steps_calendar.py,yes
+a66e2869436b5e470,2026-12-14,connect-google-calendar,solution-architect,B-215,,,,yes
+a6797a58a69e4f59f,2026-12-14,connect-google-calendar,ux-reviewer,B-215,,F-01:minor,,yes
+a67d003fad7acd535,2026-12-14,connect-google-calendar,software-engineer,B-215,2.1 2.2,F-01:major,src/tq/storage/calendar_client_file.py src/tq/storage/calendar_credentials.py src/tq/storage/calendar_random.py,yes
+a6b82bf8925ca3fe6,2026-12-14,add-agent-logging,drafter,B-220,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
+a6c62341c2e0a10e7,2026-12-14,connect-google-calendar,subject-matter-expert,B-215,,,,yes
+a702d0c8a6f5e093a,2026-12-14,connect-google-calendar,software-engineer,B-215,8.3,F-01:minor,src/tq/cli/calendar.py src/tq/domain/calendar_auth.py src/tq/domain/calendar_errors.py src/tq/render/calendar_text.py src/tq/service/calendar_connect.py src/tq/storage/calendar_client_file.py src/tq/storage/calendar_credentials.py src/tq/storage/calendar_failures.py src/tq/storage/calendar_redirect.py src/tq/storage/google_calendar.py src/tq/storage/google_oauth.py,yes
 a7514461d0512c928,2026-12-14,add-agent-logging,drafter,B-220,,,,yes
+a751726269ad920e8,2026-12-14,connect-google-calendar,code-reviewer,B-215,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,,yes
 a76d202c808749d60,2026-12-14,investigate-google-calendar,test-engineer,B-166,1,,tests/shared/unit/test_no_secrets.py tests/tooling/unit/test_secret_scan.py,yes
 a7740ca680f3133c8,2026-12-14,add-agent-logging,test-engineer,B-220,2.1 2.2 2.3,F-01:minor F-02:minor F-03:minor,tests/product/e2e/conftest.py tests/product/e2e/test_trace_e2e.py tests/product/features/command_trace.feature tests/product/features/test_command_trace.py tests/product/unit/service/test_tracing.py tests/shared/unit/test_architecture_rules.py tests/support/steps_trace.py,yes
+a7a62a67ed7126d1c,2026-12-14,connect-google-calendar,solution-architect,B-215,,F-01:major F-02:minor,,yes
 a7e40c70817c2e6c1,2026-12-14,add-agent-logging,test-engineer,B-220,2.1,,tests/shared/unit/test_architecture_rules.py,yes
+a8193bb27d80af2b7,2026-12-14,adhoc,drafter,,,,BACKLOG.md PLAN.md,yes
+a857ae1e71e52f549,2026-12-14,adhoc,subject-matter-expert,,,,,yes
+a86127998543298e9,2026-12-14,connect-google-calendar,drafter,B-215,,,openspec/changes/connect-google-calendar/design.md openspec/changes/connect-google-calendar/proposal.md openspec/changes/connect-google-calendar/specs/calendar-connection/spec.md openspec/changes/connect-google-calendar/specs/command-trace/spec.md openspec/changes/connect-google-calendar/specs/program-help/spec.md openspec/changes/connect-google-calendar/tasks.md,yes
+a866e6a03475e8659,2026-12-14,connect-google-calendar,drafter,B-215,1.1 1.2 2.1 2.2 3.1 3.2 4.1 5.1 5.2 6.1,,openspec/changes/connect-google-calendar/specs/program-help/spec.md openspec/changes/connect-google-calendar/tasks.md,yes
 a87c0fcde5abde092,2026-12-14,investigate-google-calendar,general-purpose,B-166,,,,yes
+a87ebbe8ba647ed99,2026-12-14,connect-google-calendar,solution-architect,B-215,,F-01:major F-02:major F-03:major F-04:minor F-05:minor,,yes
+a8c03434bd2618f4e,2026-12-14,connect-google-calendar,test-engineer,B-215,6.1,,tests/conftest.py tests/product/e2e/test_calendar_e2e.py tests/product/features/command_trace.feature tests/product/features/program_help.feature tests/product/unit/service/test_calendar_connect.py tests/shared/unit/test_architecture_rules.py tests/support/steps_calendar.py tests/support/steps_calendar_help.py tests/support/steps_trace.py,yes
+a8f040150447b7760,2026-12-14,connect-google-calendar,test-engineer,B-215,1.2 2.1 3.1 3.2 4.1,,tests/product/unit/domain/test_calendar_client.py tests/product/unit/domain/test_calendar_errors.py tests/product/unit/storage/test_calendar_credentials.py tests/product/unit/storage/test_calendar_failures.py tests/product/unit/storage/test_calendar_redirect.py tests/product/unit/storage/test_google_calendar.py tests/product/unit/storage/test_google_http.py tests/product/unit/storage/test_google_oauth.py,yes
 a8f2e38e56fd21bf8,2026-12-14,add-agent-logging,subject-matter-expert,B-220,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,,yes
 a8f53cc0a27725d04,2026-12-14,add-agent-logging,test-engineer,B-220,2.3,,tests/product/features/command_trace.feature,yes
+a903175fc72175a69,2026-12-14,connect-google-calendar,drafter,B-215 B-230,8.1 8.2 8.3,,BACKLOG.md PLAN.md openspec/changes/connect-google-calendar/design.md openspec/changes/connect-google-calendar/specs/calendar-connection/spec.md openspec/changes/connect-google-calendar/tasks.md,yes
 a937afc0776eabeb5,2026-12-14,investigate-google-calendar,qa-engineer,B-166,,,qa/LOG.md,yes
+a939b59124c2101ca,2026-12-14,connect-google-calendar,test-engineer,,,,tests/product/unit/cli/test_calendar.py tests/product/unit/storage/test_calendar_redirect.py tests/shared/unit/test_architecture_rules.py,malformed
 a948bf819a1419c43,2026-12-14,add-agent-logging,general-purpose,B-220,,,,yes
+a97309d1003049abc,2026-12-14,connect-google-calendar,test-engineer,B-215,1.1 1.2 1.3 2.1 2.2,F-01:minor F-02:minor,tests/conftest.py tests/product/unit/domain/test_calendar_auth.py tests/product/unit/domain/test_calendar_client.py tests/product/unit/domain/test_calendar_errors.py tests/product/unit/domain/test_settings_value.py tests/product/unit/service/test_load_settings.py tests/product/unit/storage/test_calendar_client_file.py tests/product/unit/storage/test_calendar_credentials.py tests/product/unit/storage/test_calendar_random.py tests/product/unit/storage/test_configuration_file.py tests/shared/unit/test_socket_guard.py,yes
 a97a5b417a610a5f1,2026-12-14,investigate-google-calendar,drafter,B-166,,,openspec/changes/investigate-google-calendar/design.md openspec/changes/investigate-google-calendar/proposal.md openspec/changes/investigate-google-calendar/tasks.md,yes
+a97dd6160a8582f0b,2026-12-14,connect-google-calendar,test-engineer,B-215,3.1 3.2 3.3 4.1 4.2,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor,tests/product/unit/storage/test_calendar_failures.py tests/product/unit/storage/test_calendar_redirect.py tests/product/unit/storage/test_google_calendar.py tests/product/unit/storage/test_google_http.py tests/product/unit/storage/test_google_oauth.py tests/shared/unit/test_architecture_rules.py tests/support/fake_google.py,yes
 a9a1eebc942f52250,2026-12-14,investigate-google-calendar,drafter,B-166,,,openspec/changes/investigate-google-calendar/acceptance.md,yes
+aa06170603495d765,2026-12-14,connect-google-calendar,software-engineer,B-215,4.1,F-01:major,src/tq/storage/calendar_redirect.py,yes
+aa288a5c9b838626e,2026-12-14,connect-google-calendar,test-engineer,B-215,,,tests/product/unit/domain/test_calendar_auth.py tests/product/unit/domain/test_calendar_client.py tests/shared/unit/test_architecture_rules.py,yes
 aa5828e4ff4c891c2,2026-12-14,add-agent-logging,prompt-auditor,B-220,,F-01:minor,,yes
+aa761cfc8e0bc69e9,2026-12-14,connect-google-calendar,drafter,B-215,,,,yes
 aab429c087c2853dd,2026-12-14,add-agent-logging,software-engineer,B-220,,F-01:major F-02:major F-03:minor,src/tq/cli/__init__.py src/tq/cli/command_summary.py src/tq/cli/exits.py src/tq/cli/trace_output.py src/tq/cli/watch.py src/tq/domain/trace.py src/tq/service/tracing.py src/tq/storage/paths.py src/tq/storage/trace_file.py,yes
 aac4d807840af289c,2026-12-14,investigate-google-calendar,general-purpose,B-166,,,,yes
+aad3809690c138af5,2026-12-14,connect-google-calendar,devops-engineer,B-215,,,pyproject.toml,yes
 aad9465e6dfe2d151,2026-12-14,adhoc,subject-matter-expert,,,,,yes
 aae673545018cff6e,2026-12-14,add-agent-logging,solution-architect,B-220,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
+aafcc2a2d4e34af81,2026-12-14,connect-google-calendar,software-engineer,B-215,,,src/tq/domain/calendar_auth.py src/tq/domain/calendar_client.py src/tq/domain/calendar_errors.py src/tq/render/calendar_text.py src/tq/service/calendar_connect.py src/tq/storage/calendar_credentials.py src/tq/storage/calendar_failures.py src/tq/storage/calendar_redirect.py src/tq/storage/google_calendar.py,yes
+ab0b13862839a47a6,2026-12-14,connect-google-calendar,test-engineer,B-215,6.1,F-01:minor F-02:minor,tests/conftest.py tests/product/features/calendar_connection.feature tests/product/features/test_calendar_connection.py tests/product/features/test_zz_harness_tmp.py tests/product/features/test_zz_stepcheck_tmp.py tests/product/unit/service/test_calendar_connect.py tests/support/calendar_fakes.py tests/support/fake_google.py tests/support/steps_calendar.py,yes
 ab473fbe4905336a4,2026-12-14,add-agent-logging,test-engineer,B-220,,,tests/product/unit/cli/test_command_summary.py tests/product/unit/cli/test_exits.py tests/product/unit/cli/test_trace_output.py tests/product/unit/cli/test_watch.py tests/product/unit/domain/test_trace.py tests/product/unit/service/test_tracing.py tests/product/unit/storage/test_paths.py tests/product/unit/storage/test_trace_file.py tests/product/unit/test_cli.py tests/shared/unit/test_architecture_rules.py,yes
+ab689173b5bf865b1,2026-12-14,connect-google-calendar,drafter,B-215,,,,yes
 abb1705afcf1e3a0e,2026-12-14,add-agent-logging,software-engineer,B-220,1.3,,src/tq/cli/command_summary.py src/tq/domain/trace.py,yes
 abbd60c0fb514dfd1,2026-12-14,investigate-google-calendar,code-reviewer,B-166,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
+abe2ecbeb99fb8b6a,2026-12-14,connect-google-calendar,software-engineer,B-215,1.2 2.1,,src/tq/domain/calendar_client.py src/tq/domain/calendar_errors.py src/tq/storage/calendar_credentials.py,yes
 ac0b750ffb2efc944,2026-12-14,add-agent-logging,qa-engineer,B-220,,,qa/DEFECTS.md qa/LOG.md qa/scenarios/82-command-trace.md,yes
+ac144631fc418d47a,2026-12-14,connect-google-calendar,security-architect,B-215,,F-01:major F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor,,yes
 ac2b901a4e45b4b6f,2026-12-14,add-agent-logging,software-engineer,B-220,2.1 2.2 2.3,F-01:major F-02:major,src/tq/cli/__init__.py src/tq/cli/command_summary.py src/tq/cli/exits.py src/tq/cli/trace_report.py src/tq/cli/watch.py src/tq/domain/command_summary.py src/tq/domain/trace.py src/tq/service/reminders.py src/tq/service/tracing.py,yes
 ac2e1e997f2233b97,2026-12-14,add-agent-logging,drafter,B-220,,,openspec/changes/add-agent-logging/design.md openspec/changes/add-agent-logging/proposal.md openspec/changes/add-agent-logging/specs/command-trace/spec.md openspec/changes/add-agent-logging/tasks.md,yes
+ac3e3ae400033a293,2026-12-14,connect-google-calendar,subject-matter-expert,B-215,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
+ac66c1c47a44168e3,2026-12-14,connect-google-calendar,general-purpose,B-215,7.2 7.3 7.4,,,yes
+aca23bee063bc2a76,2026-12-14,connect-google-calendar,software-engineer,B-215,6.1,F-01:minor F-02:minor,src/tq/cli/__init__.py src/tq/cli/calendar.py src/tq/cli/calendar_prompt.py src/tq/cli/parsers.py src/tq/domain/calendar_client.py src/tq/render/calendar_text.py src/tq/service/calendar_connect.py src/tq/service/calendar_disconnect.py,yes
+acb65db8898b28f15,2026-12-14,connect-google-calendar,test-engineer,B-215,,,tests/product/unit/cli/test_calendar.py tests/product/unit/domain/test_calendar_errors.py tests/product/unit/storage/test_calendar_redirect.py tests/product/unit/storage/test_google_calendar.py tests/shared/unit/test_architecture_rules.py,yes
 acc2e1b6bdf09416d,2026-12-14,investigate-google-calendar,test-engineer,B-166,1.4,,tests/shared/unit/test_no_secrets.py tests/tooling/unit/test_secret_scan.py,yes
+acd9e7338933102ce,2026-12-14,connect-google-calendar,software-engineer,B-215,3.1 3.2,,src/tq/storage/calendar_failures.py src/tq/storage/google_calendar.py src/tq/storage/google_http.py src/tq/storage/google_oauth.py,yes
+ad03b35285c012d49,2026-12-14,connect-google-calendar,code-reviewer,B-215,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor F-09:minor F-10:minor F-11:minor,,yes
 ad406ee0e17cc0bc1,2026-12-14,add-agent-logging,software-engineer,B-220,1.1 1.2 1.3 1.4,,src/tq/config.toml src/tq/domain/settings.py src/tq/domain/trace.py src/tq/storage/configuration.py src/tq/storage/environment.py src/tq/storage/trace_file.py,yes
 adac109e2da8329e2,2026-12-14,add-agent-logging,test-engineer,,,,tests/conftest.py tests/product/e2e/test_trace_e2e.py tests/product/features/test_command_trace.py tests/product/unit/domain/test_trace.py,missing
 adae14af2a5567417,2026-12-14,investigate-google-calendar,stack-evaluator,B-166,,F-01:major F-02:minor,,yes
 adbc1c7f33d3802fe,2026-12-14,investigate-google-calendar,devops-engineer,B-166,1,,scripts/secret_scan.py,yes
 add3db741cd4f49d7,2026-12-14,add-agent-logging,subject-matter-expert,B-220,,,,yes
 adff5a89280d6b032,2026-12-14,add-agent-logging,test-engineer,B-220,,,tests/support/steps_trace.py,yes
+ae25bdcf955b915b9,2026-12-14,connect-google-calendar,security-architect,B-215,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
 ae5959a5ed8f2b1a5,2026-12-14,investigate-google-calendar,general-purpose,B-166,4.2,,,yes
 ae62c644212739760,2026-12-14,add-agent-logging,drafter,B-220,,,openspec/changes/add-agent-logging/acceptance.md,yes
 ae7dbdf20dfb03eda,2026-12-14,add-agent-logging,solution-architect,B-220,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor,,yes
