@@ -5,11 +5,11 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## At a glance
 
-- **In progress:** none.
-- **Next:** investigate-google-calendar (wave 28).
+- **In progress:** investigate-google-calendar (wave 28).
+- **Next:** connect-google-calendar (wave 29), after it.
 - **To do:** 5 changes in 4 waves, $66-145 and 220-440 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 16 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-175, B-184, B-185, B-191, B-197, B-207, B-217, B-218, B-219), each until its own condition (see Parked). **Not yet placed:** none.
+- **Parked:** 16 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-175, B-184, B-185, B-191, B-197, B-207, B-217, B-218, B-219), each until its own condition (see Parked). **Not yet placed:** 1 item (B-220).
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it). On
@@ -41,7 +41,7 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 81 | investigate-google-calendar | B-166 | next | medium | other | 12-25 | 40-80 | An ADR on a Google Calendar integration (first network access and first secret) and the user's choices on its direction, date-only tasks and the OAuth client |
+| 81 | investigate-google-calendar | B-166 | in progress (2026-12-14) | medium | other | 12-25 | 40-80 | An ADR on a Google Calendar integration (first network access and first secret) and the user's choices on its direction, date-only tasks and the OAuth client |
 
 ## Wave 29: the Google Calendar feature
 
@@ -85,15 +85,13 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## Not yet placed
 
-None.
+- B-220 Agent-friendly logging: traces and error details an AI agent can read to troubleshoot tq (medium, $12-30, 45-110 min)
 
 ## Changes to this plan
 
 Older entries are in the git history of this file.
 
-- 2026-12-13, CLOSE of refine-due-time-refusal: done (c8c0ca8), $15.19 against $6-14 (a second build and QA round after the user's answers at VERIFY), 34 min against 25-50; wave 27 moved to Done; investigate-google-calendar next.
-- 2026-12-13, grooming after the run of four: B-166 unparked at the user's request and split into an investigation (wave 28) and a first feature slice (B-215, wave 29) on the expert's advice (answer 1a); B-210 now keeps refusing `9:5` and narrows the forms text (answer 2a); B-211 by the rule "the rest reads as a broken date or time" (answer 3a); the whole-spec review's seven findings accepted as one change, B-216 (answer 4a). B-214 and B-213 go to light-lane wave 31.
-- 2026-12-13, PROPOSE of refine-due-time-refusal: B-217 parked (interview answer 3a), the expert's idea of no title advice after a quoted due value; B-218 parked from the expert's spec check (F-03), a refusal that names the word that did not read; B-219 parked at VERIFY from the expert's demo check (F-01), title advice for digit-bearing titles.
+- 2026-12-14, INTAKE of investigate-google-calendar: in progress; B-220 (agent-friendly logging) added at the user's request and left under Not yet placed (1 item, no grooming due).
 
 ## Done
 

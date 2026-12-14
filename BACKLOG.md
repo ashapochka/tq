@@ -193,6 +193,14 @@ items: which change each one goes to, in what order, and which are parked.
 - why: under the plain-word rule a title whose every word holds a digit gets no advice to put the title first, though the leftover words were the title; the old rule gave the advice there; Todoist keeps every word it does not read as the title
 - added: 2026-12-13
 
+### B-220 Agent-friendly logging: traces and error details an AI agent can read to troubleshoot tq
+- kind: feature
+- trigger: the next grooming places it (it waits under the plan's "Not yet placed"); sooner when an agent troubleshooting tq is held up because no trace or error detail is left to read, or when connect-google-calendar (B-215) adds tq's first network calls, whose failures most need a trace
+- estimate: medium, $12-30, 45-110 min; widened by half (little to count); an ADR (where the log lives, such as under `$XDG_STATE_HOME/tq/`, opt-in or always on, its format, such as one JSON object per line, its size limit and rotation, and what it never holds: secrets, tokens and, by default, task titles, under "Private by default"), a logging module that only storage writes (ADR-22), a trace line for each command with its outcome and an error's type and details beside the one-line message the user sees, the setting or option that turns it on, its specs, tests and README section; the fast-start path (`tq watch --once`, about 30-40 ms) must stay as fast
+- origin: the user, 2026-12-14, during the PROPOSE of investigate-google-calendar
+- why: the user's words: "add agent friendly logging to tq in order to have traces and error messages available to AI agents for troubleshooting"; today tq shows a user error as one line on standard error and leaves nothing behind, so an agent can only rerun the command to see what happened
+- added: 2026-12-14
+
 ## Done
 
 ### B-211 The title hint after a refused due text that was one quoted word
