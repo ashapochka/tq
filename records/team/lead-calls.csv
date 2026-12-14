@@ -3913,13 +3913,16 @@ toolu_015NJkeNug1CWTBnqFfxFpKy,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,i
 toolu_015TPusJ1FvTCv8aBZQoH9wG,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,review diff,2026-12-14T09:11:09.887Z,0.2,foreground
 toolu_015rAhAph9ysZBq1ee2puBnj,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,commit,2026-12-14T09:58:56.426Z,0.2,foreground
 toolu_0168VLY6XDtaCHqJaUVQV7qw,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,targeted tests,2026-12-14T15:22:29.106Z,1.9,foreground
+toolu_016doUjDTNKLcJhLHMEyFPJ2,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,openspec,2026-12-14T16:09:27.407Z,1.6,foreground
 toolu_016f24cZnzoQom8RZkwaWq1p,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,gates,2026-12-14T12:04:14.254Z,58.0,foreground
 toolu_016haHf56o26p8dxzGixhpVT,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,red check,2026-12-14T09:02:56.403Z,1.4,foreground
+toolu_016pY8iwgC4cheaZQa1vi5HF,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,qa pass,2026-12-14T16:09:23.088Z,0.2,foreground
 toolu_016yi6Q7VNKRxCAZFrxrJQbq,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,gates,2026-12-14T09:25:31.057Z,47.2,foreground
 toolu_01795Jn5wK4yyUMZAqZrDGwF,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,targeted tests,2026-12-14T13:50:49.109Z,2.0,foreground
 toolu_017JoMf2WvbQmyvS1kmXJ6kF,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,gates,2026-12-14T14:57:31.844Z,59.5,foreground
 toolu_017LpcQege4hPTeWrPLZVdZ3,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,targeted tests,2026-12-14T13:50:05.163Z,1.1,foreground
 toolu_017Rq5ncffwhSfsctbW8rEad,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,red check,2026-12-14T10:44:03.587Z,1.2,foreground
+toolu_017WRQGXurwYfzepMyP9oArW,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,review diff,2026-12-14T16:05:26.361Z,0.3,foreground
 toolu_017a29QMFoJU5dL77jm1tMzV,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,gates,2026-12-14T14:17:28.380Z,56.6,foreground
 toolu_017hZXYUGMv6Vcr7of378bjY,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,cost report,2026-12-14T16:02:21.504Z,0.1,foreground
 toolu_0181BVn9fNW349QZ41M2DZgL,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,targeted tests,2026-12-14T14:21:18.732Z,0.9,foreground
@@ -3963,6 +3966,7 @@ toolu_01BxfGeVfp3eTjjrpYSnCw8k,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,a
 toolu_01C1zvJHgQTdWMbt5VC5VvkE,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,red check,2026-12-14T10:34:30.816Z,2.3,foreground
 toolu_01CEZ5nRs3tVfFpJm7xY619q,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,review diff,2026-12-14T09:58:06.262Z,0.2,foreground
 toolu_01CErjeue141V2Htd9kC6dfA,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,targeted tests,2026-12-14T13:38:10.957Z,2.9,foreground
+toolu_01CbWcTV4cmcbaPnL1SgkKXj,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,targeted tests,2026-12-14T16:09:00.444Z,1.9,foreground
 toolu_01Cds8k9uqRVnkBjyRYGYbyk,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,fixes,2026-12-14T15:39:10.438Z,0.3,foreground
 toolu_01CqZX7TAomh59oafjJ9Kdh5,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,targeted tests,2026-12-14T13:50:41.237Z,2.0,foreground
 toolu_01Cr7zfvH9edbbxVqPe2qSrQ,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,review diff,2026-12-14T07:44:59.632Z,0.2,foreground
@@ -3970,6 +3974,7 @@ toolu_01Czkkt64y39LSQ9KxfJ9kCg,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,a
 toolu_01DK14SGCkF5eXFH5fZuNTL5,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,review diff,2026-12-14T12:07:51.887Z,0.3,foreground
 toolu_01DT6kU1bqyEvQVZxM41TcAQ,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,openspec,2026-12-14T10:42:51.062Z,0.7,foreground
 toolu_01DcMLbXgym53Lv6DTWMjFHm,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,red check,2026-12-14T14:25:19.510Z,0.9,foreground
+toolu_01DmEQTFUjHLzfbTtLKwLiyW,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,targeted tests,2026-12-14T16:09:09.971Z,3.4,foreground
 toolu_01DmVeDWzkD53EYRUezaLoHZ,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,targeted tests,2026-12-14T10:58:22.321Z,1.9,foreground
 toolu_01DmxzK6vcxcYSPLyugR6K2u,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,review diff,2026-12-14T13:33:04.743Z,0.3,foreground
 toolu_01E7uCD4m2vbsWATkGaDBwSQ,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,targeted tests,2026-12-14T12:27:44.740Z,1.7,foreground
@@ -3980,6 +3985,7 @@ toolu_01Fnz1hVYY8mWoUu2Re1r8tP,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,a
 toolu_01FuVTtZ5g4Zcqq3MmNyAGjd,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,red check,2026-12-14T13:45:16.951Z,2.3,foreground
 toolu_01G6VHmQeb1FZaR8swW2VdP8,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,review diff,2026-12-14T13:24:28.484Z,0.3,foreground
 toolu_01GGoHy1KNxaSwd5MbwL5DHs,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,targeted tests,2026-12-14T10:46:54.559Z,1.4,foreground
+toolu_01GPuEQjK4apEv6hafM6NuRQ,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,targeted tests,2026-12-14T16:08:51.335Z,3.4,foreground
 toolu_01GeEU2EpHnU27LuiRpqhWum,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,gates,2026-12-14T13:48:56.734Z,63.2,foreground
 toolu_01GghiYH1r8iGqaHyQ94zPEa,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,review diff,2026-12-14T11:50:40.529Z,0.2,foreground
 toolu_01GwQiynV5fpwc6Pk9ac6gsS,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,gates,2026-12-14T10:37:48.575Z,54.9,foreground
@@ -4034,7 +4040,7 @@ toolu_01RLmDxPtE72YiTkCLQDMuxT,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,i
 toolu_01Rp6gpWKajLGzUv1BdR1ru5,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,review diff,2026-12-14T10:02:00.722Z,0.2,foreground
 toolu_01S2wvQpPKexpvbv6M2n2FJi,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,targeted tests,2026-12-14T09:01:19.668Z,0.7,foreground
 toolu_01SQK98jcCzuL9H4v3xaSps8,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,red check,2026-12-14T14:45:29.618Z,27.7,foreground
-toolu_01SXRiztia61VYG2EZ9d8h41,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,cost report,2026-12-14T16:02:30.453Z,,foreground
+toolu_01SXRiztia61VYG2EZ9d8h41,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,cost report,2026-12-14T16:02:30.453Z,18.3,foreground
 toolu_01SZnJiTijkYbxZgnqUC7SQi,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,commit,2026-12-14T12:31:24.461Z,0.2,foreground
 toolu_01SeUZbfFb3JqQs9FDmBwwJr,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,red check,2026-12-14T10:58:51.628Z,0.3,foreground
 toolu_01SoNdUhABAuMkHG6cTZHdd5,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,fixes,2026-12-14T09:05:17.334Z,163.8,foreground
@@ -4073,6 +4079,10 @@ toolu_01WVdJzyUpK81trjmG9bwZdd,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,c
 toolu_01WcN7J2Z76AA6n9mSwuFJRV,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,review diff,2026-12-14T15:22:14.016Z,0.2,foreground
 toolu_01Wkv8JWELfAHfvaTudMD5Mu,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,openspec,2026-12-14T11:33:24.266Z,0.7,foreground
 toolu_01WmZtoG1dypoJh8eU9i516d,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,qa pass,2026-12-14T11:33:11.264Z,0.2,foreground
+toolu_01XK7p2ixc7XukiKmSbGBBL8,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,targeted tests,2026-12-14T16:06:33.796Z,2.8,foreground
+toolu_01XbVzUjLmyaJdm1oWKb7eXb,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,targeted tests,2026-12-14T16:08:32.854Z,2.5,foreground
+toolu_01XwPajAJ7R6CcvQjjEHwQLQ,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,review diff,2026-12-14T16:03:33.902Z,0.4,foreground
 toolu_01XxvX8ALJdcmobi53eiSk5u,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,red check,2026-12-14T15:50:53.421Z,1.0,foreground
+toolu_01XyWqKp1XAbyt2kafZX7heH,358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,connect-google-calendar,cost report,2026-12-14T16:09:37.037Z,,foreground
 toolu_01Y4D4AHDdBNu49p3o5AZp8C,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,gates,2026-12-14T12:05:32.681Z,57.7,foreground
 toolu_01YcT2PxEEj7FvC7QYPNseXN,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,qa pass,2026-12-14T08:55:47.555Z,1.8,foreground

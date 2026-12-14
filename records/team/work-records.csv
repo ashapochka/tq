@@ -1603,6 +1603,7 @@ ad406ee0e17cc0bc1,2026-12-14,add-agent-logging,software-engineer,B-220,1.1 1.2 1
 adac109e2da8329e2,2026-12-14,add-agent-logging,test-engineer,,,,tests/conftest.py tests/product/e2e/test_trace_e2e.py tests/product/features/test_command_trace.py tests/product/unit/domain/test_trace.py,missing
 adae14af2a5567417,2026-12-14,investigate-google-calendar,stack-evaluator,B-166,,F-01:major F-02:minor,,yes
 adbc1c7f33d3802fe,2026-12-14,investigate-google-calendar,devops-engineer,B-166,1,,scripts/secret_scan.py,yes
+add22c051e085ee0e,2026-12-14,connect-google-calendar,drafter,B-215 B-230,,P-09:minor,openspec/changes/connect-google-calendar/acceptance.md,yes
 add3db741cd4f49d7,2026-12-14,add-agent-logging,subject-matter-expert,B-220,,,,yes
 adff5a89280d6b032,2026-12-14,add-agent-logging,test-engineer,B-220,,,tests/support/steps_trace.py,yes
 ae25bdcf955b915b9,2026-12-14,connect-google-calendar,security-architect,B-215,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes

@@ -25,22 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-215 Connect tq to Google Calendar: connect and disconnect
-- kind: feature
-- trigger: the change connect-google-calendar (wave 30 of the grooming plan of 2026-12-14), after investigate-google-calendar's ADR-47
-- estimate: medium, $15-35, 60-120 min; split at the grooming of 2026-12-14 (answer 3a; its single-change estimate of $35-75 ran past the largest change in the estimates record, $39.44); the sync is B-224, and this item writes its failure details into B-220's trace. Re-estimated at the end of investigate-google-calendar on the spike's facts (the stateless reconcile works: a deleted event's ID stays taken and an update to `confirmed` brings it back); a new capability spec, two commands with OAuth and HTTPS, and ADR-47's security rules. Scope (ADR-47): `tq calendar connect` and `disconnect`, which create the calendar tq uses and leave it empty; the push, the reconcile, the lifecycle results (add and dup add an event, a reschedule moves it, `--due none`, done and rm remove it, undo and restore bring it back, purge removes nothing more) and the `sync` command are B-224; the credentials file in the data folder with ADR-47 rule 4's checks (`O_NOFOLLOW`, `fstat`, revoke before delete); ADR-47's list for connect-google-calendar: the consequence lines in ADR-22 and ADR-10, the rules files, the fitness tests (no network module on the `watch --once` path, urllib in one module, the boundary list), the autouse fixture that refuses non-loopback connections, RK-21 and RK-01, the README setup section (a project name of more than four letters, the free-trial billing prompt, External not Internal, Testing or In production, not sharing the data folder whole); the deny rules for `**/google-calendar.json` on Read and Edit and a Bash deny (the user's answer 6a, widened by the security review's F-02); not two-way sync, recurrence, reminders on events, a calendar choice, all-day events (B-221), showing calendar events in tq (B-222) or a smoother connect (B-223); its spec says what a calendar error may put in the trace (`error.message`, `cause`): Google's error text can quote event titles, calendar IDs, URLs with tokens or e-mail addresses, which the trace's privacy promise does not cover today (grooming of 2026-12-14; RK-57)
-- origin: subject-matter-expert, grooming consult (2026-12-13)
-- why: B-166's feature part, split off so the investigation's decisions come first
-- added: 2026-12-13
-
-### B-230 QA verifies the fix of D-14 (a dash-led word traced as an option name)
-- kind: code
-- trigger: the next QA run, or the change connect-google-calendar (wave 30 of the grooming plan of 2026-12-14), whichever comes first
-- estimate: small, $1-2, 2-5 min; QA-269 and QA-270 in the next QA run's pack, on the committed fix (332e788)
-- origin: add-agent-logging CLOSE, 2026-12-14: D-14 was fixed in the working tree and passes its scenarios in R-84, but no QA run has seen the commit
-- why: a defect counts as verified only when a QA run passes its scenario on the committed fix (the QA format)
-- added: 2026-12-14
-
 ### B-231 Trace timing and local offset
 - kind: spec
 - trigger: the change add-trace-timing (wave 31 of the grooming plan of 2026-12-14)
@@ -314,6 +298,28 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-14
 
 ## Done
+
+### B-215 Connect tq to Google Calendar: connect and disconnect
+- kind: feature
+- trigger: the change connect-google-calendar (wave 30 of the grooming plan of 2026-12-14), after investigate-google-calendar's ADR-47
+- estimate: medium, $15-35, 60-120 min; split at the grooming of 2026-12-14 (answer 3a; its single-change estimate of $35-75 ran past the largest change in the estimates record, $39.44); the sync is B-224, and this item writes its failure details into B-220's trace. Re-estimated at the end of investigate-google-calendar on the spike's facts (the stateless reconcile works: a deleted event's ID stays taken and an update to `confirmed` brings it back); a new capability spec, two commands with OAuth and HTTPS, and ADR-47's security rules. Scope (ADR-47): `tq calendar connect` and `disconnect`, which create the calendar tq uses and leave it empty; the push, the reconcile, the lifecycle results (add and dup add an event, a reschedule moves it, `--due none`, done and rm remove it, undo and restore bring it back, purge removes nothing more) and the `sync` command are B-224; the credentials file in the data folder with ADR-47 rule 4's checks (`O_NOFOLLOW`, `fstat`, revoke before delete); ADR-47's list for connect-google-calendar: the consequence lines in ADR-22 and ADR-10, the rules files, the fitness tests (no network module on the `watch --once` path, urllib in one module, the boundary list), the autouse fixture that refuses non-loopback connections, RK-21 and RK-01, the README setup section (a project name of more than four letters, the free-trial billing prompt, External not Internal, Testing or In production, not sharing the data folder whole); the deny rules for `**/google-calendar.json` on Read and Edit and a Bash deny (the user's answer 6a, widened by the security review's F-02); not two-way sync, recurrence, reminders on events, a calendar choice, all-day events (B-221), showing calendar events in tq (B-222) or a smoother connect (B-223); its spec says what a calendar error may put in the trace (`error.message`, `cause`): Google's error text can quote event titles, calendar IDs, URLs with tokens or e-mail addresses, which the trace's privacy promise does not cover today (grooming of 2026-12-14; RK-57)
+- origin: subject-matter-expert, grooming consult (2026-12-13)
+- why: B-166's feature part, split off so the investigation's decisions come first
+- added: 2026-12-13
+- closed: change connect-google-calendar
+- commits: db841869e166bf524d92d0160f7fae1c34252ea4
+- date: 2026-12-14
+
+### B-230 QA verifies the fix of D-14 (a dash-led word traced as an option name)
+- kind: code
+- trigger: the next QA run, or the change connect-google-calendar (wave 30 of the grooming plan of 2026-12-14), whichever comes first
+- estimate: small, $1-2, 2-5 min; QA-269 and QA-270 in the next QA run's pack, on the committed fix (332e788)
+- origin: add-agent-logging CLOSE, 2026-12-14: D-14 was fixed in the working tree and passes its scenarios in R-84, but no QA run has seen the commit
+- why: a defect counts as verified only when a QA run passes its scenario on the committed fix (the QA format)
+- added: 2026-12-14
+- closed: change connect-google-calendar
+- commits: db841869e166bf524d92d0160f7fae1c34252ea4
+- date: 2026-12-14
 
 ### B-220 Agent-friendly logging: traces and error details an AI agent can read to troubleshoot tq
 - kind: feature

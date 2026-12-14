@@ -1,13 +1,13 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-14, at the grooming after add-agent-logging.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-14, at the CLOSE of connect-google-calendar.
 
 ## At a glance
 
-- **In progress:** connect-google-calendar (wave 30).
-- **Next:** add-trace-timing (wave 31), after it.
-- **To do:** 6 changes in 5 waves, $59-132 and 190-415 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** none.
+- **Next:** add-trace-timing (wave 31).
+- **To do:** 5 changes in 4 waves, $43-94 and 160-330 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
 - **Parked:** 22 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-175, B-184, B-185, B-191, B-197, B-207, B-217, B-218, B-219, B-221, B-222, B-223, B-225, B-226, B-227), each until its own condition (see Parked). **Not yet placed:** B-232, B-233, B-234, B-235, B-236 (5 items).
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
@@ -37,17 +37,11 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - The plan stays readable at a glance (L-48): the summary above, and only the latest
   changes to the plan below.
 
-## Wave 30: Google Calendar: connect
-
-| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
-|---|---|---|---|---|---|---|---|---|
-| 83 | connect-google-calendar | B-215, B-230 | in progress (2026-12-14) | large | other | 16-38 | 30-85 | `tq calendar connect` and `disconnect` (ADR-47, ADR-49): OAuth with PKCE, a one-request loopback listener with the pasted address as fallback, the client read once from `--client-file`, the owner-only credentials file, the deny rules and the README setup section; after it an empty "tq" calendar appears in Google; its QA run also verifies D-14's fix (B-230) |
-
 ## Wave 31: trace timing
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 84 | add-trace-timing | B-231, B-229 | planned | medium | other | 8-16 | 30-60 | A duration on every exit line, a `start` line for long-running commands and the local UTC offset in the trace, so the first sync failures leave timing in it; `TQ_TRACE=true` and `false` accepted as git does |
+| 84 | add-trace-timing | B-231, B-229 | next | medium | other | 8-16 | 30-60 | A duration on every exit line, a `start` line for long-running commands and the local UTC offset in the trace, so the first sync failures leave timing in it; `TQ_TRACE=true` and `false` accepted as git does |
 
 ## Wave 32: Google Calendar: sync
 
@@ -118,6 +112,7 @@ Older entries are in the git history of this file.
 - 2026-12-14, grooming after add-agent-logging (approved): B-230 into connect-google-calendar; B-231 split from B-226 and B-227 and planned with B-229 as add-trace-timing before sync, so the first sync failures are traced (subject-matter expert's consult); B-228 into tighten-spec-coverage; B-226 and B-227 parked; B-215 and B-224 gain a line on calendar error text in the trace.
 - 2026-12-14, INTAKE of connect-google-calendar: in progress; add-trace-timing next after it.
 - 2026-12-14, PROPOSE of connect-google-calendar: row 83 re-estimated as large, $16-38, 30-85 min (from medium, $16-37, 62-125 min), for the listener and the client file the interview added (ADR-49) and the scenarios the spec reviews added.
+- 2026-12-14, CLOSE of connect-google-calendar: done (db84186), wave 30 moved to Done; B-235 and B-236 added at VERIFY and G2, left under Not yet placed (5 items: a grooming is due); add-trace-timing next.
 
 ## Done
 
@@ -225,3 +220,4 @@ Older entries are in the git history of this file.
 | refine-due-time-refusal | 2026-12-13 | c8c0ca8 | B-211, B-210 |
 | investigate-google-calendar | 2026-12-14 | e73ec0f | B-166 |
 | add-agent-logging | 2026-12-14 | 332e788 | B-220 |
+| connect-google-calendar | 2026-12-14 | db84186 | B-215, B-230 |

@@ -1587,7 +1587,7 @@ aec990d021c49fe74,2026-12-13,add-security-architect,solution-architect,claude-op
 aed8b32a126bbc0a7,2026-12-13,add-security-architect,general-purpose,claude-sonnet-5-5,medium,7,14,42756,0,215406,4800,0,0.176459
 aee3357765a2ab470,2026-12-13,refine-due-time-refusal,qa-engineer,claude-haiku-5-5,high,18,36,82625,0,1053070,19397,0,0.030561
 aeede55944e36fdad,2026-12-13,refine-due-time-refusal,subject-matter-expert,claude-opus-5-5,medium,5,10,35936,0,96398,5912,0,0.317240
-358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,session,lead,claude-opus-5-5,high,498,1122,0,1099322,117284236,352493,0,39.305771
+358832c1-2144-4252-8373-1551ef97bd86,2026-12-14,session,lead,claude-opus-5-5,high,529,1186,0,1150380,121915269,377055,0,41.131938
 4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,session,lead,claude-opus-5-5,high,244,532,0,576371,51485476,177729,0,18.464771
 a020ca3be9c868995,2026-12-14,connect-google-calendar,subject-matter-expert,claude-opus-5-5,medium,8,18,51438,0,233163,6739,0,0.438675
 a0521623e5fe28eb8,2026-12-14,connect-google-calendar,prompt-auditor,claude-opus-5-5,high,10,24,39773,0,279525,7864,0,0.412146
@@ -1688,6 +1688,7 @@ ad406ee0e17cc0bc1,2026-12-14,add-agent-logging,software-engineer,claude-sonnet-5
 adac109e2da8329e2,2026-12-14,add-agent-logging,test-engineer,claude-sonnet-5-5,low,9,18,28077,0,231468,3996,0,0.133335
 adae14af2a5567417,2026-12-14,investigate-google-calendar,stack-evaluator,claude-opus-5-5,high,18,38,103484,0,1130116,27710,0,1.297795
 adbc1c7f33d3802fe,2026-12-14,investigate-google-calendar,devops-engineer,claude-sonnet-5-5,medium,6,12,22227,0,119869,1437,0,0.081948
+add22c051e085ee0e,2026-12-14,connect-google-calendar,drafter,claude-sonnet-5-5,medium,12,26,56765,0,359336,13038,0,0.308278
 add3db741cd4f49d7,2026-12-14,add-agent-logging,subject-matter-expert,claude-opus-5-5,medium,8,18,42896,0,199391,9384,0,0.442110
 adff5a89280d6b032,2026-12-14,add-agent-logging,test-engineer,claude-sonnet-5-5,low,8,18,29225,0,167756,3259,0,0.122464
 ae25bdcf955b915b9,2026-12-14,connect-google-calendar,security-architect,claude-opus-5-5,medium,7,14,45416,0,202762,15244,0,0.572568
