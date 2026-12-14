@@ -1,15 +1,15 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-14, at the grooming after investigate-google-calendar.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-14, at the grooming after add-agent-logging.
 
 ## At a glance
 
 - **In progress:** none.
 - **Next:** connect-google-calendar (wave 30).
-- **To do:** 5 changes in 4 waves, $49-110 and 180-370 minutes from G1 to G2, PROPOSE not included.
+- **To do:** 6 changes in 5 waves, $59-131 and 222-455 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 20 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-175, B-184, B-185, B-191, B-197, B-207, B-217, B-218, B-219, B-221, B-222, B-223, B-225), each until its own condition (see Parked). **Not yet placed:** 5 items (B-226, B-227, B-228, B-229, B-230); 3 or more wait, so a grooming is due.
+- **Parked:** 22 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-175, B-184, B-185, B-191, B-197, B-207, B-217, B-218, B-219, B-221, B-222, B-223, B-225, B-226, B-227), each until its own condition (see Parked). **Not yet placed:** none.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it). On
@@ -41,26 +41,32 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 83 | connect-google-calendar | B-215 | next | medium | other | 15-35 | 60-120 | `tq calendar connect` and `disconnect` (ADR-47): OAuth with PKCE and a pasted redirect address, the owner-only credentials file, the deny rules and the README setup section; after it an empty "tq" calendar appears in Google |
+| 83 | connect-google-calendar | B-215, B-230 | next | medium | other | 16-37 | 62-125 | `tq calendar connect` and `disconnect` (ADR-47): OAuth with PKCE and a pasted redirect address, the owner-only credentials file, the deny rules and the README setup section; after it an empty "tq" calendar appears in Google; its QA run also verifies D-14's fix (B-230) |
 
-## Wave 31: Google Calendar: sync
-
-| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
-|---|---|---|---|---|---|---|---|---|
-| 84 | sync-google-calendar | B-224 | planned | medium | other | 20-45 | 60-130 | `tq calendar sync` (ADR-47): the one-way push of the open tasks with a due time, the stateless reconcile, the lifecycle results, and the README's "what is sent" lines |
-
-## Wave 32: spec coverage
+## Wave 31: trace timing
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 85 | tighten-spec-coverage | B-216 | planned | medium | other | 10-20 | 40-80 | The seven findings of the whole-spec review of 2026-12-13: scenarios for the SHALL clauses no scenario tests, one rule reference fixed, one requirement moved, one phrase reworded |
+| 84 | add-trace-timing | B-231, B-229 | planned | medium | other | 8-16 | 30-60 | A duration on every exit line, a `start` line for long-running commands and the local UTC offset in the trace, so the first sync failures leave timing in it; `TQ_TRACE=true` and `false` accepted as git does |
 
-## Wave 33: plan test and review records (light lane)
+## Wave 32: Google Calendar: sync
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 86 | allow-plan-with-no-next | B-214 | planned | small | team | 2-5 | 10-20 | The plan test accepts the plan a CLOSE writes when the last planned wave ends |
-| 87 | keep-home-paths-out-of-reviews | B-213 | planned | small | team | 2-5 | 10-20 | No home-folder path in the committed review records, and a records test that refuses one |
+| 85 | sync-google-calendar | B-224 | planned | medium | other | 20-45 | 60-130 | `tq calendar sync` (ADR-47): the one-way push of the open tasks with a due time, the stateless reconcile, the lifecycle results, and the README's "what is sent" lines |
+
+## Wave 33: spec coverage
+
+| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|---|
+| 86 | tighten-spec-coverage | B-216, B-228 | planned | medium | other | 11-23 | 50-100 | The seven findings of the whole-spec review of 2026-12-13: scenarios for the SHALL clauses no scenario tests, one rule reference fixed, one requirement moved, one phrase reworded; and a test that fails when main's flush before the trace line is removed |
+
+## Wave 34: plan test and review records (light lane)
+
+| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|---|
+| 87 | allow-plan-with-no-next | B-214 | planned | small | team | 2-5 | 10-20 | The plan test accepts the plan a CLOSE writes when the last planned wave ends |
+| 88 | keep-home-paths-out-of-reviews | B-213 | planned | small | team | 2-5 | 10-20 | No home-folder path in the committed review records, and a records test that refuses one |
 
 ## Parked
 
@@ -86,14 +92,12 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 | B-222 | Show Google Calendar events in tq, read-only | the user wants their meetings shown in tq beside their tasks |
 | B-223 | A smoother `tq calendar connect` | the paste step of connect proves confusing in use or review, or the user asks to skip it |
 | B-225 | Sync the calendar by itself | the user finds their calendar stale because a sync was forgotten (ADR-47 keeps sync manual for now) |
+| B-226 | More in the trace for an agent: the usage message (the refused option name only) and a session label (small, $4-9, 15-30 min) | an agent cannot tell which option a usage error refused, or cannot use its own `TQ_TRACE` path for its session |
+| B-227 | Easier trace reading: where the trace goes and the IDs a command acted on (small, $4-9, 15-30 min) | a session cannot find the trace or needs to link an `add` to a later command |
 
 ## Not yet placed
 
-- B-226 More in the trace for an agent: the usage message, a start line or duration, a session label (medium, $8-18, 25-50 min)
-- B-227 Easier trace reading: where the trace goes, the IDs a command acted on, the local offset (medium, $6-14, 20-40 min)
-- B-228 A test that fails when main's flush before the trace line is removed (small, $1-3, 10-20 min)
-- B-229 Accept TQ_TRACE=true and false, as git does (small, $2-5, 15-25 min)
-- B-230 QA verifies the fix of D-14 (small, $1-2, 2-5 min)
+None.
 
 ## Changes to this plan
 
@@ -107,6 +111,7 @@ Older entries are in the git history of this file.
 - 2026-12-14, PROPOSE of add-agent-logging: row 82 re-estimated (large, $19-26, 25-40 min, from medium, $12-20, 45-75 min) for its 20 scenarios and ADR-48; B-226 added from the expert's spec findings and left under Not yet placed (1 item, no grooming due).
 - 2026-12-14, grooming (approved, answers 1a, 2a, 3a): add-agent-logging (B-220) placed first, narrowed to an opt-in trace file, before the calendar work so its network failures are traced; B-215 split into connect-google-calendar and sync-google-calendar (B-224), since its estimate ran past the largest change; B-221, B-222, B-223 and the new B-225 parked.
 - 2026-12-14, CLOSE of add-agent-logging: done (332e788); B-228, B-229 and B-230 added at G2 and CLOSE, left under Not yet placed (5 items: a grooming is due); connect-google-calendar next.
+- 2026-12-14, grooming after add-agent-logging (approved): B-230 into connect-google-calendar; B-231 split from B-226 and B-227 and planned with B-229 as add-trace-timing before sync, so the first sync failures are traced (subject-matter expert's consult); B-228 into tighten-spec-coverage; B-226 and B-227 parked; B-215 and B-224 gain a line on calendar error text in the trace.
 
 ## Done
 

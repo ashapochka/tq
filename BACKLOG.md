@@ -28,30 +28,62 @@ items: which change each one goes to, in what order, and which are parked.
 ### B-215 Connect tq to Google Calendar: connect and disconnect
 - kind: feature
 - trigger: the change connect-google-calendar (wave 30 of the grooming plan of 2026-12-14), after investigate-google-calendar's ADR-47
-- estimate: medium, $15-35, 60-120 min; split at the grooming of 2026-12-14 (answer 3a; its single-change estimate of $35-75 ran past the largest change in the estimates record, $39.44); the sync is B-224, and this item writes its failure details into B-220's trace. Re-estimated at the end of investigate-google-calendar on the spike's facts (the stateless reconcile works: a deleted event's ID stays taken and an update to `confirmed` brings it back); a new capability spec, two commands with OAuth and HTTPS, and ADR-47's security rules. Scope (ADR-47): `tq calendar connect` and `disconnect`, which create the calendar tq uses and leave it empty; the push, the reconcile, the lifecycle results (add and dup add an event, a reschedule moves it, `--due none`, done and rm remove it, undo and restore bring it back, purge removes nothing more) and the `sync` command are B-224; the credentials file in the data folder with ADR-47 rule 4's checks (`O_NOFOLLOW`, `fstat`, revoke before delete); ADR-47's list for connect-google-calendar: the consequence lines in ADR-22 and ADR-10, the rules files, the fitness tests (no network module on the `watch --once` path, urllib in one module, the boundary list), the autouse fixture that refuses non-loopback connections, RK-21 and RK-01, the README setup section (a project name of more than four letters, the free-trial billing prompt, External not Internal, Testing or In production, not sharing the data folder whole); the deny rules for `**/google-calendar.json` on Read and Edit and a Bash deny (the user's answer 6a, widened by the security review's F-02); not two-way sync, recurrence, reminders on events, a calendar choice, all-day events (B-221), showing calendar events in tq (B-222) or a smoother connect (B-223)
+- estimate: medium, $15-35, 60-120 min; split at the grooming of 2026-12-14 (answer 3a; its single-change estimate of $35-75 ran past the largest change in the estimates record, $39.44); the sync is B-224, and this item writes its failure details into B-220's trace. Re-estimated at the end of investigate-google-calendar on the spike's facts (the stateless reconcile works: a deleted event's ID stays taken and an update to `confirmed` brings it back); a new capability spec, two commands with OAuth and HTTPS, and ADR-47's security rules. Scope (ADR-47): `tq calendar connect` and `disconnect`, which create the calendar tq uses and leave it empty; the push, the reconcile, the lifecycle results (add and dup add an event, a reschedule moves it, `--due none`, done and rm remove it, undo and restore bring it back, purge removes nothing more) and the `sync` command are B-224; the credentials file in the data folder with ADR-47 rule 4's checks (`O_NOFOLLOW`, `fstat`, revoke before delete); ADR-47's list for connect-google-calendar: the consequence lines in ADR-22 and ADR-10, the rules files, the fitness tests (no network module on the `watch --once` path, urllib in one module, the boundary list), the autouse fixture that refuses non-loopback connections, RK-21 and RK-01, the README setup section (a project name of more than four letters, the free-trial billing prompt, External not Internal, Testing or In production, not sharing the data folder whole); the deny rules for `**/google-calendar.json` on Read and Edit and a Bash deny (the user's answer 6a, widened by the security review's F-02); not two-way sync, recurrence, reminders on events, a calendar choice, all-day events (B-221), showing calendar events in tq (B-222) or a smoother connect (B-223); its spec says what a calendar error may put in the trace (`error.message`, `cause`): Google's error text can quote event titles, calendar IDs, URLs with tokens or e-mail addresses, which the trace's privacy promise does not cover today (grooming of 2026-12-14; RK-57)
 - origin: subject-matter-expert, grooming consult (2026-12-13)
 - why: B-166's feature part, split off so the investigation's decisions come first
 - added: 2026-12-13
 
+### B-230 QA verifies the fix of D-14 (a dash-led word traced as an option name)
+- kind: code
+- trigger: the next QA run, or the change connect-google-calendar (wave 30 of the grooming plan of 2026-12-14), whichever comes first
+- estimate: small, $1-2, 2-5 min; QA-269 and QA-270 in the next QA run's pack, on the committed fix (332e788)
+- origin: add-agent-logging CLOSE, 2026-12-14: D-14 was fixed in the working tree and passes its scenarios in R-84, but no QA run has seen the commit
+- why: a defect counts as verified only when a QA run passes its scenario on the committed fix (the QA format)
+- added: 2026-12-14
+
+### B-231 Trace timing and local offset
+- kind: spec
+- trigger: the change add-trace-timing (wave 31 of the grooming plan of 2026-12-14)
+- estimate: medium, $6-12, 25-45 min; three additions to the `command-trace` capability, each with its scenarios: a duration on every exit line (a second clock read; ADR-22's one clock read per run needs an amendment), a `start` line for long-running commands (sync, and watch, which already has one), and the local UTC offset (offset only, never the zone name)
+- origin: split at the grooming of 2026-12-14 from B-226 (the start line or duration) and B-227 (the local offset), on the subject-matter expert's consult: these matter once calendar sync makes network calls and moves events across zones
+- why: without them, the first sync failures (timeouts, slow servers, Ctrl-C mid-sync, a due time one zone off) leave no timing or offset in the trace
+- added: 2026-12-14
+
+### B-229 Accept TQ_TRACE=true and false, as git does
+- kind: feature
+- trigger: the first time someone sets `TQ_TRACE=true` (or `false`) and loses the trace of the run they wanted, or the change add-trace-timing (wave 31 of the grooming plan of 2026-12-14), whichever comes first
+- estimate: small, $2-5, 15-25 min; one scenario changed and one added in the `command-trace` capability (`true` in any case traces like `1`, `false` writes nothing silently like `0`), the README section and QA-262
+- origin: add-agent-logging, the subject-matter expert's demo finding F-01, sent to the backlog by the user's plain "accept" at G2, 2026-12-14
+- why: `GIT_TRACE` and `GIT_TRACE2` take `true` and `false`; today tq warns and writes nothing, and the warning already names the fix
+- added: 2026-12-14
+
 ### B-224 Sync tq's tasks to Google Calendar: the one-way push
 - kind: feature
-- trigger: the change sync-google-calendar (wave 31 of the grooming plan of 2026-12-14)
-- estimate: medium, $20-45, 60-130 min; the sync part of B-215, split at the grooming of 2026-12-14 (answer 3a): `tq calendar sync`, ADR-47 rules 5 to 7 (the calendar tq creates, the listing with showDeleted, the stateless reconcile, the lifecycle results), the settings calendar_event_minutes and calendar_timeout_seconds, and the README's "what is sent" lines; the README must not suggest connect syncs anything
+- trigger: the change sync-google-calendar (wave 32 of the grooming plan of 2026-12-14)
+- estimate: medium, $20-45, 60-130 min; the sync part of B-215, split at the grooming of 2026-12-14 (answer 3a): `tq calendar sync`, ADR-47 rules 5 to 7 (the calendar tq creates, the listing with showDeleted, the stateless reconcile, the lifecycle results), the settings calendar_event_minutes and calendar_timeout_seconds, and the README's "what is sent" lines; the README must not suggest connect syncs anything; its spec says what a calendar error may put in the trace (`error.message`, `cause`): Google's error text can quote event titles, calendar IDs, URLs with tokens or e-mail addresses, which the trace's privacy promise does not cover today (grooming of 2026-12-14; RK-57)
 - origin: grooming of 2026-12-14, split from B-215
 - why: the subject-matter expert's consult: two smaller reviews, and the 7-day token expiry in Testing is checked on the user's account between connect and sync
 - added: 2026-12-14
 
 ### B-216 Tighten the specs' coverage: the whole-spec review of 2026-12-13
 - kind: spec
-- trigger: the change tighten-spec-coverage (wave 32 of the grooming plan of 2026-12-14)
+- trigger: the change tighten-spec-coverage (wave 33 of the grooming plan of 2026-12-14)
 - estimate: medium, $10-20, 40-80 min; F-01 scenarios for `+30m`, `+2d`, `in 1 day`, `in 30 minutes`, `in 2 weeks`; F-02 a full month name (`December 15 10:00`); F-03 purge's limit and usage errors before the terminal refusal; F-04 `watch --toast --once`; F-05 task-storage's wait rule extended to a command that creates or upgrades the database (or the task-list and task-purge references reworded); F-06 the installed-file failure requirement moved from program-help to failure-reporting, scenario names kept; F-07 due-expressions' "keep it in a form" reworded as an observable outcome; each new scenario with its Gherkin
 - origin: spec review 2026-12-13 (docs/reviews/spec-review/2026-12-13-all.md), F-01 to F-07
 - why: the review found SHALL clauses no scenario tests, a reference to a rule that does not exist, one misplaced requirement and one storage-flavoured phrase; the user accepted all seven as one change (answer 4a)
 - added: 2026-12-13
 
+### B-228 A test that fails when main's flush before the trace line is removed
+- kind: code
+- trigger: the change tighten-spec-coverage (wave 33 of the grooming plan of 2026-12-14), or the next change that touches `main` in `src/tq/cli/__init__.py` or the trace's exit statuses, whichever comes first
+- estimate: small, $1-3, 10-20 min; one unit test in `tests/product/unit/test_cli.py` whose output stream accepts writes and raises `BrokenPipeError` only on `flush()`, asserting the re-raise and one trace line with `"exit":141` and no `error`; proven by deleting `sys.stdout.flush()` in `main`
+- origin: add-agent-logging, code review round 2 F-01 (major test-weakness), sent to the backlog by the user's plain "accept" at G2, 2026-12-14
+- why: the current test's stream fails on `write`, so it never reaches the flush that keeps `tq list | head -0` from being traced as exit 0; the behavior is right, only its guard is missing
+- added: 2026-12-14
+
 ### B-214 The plan test refuses the plan a CLOSE writes when the last planned wave ends
 - kind: tooling
-- trigger: the change allow-plan-with-no-next (wave 33 of the grooming plan of 2026-12-14), or the next CLOSE that ends the plan's last planned wave, whichever comes first
+- trigger: the change allow-plan-with-no-next (wave 34 of the grooming plan of 2026-12-14), or the next CLOSE that ends the plan's last planned wave, whichever comes first
 - estimate: small, $2-5, 10-20 min; `tests/records/unit/test_plan.py` accepts a plan with no `next` or in-progress change when it has no planned row left and its status lines say a grooming is due, with a breaking sample for a plan that has planned rows but no `next`
 - origin: the Lead, CLOSE of add-security-architect (2026-12-13)
 - why: CLOSE step 5 must mark the last row done and can mark nothing `next` when no planned row is left; `test_the_real_plan_holds_every_open_item_once_and_one_next_change` then fails until the grooming that is due anyway rewrites the plan, so the CLOSE commit leaves the records gate failing for that stretch
@@ -59,7 +91,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-213 Home-folder paths in the committed review records
 - kind: tooling
-- trigger: the change keep-home-paths-out-of-reviews (wave 33 of the grooming plan of 2026-12-14), or the next full security review (the retro's step 7), whichever comes first
+- trigger: the change keep-home-paths-out-of-reviews (wave 34 of the grooming plan of 2026-12-14), or the next full security review (the retro's step 7), whichever comes first
 - estimate: small, $2-5, 10-20 min; replace each home-folder path in `docs/reviews/` (about 12 in the spec-review records) with a path relative to the repository, and add a records test that refuses one
 - origin: security-architect, focused review of add-security-architect (2026-12-11), F-07
 - why: the repository is public, and a home-folder path names the user's account; new security records are written without one (the skill and the Lead's record step), but older spec-review records still hold them
@@ -225,44 +257,20 @@ items: which change each one goes to, in what order, and which are parked.
 - why: Todoist users expect the calendar to stay current by itself; tq syncs only when `tq calendar sync` runs, so a forgotten sync leaves the calendar stale
 - added: 2026-12-14
 
-### B-226 More in the trace for an agent: the usage message, a start line or duration, a session label
+### B-226 More in the trace for an agent: the usage message and a session label
 - kind: feature
-- trigger: the first time an agent troubleshooting tq from the trace (B-220) cannot tell which option a usage error refused, finds no line for a killed or hung command, or cannot separate its own commands from the user's
-- estimate: medium, $8-18, 25-50 min; three small additions to the `command-trace` capability, each with its scenarios: the argparse message on a usage error's `error` (it needs a way out of `CommandParser.error`, and an unknown command's word stays out), a `start` line or a duration for every command (a second clock read, against ADR-22's one read per run), and an optional session label from an environment variable the agent sets; widened by half, since only the findings name them
+- trigger: parked at the grooming of 2026-12-14: an agent troubleshooting tq from the trace (B-220) cannot tell which option a usage error refused, or cannot use its own `TQ_TRACE` path for its session
+- estimate: small, $4-9, 15-30 min; two small additions to the `command-trace` capability, each with its scenarios: the usage message on a usage error's `error`, limited to the refused option name or with the typed value removed (never the raw argparse text, which may quote a word typed in place of a command; it needs a way out of `CommandParser.error`), and an optional session label from an environment variable the agent sets; split at the grooming of 2026-12-14: the start line or duration moved to B-231
 - origin: the subject-matter expert's spec findings F-03 (in part), F-05 and F-06 on add-agent-logging, 2026-12-14
 - why: git's trace2 records all three (the usage error with its message, a start event and `t_abs`, a parent session id); add-agent-logging keeps the first trace small and records a usage error by its kind only
 - added: 2026-12-14
 
-### B-227 Easier trace reading: where the trace goes, the IDs a command acted on, the local offset
+### B-227 Easier trace reading: where the trace goes and the IDs a command acted on
 - kind: feature
-- trigger: the first troubleshooting session that cannot find the trace file, needs to link an `add` to a later command on the task it created, or looks into a due time that depends on the time zone
-- estimate: medium, $6-14, 20-40 min; three small additions to the `command-trace` capability, each with its scenarios: tq shows the trace's location where a user already looks (for example beside its version); a successful command's line records the task IDs it created or changed; the line records the local UTC offset or zone name; widened by half, since only the demo review names them; may join B-226
+- trigger: parked at the grooming of 2026-12-14: a session cannot find the trace or needs to link an `add` to a later command
+- estimate: small, $4-9, 15-30 min; two small additions to the `command-trace` capability, each with its scenarios: tq shows the trace's location (beside the version, or on a failure while tracing), and a successful command's line records the task IDs it created or changed (capped, like the 30 frames); split at the grooming of 2026-12-14: the local offset moved to B-231
 - origin: the subject-matter expert's demo findings F-03, F-04 and F-05 on add-agent-logging, 2026-12-14
 - why: the demo had to list the state folder to find the trace; the line holds the IDs typed, not those acted on; `ts` is UTC while tq shows local due times (git's trace2 records none of the three, so this is the expert's judgment)
-- added: 2026-12-14
-
-### B-228 A test that fails when main's flush before the trace line is removed
-- kind: code
-- trigger: the next change that touches `main` in `src/tq/cli/__init__.py` or the trace's exit statuses, or the next light-lane wave
-- estimate: small, $1-3, 10-20 min; one unit test in `tests/product/unit/test_cli.py` whose output stream accepts writes and raises `BrokenPipeError` only on `flush()`, asserting the re-raise and one trace line with `"exit":141` and no `error`; proven by deleting `sys.stdout.flush()` in `main`
-- origin: add-agent-logging, code review round 2 F-01 (major test-weakness), sent to the backlog by the user's plain "accept" at G2, 2026-12-14
-- why: the current test's stream fails on `write`, so it never reaches the flush that keeps `tq list | head -0` from being traced as exit 0; the behavior is right, only its guard is missing
-- added: 2026-12-14
-
-### B-229 Accept TQ_TRACE=true and false, as git does
-- kind: feature
-- trigger: the first time someone sets `TQ_TRACE=true` (or `false`) and loses the trace of the run they wanted
-- estimate: small, $2-5, 15-25 min; one scenario changed and one added in the `command-trace` capability (`true` in any case traces like `1`, `false` writes nothing silently like `0`), the README section and QA-262
-- origin: add-agent-logging, the subject-matter expert's demo finding F-01, sent to the backlog by the user's plain "accept" at G2, 2026-12-14
-- why: `GIT_TRACE` and `GIT_TRACE2` take `true` and `false`; today tq warns and writes nothing, and the warning already names the fix
-- added: 2026-12-14
-
-### B-230 QA verifies the fix of D-14 (a dash-led word traced as an option name)
-- kind: code
-- trigger: the next QA run
-- estimate: small, $1-2, 2-5 min; QA-269 and QA-270 in the next QA run's pack, on the committed fix (332e788)
-- origin: add-agent-logging CLOSE, 2026-12-14: D-14 was fixed in the working tree and passes its scenarios in R-84, but no QA run has seen the commit
-- why: a defect counts as verified only when a QA run passes its scenario on the committed fix (the QA format)
 - added: 2026-12-14
 
 ## Done
