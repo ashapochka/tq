@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-166 Investigate a Google Calendar integration and decide its direction
-- kind: feature
-- trigger: the change investigate-google-calendar (wave 28 of the grooming plan of 2026-12-13); the parked condition is fulfilled: the user asked to prioritize it at the grooming of 2026-12-13
-- estimate: medium, $18-35, 70-130 min; re-estimated at PROPOSE of investigate-google-calendar for the setup spike and the two Google secret shapes the gates had to learn first (was $12-25, 40-80 min); an investigation with no specs: the `subject-matter-expert`, the `stack-evaluator` (Google Calendar API, OAuth 2.0 with a loopback redirect and PKCE on the standard library, token storage, WSL's loopback), the `solution-architect` for the ADR (first network access and first secret against ADR-01) and the `security-architect`'s focused review at PROPOSE (network access, a secret, maybe a dependency); it ends with the ADR and the user's choices: the direction (a: push tasks to a tq-owned Google calendar, one way; b: show calendar events in tq, e.g. from the private iCal address with no OAuth; c: two-way sync), whether date-only tasks (shown at 09:00) are pushed, and whether the user accepts creating their own Google Cloud OAuth client (a client left in Testing loses its refresh token after 7 days)
-- origin: the user, 2026-12-08, during the unattended run of wave 12 (L-70)
-- why: the user's words: "investigate and implement integration of tq with my google calendar, use SME, stack researcher, solution architect, UX reviewer to approach this piece of work"; it would be the product's first network access and first secret, so it needs a decision record (ADR-01 keeps the runtime to the standard library); split at the grooming of 2026-12-13 on the subject-matter-expert's advice (answer 1a); the feature is B-215
-- added: 2026-12-08
-
 ### B-215 Connect tq to Google Calendar: the first feature slice
 - kind: feature
 - trigger: the change connect-google-calendar (wave 29 of the grooming plan of 2026-12-13), after investigate-google-calendar's ADR-47
@@ -226,6 +218,17 @@ items: which change each one goes to, in what order, and which are parked.
 - added: 2026-12-14
 
 ## Done
+
+### B-166 Investigate a Google Calendar integration and decide its direction
+- kind: feature
+- trigger: the change investigate-google-calendar (wave 28 of the grooming plan of 2026-12-13); the parked condition is fulfilled: the user asked to prioritize it at the grooming of 2026-12-13
+- estimate: medium, $18-35, 70-130 min; re-estimated at PROPOSE of investigate-google-calendar for the setup spike and the two Google secret shapes the gates had to learn first (was $12-25, 40-80 min); an investigation with no specs: the `subject-matter-expert`, the `stack-evaluator` (Google Calendar API, OAuth 2.0 with a loopback redirect and PKCE on the standard library, token storage, WSL's loopback), the `solution-architect` for the ADR (first network access and first secret against ADR-01) and the `security-architect`'s focused review at PROPOSE (network access, a secret, maybe a dependency); it ends with the ADR and the user's choices: the direction (a: push tasks to a tq-owned Google calendar, one way; b: show calendar events in tq, e.g. from the private iCal address with no OAuth; c: two-way sync), whether date-only tasks (shown at 09:00) are pushed, and whether the user accepts creating their own Google Cloud OAuth client (a client left in Testing loses its refresh token after 7 days)
+- origin: the user, 2026-12-08, during the unattended run of wave 12 (L-70)
+- why: the user's words: "investigate and implement integration of tq with my google calendar, use SME, stack researcher, solution architect, UX reviewer to approach this piece of work"; it would be the product's first network access and first secret, so it needs a decision record (ADR-01 keeps the runtime to the standard library); split at the grooming of 2026-12-13 on the subject-matter-expert's advice (answer 1a); the feature is B-215
+- added: 2026-12-08
+- closed: change investigate-google-calendar
+- commits: e73ec0f18d1e2ffab88f2645d184a46c6e7a911b
+- date: 2026-12-14
 
 ### B-211 The title hint after a refused due text that was one quoted word
 - kind: code

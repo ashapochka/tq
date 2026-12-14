@@ -1,15 +1,15 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-13, at the CLOSE of refine-due-time-refusal.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-14, at the CLOSE of investigate-google-calendar.
 
 ## At a glance
 
-- **In progress:** investigate-google-calendar (wave 28).
-- **Next:** connect-google-calendar (wave 29), after it.
-- **To do:** 5 changes in 4 waves, $67-140 and 250-490 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** none.
+- **Next:** connect-google-calendar (wave 29).
+- **To do:** 4 changes in 3 waves, $49-105 and 180-360 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 16 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-175, B-184, B-185, B-191, B-197, B-207, B-217, B-218, B-219), each until its own condition (see Parked). **Not yet placed:** 4 items (B-220, B-221, B-222, B-223); a grooming is due at this change's CLOSE.
+- **Parked:** 16 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-175, B-184, B-185, B-191, B-197, B-207, B-217, B-218, B-219), each until its own condition (see Parked). **Not yet placed:** 4 items (B-220, B-221, B-222, B-223); a grooming is due next.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it). On
@@ -37,17 +37,11 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - The plan stays readable at a glance (L-48): the summary above, and only the latest
   changes to the plan below.
 
-## Wave 28: the Google Calendar investigation
-
-| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
-|---|---|---|---|---|---|---|---|---|
-| 81 | investigate-google-calendar | B-166 | in progress (2026-12-14) | medium | team | 18-35 | 70-130 | An ADR on a Google Calendar integration (first network access and first secret) and the user's choices on its direction, date-only tasks and the OAuth client, with a setup spike on the user's machine |
-
 ## Wave 29: the Google Calendar feature
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 82 | connect-google-calendar | B-215 | planned | large | other | 35-75 | 120-240 | `tq calendar connect`, `sync` and `disconnect`: a one-way push of the open tasks with a due time into a calendar tq creates (ADR-47), re-estimated on the spike's facts; the next grooming may split it into connect and sync |
+| 82 | connect-google-calendar | B-215 | next | large | other | 35-75 | 120-240 | `tq calendar connect`, `sync` and `disconnect`: a one-way push of the open tasks with a due time into a calendar tq creates (ADR-47), re-estimated on the spike's facts; the next grooming may split it into connect and sync |
 
 ## Wave 30: spec coverage
 
@@ -96,6 +90,7 @@ Older entries are in the git history of this file.
 
 - 2026-12-14, INTAKE of investigate-google-calendar: in progress; B-220 (agent-friendly logging) added at the user's request and left under Not yet placed (1 item, no grooming due).
 - 2026-12-14, BUILD of investigate-google-calendar: row 81 and B-166 re-estimated ($18-35, 70-130 min, from $12-25, 40-80 min) for the setup spike and the Google secret shapes; row 81's kind set to team (most of its work is records and the spike); B-215 re-estimated on the spike's facts ($35-75, 120-240 min, from $40-90); B-221, B-222 and B-223 added from ADR-47's Deferred table and left under Not yet placed (4 items: a grooming is due at CLOSE).
+- 2026-12-14, CLOSE of investigate-google-calendar: done (e73ec0f), wave 28 moved to Done; connect-google-calendar next; 4 items wait unplaced, so a grooming is due.
 
 ## Done
 
@@ -201,3 +196,4 @@ Older entries are in the git history of this file.
 | apply-retro-12-proposals | 2026-12-11 | 3824dc2 | B-200, B-201, B-202, B-203, B-204, B-205, B-212 |
 | add-security-architect | 2026-12-13 | 297df97 | B-172 |
 | refine-due-time-refusal | 2026-12-13 | c8c0ca8 | B-211, B-210 |
+| investigate-google-calendar | 2026-12-14 | e73ec0f | B-166 |

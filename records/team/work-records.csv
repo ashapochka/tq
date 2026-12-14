@@ -1475,9 +1475,11 @@ a110cebb716344a38,2026-12-13,add-security-architect,devops-engineer,B-172,,,scri
 a1c44ba6a9168b3e0,2026-12-13,add-security-architect,test-engineer,B-172,,,tests/shared/unit/test_security_reviews_shared.py,yes
 a1f7079941878d9db,2026-12-13,refine-due-time-refusal,spec-reviewer,B-210 B-211,,F-01:major F-02:major F-03:minor F-04:minor,,yes
 a2908ff220bcab6f7,2026-12-13,refine-due-time-refusal,ux-reviewer,B-210 B-211,,,,yes
+a32fe513a141943af,2026-12-13,refine-due-time-refusal,drafter,B-210 B-211,,,BACKLOG.md PLAN.md docs/team/estimates.md,yes
 a3ea555a75f13fc61,2026-12-13,add-security-architect,code-reviewer,B-172,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
 a62803fe41e81e92e,2026-12-13,refine-due-time-refusal,general-purpose,B-211,,,,yes
 a66653c32a32fe995,2026-12-13,add-security-architect,drafter,B-172,,,openspec/changes/add-security-architect/acceptance.md,yes
+a6fa5ea19964e188f,2026-12-13,refine-due-time-refusal,prompt-auditor,B-210 B-211,,F-01:major F-02:major F-03:minor,,yes
 a6fe24088051f7de1,2026-12-13,add-security-architect,general-purpose,B-172,,,,yes
 a7d3e7882ad8cc0be,2026-12-13,refine-due-time-refusal,test-engineer,B-210 B-211,1.1 1.2 1.3 1.4,,tests/product/features/due_expressions.feature tests/product/features/task_capture.feature tests/product/unit/domain/due/test_parse_due.py tests/product/unit/domain/due/test_plain_words.py tests/product/unit/domain/test_errors_due.py tests/product/unit/test_cli_hints.py tests/product/unit/test_service.py,yes
 a7d62d453c21b007c,2026-12-13,refine-due-time-refusal,test-engineer,B-211,1,,tests/product/unit/domain/due/test_plain_words.py,yes
@@ -1502,3 +1504,21 @@ aec990d021c49fe74,2026-12-13,add-security-architect,solution-architect,B-172,,F-
 aed8b32a126bbc0a7,2026-12-13,add-security-architect,general-purpose,B-172,,,,yes
 aee3357765a2ab470,2026-12-13,refine-due-time-refusal,qa-engineer,B-210 B-211,,,qa/LOG.md qa/scenarios/10-sessions.md qa/scenarios/20-errors.md qa/scenarios/75-regroup-spec-requirements.md qa/scenarios/79-accept-dotted-year-dates.md qa/scenarios/80-accept-one-digit-date-parts.md qa/scenarios/81-refine-due-time-refusal.md,yes
 aeede55944e36fdad,2026-12-13,refine-due-time-refusal,subject-matter-expert,B-210 B-211,,F-01:major F-02:minor F-03:minor,,yes
+a11956d1964cb2b88,2026-12-14,investigate-google-calendar,test-engineer,,,,tests/shared/unit/test_no_secrets.py tests/tooling/unit/test_secret_scan.py,missing
+a11bd774d549ff9f3,2026-12-14,investigate-google-calendar,code-reviewer,B-166,,F-08:minor,,yes
+a1dc77d864b205b49,2026-12-14,investigate-google-calendar,devops-engineer,B-166,1.4,,scripts/secret_scan.py,yes
+a32de3dcc73166386,2026-12-14,investigate-google-calendar,solution-architect,B-166,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor,,yes
+a53c0833c0b59d4ea,2026-12-14,investigate-google-calendar,subject-matter-expert,B-166,,,,yes
+a76d202c808749d60,2026-12-14,investigate-google-calendar,test-engineer,B-166,1,,tests/shared/unit/test_no_secrets.py tests/tooling/unit/test_secret_scan.py,yes
+a87c0fcde5abde092,2026-12-14,investigate-google-calendar,general-purpose,B-166,,,,yes
+a937afc0776eabeb5,2026-12-14,investigate-google-calendar,qa-engineer,B-166,,,qa/LOG.md,yes
+a97a5b417a610a5f1,2026-12-14,investigate-google-calendar,drafter,B-166,,,openspec/changes/investigate-google-calendar/design.md openspec/changes/investigate-google-calendar/proposal.md openspec/changes/investigate-google-calendar/tasks.md,yes
+a9a1eebc942f52250,2026-12-14,investigate-google-calendar,drafter,B-166,,,openspec/changes/investigate-google-calendar/acceptance.md,yes
+aac4d807840af289c,2026-12-14,investigate-google-calendar,general-purpose,B-166,,,,yes
+abbd60c0fb514dfd1,2026-12-14,investigate-google-calendar,code-reviewer,B-166,,F-01:minor F-02:minor F-03:minor F-04:minor F-05:minor F-06:minor F-07:minor,,yes
+acc2e1b6bdf09416d,2026-12-14,investigate-google-calendar,test-engineer,B-166,1.4,,tests/shared/unit/test_no_secrets.py tests/tooling/unit/test_secret_scan.py,yes
+adae14af2a5567417,2026-12-14,investigate-google-calendar,stack-evaluator,B-166,,F-01:major F-02:minor,,yes
+adbc1c7f33d3802fe,2026-12-14,investigate-google-calendar,devops-engineer,B-166,1,,scripts/secret_scan.py,yes
+ae5959a5ed8f2b1a5,2026-12-14,investigate-google-calendar,general-purpose,B-166,4.2,,,yes
+aef0a6c0339383b76,2026-12-14,investigate-google-calendar,security-architect,B-166,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes
+af510b0fc8d2afe31,2026-12-14,investigate-google-calendar,devops-engineer,B-166,1.2,,scripts/secret_scan.py,yes
