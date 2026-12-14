@@ -1,15 +1,15 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-14, at the CLOSE of connect-google-calendar.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-14, the grooming after connect-google-calendar.
 
 ## At a glance
 
 - **In progress:** none.
 - **Next:** add-trace-timing (wave 31).
-- **To do:** 5 changes in 4 waves, $43-94 and 160-330 minutes from G1 to G2, PROPOSE not included.
+- **To do:** 8 changes in 7 waves, $63-136 and 245-500 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 22 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-175, B-184, B-185, B-191, B-197, B-207, B-217, B-218, B-219, B-221, B-222, B-223, B-225, B-226, B-227), each until its own condition (see Parked). **Not yet placed:** B-232, B-233, B-234, B-235, B-236 (5 items).
+- **Parked:** 23 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-175, B-184, B-185, B-191, B-197, B-207, B-217, B-218, B-219, B-221, B-222, B-223, B-225, B-226, B-227, B-232), each until its own condition (see Parked). **Not yet placed:** none.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it). On
@@ -43,24 +43,42 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 |---|---|---|---|---|---|---|---|---|
 | 84 | add-trace-timing | B-231, B-229 | next | medium | other | 8-16 | 30-60 | A duration on every exit line, a `start` line for long-running commands and the local UTC offset in the trace, so the first sync failures leave timing in it; `TQ_TRACE=true` and `false` accepted as git does |
 
-## Wave 32: Google Calendar: sync
+## Wave 32: Google Calendar: connect texts
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 85 | sync-google-calendar | B-224 | planned | medium | other | 20-45 | 60-130 | `tq calendar sync` (ADR-47): the one-way push of the open tasks with a due time, the stateless reconcile, the lifecycle results, and the README's "what is sent" lines |
+| 85 | refine-calendar-connect | B-236 | planned | small | other | 5-10 | 20-40 | A pasted address from an earlier sign-in is refused, tq says so, asks again and keeps waiting; the no-client refusal names the program once (`tq: No Google client is set up yet. …`) |
 
-## Wave 33: spec coverage
-
-| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
-|---|---|---|---|---|---|---|---|---|
-| 86 | tighten-spec-coverage | B-216, B-228 | planned | medium | other | 11-23 | 50-100 | The seven findings of the whole-spec review of 2026-12-13: scenarios for the SHALL clauses no scenario tests, one rule reference fixed, one requirement moved, one phrase reworded; and a test that fails when main's flush before the trace line is removed |
-
-## Wave 34: plan test and review records (light lane)
+## Wave 33: QA file directive (light lane)
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 87 | allow-plan-with-no-next | B-214 | planned | small | team | 2-5 | 10-20 | The plan test accepts the plan a CLOSE writes when the last planned wave ends |
-| 88 | keep-home-paths-out-of-reviews | B-213 | planned | small | team | 2-5 | 10-20 | No home-folder path in the committed review records, and a records test that refuses one |
+| 86 | add-qa-file-directive | B-234 | planned | small | team | 4-9 | 20-40 | A QA runner directive that writes a file into the scenario's throwaway folder, so sync's QA can test the sign-in black-box with a fake client file |
+
+## Wave 34: Google Calendar: sync
+
+| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|---|
+| 87 | sync-google-calendar | B-224, B-233 | planned | medium | other | 23-52 | 75-160 | `cli/calendar.py` split first (B-233); `tq calendar sync` (ADR-47): the one-way push of the open tasks with a due time, the stateless reconcile, the lifecycle results, and the README's "what is sent" lines; an ended sign-in (Google's `invalid_grant`) told as "run tq calendar connect again" |
+
+## Wave 35: Google Calendar: status
+
+| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|---|
+| 88 | add-calendar-status | B-235 | planned | small | other | 8-16 | 30-60 | A read-only `tq calendar status` (not connected / connected with a reachable calendar / sign-in ended, run connect / calendar gone / Google unreachable), a nonzero exit when not usable, a hint when the app is likely in Testing; it changes nothing |
+
+## Wave 36: spec coverage
+
+| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|---|
+| 89 | tighten-spec-coverage | B-216, B-228 | planned | medium | other | 11-23 | 50-100 | The seven findings of the whole-spec review of 2026-12-13: scenarios for the SHALL clauses no scenario tests, one rule reference fixed, one requirement moved, one phrase reworded; and a test that fails when main's flush before the trace line is removed |
+
+## Wave 37: plan test and review records (light lane)
+
+| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|---|
+| 90 | allow-plan-with-no-next | B-214 | planned | small | team | 2-5 | 10-20 | The plan test accepts the plan a CLOSE writes when the last planned wave ends |
+| 91 | keep-home-paths-out-of-reviews | B-213 | planned | small | team | 2-5 | 10-20 | No home-folder path in the committed review records, and a records test that refuses one |
 
 ## Parked
 
@@ -88,14 +106,11 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 | B-225 | Sync the calendar by itself | the user finds their calendar stale because a sync was forgotten (ADR-47 keeps sync manual for now) |
 | B-226 | More in the trace for an agent: the usage message (the refused option name only) and a session label (small, $4-9, 15-30 min) | an agent cannot tell which option a usage error refused, or cannot use its own `TQ_TRACE` path for its session |
 | B-227 | Easier trace reading: where the trace goes and the IDs a command acted on (small, $4-9, 15-30 min) | a session cannot find the trace or needs to link an `add` to a later command |
+| B-232 | Reuse a reachable tq calendar on a first connect: keep the calendar ID where it survives a damaged credentials file and try it first (small, $4-9, 20-40 min) | a user meets a duplicate "tq" calendar after sync-google-calendar ships (listing calendars needs a scope wider than `calendar.app.created`, so a lookup is out) |
 
 ## Not yet placed
 
-- B-232 (Reuse a reachable tq calendar on a first connect; small, $4-9, 20-40 min), added by the subject-matter expert's spec pass of connect-google-calendar, 2026-12-14.
-- B-233 (Split cli/calendar.py: the sign-in wait's terminal side; small, $3-7, 15-30 min), added by the architecture review of connect-google-calendar, F-05, 2026-12-14.
-- B-234 (A QA runner directive that writes a file in the scenario's throwaway folder; small, $4-9, 20-40 min), added by QA run R-85 of connect-google-calendar, 2026-12-14.
-- B-235 (A read-only `tq calendar status`; small, $6-14, 30-60 min), added by the subject-matter expert's demo review of connect-google-calendar, F-02, 2026-12-14.
-- B-236 (Two connect texts: a stale pasted address asks again, and the program named once; small, $5-10, 20-40 min), added at the user's acceptance of connect-google-calendar (G2 item 3), to come before sync-google-calendar, 2026-12-14.
+None.
 
 ## Changes to this plan
 
@@ -113,6 +128,7 @@ Older entries are in the git history of this file.
 - 2026-12-14, INTAKE of connect-google-calendar: in progress; add-trace-timing next after it.
 - 2026-12-14, PROPOSE of connect-google-calendar: row 83 re-estimated as large, $16-38, 30-85 min (from medium, $16-37, 62-125 min), for the listener and the client file the interview added (ADR-49) and the scenarios the spec reviews added.
 - 2026-12-14, CLOSE of connect-google-calendar: done (db84186), wave 30 moved to Done; B-235 and B-236 added at VERIFY and G2, left under Not yet placed (5 items: a grooming is due); add-trace-timing next.
+- 2026-12-14, grooming after connect-google-calendar (approved): B-236 placed before sync as refine-calendar-connect (the user's G2 answer); B-234 a light-lane row before sync so its QA can test the sign-in; B-233 into sync-google-calendar, which sync's new subcommand needs; B-235 right after sync (the expert: it matters once tasks depend on the sign-in, which ends weekly in Testing); B-232 parked, since listing calendars needs a scope wider than calendar.app.created (the expert's consult); B-224 gains the invalid_grant line.
 
 ## Done
 

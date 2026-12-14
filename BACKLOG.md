@@ -41,57 +41,49 @@ items: which change each one goes to, in what order, and which are parked.
 - why: `GIT_TRACE` and `GIT_TRACE2` take `true` and `false`; today tq warns and writes nothing, and the warning already names the fix
 - added: 2026-12-14
 
-### B-232 Reuse a reachable tq calendar on a first connect
-- kind: feature
-- trigger: a user ends up with two "tq" calendars, or the PROPOSE of the change sync-google-calendar
-- estimate: small, $4-9, 20-40 min; widened by half since its text names little to count (finding a calendar by name under `calendar.app.created` is unverified, ADR-47)
-- origin: the subject-matter expert's spec pass of connect-google-calendar, 2026-12-14
-- why: setting up again after a damaged or deleted credentials file creates a second "tq" calendar beside the old one, which keeps stale task titles
-- added: 2026-12-14
-
-### B-233 Split cli/calendar.py: the sign-in wait's terminal side
-- kind: code
-- trigger: the PROPOSE of the change sync-google-calendar (B-224)
-- estimate: small, $3-7, 15-30 min
-- origin: the architecture review of connect-google-calendar, F-05
-- why: the module is at about 199 of 200 lines and sync adds a subcommand; the rule that a command module imports only the shared cli modules needs a test change for a `cli/calendar_prompt.py`
-- added: 2026-12-14
-
-### B-234 A QA runner directive that writes a file in the scenario's throwaway folder
-- kind: tooling
-- trigger: the QA pass of the change sync-google-calendar, or when a QA brief needs a client or credentials file
-- estimate: small, $4-9, 20-40 min
-- origin: QA run R-85
-- why: the sign-in scenarios of calendar-connection cannot be QA'd black-box without a fake client file on disk; the behavior tests cover them
-- added: 2026-12-14
-
-### B-235 A read-only `tq calendar status`
-- kind: feature
-- trigger: when sync-google-calendar is proposed, or when the user does not know whether tq is still connected
-- estimate: small, $6-14, 30-60 min; shows connected or not, the calendar's name, and whether Google still accepts the sign-in (one token refresh), sending no task and changing nothing
-- origin: the subject-matter expert's demo review of connect-google-calendar, F-02 (2026-12-14)
-- why: while the Google app is in Testing status, the sign-in ends every 7 days, and today the only probe is `tq calendar disconnect`, which ends a live sign-in; `gh auth status` and `gcloud auth list` report without changing anything
-- added: 2026-12-14
-
 ### B-236 Two connect texts: a stale pasted address asks again, and the program named once
 - kind: feature
-- trigger: before sync-google-calendar (the user's acceptance of connect-google-calendar, G2 item 3)
+- trigger: before sync-google-calendar (the user's acceptance of connect-google-calendar, G2 item 3), or the change refine-calendar-connect (wave 32 of the grooming plan of 2026-12-14), whichever comes first
 - estimate: small, $5-10, 20-40 min; two scenarios of calendar-connection changed: "A pasted address from another sign-in is refused" (the code is refused and never sent, tq says the address belongs to an earlier sign-in, asks again and keeps waiting until the time limit), and the no-client refusal reads `tq: No Google client is set up yet. …` in place of `tq: tq has no Google client yet. …`
 - origin: the subject-matter expert's demo review of connect-google-calendar, F-01 and a seen-in-passing note (2026-12-14)
 - why: the browser path ignores a request with a wrong state and keeps waiting, but the same address pasted ends the connect, most likely from an error tab left open after a timed-out attempt; OAuth only requires the code to be refused (RFC 6749, 10.12); and "tq: tq" names the program twice
 - added: 2026-12-14
 
+### B-234 A QA runner directive that writes a file in the scenario's throwaway folder
+- kind: tooling
+- trigger: the QA pass of the change sync-google-calendar, or when a QA brief needs a client or credentials file, or the change add-qa-file-directive (wave 33 of the grooming plan of 2026-12-14), whichever comes first
+- estimate: small, $4-9, 20-40 min
+- origin: QA run R-85
+- why: the sign-in scenarios of calendar-connection cannot be QA'd black-box without a fake client file on disk; the behavior tests cover them
+- added: 2026-12-14
+
 ### B-224 Sync tq's tasks to Google Calendar: the one-way push
 - kind: feature
-- trigger: the change sync-google-calendar (wave 32 of the grooming plan of 2026-12-14)
-- estimate: medium, $20-45, 60-130 min; the sync part of B-215, split at the grooming of 2026-12-14 (answer 3a): `tq calendar sync`, ADR-47 rules 5 to 7 (the calendar tq creates, the listing with showDeleted, the stateless reconcile, the lifecycle results), the settings calendar_event_minutes and calendar_timeout_seconds, and the README's "what is sent" lines; the README must not suggest connect syncs anything; its spec says what a calendar error may put in the trace (`error.message`, `cause`): Google's error text can quote event titles, calendar IDs, URLs with tokens or e-mail addresses, which the trace's privacy promise does not cover today (grooming of 2026-12-14; RK-57)
+- trigger: the change sync-google-calendar (wave 34 of the grooming plan of 2026-12-14)
+- estimate: medium, $23-52, 75-160 min; an ended sign-in (Google's `invalid_grant`, at most 7 days after consent in Testing) is told as "run tq calendar connect again" (the expert's grooming consult, 2026-12-14); the change also takes B-233 (`cli/calendar.py` split first); the sync part of B-215, split at the grooming of 2026-12-14 (answer 3a): `tq calendar sync`, ADR-47 rules 5 to 7 (the calendar tq creates, the listing with showDeleted, the stateless reconcile, the lifecycle results), the settings calendar_event_minutes and calendar_timeout_seconds, and the README's "what is sent" lines; the README must not suggest connect syncs anything; its spec says what a calendar error may put in the trace (`error.message`, `cause`): Google's error text can quote event titles, calendar IDs, URLs with tokens or e-mail addresses, which the trace's privacy promise does not cover today (grooming of 2026-12-14; RK-57)
 - origin: grooming of 2026-12-14, split from B-215
 - why: the subject-matter expert's consult: two smaller reviews, and the 7-day token expiry in Testing is checked on the user's account between connect and sync
 - added: 2026-12-14
 
+### B-233 Split cli/calendar.py: the sign-in wait's terminal side
+- kind: code
+- trigger: the PROPOSE of the change sync-google-calendar (B-224), or the change sync-google-calendar (wave 34 of the grooming plan of 2026-12-14), whichever comes first
+- estimate: small, $3-7, 15-30 min
+- origin: the architecture review of connect-google-calendar, F-05
+- why: the module is at about 199 of 200 lines and sync adds a subcommand; the rule that a command module imports only the shared cli modules needs a test change for a `cli/calendar_prompt.py`
+- added: 2026-12-14
+
+### B-235 A read-only `tq calendar status`
+- kind: feature
+- trigger: when sync-google-calendar is proposed, or when the user does not know whether tq is still connected, or the change add-calendar-status (wave 35 of the grooming plan of 2026-12-14), whichever comes first
+- estimate: small, $8-16, 30-60 min; shows connected or not, the calendar's name, and whether Google still accepts the sign-in (one token refresh), sending no task and changing nothing; a nonzero exit when not usable, and a hint when the app is likely in Testing
+- origin: the subject-matter expert's demo review of connect-google-calendar, F-02 (2026-12-14)
+- why: while the Google app is in Testing status, the sign-in ends every 7 days, and today the only probe is `tq calendar disconnect`, which ends a live sign-in; `gh auth status` and `gcloud auth list` report without changing anything
+- added: 2026-12-14
+
 ### B-216 Tighten the specs' coverage: the whole-spec review of 2026-12-13
 - kind: spec
-- trigger: the change tighten-spec-coverage (wave 33 of the grooming plan of 2026-12-14)
+- trigger: the change tighten-spec-coverage (wave 36 of the grooming plan of 2026-12-14)
 - estimate: medium, $10-20, 40-80 min; F-01 scenarios for `+30m`, `+2d`, `in 1 day`, `in 30 minutes`, `in 2 weeks`; F-02 a full month name (`December 15 10:00`); F-03 purge's limit and usage errors before the terminal refusal; F-04 `watch --toast --once`; F-05 task-storage's wait rule extended to a command that creates or upgrades the database (or the task-list and task-purge references reworded); F-06 the installed-file failure requirement moved from program-help to failure-reporting, scenario names kept; F-07 due-expressions' "keep it in a form" reworded as an observable outcome; each new scenario with its Gherkin
 - origin: spec review 2026-12-13 (docs/reviews/spec-review/2026-12-13-all.md), F-01 to F-07
 - why: the review found SHALL clauses no scenario tests, a reference to a rule that does not exist, one misplaced requirement and one storage-flavoured phrase; the user accepted all seven as one change (answer 4a)
@@ -99,7 +91,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-228 A test that fails when main's flush before the trace line is removed
 - kind: code
-- trigger: the change tighten-spec-coverage (wave 33 of the grooming plan of 2026-12-14), or the next change that touches `main` in `src/tq/cli/__init__.py` or the trace's exit statuses, whichever comes first
+- trigger: the change tighten-spec-coverage (wave 36 of the grooming plan of 2026-12-14), or the next change that touches `main` in `src/tq/cli/__init__.py` or the trace's exit statuses, whichever comes first
 - estimate: small, $1-3, 10-20 min; one unit test in `tests/product/unit/test_cli.py` whose output stream accepts writes and raises `BrokenPipeError` only on `flush()`, asserting the re-raise and one trace line with `"exit":141` and no `error`; proven by deleting `sys.stdout.flush()` in `main`
 - origin: add-agent-logging, code review round 2 F-01 (major test-weakness), sent to the backlog by the user's plain "accept" at G2, 2026-12-14
 - why: the current test's stream fails on `write`, so it never reaches the flush that keeps `tq list | head -0` from being traced as exit 0; the behavior is right, only its guard is missing
@@ -107,7 +99,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-214 The plan test refuses the plan a CLOSE writes when the last planned wave ends
 - kind: tooling
-- trigger: the change allow-plan-with-no-next (wave 34 of the grooming plan of 2026-12-14), or the next CLOSE that ends the plan's last planned wave, whichever comes first
+- trigger: the change allow-plan-with-no-next (wave 37 of the grooming plan of 2026-12-14), or the next CLOSE that ends the plan's last planned wave, whichever comes first
 - estimate: small, $2-5, 10-20 min; `tests/records/unit/test_plan.py` accepts a plan with no `next` or in-progress change when it has no planned row left and its status lines say a grooming is due, with a breaking sample for a plan that has planned rows but no `next`
 - origin: the Lead, CLOSE of add-security-architect (2026-12-13)
 - why: CLOSE step 5 must mark the last row done and can mark nothing `next` when no planned row is left; `test_the_real_plan_holds_every_open_item_once_and_one_next_change` then fails until the grooming that is due anyway rewrites the plan, so the CLOSE commit leaves the records gate failing for that stretch
@@ -115,7 +107,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-213 Home-folder paths in the committed review records
 - kind: tooling
-- trigger: the change keep-home-paths-out-of-reviews (wave 34 of the grooming plan of 2026-12-14), or the next full security review (the retro's step 7), whichever comes first
+- trigger: the change keep-home-paths-out-of-reviews (wave 37 of the grooming plan of 2026-12-14), or the next full security review (the retro's step 7), whichever comes first
 - estimate: small, $2-5, 10-20 min; replace each home-folder path in `docs/reviews/` (about 12 in the spec-review records) with a path relative to the repository, and add a records test that refuses one
 - origin: security-architect, focused review of add-security-architect (2026-12-11), F-07
 - why: the repository is public, and a home-folder path names the user's account; new security records are written without one (the skill and the Lead's record step), but older spec-review records still hold them
@@ -295,6 +287,14 @@ items: which change each one goes to, in what order, and which are parked.
 - estimate: small, $4-9, 15-30 min; two small additions to the `command-trace` capability, each with its scenarios: tq shows the trace's location (beside the version, or on a failure while tracing), and a successful command's line records the task IDs it created or changed (capped, like the 30 frames); split at the grooming of 2026-12-14: the local offset moved to B-231
 - origin: the subject-matter expert's demo findings F-03, F-04 and F-05 on add-agent-logging, 2026-12-14
 - why: the demo had to list the state folder to find the trace; the line holds the IDs typed, not those acted on; `ts` is UTC while tq shows local due times (git's trace2 records none of the three, so this is the expert's judgment)
+- added: 2026-12-14
+
+### B-232 Reuse a reachable tq calendar on a first connect
+- kind: feature
+- trigger: parked at the grooming of 2026-12-14: comes back when a user meets a duplicate "tq" calendar after sync-google-calendar ships
+- estimate: small, $4-9, 20-40 min; keep the calendar ID where it survives a damaged credentials file and try it first on a connect, else say an older "tq" calendar may still exist and should be deleted in Google
+- origin: the subject-matter expert's spec pass of connect-google-calendar, 2026-12-14; restated at the grooming of 2026-12-14 on the expert's consult
+- why: listing calendars needs a scope wider than `calendar.app.created` (Google's calendarList.list), so a lookup by name is out; the in-scope fix is to keep the calendar ID where it survives a damaged credentials file and try it first, else say an older "tq" calendar may still exist and should be deleted in Google; setting up again after a damaged or deleted credentials file creates a second "tq" calendar beside the old one, which before sync is empty and after sync keeps stale task titles
 - added: 2026-12-14
 
 ## Done
