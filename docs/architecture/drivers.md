@@ -44,6 +44,12 @@ In rough order of weight:
   attribute (L-46) (the user at lessons-into-skills' G1, B-121; separate-team-core).
 - **Private by default.** Secrets and the user's personal data stay on the machine and out
   of the repository, logs and reports (RK-21, RK-41; add-security-architect).
+- **Shows tasks in the user's calendar.** The user asked to see their tasks in their Google
+  Calendar (B-166, 2026-12-08): tq pushes the open tasks that have a due time, one way, into
+  a calendar it creates, only when the user runs the push, and the titles and due times are
+  the only personal data that leave the machine (ADR-47; investigate-google-calendar). It
+  weighs below every attribute above: no integration would score higher on them, and the
+  user's request is what pays for it (the stack evaluation's F-01).
 
 ## Quality scenarios
 
@@ -240,6 +246,28 @@ has not been confirmed says "assumed".
 - rating: H/L
 - origin: add-security-architect (B-172)
 
+### QS-18 A calendar push with no network or a refused sign-in changes nothing
+- attribute: shows tasks in the user's calendar
+- source: the user
+- stimulus: `tq calendar sync` runs with no network, a timeout, or a refresh token Google refuses
+- artifact: the calendar push (ADR-47)
+- environment: normal operation, the credentials file in place
+- response: one line naming the next step, exit status 1, and the task database unchanged
+- measure: assumed: every such failure gives exactly one line and status 1, and the database file's content is byte-equal before and after
+- rating: H/M
+- origin: investigate-google-calendar (B-166)
+
+### QS-19 No Google secret appears in what tq prints
+- attribute: private by default
+- source: the user, or a failure
+- stimulus: a calendar command runs, succeeds or fails, a traceback included
+- artifact: the calendar commands and storage's network and credentials modules (ADR-47)
+- environment: normal operation, and every failure path
+- response: no token, authorization code, PKCE verifier or client secret appears in standard output, standard error, an error message or a traceback
+- measure: assumed: tests that run each command and failure with fake secrets find none of them in any output
+- rating: H/M
+- origin: investigate-google-calendar (B-166; security review of 2026-12-14)
+
 ## Constraints
 
 - Runtime uses the Python standard library only; development tools are not
@@ -256,6 +284,9 @@ has not been confirmed says "assumed".
 ## Out of scope
 
 - Several users or several machines sharing tasks, and any network service. The
-  design assumes a personal task list on one machine (add-task-list).
+  design assumes a personal task list on one machine (add-task-list). One exception: the
+  outgoing HTTPS calls to Google's sign-in service and Calendar API that `tq calendar`
+  makes when the user runs it (ADR-47; investigate-google-calendar). Nothing listens for a
+  connection, and no other command touches the network.
 - Windows-native operation: the supported environment is Linux, including WSL.
 - A graphical interface.

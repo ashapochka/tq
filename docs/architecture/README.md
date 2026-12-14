@@ -82,3 +82,4 @@ rewritten.
 | [ADR-44](decisions/44-code-metrics-tools.md) | Code metrics come from radon's JSON reports and from coverage.py's JSON report of the gate's own data file, one dated row per area at every CLOSE | accepted | 2026-12-10 |
 | [ADR-45](decisions/45-traceability-during-removal.md) | The traceability gate skips a main-spec scenario whose requirement a checked live change removes | accepted | 2026-12-11 |
 | [ADR-46](decisions/46-secret-scan-with-gitleaks.md) | Scan for secrets with gitleaks from a pinned wheel | accepted | 2026-12-11 |
+| [ADR-47](decisions/47-google-calendar-push.md) | Google Calendar: a one-way push into a calendar tq creates, through the Calendar REST API on urllib, authorized by OAuth for installed apps with PKCE and a pasted redirect address, the refresh token in an owner-only file in tq's data folder | accepted | 2026-12-14 |

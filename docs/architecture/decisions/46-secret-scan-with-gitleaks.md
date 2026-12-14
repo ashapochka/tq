@@ -71,3 +71,5 @@
 - A gitleaks upgrade changes the wheel pin, the version and the hash together, and reviews
   RK-53. So does an upstream PyPI package or Betterleaks 1.0.
 - A wheel that bundles another binary stops the gate, not the user's machine.
+- Since ADR-47, the config the scan writes also carries two Google rules beside the
+  default ones: the OAuth client secret and the refresh token (investigate-google-calendar).

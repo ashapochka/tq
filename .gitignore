@@ -23,6 +23,10 @@ coverage.xml
 *.db-wal
 *.db-shm
 
+# Google Calendar secrets: the console's client download and tq's credentials file (ADR-47)
+client_secret*.json
+google-calendar.json
+
 # Editors and OS
 .idea/
 .vscode/

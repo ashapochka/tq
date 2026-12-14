@@ -41,6 +41,20 @@ from secret_scan_files import (
 GITLEAKS_VERSION = "8.30.1"
 GITLEAKS_SHA256 = "88f91962aa2f93ac6ab281d553b9e125f5197bbbce38f9f2437f7299c32e5509"
 COMMIT_CHARS = 7
+# gitleaks' default rules plus Google's documented public prefixes (ADR-47)
+GITLEAKS_CONFIG = r"""[extend]
+useDefault = true
+
+[[rules]]
+id = "google-oauth-client-secret"
+description = "Google OAuth client secret"
+regex = '''GOCSPX-[A-Za-z0-9_-]{20,}'''
+
+[[rules]]
+id = "google-refresh-token"
+description = "Google OAuth refresh token"
+regex = '''\b1//[A-Za-z0-9_-]{40,}'''
+"""
 
 
 @dataclass(frozen=True)
@@ -105,7 +119,7 @@ def run_gitleaks(command: list[str], folder: Path, prefix: str) -> list[Leak]:
     Exit 0 is clean; anything else must come with leaks in the report.
     """
     report_path, config = folder / "report.json", folder / "gitleaks.toml"
-    config.write_text("[extend]\nuseDefault = true\n", encoding="utf-8")
+    config.write_text(GITLEAKS_CONFIG, encoding="utf-8")
     command = [*command, "--config", str(config), "--gitleaks-ignore-path", str(folder)]
     command = [*command, "--report-format", "json", "--report-path", str(report_path)]
     env = {k: v for k, v in os.environ.items() if not k.startswith("GITLEAKS_")}

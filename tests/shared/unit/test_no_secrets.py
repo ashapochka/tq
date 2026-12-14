@@ -19,7 +19,18 @@ PRIVATE_KEY = re.compile(r"BEGIN [A-Z ]*PRIVATE KEY")
 HEALTHCHECK_URL = re.compile(
     r"hc-ping\.com/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 )
-SECRET_SHAPES = (TOKEN_SHAPE, GITHUB_TOKEN, API_KEY, AWS_KEY, PRIVATE_KEY, HEALTHCHECK_URL)
+GOOGLE_CLIENT_SECRET = re.compile(r"GOCSPX-[A-Za-z0-9_-]{20,}")
+GOOGLE_REFRESH_TOKEN = re.compile(r"\b1//[A-Za-z0-9_-]{40,}")
+SECRET_SHAPES = (
+    TOKEN_SHAPE,
+    GITHUB_TOKEN,
+    API_KEY,
+    AWS_KEY,
+    PRIVATE_KEY,
+    HEALTHCHECK_URL,
+    GOOGLE_CLIENT_SECRET,
+    GOOGLE_REFRESH_TOKEN,
+)
 
 
 def files_holding_a_secret(root: Path, names: list[str]) -> list[str]:
@@ -46,6 +57,9 @@ def _samples() -> dict[str, str]:
         "aws": "AK" + "IA" + "0123456789ABCDEF",
         "private key": "-----BEGIN " + "RSA PRIVATE" + " KEY-----",
         "healthcheck": "https://hc-ping" + ".com/" + uuid,
+        "google client secret": "GOC" + "SPX-" + "Ab1_-" * 4,
+        "google refresh token": "1/" + "/0" + "Ab1_-" * 7 + "Ab1_",
+        "google refresh token not starting with 0": "1/" + "/9" + "Ab1_-" * 7 + "Ab1_",
     }
 
 
@@ -64,6 +78,10 @@ NEAR_MISSES = [
     "gh" + "p_" + "A" * 29,
     "sk" + "-" + "a" * 19,
     "AK" + "IA" + "0" * 15,
+    "GOC" + "SPX-" + "a" * 19,
+    "1/" + "/" + "a" * 39,
+    # A 1// run inside a longer word: the leading \b exists to leave it out.
+    "api/v" + "1/" + "/" + "a" * 45,
 ]
 
 

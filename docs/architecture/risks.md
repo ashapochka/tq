@@ -243,10 +243,10 @@ says `without a commit` in its mitigation and needs no commits line.
 - impact: medium
 - since: 2026-12-02, choose-notification-channel
 - statement: If the bot token, the chat ID, the ping URL or a healthchecks.io API key reaches the repository, a transcript or a log, then whoever holds it can send the user messages in the team's name, read the briefs, or hide an outage from the user.
-- mitigation: reduce: ADR-27 keeps the token, chat ID, ping URL and healthchecks.io's full-access API key (it can change or delete the account's checks; ADR-29) in one TOML file, `$XDG_CONFIG_HOME/agent-team/notifier.toml` (default `~/.config`), mode `0600`, which the notifier refuses when any group or others bit is set or another user owns it, never on a command line, in an environment variable or in a log; the token sits in Telegram's request URL, so no error carries the URL and none chains to an exception that does; the `Notification` hook never forwards its message text, which can quote a command; the project settings deny the Read and Edit tools on the file's default path, which reduces accidental reads only, since a shell command is not covered; build-notifier tests that the notifier never echoes the token and that the repository holds no token-shaped string (`tests/shared/unit/test_no_secrets.py`), with `XDG_CONFIG_HOME` pinned in its fixtures; the secret scan gate (gitleaks over the files a commit could carry, ADR-46) fails on a token-shaped string before the commit, and the security architect's reviews (full at every retro, focused at PROPOSE of a change that adds network access, a secret or a dependency) read the flows that hold a secret
+- mitigation: reduce: ADR-27 keeps the token, chat ID, ping URL and healthchecks.io's full-access API key (it can change or delete the account's checks; ADR-29) in one TOML file, `$XDG_CONFIG_HOME/agent-team/notifier.toml` (default `~/.config`), mode `0600`, which the notifier refuses when any group or others bit is set or another user owns it, never on a command line, in an environment variable or in a log; the token sits in Telegram's request URL, so no error carries the URL and none chains to an exception that does; the `Notification` hook never forwards its message text, which can quote a command; the project settings deny the Read and Edit tools on the file's default path, which reduces accidental reads only, since a shell command is not covered; build-notifier tests that the notifier never echoes the token and that the repository holds no token-shaped string (`tests/shared/unit/test_no_secrets.py`), with `XDG_CONFIG_HOME` pinned in its fixtures; the secret scan gate (gitleaks over the files a commit could carry, ADR-46) fails on a token-shaped string before the commit, and the security architect's reviews (full at every retro, focused at PROPOSE of a change that adds network access, a secret or a dependency) read the flows that hold a secret; tq's own Google Calendar secret (ADR-47) is a separate file with its own risk, RK-54, and both secret gates know Google's client-secret and refresh-token shapes since investigate-google-calendar
 - owner: Lead
 - review: at build-notifier's PROPOSE, and when the secret's home changes
-- links: ADR-27, ADR-29, B-109, B-112
+- links: ADR-27, ADR-29, ADR-47, B-109, B-112
 
 ## RK-22 The QA fake clock falls out of step with how tq reads the time
 - status: open
@@ -600,3 +600,36 @@ says `without a commit` in its mitigation and needs no commits line.
 - owner: Lead
 - review: at a gitleaks upgrade, when upstream gitleaks publishes its own PyPI package, or at Betterleaks 1.0 (upstream gitleaks is feature-frozen)
 - links: B-172, ADR-46
+
+## RK-54 The Google refresh token leaks
+- status: open
+- likelihood: low
+- impact: medium
+- since: 2026-12-14, investigate-google-calendar
+- statement: If the Google Calendar credentials file's refresh token and client secret reach the repository, a transcript or a log, then whoever holds them can read, change and delete the events in tq's calendar until the user revokes access, against "private by default".
+- mitigation: reduce: ADR-47 rule 4; the scope `calendar.app.created` limits the token to the calendar tq created; the file is `0600` in tq's data folder, opened with `O_NOFOLLOW` and checked with `fstat`, refused when any group or others bit is set or another user owns it; no token, code, verifier or client secret appears in output, errors or tracebacks (QS-19); the secret scan gate and `tests/shared/unit/test_no_secrets.py` know Google's client-secret and refresh-token shapes; Read and Edit deny rules on `**/google-calendar.json` and a Bash deny for it (the user's answer 6a, widened by the security review's F-02); agents never run `tq calendar` commands unless the user asks, and the test data home is never connected; `tq calendar disconnect` revokes the token before it deletes the file; the README says not to share the data folder whole
+- owner: Lead
+- review: at connect-google-calendar's PROPOSE, and when the credentials file's home or format changes
+- links: ADR-47, B-166, B-215, ADR-46
+
+## RK-55 Google's client rules force a weekly reconnect or block the owner
+- status: open
+- likelihood: high
+- impact: medium
+- since: 2026-12-14, investigate-google-calendar
+- statement: If the user's desktop OAuth client stays in Testing, or Google blocks its owner at the unverified-app screen after publishing, then the refresh token ends every 7 days and `tq calendar sync` refuses weekly, for the user who relies on the calendar view.
+- mitigation: accept: for now, the spike of 2026-12-14 found that an Internal client refuses a personal Gmail account (`org_internal`), and the user chose to keep their External client in Testing at this stage, so the 7-day expiry Google documents is expected (not yet observed); reduce: the refusal names `tq calendar connect` as the next step, the README explains publishing In production, and Google's "Personal mode" route is the named fallback if publishing blocks the owner
+- owner: solution architect
+- review: when the user publishes the client In production, at the first refused sync, and when Google changes its OAuth policy for unverified apps
+- links: ADR-47, B-166, B-215
+
+## RK-56 tq's push overwrites or removes what the user did in Google
+- status: open
+- likelihood: medium
+- impact: low
+- since: 2026-12-14, investigate-google-calendar
+- statement: If the user moves, edits or deletes a tq event in Google Calendar, then the next sync puts it back as tq has it, against "predictable behavior" for a user who expects the change to stick.
+- mitigation: transfer: the connect text and the README say that tq wins over edits made in Google (a one-way push, the user's answer 1a); events tq did not create are left alone (answer 4a)
+- owner: solution architect
+- review: at the first report of a lost calendar edit, or a request for two-way sync
+- links: ADR-47, B-166, B-215, QS-04

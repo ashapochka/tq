@@ -505,3 +505,68 @@ def test_main_when_gitleaks_fails_exits_2(
     monkeypatch.setattr(secret_scan, "binary_matches", lambda path: True)
     assert main(["--root", str(repo)]) == 2
     assert lines(capsys) == ([], ["secret scan: gitleaks failed with exit status 1"])
+
+
+# --- Google's secret shapes (investigate-google-calendar, D6) ------------------------
+
+EXPECTED_CONFIG = r"""[extend]
+useDefault = true
+
+[[rules]]
+id = "google-oauth-client-secret"
+description = "Google OAuth client secret"
+regex = '''GOCSPX-[A-Za-z0-9_-]{20,}'''
+
+[[rules]]
+id = "google-refresh-token"
+description = "Google OAuth refresh token"
+regex = '''\b1//[A-Za-z0-9_-]{40,}'''
+"""
+
+CONFIG_DUMP = """
+import os, sys
+args = sys.argv
+config = args[args.index("--config") + 1]
+open(os.environ["CONFIG_DUMP"], "w").write(open(config).read())
+raise SystemExit(0)
+"""
+
+GOOGLE_SECRET = "GOC" + "SPX-" + "Zq7Xm2Kp9Wb4Nt6Rv3Ys8Lc5Hd1"
+GOOGLE_TOKEN = "1/" + "/0" + "AfJohXmZq7Xm2Kp9Wb4Nt6Rv3Ys8Lc5Hd1Gf0Ea2Dc4Bb6Aa8Zz"
+GOOGLE_TOKEN_NO_ZERO = "1/" + "/9" + "AfJohXmZq7Xm2Kp9Wb4Nt6Rv3Ys8Lc5Hd1Gf0Ea2Dc4Bb6Aa8Zz"
+
+
+def test_the_written_config_is_the_default_rules_plus_the_two_google_rules(
+    repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # rules out: a config without useDefault, or without either Google rule or its ID
+    put(repo, "a.txt", "clean\n")
+    dump = tmp_path / "config.txt"
+    monkeypatch.setenv("CONFIG_DUMP", str(dump))
+    scan_tree(repo, fake_binary(tmp_path, CONFIG_DUMP))
+    assert dump.read_text(encoding="utf-8") == EXPECTED_CONFIG
+
+
+@pytest.mark.parametrize(
+    ("text", "rule"),
+    [
+        pytest.param(GOOGLE_SECRET + "\n", "google-oauth-client-secret", id="bare client secret"),
+        pytest.param(GOOGLE_TOKEN + "\n", "google-refresh-token", id="bare refresh token"),
+        pytest.param(
+            GOOGLE_TOKEN_NO_ZERO + "\n",
+            "google-refresh-token",
+            id="bare refresh token not starting with 0",
+        ),
+        pytest.param(
+            '{"installed": {"client_secret": "' + GOOGLE_SECRET + '"}}\n',
+            "google-oauth-client-secret",
+            id="console json",
+        ),
+    ],
+)
+def test_scan_tree_reports_a_google_secret_with_its_rule(
+    repo: Path, binary: Path, text: str, rule: str
+) -> None:
+    # rules out: a Google secret alone on a line or in console JSON going unreported
+    put(repo, "leak.txt", text)
+    assert rule in [leak.rule for leak in scan_tree(repo, binary).leaks]

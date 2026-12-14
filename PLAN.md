@@ -7,9 +7,9 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 - **In progress:** investigate-google-calendar (wave 28).
 - **Next:** connect-google-calendar (wave 29), after it.
-- **To do:** 5 changes in 4 waves, $66-145 and 220-440 minutes from G1 to G2, PROPOSE not included.
+- **To do:** 5 changes in 4 waves, $67-140 and 250-490 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 16 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-175, B-184, B-185, B-191, B-197, B-207, B-217, B-218, B-219), each until its own condition (see Parked). **Not yet placed:** 1 item (B-220).
+- **Parked:** 16 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-175, B-184, B-185, B-191, B-197, B-207, B-217, B-218, B-219), each until its own condition (see Parked). **Not yet placed:** 4 items (B-220, B-221, B-222, B-223); a grooming is due at this change's CLOSE.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it). On
@@ -41,13 +41,13 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 81 | investigate-google-calendar | B-166 | in progress (2026-12-14) | medium | other | 12-25 | 40-80 | An ADR on a Google Calendar integration (first network access and first secret) and the user's choices on its direction, date-only tasks and the OAuth client |
+| 81 | investigate-google-calendar | B-166 | in progress (2026-12-14) | medium | team | 18-35 | 70-130 | An ADR on a Google Calendar integration (first network access and first secret) and the user's choices on its direction, date-only tasks and the OAuth client, with a setup spike on the user's machine |
 
 ## Wave 29: the Google Calendar feature
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 82 | connect-google-calendar | B-215 | planned | large | other | 40-90 | 120-240 | The first feature slice of the integration chosen in wave 28; re-estimated at the end of wave 28 |
+| 82 | connect-google-calendar | B-215 | planned | large | other | 35-75 | 120-240 | `tq calendar connect`, `sync` and `disconnect`: a one-way push of the open tasks with a due time into a calendar tq creates (ADR-47), re-estimated on the spike's facts; the next grooming may split it into connect and sync |
 
 ## Wave 30: spec coverage
 
@@ -86,12 +86,16 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 ## Not yet placed
 
 - B-220 Agent-friendly logging: traces and error details an AI agent can read to troubleshoot tq (medium, $12-30, 45-110 min)
+- B-221 All-day events for date-only tasks in Google Calendar (medium, $10-20, 30-60 min)
+- B-222 Show Google Calendar events in tq, read-only (large, $20-45, 60-120 min)
+- B-223 A smoother `tq calendar connect`: a loopback listener and opening the browser (medium, $8-16, 30-60 min)
 
 ## Changes to this plan
 
 Older entries are in the git history of this file.
 
 - 2026-12-14, INTAKE of investigate-google-calendar: in progress; B-220 (agent-friendly logging) added at the user's request and left under Not yet placed (1 item, no grooming due).
+- 2026-12-14, BUILD of investigate-google-calendar: row 81 and B-166 re-estimated ($18-35, 70-130 min, from $12-25, 40-80 min) for the setup spike and the Google secret shapes; row 81's kind set to team (most of its work is records and the spike); B-215 re-estimated on the spike's facts ($35-75, 120-240 min, from $40-90); B-221, B-222 and B-223 added from ADR-47's Deferred table and left under Not yet placed (4 items: a grooming is due at CLOSE).
 
 ## Done
 
