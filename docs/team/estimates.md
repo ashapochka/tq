@@ -104,3 +104,4 @@ step 2).
 | 2026-12-13-add-security-architect | 2026-12-13 | large | team | 3 | 41 | 25-45 | 35.23 | 55-110 | 2702 |
 | 2026-12-13-refine-due-time-refusal | 2026-12-13 | small | other | 2 | 25 | 6-14 | 15.19 | 25-50 | 34 |
 | 2026-12-14-investigate-google-calendar | 2026-12-14 | medium | team | 3 | 13 | 18-35 | 21.13 | 70-130 | 73 |
+| 2026-12-14-add-agent-logging | 2026-12-14 | large | other | 3 | 50 | 19-26 | 42.05 | 25-40 | 103 |

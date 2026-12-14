@@ -1556,6 +1556,7 @@ adbc1c7f33d3802fe,2026-12-14,investigate-google-calendar,devops-engineer,B-166,1
 add3db741cd4f49d7,2026-12-14,add-agent-logging,subject-matter-expert,B-220,,,,yes
 adff5a89280d6b032,2026-12-14,add-agent-logging,test-engineer,B-220,,,tests/support/steps_trace.py,yes
 ae5959a5ed8f2b1a5,2026-12-14,investigate-google-calendar,general-purpose,B-166,4.2,,,yes
+ae62c644212739760,2026-12-14,add-agent-logging,drafter,B-220,,,openspec/changes/add-agent-logging/acceptance.md,yes
 ae7dbdf20dfb03eda,2026-12-14,add-agent-logging,solution-architect,B-220,,F-01:major F-02:major F-03:minor F-04:minor F-05:minor,,yes
 aeb299194f2302cae,2026-12-14,add-agent-logging,test-engineer,B-220,,,tests/product/features/command_trace.feature tests/product/unit/service/test_tracing.py tests/support/steps_trace.py,yes
 aef0a6c0339383b76,2026-12-14,investigate-google-calendar,security-architect,B-166,,F-01:major F-02:major F-03:major F-04:minor F-05:minor F-06:minor F-07:minor F-08:minor,,yes

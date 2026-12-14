@@ -169,5 +169,7 @@ rules are in `qa/README.md`; `tests/shared/unit/test_qa_files_shared.py` checks 
 - scenario: QA-269
 - also: QA-270 pins the second case (`tq add -pizza`)
 - fixed-in: add-agent-logging
+- commits: 332e788973c332254d4a367939f64cf8682449e4
+- deferred: B-230
 - escaped: none
 - hypothesis (not checked in the code): the trace takes the option names from the raw words, every word that starts with a dash, not from the options the parser knows, so a value that starts with a dash is kept as an option name and is not counted as a word.

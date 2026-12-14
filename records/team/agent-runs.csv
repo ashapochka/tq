@@ -1640,9 +1640,10 @@ adbc1c7f33d3802fe,2026-12-14,investigate-google-calendar,devops-engineer,claude-
 add3db741cd4f49d7,2026-12-14,add-agent-logging,subject-matter-expert,claude-opus-5-5,medium,8,18,42896,0,199391,9384,0,0.442110
 adff5a89280d6b032,2026-12-14,add-agent-logging,test-engineer,claude-sonnet-5-5,low,8,18,29225,0,167756,3259,0,0.122464
 ae5959a5ed8f2b1a5,2026-12-14,investigate-google-calendar,general-purpose,claude-sonnet-5-5,medium,3,6,32873,0,58146,1114,0,0.099149
+ae62c644212739760,2026-12-14,add-agent-logging,drafter,claude-sonnet-5-5,medium,3,6,34871,0,49863,7619,0,0.168366
 ae7dbdf20dfb03eda,2026-12-14,add-agent-logging,solution-architect,claude-opus-5-5,medium,14,32,93351,0,893909,13389,0,0.913445
 aeb299194f2302cae,2026-12-14,add-agent-logging,test-engineer,claude-sonnet-5-5,low,7,16,24917,0,139060,2458,0,0.100810
 aef0a6c0339383b76,2026-12-14,investigate-google-calendar,security-architect,claude-opus-5-5,medium,7,18,63925,0,255156,19187,0,0.754468
 af3094ae22a5e1641,2026-12-14,add-agent-logging,software-engineer,claude-sonnet-5-5,medium,10,20,35350,0,296621,4791,0,0.165987
 af510b0fc8d2afe31,2026-12-14,investigate-google-calendar,devops-engineer,claude-sonnet-5-5,medium,8,16,28386,0,205243,1712,0,0.108641
-b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,session,lead,claude-opus-5-5,high,318,714,0,789713,72142096,243453,0,25.618039
+b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,session,lead,claude-opus-5-5,high,351,782,0,830866,77860855,263955,0,27.501327

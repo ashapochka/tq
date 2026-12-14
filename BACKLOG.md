@@ -25,14 +25,6 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-220 Agent-friendly logging: traces and error details an AI agent can read to troubleshoot tq
-- kind: feature
-- trigger: the change add-agent-logging (wave 29 of the grooming plan of 2026-12-14)
-- estimate: medium, $12-20, 45-75 min; narrowed at the grooming of 2026-12-14 (the user's answer 2a, the subject-matter expert's consult): an opt-in debug switch and an opt-in JSON-lines trace file (each command's outcome, an error's kind and details), an ADR on its location, format and privacy rule (no secret, token, code, verifier or request body; no task titles by default; ADR-47 rule 4), a second environment variable for the test fixtures to pin if the file lives under XDG_STATE_HOME; not rotation, an always-on mode or stable error codes
-- origin: the user, 2026-12-14, during the PROPOSE of investigate-google-calendar
-- why: the user's words: "add agent friendly logging to tq in order to have traces and error messages available to AI agents for troubleshooting"; today tq shows a user error as one line on standard error and leaves nothing behind, so an agent can only rerun the command to see what happened; placed before the calendar work (answer 1a) because ADR-47 turns every Google failure into one line, so the HTTP status and Google's reason are lost, and those failures often do not repeat on a rerun (the expert's consult of 2026-12-14)
-- added: 2026-12-14
-
 ### B-215 Connect tq to Google Calendar: connect and disconnect
 - kind: feature
 - trigger: the change connect-google-calendar (wave 30 of the grooming plan of 2026-12-14), after investigate-google-calendar's ADR-47
@@ -265,7 +257,26 @@ items: which change each one goes to, in what order, and which are parked.
 - why: `GIT_TRACE` and `GIT_TRACE2` take `true` and `false`; today tq warns and writes nothing, and the warning already names the fix
 - added: 2026-12-14
 
+### B-230 QA verifies the fix of D-14 (a dash-led word traced as an option name)
+- kind: code
+- trigger: the next QA run
+- estimate: small, $1-2, 2-5 min; QA-269 and QA-270 in the next QA run's pack, on the committed fix (332e788)
+- origin: add-agent-logging CLOSE, 2026-12-14: D-14 was fixed in the working tree and passes its scenarios in R-84, but no QA run has seen the commit
+- why: a defect counts as verified only when a QA run passes its scenario on the committed fix (the QA format)
+- added: 2026-12-14
+
 ## Done
+
+### B-220 Agent-friendly logging: traces and error details an AI agent can read to troubleshoot tq
+- kind: feature
+- trigger: the change add-agent-logging (wave 29 of the grooming plan of 2026-12-14)
+- estimate: medium, $12-20, 45-75 min; narrowed at the grooming of 2026-12-14 (the user's answer 2a, the subject-matter expert's consult): an opt-in debug switch and an opt-in JSON-lines trace file (each command's outcome, an error's kind and details), an ADR on its location, format and privacy rule (no secret, token, code, verifier or request body; no task titles by default; ADR-47 rule 4), a second environment variable for the test fixtures to pin if the file lives under XDG_STATE_HOME; not rotation, an always-on mode or stable error codes
+- origin: the user, 2026-12-14, during the PROPOSE of investigate-google-calendar
+- why: the user's words: "add agent friendly logging to tq in order to have traces and error messages available to AI agents for troubleshooting"; today tq shows a user error as one line on standard error and leaves nothing behind, so an agent can only rerun the command to see what happened; placed before the calendar work (answer 1a) because ADR-47 turns every Google failure into one line, so the HTTP status and Google's reason are lost, and those failures often do not repeat on a rerun (the expert's consult of 2026-12-14)
+- added: 2026-12-14
+- closed: change 2026-12-14-add-agent-logging
+- commits: 332e788973c332254d4a367939f64cf8682449e4
+- date: 2026-12-14
 
 ### B-166 Investigate a Google Calendar integration and decide its direction
 - kind: feature
