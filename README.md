@@ -18,8 +18,8 @@ version; run the same install command with `--reinstall` to update.
 
 The version, the names and a few tuning values (the default due time, the wait for a
 busy database, the most task IDs one command takes, how often `tq watch` checks, the
-shorter wait of its check for a busy database, and how long `--toast` waits for a
-notification) come from a configuration file that
+shorter wait of its check for a busy database, how long `--toast` waits for a
+notification, and the trace's variable, file name and frame count) come from a configuration file that
 is installed with `tq` (`src/tq/config.toml` in this repository) and read at every
 start. `<version>` below stands for the version it names.
 
@@ -298,6 +298,37 @@ uv tool install --reinstall git+https://github.com/ashapochka/tq
 
 or `uv tool install --reinstall .` from a checkout.
 
+**Tracing for troubleshooting (`TQ_TRACE`).** Set `TQ_TRACE=1` and every command appends
+one line to `~/.local/state/tq/trace.jsonl` (or `$XDG_STATE_HOME/tq/trace.jsonl` when that
+is an absolute path), so you, or an AI agent helping you, can see afterwards what a command
+did without running it again. Unlike git's `GIT_TRACE=1`, `TQ_TRACE=1` writes only to that
+file, never to the screen. Set `TQ_TRACE` to an absolute file path to write there instead
+(its folder must exist). Unset, empty or `0` writes nothing; any other value, such as `true`
+or a relative path, writes nothing and says so in one line on standard error. The trace
+never changes a command's output or exit status: when the file cannot be written, `tq`
+prints one line such as `tq: warning: cannot write the trace file '/x/t.jsonl': no such file
+or directory; the command itself is not affected.` after the command's output and goes on. A
+trace file that `tq` creates is readable by you only; a file you name that already exists
+keeps its permissions.
+
+Each line is one JSON object, for example:
+
+```
+{"v":1,"ts":"2026-12-14T10:15:30.123Z","run":"3f9a1c0d7b2e","tq":"<version>","event":"exit","data":"/home/you/.local/share/tq","cmd":"done","options":[],"ids":[99],"words":0,"exit":1,"error":{"kind":"UnknownTaskError","message":"There is no task #99."}}
+```
+
+It holds the time (UTC; when the command started, and for `tq watch` when that step
+happened: its start, a failed check, or when it stopped), an id shared by the lines of one
+run, the data location used, the command, its option names, its task IDs, how many other
+words it had, the exit status, and for a failure the error's kind, the message you saw and,
+for a crash, where in `tq` it happened. A usage error (exit status 2) is recorded as
+`{"kind":"usage"}` without its message. The command is `id` for `tq <ID> …`, `unknown` for a
+word that is not a command, and empty for a bare `tq`. It never holds a title, an option's value or a
+word typed in place of a command. A message can quote what you typed, though, so read a
+trace before you share it. `tq watch` adds a line when it starts (not with `--once`) and one for each check
+that failed (a busy database, a notification that could not be shown). A command that is
+killed leaves no line. The file is never trimmed; delete it when you no longer need it.
+
 ## Development
 
 The project uses [uv](https://docs.astral.sh/uv/). Every check below is a hard
@@ -359,10 +390,12 @@ src/tq/
   cli/                 PRESENTATION: arguments, the "Title:" prompt, printing, exit codes
     __init__.py          run(), main(), the table of commands and dispatch to their handlers
     command_parser.py    CommandParser: the parser every command is built with; its usage errors escape typed words and add a hint line
+    command_summary.py   summarize_command(): the command's words reduced to what a trace may keep: its name, option names, task IDs and a count (ADR-48)
     parsers.py           the top-level parser and those of list, done, undo, rm, restore, dup and the task ID form; the rule that reads -1h as a value
     capture_parsers.py   the parsers of add and when: the words of a title and of a due time, split at "--"
     prompts.py           ask(): a question on standard error and one line of the answer
     exits.py             the exit codes; finish(): flushes output; a closed output pipe ends silently with status 141
+    trace_output.py      print_trace_warning(), trace_start(), trace_failed_check(), trace_stop(): the trace calls main and watch share (ADR-48)
     capture.py           add and when: the "Title:" prompt, storing a task, previewing a due time
     listing.py           list: the active tasks, the done tasks or the bin
     changes.py           done, undo, rm and restore: one all-or-nothing step, one line per task
@@ -381,9 +414,10 @@ src/tq/
     new_task.py          NewTask, check_new_task(): the checks of a new task before it is stored
     due_text.py          check_due_text(), check_due_or_none(): reads --due text, explaining a likely slip
     opening.py           open_task_service(): the service on the user's real database
-    reminders.py         claim_reminders(), show_desktop_notification(): what tq watch reminds, and how
+    reminders.py         claim_reminders(), show_desktop_notification(): what tq watch reminds, and how; on_busy hears of a busy check (the trace)
     settings.py          load_settings(): the configuration file, read once at every start
     time_zone.py         unknown_time_zone(), judge_time_zone(): a TZ value that names no known zone
+    tracing.py           Tracer: the opt-in trace of one process; loads the line's formatter only when tracing is on (ADR-48)
   domain/              DOMAIN: rules that stay true whatever the storage or screen
     __init__.py          package marker
     settings.py          Settings: the configuration's values (frozen), passed down from cli.run
@@ -405,10 +439,13 @@ src/tq/
       resolve.py           combines date and time against "now"; the 09:00 default; "must be in the future"
       plain_words.py       has_plain_word(): whether the words left after a due time hold a plain word (B-211)
     errors.py            TqError and the input and task errors (storage errors live in storage, ADR-16)
+    trace.py             trace_line(): a trace line from the command's summary and outcome, never its free text (ADR-48)
+    command_summary.py   CommandSummary: what a trace keeps of a command line: its name, option names, task IDs and a count of its other words
   storage/             PERSISTENCE: everything that touches the disk
     __init__.py          package marker
-    paths.py             data_directory(), database_path(), database_location(); refuses /mnt and anything inside it, and a folder that cannot be opened
-    environment.py       Environment: the TZ, XDG_DATA_HOME, home and PATH values of the process
+    paths.py             data_folder() (the unchecked path, for the trace), data_directory(), database_path(), database_location(); refuses /mnt and anything inside it, and a folder that cannot be opened
+    environment.py       Environment: the TZ, XDG_DATA_HOME, XDG_STATE_HOME, home and PATH values of the process, and a variable named by a setting
+    trace_file.py        trace_target(), append_line(), new_run_id(): where the trace goes and its owner-only appends (ADR-48)
     zone_database.py     ZoneDatabase: whether the system has time zones and knows a name
     configuration.py     ConfigurationFile: reads and checks config.toml into Settings
     failures.py          storage failures as TqError: not writable, not creatable, not opened, a folder, not a database, damaged, busy

@@ -48,6 +48,8 @@ _RULES: list[tuple[str, str, Callable[[object], bool], str]] = [
     ("names", "command", _is_text, _TEXT),
     ("names", "data_directory", _is_text, _TEXT),
     ("names", "database_file", _is_text, _TEXT),
+    ("names", "trace_variable", _is_text, _TEXT),
+    ("names", "trace_file", _is_text, _TEXT),
     ("tuning", "busy_timeout_seconds", _is_positive_number, "must be a number above 0"),
     (
         "tuning",
@@ -64,6 +66,7 @@ _RULES: list[tuple[str, str, Callable[[object], bool], str]] = [
     ("tuning", "watch_interval_seconds", _is_positive_number, "must be a number above 0"),
     ("tuning", "reminder_busy_timeout_seconds", _is_positive_number, "must be a number above 0"),
     ("tuning", "toast_timeout_seconds", _is_positive_number, "must be a number above 0"),
+    ("tuning", "trace_frames", _is_positive_whole_number, "must be a whole number of 1 or more"),
 ]
 
 
@@ -125,6 +128,9 @@ class ConfigurationFile:
             watch_interval_seconds=float(data["tuning"]["watch_interval_seconds"]),
             reminder_busy_timeout_seconds=float(data["tuning"]["reminder_busy_timeout_seconds"]),
             toast_timeout_seconds=float(data["tuning"]["toast_timeout_seconds"]),
+            trace_variable=data["names"]["trace_variable"],
+            trace_file=data["names"]["trace_file"],
+            trace_frames=data["tuning"]["trace_frames"],
         )
 
     def _parse(self) -> dict[str, Any]:

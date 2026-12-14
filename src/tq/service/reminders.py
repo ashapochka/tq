@@ -1,8 +1,9 @@
 """Application layer: claiming the tasks to remind and showing a desktop notification."""
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import datetime
 
+from tq.domain.errors import TqError
 from tq.domain.settings import Settings
 from tq.domain.task import Task
 from tq.storage.environment import Environment
@@ -11,7 +12,9 @@ from tq.storage.paths import database_location
 from tq.storage.reminders import claim_due_tasks
 
 
-def claim_reminders(settings: Settings, now: datetime) -> list[Task]:
+def claim_reminders(
+    settings: Settings, now: datetime, on_busy: Callable[[TqError], None] | None = None
+) -> list[Task]:
     """Claim the tasks to remind now, in the user's task database. Creates nothing.
 
     A busy database gives an empty list: the check is skipped and the next one tries
@@ -21,6 +24,8 @@ def claim_reminders(settings: Settings, now: datetime) -> list[Task]:
     Args:
         settings: The configured names and the reminder busy timeout.
         now: The moment of the check. Must be timezone-aware.
+        on_busy: Called with the busy error when the check is skipped, so that the caller
+            can trace it (ADR-48); the check stays silent otherwise.
 
     Returns:
         The tasks that came due and were not reminded yet, now marked as reminded.
@@ -33,7 +38,9 @@ def claim_reminders(settings: Settings, now: datetime) -> list[Task]:
     path = database_location(Environment.of_this_process(), settings)
     try:
         return claim_due_tasks(path, now, settings)
-    except DatabaseBusyError:
+    except DatabaseBusyError as busy:
+        if on_busy is not None:
+            on_busy(busy)
         return []
 
 

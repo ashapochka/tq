@@ -549,7 +549,14 @@ def test_only_the_notification_module_imports_subprocess() -> None:
     assert {name: imports for name, imports in found.items() if imports} == {}
 
 
-SHARED_CLI_MODULES = {"exits", "parsers", "capture_parsers", "prompts", "command_parser"}
+SHARED_CLI_MODULES = {
+    "exits",
+    "parsers",
+    "capture_parsers",
+    "prompts",
+    "command_parser",
+    "trace_output",
+}
 
 
 def cli_imports(source: str) -> set[str]:
@@ -1041,6 +1048,18 @@ def test_the_service_reaches_storage_only_through_its_boundary() -> None:
         "time_zone.py": {
             "tq.storage.environment": {"Environment"},
             "tq.storage.zone_database": {"ZoneDatabase"},
+        },
+        "tracing.py": {
+            "tq.storage.environment": {"Environment"},
+            "tq.storage.paths": {"data_folder"},
+            "tq.storage.trace_file": {
+                "TraceNotWrittenError",
+                "TraceSettingError",
+                "TraceTarget",
+                "append_line",
+                "new_run_id",
+                "trace_target",
+            },
         },
     }
 
@@ -1690,3 +1709,199 @@ def test_a_runtime_or_optional_dependency_is_found() -> None:
 def test_the_product_has_no_runtime_or_optional_dependency() -> None:
     text = (SRC.parents[1] / "pyproject.toml").read_text(encoding="utf-8")
     assert dependency_problems(text) == []
+
+
+# --- the trace costs nothing when it is off, and reads no source (ADR-48, RK-01) ----------
+
+TRACE_PROBE = """
+import io, sys
+from datetime import datetime, timezone
+BEFORE
+from tq import cli
+from tq.storage.configuration import ConfigurationFile
+
+settings = ConfigurationFile().read()
+code = cli.main(sys.argv[1:], io.StringIO(""), datetime.now(timezone.utc), settings)
+print(code, "json" in sys.modules, "tq.domain.trace" in sys.modules)
+"""
+TRACE_VARIABLE = "TQ_TRACE"  # the name config.toml holds; the probe must not read settings
+
+
+# coverage's ``patch = ["subprocess"]`` starts coverage in a child through these variables
+# (its .pth file); coverage imports ``json`` before ``tq`` runs, which would blind a probe
+# that asks whether ``json`` was loaded.
+COVERAGE_START_VARIABLES = {"COVERAGE_PROCESS_START", "COVERAGE_PROCESS_CONFIG"}
+
+
+def without_trace_variable() -> dict[str, str]:
+    """The environment of this process with no ``TQ_TRACE`` and no coverage start-up."""
+    leave_out = COVERAGE_START_VARIABLES | {TRACE_VARIABLE}
+    return {k: v for k, v in os.environ.items() if k not in leave_out}
+
+
+def trace_modules_loaded(
+    tmp_path: Path, argv: list[str], trace: str | None = None, before: str = ""
+) -> tuple[int, bool, bool]:
+    """Run ``cli.main(argv)`` in a fresh interpreter: its code, and whether ``json`` and
+    ``tq.domain.trace`` were loaded. ``trace`` is the value of ``TQ_TRACE`` (unset when None)."""
+    env = without_trace_variable()
+    env |= {
+        "XDG_DATA_HOME": str(tmp_path / "data"),
+        "XDG_STATE_HOME": str(tmp_path / "state"),
+        "TZ": "UTC",
+    }
+    if trace is not None:
+        env[TRACE_VARIABLE] = trace
+    result = subprocess.run(
+        [sys.executable, "-c", TRACE_PROBE.replace("BEFORE", before), *argv],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, f"probe crashed: {result.stderr}"
+    code, json_loaded, trace_loaded = result.stdout.split()[-3:]
+    return int(code), json_loaded == "True", trace_loaded == "True"
+
+
+def test_a_bare_interpreter_has_not_loaded_json_before_tq_runs() -> None:
+    """Control: nothing outside ``tq`` (a ``.pth`` file, the coverage hook) loads ``json``."""
+    result = subprocess.run(
+        [sys.executable, "-c", "import sys; print('json' in sys.modules)"],
+        env=without_trace_variable(),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.stdout.strip() == "False"
+
+
+def test_a_load_of_json_before_the_command_is_found(tmp_path: Path) -> None:
+    code, json_loaded, _ = trace_modules_loaded(tmp_path, ["--version"], before="import json")
+    assert code == 0
+    assert json_loaded
+
+
+@pytest.mark.parametrize("argv", [["list"], ["watch", "--once"]])
+def test_with_tracing_off_no_command_loads_json_or_the_trace_module(
+    argv: list[str], tmp_path: Path
+) -> None:
+    """Boundary guard: nothing loads the formatter before a target exists."""
+    code, json_loaded, trace_loaded = trace_modules_loaded(tmp_path, argv)
+    assert code == 0
+    assert (json_loaded, trace_loaded) == (False, False), f"tq {argv[0]} loaded them with no trace"
+
+
+@pytest.mark.parametrize("argv", [["list"], ["watch", "--once"]])
+def test_with_tracing_on_the_command_loads_the_trace_module_and_json(
+    argv: list[str], tmp_path: Path
+) -> None:
+    """Rules out: a tracer that never loads the formatter (so that the check above is empty)."""
+    code, json_loaded, trace_loaded = trace_modules_loaded(
+        tmp_path, argv, trace=str(tmp_path / "trace.jsonl")
+    )
+    assert code == 0
+    assert (json_loaded, trace_loaded) == (True, True)
+
+
+def test_the_trace_names_every_layer_package_of_tq() -> None:
+    """Passes (guard): ``_LAYERS`` of the trace's frame cut (ADR-48) is the sub-packages of tq.
+
+    Rules out: a new layer folder that the cut does not know, so its crash frames lose the path.
+    """
+    from tq.domain.trace import _LAYERS
+
+    packages = {folder.name for folder in SRC.iterdir() if (folder / "__init__.py").is_file()}
+    assert set(_LAYERS) == packages
+
+
+# --- run ids and random bytes come from storage only (ADR-48, ADR-22) -------------------
+
+RANDOM_MODULES = {"secrets", "random", "uuid"}
+
+
+def random_imports(source: str) -> list[str]:
+    """The imports of ``secrets``, ``random`` or ``uuid``, wherever they stand in the module."""
+    return sorted(imported_modules(source) & RANDOM_MODULES)
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "import secrets",
+        "from random import choice",
+        "import os, uuid",
+        "def f():\n    import uuid\n    return uuid.uuid4()",
+    ],
+)
+def test_an_import_of_a_random_module_is_found(source: str) -> None:
+    assert random_imports(source) != []
+
+
+@pytest.mark.parametrize("source", ["import os", "from tq.storage.trace_file import new_run_id"])
+def test_code_that_imports_no_random_module_is_not_found(source: str) -> None:
+    assert random_imports(source) == []
+
+
+def test_only_storage_imports_secrets_random_or_uuid() -> None:
+    found = {
+        str(path.relative_to(SRC)): random_imports(path.read_text())
+        for path in modules()
+        if path.relative_to(SRC).parts[0] != "storage"
+    }
+    assert {name: names for name, names in found.items() if names} == {}
+
+
+# --- the trace reads no source file (ADR-48, D2) ----------------------------------------
+
+SOURCE_READING_NAMES = {
+    "extract_tb",
+    "extract_stack",
+    "format_tb",
+    "format_exception",
+    "print_exc",
+    "linecache",
+}
+
+
+def source_reading_names(source: str) -> list[str]:
+    """Names of ``traceback`` or ``linecache`` tools that open source files, wherever used."""
+    found: list[str] = []
+    for node in ast.walk(tree(source)):
+        if isinstance(node, ast.Name) and node.id in SOURCE_READING_NAMES:
+            found.append(node.id)
+        elif isinstance(node, ast.Attribute) and node.attr in SOURCE_READING_NAMES:
+            found.append(node.attr)
+        elif isinstance(node, ast.alias) and node.name.split(".")[-1] in SOURCE_READING_NAMES:
+            found.append(node.name)
+    return found
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "import linecache",
+        "from traceback import extract_tb",
+        "import traceback\ntraceback.format_exception(error)",
+        "traceback.print_exc()",
+        "frames = extract_stack()",
+        "text = traceback.format_tb(tb)",
+    ],
+)
+def test_a_name_that_reads_source_files_is_found(source: str) -> None:
+    assert source_reading_names(source) != []
+
+
+@pytest.mark.parametrize(
+    "source",
+    ["import traceback\nframes = traceback.walk_tb(tb)", "frame = tb.tb_next\nname = f.co_name"],
+)
+def test_walking_a_traceback_without_reading_source_is_not_found(source: str) -> None:
+    assert source_reading_names(source) == []
+
+
+def test_no_module_of_tq_names_a_tool_that_reads_source_files() -> None:
+    found = {
+        str(path.relative_to(SRC)): source_reading_names(path.read_text()) for path in modules()
+    }
+    assert {name: names for name, names in found.items() if names} == {}

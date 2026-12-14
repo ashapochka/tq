@@ -247,3 +247,4 @@ its facts are under Context, "Checked by the spike"; it confirmed the stateless 
 | Direction b | The user wants their meetings shown in tq (B-222) |
 | A smoother connect (listener, opening the browser) | The paste step proves confusing, or the user asks (B-223) |
 
+- 2026-12-14: the calendar commands are traced like every command when `TQ_TRACE` asks (ADR-48): their crashes and refusals reach the trace from their first day, so a message or frame there must hold no token, code or secret (QS-19's measure scans the trace too; RK-57). HTTP detail lines are deferred to sync-google-calendar (B-224) (add-agent-logging).

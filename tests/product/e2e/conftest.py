@@ -33,11 +33,15 @@ def tq_executable(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 @pytest.fixture
 def tq_env(data_home: Path, tmp_path: Path) -> dict[str, str]:
-    """A minimal environment for running ``tq``: a private data home and UTC time."""
+    """A minimal environment for running ``tq``: private data and state homes, UTC time.
+
+    ``TQ_TRACE`` is left out, so no run writes a trace unless its test adds the variable.
+    """
     return {
         "PATH": os.environ["PATH"],
         "HOME": str(tmp_path),
         "XDG_DATA_HOME": str(data_home),
+        "XDG_STATE_HOME": str(tmp_path / "xdg-state"),
         "TZ": "UTC",
     }
 

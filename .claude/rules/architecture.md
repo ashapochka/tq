@@ -15,7 +15,8 @@ checks the files match).
 - `storage`: the only layer that touches the disk or `sqlite3`, and the only one that reads
   the surroundings: environment variables, the zone database, files, package data
   (ADR-22). Outside it, no module imports `os`, `pathlib`, `zoneinfo`, `importlib`,
-  `tomllib`, `configparser`, `shutil` or `glob`, calls the builtin `open`, or uses
+  `tomllib`, `configparser`, `shutil`, `glob`, `secrets`, `random` or `uuid` (ADR-48),
+  calls the builtin `open`, or uses
   `environ`, `environb` or `getenv`. The one allowance is `cli/exits.py`'s `os.open`,
   `os.devnull`, `os.dup2`, `os.close` and `os.O_WRONLY` (ADR-22 rule 4); the argument-less
   `.astimezone()` may appear only in `domain` and `render` (rule 3). Only

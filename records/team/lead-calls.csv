@@ -3880,51 +3880,118 @@ toolu_01Y7VMQdiXnaFerWwzMEp3QX,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,a
 toolu_01YC2wVYM2g4KcX6k6NE76b8,26dc4f63-7945-4849-8133-8f82cfe4b144,2026-12-13,refine-due-time-refusal,targeted tests,2026-12-13T18:09:57.851Z,11.4,foreground
 toolu_01YYVKzHf9sEcxsZi4Y8XTFy,4f01a4fd-7f4d-48d9-a6e5-93c523e28c5b,2026-12-13,add-security-architect,fixes,2026-12-13T13:27:13.145Z,245.0,foreground
 toolu_011BwLyWMWXDpDWhAn1dMt4o,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,targeted tests,2026-12-14T07:47:00.549Z,0.6,foreground
+toolu_011vaDnsHsTpRMYMfbJPUx4a,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,targeted tests,2026-12-14T12:05:25.961Z,1.2,foreground
+toolu_012HZS23naG6CBdG88MXEGps,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,targeted tests,2026-12-14T10:34:14.978Z,3.0,foreground
+toolu_012nkrPLmBjv1FyC34Fqb29J,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,qa pass,2026-12-14T11:51:19.775Z,265.2,background
 toolu_013bdJQUrcTiEzLCZfJxV9cX,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,targeted tests,2026-12-14T09:01:31.790Z,1.3,foreground
 toolu_013n9yEFXPun1kNBXpq8eUGX,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,targeted tests,2026-12-14T08:49:40.904Z,0.5,foreground
 toolu_013njXiLu4gruNKgvRyGRbea,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,targeted tests,2026-12-14T09:01:25.580Z,0.7,foreground
 toolu_013nyQJoJZnYN8iYheDoQ6Nr,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,targeted tests,2026-12-14T09:23:30.195Z,1.3,foreground
+toolu_013opGVZn4fPvu7gjR6PDr8v,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,openspec,2026-12-14T10:14:24.372Z,1.2,foreground
+toolu_013oqKHMCbGQV2zcVUTMnXCH,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,review diff,2026-12-14T09:56:22.217Z,0.1,foreground
+toolu_014FdHnZydLJrVoMkFc6vQR9,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,review diff,2026-12-14T11:17:37.160Z,0.2,foreground
+toolu_014LG12Ryvyowtf1bFkQ4y19,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,openspec,2026-12-14T11:15:35.315Z,1.5,foreground
+toolu_014Ta89Fue8gu1yfbZW9Lv5S,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,targeted tests,2026-12-14T10:58:37.055Z,1.3,foreground
 toolu_014bMQELa5RmqAR8vqshET4t,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,targeted tests,2026-12-14T08:00:50.564Z,0.5,foreground
+toolu_014f9fsAsoGzSLVTxgGyMxkH,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,qa pass,2026-12-14T11:44:13.203Z,1.0,foreground
 toolu_014fqLTV9jfbwJzKzCTSRsWj,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,targeted tests,2026-12-14T08:03:32.182Z,1.1,foreground
+toolu_014r6ppVgSbqUHhJn6eqFF3Q,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,targeted tests,2026-12-14T11:16:22.331Z,0.9,foreground
+toolu_0153ohVY7isHFwQFeJmUVYVg,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,openspec,2026-12-14T10:22:13.900Z,1.0,foreground
 toolu_015NJkeNug1CWTBnqFfxFpKy,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,commit,2026-12-14T07:20:37.693Z,0.2,foreground
 toolu_015TPusJ1FvTCv8aBZQoH9wG,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,review diff,2026-12-14T09:11:09.887Z,0.2,foreground
+toolu_015rAhAph9ysZBq1ee2puBnj,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,commit,2026-12-14T09:58:56.426Z,0.2,foreground
+toolu_016f24cZnzoQom8RZkwaWq1p,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,gates,2026-12-14T12:04:14.254Z,58.0,foreground
 toolu_016haHf56o26p8dxzGixhpVT,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,red check,2026-12-14T09:02:56.403Z,1.4,foreground
+toolu_016yi6Q7VNKRxCAZFrxrJQbq,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,gates,2026-12-14T09:25:31.057Z,47.2,foreground
+toolu_017Rq5ncffwhSfsctbW8rEad,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,red check,2026-12-14T10:44:03.587Z,1.2,foreground
 toolu_0188GTTYKGe2rKr6fhUq3vkk,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,targeted tests,2026-12-14T08:52:48.880Z,0.7,foreground
 toolu_018LJP9rvTTqXqz2bUqcSYGG,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,targeted tests,2026-12-14T08:00:33.011Z,0.4,foreground
+toolu_018X3mFMETUzB2UbUrEDpWzY,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,targeted tests,2026-12-14T10:21:13.055Z,1.0,foreground
+toolu_018adJx81aAL58EeQHwFFDYL,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,targeted tests,2026-12-14T10:55:17.600Z,0.9,foreground
+toolu_018fkwpS9TzXPWNAzcGCSuRJ,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,review diff,2026-12-14T11:16:31.076Z,47.6,foreground
+toolu_018syfbQssJJpx623N1i4qmX,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,targeted tests,2026-12-14T12:05:16.213Z,0.8,foreground
+toolu_018tx2kSCdt1AZActBWPLyb5,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,review diff,2026-12-14T09:56:26.072Z,0.3,foreground
 toolu_01997YRatCSB3BQvHdeCwyEj,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,gates,2026-12-14T08:53:38.542Z,43.1,foreground
+toolu_019cjBYz46u92XSWgcidWQJ5,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,cost report,2026-12-14T12:06:47.623Z,,foreground
+toolu_019ihQrgZ6gdCe7uNiEDU8DC,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,targeted tests,2026-12-14T10:40:54.849Z,0.5,foreground
+toolu_019mujbodMd11QEAi6emAYkX,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,qa pack,2026-12-14T11:57:47.677Z,64.1,foreground
+toolu_01AVFP5YGMmrpThR53eEFZ8Q,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,targeted tests,2026-12-14T10:46:20.220Z,0.6,foreground
 toolu_01AxiN8ghLoQbqQwystwKiGa,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,review diff,2026-12-14T09:12:05.383Z,0.2,foreground
 toolu_01BDotY85S8JtzDLBEH4rDVf,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,gates,2026-12-14T08:51:05.129Z,43.6,foreground
+toolu_01BEA24JcJi3r3zu8LSchohp,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,review diff,2026-12-14T09:24:21.732Z,0.2,foreground
+toolu_01BaRGBddizg5oeJKiLQjYKW,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,targeted tests,2026-12-14T10:45:14.943Z,0.8,foreground
+toolu_01BjWRcupgvB5HsRMWQkFbvB,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,targeted tests,2026-12-14T11:38:31.851Z,18.3,foreground
+toolu_01C1zvJHgQTdWMbt5VC5VvkE,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,red check,2026-12-14T10:34:30.816Z,2.3,foreground
+toolu_01CEZ5nRs3tVfFpJm7xY619q,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,review diff,2026-12-14T09:58:06.262Z,0.2,foreground
 toolu_01Cr7zfvH9edbbxVqPe2qSrQ,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,review diff,2026-12-14T07:44:59.632Z,0.2,foreground
+toolu_01Czkkt64y39LSQ9KxfJ9kCg,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,review diff,2026-12-14T10:03:51.438Z,0.2,foreground
+toolu_01DT6kU1bqyEvQVZxM41TcAQ,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,openspec,2026-12-14T10:42:51.062Z,0.7,foreground
+toolu_01DmVeDWzkD53EYRUezaLoHZ,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,targeted tests,2026-12-14T10:58:22.321Z,1.9,foreground
 toolu_01EWHSeyyaoA3CpZrZ7K4JoK,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,targeted tests,2026-12-14T08:52:04.589Z,0.8,foreground
 toolu_01EmEMi3M2MERCb7HFNn4q7f,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,qa pack,2026-12-14T08:57:00.161Z,119.7,foreground
+toolu_01Fnz1hVYY8mWoUu2Re1r8tP,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,red check,2026-12-14T11:39:14.747Z,1.6,foreground
+toolu_01GGoHy1KNxaSwd5MbwL5DHs,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,targeted tests,2026-12-14T10:46:54.559Z,1.4,foreground
+toolu_01GghiYH1r8iGqaHyQ94zPEa,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,review diff,2026-12-14T11:50:40.529Z,0.2,foreground
+toolu_01GwQiynV5fpwc6Pk9ac6gsS,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,gates,2026-12-14T10:37:48.575Z,54.9,foreground
+toolu_01HAcMEy81BRYYQE2rnuaLyD,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,openspec,2026-12-14T10:09:40.834Z,0.8,foreground
+toolu_01HeRmainFX2biaH5WFWtvYw,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,gates,2026-12-14T10:45:20.008Z,49.9,foreground
 toolu_01Hskah3jqwLsbP1Qrv7bN7w,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,targeted tests,2026-12-14T08:00:28.527Z,0.4,foreground
 toolu_01Ht9AqzHJh8nafUJ3hoW96S,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,review diff,2026-12-14T08:54:32.949Z,57.6,foreground
 toolu_01HtqnNNkydfDNiPYU7S2ncv,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,targeted tests,2026-12-14T08:49:27.726Z,0.5,foreground
+toolu_01HxcyJ5E4ZjNNb1uxsbN1pA,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,cost report,2026-12-14T12:06:35.363Z,0.1,foreground
+toolu_01J5fYBE2NhWvnCQiLYaW25r,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,review diff,2026-12-14T10:10:53.224Z,0.2,foreground
+toolu_01J9y1txbPQ5ynQAZDBtnQb4,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,gates,2026-12-14T09:58:08.722Z,43.2,foreground
 toolu_01JDh5eJqP85EZbBakKY31Si,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,qa pass,2026-12-14T09:23:47.932Z,1.0,foreground
+toolu_01JeAViGNY74o5JKZL5npTnh,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,targeted tests,2026-12-14T10:22:34.018Z,1.9,foreground
+toolu_01JkUw2FAPZJ6QCcnkPvD2SS,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,cost report,2026-12-14T12:06:41.727Z,0.2,foreground
 toolu_01K5EzqeXap9s4f9qfFCd8tp,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,qa pass,2026-12-14T08:55:43.612Z,0.8,foreground
 toolu_01KQFsEfdCJNVZHmFPyvmtcr,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,targeted tests,2026-12-14T09:12:13.175Z,1.0,foreground
-toolu_01Ksu5JQfGAQSwMttiPyseri,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,cost report,2026-12-14T09:23:52.917Z,,foreground
+toolu_01Ksu5JQfGAQSwMttiPyseri,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,cost report,2026-12-14T09:23:52.917Z,16.1,foreground
+toolu_01L3Eurhnm3mxzGrURidByf6,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,targeted tests,2026-12-14T11:43:58.744Z,0.9,foreground
 toolu_01LZGX9hdq1Bb3VPRNoQdCyv,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,targeted tests,2026-12-14T09:01:14.882Z,1.6,foreground
 toolu_01LnqA83DYRdsC25Jrv3Gx62,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,targeted tests,2026-12-14T08:53:25.599Z,1.4,foreground
+toolu_01M4inxTptG6YBseuF1ZUk7R,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,targeted tests,2026-12-14T10:21:23.532Z,1.0,foreground
+toolu_01M9BQ5EZ95bE7ugLWP4yHEA,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,review diff,2026-12-14T09:25:25.097Z,0.2,foreground
+toolu_01MSva7rzU3EcFcpR6bnDCC4,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,targeted tests,2026-12-14T11:39:04.492Z,1.0,foreground
+toolu_01N1bq2WrdRV2XRRCJaCeQNY,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,review diff,2026-12-14T10:13:15.941Z,0.2,foreground
 toolu_01N2vRE4GTsjMv2D9TU3BxYL,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,targeted tests,2026-12-14T08:52:43.601Z,0.5,foreground
+toolu_01N7oQGVYZCfmwFagiTAuABD,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,red check,2026-12-14T10:59:02.750Z,1.2,foreground
 toolu_01NBpdm3xveQnUUUVEPhf8CX,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,commit,2026-12-14T09:23:38.860Z,0.2,foreground
 toolu_01NCwFbwZ4CbZ8d5SumJ5M3K,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,red check,2026-12-14T08:00:40.829Z,1.5,foreground
+toolu_01PJ2uuDadD4gGj6eUS31LFB,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,targeted tests,2026-12-14T10:41:00.890Z,3.9,foreground
 toolu_01PTcTTpKogVzSuS2Y2VkgrS,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,cost report,2026-12-14T09:10:25.248Z,16.3,foreground
 toolu_01Pah36KgWieW2YDvEDR6UVu,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,targeted tests,2026-12-14T08:52:39.311Z,1.2,foreground
 toolu_01Qgcqi5d4p7E3C4eQdbXmAn,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,gates,2026-12-14T09:09:29.215Z,49.4,foreground
 toolu_01R9LEM3mTYfGuboQj7SV9hV,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,red check,2026-12-14T08:49:33.990Z,1.5,foreground
 toolu_01RLmDxPtE72YiTkCLQDMuxT,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,targeted tests,2026-12-14T07:53:05.580Z,1.6,foreground
+toolu_01Rp6gpWKajLGzUv1BdR1ru5,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,review diff,2026-12-14T10:02:00.722Z,0.2,foreground
 toolu_01S2wvQpPKexpvbv6M2n2FJi,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,targeted tests,2026-12-14T09:01:19.668Z,0.7,foreground
+toolu_01SeUZbfFb3JqQs9FDmBwwJr,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,red check,2026-12-14T10:58:51.628Z,0.3,foreground
 toolu_01SoNdUhABAuMkHG6cTZHdd5,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,fixes,2026-12-14T09:05:17.334Z,163.8,foreground
 toolu_01T5NJWNrnms2UaMhUfJobdZ,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,targeted tests,2026-12-14T07:51:48.232Z,0.7,foreground
+toolu_01TYmMMVKgKh19XubLge6Esa,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,targeted tests,2026-12-14T10:40:58.519Z,0.4,foreground
+toolu_01TfAri8bwyqSwSd28tzhUfS,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,red check,2026-12-14T10:47:46.072Z,2.2,foreground
 toolu_01Tr86USWzVmrE9buEoq8eD5,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,targeted tests,2026-12-14T07:46:02.319Z,0.7,foreground
+toolu_01U9oobd9yXnCZMktFEWK2gb,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,fixes,2026-12-14T11:45:08.022Z,308.7,background
+toolu_01URte9RdZsx7DZBCE7ykxu6,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,commit,2026-12-14T09:26:25.691Z,0.1,foreground
 toolu_01UUoej1zxDhXY1h1MTcTiCR,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,targeted tests,2026-12-14T07:20:31.451Z,1.2,foreground
+toolu_01UiefFikKFevekSPsZ4EYpR,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,qa pass,2026-12-14T11:18:06.573Z,64.2,foreground
+toolu_01UjUzYpykfodq6NTX5HGeEz,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,targeted tests,2026-12-14T11:34:52.016Z,0.7,foreground
 toolu_01UmdUFUNeuAWpEUuPjwLQq4,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,targeted tests,2026-12-14T08:52:23.089Z,1.2,foreground
 toolu_01UyurKCc2bHFcgyMRnp43J7,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,fixes,2026-12-14T09:05:15.062Z,0.2,foreground
 toolu_01V61nxCQz24PkVHnnMJJ2Jy,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,red check,2026-12-14T09:03:02.962Z,0.8,foreground
+toolu_01V7PTtYQSepuGKLVprQy6GG,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,fixes,2026-12-14T11:45:01.367Z,0.7,foreground
+toolu_01V9jbv6Kmq6zeaT1mXraS1x,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,review diff,2026-12-14T10:19:29.629Z,0.4,foreground
 toolu_01VJ5DnQ9zxDNNwb86hnok4c,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,review diff,2026-12-14T07:46:35.666Z,0.8,foreground
 toolu_01VUw9bFyub1uYc13EGXHHQW,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,cost report,2026-12-14T09:10:21.039Z,0.0,foreground
 toolu_01VW26AvUdjHvWHuCLq8F7MA,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,gates,2026-12-14T08:02:35.249Z,49.3,foreground
+toolu_01VYQ33uaWDHHsprqQM63xLe,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,targeted tests,2026-12-14T11:44:19.596Z,0.7,foreground
+toolu_01VfJoM7ykhig7BhhYLyAcbU,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,targeted tests,2026-12-14T10:39:24.231Z,0.8,foreground
+toolu_01VhDMTjtnaqwJM1ix9KfgBe,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,qa pack,2026-12-14T11:28:28.983Z,265.3,background
 toolu_01Vv62cGv7ZQXFHCFgmLArLQ,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,gates,2026-12-14T09:04:22.191Z,50.0,foreground
+toolu_01VynM2PLA4CeHL59Jyuqo8n,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,openspec,2026-12-14T10:14:28.576Z,0.8,foreground
 toolu_01W1VLNXQjUJgvznXNHUz1MJ,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,openspec,2026-12-14T09:12:19.132Z,4.0,foreground
+toolu_01Wkv8JWELfAHfvaTudMD5Mu,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,openspec,2026-12-14T11:33:24.266Z,0.7,foreground
+toolu_01WmZtoG1dypoJh8eU9i516d,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,qa pass,2026-12-14T11:33:11.264Z,0.2,foreground
+toolu_01Y4D4AHDdBNu49p3o5AZp8C,b6d9d2aa-9bb1-4616-acac-d9d4b02564b7,2026-12-14,add-agent-logging,gates,2026-12-14T12:05:32.681Z,57.7,foreground
 toolu_01YcT2PxEEj7FvC7QYPNseXN,4e16e1a6-57a4-4831-ac29-6c948d24de80,2026-12-14,investigate-google-calendar,qa pass,2026-12-14T08:55:47.555Z,1.8,foreground

@@ -233,6 +233,38 @@ items: which change each one goes to, in what order, and which are parked.
 - why: Todoist users expect the calendar to stay current by itself; tq syncs only when `tq calendar sync` runs, so a forgotten sync leaves the calendar stale
 - added: 2026-12-14
 
+### B-226 More in the trace for an agent: the usage message, a start line or duration, a session label
+- kind: feature
+- trigger: the first time an agent troubleshooting tq from the trace (B-220) cannot tell which option a usage error refused, finds no line for a killed or hung command, or cannot separate its own commands from the user's
+- estimate: medium, $8-18, 25-50 min; three small additions to the `command-trace` capability, each with its scenarios: the argparse message on a usage error's `error` (it needs a way out of `CommandParser.error`, and an unknown command's word stays out), a `start` line or a duration for every command (a second clock read, against ADR-22's one read per run), and an optional session label from an environment variable the agent sets; widened by half, since only the findings name them
+- origin: the subject-matter expert's spec findings F-03 (in part), F-05 and F-06 on add-agent-logging, 2026-12-14
+- why: git's trace2 records all three (the usage error with its message, a start event and `t_abs`, a parent session id); add-agent-logging keeps the first trace small and records a usage error by its kind only
+- added: 2026-12-14
+
+### B-227 Easier trace reading: where the trace goes, the IDs a command acted on, the local offset
+- kind: feature
+- trigger: the first troubleshooting session that cannot find the trace file, needs to link an `add` to a later command on the task it created, or looks into a due time that depends on the time zone
+- estimate: medium, $6-14, 20-40 min; three small additions to the `command-trace` capability, each with its scenarios: tq shows the trace's location where a user already looks (for example beside its version); a successful command's line records the task IDs it created or changed; the line records the local UTC offset or zone name; widened by half, since only the demo review names them; may join B-226
+- origin: the subject-matter expert's demo findings F-03, F-04 and F-05 on add-agent-logging, 2026-12-14
+- why: the demo had to list the state folder to find the trace; the line holds the IDs typed, not those acted on; `ts` is UTC while tq shows local due times (git's trace2 records none of the three, so this is the expert's judgment)
+- added: 2026-12-14
+
+### B-228 A test that fails when main's flush before the trace line is removed
+- kind: code
+- trigger: the next change that touches `main` in `src/tq/cli/__init__.py` or the trace's exit statuses, or the next light-lane wave
+- estimate: small, $1-3, 10-20 min; one unit test in `tests/product/unit/test_cli.py` whose output stream accepts writes and raises `BrokenPipeError` only on `flush()`, asserting the re-raise and one trace line with `"exit":141` and no `error`; proven by deleting `sys.stdout.flush()` in `main`
+- origin: add-agent-logging, code review round 2 F-01 (major test-weakness), sent to the backlog by the user's plain "accept" at G2, 2026-12-14
+- why: the current test's stream fails on `write`, so it never reaches the flush that keeps `tq list | head -0` from being traced as exit 0; the behavior is right, only its guard is missing
+- added: 2026-12-14
+
+### B-229 Accept TQ_TRACE=true and false, as git does
+- kind: feature
+- trigger: the first time someone sets `TQ_TRACE=true` (or `false`) and loses the trace of the run they wanted
+- estimate: small, $2-5, 15-25 min; one scenario changed and one added in the `command-trace` capability (`true` in any case traces like `1`, `false` writes nothing silently like `0`), the README section and QA-262
+- origin: add-agent-logging, the subject-matter expert's demo finding F-01, sent to the backlog by the user's plain "accept" at G2, 2026-12-14
+- why: `GIT_TRACE` and `GIT_TRACE2` take `true` and `false`; today tq warns and writes nothing, and the warning already names the fix
+- added: 2026-12-14
+
 ## Done
 
 ### B-166 Investigate a Google Calendar integration and decide its direction

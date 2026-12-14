@@ -5,11 +5,11 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## At a glance
 
-- **In progress:** none.
-- **Next:** add-agent-logging (wave 29).
-- **To do:** 6 changes in 5 waves, $61-130 and 225-445 minutes from G1 to G2, PROPOSE not included.
+- **In progress:** add-agent-logging (wave 29).
+- **Next:** connect-google-calendar (wave 30), after it.
+- **To do:** 6 changes in 5 waves, $68-136 and 205-410 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 20 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-175, B-184, B-185, B-191, B-197, B-207, B-217, B-218, B-219, B-221, B-222, B-223, B-225), each until its own condition (see Parked). **Not yet placed:** none.
+- **Parked:** 20 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-175, B-184, B-185, B-191, B-197, B-207, B-217, B-218, B-219, B-221, B-222, B-223, B-225), each until its own condition (see Parked). **Not yet placed:** 4 items (B-226, B-227, B-228, B-229).
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it). On
@@ -41,7 +41,7 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 82 | add-agent-logging | B-220 | next | medium | other | 12-20 | 45-75 | An opt-in trace file an AI agent can read: with tq's debug switch set (such as `TQ_DEBUG=1`), one JSON line per command with its outcome and, for an error, its kind and details; never a secret, no task titles by default; before the calendar work so its network failures are traced from the start |
+| 82 | add-agent-logging | B-220 | in progress (2026-12-14) | large | other | 19-26 | 25-40 | An opt-in trace file an AI agent can read: with tq's debug switch set (such as `TQ_DEBUG=1`), one JSON line per command with its outcome and, for an error, its kind and details; never a secret, no task titles by default; before the calendar work so its network failures are traced from the start |
 
 ## Wave 30: Google Calendar: connect
 
@@ -95,7 +95,10 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 
 ## Not yet placed
 
-None.
+- B-226 More in the trace for an agent: the usage message, a start line or duration, a session label (medium, $8-18, 25-50 min)
+- B-227 Easier trace reading: where the trace goes, the IDs a command acted on, the local offset (medium, $6-14, 20-40 min)
+- B-228 A test that fails when main's flush before the trace line is removed (small, $1-3, 10-20 min)
+- B-229 Accept TQ_TRACE=true and false, as git does (small, $2-5, 15-25 min)
 
 ## Changes to this plan
 
@@ -104,6 +107,9 @@ Older entries are in the git history of this file.
 - 2026-12-14, INTAKE of investigate-google-calendar: in progress; B-220 (agent-friendly logging) added at the user's request and left under Not yet placed (1 item, no grooming due).
 - 2026-12-14, BUILD of investigate-google-calendar: row 81 and B-166 re-estimated ($18-35, 70-130 min, from $12-25, 40-80 min) for the setup spike and the Google secret shapes; row 81's kind set to team (most of its work is records and the spike); B-215 re-estimated on the spike's facts ($35-75, 120-240 min, from $40-90); B-221, B-222 and B-223 added from ADR-47's Deferred table and left under Not yet placed (4 items: a grooming is due at CLOSE).
 - 2026-12-14, CLOSE of investigate-google-calendar: done (e73ec0f), wave 28 moved to Done; connect-google-calendar next; 4 items wait unplaced, so a grooming is due.
+- 2026-12-14, INTAKE of add-agent-logging: in progress; connect-google-calendar next after it.
+- 2026-12-14, VERIFY of add-agent-logging: B-227 added from the expert's demo findings F-03 to F-05, left under Not yet placed (2 items, no grooming due).
+- 2026-12-14, PROPOSE of add-agent-logging: row 82 re-estimated (large, $19-26, 25-40 min, from medium, $12-20, 45-75 min) for its 20 scenarios and ADR-48; B-226 added from the expert's spec findings and left under Not yet placed (1 item, no grooming due).
 - 2026-12-14, grooming (approved, answers 1a, 2a, 3a): add-agent-logging (B-220) placed first, narrowed to an opt-in trace file, before the calendar work so its network failures are traced; B-215 split into connect-google-calendar and sync-google-calendar (B-224), since its estimate ran past the largest change; B-221, B-222, B-223 and the new B-225 parked.
 
 ## Done

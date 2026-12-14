@@ -16,8 +16,7 @@ Returns:
     ``EXIT_OK``, also after Ctrl-C.
 
 Raises:
-    TqError: A subclass of it, which ``tq.cli.main`` reports with exit code 1. A busy
-        database is not an error here: that check is skipped.
+    TqError: Reported by ``tq.cli.main`` with exit code 1; a busy database is not one.
     SystemExit: From argparse, on --help or a usage error.
 """
 
@@ -29,6 +28,7 @@ from typing import TextIO
 
 from tq.cli.command_parser import CommandParser
 from tq.cli.exits import EXIT_OK
+from tq.cli.trace_output import trace_failed_check, trace_start, trace_stop
 from tq.domain.errors import TqError
 from tq.domain.priority import DEFAULT_PRIORITY
 from tq.domain.settings import Settings
@@ -36,6 +36,7 @@ from tq.domain.task import Task
 from tq.render.table import format_due
 from tq.service.opening import open_task_service
 from tq.service.reminders import claim_reminders, show_desktop_notification
+from tq.service.tracing import Tracer
 
 
 def watch_parser(program: str) -> CommandParser:
@@ -93,12 +94,15 @@ def format_watch_start(interval_seconds: float) -> str:
     return f"Watching for due tasks every {interval_seconds:g} seconds. Press Ctrl-C to stop."
 
 
-def watch_command(argv: list[str], stdin: TextIO, now: datetime, settings: Settings) -> int:
-    """Run ``watch``: the registered handler. Builds the real clock and sleep.
-
-    See the module docstring for the Args, Returns and Raises.
-    """
-    return run_watch(argv, now, settings, lambda: datetime.now(UTC), time.sleep)
+def watch_command(
+    argv: list[str],
+    stdin: TextIO,
+    now: datetime,
+    settings: Settings,
+    tracer: Tracer | None = None,
+) -> int:
+    """Run ``watch`` with the real clock and sleep; the module docstring has the contract."""
+    return run_watch(argv, now, settings, lambda: datetime.now(UTC), time.sleep, tracer)
 
 
 def run_watch(
@@ -107,6 +111,7 @@ def run_watch(
     settings: Settings,
     clock: Callable[[], datetime],
     sleep: Callable[[float], None],
+    tracer: Tracer | None = None,
 ) -> int:
     """Run ``watch`` with the given clock and sleep, so that tests need not wait.
 
@@ -116,6 +121,7 @@ def run_watch(
         settings: The configured names, interval and timeouts.
         clock: Gives the moment of every check after the first.
         sleep: Waits for the given number of seconds.
+        tracer: Writes the trace lines, or ``None`` for none.
 
     Returns:
         ``EXIT_OK``: after one check with ``--once``, or after Ctrl-C.
@@ -124,22 +130,36 @@ def run_watch(
         TqError: The database cannot be used, other than being busy.
     """
     args = watch_parser(settings.command).parse_args(argv)
-    if args.once:
-        _check(settings, args.toast, now, failure_shown=False)
-        return EXIT_OK
-    failure_shown = False
-    moment = now
     try:
-        # Open once at the start, so that watch creates, upgrades or refuses the database
-        # as every command does; no connection is kept between checks.
+        if args.once:
+            _check(settings, args.toast, now, False, tracer)
+            return EXIT_OK
+        return _watch_until_interrupted(args.toast, now, settings, clock, sleep, tracer)
+    finally:
+        trace_stop(tracer, clock())  # the exit line carries the time watch stopped, however
+
+
+def _watch_until_interrupted(
+    toast: bool,
+    now: datetime,
+    settings: Settings,
+    clock: Callable[[], datetime],
+    sleep: Callable[[float], None],
+    tracer: Tracer | None,
+) -> int:
+    """Check every interval until Ctrl-C, which ends with ``EXIT_OK``."""
+    failure_shown, moment = False, now
+    try:
+        # Open once, so watch creates, upgrades or refuses the database like every command.
         service = open_task_service(settings)
         try:
             service.list_tasks()  # reads the tasks, so damage is reported before the start line
         finally:
             service.close()
         print(format_watch_start(settings.watch_interval_seconds), file=sys.stderr)
+        trace_start(tracer, settings.command, now)
         while True:
-            failure_shown = _check(settings, args.toast, moment, failure_shown)
+            failure_shown = _check(settings, toast, moment, failure_shown, tracer)
             sleep(settings.watch_interval_seconds)
             moment = clock()
     except KeyboardInterrupt:
@@ -147,31 +167,29 @@ def run_watch(
         return EXIT_OK
 
 
-def _check(settings: Settings, toast: bool, moment: datetime, failure_shown: bool) -> bool:
+def _check(
+    settings: Settings, toast: bool, moment: datetime, failure_shown: bool, tracer: Tracer | None
+) -> bool:
     """Make one check: print a line for each task that came due, and notify if asked.
+
+    A busy database or a failed notification gets a ``check`` line in the trace.
 
     Returns:
         Whether the notification failure line has been printed in this run.
     """
-    tasks = claim_reminders(settings, moment)
+    tasks = claim_reminders(
+        settings, moment, lambda error: trace_failed_check(tracer, settings.command, moment, error)
+    )
     for task in tasks:
         print(format_reminder(task, moment), flush=True)
-    if toast and tasks:
-        return _notify(settings, tasks, failure_shown)
-    return failure_shown
-
-
-def _notify(settings: Settings, tasks: list[Task], failure_shown: bool) -> bool:
-    """Show one Windows notification for the tasks; say once per run when it fails.
-
-    Returns:
-        Whether the failure line has been printed in this run.
-    """
+    if not (toast and tasks):
+        return failure_shown
     title = format_toast_title(settings.command, len(tasks))
     try:
         show_desktop_notification(settings, title, [format_toast_line(task) for task in tasks])
     except TqError as error:  # a DesktopNotificationError, which ``cli`` may not import
         if not failure_shown:
             print(format_toast_failure(settings.command, str(error)), file=sys.stderr)
+        trace_failed_check(tracer, settings.command, moment, error)  # its warning comes last
         return True
     return failure_shown

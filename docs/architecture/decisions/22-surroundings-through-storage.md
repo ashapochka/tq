@@ -165,3 +165,8 @@ domain (B-01), and any user-level configuration file, which would need its own d
   passed the full gate (B-171), and a test now finds a floor below the gate's Python. The
   user chose it at the grooming of 2026-12-10; `tomllib`, rule 8's reason, still holds
   (raise-python-floor, B-190).
+- 2026-12-14: two new surroundings are read in storage only: the state home
+  (`XDG_STATE_HOME`, `Environment.state_home()`) and random bytes for a trace's run id
+  (`trace_file.new_run_id()`); rule 9's import list gains `secrets`, `random` and `uuid`,
+  and the trace's variable, file name and frame count join rule 5's configured values
+  (add-agent-logging, ADR-48).

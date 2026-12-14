@@ -83,3 +83,4 @@ rewritten.
 | [ADR-45](decisions/45-traceability-during-removal.md) | The traceability gate skips a main-spec scenario whose requirement a checked live change removes | accepted | 2026-12-11 |
 | [ADR-46](decisions/46-secret-scan-with-gitleaks.md) | Scan for secrets with gitleaks from a pinned wheel | accepted | 2026-12-11 |
 | [ADR-47](decisions/47-google-calendar-push.md) | Google Calendar: a one-way push into a calendar tq creates, through the Calendar REST API on urllib, authorized by OAuth for installed apps with PKCE and a pasted redirect address, the refresh token in an owner-only file in tq's data folder | accepted | 2026-12-14 |
+| [ADR-48](decisions/48-command-trace.md) | An opt-in trace for agents: TQ_TRACE switches on JSON lines in the XDG state home, an allowlist of fields plus the error the user saw, built by a pure domain function, written by storage, and loaded only when switched on | accepted | 2026-12-14 |

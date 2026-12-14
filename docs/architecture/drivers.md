@@ -32,6 +32,11 @@ In rough order of weight:
 - **Reaches the user on time.** A task that comes due is reminded once for each due time it is given, while the user
   works in a terminal: by `tq watch` in a pane, by the prompt hook, or by a Windows
   notification (add-task-notifications, ADR-14).
+- **Diagnosable after the fact.** When the user asks for it (`TQ_TRACE`), what a command did,
+  how it ended and where it failed can be read afterwards, by the user or an AI agent,
+  without running it again and without the task's text (ADR-48; B-220). It weighs below
+  every product attribute, those listed after the team's below included, and above the
+  team's (the user at add-agent-logging's G1, 2026-12-14).
 - **Team turnaround.** The agent team takes a change from G1 to G2 within the minutes
   and cost estimated at its PROPOSE, and its QA passes stay short, so the user's waits
   and costs stay predictable. It weighs less than every product attribute above (L-46)
@@ -110,7 +115,7 @@ has not been confirmed says "assumed".
 - artifact: the test suite
 - environment: any development machine
 - response: the same results as on the author's machine
-- measure: the full suite passes under any `TZ`; no test opens the real data directory
+- measure: the full suite passes under any `TZ`; no test opens the real data directory, and no test writes to the real state home (an autouse fixture pins `XDG_STATE_HOME` and clears `TQ_TRACE`; add-agent-logging)
 - rating: H/L
 - origin: add-task-command, `CLAUDE.md`
 
@@ -264,9 +269,20 @@ has not been confirmed says "assumed".
 - artifact: the calendar commands and storage's network and credentials modules (ADR-47)
 - environment: normal operation, and every failure path
 - response: no token, authorization code, PKCE verifier or client secret appears in standard output, standard error, an error message or a traceback
-- measure: assumed: tests that run each command and failure with fake secrets find none of them in any output
+- measure: assumed: tests that run each command and failure with fake secrets find none of them in any output, nor in the trace those runs write with `TQ_TRACE=1` (ADR-48)
 - rating: H/M
 - origin: investigate-google-calendar (B-166; security review of 2026-12-14)
+
+### QS-20 A failed command can be diagnosed from its trace
+- attribute: diagnosable after the fact
+- source: the user, or an AI agent helping them
+- stimulus: a command run with `TQ_TRACE=1` is refused, fails in storage or crashes
+- artifact: the trace (`tq.domain.trace`, `tq.storage.trace_file`, `tq.service.tracing`; ADR-48)
+- environment: normal operation, and every failure path
+- response: one line names the command, its option names and task IDs, the data folder, the exit status and the error's kind, message, cause and frames, and holds no title or option value; the command's output and exit status are as without the trace
+- measure: assumed: the command-trace scenarios pass
+- rating: M/L
+- origin: add-agent-logging (B-220)
 
 ## Constraints
 

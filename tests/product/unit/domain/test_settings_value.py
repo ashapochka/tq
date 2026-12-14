@@ -21,6 +21,9 @@ def make_settings() -> Settings:
         watch_interval_seconds=45.0,
         reminder_busy_timeout_seconds=0.5,
         toast_timeout_seconds=15.0,
+        trace_variable="TQX_TRACE",
+        trace_file="tqx-trace.jsonl",
+        trace_frames=12,
     )
 
 
@@ -36,9 +39,12 @@ def test_settings_keep_every_value_they_are_given() -> None:
     assert settings.watch_interval_seconds == 45.0
     assert settings.reminder_busy_timeout_seconds == 0.5
     assert settings.toast_timeout_seconds == 15.0
+    assert settings.trace_variable == "TQX_TRACE"
+    assert settings.trace_file == "tqx-trace.jsonl"
+    assert settings.trace_frames == 12
 
 
-def test_settings_have_exactly_the_ten_fields_of_the_configuration_file() -> None:
+def test_settings_have_exactly_the_thirteen_fields_of_the_configuration_file() -> None:
     assert [field.name for field in fields(Settings)] == [
         "version",
         "command",
@@ -50,6 +56,9 @@ def test_settings_have_exactly_the_ten_fields_of_the_configuration_file() -> Non
         "watch_interval_seconds",
         "reminder_busy_timeout_seconds",
         "toast_timeout_seconds",
+        "trace_variable",
+        "trace_file",
+        "trace_frames",
     ]
 
 

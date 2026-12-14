@@ -21,6 +21,7 @@ pytest_plugins = [
     "support.steps_purge",
     "support.steps_reminders",
     "support.steps_by_id",
+    "support.steps_trace",
     "support.cli_runner",
     "support.phase_guard",
 ]
@@ -97,4 +98,19 @@ def data_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """
     home = tmp_path / "xdg-data"
     monkeypatch.setenv("XDG_DATA_HOME", str(home))
+    return home
+
+
+@pytest.fixture(autouse=True)
+def state_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Point ``XDG_STATE_HOME`` at a temporary directory and switch the trace off.
+
+    This guarantees no test writes into the real ``~/.local/state`` (design D7).
+
+    Returns:
+        The temporary directory used as the state home.
+    """
+    home = tmp_path / "xdg-state"
+    monkeypatch.setenv("XDG_STATE_HOME", str(home))
+    monkeypatch.delenv("TQ_TRACE", raising=False)
     return home

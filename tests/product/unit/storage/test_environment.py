@@ -61,6 +61,54 @@ def test_an_empty_or_missing_home_falls_back_to_the_process_home(
     assert Environment(variables).data_home() == home / ".local" / "share"
 
 
+def test_the_state_home_is_xdg_state_home_when_it_is_an_absolute_path(tmp_path: Path) -> None:
+    assert (
+        Environment({"XDG_STATE_HOME": str(tmp_path / "state")}).state_home() == tmp_path / "state"
+    )
+
+
+@pytest.mark.parametrize("value", ["relative/path", "", "~/state"])
+def test_the_state_home_falls_back_when_xdg_state_home_is_not_absolute(
+    value: str, home: Path
+) -> None:
+    assert Environment({"XDG_STATE_HOME": value}).state_home() == home / ".local" / "state"
+
+
+def test_the_state_home_falls_back_when_xdg_state_home_is_not_set(home: Path) -> None:
+    assert Environment({}).state_home() == home / ".local" / "state"
+
+
+def test_the_state_home_uses_the_home_of_the_mapping_when_it_is_set(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path / "process-home"))
+    result = Environment({"HOME": str(tmp_path / "mapped")}).state_home()
+    assert result == tmp_path / "mapped" / ".local" / "state"
+
+
+@pytest.mark.parametrize("variables", [{"HOME": ""}, {}], ids=["empty home", "no home"])
+def test_the_state_home_uses_the_process_home_when_the_mapping_has_none(
+    variables: dict[str, str], home: Path
+) -> None:
+    assert Environment(variables).state_home() == home / ".local" / "state"
+
+
+def test_a_variable_is_its_value_as_set() -> None:
+    assert Environment({"TQ_TRACE": "1", "OTHER": "x"}).variable("TQ_TRACE") == "1"
+
+
+def test_a_variable_is_empty_when_it_is_not_set() -> None:
+    assert Environment({"OTHER": "x"}).variable("TQ_TRACE") == ""
+
+
+def test_the_environment_of_this_process_pins_the_state_home_and_clears_the_trace(
+    tmp_path: Path,
+) -> None:
+    environment = Environment.of_this_process()
+    assert environment.state_home() == tmp_path / "xdg-state"
+    assert environment.variable("TQ_TRACE") == ""
+
+
 def test_the_environment_of_this_process_reads_the_real_variables(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

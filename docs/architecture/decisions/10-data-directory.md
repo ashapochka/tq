@@ -32,3 +32,6 @@ No alternatives were recorded.
   (B-50, close-qa-runner-gaps). The QA runner can now set up a data path under `/mnt`
   (`@data-under-mnt`), and the refusal is specified for every command that reads or
   changes the tasks in failure-reporting.
+- 2026-12-14: the folder name `tq` is also the folder inside the XDG state home, where
+  `TQ_TRACE=1` writes the trace; an empty or relative `XDG_STATE_HOME` is ignored as
+  `XDG_DATA_HOME` is (add-agent-logging, ADR-48).

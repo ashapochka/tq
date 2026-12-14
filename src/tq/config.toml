@@ -9,8 +9,10 @@ version = "0.1.0"               # the current version, as today in pyproject.tom
 
 [names]
 command = "tq"                  # the command users type, and the name in every message
-data_directory = "tq"           # the folder inside the XDG data home
+data_directory = "tq"           # the folder inside the XDG data and state homes
 database_file = "tq.db"         # the task database inside that folder
+trace_variable = "TQ_TRACE"     # the environment variable that switches the command trace on
+trace_file = "trace.jsonl"      # the trace file inside the state home's folder
 
 [tuning]
 busy_timeout_seconds = 5        # how long to wait for another program's write lock
@@ -19,3 +21,4 @@ max_ids_per_command = 1000      # the most task IDs one done, rm or restore acce
 watch_interval_seconds = 30           # how often tq watch checks for due tasks
 reminder_busy_timeout_seconds = 0.2   # how long a reminder check waits for a write lock
 toast_timeout_seconds = 10            # how long tq watch --toast waits for a notification
+trace_frames = 30                     # the most frames a crash's trace line keeps

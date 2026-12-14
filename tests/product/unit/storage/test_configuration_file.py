@@ -19,12 +19,15 @@ VALID: dict[str, str] = {
     "names.command": 'command = "tqx"',
     "names.data_directory": 'data_directory = "tqx-data"',
     "names.database_file": 'database_file = "tqx.db"',
+    "names.trace_variable": 'trace_variable = "TQX_TRACE"',
+    "names.trace_file": 'trace_file = "tqx-trace.jsonl"',
     "tuning.busy_timeout_seconds": "busy_timeout_seconds = 2.5",
     "tuning.default_due_time": "default_due_time = 18:30:00",
     "tuning.max_ids_per_command": "max_ids_per_command = 7",
     "tuning.watch_interval_seconds": "watch_interval_seconds = 12",
     "tuning.reminder_busy_timeout_seconds": "reminder_busy_timeout_seconds = 0.25",
     "tuning.toast_timeout_seconds": "toast_timeout_seconds = 4",
+    "tuning.trace_frames": "trace_frames = 9",
 }
 
 NEW_TUNING_KEYS = [
@@ -87,6 +90,9 @@ def test_a_valid_file_reads_into_settings(tmp_path: Path) -> None:
         watch_interval_seconds=12.0,
         reminder_busy_timeout_seconds=0.25,
         toast_timeout_seconds=4.0,
+        trace_variable="TQX_TRACE",
+        trace_file="tqx-trace.jsonl",
+        trace_frames=9,
     )
 
 
@@ -193,12 +199,15 @@ def test_an_integer_too_long_to_convert_is_reported_as_not_valid_toml(tmp_path: 
         "names.command",
         "names.data_directory",
         "names.database_file",
+        "names.trace_variable",
+        "names.trace_file",
         "tuning.busy_timeout_seconds",
         "tuning.default_due_time",
         "tuning.max_ids_per_command",
         "tuning.watch_interval_seconds",
         "tuning.reminder_busy_timeout_seconds",
         "tuning.toast_timeout_seconds",
+        "tuning.trace_frames",
     ],
 )
 def test_a_missing_key_is_named_with_its_table(key: str, tmp_path: Path) -> None:
@@ -328,3 +337,13 @@ def test_the_real_configuration_file_reads_into_the_expected_values() -> None:
         settings.reminder_busy_timeout_seconds == values["tuning"]["reminder_busy_timeout_seconds"]
     )
     assert settings.toast_timeout_seconds == values["tuning"]["toast_timeout_seconds"]
+    assert settings.trace_variable == values["names"]["trace_variable"]
+    assert settings.trace_file == values["names"]["trace_file"]
+    assert settings.trace_frames == values["tuning"]["trace_frames"]
+
+
+def test_the_real_configuration_file_names_the_trace_as_the_design_says() -> None:
+    settings = ConfigurationFile().read()
+    assert settings.trace_variable == "TQ_TRACE"
+    assert settings.trace_file == "trace.jsonl"
+    assert settings.trace_frames == 30

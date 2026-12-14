@@ -11,7 +11,7 @@ class Settings:
     Attributes:
         version: The current version of tq.
         command: The command users type, and the name in every message.
-        data_directory: The folder inside the XDG data home.
+        data_directory: The folder inside the XDG data and state homes.
         database_file: The task database file inside that folder.
         busy_timeout_seconds: How long to wait for another program's write lock.
         default_due_time: The time of day of a due date given without one.
@@ -19,6 +19,9 @@ class Settings:
         watch_interval_seconds: How often ``watch`` checks for due tasks.
         reminder_busy_timeout_seconds: How long a reminder check waits for a write lock.
         toast_timeout_seconds: How long ``watch --toast`` waits for a notification.
+        trace_variable: The environment variable that switches the command trace on.
+        trace_file: The trace file's name inside the state home's folder.
+        trace_frames: The most frames a crash's traceback keeps in the trace.
     """
 
     version: str
@@ -31,3 +34,6 @@ class Settings:
     watch_interval_seconds: float
     reminder_busy_timeout_seconds: float
     toast_timeout_seconds: float
+    trace_variable: str
+    trace_file: str
+    trace_frames: int

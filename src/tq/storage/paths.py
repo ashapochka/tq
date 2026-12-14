@@ -26,12 +26,25 @@ class DataDirectoryError(TqError):
     """The data directory is in a location where the database would not be safe."""
 
 
+def data_folder(environment: Environment, folder: str) -> Path:
+    """Name the data directory's path by storage's own rule: no check, nothing created.
+
+    Args:
+        environment: The environment variables, which say where the data home is.
+        folder: The configured name of the data directory.
+
+    Returns:
+        The path, which may not exist or may be a location ``data_directory`` refuses.
+    """
+    return environment.data_home() / folder
+
+
 def _checked_directory(environment: Environment, folder: str) -> Path:
     """Return the data directory's path, refusing ``/mnt`` or a folder that cannot be opened.
 
     Creates nothing.
     """
-    directory = environment.data_home() / folder
+    directory = data_folder(environment, folder)
     if _is_under_windows_mounts(directory):
         raise DataDirectoryError(f"The data location {directory} is under /mnt, {_MOUNT_ADVICE}")
     resolved = directory.resolve()

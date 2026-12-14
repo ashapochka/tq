@@ -40,8 +40,25 @@ class Environment:
             ``XDG_DATA_HOME`` when it is an absolute path, else ``.local/share`` in the
             home folder (``HOME`` from the mapping when set and not empty, else the system's).
         """
-        configured = self._variables.get("XDG_DATA_HOME", "")
+        return self._xdg_home("XDG_DATA_HOME", "share")
+
+    def state_home(self) -> Path:
+        """Return the XDG state home.
+
+        Returns:
+            ``XDG_STATE_HOME`` when it is an absolute path, else ``.local/state`` in the
+            home folder (as for ``data_home``).
+        """
+        return self._xdg_home("XDG_STATE_HOME", "state")
+
+    def variable(self, name: str) -> str:
+        """Return the value of the variable ``name`` as set, or ``""`` when it is not set."""
+        return self._variables.get(name, "")
+
+    def _xdg_home(self, variable: str, fallback: str) -> Path:
+        """Return ``variable`` when it is an absolute path, else ``.local/<fallback>``."""
+        configured = self._variables.get(variable, "")
         if configured and Path(configured).is_absolute():
             return Path(configured)
         home = self._variables.get("HOME", "")
-        return (Path(home) if home else Path.home()) / ".local" / "share"
+        return (Path(home) if home else Path.home()) / ".local" / fallback

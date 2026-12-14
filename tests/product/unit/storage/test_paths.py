@@ -13,7 +13,13 @@ from tq.domain.errors import TqError
 from tq.domain.settings import Settings
 from tq.storage.environment import Environment
 from tq.storage.failures import DataFolderNotOpenedError
-from tq.storage.paths import DataDirectoryError, data_directory, database_location, database_path
+from tq.storage.paths import (
+    DataDirectoryError,
+    data_directory,
+    database_location,
+    database_path,
+)
+from tq.storage.paths import data_folder as folder_named
 
 SETTINGS = configured_settings()
 FOLDER = SETTINGS.data_directory
@@ -44,6 +50,20 @@ def test_empty_or_relative_xdg_data_home_is_ignored(
     monkeypatch.setenv("HOME", str(tmp_path))
     result = data_directory(environment_with(value), FOLDER)
     assert result == tmp_path / ".local" / "share" / FOLDER
+
+
+def test_the_data_folder_is_the_data_home_and_the_folder_name_and_creates_nothing(
+    tmp_path: Path,
+) -> None:
+    """Rules out: a folder made, or a refusal checked, by a plain naming function."""
+    share = tmp_path / "share"
+    assert folder_named(environment_with(share), "zz") == share / "zz"
+    assert not share.exists()
+
+
+def test_the_data_folder_under_mnt_is_not_refused() -> None:
+    """Rules out: the weak-locking check of ``data_directory`` applied to a name only."""
+    assert folder_named(environment_with("/mnt/x"), "zz") == Path("/mnt/x/zz")
 
 
 def test_directory_is_created_on_first_use(tmp_path: Path) -> None:

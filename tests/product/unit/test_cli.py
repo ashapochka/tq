@@ -1,6 +1,7 @@
 """Tests of the command line layer: arguments, prompting, printing and exit codes."""
 
 import io
+import json
 import os
 import re
 import sqlite3
@@ -427,3 +428,23 @@ def test_list_help_exits_zero(run) -> None:
     result = run("list", "--help")
     assert result.code == 0
     assert "list" in result.out
+
+
+def test_a_closed_output_pipe_is_traced_as_141_without_an_error_and_raised_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Rules out: a pipe closed by the reader traced as exit 1 with a crash, or swallowed."""
+    trace = tmp_path / "pipe.jsonl"
+    monkeypatch.setenv(SETTINGS.trace_variable, str(trace))
+
+    class GoneReader(io.StringIO):
+        def write(self, text: str, /) -> int:
+            raise BrokenPipeError
+
+    monkeypatch.setattr(sys, "stdout", GoneReader())
+    with pytest.raises(BrokenPipeError):
+        cli.main(["--version"], io.StringIO(""), NOW, SETTINGS)
+    (line,) = [json.loads(text) for text in trace.read_text(encoding="utf-8").splitlines()]
+    assert line["event"] == "exit"
+    assert line["exit"] == 141
+    assert "error" not in line

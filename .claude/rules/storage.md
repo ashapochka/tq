@@ -50,13 +50,17 @@ paths:
 - Times are stored as whole UTC seconds (ADR-03); convert to local time only for display.
 - The surroundings are read here only (ADR-22 rule 1): environment variables through
   `Environment`, the zone database through `ZoneDatabase`, the configuration file through
-  `ConfigurationFile`, and the data directory and task database through the database
-  modules (`paths`, `connection`, and `failures` for its write-permission check). A new kind of external read is a decision: raise it. A missing or damaged
+  `ConfigurationFile`, the data directory and task database through the database
+  modules (`paths`, `connection`, and `failures` for its write-permission check), the state
+  home through `Environment.state_home()`, and the trace file and random bytes for a trace's
+  run id through `trace_file` (ADR-48). A new kind of external read is a decision: raise it. A missing or damaged
   configuration file is a `ConfigurationError` (a `TqError`) naming the file and the
   problem.
 - Storage's boundary, what `service` imports (`TaskStore`, `paths.database_path`,
   `paths.database_location`, `reminders.claim_due_tasks`, `failures.DatabaseBusyError`,
-  `desktop.WindowsToast`, `Environment`, `ZoneDatabase`, `ConfigurationFile`;
+  `desktop.WindowsToast`, `Environment`, `ZoneDatabase`, `ConfigurationFile`,
+  `paths.data_folder`, `trace_file.trace_target` (and its `TraceTarget`), `append_line`, `new_run_id`, `TraceNotWrittenError`,
+  `TraceSettingError`;
   `test_the_service_reaches_storage_only_through_its_boundary` holds the list), raises
   `TqError` subclasses (`failures.py`), never `sqlite3` or `OSError`, and says so in its
   `Raises:` sections; each public method of `TaskStore` and of `TaskChanges` (which the

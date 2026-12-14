@@ -1,6 +1,7 @@
 """``run_watch`` with a fake clock and sleep, and the exact texts of ``tq watch`` (design D5)."""
 
 import io
+import json
 import sqlite3
 import sys
 from collections.abc import Callable
@@ -22,11 +23,13 @@ from tq.cli.watch import (
     watch_command,
     watch_parser,
 )
+from tq.domain.command_summary import CommandSummary
 from tq.domain.errors import TqError
 from tq.domain.priority import Priority
 from tq.domain.settings import Settings
 from tq.domain.task import Task
 from tq.service.reminders import claim_reminders
+from tq.service.tracing import Tracer
 from tq.storage.environment import Environment
 from tq.storage.paths import DataDirectoryError, database_location
 from tq.storage.task_store import TaskStore
@@ -118,6 +121,81 @@ def test_watch_checks_at_start_and_after_every_sleep_with_the_clock(
         "due #2  second  (Tue 24 Nov 10:00)",
     ]
     assert fake.asked == [SETTINGS.watch_interval_seconds] * 2
+
+
+def tracer_to(target: Path) -> Tracer:
+    """A tracer that writes ``watch``'s lines to ``target``, started at ``NOW``."""
+    environment = Environment({SETTINGS.trace_variable: str(target)})
+    return Tracer.for_environment(environment, CommandSummary("watch", (), (), 0), NOW, SETTINGS)
+
+
+def exit_ts(target: Path) -> object:
+    lines_written = [json.loads(line) for line in target.read_text(encoding="utf-8").splitlines()]
+    (exit_line,) = [line for line in lines_written if line["event"] == "exit"]
+    return exit_line["ts"]
+
+
+def test_ctrl_c_gives_the_exit_line_the_time_of_the_stop(data_home: Path, tmp_path: Path) -> None:
+    """Rules out: an exit line that carries the start time after Ctrl-C."""
+    target = tmp_path / "watch.jsonl"
+    tracer = tracer_to(target)
+    fake = FakeTime(stop_after=1)
+    assert run_watch([], NOW, SETTINGS, fake.clock, fake.sleep, tracer) == 0
+    tracer.finish(0)
+    assert fake.now - NOW == timedelta(seconds=SETTINGS.watch_interval_seconds)
+    assert exit_ts(target) == fake.now.strftime("%Y-%m-%dT%H:%M:%S.000Z")
+
+
+def test_the_end_of_once_gives_the_exit_line_the_time_of_the_stop(
+    data_home: Path, tmp_path: Path
+) -> None:
+    """Rules out: an exit line that carries the start time after ``--once``."""
+    target = tmp_path / "once.jsonl"
+    tracer = tracer_to(target)
+    stopped = NOW + timedelta(seconds=1)
+    assert run_watch(["--once"], NOW, SETTINGS, lambda: stopped, never_sleep, tracer) == 0
+    tracer.finish(0)
+    assert exit_ts(target) == "2026-11-24T10:00:01.000Z"
+
+
+def test_an_error_that_is_not_busy_gives_the_exit_line_the_time_of_the_failed_check(
+    data_home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Rules out: an exit line that carries the start time when the second check fails."""
+    target = tmp_path / "failed.jsonl"
+    tracer = tracer_to(target)
+
+    def move_data_under_mnt() -> None:
+        monkeypatch.setenv("XDG_DATA_HOME", "/mnt/tq-test-nonexistent")
+
+    fake = FakeTime(stop_after=5, actions={1: move_data_under_mnt})
+    with pytest.raises(DataDirectoryError):
+        run_watch([], NOW, SETTINGS, fake.clock, fake.sleep, tracer)
+    tracer.finish(1)
+    assert fake.now > NOW
+    assert exit_ts(target) == fake.now.strftime("%Y-%m-%dT%H:%M:%S.000Z")
+
+
+def test_a_toast_failure_line_comes_before_the_warning_of_a_trace_that_cannot_be_written(
+    data_home: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Rules out: the trace warning printed before the toast failure of the same check."""
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    monkeypatch.setenv("PATH", str(empty))
+    store_tasks(("call mom", NOW))
+    missing = tmp_path / "missing" / "trace.jsonl"
+    tracer = tracer_to(missing)
+    assert run_watch(["--once", "--toast"], NOW, SETTINGS, lambda: NOW, never_sleep, tracer) == 0
+    assert lines(capsys.readouterr().err) == [
+        "tq watch: could not show a Windows notification (powershell.exe was not found); "
+        "reminders still print here.",
+        f"{SETTINGS.command}: warning: cannot write the trace file '{missing}': "
+        "no such file or directory; the command itself is not affected.",
+    ]
 
 
 def test_ctrl_c_during_the_sleep_ends_with_status_0_and_one_empty_line(

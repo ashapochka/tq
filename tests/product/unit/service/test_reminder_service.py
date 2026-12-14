@@ -14,9 +14,11 @@ import pytest
 
 from support.configuration import configured_settings
 from support.fake_powershell import install_fake_powershell, shown_notifications
+from tq.domain.errors import TqError
 from tq.service.reminders import claim_reminders, show_desktop_notification
 from tq.storage.desktop import DesktopNotificationError
 from tq.storage.environment import Environment
+from tq.storage.failures import DatabaseBusyError
 from tq.storage.paths import DataDirectoryError, database_location
 from tq.storage.task_store import TaskStore
 
@@ -59,6 +61,38 @@ def test_a_busy_database_gives_an_empty_claim_and_the_task_is_claimed_later(
     finally:
         lock.close()
     assert claim_reminders(SETTINGS, NOW) == [task]
+
+
+def test_a_busy_claim_calls_on_busy_once_with_the_busy_error(data_home: Path) -> None:
+    """Coverage: reminders.py `on_busy(busy)`; rules out no call, or a call per retry."""
+    path = database_location(Environment.of_this_process(), SETTINGS)
+    path.parent.mkdir(parents=True)
+    store = TaskStore(path, SETTINGS)
+    store.add("pay rent", NOW - timedelta(minutes=5), NOW - timedelta(days=1))
+    store.close()
+    quick = replace(SETTINGS, reminder_busy_timeout_seconds=0.2)
+    errors: list[TqError] = []
+    lock = sqlite3.connect(path, isolation_level=None)
+    try:
+        lock.execute("BEGIN IMMEDIATE")
+        assert claim_reminders(quick, NOW, on_busy=errors.append) == []
+        lock.execute("ROLLBACK")
+    finally:
+        lock.close()
+    assert len(errors) == 1
+    assert isinstance(errors[0], DatabaseBusyError)
+
+
+def test_a_healthy_claim_never_calls_on_busy(data_home: Path) -> None:
+    """Coverage: reminders.py `on_busy` guard; rules out a call without a busy database."""
+    path = database_location(Environment.of_this_process(), SETTINGS)
+    path.parent.mkdir(parents=True)
+    store = TaskStore(path, SETTINGS)
+    task = store.add("pay rent", NOW - timedelta(minutes=5), NOW - timedelta(days=1))
+    store.close()
+    errors: list[TqError] = []
+    assert claim_reminders(SETTINGS, NOW, on_busy=errors.append) == [task]
+    assert errors == []
 
 
 def test_a_claim_with_no_database_creates_nothing(data_home: Path) -> None:

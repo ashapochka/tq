@@ -20,11 +20,19 @@ from typing import TextIO
 from tq.cli import exits
 from tq.cli.capture import add_command, when_command
 from tq.cli.changes import done_command, restore_command, rm_command, undo_command
-from tq.cli.exits import EXIT_INTERRUPTED, EXIT_OK, EXIT_REFUSED, EXIT_USAGE
+from tq.cli.command_summary import summarize_command
+from tq.cli.exits import (
+    EXIT_CLOSED_PIPE,
+    EXIT_INTERRUPTED,
+    EXIT_OK,
+    EXIT_REFUSED,
+    EXIT_USAGE,
+)
 from tq.cli.listing import list_command
 from tq.cli.parsers import top_parser
 from tq.cli.purge import purge_command
 from tq.cli.schedule import dup_command, id_command
+from tq.cli.trace_output import print_trace_warning
 from tq.cli.watch import watch_command
 from tq.domain.errors import TqError
 from tq.domain.settings import Settings
@@ -38,6 +46,7 @@ from tq.render.hints import (
 )
 from tq.service.settings import load_settings
 from tq.service.time_zone import unknown_time_zone
+from tq.service.tracing import Tracer
 
 
 def run() -> None:
@@ -84,20 +93,35 @@ def main(argv: Sequence[str], stdin: TextIO, now: datetime, settings: Settings) 
     unknown_zone = unknown_time_zone()
     if unknown_zone is not None:
         print(format_unknown_time_zone(settings.command, unknown_zone), file=sys.stderr)
+    tracer = Tracer.for_this_process(summarize_command(argv, _COMMANDS), now, settings)
+    refusal: TqError | None = None
     try:
-        return _dispatch(list(argv), stdin, now, settings)
+        status = _dispatch(list(argv), stdin, now, settings, tracer)
+        sys.stdout.flush()  # a closed pipe shows here, inside the try, not after the trace line
     except TqError as error:
         print(f"{settings.command}: {error}", file=sys.stderr)
-        return EXIT_REFUSED
+        status, refusal = EXIT_REFUSED, error
     except KeyboardInterrupt:
         print(file=sys.stderr)
-        return EXIT_INTERRUPTED
+        status = EXIT_INTERRUPTED
     except SystemExit as request:  # argparse exits on --help and on usage errors
-        return request.code if isinstance(request.code, int) else EXIT_OK
+        status = request.code if isinstance(request.code, int) else EXIT_OK
+    except BrokenPipeError:
+        # Not a crash: ``exits.finish`` ends the process silently with 141 (code review F-03).
+        print_trace_warning(settings.command, tracer.finish(EXIT_CLOSED_PIPE))
+        raise
+    except Exception as crash:
+        # The traceback and status 1 stay Python's; the trace only notes it (ADR-48).
+        print_trace_warning(settings.command, tracer.finish(EXIT_REFUSED, crash))
+        raise
+    print_trace_warning(settings.command, tracer.finish(status, refusal))
+    return status
 
 
-def _dispatch(argv: list[str], stdin: TextIO, now: datetime, settings: Settings) -> int:
-    """Pick the command named by the first word and run it."""
+def _dispatch(
+    argv: list[str], stdin: TextIO, now: datetime, settings: Settings, tracer: Tracer
+) -> int:
+    """Pick the command named by the first word and run it; ``watch`` also gets the tracer."""
     program = settings.command
     if not argv:
         top_parser(program).print_help(sys.stderr)
@@ -113,6 +137,8 @@ def _dispatch(argv: list[str], stdin: TextIO, now: datetime, settings: Settings)
         return EXIT_OK
     if looks_like_task_id(argv[0]):
         return id_command(argv, stdin, now, settings)
+    if argv[0] == "watch":
+        return watch_command(argv[1:], stdin, now, settings, tracer)
     handler = _COMMANDS.get(argv[0])
     if handler is None:
         print(format_unknown_command(program, argv[0]), file=sys.stderr)

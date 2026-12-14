@@ -158,3 +158,16 @@ rules are in `qa/README.md`; `tests/shared/unit/test_qa_files_shared.py` checks 
 - fixed-in: settle-database-failures
 - commits: a0ff64143f53fcd30b45bd3496f342e1a6016585
 - verified: R-26 (2026-11-30, working tree on c56b9fa, installed command): QA-149 passes (`tq list` and `tq add x` print the newer-version line with the database file's path and exit 1, and no busy line, under a 6-second lock; passed in the whole-pack run and in four runs by ID), QA-150 (`tq watch --once`) passes, and the explore QA-902 to QA-908 (qa/scratch/r26-newer-lock.md) shows the same line for every changing command and view under the lock, after a 2- or 3-second lock, and at once for `tq watch --once`. A 6-second lock is longer than the 5-second busy timeout, so the busy line would have shown had the command waited; the runner does not time the command, so "at once" is shown by the output, not measured. The write-ahead-log hypothesis is not checked: no runner state reaches a newer database in that mode
+
+### D-14 A word that starts with a dash is traced as an option name
+- severity: wrong
+- status: fixed
+- found: working-tree
+- repro: `D=$(mktemp -d); XDG_DATA_HOME=$D tq add call mom; TQ_TRACE=/dev/stdout XDG_DATA_HOME=$D tq 1 --due -2d` (the trace line on standard output holds `"options":["--due","-2d"]` and `"words":0`); and `TQ_TRACE=/dev/stdout XDG_DATA_HOME=$(mktemp -d) tq add -pizza` (the trace line holds `"options":["-pizza"]`)
+- expected: outside an error's message, a trace line holds the option names only, never an option's value or a word typed in place of a command (openspec/changes/add-agent-logging/specs/command-trace/spec.md, requirement "A trace line names the command, its options, its task IDs and its exit status, never its free text"; README "Tracing for troubleshooting": "It never holds a title, an option's value or a word typed in place of a command"). So `tq 1 --due -2d` traces `"options":["--due"]`, `"ids":[1]` and `"words":1`, as `tq 3 --due fri` gives `"words":1` (the spec's scenario "The task ID form is traced as id"); `tq add -pizza` traces `"options":[]` with `"error":{"kind":"usage"}`. The refusal's message may quote `-2d`, as the README says a message can.
+- actual: `tq 1 --due -2d` traces `"options":["--due","-2d"],"ids":[1],"words":0,"exit":1`; `tq add -pizza` traces `"options":["-pizza"],"ids":[],"exit":2,"error":{"kind":"usage"}`. The exit statuses and the standard error lines are as the spec says.
+- scenario: QA-269
+- also: QA-270 pins the second case (`tq add -pizza`)
+- fixed-in: add-agent-logging
+- escaped: none
+- hypothesis (not checked in the code): the trace takes the option names from the raw words, every word that starts with a dash, not from the options the parser knows, so a value that starts with a dash is kept as an option name and is not counted as a word.
