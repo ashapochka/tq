@@ -1,15 +1,15 @@
 # Work plan
 
 The order in which the team works through the backlog. `BACKLOG.md` holds each item's
-detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-14, at the CLOSE of investigate-google-calendar.
+detail (why, trigger, estimate); this page says what comes next. Last updated: 2026-12-14, at the grooming after investigate-google-calendar.
 
 ## At a glance
 
 - **In progress:** none.
-- **Next:** connect-google-calendar (wave 29).
-- **To do:** 4 changes in 3 waves, $49-105 and 180-360 minutes from G1 to G2, PROPOSE not included.
+- **Next:** add-agent-logging (wave 29).
+- **To do:** 6 changes in 5 waves, $61-130 and 225-445 minutes from G1 to G2, PROPOSE not included.
 - **Open defects:** none.
-- **Parked:** 16 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-175, B-184, B-185, B-191, B-197, B-207, B-217, B-218, B-219), each until its own condition (see Parked). **Not yet placed:** 4 items (B-220, B-221, B-222, B-223); a grooming is due next.
+- **Parked:** 20 items (B-115, B-116, B-120, B-129, B-142, B-157, B-158, B-175, B-184, B-185, B-191, B-197, B-207, B-217, B-218, B-219, B-221, B-222, B-223, B-225), each until its own condition (see Parked). **Not yet placed:** none.
 - **Watch:** the Lead's share at R-11 (window 59-66) was 83% in team changes (target at most 70%) and 61% in other changes (target at most 40%); the team figure is inflated by shared sessions (B-177). The
   gate's `pytest --cov` run has a median of about 39 s since notebook-analytics (+7.0 s
   for the notebook kernel tests, accepted; B-123, B-98 and split-test-sets answer it). On
@@ -37,24 +37,36 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 - The plan stays readable at a glance (L-48): the summary above, and only the latest
   changes to the plan below.
 
-## Wave 29: the Google Calendar feature
+## Wave 29: agent-friendly logging
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 82 | connect-google-calendar | B-215 | next | large | other | 35-75 | 120-240 | `tq calendar connect`, `sync` and `disconnect`: a one-way push of the open tasks with a due time into a calendar tq creates (ADR-47), re-estimated on the spike's facts; the next grooming may split it into connect and sync |
+| 82 | add-agent-logging | B-220 | next | medium | other | 12-20 | 45-75 | An opt-in trace file an AI agent can read: with tq's debug switch set (such as `TQ_DEBUG=1`), one JSON line per command with its outcome and, for an error, its kind and details; never a secret, no task titles by default; before the calendar work so its network failures are traced from the start |
 
-## Wave 30: spec coverage
-
-| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
-|---|---|---|---|---|---|---|---|---|
-| 83 | tighten-spec-coverage | B-216 | planned | medium | other | 10-20 | 40-80 | The seven findings of the whole-spec review of 2026-12-13: scenarios for the SHALL clauses no scenario tests, one rule reference fixed, one requirement moved, one phrase reworded |
-
-## Wave 31: plan test and review records (light lane)
+## Wave 30: Google Calendar: connect
 
 | # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
 |---|---|---|---|---|---|---|---|---|
-| 84 | allow-plan-with-no-next | B-214 | planned | small | team | 2-5 | 10-20 | The plan test accepts the plan a CLOSE writes when the last planned wave ends |
-| 85 | keep-home-paths-out-of-reviews | B-213 | planned | small | team | 2-5 | 10-20 | No home-folder path in the committed review records, and a records test that refuses one |
+| 83 | connect-google-calendar | B-215 | planned | medium | other | 15-35 | 60-120 | `tq calendar connect` and `disconnect` (ADR-47): OAuth with PKCE and a pasted redirect address, the owner-only credentials file, the deny rules and the README setup section; after it an empty "tq" calendar appears in Google |
+
+## Wave 31: Google Calendar: sync
+
+| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|---|
+| 84 | sync-google-calendar | B-224 | planned | medium | other | 20-45 | 60-130 | `tq calendar sync` (ADR-47): the one-way push of the open tasks with a due time, the stateless reconcile, the lifecycle results, and the README's "what is sent" lines |
+
+## Wave 32: spec coverage
+
+| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|---|
+| 85 | tighten-spec-coverage | B-216 | planned | medium | other | 10-20 | 40-80 | The seven findings of the whole-spec review of 2026-12-13: scenarios for the SHALL clauses no scenario tests, one rule reference fixed, one requirement moved, one phrase reworded |
+
+## Wave 33: plan test and review records (light lane)
+
+| # | Change | Items | Status | Size | Kind | Cost USD | Time min | What it gives |
+|---|---|---|---|---|---|---|---|---|
+| 86 | allow-plan-with-no-next | B-214 | planned | small | team | 2-5 | 10-20 | The plan test accepts the plan a CLOSE writes when the last planned wave ends |
+| 87 | keep-home-paths-out-of-reviews | B-213 | planned | small | team | 2-5 | 10-20 | No home-folder path in the committed review records, and a records test that refuses one |
 
 ## Parked
 
@@ -76,13 +88,14 @@ detail (why, trigger, estimate); this page says what comes next. Last updated: 2
 | B-217 | No title advice after a due value given as one quoted argument | a user or a QA pass meets the title advice after a quoted due value the plain-word rule does not catch (small, $3-7, 15-30 min) |
 | B-218 | A partly read refusal names the first word that did not read, with the reason when known | a QA pass or the user reports a refusal whose broken part was hard to spot, or another change touches the partly read refusal (small, $4-9, 15-30 min) |
 | B-219 | Title advice for a title whose every word holds a digit, such as `1:1` or `Q4` | a user or a QA pass meets a refusal with no title advice for such a title, or a later change works on the title advice (small, $4-9, 15-30 min) |
+| B-221 | All-day events for date-only tasks in Google Calendar | the user asks for date-only tasks as all-day events (they chose 09:00 events for now, answer 2a of investigate-google-calendar), after sync-google-calendar |
+| B-222 | Show Google Calendar events in tq, read-only | the user wants their meetings shown in tq beside their tasks |
+| B-223 | A smoother `tq calendar connect` | the paste step of connect proves confusing in use or review, or the user asks to skip it |
+| B-225 | Sync the calendar by itself | the user finds their calendar stale because a sync was forgotten (ADR-47 keeps sync manual for now) |
 
 ## Not yet placed
 
-- B-220 Agent-friendly logging: traces and error details an AI agent can read to troubleshoot tq (medium, $12-30, 45-110 min)
-- B-221 All-day events for date-only tasks in Google Calendar (medium, $10-20, 30-60 min)
-- B-222 Show Google Calendar events in tq, read-only (large, $20-45, 60-120 min)
-- B-223 A smoother `tq calendar connect`: a loopback listener and opening the browser (medium, $8-16, 30-60 min)
+None.
 
 ## Changes to this plan
 
@@ -91,6 +104,7 @@ Older entries are in the git history of this file.
 - 2026-12-14, INTAKE of investigate-google-calendar: in progress; B-220 (agent-friendly logging) added at the user's request and left under Not yet placed (1 item, no grooming due).
 - 2026-12-14, BUILD of investigate-google-calendar: row 81 and B-166 re-estimated ($18-35, 70-130 min, from $12-25, 40-80 min) for the setup spike and the Google secret shapes; row 81's kind set to team (most of its work is records and the spike); B-215 re-estimated on the spike's facts ($35-75, 120-240 min, from $40-90); B-221, B-222 and B-223 added from ADR-47's Deferred table and left under Not yet placed (4 items: a grooming is due at CLOSE).
 - 2026-12-14, CLOSE of investigate-google-calendar: done (e73ec0f), wave 28 moved to Done; connect-google-calendar next; 4 items wait unplaced, so a grooming is due.
+- 2026-12-14, grooming (approved, answers 1a, 2a, 3a): add-agent-logging (B-220) placed first, narrowed to an opt-in trace file, before the calendar work so its network failures are traced; B-215 split into connect-google-calendar and sync-google-calendar (B-224), since its estimate ran past the largest change; B-221, B-222, B-223 and the new B-225 parked.
 
 ## Done
 

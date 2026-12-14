@@ -25,17 +25,33 @@ items: which change each one goes to, in what order, and which are parked.
 
 ## Open
 
-### B-215 Connect tq to Google Calendar: the first feature slice
+### B-220 Agent-friendly logging: traces and error details an AI agent can read to troubleshoot tq
 - kind: feature
-- trigger: the change connect-google-calendar (wave 29 of the grooming plan of 2026-12-13), after investigate-google-calendar's ADR-47
-- estimate: large, $35-75, 120-240 min; re-estimated at the end of investigate-google-calendar on the spike's facts (the stateless reconcile works: a deleted event's ID stays taken and an update to `confirmed` brings it back); about 650 lines in six to eight modules (the stack evaluation's figure), a new capability spec, two commands with OAuth, HTTPS and a sync, and ADR-47's security rules; the next grooming may split it into a connect slice and a sync slice. Scope (ADR-47): `tq calendar connect`, `sync` and `disconnect`; a one-way push of the open tasks that have a due time into a calendar tq creates, under `calendar.app.created`, date-only tasks as their stored 09:00 events, events tq did not create left alone; a rerun that does not duplicate events; add and dup add an event, a reschedule moves it, `--due none`, done and rm remove it, undo and restore bring it back, purge removes nothing more (tq has no title edit); the credentials file in the data folder with ADR-47 rule 4's checks (`O_NOFOLLOW`, `fstat`, revoke before delete); ADR-47's list for connect-google-calendar: the consequence lines in ADR-22 and ADR-10, the rules files, the fitness tests (no network module on the `watch --once` path, urllib in one module, the boundary list), the autouse fixture that refuses non-loopback connections, RK-21 and RK-01, the README setup section (a project name of more than four letters, the free-trial billing prompt, External not Internal, Testing or In production, not sharing the data folder whole); the deny rules for `**/google-calendar.json` on Read and Edit and a Bash deny (the user's answer 6a, widened by the security review's F-02); not two-way sync, recurrence, reminders on events, a calendar choice, all-day events (B-221), showing calendar events in tq (B-222) or a smoother connect (B-223)
+- trigger: the change add-agent-logging (wave 29 of the grooming plan of 2026-12-14)
+- estimate: medium, $12-20, 45-75 min; narrowed at the grooming of 2026-12-14 (the user's answer 2a, the subject-matter expert's consult): an opt-in debug switch and an opt-in JSON-lines trace file (each command's outcome, an error's kind and details), an ADR on its location, format and privacy rule (no secret, token, code, verifier or request body; no task titles by default; ADR-47 rule 4), a second environment variable for the test fixtures to pin if the file lives under XDG_STATE_HOME; not rotation, an always-on mode or stable error codes
+- origin: the user, 2026-12-14, during the PROPOSE of investigate-google-calendar
+- why: the user's words: "add agent friendly logging to tq in order to have traces and error messages available to AI agents for troubleshooting"; today tq shows a user error as one line on standard error and leaves nothing behind, so an agent can only rerun the command to see what happened; placed before the calendar work (answer 1a) because ADR-47 turns every Google failure into one line, so the HTTP status and Google's reason are lost, and those failures often do not repeat on a rerun (the expert's consult of 2026-12-14)
+- added: 2026-12-14
+
+### B-215 Connect tq to Google Calendar: connect and disconnect
+- kind: feature
+- trigger: the change connect-google-calendar (wave 30 of the grooming plan of 2026-12-14), after investigate-google-calendar's ADR-47
+- estimate: medium, $15-35, 60-120 min; split at the grooming of 2026-12-14 (answer 3a; its single-change estimate of $35-75 ran past the largest change in the estimates record, $39.44); the sync is B-224, and this item writes its failure details into B-220's trace. Re-estimated at the end of investigate-google-calendar on the spike's facts (the stateless reconcile works: a deleted event's ID stays taken and an update to `confirmed` brings it back); a new capability spec, two commands with OAuth and HTTPS, and ADR-47's security rules. Scope (ADR-47): `tq calendar connect` and `disconnect`, which create the calendar tq uses and leave it empty; the push, the reconcile, the lifecycle results (add and dup add an event, a reschedule moves it, `--due none`, done and rm remove it, undo and restore bring it back, purge removes nothing more) and the `sync` command are B-224; the credentials file in the data folder with ADR-47 rule 4's checks (`O_NOFOLLOW`, `fstat`, revoke before delete); ADR-47's list for connect-google-calendar: the consequence lines in ADR-22 and ADR-10, the rules files, the fitness tests (no network module on the `watch --once` path, urllib in one module, the boundary list), the autouse fixture that refuses non-loopback connections, RK-21 and RK-01, the README setup section (a project name of more than four letters, the free-trial billing prompt, External not Internal, Testing or In production, not sharing the data folder whole); the deny rules for `**/google-calendar.json` on Read and Edit and a Bash deny (the user's answer 6a, widened by the security review's F-02); not two-way sync, recurrence, reminders on events, a calendar choice, all-day events (B-221), showing calendar events in tq (B-222) or a smoother connect (B-223)
 - origin: subject-matter-expert, grooming consult (2026-12-13)
 - why: B-166's feature part, split off so the investigation's decisions come first
 - added: 2026-12-13
 
+### B-224 Sync tq's tasks to Google Calendar: the one-way push
+- kind: feature
+- trigger: the change sync-google-calendar (wave 31 of the grooming plan of 2026-12-14)
+- estimate: medium, $20-45, 60-130 min; the sync part of B-215, split at the grooming of 2026-12-14 (answer 3a): `tq calendar sync`, ADR-47 rules 5 to 7 (the calendar tq creates, the listing with showDeleted, the stateless reconcile, the lifecycle results), the settings calendar_event_minutes and calendar_timeout_seconds, and the README's "what is sent" lines; the README must not suggest connect syncs anything
+- origin: grooming of 2026-12-14, split from B-215
+- why: the subject-matter expert's consult: two smaller reviews, and the 7-day token expiry in Testing is checked on the user's account between connect and sync
+- added: 2026-12-14
+
 ### B-216 Tighten the specs' coverage: the whole-spec review of 2026-12-13
 - kind: spec
-- trigger: the change tighten-spec-coverage (wave 30 of the grooming plan of 2026-12-13)
+- trigger: the change tighten-spec-coverage (wave 32 of the grooming plan of 2026-12-14)
 - estimate: medium, $10-20, 40-80 min; F-01 scenarios for `+30m`, `+2d`, `in 1 day`, `in 30 minutes`, `in 2 weeks`; F-02 a full month name (`December 15 10:00`); F-03 purge's limit and usage errors before the terminal refusal; F-04 `watch --toast --once`; F-05 task-storage's wait rule extended to a command that creates or upgrades the database (or the task-list and task-purge references reworded); F-06 the installed-file failure requirement moved from program-help to failure-reporting, scenario names kept; F-07 due-expressions' "keep it in a form" reworded as an observable outcome; each new scenario with its Gherkin
 - origin: spec review 2026-12-13 (docs/reviews/spec-review/2026-12-13-all.md), F-01 to F-07
 - why: the review found SHALL clauses no scenario tests, a reference to a rule that does not exist, one misplaced requirement and one storage-flavoured phrase; the user accepted all seven as one change (answer 4a)
@@ -43,7 +59,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-214 The plan test refuses the plan a CLOSE writes when the last planned wave ends
 - kind: tooling
-- trigger: the change allow-plan-with-no-next (wave 31 of the grooming plan of 2026-12-13), or the next CLOSE that ends the plan's last planned wave, whichever comes first
+- trigger: the change allow-plan-with-no-next (wave 33 of the grooming plan of 2026-12-14), or the next CLOSE that ends the plan's last planned wave, whichever comes first
 - estimate: small, $2-5, 10-20 min; `tests/records/unit/test_plan.py` accepts a plan with no `next` or in-progress change when it has no planned row left and its status lines say a grooming is due, with a breaking sample for a plan that has planned rows but no `next`
 - origin: the Lead, CLOSE of add-security-architect (2026-12-13)
 - why: CLOSE step 5 must mark the last row done and can mark nothing `next` when no planned row is left; `test_the_real_plan_holds_every_open_item_once_and_one_next_change` then fails until the grooming that is due anyway rewrites the plan, so the CLOSE commit leaves the records gate failing for that stretch
@@ -51,7 +67,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-213 Home-folder paths in the committed review records
 - kind: tooling
-- trigger: the change keep-home-paths-out-of-reviews (wave 31 of the grooming plan of 2026-12-13), or the next full security review (the retro's step 7), whichever comes first
+- trigger: the change keep-home-paths-out-of-reviews (wave 33 of the grooming plan of 2026-12-14), or the next full security review (the retro's step 7), whichever comes first
 - estimate: small, $2-5, 10-20 min; replace each home-folder path in `docs/reviews/` (about 12 in the spec-review records) with a path relative to the repository, and add a records test that refuses one
 - origin: security-architect, focused review of add-security-architect (2026-12-11), F-07
 - why: the repository is public, and a home-folder path names the user's account; new security records are written without one (the skill and the Lead's record step), but older spec-review records still hold them
@@ -185,17 +201,9 @@ items: which change each one goes to, in what order, and which are parked.
 - why: under the plain-word rule a title whose every word holds a digit gets no advice to put the title first, though the leftover words were the title; the old rule gave the advice there; Todoist keeps every word it does not read as the title
 - added: 2026-12-13
 
-### B-220 Agent-friendly logging: traces and error details an AI agent can read to troubleshoot tq
-- kind: feature
-- trigger: the next grooming places it (it waits under the plan's "Not yet placed"); sooner when an agent troubleshooting tq is held up because no trace or error detail is left to read, or when connect-google-calendar (B-215) adds tq's first network calls, whose failures most need a trace
-- estimate: medium, $12-30, 45-110 min; widened by half (little to count); an ADR (where the log lives, such as under `$XDG_STATE_HOME/tq/`, opt-in or always on, its format, such as one JSON object per line, its size limit and rotation, and what it never holds: secrets, tokens and, by default, task titles, under "Private by default"), a logging module that only storage writes (ADR-22), a trace line for each command with its outcome and an error's type and details beside the one-line message the user sees, the setting or option that turns it on, its specs, tests and README section; the fast-start path (`tq watch --once`, about 30-40 ms) must stay as fast
-- origin: the user, 2026-12-14, during the PROPOSE of investigate-google-calendar
-- why: the user's words: "add agent friendly logging to tq in order to have traces and error messages available to AI agents for troubleshooting"; today tq shows a user error as one line on standard error and leaves nothing behind, so an agent can only rerun the command to see what happened
-- added: 2026-12-14
-
 ### B-221 All-day events for date-only tasks in Google Calendar
 - kind: feature
-- trigger: the user asks for date-only tasks as all-day events, after connect-google-calendar
+- trigger: the user asks for date-only tasks as all-day events (they chose 09:00 events for now, answer 2a of investigate-google-calendar), after sync-google-calendar
 - estimate: medium, $10-20, 30-60 min; tq records that a due value gave no time (a new column, a migration that only adds, ADR-06), the due rules keep it, and the sync sends such a task as an all-day event; its specs, tests and README line
 - origin: investigate-google-calendar's interview (2026-12-14, answer 2a chose 09:00 events for now) and ADR-47's Deferred table
 - why: Todoist pushes date-only tasks as all-day events when the user opts in; tq stores a date-only due as 09:00 and cannot tell it from an explicit 09:00
@@ -203,7 +211,7 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-222 Show Google Calendar events in tq, read-only (direction b)
 - kind: feature
-- trigger: the user wants their meetings shown in tq beside their tasks
+- trigger: the user wants their meetings shown in tq beside their tasks (parked at the grooming of 2026-12-14)
 - estimate: large, $20-45, 60-120 min; a decision between the narrow read scope `calendar.events.owned.readonly` (a second consent) and the secret iCal address (a bearer URL for the whole calendar, an iCalendar parser with recurrence), the events shown in `tq list` or a command of their own, with specs, tests and a security review
 - origin: investigate-google-calendar's interview (2026-12-14, answer 1a left direction b out) and ADR-47's Deferred table
 - why: the expert's consult: direction b is a different feature from the push, an agenda in tq rather than tasks in the calendar
@@ -211,10 +219,18 @@ items: which change each one goes to, in what order, and which are parked.
 
 ### B-223 A smoother `tq calendar connect`: a loopback listener and opening the browser
 - kind: feature
-- trigger: the UX review or the user finds the paste step of connect confusing, or the user asks to skip it
+- trigger: the paste step of connect proves confusing in use or review, or the user asks to skip it
 - estimate: medium, $8-16, 30-60 min; a one-request `http.server` listener on `127.0.0.1` with its `log_message` silenced, the paste kept as the fallback when WSL's forwarding fails, and the link opened through `storage/desktop.py` with PowerShell's `Start-Process` (ADR-14 rule 8)
 - origin: ADR-47's Deferred table (investigate-google-calendar, 2026-12-14)
 - why: the paste flow saves 60 to 100 lines and works in every WSL networking mode, at the cost of one manual step and a "This site can't be reached" page that looks like a failure
+- added: 2026-12-14
+
+### B-225 Sync the calendar by itself: on a timer or after each command
+- kind: feature
+- trigger: the user finds their calendar stale because a sync was forgotten (ADR-47 keeps sync manual for now)
+- estimate: medium, $10-25, 40-90 min; a scheduler or a hook after each command, and a decision on network calls outside `tq calendar sync` (ADR-47 rule 7)
+- origin: the subject-matter expert's consult at the grooming of 2026-12-14
+- why: Todoist users expect the calendar to stay current by itself; tq syncs only when `tq calendar sync` runs, so a forgotten sync leaves the calendar stale
 - added: 2026-12-14
 
 ## Done
